@@ -1,6 +1,6 @@
 import {setupChat} from './chat.js';
 import {setupStock} from './stock-controls.js';
-import {setupHistory} from './history-view.js';
+import {setupHistory} from './history-view.js?v=history-details';
 import {bottlePhotoUrl,findBottlePhoto} from './bottle-photos.js';
 
 const $ = id => document.getElementById(id);
