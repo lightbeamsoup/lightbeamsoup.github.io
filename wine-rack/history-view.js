@@ -1,8 +1,9 @@
 const pageSize = 40;
 
-export function setupHistory({el, $}) {
+export function setupHistory({el, $, showWine}) {
   const source = $('history-source'), search = $('history-search'), type = $('history-type');
   let data = null, limit = pageSize;
+  let bottles = new Map();
 
   function render() {
     const isLedger = source.value === 'transactions';
@@ -40,6 +41,16 @@ export function setupHistory({el, $}) {
         if (value) fields.append(el('dt',label), el('dd',value));
       }
       item.append(summary, fields);
+      if (bottles.get(entry.wineId)) {
+        const open = el('button','View bottle details');
+        open.setAttribute('aria-haspopup','dialog');
+        open.onclick = () => {
+          const acquisitions = data.transactions.filter(row => row.wineId === entry.wineId &&
+            ['Purchase - In Hand','Purchase - Pending','Pickup'].includes(row.type));
+          showWine(bottles.get(entry.wineId), acquisitions);
+        };
+        item.append(open);
+      }
       group.append(item);
     }
   }
@@ -51,7 +62,12 @@ export function setupHistory({el, $}) {
   $('history-more').onclick = () => { limit += pageSize; render(); };
 
   return {
-    update(next) {
+    update(next, wines = []) {
+      bottles = new Map();
+      for (const wine of wines) {
+        if (wine.id) bottles.set(wine.id, bottles.has(wine.id) ? null : wine);
+      }
+      next = {...next, linkedIds:[...bottles.keys()].filter(id=>bottles.get(id))};
       if (JSON.stringify(data) === JSON.stringify(next)) return;
       data = next;
       const selected = type.value;
@@ -62,6 +78,7 @@ export function setupHistory({el, $}) {
     },
     clear() {
       data = null;
+      bottles.clear();
       source.value = 'transactions';
       search.value = '';
       type.replaceChildren(new Option('All activities',''));

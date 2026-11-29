@@ -105,7 +105,7 @@ function renderRack() {
   }
   if (!visible.length) rack.append(el('p',onHand.length?'No bottles match these filters.':'There are no bottles on hand in the inventory.','empty'));
 }
-function showWine(w) {
+function showWine(w, acquisitions) {
   const content=$('detail-content'),facts=el('dl',null,'facts');
   content.replaceChildren(el('p',w.producer || 'Unknown winery','kicker'),el('h2',[w.name,w.year].filter(Boolean).join(' ') || w.id),el('p',[w.type,w.grape,w.appellation,w.region,w.country].filter(Boolean).join(' · ')));
   const photo = findBottlePhoto(w);
@@ -124,7 +124,22 @@ function showWine(w) {
   for (const [label,value] of Object.entries(fields)) if (value || value===0) {
     const pair=el('div');pair.append(el('dt',label,'field-name'),el('dd',value));facts.append(pair);
   }
-  content.append(facts,stock.controls(w,()=>{if($('details').open)$('details').close();}),el('h3','Notes'),el('p',w.notes || 'No personal notes recorded.','note'));
+  content.append(facts);
+  if (acquisitions) {
+    content.append(el('h3','Purchases and pickups'));
+    if (!acquisitions.length) content.append(el('p','No purchase or pickup is recorded for this wine.'));
+    for (const record of acquisitions) {
+      const info=record.details;
+      const line=el('p',null,'note');
+      line.append(el('strong',[record.date || 'Date unrecorded',record.type].join(' · ')));
+      const values=[info['Vendor / Winery'],record.quantity && record.quantity+(record.quantity==='1'?' bottle':' bottles'),
+        info['Price / Bottle'] && info['Price / Bottle']+' per bottle',info['Total Cost'] && info['Total Cost']+' total',
+        info['Actual Pickup'] && 'Picked up '+info['Actual Pickup'],info['Order #'] && 'Order #'+info['Order #']];
+      if (values.some(Boolean)) line.append(el('br'),document.createTextNode(values.filter(Boolean).join(' · ')));
+      content.append(line);
+    }
+  }
+  content.append(stock.controls(w,()=>{if($('details').open)$('details').close();}),el('h3','Notes'),el('p',w.notes || 'No personal notes recorded.','note'));
   for (const t of w.tastings) content.append(el('h3',t['Date Opened'] || 'Tasting'),el('p',Object.entries(t).filter(([k])=>k!=='Date Opened').map(([k,v])=>k+' · '+v).join('\n') || 'No tasting notes recorded.'));
   if (w.source) content.append(el('h3','Inventory notes'),el('p',w.source));
   const ask=el('button','Ask about this wine');ask.style.marginTop='1rem';
@@ -133,10 +148,10 @@ function showWine(w) {
 }
 const stock=setupStock({el,requestApi,session:()=>sessionActive ? sessionGeneration : null,onExpired:()=>lock('Enter the cellar password to continue.'),onSaved:async()=>{
   await load();
-  if(!$('collection').hidden)$('update').textContent='Bottle change saved. '+$('update').textContent;
+  if(sessionActive)statusLine().textContent='Bottle change saved. '+statusLine().textContent;
 }});
 const chat=setupChat({getData:()=>({wines,visibleIds:visible.map(w=>w.id)}),el,stock});
-const historyView=setupHistory({el,$});
+const historyView=setupHistory({el,$,showWine});
 const showingHistory=()=>location.hash==='#history';
 const refreshButton=() => $(showingHistory() ? 'history-refresh' : 'refresh');
 const statusLine=() => $(showingHistory() ? 'history-status' : 'update');
@@ -190,20 +205,28 @@ async function load(restore=false) {
   refresh.disabled=true;
   status.textContent=history ? 'Loading cellar history…' : 'Loading the rack…';
   try {
-    const r=await requestApi(history?'history':'inventory',{cache:'no-store',signal:AbortSignal.timeout(24000)});
+    const options={cache:'no-store',signal:AbortSignal.timeout(24000)};
+    const [r, inventory]=await Promise.all([
+      requestApi(history?'history':'inventory',options),
+      history ? requestApi('inventory',options).then(async response => ({
+        status:response.status, wines:response.ok ? (await response.json()).wines : null
+      })).catch(()=>null) : null
+    ]);
     const data=await r.json();
     if(current!==loadNumber)return;
-    if(r.status===401){lock(restore?'':data.error);return;}
+    if(r.status===401 || inventory?.status===401){lock(restore?'':'Enter the cellar password to continue.');return;}
     if(!r.ok)throw Error(data.error);
     sessionActive=true;
     const time=new Date(data.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     if (history) {
-      historyView.update({transactions:data.transactions,tastings:data.tastings});
+      wines=inventory?.wines || [];
+      historyView.update({transactions:data.transactions,tastings:data.tastings}, wines);
       historySynced=time;
     } else {
       wines=data.wines;synced=time;fillFilters();renderRack();
     }
     status.textContent='Synced with Google Sheets at '+time+'.';
+    if (history && !inventory?.wines) status.textContent+=' Bottle details could not load. Select Refresh to retry.';
     showPage();
   } catch (error) {
     if(current!==loadNumber)return;

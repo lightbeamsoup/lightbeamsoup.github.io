@@ -69,6 +69,7 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:2.2rem;width:min(
 .entry-fields { display:grid; grid-template-columns: minmax(6rem,max-content) minmax(0,1fr); gap:.5rem 1rem; margin:0 1.5rem 1.25rem; line-height:1.45; }
 .entry-fields dt { color:var(--muted); }
 .entry-fields dd { margin:0; white-space:pre-line; }
+.history-entry > button { margin:0 1rem 1rem; color:var(--wine); }
 #history-more { margin-top:1.5rem; }
 @media(max-width:600px) {
   .history-day { display:block; }
