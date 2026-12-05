@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f4eb"><meta name="referrer" content="no-referrer">
   <title>Wine Rack · joshcodes</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./rack.js?v=history-details"></script>
+  <link rel="stylesheet" href="./style.css?v=ask-cellar">
+  <script type="module" src="./rack.js?v=ask-cellar"></script>
 </head>
 <body>
   <header><a href="https://www.joshcodes.ai/">joshcodes</a><span class="slash">/</span><span>Wine Rack</span><button id="account" hidden>Sign out</button></header>
@@ -20,7 +20,7 @@
       <div class="still" aria-hidden="true"><div class="arch"><div class="group" id="still-life"></div></div></div>
     </section>
     <section id="collection" hidden>
-      <div class="title-row"><div><p class="kicker">Personal collection</p><h1>Wine <i>rack.</i></h1><p id="summary"></p></div><button id="ask" class="primary">Ask Codex</button></div>
+      <div class="title-row"><div><p class="kicker">Personal collection</p><h1>Wine <i>rack.</i></h1><p id="summary"></p></div><button id="ask" class="primary">Ask My Cellar</button></div>
       <div class="tools"><label>Find a wine<input type="search" id="search" placeholder="Winery, wine, vintage…"></label><div id="filters"></div><button id="clear">Reset</button></div>
       <div class="rack-meta"><span id="result" role="status"></span><button id="refresh">Refresh</button></div>
       <p id="update" role="status"></p><div id="rack"></div>
@@ -39,5 +39,22 @@
   </main>
   <footer><span>Wine Rack</span><span>joshcodes</span></footer>
   <dialog id="details"><button class="close" aria-label="Close wine details">×</button><div id="detail-content"></div></dialog>
-  <dialog id="chat"><button class="close" aria-label="Close Codex">×</button><p class="kicker">Wine Rack</p><h2>Ask <i>Codex.</i></h2><p id="chat-context"></p><div id="pair-controls"><button id="pair">Connect local Codex</button><p>Run <code>npm run companion</code> in the Wine Rack folder on this computer, then connect using your ChatGPT sign-in.</p></div><div id="conversation" role="log" aria-live="polite"></div><form id="question-form"><label for="question">Question about your cellar</label><textarea id="question" rows="3" maxlength="2000" required placeholder="Which wines are in their drinking window?"></textarea><button class="primary" id="send">Ask Codex</button></form><p id="chat-status" role="status"></p></dialog>
-</body></html>
+  <dialog id="chat" aria-labelledby="cellar-chat-title">
+    <button class="close" aria-label="Close Ask My Cellar">×</button>
+    <h2 id="cellar-chat-title">Ask <i>My Cellar.</i></h2>
+    <p id="chat-context"></p>
+    <div class="cellar-actions">
+      <button type="button" id="suggest-pairing">Pair with dinner</button>
+      <button type="button" id="usage-remaining" aria-controls="usage-status">Usage remaining</button>
+    </div>
+    <p id="usage-status" role="status"></p>
+    <div id="conversation" role="log" aria-live="polite"></div>
+    <form id="question-form">
+      <label for="question">Question about your cellar</label>
+      <textarea id="question" rows="3" maxlength="2000" required placeholder="How many Rutherford bottles do I have?"></textarea>
+      <button class="primary" id="send">Ask</button>
+    </form>
+    <p id="chat-status" role="status"></p>
+  </dialog>
+</body>
+</html>

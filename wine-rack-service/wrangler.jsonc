@@ -1,0 +1,12 @@
+{
+  "name": "ask-cellar",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{ "binding": "CELLAR", "service": "wine-rack" }],
+  "durable_objects": {
+    "bindings": [{ "name": "CELLAR_USAGE", "class_name": "CellarUsage" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CellarUsage"] }]
+}

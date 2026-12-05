@@ -1,0 +1,26 @@
+# Ask My Cellar
+
+The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Worker. The latter still handles cellar passwords, stock, history, and the live Google Sheets inventory. Their service binding keeps the inventory fetch and credential forwarding within the same Cloudflare account. The browser signs in again when it first switches to the new Worker hostname.
+
+## Activate on Cloudflare
+
+1. In the Personal OpenAI API organization, create the **Wine Rack** project with Global residency. In the project's Limits, set a monthly budget of **$5** and enable **Enforce a hard limit**. Create a dedicated project key with access to GPT-5.4 mini Responses API generation and input token counting. [OpenAI project settings](https://platform.openai.com/settings/organization/projects)
+2. In the Cloudflare account that owns the `wine-rack` Worker, deploy `ask-cellar`. Run these commands from the repository root with Node 24 and the locked dependencies installed.
+
+   ```sh
+   npx wrangler deploy --config wine-rack-service/wrangler.jsonc
+   npx wrangler secret put OPENAI_API_KEY --config wine-rack-service/wrangler.jsonc
+   ```
+
+   Enter the key only when prompted by Wrangler, or set `OPENAI_API_KEY` as a **Secret** in the new Worker's Cloudflare settings. The frontend expects `https://ask-cellar.joshcodes-ai.workers.dev`.
+3. Verify that the new Worker returns HTTP 401 for an unauthenticated `GET /api/inventory`, then publish the frontend commit. Sign in to the Wine Rack and run the two smoke checks below.
+
+## Verify
+
+- Ask “How many Rutherford bottles do I have, and where are they?” Compare the on-hand total and locations with a Rutherford search in the rack. Open one of the bottle links.
+- Ask “Pick a Cab Franc I actually own for dinner, and tell me where to grab it.” Open the suggested bottle and compare the quantity and storage location. **Pair with dinner** starts a draft you can finish with the meal.
+- Select **Usage remaining**. It shows the Worker’s $5 monthly allowance, cost recorded from Responses, and any unsettled reservations. It does not read the API organization’s grant balance.
+
+The Worker allows five questions per minute for the existing shared cellar account. It reserves spend in a Durable Object before each generation and settles from reported input, cached input, and output tokens. Its allowance resets each calendar month in UTC. If generation may have been billed and usage is unavailable, its reservation remains held for that month. The project hard limit covers activity outside this Worker and applies subject to OpenAI’s billing enforcement delay.
+
+Run `npm run test:cellar` to exercise the Worker in a local Cloudflare runtime with fixture inventory and simulated OpenAI responses. The tests use no API credits.

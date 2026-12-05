@@ -1,5 +1,3 @@
-const label=w=>[w.producer,w.name,w.year,w.location,w.shelf].filter(Boolean).join(' · ');
-
 export function setupStock({el,requestApi,session,onExpired,onSaved}) {
   let busy=false;
   const receipts=new Map();
@@ -55,12 +53,5 @@ export function setupStock({el,requestApi,session,onExpired,onSaved}) {
       details.append(summary,field,applyButton(w,'set',()=>input.valueAsNumber,'Save corrected count',done));
       panel.append(details);return panel;
     },
-    proposal(w,action,amount,done){
-      const box=el('div',null,'stock-panel');
-      const target=action==='open'?w.quantity-amount:amount;
-      box.append(el('strong',label(w)),el('p','On hand: '+w.quantity+' → '+target+' bottles.'),
-        applyButton(w,action,()=>amount,action==='open'?'Confirm opening '+amount:'Confirm count of '+amount,done));
-      return box;
-    }
   };
 }

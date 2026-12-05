@@ -1,15 +1,15 @@
-import {setupChat} from './chat.js';
+import {setupCellarChat} from './cellar-chat.js';
 import {setupStock} from './stock-controls.js';
 import {setupHistory} from './history-view.js?v=history-details';
 import {bottlePhotoUrl,findBottlePhoto} from './bottle-photos.js';
 
 const $ = id => document.getElementById(id);
 const hostedOnPages = ['https://www.joshcodes.ai','https://joshcodes.ai'].includes(location.origin);
-const api = new URL('/api/',hostedOnPages ? 'https://wine-rack.joshcodes-ai.workers.dev' : location.origin);
+const api = new URL('/api/',hostedOnPages ? 'https://ask-cellar.joshcodes-ai.workers.dev' : location.origin);
 function requestApi(path,options) {
   return fetch(new URL(path,api),{...options,credentials:'include',redirect:'error'});
 }
-let wines = [], visible = [], synced = '', loadNumber = 0;
+let wines = [], synced = '', loadNumber = 0;
 let sessionActive = false, sessionGeneration = 0;
 const filters = {location:'Location',color:'Color',type:'Type',grape:'Varietal',year:'Vintage'};
 const controls = {};
@@ -63,7 +63,7 @@ const count = (n,word) => n+' '+word+(n===1?'':'s');
 function renderRack() {
   const search = $('search').value.trim().toLocaleLowerCase();
   const onHand=wines.filter(w => w.quantity>0);
-  visible = availableWines().filter(w => Object.entries(controls).every(([k,c])=>!c.value || (w[k] || 'Unspecified')===c.value)
+  const visible = availableWines().filter(w => Object.entries(controls).every(([k,c])=>!c.value || (w[k] || 'Unspecified')===c.value)
     && [w.producer,w.name,w.year,w.type,w.grape,w.region,w.country,w.appellation,w.location,w.shelf].join(' ').toLocaleLowerCase().includes(search));
   $('summary').textContent=count(sum(onHand),'bottle')+' on hand · '+count(onHand.length,'wine');
   $('result').textContent=(availability.value==='out'?count(visible.length,'out-of-stock wine'):count(sum(visible),'bottle'))+' shown';
@@ -150,7 +150,7 @@ const stock=setupStock({el,requestApi,session:()=>sessionActive ? sessionGenerat
   await load();
   if(sessionActive)statusLine().textContent='Bottle change saved. '+statusLine().textContent;
 }});
-const chat=setupChat({getData:()=>({wines,visibleIds:visible.map(w=>w.id)}),el,stock});
+const chat=setupCellarChat({$,el,requestApi,onExpired:()=>lock('Enter the cellar password to continue.')});
 const historyView=setupHistory({el,$,showWine});
 const showingHistory=()=>location.hash==='#history';
 const refreshButton=() => $(showingHistory() ? 'history-refresh' : 'refresh');
@@ -171,13 +171,21 @@ function showPage() {
     else link.removeAttribute('aria-current');
   }
 }
-window.addEventListener('hashchange',()=>{showPage();void load(!sessionActive);});
+let pendingBottleLink = location.hash.startsWith('#wine=');
+window.addEventListener('hashchange',()=>{
+  pendingBottleLink = location.hash.startsWith('#wine=');
+  showPage();
+  void load(!sessionActive);
+});
+$('details').addEventListener('close',()=>{
+  if (location.hash.startsWith('#wine=')) history.replaceState(null,'','#rack');
+});
 $('ask').onclick=()=>chat.open();
 $('search').oninput=renderRack;
 $('clear').onclick=()=>{availability.value='on';fillFilters();for (const c of Object.values(controls)) c.value='';$('search').value='';renderRack();};
 for (const d of document.querySelectorAll('dialog')) d.querySelector('.close').onclick=()=>d.close();
 function lock(message='') {
-  sessionActive=false;sessionGeneration++;wines=[];visible=[];loadNumber++;
+  sessionActive=false;sessionGeneration++;wines=[];loadNumber++;
   availability.value='on';stock.clear();
   chat.clear();$('details').close();$('detail-content').replaceChildren();$('rack').replaceChildren();
   $('search').value='';fillFilters();historyView.clear();synced='';historySynced='';showPage();
@@ -228,6 +236,16 @@ async function load(restore=false) {
     status.textContent='Synced with Google Sheets at '+time+'.';
     if (history && !inventory?.wines) status.textContent+=' Bottle details could not load. Select Refresh to retry.';
     showPage();
+    if (pendingBottleLink) {
+      pendingBottleLink = false;
+      const wine = wines.find(w => '#wine=' + encodeURIComponent(w.id) === location.hash);
+      if (wine) {
+        if ($('chat').open) $('chat').close();
+        showWine(wine);
+      } else {
+        status.textContent = 'This wine entry is no longer in the inventory.';
+      }
+    }
   } catch (error) {
     if(current!==loadNumber)return;
     const msg=error.message || 'Could not reach Google Sheets.';
