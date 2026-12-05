@@ -29,7 +29,6 @@
 
 ## Core task/data logic
 - [`lifetree/logic.js`](/home/jbk/lightbeamsoup.github.io/lifetree/logic.js): recurring-date math, task ordering, history feed derivation, widget completion helpers, skip logic, and logical task identity.
-- [`lifetree/logic.test.js`](/home/jbk/lightbeamsoup.github.io/lifetree/logic.test.js): Node test coverage for the logic module.
 
 ## Tree assets
 - [`lifetree/images/oak-tree-hub.svg`](/home/jbk/lightbeamsoup.github.io/lifetree/images/oak-tree-hub.svg): default tree art.
@@ -71,4 +70,3 @@
 - `node --check lifetree/app.js`
 - `node --check lifetree/modules/*.js`
 - `node --check lifetree/widgets/*.js`
-- `node --test lifetree/logic.test.js`
