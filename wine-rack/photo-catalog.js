@@ -43,6 +43,13 @@ export const photoCatalog = [
     ],
   },
   {
+    producer: "3 Steves Winery",
+    names: ["Townsend Ranch Sangiovese"],
+    photos: [
+      {vintage: "2022", file: "townsend-ranch-reserve-sangiovese-2022", source: "https://vinoshipper.com/shop/3_steves_winery/townsend_ranch_sangiovese_155331"},
+    ],
+  },
+  {
     producer: "Albatross Ridge",
     names: ["Brut Rosé Sparkling Wine"],
     photos: [
@@ -61,9 +68,30 @@ export const photoCatalog = [
   },
   {
     producer: "Arroyo Cellars",
+    names: ["Cabernet Sauvignon", "Cabernet"],
+    photos: [
+      {vintage: "2016", file: "arroyo-cellars-cabernet-sauvignon-2016", source: "https://www.vivino.com/en/arroyo-cellars-cabernet-sauvignon/w/7679565"},
+    ],
+  },
+  {
+    producer: "Arroyo Cellars",
+    names: ["Merlot"],
+    photos: [
+      {vintage: "2016", file: "arroyo-cellars-merlot-2016", source: "https://www.vivino.com/en/arroyo-cellars-merlot/w/7679550"},
+    ],
+  },
+  {
+    producer: "Arroyo Cellars",
     names: ["Zinfandel"],
     photos: [
       {vintage: "2015", file: "arroyo-cellars-zinfandel-2015", source: "https://www.vivino.com/en/arroyo-cellars-zinfindel/w/7651347"},
+    ],
+  },
+  {
+    producer: "BACA Wines",
+    names: ["Tug O' War Zinfandel"],
+    photos: [
+      {vintage: "", file: "baca-wines-tug-o-war-zinfandel", source: "https://bacawines.com/products/2023-baca-tug-o-war-zinfandel"},
     ],
   },
   {
@@ -288,6 +316,13 @@ export const photoCatalog = [
     ],
   },
   {
+    producer: "McGrail Vineyards and Winery",
+    names: ["Austin James Cabernet"],
+    photos: [
+      {vintage: "2023", file: "mcgrail-vineyards-austin-james-cabernet-2023", source: "https://shop.mcgrailvineyards.com/products/2023-austin-james-cabernet"},
+    ],
+  },
+  {
     producer: "Michel Foch",
     names: ["Blanc de Blancs"],
     photos: [
@@ -332,6 +367,20 @@ export const photoCatalog = [
   },
   {
     producer: "Steven Kent Winery",
+    names: ["Cab Franc Blanc", "Cabernet Franc Blanc"],
+    photos: [
+      {vintage: "2025", file: "steven-kent-winery-cab-franc-blanc-2025", source: "https://stevenkent.orderport.net/product-details/0290/2025-cab-franc-blanc"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
+    names: ["Cabernet Franc"],
+    photos: [
+      {vintage: "2022", file: "steven-kent-winery-cabernet-franc-2022", source: "https://pleasethepalate.com/cabernet-franc-finds-its-champion-in-livermore-valley-with-steven-kent-winery/"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
     names: ["Elements"],
     photos: [
       {vintage: "2024", file: "steven-kent-winery-elements-2024", source: "https://stevenkent.orderport.net/product-details/0278/2024-elements-cabernet-franc-livermore-valley"},
@@ -339,8 +388,16 @@ export const photoCatalog = [
   },
   {
     producer: "Steven Kent Winery",
+    names: ["Home Ranch", "Home Ranch Cabernet Sauvignon"],
+    photos: [
+      {vintage: "2013", file: "steven-kent-winery-home-ranch-cabernet-sauvignon-2013", source: "https://californiawinesandwineries.com/2021/04/22/2013-steven-kent-winery-cabernet-sauvignon-home-ranch/"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
     names: ["L'Autre Côté"],
     photos: [
+      {vintage: "2022", file: "steven-kent-winery-l-autre-cote-2022", source: "https://californiawinesandwineries.com/2026/07/26/steven-kent-mirassou-focused-vision-for-cabernet-franc-cabernet-sauvignon/"},
       {vintage: "2023", file: "steven-kent-winery-l-autre-cote-2023", source: "https://stevenkent.orderport.net/product-details/0267/2023-lautre-cote--livermore-valley"},
     ],
   },
@@ -349,6 +406,7 @@ export const photoCatalog = [
     names: ["Lineage"],
     photos: [
       {vintage: "", file: "steven-kent-winery-lineage", source: "https://www.stevenkent.com/product/17-lineage-red-wine-750ml-livermore-valley/"},
+      {vintage: "2016", file: "steven-kent-winery-lineage-2016", source: "https://californiawinesandwineries.com/2020/01/04/2016-lineage-wine-a-great-wine-and-unusual-food-pairing/"},
       {vintage: "2017", file: "steven-kent-winery-lineage-2017", source: "https://www.wine.com/product/steven-kent-lineage-2017/754696"},
     ],
   },
@@ -364,7 +422,29 @@ export const photoCatalog = [
     producer: "Steven Kent Winery",
     names: ["Steel", "STEEL Cabernet Franc"],
     photos: [
+      {vintage: "2023", file: "steven-kent-winery-steel-2023", source: "https://californiawinesandwineries.com/2025/07/22/a-tasting-experience-and-conversation-with-steven-mirassou-at-steven-kent-winery/"},
       {vintage: "2024", file: "steven-kent-winery-steel-2024", source: "https://natlawreview.com/press-releases/steven-kent-winery-furthers-cab-franc-mission-release-elements-series"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
+    names: ["Sparkling Barbera"],
+    photos: [
+      {vintage: "NV", file: "steven-kent-winery-sparkling-barbera-nv", source: "https://stevenkent.orderport.net/product-details/0537/sparkling-barbera"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
+    names: ["SVS Cabernet Franc - Santa Cruz Mountains"],
+    photos: [
+      {vintage: "2022", file: "steven-kent-winery-svs-cabernet-franc-santa-cruz-mountains-2022", source: "https://californiawinesandwineries.com/2025/07/22/a-tasting-experience-and-conversation-with-steven-mirassou-at-steven-kent-winery/"},
+    ],
+  },
+  {
+    producer: "Steven Kent Winery",
+    names: ["SVS Ghielmetti Cabernet Franc", "Ghielmetti Vineyard Cabernet Franc"],
+    photos: [
+      {vintage: "2022", file: "steven-kent-winery-svs-ghielmetti-cabernet-franc-2022", source: "https://californiawinesandwineries.com/2025/07/22/a-tasting-experience-and-conversation-with-steven-mirassou-at-steven-kent-winery/"},
     ],
   },
   {
