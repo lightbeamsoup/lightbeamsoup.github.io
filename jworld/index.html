@@ -12,6 +12,11 @@
 #remember{min-height:0;width:18px;height:18px;vertical-align:middle;accent-color:#00695e;margin:0 6px 0 0}
 label[for=remember]{margin:4px 0 16px}
 #filter{min-width:min(100%,210px)}
+.history-volume {display:block}
+.history-volume img {width:100%;max-width:600px;display:block;margin:16px auto}
+.history-volume summary {cursor:pointer;font-weight:650}
+.history-volume blockquote {margin:16px 0;padding:10px 16px;border-left:4px solid #6bc6b4;background:#eaf8f2}
+#volumes button[aria-pressed=true] {background:#075d58;color:white}
 </style>
 </head>
 <body>
@@ -29,6 +34,7 @@ label[for=remember]{margin:4px 0 16px}
 <p id="message" role="alert"></p>
 <section id="library" hidden>
 <div class="bar"><h2>The Puddle</h2><button id="exit">Sign out</button></div>
+<div class="bar" id="volumes"><button id="records">Field notes</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
 <div class="bar"><select id="worlds" aria-label="Universe"></select><input type="search" id="filter" placeholder="Search Field notes and stories" aria-label="Search"><select id="order" aria-label="Reading order" autocomplete="off"><option value="new">Newest first</option><option value="old">Oldest first</option></select><button id="refresh">Refresh</button><button id="export">Export JSON</button></div>
 <small id="count" aria-live="polite"></small><div id="feed"></div>
 </section>
@@ -43,7 +49,7 @@ const add=(box,tag,text,cls)=>{
   const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;
   box.append(node);return node;
 };
-let token="",timer,events=[],stories=[],generation=0;
+let token="",timer,events=[],stories=[],generation=0,volume="records",laws=[];
 // Keep half of the random credential off the static site's HTTP requests.
 const key="__Secure-jworld-reader";
 function stored(){
@@ -69,9 +75,60 @@ async function request(op,data){
   if(!response.ok)throw Error("Unable to load the latest edition. Please try again.");
   return response.json();
 }
+async function chooseVolume(id){
+  volume=id;$("filter").value="";
+  if(id==="laws" && !laws.length){
+    const session=token;
+    $("count").textContent="Opening the chronicle…";$("feed").replaceChildren();
+    try{
+      const data=await request("read",{chronicle:true});
+      if(session!==token)return;
+      laws=data.articles||[];
+    }catch(e){if(token===session)failure(e);return;}
+  }
+  render();
+}
+for(const id of ["records","shores","laws"])$(id).onclick=()=>chooseVolume(id);
 function render(){
   const term=$("filter").value.toLowerCase().trim(),feed=$("feed");
   feed.replaceChildren();
+  for(const id of ["records","shores","laws"])$(id).setAttribute?.("aria-pressed",String(volume===id));
+  if(volume==="laws"){
+    const matches=laws.filter(a=>[a.title,a.release,a.account,a.legend,a.reason].join(" ").toLowerCase().includes(term));
+    for(const a of $("order").value==="old"?matches.reverse():matches){
+      const card=add(feed,"article","","history-volume");
+      add(card,"small","Great Upheavals · "+a.release);
+      add(card,"h3",a.title);
+      const pic=add(card,"img","");pic.alt=a.alt;pic.src="data:image/svg+xml;base64,"+a.image;
+      add(card,"p",a.account);
+      add(card,"blockquote","Legend · "+a.legend);
+      const details=add(card,"details","");add(details,"summary","Why the law changed");add(details,"p",a.reason);
+    }
+    $("count").textContent=matches.length+" of "+laws.length+" upheavals · Across universes";
+    return;
+  }
+  if(volume==="shores"){
+    const places=["Sunlit Pool","Cool Refuge","Algae Shelf","Deep Hollow"];
+    let shown=0;
+    for(const [i,name] of places.entries()){
+      const rows=events.filter(e=>i===0?!places.slice(1).some(p=>e.title.startsWith(p+" · ")):
+        e.title.includes(name)||e.body.includes(name)||(i===1 && ["A second pool","The first ferry"].includes(e.title)));
+      const found=rows.filter(e=>[name,e.title,e.body].join(" ").toLowerCase().includes(term));
+      if(!found.length)continue;
+      shown++;
+      const card=add(feed,"article","","history-volume");
+      add(card,"small","Local history · "+rows.length+" observations");add(card,"h3",name);
+      for(const e of $("order").value==="old"?found:found.reverse()){
+        const box=add(card,"details","");
+        add(box,"summary","Life "+e.age+" · Tide "+e.tide+" · "+e.title);
+        add(box,"p",e.body);
+        const link=add(box,"a","View original record");link.href="#entry-"+e.index;
+        link.onclick=()=>chooseVolume("records");
+      }
+    }
+    $("count").textContent=shown+(shown===1?" place":" places")+" in the archive";
+    return;
+  }
   let n=0;
   for(const e of $("order").value==="old"?events:events.slice().reverse()){
     const accounts=stories.filter(s=>s.focus===e.index);
@@ -118,6 +175,7 @@ function render(){
   $("count").textContent=n+" of "+events.length+" observations";
 }
 function reset(){
+  laws=[];volume="records";
   generation++;clearTimeout(timer);token="";events=[];stories=[];
   $("login").hidden=false;$("library").hidden=true;
   $("worlds").replaceChildren();$("feed").replaceChildren();$("filter").value="";$("count").textContent="";
