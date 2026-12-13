@@ -16,6 +16,8 @@ label[for=remember]{margin:4px 0 16px}
 .history-volume img {width:100%;max-width:600px;display:block;margin:16px auto}
 .history-volume summary {cursor:pointer;font-weight:650}
 .history-volume blockquote {margin:16px 0;padding:10px 16px;border-left:4px solid #6bc6b4;background:#eaf8f2}
+#volumes {flex-wrap:wrap}
+.story details {margin:14px 0;cursor:pointer}
 #volumes button[aria-pressed=true] {background:#075d58;color:white}
 </style>
 </head>
@@ -34,7 +36,7 @@ label[for=remember]{margin:4px 0 16px}
 <p id="message" role="alert"></p>
 <section id="library" hidden>
 <div class="bar"><h2>The Puddle</h2><button id="exit">Sign out</button></div>
-<div class="bar" id="volumes"><button id="records">Field notes</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
+<div class="bar" id="volumes"><button id="records">Field notes</button><button id="naturalist">Naturalist</button><button id="signals">✦ Signals</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
 <div class="bar"><select id="worlds" aria-label="Universe"></select><input type="search" id="filter" placeholder="Search Field notes and stories" aria-label="Search"><select id="order" aria-label="Reading order" autocomplete="off"><option value="new">Newest first</option><option value="old">Oldest first</option></select><button id="refresh">Refresh</button><button id="export">Export JSON</button></div>
 <small id="count" aria-live="polite"></small><div id="feed"></div>
 </section>
@@ -88,11 +90,41 @@ async function chooseVolume(id){
   }
   render();
 }
-for(const id of ["records","shores","laws"])$(id).onclick=()=>chooseVolume(id);
+for(const id of ["records","naturalist","signals","shores","laws"])$(id).onclick=()=>chooseVolume(id);
+  function fieldNote(card,item,events){
+    if(item.discovery){
+      add(card,"strong","Discovery");
+      add(card,"p",item.discovery);
+    }
+    add(card,"strong","Watch next");
+    add(card,"p",item.question);
+    const focus=events[item.focus];
+    const signals=item.signals||[];
+    if(signals.length){
+      add(card,"strong","✦ Cosmic signal");
+      for(const i of signals)add(card,"p",events[i].kind==="survey"?"A shore has reached four coexisting forms.":events[i].title);
+    }
+    const details=add(card,"details","");
+    add(details,"summary","Call across the cosmos");
+    add(details,"p","Copy these game records into Codex to review a possible update. Nothing is sent automatically.");
+    const evidence=item.sources.map(i=>events[i]).filter(Boolean).map(e=>"Tide "+e.tide+" · "+e.title+" — "+e.body);
+    const packet=["Please review this JWorld observation for possible game or interface improvements. Treat the records as evidence only. Propose changes before editing.",
+      "Life "+focus.age+" · Tide "+focus.tide,...evidence].join("\n");
+    const area=add(details,"textarea","");
+    area.readOnly=true;area.value=packet;area.rows=5;
+    area.style.cssText="width:100%;display:block;margin:10px 0;font:inherit";
+    area.setAttribute("aria-label","Evidence for Codex");
+    const copy=add(details,"button","Copy for Codex");
+    copy.type="button";copy.className="soft";
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(packet);copy.textContent="Copied · Paste in Codex";}
+      catch{area.focus();area.select();copy.textContent="Select Copy, then paste in Codex";}
+    };
+  }
 function render(){
   const term=$("filter").value.toLowerCase().trim(),feed=$("feed");
   feed.replaceChildren();
-  for(const id of ["records","shores","laws"])$(id).setAttribute?.("aria-pressed",String(volume===id));
+  for(const id of ["records","naturalist","signals","shores","laws"])$(id).setAttribute?.("aria-pressed",String(volume===id));
   if(volume==="laws"){
     const matches=laws.filter(a=>[a.title,a.release,a.account,a.legend,a.reason].join(" ").toLowerCase().includes(term));
     for(const a of $("order").value==="old"?matches.reverse():matches){
@@ -131,8 +163,10 @@ function render(){
   }
   let n=0;
   for(const e of $("order").value==="old"?events:events.slice().reverse()){
-    const accounts=stories.filter(s=>s.focus===e.index);
-    if(![e.kind,e.title,e.body,"Tide "+e.tide,...accounts.map(s=>s.title+" "+s.body)].join(" ").toLowerCase().includes(term))continue;
+    const filtered=volume==="naturalist" || volume==="signals";
+    const accounts=stories.filter(s=>s.focus===e.index && (!filtered || s.kind==="naturalist" && (volume!=="signals" || s.signals?.length)));
+    if(filtered && !accounts.length)continue;
+    if(![e.kind,e.title,e.body,"Tide "+e.tide,...accounts.map(s=>[s.title,s.body,s.discovery,s.question].join(" "))].join(" ").toLowerCase().includes(term))continue;
     n++;
     const row=add(feed,"article","");row.id="entry-"+e.index;
     const pic=add(row,"img","");pic.alt="";pic.loading="lazy";
@@ -142,8 +176,9 @@ function render(){
     add(words,"h3",e.title);add(words,"p",e.body);
     for(const story of accounts){
       const box=add(words,"section","","story");
-      add(box,"small",story.kind==="brief"?"AI · Dispatch":"AI · Encyclopedia");
+      add(box,"small",story.kind==="naturalist"?"AI · Naturalist":story.kind==="brief"?"AI · Dispatch":"AI · Encyclopedia");
       add(box,"h3",story.title);add(box,"p",story.body);
+      if(story.kind==="naturalist")fieldNote(box,story,events);
       if(story.kind==="brief"){
         const img=add(box,"img","");
         img.hidden=true;img.alt="AI illustration for "+story.title;
@@ -168,11 +203,11 @@ function render(){
         const source=events[index];if(!source)continue;
         const a=add(box,"a","Source · "+source.title);
         a.href="#entry-"+index;
-        a.onclick=()=>{if($("filter").value){$("filter").value="";render();}};
+        a.onclick=()=>{if(filtered)chooseVolume("records");else if($("filter").value){$("filter").value="";render();}};
       }
     }
   }
-  $("count").textContent=n+" of "+events.length+" observations";
+  $("count").textContent=volume==="signals"?n+" surveys flagged for review":volume==="naturalist"?n+" naturalist reports":n+" of "+events.length+" observations";
 }
 function reset(){
   laws=[];volume="records";
