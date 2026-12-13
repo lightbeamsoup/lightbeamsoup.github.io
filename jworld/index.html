@@ -87,6 +87,26 @@ function render(){
       const box=add(words,"section","","story");
       add(box,"small",story.kind==="brief"?"AI · Dispatch":"AI · Encyclopedia");
       add(box,"h3",story.title);add(box,"p",story.body);
+      if(story.kind==="brief"){
+        const img=add(box,"img","");
+        img.hidden=true;img.alt="AI illustration for "+story.title;
+        img.style.cssText="width:100%;max-width:480px;display:block;margin:12px auto";
+        const world=$("worlds").value;
+        const watcher=new IntersectionObserver(rows=>{
+          if(!rows.some(r=>r.isIntersecting))return;
+          watcher.disconnect();
+          async function loadPicture(){
+            for(let n=0;n<25 && img.isConnected && token;n++){
+              const result=await request("read",{world,picture:story.focus,prefix:story.prefix});
+              if(result.jpeg && img.isConnected){img.src="data:image/jpeg;base64,"+result.jpeg;img.hidden=false;}
+              if(result.state!=="pending")break;
+              await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+          }
+          loadPicture().catch(()=>{});
+        });
+        watcher.observe(box);
+      }
       for(const index of story.sources){
         const source=events[index];if(!source)continue;
         const a=add(box,"a","Source · "+source.title);
