@@ -28,13 +28,16 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
     if (!matches.totalEntries) return;
     const results = el('div', null, 'cellar-matches');
     const total = matches.totalBottles;
-    results.append(el('p', `${total} matching ${total === 1 ? 'bottle' : 'bottles'} on hand`));
+    const heading = matches.alternativesFor ? 'Other options on hand'
+      : picks.length ? 'Suggested from your rack'
+      : `${total} matching ${total === 1 ? 'bottle' : 'bottles'} on hand`;
+    results.append(el('p', heading));
     const list = el('ul');
     const matchingPicks = picks.length ? picks.map(id => matches.bottles.find(wine => wine.id === id)) : matches.bottles;
     for (const wine of matchingPicks) {
       if (!wine) continue;
       const item = el('li');
-      const text = [wine.producer, wine.name, wine.vintage].filter(Boolean).join(' ');
+      const text = [wine.producer, wine.name || wine.grape, wine.vintage].filter(Boolean).join(' ') || wine.id;
       const link = el('a', text);
       link.href = '#wine=' + encodeURIComponent(wine.id);
       link.addEventListener('click', event => {
@@ -45,7 +48,7 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
       list.append(item);
     }
     results.append(list);
-    if (!picks.length && matches.totalEntries > matches.bottles.length) {
+    if (!picks.length && !matches.alternativesFor && matches.totalEntries > matches.bottles.length) {
       results.append(el('p', `Showing ${matches.bottles.length} of ${matches.totalEntries} matching wine entries.`));
     }
     log.append(results);

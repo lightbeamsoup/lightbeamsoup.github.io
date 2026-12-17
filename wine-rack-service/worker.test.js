@@ -7,6 +7,7 @@ import {BUDGET, usageMonth} from './usage.js';
 const SITE = 'https://www.joshcodes.ai';
 const WORKER = 'https://ask-cellar.joshcodes-ai.workers.dev';
 const cookie = 'cellar_session=fixture';
+const lookupPlan = {intent: 'lookup', query: '', color: 'any', prefer: [], groupBy: 'none', sort: 'default'};
 const wines = [
   {id: 'W-A', name: 'Rutherford', producer: 'Test Winery', year: '2022', quantity: 3, location: 'Wine Fridge', shelf: 'Top', notes: 'Private'},
   {id: 'W-B', name: 'Rutherford', producer: 'Test Winery', year: '2021', quantity: 1, location: 'Rack'},
@@ -14,13 +15,13 @@ const wines = [
   {id: 'W-D', name: 'Estate Reserve', producer: 'Test Winery', grape: 'Cabernet Franc', year: '2023', quantity: 2, location: 'Wine Fridge', shelf: 'Bottom'},
 ];
 
-function fixture(t, {key = 'fixture-key', fetchModel} = {}) {
+function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel} = {}) {
   const upstream = [];
   const model = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
     name: 'ask-cellar-test',
     modulesRoot: fileURLToPath(new URL('.', import.meta.url)),
-    modules: ['worker.js', 'cellar.js', 'usage.js'].map(name => ({
+    modules: ['worker.js', 'cellar.js', 'inventory.js', 'usage.js'].map(name => ({
       type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)),
     })),
     compatibilityDate: '2026-10-30',
@@ -37,7 +38,7 @@ function fixture(t, {key = 'fixture-key', fetchModel} = {}) {
           }});
         }
         if (request.headers.get('Cookie') !== cookie) return Response.json({}, {status: 401});
-        return Response.json({wines});
+        return Response.json({wines: inventory});
       },
     },
     async outboundService(request) {
@@ -54,7 +55,8 @@ function fixture(t, {key = 'fixture-key', fetchModel} = {}) {
       if (args.tool_choice !== 'none') return Response.json({
         status: 'completed', usage,
         output: [{type: 'function_call', name: 'search_inventory', call_id: 'fixture-call',
-          arguments: JSON.stringify({query: pairing ? 'Cab Franc' : 'Rutherford'})}],
+          arguments: JSON.stringify({...lookupPlan, intent: pairing ? 'recommend' : 'lookup',
+            query: pairing ? 'Cab Franc' : 'Rutherford'})}],
       });
       const answer = pairing ? 'The 2023 Estate Reserve would work with dinner.' : 'There are four bottles on hand.';
       return Response.json({status: 'completed', usage, output: [{type: 'message', content: [{
@@ -145,4 +147,80 @@ test('a missing key disables the feature and a failed generation keeps its reser
   assert.equal(usage.spent, 0);
   assert(usage.reserved > 0);
   assert.equal(usage.remaining, BUDGET - usage.reserved);
+});
+
+test('a casual sip and rich red follow-up get live, relevant bottle choices across the rack', async t => {
+  const inventory = [
+    ...Array.from({length: 24}, (_, i) => ({id: 'W-' + i, grape: 'Pinot Noir', color: 'Red', quantity: 1})),
+    {id: 'white', name: 'Chardonnay', color: 'White', quantity: 2},
+    {id: 'gone', name: 'Syrah', color: 'Red', quantity: 0},
+    {id: 'merlot', producer: 'BDX', name: 'Merlot', grape: 'Merlot', year: '2023', color: 'Red',
+      type: 'Still', region: 'Livermore Valley', quantity: 2, location: 'Rack', shelf: 'B',
+      notes: 'Private', tastings: [{comment: 'Private'}], source: 'Private', price: 'Private'},
+  ];
+  const opening = 'Just for a late night sip';
+  const followUp = 'A rich red';
+  const {request, model, upstream} = fixture(t, {inventory, fetchModel(request, args) {
+    if (request.url.endsWith('/input_tokens')) return Response.json({input_tokens: 1800});
+    const usage = {input_tokens: 1800, output_tokens: 90};
+    const red = args.input.some(item => item.content === followUp);
+    if (args.tool_choice !== 'none') {
+      const plan = {...lookupPlan, intent: 'recommend', color: red ? 'red' : 'any',
+        prefer: red ? ['Syrah', 'Merlot', 'Cabernet Sauvignon'] : ['Chardonnay', 'Pinot Noir']};
+      return Response.json({status: 'completed', usage, output: [
+        {type: 'function_call', name: 'search_inventory', call_id: 'fixture-call', arguments: JSON.stringify(plan)},
+      ]});
+    }
+    const {bottles} = JSON.parse(args.input.at(-1).output);
+    const pick = bottles[0];
+    const answer = red ? `For a rich sip, try the ${pick.vintage} ${pick.producer} ${pick.name} from ${pick.location} · ${pick.shelf}.`
+      : `Try the ${pick.name} on its own.`;
+    return Response.json({status: 'completed', usage, output: [{type: 'message', content: [{
+      type: 'output_text', text: JSON.stringify({answer, picks: [pick.id, 'gone', pick.id]}),
+    }]}]});
+  }});
+  const messages = [{role: 'user', content: opening}];
+  const send = async () => {
+    const response = await request('ask-cellar', {method: 'POST', body: {messages}});
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const first = await send();
+  assert.deepEqual(first.picks, ['white']);
+  assert.equal(first.matches.totalBottles, 28);
+  messages.push({role: 'assistant', content: first.answer}, {role: 'user', content: followUp});
+  const second = await send();
+  assert.deepEqual(upstream, [['GET', '/api/inventory'], ['GET', '/api/inventory']]);
+  assert.equal(model.length, 8);
+  assert.deepEqual(model[5].input, messages);
+  assert.deepEqual(second.picks, ['merlot']);
+  assert.match(second.answer, /2023 BDX Merlot from Rack · B/);
+  assert.equal(second.matches.totalBottles, 26);
+  assert.equal(second.matches.bottles[0].url, SITE + '/wine-rack/#wine=merlot');
+
+  const final = model.at(-1);
+  const result = JSON.parse(final.input.at(-1).output);
+  assert.equal(result.bottles.length, 20);
+  assert(result.bottles.every(bottle => bottle.color === 'Red' && bottle.quantity > 0));
+  assert.equal(result.bottles[0].region, 'Livermore Valley');
+  assert.equal(result.bottles[0].type, 'Still');
+  const picks = final.text.format.schema.properties.picks;
+  assert.equal(picks.minItems, 1);
+  assert.deepEqual(picks.items.enum, result.bottles.map(bottle => bottle.id));
+  assert(!JSON.stringify(model).includes('Private'));
+});
+
+test('unsupported breakdowns are rejected before sending any inventory to the model', async t => {
+  const {ask, model} = fixture(t, {fetchModel(request) {
+    if (request.url.endsWith('/input_tokens')) return Response.json({input_tokens: 900});
+    return Response.json({
+      status: 'completed', usage: {input_tokens: 900, output_tokens: 50},
+      output: [{type: 'function_call', name: 'search_inventory', call_id: 'fixture-call',
+        arguments: JSON.stringify({...lookupPlan, groupBy: 'notes'})}],
+    });
+  }});
+  const response = await ask('Group my wines by note');
+  assert.equal(response.status, 502);
+  assert.equal(model.length, 2);
+  assert(!JSON.stringify(model).includes('Private'));
 });

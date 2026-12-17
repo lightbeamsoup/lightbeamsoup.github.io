@@ -2,6 +2,12 @@
 
 The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Worker. The latter still handles cellar passwords, stock, history, and the live Google Sheets inventory. Their service binding keeps the inventory fetch and credential forwarding within the same Cloudflare account. The browser signs in again when it first switches to the new Worker hostname.
 
+## How questions use the rack
+
+Each turn searches fresh on-hand stock. For a lookup, the Worker calculates quantities, locations and any requested breakdown before limiting the displayed wines to 20. A missing label returns zero results.
+
+For a recommendation, the model translates the occasion, meal and style into optional grape, region or wine type preferences. The Worker ranks the whole selection, considers recorded drinking windows and makes room for different varieties. If a literal search misses, the Worker can offer alternatives within the requested color. The model can link only bottles from the returned selection. It can infer likely style from the wine details. Personal notes, tasting logs and purchase data stay out of the inventory sent to the model.
+
 ## Activate on Cloudflare
 
 1. In the Personal OpenAI API organization, create the **Wine Rack** project with Global residency. In the project's Limits, set a monthly budget of **$5** and enable **Enforce a hard limit**. Create a dedicated project key with access to GPT-5.4 mini Responses API generation and input token counting. [OpenAI project settings](https://platform.openai.com/settings/organization/projects)
@@ -13,10 +19,12 @@ The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Wor
    ```
 
    Enter the key only when prompted by Wrangler, or set `OPENAI_API_KEY` as a **Secret** in the new Worker's Cloudflare settings. The frontend expects `https://ask-cellar.joshcodes-ai.workers.dev`.
-3. Verify that the new Worker returns HTTP 401 for an unauthenticated `GET /api/inventory`, then publish the frontend commit. Sign in to the Wine Rack and run the two smoke checks below.
+3. Verify that the new Worker returns HTTP 401 for an unauthenticated `GET /api/inventory`, then publish the frontend commit. Sign in to the Wine Rack and run the smoke checks below.
 
 ## Verify
 
+- Ask “Just for a late night sip” and follow up with “A rich red”. Check for a specific bottle, a reason it would work on its own, and a link to the corresponding on-hand red if one is available.
+- Ask “Which grapes do I have the most bottles of?” Compare the leading counts with the rack’s varietal filter.
 - Ask “How many Rutherford bottles do I have, and where are they?” Compare the on-hand total and locations with a Rutherford search in the rack. Open one of the bottle links.
 - Ask “Pick a Cab Franc I actually own for dinner, and tell me where to grab it.” Open the suggested bottle and compare the quantity and storage location. **Pair with dinner** starts a draft you can finish with the meal.
 - Select **Usage remaining**. It shows the Worker’s $5 monthly allowance, cost recorded from Responses, and any unsettled reservations. It does not read the API organization’s grant balance.

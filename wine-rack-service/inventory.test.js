@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {searchInventory} from './inventory.js';
+
+const year = new Date().getUTCFullYear();
+const wines = [
+  {id: 'white', name: 'Redwood', color: 'White', grape: 'Chardonnay', quantity: 5},
+  {id: 'pinot', grape: 'Pinot Noir', color: 'Red', quantity: 3},
+  {id: 'merlot', name: 'BDX Merlot', grape: 'Merlot', color: 'Red', year: '2023',
+    from: year - 1, until: year + 1, peak: year, quantity: 1, location: 'Rack', shelf: 'A'},
+  {id: 'future', grape: 'Syrah', color: 'Red', from: year + 4, quantity: 4},
+  {id: 'gone', name: 'Bordeaux Merlot', grape: 'Merlot', color: 'Red', quantity: 0},
+  {id: 'invalid', color: 'Red', quantity: 0.5},
+];
+const rich = {intent: 'recommend', color: 'red', prefer: ['Malbec', 'Syrah', 'Merlot']};
+
+test('a style ranks available wines without filtering on inferred grapes or tasting notes', () => {
+  const matches = searchInventory(wines, '', rich);
+  assert.deepEqual(matches.bottles.map(wine => wine.id), ['merlot', 'pinot', 'future']);
+  assert.equal(matches.totalBottles, 8);
+  assert.equal(matches.bottles[0].peak, year);
+  assert.equal(matches.alternativesFor, undefined);
+  assert.equal(searchInventory(wines, '', {...rich, prefer: ['Malbec']}).totalBottles, 8);
+  assert.equal(searchInventory(wines, '', {...rich, color: 'rose'}).totalBottles, 0);
+});
+
+test('an overly literal recommendation can recover, keeping color and flagging alternatives', () => {
+  const late = searchInventory(wines, 'late night sip', {intent: 'recommend'});
+  assert.equal(late.totalBottles, 13);
+  assert.equal(late.alternativesFor, 'late night sip');
+  const red = searchInventory(wines, 'rich red', {...rich, color: 'any'});
+  assert.equal(red.alternativesFor, 'rich red');
+  assert.equal(red.bottles[0].id, 'merlot');
+  assert(red.bottles.every(wine => wine.color === 'Red'));
+  assert.deepEqual(searchInventory([], 'rich red', rich).bottles, []);
+});
+
+test('literal lookups never substitute other bottles and required filters survive recommendations', () => {
+  const missing = searchInventory(wines, 'Malbec', {color: 'red'});
+  assert.equal(missing.totalBottles, 0);
+  assert.deepEqual(missing.bottles, []);
+  assert.equal(missing.alternativesFor, undefined);
+  assert.equal(searchInventory(wines, '2023 Bordeaux Merlot').totalBottles, 1);
+  assert.equal(searchInventory(wines, 'BDX Merlot 2019').totalBottles, 0);
+  assert.deepEqual(searchInventory(wines, 'Pinot Noir', rich).bottles.map(wine => wine.id), ['pinot']);
+});
+
+test('collection breakdowns, totals and ordering cover wines beyond the display limit', () => {
+  const rack = Array.from({length: 25}, (_, i) => ({
+    id: String(i), grape: 'Cabernet Sauvignon', year: '2022', quantity: 1, location: 'Rack',
+  }));
+  rack.push({id: 'older', grape: 'Merlot', year: '1999', until: year, quantity: 6, location: 'Fridge'});
+  rack.push({id: 'nv', year: 'NV', quantity: 1, location: 'Rack'});
+  const matches = searchInventory(rack, '', {sort: 'oldest', groupBy: 'grape'});
+  assert.equal(matches.bottles.length, 20);
+  assert.equal(matches.totalEntries, 27);
+  assert.equal(matches.totalBottles, 32);
+  assert.deepEqual(matches.locations, [{location: 'Rack', quantity: 26}, {location: 'Fridge', quantity: 6}]);
+  assert.deepEqual(matches.breakdown, {field: 'grape', totalGroups: 3, groups: [
+    {label: 'Cabernet Sauvignon', quantity: 25}, {label: 'Merlot', quantity: 6}, {label: 'Unrecorded', quantity: 1},
+  ]});
+  assert.equal(matches.bottles[0].id, 'older');
+  assert.equal(searchInventory(rack, '', {sort: 'newest'}).bottles[0].vintage, '2022');
+  assert.equal(searchInventory(rack, '', {sort: 'drinkBy'}).bottles[0].id, 'older');
+  assert.equal(searchInventory(rack, 'Cab Sauv').totalBottles, 25);
+});
