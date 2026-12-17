@@ -6,7 +6,9 @@ The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Wor
 
 Each turn searches fresh on-hand stock. For a lookup, the Worker calculates quantities, locations and any requested breakdown before limiting the displayed wines to 20. A missing label returns zero results.
 
-For a recommendation, the model translates the occasion, meal and style into optional grape, region or wine type preferences. The Worker ranks the whole selection, considers recorded drinking windows and makes room for different varieties. If a literal search misses, the Worker can offer alternatives within the requested color. The model can link only bottles from the returned selection. It can infer likely style from the wine details. Personal notes, tasting logs and purchase data stay out of the inventory sent to the model.
+For a recommendation, the model translates the occasion, meal and style into optional grape, region or wine type preferences. The Worker ranks the whole selection, considers recorded drinking windows and makes room for different varieties. If a literal search misses, the Worker can offer alternatives within the requested color. The model can link only bottles from the returned selection. It can infer likely style from the wine details.
+
+For budget questions, the Worker uses current value per bottle (Inventory column U) and falls back to average purchase price (column S) when needed. Valuation questions use only current values. Questions about what was paid use only purchase prices. The Worker skips blank, zero and invalid amounts when filtering or sorting by price. It totals on-hand quantities by source and counts bottles with unknown prices separately. Price questions send the selected numeric prices in USD and their source to the model. Other searches omit prices. Personal notes, tasting logs, receipts and transaction records stay out of the search results.
 
 ## Activate on Cloudflare
 
@@ -25,6 +27,7 @@ For a recommendation, the model translates the occasion, meal and style into opt
 
 - Ask “Just for a late night sip” and follow up with “A rich red”. Check for a specific bottle, a reason it would work on its own, and a link to the corresponding on-hand red if one is available.
 - Ask “Which grapes do I have the most bottles of?” Compare the leading counts with the rack’s varietal filter.
+- Ask “Pick a rich red under $100” and check the price and source against its bottle details. Ask “What is my cellar worth?” and check that the total includes only bottles with a current value and states the coverage.
 - Ask “How many Rutherford bottles do I have, and where are they?” Compare the on-hand total and locations with a Rutherford search in the rack. Open one of the bottle links.
 - Ask “Pick a Cab Franc I actually own for dinner, and tell me where to grab it.” Open the suggested bottle and compare the quantity and storage location. **Pair with dinner** starts a draft you can finish with the meal.
 - Select **Usage remaining**. It shows the Worker’s $5 monthly allowance, cost recorded from Responses, and any unsettled reservations. It does not read the API organization’s grant balance.

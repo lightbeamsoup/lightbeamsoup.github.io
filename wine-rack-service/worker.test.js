@@ -7,7 +7,8 @@ import {BUDGET, usageMonth} from './usage.js';
 const SITE = 'https://www.joshcodes.ai';
 const WORKER = 'https://ask-cellar.joshcodes-ai.workers.dev';
 const cookie = 'cellar_session=fixture';
-const lookupPlan = {intent: 'lookup', query: '', color: 'any', prefer: [], groupBy: 'none', sort: 'default'};
+const lookupPlan = {intent: 'lookup', query: '', color: 'any', prefer: [], groupBy: 'none', sort: 'default',
+  priceBasis: 'none', minUSD: null, maxUSD: null};
 const wines = [
   {id: 'W-A', name: 'Rutherford', producer: 'Test Winery', year: '2022', quantity: 3, location: 'Wine Fridge', shelf: 'Top', notes: 'Private'},
   {id: 'W-B', name: 'Rutherford', producer: 'Test Winery', year: '2021', quantity: 1, location: 'Rack'},
@@ -15,7 +16,7 @@ const wines = [
   {id: 'W-D', name: 'Estate Reserve', producer: 'Test Winery', grape: 'Cabernet Franc', year: '2023', quantity: 2, location: 'Wine Fridge', shelf: 'Bottom'},
 ];
 
-function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel} = {}) {
+function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel, plan} = {}) {
   const upstream = [];
   const model = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
@@ -56,7 +57,7 @@ function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel} = {}) {
         status: 'completed', usage,
         output: [{type: 'function_call', name: 'search_inventory', call_id: 'fixture-call',
           arguments: JSON.stringify({...lookupPlan, intent: pairing ? 'recommend' : 'lookup',
-            query: pairing ? 'Cab Franc' : 'Rutherford'})}],
+            query: pairing ? 'Cab Franc' : 'Rutherford', ...plan})}],
       });
       const answer = pairing ? 'The 2023 Estate Reserve would work with dinner.' : 'There are four bottles on hand.';
       return Response.json({status: 'completed', usage, output: [{type: 'message', content: [{
@@ -117,6 +118,37 @@ test('Rutherford lookup and dinner pairing use fresh on-hand matches, with serve
   const usage = await response.json();
   assert.deepEqual(usage, {budget: BUDGET, spent: 3_780_000, reserved: 0, remaining: BUDGET - 3_780_000});
   assert.equal(model.length, 8);
+});
+
+test('budget questions send only eligible prices and their sources through the model tool', async t => {
+  const inventory = [
+    {...wines[0], value: '$80.00', price: '$54.23', cost: 'Private'},
+    {...wines[1], price: 90},
+    {...wines[3], value: '$100.00', price: 50},
+    {id: 'unknown', price: 'Private', quantity: 1},
+  ];
+  const plan = {query: '', priceBasis: 'available', maxUSD: 99.99, sort: 'cheapest'};
+  const {ask, model} = fixture(t, {inventory, plan});
+  const response = await ask('Which bottles are under $100, cheapest first?');
+  assert.equal(response.status, 200);
+  const {matches} = await response.json();
+  const result = JSON.parse(model.at(-1).input.at(-1).output);
+  assert.deepEqual(result.bottles.map(w => [w.id, w.priceUSD, w.priceSource]), [
+    ['W-A', 80, 'currentValue'], ['W-B', 90, 'averagePurchase'],
+  ]);
+  assert.equal(result.prices.unknownBottles, 1);
+  assert.equal(result.prices.outsideBudget, 2);
+  assert.deepEqual(result.prices, matches.prices);
+  assert.equal(matches.totalBottles, 4);
+  assert.doesNotMatch(JSON.stringify(model), /Private|54\.23/);
+});
+
+test('invalid price plans stop before any inventory is sent', async t => {
+  for (const plan of [{minUSD: 80, maxUSD: 50}, {minUSD: -1}, {maxUSD: '50'}, {priceBasis: 'notes'}]) {
+    const {ask, model} = fixture(t, {plan});
+    assert.equal((await ask('How much?')).status, 502);
+    assert.equal(model.length, 2);
+  }
 });
 
 test('the ledger rejects concurrent reservations over budget and keeps the account rate limit', async t => {

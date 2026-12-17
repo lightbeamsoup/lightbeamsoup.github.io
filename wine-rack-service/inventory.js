@@ -6,7 +6,20 @@ const normalized = value => compact(value, 1600).normalize('NFD').replace(/\p{M}
   .replace(/\bcab(?:ernet)?\s+sauv\b/g, 'cabernet sauvignon')
   .replace(/[^a-z0-9]+/g, ' ').trim();
 
-function bottleDetails(wine) {
+// The rack can return Sheets display strings or raw numbers. Unallocated
+// mixed-pack purchases can display $0.00 even when no unit cost was entered.
+function cents(value) {
+  if (typeof value === 'string') {
+    const amount = value.trim();
+    if (!/^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(amount)) return;
+    value = Number(amount.replace(/[$,\s]/g, ''));
+  }
+  if (typeof value !== 'number') return;
+  const result = Math.round(value * 100);
+  if (Number.isSafeInteger(result) && result > 0) return result;
+}
+
+function bottleDetails(wine, priceBasis) {
   const id = compact(wine.id);
   const bottle = {
     id, producer: compact(wine.producer), name: compact(wine.name), vintage: compact(wine.year, 20),
@@ -22,7 +35,39 @@ function bottleDetails(wine) {
     const year = compact(wine[field]);
     if (/^\d{4}$/.test(year)) bottle[field] = Number(year);
   }
+  if (priceBasis !== 'none') {
+    const current = priceBasis !== 'purchase' && cents(wine.value);
+    const purchase = priceBasis !== 'current' && cents(wine.price);
+    if (current || purchase) {
+      bottle.priceUSD = (current || purchase) / 100;
+      bottle.priceSource = current ? 'currentValue' : 'averagePurchase';
+    }
+  }
   return bottle;
+}
+
+function priceSelection(bottles, minUSD, maxUSD, requirePrice) {
+  const summary = {
+    currentValue: {bottles: 0, totalUSD: 0}, averagePurchase: {bottles: 0, totalUSD: 0},
+    unknownBottles: 0, outsideBudget: 0,
+  };
+  const selected = bottles.filter(bottle => {
+    if (!bottle.priceSource) {
+      summary.unknownBottles += bottle.quantity;
+      return !requirePrice;
+    }
+    if ((minUSD !== null && bottle.priceUSD < minUSD) || (maxUSD !== null && bottle.priceUSD > maxUSD)) {
+      summary.outsideBudget += bottle.quantity;
+      return false;
+    }
+    const group = summary[bottle.priceSource];
+    group.bottles += bottle.quantity;
+    group.totalUSD += Math.round(bottle.priceUSD * 100) * bottle.quantity;
+    return true;
+  });
+  summary.currentValue.totalUSD /= 100;
+  summary.averagePurchase.totalUSD /= 100;
+  return {selected, summary};
 }
 
 function recordedColor(wine) {
@@ -68,6 +113,7 @@ function breakdown(bottles, field) {
 
 export function searchInventory(wines, query, {
   intent = 'lookup', color = 'any', prefer = [], groupBy = 'none', sort = 'default',
+  priceBasis = 'none', minUSD = null, maxUSD = null,
 } = {}) {
   const terms = normalized(query).split(' ').filter(Boolean);
   const recommending = intent === 'recommend';
@@ -86,7 +132,16 @@ export function searchInventory(wines, query, {
     const fallbackColor = color === 'any' && terms.find(term => ['red', 'white', 'rose'].includes(term));
     matching = fallbackColor ? eligible.filter(wine => recordedColor(wine) === fallbackColor) : eligible;
   }
-  let bottles = matching.map(bottleDetails);
+  const byPrice = sort === 'cheapest' || sort === 'priciest';
+  const requirePrice = byPrice || minUSD !== null || maxUSD !== null;
+  if (priceBasis === 'none' && requirePrice) priceBasis = 'available';
+  let bottles = matching.map(wine => bottleDetails(wine, priceBasis));
+  let prices;
+  if (priceBasis !== 'none') {
+    const {selected, summary} = priceSelection(bottles, minUSD, maxUSD, requirePrice || recommending);
+    prices = summary;
+    bottles = selected;
+  }
   const locations = new Map();
   let totalBottles = 0;
   for (const bottle of bottles) {
@@ -103,9 +158,13 @@ export function searchInventory(wines, query, {
   }
   if (sort === 'drinkBy') bottles.sort((a, b) => (a.until ?? Infinity) - (b.until ?? Infinity));
   if (sort === 'quantity') bottles.sort((a, b) => b.quantity - a.quantity);
+  if (byPrice) bottles.sort((a, b) => (a.priceUSD - b.priceUSD) * (sort === 'cheapest' ? 1 : -1));
+  // Keep unpriced labels findable while giving known prices space on the first page.
+  if (prices && sort === 'default') bottles.sort((a, b) => !a.priceSource - !b.priceSource);
 
   return {
     totalBottles, totalEntries: bottles.length,
+    ...(prices && {prices}),
     locations: Array.from(locations, ([location, quantity]) => ({location, quantity})).slice(0, 30),
     ...(groupBy !== 'none' && {breakdown: breakdown(bottles, groupBy)}),
     ...(alternatives && bottles.length && {alternativesFor: query}),

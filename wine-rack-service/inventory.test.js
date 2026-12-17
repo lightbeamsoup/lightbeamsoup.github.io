@@ -65,3 +65,59 @@ test('collection breakdowns, totals and ordering cover wines beyond the display 
   assert.equal(searchInventory(rack, '', {sort: 'drinkBy'}).bottles[0].id, 'older');
   assert.equal(searchInventory(rack, 'Cab Sauv').totalBottles, 25);
 });
+
+const priced = [
+  {...wines[0], value: 32},
+  {...wines[1], price: '$59.99'},
+  {...wines[2], value: '$75.00', price: 40},
+  {...wines[3], value: '', price: '$0.00'},
+  {...wines[4], value: 10},
+];
+
+test('budget picks prefer current value and never relax the price or color filters', () => {
+  const under = searchInventory(priced, '', {...rich, maxUSD: 74.99, groupBy: 'grape'});
+  assert.deepEqual(under.bottles.map(w => w.id), ['pinot']);
+  assert.equal(under.bottles[0].priceUSD, 59.99);
+  assert.equal(under.bottles[0].priceSource, 'averagePurchase');
+  assert.equal(under.totalBottles, 3);
+  assert.deepEqual(under.breakdown.groups, [{label: 'Pinot Noir', quantity: 3}]);
+  assert.deepEqual(under.prices, {
+    currentValue: {bottles: 0, totalUSD: 0}, averagePurchase: {bottles: 3, totalUSD: 179.97},
+    unknownBottles: 4, outsideBudget: 1,
+  });
+  const exact = searchInventory(priced, '', {...rich, priceBasis: 'available', minUSD: 75, maxUSD: 75});
+  assert.equal(exact.bottles[0].id, 'merlot');
+  assert.equal(exact.bottles[0].priceSource, 'currentValue');
+  assert.deepEqual(searchInventory(priced, 'rich red', {...rich, maxUSD: 50}).bottles, []);
+});
+
+test('valuation and purchase questions use separate sources, unpriced stock stays unknown', () => {
+  const current = searchInventory(priced, '', {priceBasis: 'current'});
+  assert.deepEqual(current.prices.currentValue, {bottles: 6, totalUSD: 235});
+  assert.equal(current.prices.unknownBottles, 7);
+  assert.deepEqual(current.bottles.slice(0, 2).map(w => w.priceUSD), [32, 75]);
+  assert.equal(current.bottles.find(w => w.id === 'pinot').priceUSD, undefined);
+  const picks = searchInventory(priced, '', {...rich, priceBasis: 'current'});
+  assert.deepEqual(picks.bottles.map(w => w.id), ['merlot']);
+  const paid = searchInventory(priced, '', {priceBasis: 'purchase', sort: 'cheapest'});
+  assert.deepEqual(paid.prices.averagePurchase, {bottles: 4, totalUSD: 219.97});
+  assert.equal(paid.prices.unknownBottles, 9);
+  assert.deepEqual(paid.bottles.map(w => w.priceUSD), [40, 59.99]);
+  const ordinary = searchInventory(priced, '', rich);
+  assert.equal(ordinary.prices, undefined);
+  assert(ordinary.bottles.every(w => !('priceUSD' in w) && !('price' in w) && !('value' in w)));
+});
+
+test('price ranking and totals cover the full selection and ignore invalid prices', () => {
+  const rack = Array.from({length: 24}, (_, i) => ({id: String(i), value: 15, quantity: 1}));
+  rack.push({id: 'reserve', quantity: 2, value: '$1,234.56'});
+  for (const value of [0, -10, NaN, true, '$12,34', 'from $20', '#N/A', null]) {
+    rack.push({id: 'unknown', quantity: 1, value});
+  }
+  const result = searchInventory(rack, '', {sort: 'priciest'});
+  assert.equal(result.bottles[0].id, 'reserve');
+  assert.equal(result.bottles.length, 20);
+  assert.equal(result.totalBottles, 26);
+  assert.equal(result.prices.unknownBottles, 8);
+  assert.deepEqual(result.prices.currentValue, {bottles: 26, totalUSD: 2829.12});
+});
