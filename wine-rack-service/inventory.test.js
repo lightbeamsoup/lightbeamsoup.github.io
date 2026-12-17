@@ -40,7 +40,8 @@ test('literal lookups never substitute other bottles and required filters surviv
   assert.equal(missing.totalBottles, 0);
   assert.deepEqual(missing.bottles, []);
   assert.equal(missing.alternativesFor, undefined);
-  assert.equal(searchInventory(wines, '2023 Bordeaux Merlot').totalBottles, 1);
+  assert.equal(searchInventory(wines, '2023 BDX Merlot').totalBottles, 1);
+  assert.equal(searchInventory(wines, 'Bordeaux').totalBottles, 0);
   assert.equal(searchInventory(wines, 'BDX Merlot 2019').totalBottles, 0);
   assert.deepEqual(searchInventory(wines, 'Pinot Noir', rich).bottles.map(wine => wine.id), ['pinot']);
 });

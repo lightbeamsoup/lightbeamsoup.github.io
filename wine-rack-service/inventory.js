@@ -3,7 +3,7 @@ const LIMIT = 20;
 const compact = (value, maximum = 120) => String(value ?? '').trim().slice(0, maximum);
 const normalized = value => compact(value, 1600).normalize('NFD').replace(/\p{M}/gu, '')
   .toLowerCase().replace(/\bcab\s+(franc|sauvignon)\b/g, 'cabernet $1')
-  .replace(/\bcab(?:ernet)?\s+sauv\b/g, 'cabernet sauvignon').replace(/\bbdx\b/g, 'bordeaux')
+  .replace(/\bcab(?:ernet)?\s+sauv\b/g, 'cabernet sauvignon')
   .replace(/[^a-z0-9]+/g, ' ').trim();
 
 function bottleDetails(wine) {
