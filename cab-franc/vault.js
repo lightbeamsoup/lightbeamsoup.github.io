@@ -63,6 +63,23 @@ export const vault = {
   open: false,
   init({ modal, load, state, message, saveIcon, guest }) {
     let key, salt, revision, dirty, importing;
+    let pending, backupKey, conflict;
+    const backupPrefix = "cab-franc-recovery-";
+    function backups() {
+      return Object.keys(localStorage).filter((k) =>
+        k.startsWith(backupPrefix),
+      );
+    }
+    function backupOptions() {
+      return backups()
+        .map(
+          (_, i) =>
+            '<p><button class="outline" data-backup="' +
+            i +
+            '">Recover unsynced game</button></p>',
+        )
+        .join("");
+    }
     const localKey = "cab-franc-private-1";
     const localOption =
       '<p><button class="outline" id="device">' +
@@ -82,8 +99,16 @@ export const vault = {
               location.origin +
               " authorized as a JavaScript origin. Never enter a secret.</p>") +
           '<p id="problem"></p><button class="solid" id="connect" disabled>Loading Google…</button>' +
-          (!retry && !vault.open ? localOption + reset : ""),
+          (!retry && !vault.open ? backupOptions() + localOption + reset : ""),
       );
+      const keys = backups();
+      for (const btn of document.querySelectorAll("[data-backup]")) {
+        const k = keys[Number(btn.dataset.backup)];
+        const item = JSON.parse(localStorage.getItem(k));
+        btn.textContent =
+          "Recover unsynced game · " + new Date(item.time).toLocaleString();
+        btn.onclick = () => password({ ...item, backupKey: k }, false);
+      }
       const device = document.getElementById("device");
       if (device)
         device.onclick = () =>
@@ -149,38 +174,77 @@ export const vault = {
       vault.busy = true;
       vault.error = "";
       saveIcon();
+      let backedUp = false;
       try {
         while (dirty) {
           dirty = false;
-          const iv = bytes(12);
-          const cipher = await crypto.subtle.encrypt(
-            { name: "AES-GCM", iv },
-            key,
-            utf.encode(JSON.stringify(state())),
-          );
-          const data = {
-            salt: encode(salt),
-            iv: encode(iv),
-            cipher: encode(cipher),
-          };
+          backedUp = false;
+          const plain = JSON.stringify(state());
+          // Reuse the encrypted request if Drive accepted a save but the response was lost.
+          if (pending?.plain !== plain) {
+            const iv = bytes(12);
+            const cipher = await crypto.subtle.encrypt(
+              { name: "AES-GCM", iv },
+              key,
+              utf.encode(plain),
+            );
+            pending = {
+              plain,
+              data: {
+                salt: encode(salt),
+                iv: encode(iv),
+                cipher: encode(cipher),
+              },
+            };
+          }
+          const { data } = pending;
           if (vault.local) localStorage.setItem(localKey, JSON.stringify(data));
-          else revision = (await transfer({ revision, data })).revision;
+          else {
+            backupKey ??= backupPrefix + crypto.randomUUID();
+            try {
+              localStorage.setItem(
+                backupKey,
+                JSON.stringify({ data, revision, time: Date.now() }),
+              );
+              backedUp = true;
+            } catch {
+              /* A full browser must not prevent Drive uploads. */
+            }
+            const saved = await transfer({ revision, data });
+            revision = saved.revision;
+            if (saved.recovered)
+              message(
+                "Saved a separate Drive copy. Both games are available at sign-in.",
+              );
+            localStorage.removeItem(backupKey);
+          }
+          pending = null;
           if (importing) {
             localStorage.removeItem(guest);
             importing = false;
           }
         }
       } catch (e) {
+        if (dirty) return;
+        conflict = e.status === 409;
         vault.error = vault.local
           ? "Device storage is full. Free space and retry."
           : e.status === 409
-            ? "Drive changed elsewhere or a different account is connected. Reload to open the current save."
+            ? "This account does not match the saved estate. Reconnect the original account."
             : !token || Date.now() >= expires
               ? "Reconnect the same Google account to save."
               : "Drive save failed. Check your connection and retry.";
-        message("Game unsaved. Open Retry for details.");
+        if (backedUp)
+          vault.error +=
+            " An encrypted recovery copy is available in this browser.";
+        message(
+          backedUp
+            ? "Backed up on device. Retry Drive sync."
+            : "Game unsaved. Open Retry for details.",
+        );
       } finally {
         vault.busy = false;
+        if (dirty) void save();
         saveIcon();
       }
     }
@@ -201,7 +265,7 @@ export const vault = {
         if (vault.error) {
           document.querySelector("#issue").textContent = vault.error;
           document.querySelector("#retry").onclick = () => {
-            if (!vault.local && (!token || Date.now() >= expires))
+            if (!vault.local && (conflict || !token || Date.now() >= expires))
               return connect(true);
             document.querySelector("dialog").close();
             save();
@@ -240,6 +304,25 @@ export const vault = {
         return;
       }
       if (!document.querySelector("dialog[open] #loading")) return;
+      if (remote.alternatives?.length) {
+        modal(
+          "Choose a Drive save",
+          "<p>Each copy saves independently. Select the one to unlock.</p><div id=copies></div>",
+        );
+        for (const [i, entry] of [remote, ...remote.alternatives].entries()) {
+          const btn = document.createElement("button");
+          btn.className = i ? "outline" : "solid";
+          btn.textContent =
+            (i ? "Copy " + (i + 1) : "Latest") +
+            " · " +
+            new Date(entry.modifiedTime).toLocaleString();
+          btn.onclick = () => password(entry, false);
+          document
+            .getElementById("copies")
+            .append(btn, document.createElement("p"));
+        }
+        return;
+      }
       password(remote, false);
     }
     function password(remote, local) {
@@ -277,13 +360,24 @@ export const vault = {
           if (!f.closest("dialog[open]")) return;
           salt = seed;
           key = derived;
+          pending = null;
+          backupKey = remote.backupKey;
           revision = remote.revision;
           importing = !data;
           vault.local = local;
           vault.open = true;
           localStorage.cabLocked = local ? "local" : "drive";
           load(game);
-          if (!data) await save();
+          if (backupKey) {
+            pending = { plain: JSON.stringify(game), data };
+            if (!token || Date.now() >= expires) {
+              vault.error =
+                "Reconnect Google Drive to sync your recovered estate.";
+              saveIcon();
+              return connect(true);
+            }
+          }
+          if (!data || backupKey) await save();
         } catch {
           f.lastChild.textContent = "Could not unlock. Check your password.";
           f.querySelector("button").disabled = false;
