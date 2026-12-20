@@ -39,6 +39,122 @@ label[for=remember]{margin:4px 0 16px}
 .note article img {max-width:100%}
 .note article h3 {font-size:25px}
 .census summary {cursor:pointer;min-height:44px;padding:10px 0;color:#126a61;font-weight:650}
+/* Shared with prototype/census.css */
+.jw-census {container-type:inline-size;margin:6px auto;max-width:820px}
+.jw-notebook {
+  --paper:#f6fcfb;--ink:#133743;--sub:#44676d;--line:#c1dcd9;--accent:#006d5b;
+  --bed:#e4f4f0;--part:#d3eee8;--star:#906103;--site0:#067b6c;--site1:#1267a4;--site2:#587623;--site3:#8257a7;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);
+  font:500 14px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;border-radius:24px;padding:21px 23px;overflow-wrap:anywhere;
+  box-shadow:0 5px 18px #063d4a0a;
+}
+:root[data-theme=dark] .jw-notebook {
+  --paper:#102f3b;--ink:#eefcf8;--sub:#b2cdd3;--line:#33525e;--accent:#6be2c5;
+  --bed:#09232f;--part:#1b4650;--star:#f7cf6d;--site0:#6ce4c9;--site1:#73c4ff;--site2:#c2df76;--site3:#d5a6ff;
+}
+.jw-heading {display:flex;gap:9px;align-items:center;letter-spacing:1.4px;font-weight:850;
+  font-size:12px;color:var(--accent);text-transform:uppercase}
+.jw-heading svg {flex:none}
+.jw-notebook h2 {margin:5px 0 13px;font:inherit;font-size:clamp(20px,4.8cqi,27px);letter-spacing:-.55px;font-weight:850;scroll-margin-top:85px}
+.jw-notebook h2 span {font-size:.71em;font-weight:600;color:var(--sub);letter-spacing:-.25px}
+.jw-notebook button {color:var(--ink);font:inherit;margin:0;border:0;background:var(--bed);border-radius:13px;min-height:44px;padding:8px 12px}
+.jw-notebook button:enabled:is(:hover,:active) {background:var(--part)}
+.jw-notebook button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--accent);background:var(--part)}
+.jw-notebook :is(button,summary,select,input):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.jw-time {display:flex;align-items:center;gap:13px}
+.jw-time button {flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0 0 4px;font:600 28px/1 system-ui}
+.jw-time button:disabled {opacity:.4}
+.jw-date {flex:none;min-width:58px}
+.jw-date strong {display:block;font:780 15px/1.3 system-ui}
+.jw-date span,.jw-muted {display:block;font-size:12px;color:var(--sub)}
+.jw-time input {min-width:0;width:0;flex:1;height:44px;margin:0;padding:0;border:none;background:transparent;accent-color:var(--accent)}
+.jw-notebook .jw-follow,.jw-heading select {display:block;max-width:100%;min-width:0;min-height:44px;padding:4px 9px;
+  font:600 16px/1.25 system-ui;color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:13px}
+.jw-notebook .jw-follow {margin:10px 0 0;width:100%}
+.jw-notebook .jw-heading select {width:auto;margin:0 0 0 auto;flex:none}
+.jw-notebook table {border-collapse:collapse;width:100%;margin:10px 0 0;color:inherit;font:inherit}
+.jw-notebook :is(td,th) {padding:6px 0 6px 10px;text-align:right;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+.jw-notebook thead th {color:var(--sub);font-size:12px;font-weight:680}
+.jw-notebook th:first-child {padding-left:0;text-align:left}
+.jw-notebook tbody th {font-weight:740}
+.jw-notebook :is(td,th):nth-child(2) {width:46%;text-align:center;padding-inline:10px}
+.jw-graph {display:block;width:100%;height:51px;min-width:1px;overflow:visible;contain:size}
+.jw-gem {transform:translate(-3.2px,-3.2px) rotate(45deg);transform-box:fill-box;transform-origin:center}
+.jw-number {font-size:17px;font-weight:800}
+.jw-change {color:var(--sub);display:inline-block;min-width:28px;margin-left:4px;font-size:12px;font-weight:620}
+.jw-narrow {display:none}
+.jw-key {display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:9px 0 16px}
+.jw-notebook h3 {display:flex;align-items:center;gap:8px;margin:0;font:770 15px/1.35 system-ui;letter-spacing:-.1px}
+.jw-message,.jw-now:not(:empty) {margin:10px 0;padding:10px 12px;border-radius:13px;background:var(--bed);font-size:13px}
+.jw-now div+div {margin-top:6px}
+.jw-forms {margin:14px 0 10px}
+.jw-forms .jw-muted {margin-top:6px}
+.jw-diamond {display:inline-block;width:9px;height:9px;margin:0 3px;background:var(--accent);transform:rotate(45deg);border-radius:1px;flex:none}
+.jw-cards {margin:10px 0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.jw-cards button {padding:8px 10px;display:flex;flex-direction:column;align-items:start;gap:3px;text-align:left;font-weight:740;font-size:14px}
+.jw-cards button.jw-here {background:var(--part)}
+.jw-cards button>span {display:flex;align-items:center;gap:2px 5px;color:var(--sub);font-size:12px;font-weight:550;flex-wrap:wrap}
+.jw-cards strong {font-weight:820}
+.jw-species {display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-block:1px solid var(--line);padding:10px 0}
+.jw-star {color:var(--star);font-size:16px;margin-right:2px}
+.jw-species .jw-muted {margin-left:auto;font-size:13px}
+.jw-species button {padding:7px 10px;font-size:13px;font-weight:640}
+.jw-log {border-top:1px solid var(--line)}
+.jw-log summary {min-height:44px;padding:12px 0;color:var(--accent);cursor:pointer;font-weight:700}
+.jw-log button {display:flex;align-items:center;justify-content:start;gap:9px;text-align:left;width:100%;
+  border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:13px}
+.jw-log strong {min-width:32px}
+.jw-notebook .jw-source {margin-top:8px;width:100%;color:var(--accent);font-weight:750}
+.jw-readout {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@container (max-width:550px) {
+  .jw-notebook {padding:17px 14px}
+  .jw-notebook .jw-wide {display:none}
+  .jw-narrow {display:block;color:var(--sub);font-size:11px;font-weight:500;margin-top:3px}
+  .jw-time {gap:8px}
+  .jw-notebook :is(td,th) {padding-left:6px}
+  .jw-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jw-heading {letter-spacing:1px;font-size:11px;gap:6px}
+  .jw-key {font-size:11px;gap:5px 13px}
+  .jw-cards button {font-size:13px;padding:8px}
+  .jw-cards button>span {font-size:11px}
+}
+@container (max-width:355px) {
+  .jw-notebook {padding:15px 10px;font-size:13px}
+  .jw-heading {font-size:10px;letter-spacing:.8px}
+  .jw-notebook thead th {font-size:11px}
+  .jw-change {min-width:20px;margin-left:3px}
+  .jw-species {font-size:13px;gap:5px}
+  .jw-species .jw-muted {font-size:12px}
+  .jw-key {gap:5px 9px}
+}
+@container (max-width:269px) {
+  .jw-notebook :is(td,th):nth-child(2) {padding-inline:7px}
+  .jw-notebook th:first-child {white-space:normal;max-width:76px}
+  .jw-notebook thead th:nth-child(2) {white-space:normal}
+  .jw-change {display:block}
+  .jw-time {gap:4px}
+  .jw-date {min-width:50px}
+}
+dialog .jw-notebook {border:none;background:none;box-shadow:none;padding:0}
+.jw-compact {container-type:inline-size;clear:both;margin-top:8px}
+.jw-compact table {border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.jw-compact :is(th,td) {padding:9px 0 9px 8px;text-align:right;border-bottom:1px solid var(--line,#c8dcd8)}
+.jw-compact th:first-child {text-align:left;padding-left:0}
+.jw-compact thead th {font-size:13px;color:var(--muted,#44676d);white-space:nowrap}
+.jw-compact td:nth-child(2) {font-weight:800}
+.jw-compact button {display:block;min-height:44px;padding:8px 0;background:none;border:0;
+  font-weight:700;font-size:14px;color:var(--teal,#006d5b);text-align:left}
+@container (max-width:320px) {
+  .jw-compact table {font-size:13px}
+  .jw-compact :is(th,td) {padding-left:5px}
+  .jw-compact thead th {font-size:11px}
+}
+@container (max-width:220px) {
+  .jw-compact :is(th,td) {padding-left:3px}
+  .jw-compact tbody th {font-size:12px}
+}
+/* End shared census styles */
 </style>
 </head>
 <body>
@@ -56,7 +172,7 @@ label[for=remember]{margin:4px 0 16px}
 <p id="message" role="alert"></p>
 <section id="library" hidden>
 <div class="bar"><h2>The Puddle</h2><button id="exit">Sign out</button></div>
-<div class="bar" id="volumes"><button id="records">Field notes</button><button id="naturalist">Naturalist</button><button id="brief">Dispatches</button><button id="signals">✦ Signals</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
+<div class="bar" id="volumes"><button id="records">Field notes</button><button id="census">Shore census</button><button id="naturalist">Naturalist</button><button id="brief">Dispatches</button><button id="signals">✦ Signals</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
 <div class="bar"><select id="worlds" aria-label="Universe"></select><input type="search" id="filter" placeholder="Search Field notes and stories" aria-label="Search"><select id="order" aria-label="Reading order" autocomplete="off"><option value="new">Newest first</option><option value="old">Oldest first</option></select><button id="refresh">Refresh</button><button id="export">Export JSON</button></div>
 <small id="count" aria-live="polite"></small><div id="feed"></div>
 </section>
@@ -110,7 +226,8 @@ async function chooseVolume(id){
   }
   render();
 }
-const volumes=["records","naturalist","brief","signals","shores","laws"];
+const volumes=["records","census","naturalist","brief","signals","shores","laws"];
+let censusState={};
 const prose=e=>e.kind==="season"?e.body.replace(/\nIn view · [^\n]+$/,""):e.body;
 for(const id of volumes)$(id).onclick=()=>chooseVolume(id);
 // Keep this copy in sync with Archive.checkins in prototype/archive.js.
@@ -151,6 +268,354 @@ for(const id of volumes)$(id).onclick=()=>chooseVolume(id);
     }
     return groups;
   }
+// Shared with prototype/census.js
+"use strict";
+// Keep the self-contained copy in web/index.html identical. This view reads
+// the original surveys, never the live shore, a story or a later handoff.
+const ShoreCensus=(()=>{
+  const shores=["Sunlit Pool","Cool Refuge","Algae Shelf","Deep Hollow"];
+
+  // A named form is a subset of a shore's residents. Only the explicit
+  // marker in the survey recognizes a species, separately on each shore.
+  function forms(field,residents){
+    if(!field)return residents===0?new Map():null;
+    const list=new Map();
+    let total=0;
+    for(const part of field.split(", ")){
+      const m=/^([A-Z][a-z-]{1,50}) ×(\d{1,6})( \(species\))?$/.exec(part);
+      if(!m || list.has(m[1]) || (total+=Number(m[2]))>residents)return null;
+      if(Number(m[2]) && m[1]!=="Founders")list.set(m[1],{n:Number(m[2]),species:!!m[3]});
+    }
+    return list;
+  }
+  function survey(body){
+    const rows=Array(4).fill(null),seen=new Set();
+    let complete=!!body && body.length<2000;
+    for(const line of (body||"").split(/\n| \/ /)){
+      const [place,sky,pop,food,shade,...detail]=line.split(" · ");
+      const site=shores.indexOf(place);
+      if(site<0 || seen.has(site)){
+        if(site>=0)rows[site]=null;
+        complete=false;continue;
+      }
+      seen.add(site);
+      const legacy=/^(\d{1,6}) swimmers?$/.exec(sky);
+      if(legacy && pop===undefined){
+        const n=Number(legacy[1]);
+        rows[site]={n,forms:forms(null,n)};
+        continue;
+      }
+      const count=/^(\d{1,6}) residents?$/.exec(pop);
+      const meals=/^(\d{1,6}) meals?$/.exec(food),shelter=/^(\d{1,6}) shelter$/.exec(shade);
+      if(!count || !meals || !shelter){complete=false;continue;}
+      const n=Number(count[1]),lines=detail.filter(s=>s.includes("×"));
+      const field=lines.length===1 && body.length<2000?lines[0]:null;
+      rows[site]={n,meals:Number(meals[1]),shelter:Number(shelter[1]),forms:forms(field,n)};
+    }
+    return {rows,complete};
+  }
+  function history(groups){
+    const lives=[];
+    let life,known,seen,established;
+    for(const {lead,handoff,records} of groups){
+      if(!handoff)continue;
+      if(!life || lead.age!==life.age){
+        life={age:lead.age,visits:[],firsts:new Map(),changes:[]};
+        lives.push(life);
+        known=new Set([0]);
+        seen=shores.map(()=>new Set());
+        established=shores.map(()=>new Set());
+      }
+      const source=records.find(e=>e.kind==="survey" && e.age===lead.age && e.tide===lead.tide);
+      const {rows,complete}=survey(source?.body);
+      const prev=life.visits.at(-1),number=life.visits.length+1;
+      const visit={rows,number,tide:lead.tide,source:source?.index,lead:lead.index,changes:[]};
+      life.visits.push(visit);
+      for(const [site,row] of rows.entries()){
+        const prior=prev?.rows[site];
+        function change(kind,text,name){
+          const note={site,kind,text,number,name};
+          visit.changes.push(note);life.changes.push(note);
+        }
+        const opened=records.some(e=>e.kind==="sign" && (e.title===shores[site]+" · A new shore" ||
+          site===1 && e.title==="A second pool"));
+        if(opened)change("opened","Shore opened");
+        else if(row && !known.has(site))change("surveyed","First shore count");
+        if(opened || row)known.add(site);
+        if(!row)continue;
+        if(prior?.n>0 && !row.n)change("empty","No residents left");
+        if(prior?.n===0 && row.n)change("settled","Settled again");
+        for(const [name,form] of row.forms||[]){
+          if(!life.firsts.has(name)){
+            life.firsts.set(name,{name,number,site});
+            change("first","First sighting",name);
+          }else if(!seen[site].has(name))change("arrival","First sighting here",name);
+          else if(prior?.forms && !prior.forms.has(name))change("return","Seen here again",name);
+          seen[site].add(name);
+          if(form.species && !established[site].has(name)){
+            established[site].add(name);
+            change("species","First listed as a species here",name);
+          }
+        }
+        if(row.forms)for(const [name,form] of prior?.forms||[]){
+          if(!row.forms.has(name))change("loss",form.species?"Species absent here":"Form absent here",name);
+          else if(form.species && !row.forms.get(name).species)change("status","Now listed as a variation",name);
+        }
+      }
+      if(complete && [...known].every(i=>rows[i]))visit.total=rows.reduce((n,r)=>n+(r?.n??0),0);
+    }
+    return lives;
+  }
+  function value(row,name){
+    if(!name)return row?.n;
+    return row?.forms ? row.forms.get(name)?.n??0 : undefined;
+  }
+  function add(box,tag,text="",cls=""){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    node.textContent=text;box.append(node);
+    return node;
+  }
+  function button(box,title,label,onClick,cls){
+    const b=add(box,"button",title,cls);
+    b.type="button";b.setAttribute("aria-label",label);b.onclick=onClick;
+    return b;
+  }
+  // A single record need not construct the history or any chart. Preserve
+  // the full source in the reader even when the survey format is unknown.
+  function compact(parent,entry,open){
+    const {rows}=survey(entry.body);
+    const present=rows.filter(Boolean);
+    if(!present.length)return false;
+    const box=add(parent,"div","","jw-compact");
+    const table=add(box,"table");
+    table.setAttribute("aria-label","Shore census at tide "+entry.tide);
+    const head=add(add(table,"thead"),"tr");
+    const resources=present.some(r=>r.meals!=null);
+    for(const text of ["Shore","Residents",...(resources?["Meals","Shelter"]:[])]){
+      add(head,"th",text).scope="col";
+    }
+    const body=add(table,"tbody");
+    for(const [i,row] of rows.entries())if(row){
+      const tr=add(body,"tr");
+      add(tr,"th",shores[i]).scope="row";
+      add(tr,"td",row.n);
+      if(resources){
+        add(tr,"td",row.meals??"—");add(tr,"td",row.shelter??"—");
+      }
+    }
+    button(box,"View in Shore census ›","View this visit in Shore census",open);
+    return true;
+  }
+  function vector(parent,tag,attrs){
+    const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+    parent.append(n);
+    return n;
+  }
+  // Percentage x coordinates keep the markers round at any table width.
+  // All four shores share a zero baseline and a common scale.
+  function graph(cell,site,window,selected,name,max){
+    const points=window.map(v=>value(v.rows[site],name));
+    const label=shores[site]+", "+(name||"residents")+" from visit "+window[0].number+
+      " to "+window.at(-1).number+": "+points.map(n=>n??"unrecorded").join(", ");
+    const svg=vector(cell,"svg",{class:"jw-graph",role:"img","aria-label":label});
+    const x=i=>(window.length===1?50:i*100/(window.length-1))+"%",y=n=>44-36*n/max;
+    vector(svg,"line",{x1:0,x2:"100%",y1:44,y2:44,stroke:"var(--line)"});
+    vector(svg,"line",{x1:x(selected),x2:x(selected),y1:4,y2:45,stroke:"var(--sub)","stroke-width":6,opacity:.14,"stroke-linecap":"round"});
+    for(const [i,n] of points.entries())if(n!=null && points[i-1]!=null){
+      vector(svg,"line",{x1:x(i-1),x2:x(i),y1:y(points[i-1]),y2:y(n),stroke:"currentColor","stroke-width":2.3,"stroke-linecap":"round"});
+    }
+    for(const [i,n] of points.entries()){
+      if(n==null)continue;
+      const changes=window[i].changes.filter(c=>c.site===site && (!name||name===c.name));
+      const cx=x(i),cy=y(n);
+      if(i===selected)vector(svg,"circle",{cx,cy,r:5.6,stroke:"var(--ink)","stroke-width":1.8,fill:"var(--paper)"});
+      if(changes.some(c=>c.kind==="species")){
+        vector(svg,"text",{x:cx,y:cy+4,"text-anchor":"middle",fill:"var(--star)","font-size":12}).textContent="★";
+      }else if(changes.some(c=>c.kind==="first"||c.kind==="arrival")){
+        vector(svg,"rect",{x:cx,y:cy,width:6.4,height:6.4,class:"jw-gem",fill:"currentColor"});
+      }else vector(svg,"circle",{cx,cy,r:i===selected?3.1:1.8,fill:"currentColor"});
+    }
+  }
+  function render(parent,groups,original,state={}){
+    const lives=history(groups);
+    const root=add(parent,"div","","jw-census");
+    const book=add(root,"div","","jw-notebook");
+    const heading=add(book,"div","","jw-heading");
+    const wave=vector(heading,"svg",{width:26,height:19,viewBox:"0 0 26 19",fill:"none",stroke:"currentColor","stroke-width":2.3,"stroke-linecap":"round","aria-hidden":true});
+    vector(wave,"path",{d:"M2 6q3.7-4.5 7.4 0t7.4 0t7.2 0M2 13q3.7-4.5 7.4 0t7.4 0t7.2 0"});
+    add(heading,"span","Census of the known shores");
+    if(!lives.length){
+      add(book,"div","The first shore counts will appear here after a visit.","jw-message");
+      return;
+    }
+    let life=lives.find(l=>l.age===state.age)||lives.at(-1);
+    if(lives.length>1){
+      const select=add(heading,"select");
+      select.setAttribute("aria-label","Life");
+      for(const l of lives)add(select,"option","Life "+l.age).value=l.age;
+      select.value=life.age;
+      select.onchange=()=>show(lives[select.selectedIndex]);
+    }
+    const panel=add(book,"div");
+    function show(selected,number,form){
+      life=selected;
+      const {visits,firsts}=life;
+      state.age=life.age;
+      state.form=firsts.has(form)?form:"";
+      state.number=visits[number-1]?number:visits.length;
+      panel.replaceChildren();
+      const summary=add(panel,"h2");
+      const time=add(panel,"div","","jw-time");
+      const prev=button(time,"‹","Previous visit",()=>go(state.number-1));
+      const date=add(time,"div","","jw-date"),visit=add(date,"strong"),tide=add(date,"span");
+      const slider=add(time,"input");
+      slider.type="range";slider.min=1;slider.max=visits.length;slider.step=1;slider.disabled=visits.length===1;
+      slider.setAttribute("aria-label","Visit");
+      slider.oninput=()=>go(Number(slider.value));
+      const next=button(time,"›","Next visit",()=>go(state.number+1));
+      const selector=add(panel,"select","","jw-follow");
+      selector.setAttribute("aria-label","Follow a form across shores");
+      add(selector,"option","All residents").value="";
+      for(const name of [...firsts.keys()].sort())add(selector,"option","Follow "+name).value=name;
+      selector.hidden=!firsts.size;
+      selector.onchange=()=>go(state.number,selector.value);
+      const table=add(panel,"table");
+      table.setAttribute("aria-label","Counts at this visit and trends by shore");
+      const head=add(add(table,"thead"),"tr");
+      const headers=["Shore","","Residents","Meals","Shelter"].map((name,i)=>{
+        const th=add(head,"th",name,i>=3?"jw-wide":"");
+        th.scope="col";return th;
+      });
+      const tbody=add(table,"tbody");
+      const key=add(panel,"div","","jw-key");
+      add(key,"span","± Change since last visit");
+      add(key,"span","— No count");
+      add(key,"span","◆ First sighting here");
+      add(key,"span","★ First listed as a species here");
+      const current=add(panel,"div","","jw-now");
+      const listed=add(panel,"div","","jw-species");
+      const area=add(panel,"div","","jw-forms");
+      const legend=add(area,"h3");
+      add(legend,"i","","jw-diamond").setAttribute("aria-hidden","true");
+      add(legend,"span","First sightings of new forms");
+      const cards=add(area,"div","","jw-cards");
+      const sights=[];
+      for(const {name,number,site} of firsts.values()){
+        const b=button(cards,name,"Follow "+name+" from visit "+number+" at "+shores[site],()=>{
+          go(number,name);summary.scrollIntoView?.({block:"nearest"});
+        });
+        const sub=add(b,"span");
+        add(sub,"strong","V"+number).style.color="var(--site"+site+")";
+        add(sub,"span",shores[site]);
+        sights.push({b,number,name});
+      }
+      if(!sights.length)add(area,"div","No named variations in these surveys.","jw-muted");
+      const log=add(panel,"details","","jw-log");
+      const logTitle=add(log,"summary");
+      const entries=add(log,"div");
+      const openSource=button(panel,"","Open source",()=>{
+        const v=visits[state.number-1];
+        original(v.source??v.lead);
+      },"jw-source");
+      const readout=add(panel,"div","","jw-readout");
+      readout.setAttribute("aria-live","polite");
+      function timeline(){
+        const changes=life.changes.filter(c=>c.kind!=="first"&&(!state.form||!c.name||c.name===state.form)).reverse();
+        log.hidden=!changes.length;
+        logTitle.textContent="Shore changes across visits · "+changes.length;
+        let count=20;
+        function more(){
+          entries.replaceChildren();
+          for(const c of changes.slice(0,count)){
+            const message=shores[c.site]+" · "+(c.name?c.name+" · ":"")+c.text;
+            const b=button(entries,"","Visit "+c.number+" · "+message,()=>{
+              go(c.number);summary.scrollIntoView?.({block:"start"});
+            });
+            add(b,"strong","V"+c.number).style.color="var(--site"+c.site+")";
+            add(b,"span",message);
+          }
+          if(changes.length>count)button(entries,"Earlier changes","Earlier changes",()=>{count+=20;more();});
+        }
+        more();
+      }
+      function go(number,form=state.form){
+        const chosen=visits[number-1];
+        if(!chosen)return;
+        const {rows,total,changes,source}=chosen;
+        if(state.form!==form){state.form=form;timeline();}
+        state.number=number;
+        selector.value=form;
+        const places=rows.filter(Boolean).length;
+        summary.textContent=total==null?(places?"Partial survey":"No shore counts"):total+(total===1?" resident":" residents");
+        if(places)add(summary,"span",places===1?" on 1 shore":" across "+places+" shores");
+        visit.textContent="Visit "+number;
+        tide.textContent="Tide "+chosen.tide;
+        slider.value=number;
+        slider.setAttribute("aria-valuetext",visit.textContent+" of "+visits.length+", "+tide.textContent);
+        prev.disabled=number===1;next.disabled=number===visits.length;
+        const start=Math.max(0,Math.min(number-7,visits.length-14));
+        const span=visits.slice(start,start+14);
+        headers[1].textContent=span.length===1?"Visit 1":"Visits "+(start+1)+"–"+(start+span.length);
+        headers[2].textContent=form?"Count":"Residents";
+        const max=Math.max(1,...span.flatMap(v=>v.rows.map(r=>value(r,form)??0)));
+        const text=[visit.textContent,summary.textContent,form||"Residents"];
+        tbody.replaceChildren();
+        for(const [site,name] of shores.entries()){
+          const row=rows[site],prior=visits[number-2]?.rows[site];
+          const n=value(row,form),before=value(prior,form);
+          const diff=n!=null&&before!=null?n-before:null;
+          const change=diff==null?(changes.some(c=>c.site===site&&c.kind==="opened")?"New":""):
+            (diff===0?"±":diff>0?"+":"")+diff;
+          const tr=add(tbody,"tr"),place=add(tr,"th",name);
+          place.scope="row";
+          if(row?.meals!=null)add(place,"span",row.meals+(row.meals===1?" meal":" meals")+" · "+row.shelter+" shelter","jw-narrow");
+          const cell=add(tr,"td");
+          cell.style.color="var(--site"+site+")";
+          graph(cell,site,span,number-1-start,form,max);
+          const count=add(tr,"td");
+          if(form && row?.forms?.get(form)?.species)add(count,"span","★","jw-star").setAttribute("aria-label","Established species");
+          add(count,"span",n??"—","jw-number");
+          add(count,"span",change,"jw-change");
+          add(tr,"td",row?.meals??"—","jw-wide");
+          add(tr,"td",row?.shelter??"—","jw-wide");
+          text.push(name+" "+(n??"unrecorded"));
+        }
+        current.replaceChildren();
+        for(const {site,text,name,kind} of changes){
+          if(form && name && name!==form || kind==="first" && !form)continue;
+          add(current,"div",shores[site]+" · "+(name?name+" · ":"")+text);
+        }
+        listed.replaceChildren();
+        const title=add(listed,"h3");
+        add(title,"span","★","jw-star").setAttribute("aria-hidden","true");
+        add(title,"span","Established species");
+        let n=0;
+        for(const [i,row] of rows.entries())for(const [name,f] of row?.forms||[])if(f.species){
+          const label=name+" ×"+f.n+" · "+shores[i];
+          const b=button(listed,label,"Follow "+label,()=>go(number,form===name?"":name));
+          b.setAttribute("aria-pressed",String(form===name));n++;
+        }
+        if(!n)add(listed,"span",places?"None listed at this visit":"No survey counts","jw-muted");
+        for(const sight of sights){
+          sight.b.setAttribute("aria-pressed",String(sight.name===form));
+          sight.b.className=sight.number===number?"jw-here":"";
+        }
+        openSource.textContent=source==null?"Visit "+number+" record ›":"Visit "+number+" survey ›";
+        openSource.setAttribute("aria-label","Open original "+(source==null?"record":"survey")+" for visit "+number);
+        readout.textContent=text.join(". ");
+      }
+      timeline();go(state.number);
+    }
+    const target=state.source;
+    delete state.source;
+    show(life,target==null?state.number:life.visits.find(v=>v.source===target)?.number,state.form);
+  }
+  return {history,render,value,compact};
+})();
+if(typeof module!=="undefined")module.exports=ShoreCensus;
+// End shared census script
   function fieldNote(card,item,events){
     if(item.discovery){
       add(card,"strong","Discovery");
@@ -187,8 +652,14 @@ function reveal(index){
   targets.get(index)?.();
 }
 function original(index){
+  const fromCensus=volume==="census";
   if(volume!=="records" || $("filter").value)chooseVolume("records");
   reveal(index);
+  if(fromCensus){
+    const entry=$("entry-"+index),counts=entry?.querySelector?.(".census");
+    if(counts)counts.open=true;
+    entry?.querySelector?.("summary")?.focus?.({preventScroll:true});
+  }
 }
 function revealFragment(){
   const match=/^#entry-(\d+)$/.exec(location.hash);
@@ -199,6 +670,14 @@ function render(){
   const term=$("filter").value.toLowerCase().trim(),feed=$("feed");
   feed.replaceChildren();targets.clear();
   for(const id of volumes)$(id).setAttribute?.("aria-pressed",String(volume===id));
+  $("filter").hidden=$("order").hidden=volume==="census";
+  if(volume==="census"){
+    const groups=checkins(events);
+    const n=groups.filter(g=>g.handoff).length;
+    $("count").textContent=n+(n===1?" visit":" visits")+" in the archive";
+    ShoreCensus.render(feed,groups,original,censusState);
+    return;
+  }
   if(volume==="laws"){
     const matches=laws.filter(a=>[a.title,a.release,a.account,a.legend,a.reason].join(" ").toLowerCase().includes(term));
     for(const a of $("order").value==="old"?matches.reverse():matches){
@@ -302,8 +781,13 @@ function renderRecord(parent,e,accounts,name){
     add(words,"small","Life "+e.age+" · "+name+" · Tide "+e.tide+" · "+e.kind);
     add(words,"h3",e.title);
     if(e.kind==="survey"){
+      const table=ShoreCensus.compact(words,e,()=>{
+        censusState={age:e.age,source:e.index};
+        chooseVolume("census");
+        $("count").scrollIntoView?.({block:"start"});
+      });
       const counts=add(words,"details","","census");
-      counts.open=!accounts.some(s=>s.kind==="naturalist");
+      counts.open=!table && !accounts.some(s=>s.kind==="naturalist");
       add(counts,"summary","Counts by shore");
       for(const shore of e.body.split("\n"))add(counts,"p",shore);
     }else add(words,"p",prose(e));
@@ -342,7 +826,7 @@ function renderRecord(parent,e,accounts,name){
     return row;
 }
 function reset(){
-  laws=[];volume="records";targets.clear();
+  laws=[];volume="records";targets.clear();censusState={};
   generation++;clearTimeout(timer);token="";events=[];stories=[];
   $("login").hidden=false;$("library").hidden=true;
   $("worlds").replaceChildren();$("feed").replaceChildren();$("filter").value="";$("count").textContent="";
@@ -360,7 +844,7 @@ async function signOut(){
 }
 async function read(){
   const turn=++generation;
-  targets.clear();
+  targets.clear();events=[];stories=[];censusState={};
   $("message").textContent="";$("count").textContent="Opening the archive…";
   $("feed").replaceChildren();$("export").disabled=true;
   const world=$("worlds").value;
