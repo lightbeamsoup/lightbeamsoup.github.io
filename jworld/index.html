@@ -19,6 +19,26 @@ label[for=remember]{margin:4px 0 16px}
 #volumes {flex-wrap:wrap}
 .story details {margin:14px 0;cursor:pointer}
 #volumes button[aria-pressed=true] {background:#075d58;color:white}
+.visit {margin:12px 0;padding:0 clamp(14px,3vw,24px);border-radius:18px;border:1px solid #ccdcd1;background:#fffef9;overflow-wrap:anywhere}
+.visit>summary,.note>summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.visit>summary {padding:13px 0}
+.visit>summary strong {display:block;font:normal 25px/1.2 Georgia,serif;letter-spacing:-.03em}
+.visit>summary span span {display:block;margin:2px 0;font-size:15px}
+.visit>summary::after,.note>summary::after {content:"+";color:#126a61;font:700 23px/1 system-ui}
+.visit[open]>summary::after,.note[open]>summary::after {content:"−"}
+.visit>summary::-webkit-details-marker,.note>summary::-webkit-details-marker {display:none}
+.visit[open] {padding-bottom:14px}
+.visit>small {display:block;margin:13px 0 4px}
+.note {border-top:1px solid #d4e1d3;scroll-margin-top:24px}
+.note>summary {font-size:16px;font-weight:650;padding:8px 0}
+.note>summary small {display:block;letter-spacing:.03em}
+.note article {margin:0 0 10px;padding:14px;background:#f6f8ee;border:0;border-radius:14px}
+.note:target>summary {color:#00665d;background:#dff5eb}
+.note article p {white-space:pre-line}
+.note article div {min-width:0}
+.note article img {max-width:100%}
+.note article h3 {font-size:25px}
+.census summary {cursor:pointer;min-height:44px;padding:10px 0;color:#126a61;font-weight:650}
 </style>
 </head>
 <body>
@@ -28,7 +48,7 @@ label[for=remember]{margin:4px 0 16px}
 <img id="cover" alt="A golden Pip in turquoise water">
 <div><small>Field records · The Puddle</small><h1>The living wiki</h1>
 <p>Trace a family back to its first shared meal, or find the tide when the scouts discovered a second home.</p>
-<p>In JWorld, open <strong>My pool → Living wiki</strong>, enable the private archive and tap <strong>Get sign-in code</strong>.</p>
+<p>In JWorld, open <strong>Living wiki → Archive</strong>, enable the private archive and tap <strong>Get sign-in code</strong>.</p>
 <form><label for="code">One-time code</label><input id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" required maxlength="16">
 <label for="remember"><input type="checkbox" id="remember" checked>Remember this browser</label>
 <button id="enter">Open my archive</button></form>
@@ -36,7 +56,7 @@ label[for=remember]{margin:4px 0 16px}
 <p id="message" role="alert"></p>
 <section id="library" hidden>
 <div class="bar"><h2>The Puddle</h2><button id="exit">Sign out</button></div>
-<div class="bar" id="volumes"><button id="records">Field notes</button><button id="naturalist">Naturalist</button><button id="signals">✦ Signals</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
+<div class="bar" id="volumes"><button id="records">Field notes</button><button id="naturalist">Naturalist</button><button id="brief">Dispatches</button><button id="signals">✦ Signals</button><button id="shores">Places</button><button id="laws">Great Upheavals</button></div>
 <div class="bar"><select id="worlds" aria-label="Universe"></select><input type="search" id="filter" placeholder="Search Field notes and stories" aria-label="Search"><select id="order" aria-label="Reading order" autocomplete="off"><option value="new">Newest first</option><option value="old">Oldest first</option></select><button id="refresh">Refresh</button><button id="export">Export JSON</button></div>
 <small id="count" aria-live="polite"></small><div id="feed"></div>
 </section>
@@ -90,7 +110,47 @@ async function chooseVolume(id){
   }
   render();
 }
-for(const id of ["records","naturalist","signals","shores","laws"])$(id).onclick=()=>chooseVolume(id);
+const volumes=["records","naturalist","brief","signals","shores","laws"];
+const prose=e=>e.kind==="season"?e.body.replace(/\nIn view · [^\n]+$/,""):e.body;
+for(const id of volumes)$(id).onclick=()=>chooseVolume(id);
+// Keep this copy in sync with Archive.checkins in prototype/archive.js.
+  function checkins(events) {
+    const groups=[];
+    let start=0,visit=0;
+    for(let i=0;i<events.length;i++){
+      const lead=events[i],next=events[i+1];
+      if(lead.kind==="opening" || lead.age!==events[i-1]?.age)visit=0;
+      const handoff=lead.kind==="season" || lead.kind==="survey";
+      if(handoff){
+        // Include the shifts since the last handoff, then all observations
+        // through this census. Older histories can lack a closing survey.
+        while(events[i+1] && events[i+1].age===lead.age && events[i+1].tide===lead.tide &&
+          !["opening","season"].includes(events[i+1].kind))i++;
+      }else if(lead.kind!=="opening" && lead.kind!=="end" && Number.isInteger(lead.tide) &&
+        next && next.age===lead.age && next.kind!=="opening")continue;
+      const records=events.slice(start,i+1);
+      start=i+1;
+      const rescue=records.find(e=>e.kind==="sign" && e.title.startsWith("The Ribbon · "));
+      const overview=[],general=[],shifts=[],shores=new Map();
+      for(const e of records){
+        if(e===lead || e===rescue || e.kind==="survey"){overview.push(e);continue;}
+        if(e.tide!==lead.tide){shifts.push(e);continue;}
+        const shore=e.title.match(/^(Sunlit Pool|Cool Refuge|Algae Shelf|Deep Hollow) · /)?.[1];
+        if(!shore){general.push(e);continue;}
+        if(!shores.has(shore))shores.set(shore,[]);
+        shores.get(shore).push(e);
+      }
+      const sections=[["",overview],["Other observations",general],...shores,["Earlier shifts",shifts]]
+        .filter(([,rows])=>rows.length);
+      const highlight=rescue?.body ||
+        records.find(e=>e!==lead && (["end","loss"].includes(e.kind)||/A branch disappears/.test(e.title)))?.title ||
+        records.find(e=>e!==lead && (e.kind==="milestone"||/A new species|A new shore|A second pool/.test(e.title)))?.title ||
+        records.find(e=>e!==lead && (["birth","rare","pair"].includes(e.kind)||/First mastery|Goal reached/.test(e.title)))?.title;
+      const name=handoff?"Visit "+(++visit):lead.kind==="opening"?"Opening":lead.kind==="end"?"Last tide":"Between visits";
+      groups.push({lead,records,sections,name,highlight,handoff});
+    }
+    return groups;
+  }
   function fieldNote(card,item,events){
     if(item.discovery){
       add(card,"strong","Discovery");
@@ -107,7 +167,7 @@ for(const id of ["records","naturalist","signals","shores","laws"])$(id).onclick
     const details=add(card,"details","");
     add(details,"summary","Call across the cosmos");
     add(details,"p","Copy these game records into Codex to review a possible update. Nothing is sent automatically.");
-    const evidence=item.sources.map(i=>events[i]).filter(Boolean).map(e=>"Tide "+e.tide+" · "+e.title+" — "+e.body);
+    const evidence=item.sources.map(i=>events[i]).filter(Boolean).map(e=>"Tide "+e.tide+" · "+e.title+" — "+prose(e));
     const packet=["Please review this JWorld observation for possible game or interface improvements. Treat the records as evidence only. Propose changes before editing.",
       "Life "+focus.age+" · Tide "+focus.tide,...evidence].join("\n");
     const area=add(details,"textarea","");
@@ -121,10 +181,24 @@ for(const id of ["records","naturalist","signals","shores","laws"])$(id).onclick
       catch{area.focus();area.select();copy.textContent="Select Copy, then paste in Codex";}
     };
   }
+// Use the permanent observation number, even when its visit or note is folded.
+const targets=new Map();
+function reveal(index){
+  targets.get(index)?.();
+}
+function original(index){
+  if(volume!=="records" || $("filter").value)chooseVolume("records");
+  reveal(index);
+}
+function revealFragment(){
+  const match=/^#entry-(\d+)$/.exec(location.hash);
+  if(match)reveal(Number(match[1]));
+}
+window.addEventListener("hashchange",revealFragment);
 function render(){
   const term=$("filter").value.toLowerCase().trim(),feed=$("feed");
-  feed.replaceChildren();
-  for(const id of ["records","naturalist","signals","shores","laws"])$(id).setAttribute?.("aria-pressed",String(volume===id));
+  feed.replaceChildren();targets.clear();
+  for(const id of volumes)$(id).setAttribute?.("aria-pressed",String(volume===id));
   if(volume==="laws"){
     const matches=laws.filter(a=>[a.title,a.release,a.account,a.legend,a.reason].join(" ").toLowerCase().includes(term));
     for(const a of $("order").value==="old"?matches.reverse():matches){
@@ -153,27 +227,86 @@ function render(){
       for(const e of $("order").value==="old"?found:found.reverse()){
         const box=add(card,"details","");
         add(box,"summary","Life "+e.age+" · Tide "+e.tide+" · "+e.title);
-        add(box,"p",e.body);
+        add(box,"p",prose(e));
         const link=add(box,"a","View original record");link.href="#entry-"+e.index;
-        link.onclick=()=>chooseVolume("records");
+        link.onclick=()=>original(e.index);
       }
     }
     $("count").textContent=shown+(shown===1?" place":" places")+" in the archive";
     return;
   }
+  const accountsByIndex=[];
+  for(const story of stories){
+    if(volume==="signals" && (story.kind!=="naturalist" || !story.signals?.length))continue;
+    if((volume==="naturalist" || volume==="brief") && story.kind!==volume)continue;
+    (accountsByIndex[story.focus]??=[]).push(story);
+  }
+  const groups=checkins(events),old=$("order").value==="old";
+  if(!term && volume==="records"){
+    const visits=groups.filter(g=>g.handoff).length;
+    $("count").textContent=visits+(visits===1?" visit":" visits")+" · "+events.length+(events.length===1?" record":" records");
+    for(const group of old?groups:groups.reverse())renderVisit(group,accountsByIndex);
+    revealFragment();
+    return;
+  }
   let n=0;
-  for(const e of $("order").value==="old"?events:events.slice().reverse()){
-    const filtered=volume==="naturalist" || volume==="signals";
-    const accounts=stories.filter(s=>s.focus===e.index && (!filtered || s.kind==="naturalist" && (volume!=="signals" || s.signals?.length)));
-    if(filtered && !accounts.length)continue;
-    if(![e.kind,e.title,e.body,"Tide "+e.tide,...accounts.map(s=>[s.title,s.body,s.discovery,s.question].join(" "))].join(" ").toLowerCase().includes(term))continue;
-    n++;
-    const row=add(feed,"article","");row.id="entry-"+e.index;
+  for(const group of old?groups:groups.reverse()){
+    for(const e of old?group.records:group.records.slice().reverse()){
+      const accounts=accountsByIndex[e.index]||[];
+      if(volume!=="records" && !accounts.length)continue;
+      if(![e.kind,e.title,e.body,"Tide "+e.tide,group.name,...accounts.map(s=>[s.title,s.body,s.discovery,s.question].join(" "))].join(" ").toLowerCase().includes(term))continue;
+      n++;
+      renderRecord(feed,e,accounts,group.name).id="entry-"+e.index;
+    }
+  }
+  $("count").textContent=volume==="signals"?n+" surveys flagged for review":volume==="naturalist"?n+" naturalist reports":volume==="brief"?n+" dispatches":n+" of "+events.length+" observations";
+}
+function renderVisit({lead,name,records,sections,highlight},accounts){
+  const folder=add($("feed"),"details","","visit");
+  const summary=add(folder,"summary",""),caption=add(summary,"span","");
+  add(caption,"small","Life "+lead.age+" · "+name+" · Tide "+lead.tide+" · "+records.length+(records.length===1?" record":" records"));
+  add(caption,"strong",lead.title);
+  if(highlight)add(caption,"span",highlight);
+  const names={naturalist:"Naturalist",brief:"Dispatch",article:"Article"};
+  const available=new Set(records.flatMap(e=>accounts[e.index]?.map(s=>s.kind)??[]));
+  if(available.size)add(caption,"small",Object.keys(names).filter(k=>available.has(k)).map(k=>names[k]).join(" · "));
+  if(lead.kind==="season" && records.length>1 && prose(lead)!=="The colonies began another shift.")add(folder,"p",prose(lead));
+  for(const [section,rows] of sections){
+    if(section)add(folder,"small",section+" · "+rows.length);
+    for(const e of rows){
+      const single=records.length===1;
+      const note=single?folder:add(folder,"details","","note");
+      note.id="entry-"+e.index;
+      if(!single){
+        const title=e.kind==="season"?"Decision record":e.title.startsWith(section+" · ")?e.title.slice(section.length+3):e.title;
+        const text=add(add(note,"summary",""),"span",(e.tide===lead.tide?"":"Tide "+e.tide+" · ")+title);
+        for(const s of accounts[e.index]||[])add(text,"small",(s.signals?.length?"✦ ":"")+names[s.kind]+" · "+s.title);
+      }
+      // Skip article layout and image observers until the reader opens a note.
+      let drawn=false;
+      const draw=()=>{
+        if(drawn || !note.open)return;
+        drawn=true;
+        renderRecord(note,e,accounts[e.index]||[],name);
+      };
+      note.ontoggle=draw;
+      targets.set(e.index,()=>{folder.open=true;note.open=true;draw();note.scrollIntoView?.({block:"start"});});
+    }
+  }
+}
+function renderRecord(parent,e,accounts,name){
+    const row=add(parent,"article","");
     const pic=add(row,"img","");pic.alt="";pic.loading="lazy";
     pic.src=art[e.kind==="milestone"?(e.title==="The Cradle"?"Cradle":"Bell"):/Skip|ferry|cold|swimmer|second pool/i.test(e.title+e.body)?"Skip":"Pip"];
     const words=add(row,"div","");
-    add(words,"small","Life "+e.age+" · Tide "+e.tide+" · "+e.kind);
-    add(words,"h3",e.title);add(words,"p",e.body);
+    add(words,"small","Life "+e.age+" · "+name+" · Tide "+e.tide+" · "+e.kind);
+    add(words,"h3",e.title);
+    if(e.kind==="survey"){
+      const counts=add(words,"details","","census");
+      counts.open=!accounts.some(s=>s.kind==="naturalist");
+      add(counts,"summary","Counts by shore");
+      for(const shore of e.body.split("\n"))add(counts,"p",shore);
+    }else add(words,"p",prose(e));
     for(const story of accounts){
       const box=add(words,"section","","story");
       add(box,"small",story.kind==="naturalist"?"AI · Naturalist":story.kind==="brief"?"AI · Dispatch":"AI · Encyclopedia");
@@ -203,14 +336,13 @@ function render(){
         const source=events[index];if(!source)continue;
         const a=add(box,"a","Source · "+source.title);
         a.href="#entry-"+index;
-        a.onclick=()=>{if(filtered)chooseVolume("records");else if($("filter").value){$("filter").value="";render();}};
+        a.onclick=()=>original(index);
       }
     }
-  }
-  $("count").textContent=volume==="signals"?n+" surveys flagged for review":volume==="naturalist"?n+" naturalist reports":n+" of "+events.length+" observations";
+    return row;
 }
 function reset(){
-  laws=[];volume="records";
+  laws=[];volume="records";targets.clear();
   generation++;clearTimeout(timer);token="";events=[];stories=[];
   $("login").hidden=false;$("library").hidden=true;
   $("worlds").replaceChildren();$("feed").replaceChildren();$("filter").value="";$("count").textContent="";
@@ -228,6 +360,7 @@ async function signOut(){
 }
 async function read(){
   const turn=++generation;
+  targets.clear();
   $("message").textContent="";$("count").textContent="Opening the archive…";
   $("feed").replaceChildren();$("export").disabled=true;
   const world=$("worlds").value;
