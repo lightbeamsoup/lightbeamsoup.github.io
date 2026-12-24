@@ -26,8 +26,9 @@ export function defensesAt(planet) {
   return { fixed, total: fixed + (mines ? equipment.mines.strength : 0) };
 }
 
-export function outfit(p, planet, action, pilot) {
-  if (planet.owner !== pilot) throw Error("Only the founder can change these defenses.");
+export function outfit(p, planet, action, pilot, ally = false) {
+  if (planet.owner !== pilot && !(ally && action.type === "deploy"))
+    throw Error("Only the founder can recall defenses. Allies may deploy units.");
   const { type, unit, qty } = action;
   if (typeof unit !== "string" || !Object.hasOwn(equipment, unit) || !Number.isSafeInteger(qty) || qty < 1)
     throw Error("Choose a unit and a positive quantity.");
@@ -143,9 +144,13 @@ export function raidColony(p, world, planet, action, now, pilot, ship) {
 
   // Keep a bounded inbox in the shared transaction. No session or write
   // to the founder's save is necessary while they are offline.
-  world.reports ??= {};
-  const inbox = (world.reports["@" + planet.owner] ??= []);
-  inbox.unshift({ at: now, sector: p.sector, attacker: pilot, ...result });
-  if (inbox.length > reportLimit) inbox.length = reportLimit;
+  colonyReport(world, planet.owner, { at: now, sector: p.sector, attacker: pilot, ...result });
   return result;
+}
+
+export function colonyReport(world, owner, report) {
+  world.reports ??= {};
+  const inbox = (world.reports["@" + owner] ??= []);
+  inbox.unshift(report);
+  if (inbox.length > reportLimit) inbox.length = reportLimit;
 }

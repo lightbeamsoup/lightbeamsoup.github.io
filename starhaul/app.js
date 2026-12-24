@@ -18,9 +18,9 @@ import {
   total,
   repairCost,
   daily,
-} from "./game.js?v=3";
-import { buildCost, canBoard } from "./colonies.js?v=3";
-import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=3";
+} from "./game.js?v=4";
+import { buildCost, canBoard } from "./colonies.js?v=4";
+import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=4";
 import { button, img, money, num, go } from "./ui.js";
 import {
   bombForecast,
@@ -31,12 +31,16 @@ import {
   raidForecast,
   shieldHours,
   raidTurns,
-} from "./defenses.js?v=3";
-import { factoryPanel, industrialStatus } from "./industry-panel.js";
-import { outpostPanel, outpostCommand } from "./outpost-panel.js";
+} from "./defenses.js?v=4";
+import { factoryPanel, industrialStatus } from "./industry-panel.js?v=4";
+import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=4";
 import { trafficPanel } from "./traffic-panel.js";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=3";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=4";
 import { icon } from "./icons.js";
+
+import { boardPanel, boardCommand, boardSubmit, boardReset, boardCommit, boardUnread } from "./board.js";
+import { planetIcon, playCreation } from "./creation.js";
+import { worldClasses, worldType } from "./worlds.js";
 
 const apiHost = ["localhost", "127.0.0.1"].includes(location.hostname)
   ? "http://localhost:8787"
@@ -81,6 +85,7 @@ const nav = [
   ["ship", "rocket", "Ship"],
   ["colonies", "globe", "Planets"],
   ["ranks", "trophy", "Ranks"],
+  ["board", "terminal", "BBS"],
   ["log", "scroll-text", "Log"],
   ["help", "circle-help", "Help"],
 ];
@@ -94,7 +99,22 @@ const desc = {
   belt: "Asteroid belt",
 };
 let toastTimer, raidQuote;
+function boardBadge() {
+  const unread = boardUnread(state);
+  const board = $('nav [data-do="board"]');
+  board.classList.toggle("unread", unread);
+  board.setAttribute("aria-label", unread ? "BBS, unread messages or invitations" : "BBS");
+}
+function landing(open) {
+  document.body.classList.toggle("launching", open);
+  document.title = open ? "Starhaul · A shared space trading adventure" : "Starhaul · Galaxy Map";
+  $('#landing [data-do="solo"]').textContent = read(gameKey) ? "Resume solo flight" : "Fly solo";
+  try {
+    sessionStorage.setItem("starhaul.soloTab", !open && !token ? "yes" : "no");
+  } catch {}
+}
 function reportBadge() {
+  boardBadge();
   const key = "starhaul.reports." + state.season + "." + state.name;
   const newest = state.reports?.[0]?.at;
   if (screen === "log" && newest && newest !== read(key)) save(key, newest);
@@ -164,15 +184,15 @@ function details() {
     id = chosen,
     s = sectors[id],
     here = id === p.sector,
-    known = p.mapped.includes(id);
-  const path = route(p, id),
+    known = state.chart.includes(id);
+  const path = route(p, id, state.chart),
     steps = path.length - 1;
   const colony = state.planets[id],
     locals = state.online.filter((v) => v.sector === id && v.name !== state.name);
   const ports = s.links
     .map((to) => {
       const dest = sectors[to],
-        charted = p.mapped.includes(to);
+        charted = state.chart.includes(to);
       return go(
         to,
         `<span class="thumb">${planet(to, charted)}</span>
@@ -194,7 +214,9 @@ function details() {
   const badge = here
     ? `<span class="badge">${icon("map-pin", 13)}Current</span>`
     : known
-      ? '<span class="badge seen">Mapped</span>'
+      ? state.social.shared.includes(id)
+        ? '<span class="badge allied">Shared</span>'
+        : '<span class="badge seen">Mapped</span>'
       : "";
   const cost = steps * fuelCost(p);
   const travel =
@@ -239,9 +261,10 @@ function details() {
       ${button("contract", `${img("npc" + ((id - 1) % 4))}<span><b>${job.name}</b><small>${job.wait ? "Returns in " + job.wait + "s" : job.qty + " × " + goods[job.good] + " · <strong>" + money(job.pay) + "</strong>"}</small></span>${icon("chevron-right", 16)}`, "job wide")}
     </section>`
         : `<section class="routes"><h3>${icon("route", 17)}Flight plan</h3>
-      <p>${path.map((next) => (p.mapped.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
+      <p>${path.map((next) => (state.chart.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
       <p class="muted">${steps} jump${steps === 1 ? "" : "s"} · ${cost} fuel · ${steps * ships[p.ship].turns} turns</p>
       ${path.slice(1).some((to) => state.threats.includes(to)) ? '<p class="danger">Raider on route. Your ship will stop to intercept.</p>' : ""}
+      ${state.social.shared.includes(id) ? '<p class="ally-note">Shared by your crew. Fly here to add it to your own chart.</p>' : ""}
       ${!known ? "<p>Jump here to reveal this sector and its connections. The first pilot to discover it earns 1,500 credits.</p>" : ""}
       ${market ? `<h3>Port prices</h3><div class="prices"><small>Goods</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><b>${q.buy}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
       ${button("back", icon("chevron-left", 16) + "Back to " + current.name, "secondary wide")}
@@ -274,9 +297,11 @@ async function api(path, body, session = token) {
 }
 function enter(next) {
   revision++;
+  boardReset();
   token = next?.token || null;
   save(sessionKey, token);
   state = next || offline();
+  landing(!next);
   chosen = state.player.sector;
   close();
   draw(true);
@@ -295,6 +320,7 @@ async function refresh(manual = false) {
     const next = token ? await api("state") : offline();
     if (version !== revision || busy) return;
     if (next.season !== state.season) {
+      boardReset();
       state = next;
       chosen = next.player.sector;
       close();
@@ -308,6 +334,20 @@ async function refresh(manual = false) {
     }
     if (next.career.captures > state.career.captures)
       notify("Captured by " + next.career.lastHunter + ". Your bounty was claimed.");
+    if (
+      state.social.shared.length &&
+      !next.chart.includes(chosen) &&
+      !sectors[chosen].links.some((n) => next.chart.includes(n))
+    ) {
+      chosen = next.player.sector;
+      if (screen && ["defense", "planet", "outpost"].includes(screen)) close();
+    }
+    if (
+      ["planet", "defense", "outpost"].includes(screen) &&
+      state.chart.includes(chosen) &&
+      !next.chart.includes(chosen)
+    )
+      close();
     const changedPilot = next.version !== state.version;
     state = next;
     draw();
@@ -316,8 +356,18 @@ async function refresh(manual = false) {
       notify("Your ship changed. Review the attack again.");
       return;
     }
+    if (screen === "board") {
+      // Never replace the message composer or interrupt typing in a management form.
+      const field = modal.querySelector(".bbs-inline input:not([type=hidden])");
+      if ($("#bbs-post") || (!manual && field && (field.value || field === document.activeElement))) return;
+      const corp = field?.form.elements.namedItem("corp")?.value;
+      show("board");
+      const replacement = field && modal.querySelector("#" + field.form.id + " input:not([type=hidden])");
+      if (replacement && corp === replacement.form.elements.namedItem("corp")?.value)
+        replacement.value = field.value;
+      return;
+    }
     if (
-      screen &&
       ["combat", "contract", "planet", "ranks", "colonies", "log", "defense", "outpost"].includes(screen) &&
       !$("dialog form")
     )
@@ -334,14 +384,21 @@ async function action(a, after = "") {
   try {
     if (token) state = await api("action", { action: a, version: state.version });
     else {
+      if (a.type === "found" && solo.world.genesisSeed === undefined)
+        solo.world.genesisSeed = crypto.getRandomValues(new Uint32Array(1))[0];
       apply(solo.player, solo.world, a, Date.now());
       save(gameKey, solo);
       state = offline();
     }
-    const scroll = after === screen ? modal.scrollTop : 0;
+    if (a.type === "social") boardCommit();
+    const scroll = after === screen && after !== "board" ? modal.scrollTop : 0;
     chosen = state.player.sector;
     if (screen) close();
     draw();
+    if (a.type === "found") {
+      document.body.classList.remove("pending");
+      await playCreation(state.planets[chosen]).catch(() => {});
+    }
     if (state.hostile && ["jump", "travel"].includes(a.type)) show("combat");
     else if (after) {
       show(after);
@@ -482,7 +539,7 @@ function colonies() {
     <h3>Outposts · ${sites.length}</h3>
     ${sites.map(([to, s]) => go(to, img(s.type === "mine" ? "rig-badge" : "post-badge") + `<span>${s.name}<small>${s.owner} · ${s.type === "mine" ? s.stock[0] + " ore" : s.stock.reduce((n, x) => n + x, 0) + " listed"}</small></span>` + icon("chevron-right", 15), "row colony-row")).join("") || '<p class="muted">Build a mine in a frontier belt or open a trading post at a frontier port.</p>'}
     <h3>Known colonies · ${all.length}</h3>
-    ${all.map(([to, c]) => go(to, `${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[to].name} · ${c.owner}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || '<p class="muted">No colonies on your chart yet.</p>'}`;
+    ${all.map(([to, c]) => go(to, `${img(planetIcon(c.worldClass), "planet-thumb")}${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[to].name} · ${c.owner}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || '<p class="muted">No colonies on your chart yet.</p>'}`;
 }
 function planetPanel() {
   const p = state.player,
@@ -491,7 +548,10 @@ function planetPanel() {
     here = id === p.sector;
   if (!c)
     return `<div class="world-art">${img("green")}</div>
-    <p>Seed a new planet in ${sectors[id].name}. Other pilots will see the colony and can deliver supplies.</p>
+    <p>Seed a new planet in ${sectors[id].name}. You’ll learn its class when it forms.</p>
+    <div class="world-types">${Object.entries(worldClasses)
+      .map(([id, t]) => `<span>${img(planetIcon(id))}<small>${t.name}</small></span>`)
+      .join("")}</div>
     ${
       p.torpedoes
         ? `<form id="planet-form"><label>Planet name<input name="name" minlength="2" maxlength="24" required placeholder="New Arcadia"></label>
@@ -499,25 +559,35 @@ function planetPanel() {
       <button class="primary wide">Launch Seed torpedo</button></form>`
         : button("torpedo", "Buy Seed torpedo · 3,500 cr", "primary wide")
     }`;
-  const owner = c.owner === state.name;
+  const owner = c.owner === state.name,
+    ally = state.social.friends.includes(c.owner);
+  const type = worldType(c);
+  const load = Math.min(c.provisions ?? 0, capacity(p) - cargoCount(p));
   return `
-    <div class="world-art">${img("green")}</div>
+    <div class="world-class">${img(planetIcon(c.worldClass))}<div><small class="class-code">Class ${type.code}</small>
+    <b>${type.name} world</b><small>${type.trait}</small>
+    <button data-do="replay" class="replay">${icon("orbit", 14)} Replay formation</button></div></div>
     <div class="row balance">${sectors[id].name} <span>Founded by ${c.owner}</span></div>
     <p class="row">Settlers · ${num(c.population)} / ${num(c.capacity)}<span>+${c.growth} / 20 min</span></p>
     <p class="row">Treasury · ${num(c.cash)} / ${money(c.treasury)}<span>+${c.income} cr / 20 min</span></p>
     ${industrialStatus(c, state.serverTime)}
-    ${defenseLink(c, owner)}
+    ${ally ? '<p class="ally-note">Allied colony · You can fund construction and defenses from your own ship.</p>' : ""}
+    ${defenseLink(c, owner, ally)}
     ${here ? button("aid", "Deliver 3 provisions" + (owner ? " · +60 settlers" : " · +300 cr"), "secondary wide", c.population === c.capacity) : "<p>Travel here to visit the colony.</p>"}
     ${here && owner ? button("collect", "Collect " + money(c.cash), "primary wide", !c.cash) : ""}
+    <div class="planet-harvest">
+      <p class="row">Provisions · ${c.provisions ?? 0} / ${type.store}<span>${c.farms ? c.farms + " / " + type.hours + "h" : "Build a farm"}</span></p>
+      ${here && owner && c.farms ? button("harvest", load ? "Load " + load + " provisions" : c.provisions ? "Cargo hold full" : "Awaiting harvest", "secondary wide", !load) : ""}
+    </div>
     ${owner ? factoryPanel(c, here) : ""}
     ${here ? ferry() : ""}
     <h3>Development</h3>
     ${["farms", "factories", "citadel"]
       .map((part, i) => {
         const cost = buildCost(part, c[part]);
-        return `<div class="row upgrade"><div><b>${["Farms", "Factories", "Citadel"][i]} · Lv ${c[part]}</b><small>${["More settlers and faster growth", "More income per settler", "More defense, unit slots and treasury space"][i]}</small>
+        return `<div class="row upgrade"><div><b>${["Farms", "Factories", "Citadel"][i]} · Lv ${c[part]}</b><small>${["Food, housing and faster growth", "More income per settler", "More defense, unit slots and treasury space"][i]}</small>
         ${
-          cost && owner
+          cost && (owner || ally)
             ? "<small>" +
               cost.cargo
                 .map((n, j) => (n ? n + " " + goods[j].toLowerCase() : ""))
@@ -526,7 +596,7 @@ function planetPanel() {
               "</small>"
             : ""
         }</div>
-        ${here && owner && cost ? button("build-" + part, money(cost.credits), "secondary") : ""}</div>`;
+        ${here && (owner || ally) && cost ? button("build-" + part, money(cost.credits), "secondary") : ""}</div>`;
       })
       .join("")}`;
 }
@@ -580,9 +650,13 @@ function careerPanel() {
       state.wanted
         .map((t) => {
           const sector = t.sector ?? (t.name === state.name ? p.sector : undefined);
-          const nearby = sector === p.sector && p.sector > 7 && t.name !== state.name;
-          return `<div class="row basic"><div><b>${t.name}</b> · ${money(t.bounty)}<small>${t.rank} · ${sector <= 7 ? "Safe in core" : p.mapped.includes(sector) ? sectors[sector].name : "Sector " + number(sector)}</small></div>
-      ${nearby ? button("hunt-" + t.name, "Capture", "secondary", !!state.hostile) : sector > 7 && sector !== p.sector && p.mapped.includes(sector) ? go(sector, "Plot route", "secondary") : ""}</div>`;
+          const nearby =
+            !state.social.friends.includes(t.name) &&
+            sector === p.sector &&
+            p.sector > 7 &&
+            t.name !== state.name;
+          return `<div class="row basic"><div><b>${t.name}</b> · ${money(t.bounty)}<small>${t.rank} · ${sector <= 7 ? "Safe in core" : state.chart.includes(sector) ? sectors[sector].name : "Sector " + number(sector)}</small></div>
+      ${nearby ? button("hunt-" + t.name, "Capture", "secondary", !!state.hostile) : sector > 7 && sector !== p.sector && state.chart.includes(sector) ? go(sector, "Plot route", "secondary") : ""}</div>`;
         })
         .join("") || "<p>No active bounties.</p>"
     }`;
@@ -593,7 +667,7 @@ function ranks() {
 function standings() {
   return token
     ? `<h3>Online · ${state.online.length}</h3>
-    ${state.online.map((o) => `<div class="row basic"><b>${o.name}</b> ${state.player.mapped.includes(o.sector) ? sectors[o.sector].name : "Uncharted sector"}</div>`).join("")}
+    ${state.online.map((o) => `<div class="row basic"><b>${o.name}</b> ${state.chart.includes(o.sector) ? sectors[o.sector].name : "Uncharted sector"}</div>`).join("")}
     <h3>Top pilots</h3>
     <div class="ranks"><small>Pilot</small><small>Mapped</small><small>Credits</small>
     ${state.ranks.map((r, i) => `<b>${i + 1}. ${r.name}</b><span>${r.mapped}</span><span>${num(r.credits)}</span>`).join("")}</div>`
@@ -603,6 +677,8 @@ function content() {
   const p = state.player,
     j = state.job;
   switch (screen) {
+    case "board":
+      return boardPanel(state);
     case "combat":
       return combat();
     case "login":
@@ -635,7 +711,7 @@ function content() {
     case "profile":
       return `<div class="row balance">${token ? "Session " + state.season : "Solo mode"} <span>${p.visited.length} sectors visited</span></div>
       <p>${token ? "Your ship and chart are saved to your account." : "This flight saves locally. Create a pilot to enter the shared galaxy with a fresh ship."}</p>
-      ${token ? button("logout", "Log out", "secondary wide") : button("login", "Log in", "primary wide") + button("register", "Create pilot", "secondary wide")}`;
+      ${token ? button("logout", "Log out", "secondary wide") : button("login", "Log in", "primary wide") + button("register", "Create pilot", "secondary wide") + button("title", "Title screen", "link wide")}`;
     case "contract":
       return `
       <div class="row agent">${img("npc" + ((p.sector - 1) % 4))}<div><b>${j.name}</b><small>Freight agent · ${sectors[p.sector].name}</small></div></div>
@@ -647,6 +723,15 @@ function content() {
       return `
       <h3>Explore</h3><p>Choose a sector and confirm the jump. Drag the map, pinch or scroll to zoom, and use the crosshair to find your ship. Question marks are unexplored sectors. Travel through mapped sectors in one trip.</p>
       <p>First visits earn 350 cr. The first pilot to chart a frontier sector earns 1,500 cr instead. Visit all ${num(total)} sectors for a 50,000 cr bonus.</p>
+      <h3>Corporations &amp; alliances</h3><p>Open BBS → Manage to found or join a corporation. Leaders invite registered pilots and offer alliances to other corporations. Both groups must agree. Enable chart sharing to show your personal discoveries to your corporation and its direct allies. Mint rings mark shared sectors. Travel there for your own survey credit.</p>
+      <p>Friends can fund upgrades, deploy fighters and lay mines in orbit. Only founders can withdraw resources, recall defenses or change fighter production. Check Log for contributions. Leave a public post, write to your corporation or an allied board, or send private pilot mail in BBS. The galaxy retains the latest 200 messages across boards and mail.</p>
+      <h3>World classes</h3><p>Seed torpedoes reveal a world’s class at launch. Build farms to produce provisions. Load them into your hold for trade, new farms and colony aid.</p>
+      ${Object.entries(worldClasses)
+        .map(
+          ([id, t]) =>
+            `<div class="row agent basic">${img(planetIcon(id))}<div><b>${t.code} · ${t.name}</b><small>${t.trait}. One provision per farm every ${t.hours} hours.</small></div></div>`,
+        )
+        .join("")}
       <h3>Turns &amp; raiders</h3><p>Pilots receive ${daily} turns at midnight UTC. Each jump costs 1–3 turns depending on ship type. Refueling does not restore turns. Hostile ships can stop a long trip. Fight for the bounty, spend credits on decoys, or jump away. Open Ranks to hunt wanted pilots, raid convoys and unlock exclusive ships.</p>
       <h3>Trade</h3><p>Buy cargo where supplies are high, then sell at another port. Compare port prices by selecting destinations. Mine belts for free cargo or complete freight contracts. Refuel and buy faster or larger ships in Ship.</p>
       <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income.</p>
@@ -663,8 +748,10 @@ function content() {
 function show(next) {
   if (screen !== next) modal.scrollTop = 0;
   screen = next;
+  modal.classList.toggle("bbs-modal", next === "board");
   if (next === "log") reportBadge();
   const titles = {
+    board: "Starhaul BBS",
     combat: "Raider encounter",
     login: "Pilot login",
     register: "Create pilot",
@@ -685,6 +772,7 @@ function show(next) {
   document.body.append($("#notice"));
   modal.innerHTML = `<div class="row title"><h2 id="modal-title">${titles[next]}</h2><button data-do="close" aria-label="Close">${icon("x")}</button></div>${content()}`;
   if (!modal.open) modal.showModal();
+  if (next === "board") boardBadge();
   markActive();
   modal.scrollTop = top;
 }
@@ -693,6 +781,36 @@ async function handle(command) {
   if (busy) return;
   const [op, value] = command.split("-");
   const p = state.player;
+  if (command === "solo") {
+    landing(false);
+    draw(true);
+    return;
+  }
+  if (command === "title") {
+    close();
+    landing(true);
+    return;
+  }
+  if (command === "replay") {
+    busy = true;
+    close();
+    try {
+      await playCreation(state.planets[chosen]);
+    } finally {
+      busy = false;
+      show("planet");
+    }
+    return;
+  }
+  if (command === "harvest") return action({ type: "harvest", target: chosen }, "planet");
+  if (op === "bbs") {
+    if (command === "bbs-login" || command === "bbs-register") return show(value);
+    if (command === "bbs-refresh") return refresh(true);
+    const a = boardCommand(command, state);
+    if (a) return action(a, "board");
+    modal.scrollTop = 0;
+    return show("board");
+  }
   if (op === "contact") return action({ type: "contact", id: +value });
   if (command.startsWith("outpost-")) return action(outpostCommand(command, state, chosen), "outpost");
   if (command === "startLine" || command === "pauseLine")
@@ -701,9 +819,11 @@ async function handle(command) {
   if (op === "sector") return select(+value);
   if (op === "switch") return action({ type: "ship", index: +value }, "ship");
   if (op === "upgrade") return action({ type: "upgrade", part: value }, "ship");
-  if (op === "build") return action({ type: "develop", part: value }, "planet");
+  if (op === "build")
+    return action({ type: "develop", part: value, level: state.planets[chosen][value] }, "planet");
   if (op === "deploy" || op === "recall") return action({ type: op, unit: value, qty: 1 }, "defense");
-  if (command === "reinforce") return action({ type: "develop", part: "citadel" }, "defense");
+  if (command === "reinforce")
+    return action({ type: "develop", part: "citadel", level: state.planets[chosen].citadel }, "defense");
   if (command === "review" || command === "reviewBomb") {
     raidQuote = (command === "reviewBomb" ? bombForecast : raidForecast)(
       state.planets[chosen],
@@ -745,6 +865,8 @@ async function handle(command) {
     return show(command);
   }
   switch (command) {
+    case "board":
+      return show("board");
     case "logout":
       busy = true;
       try {
@@ -765,7 +887,7 @@ async function handle(command) {
       if (command !== "back") mapControl("locate-fixed");
       return;
     case "jump":
-      return action({ type: p.mapped.includes(chosen) ? "travel" : "jump", to: chosen });
+      return action({ type: state.chart.includes(chosen) ? "travel" : "jump", to: chosen });
     case "raid":
       return action({ type: "raid" }, "ranks");
     case "fight":
@@ -823,7 +945,7 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !modal.open) {
+  if (e.key === "Escape" && !busy && !modal.open && !document.body.classList.contains("launching")) {
     if (document.body.classList.contains("full")) mapControl("minimize");
     else select(state.player.sector);
   }
@@ -835,6 +957,11 @@ modal.addEventListener("cancel", (e) => {
 modal.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy) return;
+  if (e.target.id.startsWith("bbs-")) {
+    const post = boardSubmit(e.target, state);
+    if (post) return action(post, "board");
+    return show("board");
+  }
   const data = Object.fromEntries(new FormData(e.target));
   if (e.target.id === "ferry-form")
     return action({ type: canBoard(state.player.sector) ? "board" : "land", qty: Number(data.qty) }, screen);
@@ -867,12 +994,19 @@ if (token) {
     if (err.status === 401) problem(err);
     else {
       token = null;
+      landing(true);
       draw();
-      notify("Offline. Flying solo until you reload.");
+      notify("Could not resume your pilot. Reload to reconnect or fly solo.");
     }
   } finally {
     busy = false;
   }
+} else {
+  let resume = false;
+  try {
+    resume = sessionStorage.getItem("starhaul.soloTab") === "yes";
+  } catch {}
+  landing(!resume);
 }
 setInterval(() => {
   if (!document.hidden) refresh();

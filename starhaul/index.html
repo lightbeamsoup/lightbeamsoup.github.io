@@ -9,11 +9,39 @@
       content="Pilot a ship through a shared pixel galaxy. Chart 1,024 sectors, trade at distant ports and defend your colonies."
     />
     <link rel="icon" href="assets/ship.png" />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
     <link rel="preload" href="assets/space.webp" as="image" />
-    <title>Starhaul · Galaxy Map</title>
+    <title>Starhaul · A shared space trading adventure</title>
+    <meta property="og:title" content="Starhaul · Join the crew" />
+    <meta property="og:description" content="Explore 1,024 sectors, build a colony and trade with friends on your own schedule." />
+    <meta property="og:image" content="https://www.joshcodes.ai/starhaul/assets/starhaul.jpg" />
+    <meta property="og:image:alt" content="Starhaul freighter over a blue planet at sunrise" />
+    <meta property="og:url" content="https://www.joshcodes.ai/starhaul/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="frontier.css" />
+    <link rel="stylesheet" href="board.css" />
+    <link rel="stylesheet" href="creation.css" />
   </head>
-  <body>
+  <body class="launching">
+    <section id="landing" aria-label="Starhaul title screen">
+      <div class="splash">
+        <div class="cover">
+          <h1><img src="assets/starhaul.jpg" width="1672" height="941" fetchpriority="high" alt="Starhaul" /></h1>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="start-panel">
+          <p class="title-meta">1,024 sectors <span>✦</span> 96 turns a day</p>
+          <p class="pitch">Trade, explore and build planets with friends.<br/>Take your turns whenever you’re free.</p>
+          <div class="start-actions">
+            <button class="primary" data-do="register"><img src="assets/ship.png" alt="" />Create pilot</button>
+            <button class="secondary" data-do="login">Log in</button>
+          </div>
+          <div class="start-links">
+            <button data-do="solo">Fly solo</button><span>·</span><button data-do="help">Flight manual</button>
+          </div>
+        </div>
+      </div>
+    </section>
     <header>
       <a class="brand" href="./" aria-label="Starhaul home"><img src="assets/emblem.png" alt="" />STARHAUL</a>
       <div id="stats" class="stats"></div>
@@ -37,6 +65,6 @@
     <dialog aria-labelledby="modal-title" id="modal"></dialog>
     <div id="notice" role="status"></div>
     <noscript>Enable JavaScript to play Starhaul.</noscript>
-    <script type="module" src="app.js?v=3"></script>
+    <script type="module" src="app.js?v=4"></script>
   </body>
 </html>

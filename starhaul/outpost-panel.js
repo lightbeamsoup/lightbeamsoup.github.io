@@ -1,4 +1,4 @@
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=3";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=4";
 import { buildPrices, oreHours, outpostLimit, siteType, storage } from "./outposts.js";
 import { button, go, img, money } from "./ui.js";
 
@@ -38,7 +38,8 @@ function listings(site, p, owner, here, free) {
 
 export function outpostPanel(state, id) {
   const p = state.player;
-  if (id <= 7 || !p.mapped.includes(id)) return "<p>Explore beyond the core to find an outpost site.</p>";
+  if (id <= 7 || !(state.chart ?? p.mapped).includes(id))
+    return "<p>Explore beyond the core to find an outpost site.</p>";
   const here = p.sector === id;
   const site = state.outposts?.[id];
   const type = siteType(sectors[id]);

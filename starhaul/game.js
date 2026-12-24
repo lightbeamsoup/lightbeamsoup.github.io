@@ -1,8 +1,9 @@
+import { friendly, socialView, socialAction, updateChart } from "./social.js";
 import { outpostAction, outpostView } from "./outposts.js";
 import { contact, trafficView } from "./traffic.js";
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=3";
-import { outfit, raidColony, raidTurns, bombTurns, bombCost } from "./defenses.js?v=3";
-import { planetAction, planetView, settle } from "./colonies.js?v=3";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=4";
+import { colonyReport, outfit, raidColony, raidTurns, bombTurns, bombCost } from "./defenses.js?v=4";
+import { planetAction, planetView, settle } from "./colonies.js?v=4";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -272,20 +273,27 @@ export function view(player, world, now, pilot = "Guest") {
   const markets = {},
     claims = {},
     mines = {};
-  for (const id of player.mapped) {
+  const social = socialView(player, world, now, pilot);
+  // Alliance data is a revocable overlay. Neither rankings nor discovery
+  // rewards use other people's surveys.
+  const chart = social.shared.length ? [...player.mapped, ...social.shared] : player.mapped;
+  const observer = { ...player, mapped: chart };
+  for (const id of chart) {
     if (hasPort(id)) markets[id] = market(world, id, now);
     else mines[id] = Math.max(0, Math.ceil(((world.mines[id] || 0) - now) / 1000));
     if (world.claims[id]) claims[id] = world.claims[id];
   }
-  const threats = player.mapped.filter((id) => raider(id, player, world, now));
+  const threats = chart.filter((id) => raider(id, player, world, now));
   return {
     player,
+    chart,
+    social,
     markets,
     claims,
     mines,
     threats,
-    outposts: outpostView(player, world, now, pilot, sectors),
-    traffic: trafficView(player, world, now, pilot, sectors),
+    outposts: outpostView(observer, world, now, pilot, sectors),
+    traffic: trafficView(observer, world, now, pilot, sectors),
     bulletin: world.bulletin || [],
     reports: world.reports?.["@" + pilot] ?? [],
     serverTime: now,
@@ -295,12 +303,13 @@ export function view(player, world, now, pilot = "Guest") {
     available: ships.map((_, i) => player.hangar.includes(i) || canFly(world, pilot, i)),
     hostile: raider(player.sector, player, world, now),
     turns: turnsLeft(player, now),
-    planets: planetView(player, world, now),
+    planets: planetView(observer, world, now),
     job: contract(player.sector, world, now),
   };
 }
 
-export function route(p, target) {
+export function route(p, target, chart = p.mapped) {
+  const known = new Set(chart);
   const queue = [[p.sector]],
     seen = new Set([p.sector]);
   for (const path of queue) {
@@ -308,7 +317,7 @@ export function route(p, target) {
       if (seen.has(next)) continue;
       if (next === target) return [...path, next];
       seen.add(next);
-      if (p.mapped.includes(next)) queue.push([...path, next]);
+      if (known.has(next)) queue.push([...path, next]);
     }
   }
   return [];
@@ -331,10 +340,13 @@ export function apply(p, w, a, now, pilot = "Guest") {
     p.credits -= price;
   };
   const foe = raider(id, p, w, now);
-  if (foe && !["fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)) {
+  if (foe && !["social", "fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)) {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
   switch (a.type) {
+    case "social":
+      log(socialAction(p, w, a, now, pilot));
+      break;
     case "outpost":
       log(outpostAction(p, w, a, now, pilot, sectors, capacity(p)));
       if (a.op === "build") announce("opened " + w.outposts[id].name + " in sector " + id + ".");
@@ -349,7 +361,9 @@ export function apply(p, w, a, now, pilot = "Guest") {
       const colony = w.planets?.[id];
       requireRule(id > 7 && colony, "No frontier colony in this sector.");
       const planet = settle(colony, now);
+      const ally = friendly(w, pilot, planet.owner);
       if (a.type === "raidPlanet" || a.type === "bombard") {
+        requireRule(!ally, "Your alliance protects this planet.");
         const turns = a.type === "bombard" ? bombTurns : raidTurns;
         requireRule(turnsLeft(p, now) >= turns, "Not enough turns to attack this colony.");
         const result = raidColony(p, w, planet, a, now, pilot, ships[p.ship]);
@@ -385,13 +399,21 @@ export function apply(p, w, a, now, pilot = "Guest") {
           log("Raid failed at " + planet.name + ". −" + result.damage + " hull.");
         }
       } else {
-        log(outfit(p, planet, a, pilot));
+        log(outfit(p, planet, a, pilot, ally));
+        if (ally)
+          colonyReport(w, planet.owner, {
+            at: now,
+            sector: id,
+            support: pilot + " deployed " + a.qty + " " + (a.qty === 1 ? a.unit.slice(0, -1) : a.unit) + ".",
+          });
       }
       w.planets[id] = planet;
       break;
     }
     case "hunt":
     case "raid": {
+      if (a.type === "hunt")
+        requireRule(!friendly(w, pilot, a.target), "You can’t capture a fellow member or ally.");
       requireRule(turnsLeft(p, now) >= 2, "You need 2 turns.");
       const message = a.type === "raid" ? raid(p, w, now, pilot) : hunt(p, w, now, pilot, a.target);
       p.spent = daily - turnsLeft(p, now) + 2;
@@ -442,10 +464,17 @@ export function apply(p, w, a, now, pilot = "Guest") {
     case "torpedo":
     case "found":
     case "aid":
+    case "harvest":
     case "production":
     case "develop":
     case "collect":
-      log(planetAction(p, w, a, now, pilot, ships[p.ship].berths));
+      log(planetAction(p, w, a, now, pilot, ships[p.ship].berths, capacity(p)));
+      if (a.type === "develop" && w.planets[id].owner !== pilot)
+        colonyReport(w, w.planets[id].owner, {
+          at: now,
+          sector: id,
+          support: pilot + " upgraded " + a.part + " to level " + w.planets[id][a.part] + ".",
+        });
       if (a.type === "found") announce("founded " + w.planets[id].name + " in sector " + id + ".");
       if ((a.type === "land" || a.type === "aid") && w.planets[id].owner !== pilot)
         announce("helped settle " + w.planets[id].name + ".");
@@ -469,8 +498,10 @@ export function apply(p, w, a, now, pilot = "Guest") {
       break;
     }
     case "travel": {
-      const path = route(p, a.to);
-      requireRule(path.length > 1 && p.mapped.includes(a.to), "Select a mapped sector.");
+      const shared = socialView(p, w, now, pilot).shared;
+      const chart = p.mapped.concat(shared);
+      const path = route(p, a.to, chart);
+      requireRule(path.length > 1 && chart.includes(a.to), "Select a mapped sector.");
       requireRule(p.fuel >= (path.length - 1) * fuelCost(p), "Not enough fuel for this route.");
       requireRule(
         turnsLeft(p, now) >= (path.length - 1) * ships[p.ship].turns,
@@ -507,6 +538,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
           message += " Galaxy charted! +50000 cr";
         }
       }
+      updateChart(p, w, pilot);
       log(message);
       break;
     }

@@ -1,4 +1,4 @@
-import { fighterWork, output } from "./colonies.js?v=3";
+import { fighterWork, output } from "./colonies.js?v=4";
 import {
   bombCost,
   bombTurns,
@@ -7,8 +7,8 @@ import {
   bombEligibility,
   defenses,
   equipment,
-} from "./defenses.js?v=3";
-import { ships } from "./game.js?v=3";
+} from "./defenses.js?v=4";
+import { ships } from "./game.js?v=4";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 

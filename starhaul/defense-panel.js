@@ -1,6 +1,6 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js";
-import { buildCost } from "./colonies.js?v=3";
-import { ships, number } from "./game.js?v=3";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=4";
+import { buildCost } from "./colonies.js?v=4";
+import { ships, number } from "./game.js?v=4";
 import {
   defenses,
   defensesAt,
@@ -9,25 +9,25 @@ import {
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js?v=3";
+} from "./defenses.js?v=4";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
 const unitNames = { fighters: "Fighters", mines: "Mines" };
 const sprite = { fighters: "fighters", mines: "field" };
 
-export function defenseLink(c, owner) {
+export function defenseLink(c, owner, ally) {
   const { fighters, mines } = defenses(c);
   return button(
     "defense",
     img("defense-badge") +
-      `<span>${owner ? "Manage defenses" : "Inspect defenses"}<small>Fighters ${fighters} · Mines ${mines} · Citadel ${c.citadel}</small></span>` +
+      `<span>${owner ? "Manage defenses" : ally ? "Reinforce ally" : "Inspect defenses"}<small>Fighters ${fighters} · Mines ${mines} · Citadel ${c.citadel}</small></span>` +
       icon("chevron-right", 17),
     "defense-link wide",
   );
 }
 
-function loadout(c, p, editable) {
+function loadout(c, p, editable, owner) {
   const d = defenses(c);
   const rows = Object.entries(equipment).map(([unit, spec]) => {
     const count = d[unit],
@@ -41,7 +41,7 @@ function loadout(c, p, editable) {
         editable
           ? `<div class="unit-actions">
         ${button("deploy-" + unit, "Deploy · " + money(spec.cost), "secondary", count >= max || p.credits < spec.cost)}
-        ${button("recall-" + unit, "Recall +" + money(spec.cost / 2), "secondary", !count)}
+        ${owner ? button("recall-" + unit, "Recall +" + money(spec.cost / 2), "secondary", !count) : ""}
       </div>`
           : ""
       }
@@ -92,6 +92,7 @@ export function defensePanel(state, id) {
   const p = state.player,
     c = state.planets[id],
     owner = c.owner === state.name,
+    ally = state.social.friends.includes(c.owner),
     here = p.sector === id;
   const { protectedUntil } = defenses(c);
   const { fixed, total } = defensesAt(c);
@@ -101,18 +102,19 @@ export function defensePanel(state, id) {
     <div class="defense-stats">
       <div><small>Defense</small><b>${fixed}${total > fixed ? " + " + (total - fixed) : ""}</b></div>
       <div><small>Treasury</small><b>${money(c.cash)}</b></div>
-      <div><small>${owner ? "Credits" : "Your hull"}</small><b>${owner ? money(p.credits) : p.hull + " / 100"}</b></div>
+      <div><small>${owner || ally ? "Credits" : "Your hull"}</small><b>${owner || ally ? money(p.credits) : p.hull + " / 100"}</b></div>
     </div>
     ${minutes > 0 ? `<p class="shield-status">${img("defense-badge")} Raid shield · ${Math.floor(minutes / 60)}h ${minutes % 60}m remaining</p>` : ""}
     ${industrialStatus(c, state.serverTime)}
     ${owner ? `<p>Defenses fire automatically, even while you’re offline. Trade and ferry flights pass safely.</p>` : ""}
-    ${owner && !here ? '<p class="muted">Travel here to change defenses.</p>' : ""}
-    ${loadout(c, p, owner && here)}
+    ${ally ? '<p class="ally-note">Allied planet · Use your own credits and cargo to defend ' + c.owner + ". Only the founder may recall units.</p>" : ""}
+    ${(owner || ally) && !here ? '<p class="muted">Travel here to change defenses.</p>' : ""}
+    ${loadout(c, p, (owner || ally) && here, owner)}
     ${
-      owner
+      owner || ally
         ? `<div class="raid-preview"><b>Next raid · ${total} defense</b>
       <small>${blocks.length === ships.length ? "Stops every ship while mines last." : blocks.length ? "Stops " + blocks.map((s) => s.name).join(", ") + "." : "Reach 30 defense to stop a Kestrel."} Weaker defenses still reduce theft.</small>
-      <small>Each raid activates a ${shieldHours}-hour shield. Check Log for reports.</small></div>`
+      <small>Each raid activates a ${shieldHours}-hour shield. ${owner ? "Check Log for reports." : "The founder receives a private report."}</small></div>`
         : raidDetails(c, state, here) + bombPanel(c, state, here)
     }`;
 }
@@ -133,11 +135,11 @@ export function confirmRaid(state, id, quote) {
 
 export function defenseReports(state) {
   if (!state.reports?.length) return "";
-  return `<h3>Defense reports · Private</h3>${state.reports
+  return `<h3>Colony reports · Private</h3>${state.reports
     .map(
       (r) => `<div class="log-line defense-report">
-    ${img("defense-badge")}<div><b>${state.planets[r.sector]?.name || "Sector " + number(r.sector)}</b> · ${attackReport(r)}
-    <small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>
+    ${img("defense-badge")}<div><b>${state.planets[r.sector]?.name || "Sector " + number(r.sector)}</b> · ${r.support || attackReport(r)}
+    ${r.support ? "" : `<small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>`}
     <small>${new Date(r.at).toLocaleString()}</small></div>
     </div>`,
     )

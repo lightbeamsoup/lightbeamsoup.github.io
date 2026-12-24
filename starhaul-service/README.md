@@ -29,6 +29,26 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Corporations and the BBS
+
+From **BBS → Manage**, registered pilots can create a corporation or accept an invitation. A leader can invite pilots by callsign, transfer leadership and offer or accept alliances. A galaxy supports 32 corporations with up to 16 members and 8 direct allies each. The public board, corporation boards, bilateral alliance boards and private pilot mail share a rolling archive of 200 messages. Replies stay within the thread’s audience. Ending an alliance deletes that pair’s board. Disbanding deletes the corporation’s boards. Messages are plain text, up to 360 characters plus a 60-character subject, with a three-second posting interval.
+
+Map sharing starts off. **Share my map** makes the pilot’s own discoveries visible to their corporation and its direct allies. Shared sectors can be used for routing. A pilot must still visit a sector to earn survey credit and keep the chart entry after access ends. The server checks current membership when pilots use shared charts, upgrade a friendly colony or deploy defenses. Helpers pay from their own ships and the founder receives reports in **Log**. Only founders can collect income, load provisions, recall defenses or change fighter production. Allies cannot raid, bombard or hunt each other.
+
+## Seed torpedoes and farms
+
+The galaxy rolls the class of a new planet from the sector and a private world seed. Existing planets default to Class M. Watch the launch or skip to the result, then use **Replay formation** on the planet panel to see it again. No supplies are consumed on replay.
+
+| Class | Chance | Hours per provision per farm | Storage | Specialization |
+| --- | ---: | ---: | ---: | --- |
+| M · Temperate | 35% | 4 | 18 | Original growth, industry and treasury |
+| G · Garden | 20% | 2 | 24 | Highest food production |
+| F · Forge | 18% | 8 | 12 | A working factory adds 1 credit per 100 residents per cycle |
+| O · Ocean | 15% | 3 | 18 | Each farm adds one extra settler per cycle |
+| I · Glacial | 12% | 8 | 30 | An extra 250 credits of treasury capacity |
+
+Farms produce provisions while pilots are offline, up to local storage capacity. Bombardment halves farm production during the disruption. Founders can load available provisions up to their cargo limit and use them to trade, build farms or settle other planets.
+
 ## Frontier industry
 
 See the [frontier playtest and research notes](FRONTIER.md) for balance results and future ideas. Planet owners can enable fighter production once they build a factory. A fighter costs 200 credits of output. A full garrison pauses the line until space opens up.

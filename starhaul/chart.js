@@ -1,5 +1,5 @@
-import { defensesAt } from "./defenses.js?v=3";
-import { sectors, total, ships, number, route } from "./game.js?v=3";
+import { defensesAt } from "./defenses.js?v=4";
+import { sectors, total, ships, number, route } from "./game.js?v=4";
 import { icon } from "./icons.js";
 
 export const planet = (id, known = true) =>
@@ -36,13 +36,14 @@ function render() {
   if (!state) return;
   const p = state.player,
     current = p.sector,
-    mapped = new Set(p.mapped);
+    mapped = new Set(state.chart),
+    shared = new Set(state.social.shared);
   const visible = new Set(mapped);
   const edges = [];
   const f = factor();
   const size = Math.max(0.09, Math.min(1.5, Math.pow(f, 0.78)));
   const scale = small() ? Math.min(0.92, size) : size;
-  const path = route(p, selected);
+  const path = route(p, selected, state.chart);
   for (const id of mapped) {
     for (const dest of sectors[id].links) {
       visible.add(dest);
@@ -85,6 +86,7 @@ function render() {
           " · Sector " +
           number(id) +
           (here ? " · Your ship" : "") +
+          (shared.has(id) ? " · Shared chart" : "") +
           (colony ? " · " + colony.name + (fortified ? " (fortified)" : "") : "") +
           (site ? " · " + site.name : "") +
           (crews ? " · Civilian ships " + crews.length : "") +
@@ -94,7 +96,7 @@ function render() {
           : 42;
         const radius = known ? Math.min(base * 0.5, 38) : 21;
         const showLabel = known && (here || id === selected || showNames);
-        return `<button class="node ${here ? "here" : ""} ${known ? s.kind : "unknown"} ${selected === id ? "target" : ""}"
+        return `<button class="node ${shared.has(id) ? "shared" : ""} ${here ? "here" : ""} ${known ? s.kind : "unknown"} ${selected === id ? "target" : ""}"
         style="left:${s.x * f}px;top:${s.y * f}px;--sprite:${base * scale}px;--offset:${(here ? 56 : radius + 10) * scale}px;--ring:${104 * scale}px;--unit:${scale}"
         data-id="${id}" aria-label="${hint}" title="${hint}">
         ${here ? '<span class="reticle"></span>' : ""}
@@ -111,7 +113,7 @@ function render() {
       .join("");
   position();
   $("#progress").innerHTML =
-    `<strong>${mapped.size}</strong> / ${total.toLocaleString("en-US")} sectors mapped`;
+    `<strong>${p.mapped.length}</strong> / ${total.toLocaleString("en-US")} sectors mapped${shared.size ? '<span class="shared-count"> + ' + shared.size + " shared</span>" : ""}`;
   $("#tools").innerHTML =
     `<div class="tool-group">${tool("minus", "Zoom out", zoom <= 0.12)}<button data-do="reset" title="Reset zoom">${Math.round(zoom * 100)}%</button>${tool("plus", "Zoom in", zoom >= 2.8)}</div>${tool("locate-fixed", "Center on ship")}`;
   $("#expand").innerHTML = tool(
@@ -129,6 +131,7 @@ function render() {
     <div><img src="assets/traffic-badge.png" alt="">Civilian ship</div>
     <div><img src="assets/rig-badge.png" alt="">Asteroid mine</div>
     <div><img src="assets/post-badge.png" alt="">Trading post</div>
+    <div><span class="shared-ring"></span>Shared chart</div>
     <div><span>?</span>Uncharted</div>
     <div><i></i>Jump route</div></div>`
       : ""

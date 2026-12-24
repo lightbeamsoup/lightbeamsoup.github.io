@@ -511,3 +511,146 @@ test("a passing ship pays just one pilot when two sellers race to fill its order
   assert.deepEqual(remaining.player, loser.player);
   assert.equal(remaining.traffic[1].find((ship) => ship.id === id).claimed, true);
 });
+
+test("mail and invitations resolve registered recipients, persist offline and stay private", async (t) => {
+  const { ok, send } = service(t);
+  const sender = await ok("/register", account);
+  const recipient = await ok("/register", { ...account, name: "Blue-1" });
+  const outsider = await ok("/register", { ...account, name: "Red-2" });
+  await ok("/logout", undefined, recipient.token);
+  const mail = {
+    type: "social",
+    op: "post",
+    channel: "mail",
+    subject: "Secret heading",
+    text: "Private cargo manifest",
+    to: "blue-1",
+    author: outsider.name,
+  };
+  const attempt = (action) => send("/action", { version: sender.version, action }, sender.token);
+  assert.equal((await attempt({ ...mail, to: "Unknown" })).status, 400);
+  const sent = await attempt(mail);
+  assert.equal(sent.status, 200);
+  assert.equal(sent.body.social.messages[0].author, sender.name);
+  assert.equal(sent.body.social.messages[0].to, recipient.name);
+  assert.ok(!JSON.stringify(sent.body.player.log).includes(mail.text));
+  sender.version = sent.body.version;
+  const created = await attempt({ type: "social", op: "create", name: "Star Carriers" });
+  sender.version = created.body.version;
+  const corp = created.body.social.corp.id;
+  const invite = { type: "social", op: "invite", corp, target: "BLUE-1" };
+  assert.equal((await attempt({ ...invite, target: "Unknown" })).status, 400);
+  assert.equal((await attempt(invite)).status, 200);
+  const directory = await ok("/state", undefined, outsider.token);
+  assert.ok(directory.social.pilots.includes(recipient.name));
+  assert.deepEqual(directory.social.messages, []);
+  assert.deepEqual(directory.social.invites, []);
+  assert.doesNotMatch(JSON.stringify(directory), /Private cargo manifest|Secret heading/);
+  const back = await ok("/login", { ...account, name: "blue-1" });
+  assert.equal(back.social.messages[0].text, mail.text);
+  assert.deepEqual(back.social.invites, [corp]);
+  assert.equal(
+    (
+      await send(
+        "/action",
+        {
+          version: outsider.version,
+          action: {
+            type: "social",
+            op: "accept",
+            target: corp,
+            pilot: recipient.name,
+          },
+        },
+        outsider.token,
+      )
+    ).status,
+    400,
+  );
+});
+
+test("chart sharing is live and revocable without granting survey credit until arrival", async (t) => {
+  const { owner, ok, act, attempt, state } = await frontierColony(t);
+  const scout = await ok("/register", { ...account, name: "Scout" });
+  await act(owner, { type: "social", op: "create", name: "Pilots" });
+  const corp = owner.social.corp.id;
+  await act(owner, { type: "social", op: "invite", corp, target: scout.name });
+  await act(scout, { type: "social", op: "accept", target: corp });
+  assert.ok(!scout.chart.includes(8));
+  const share = (enabled) => act(owner, { type: "social", op: "share", corp, enabled });
+  await share(true);
+  const shared = await state(scout);
+  assert.deepEqual(shared.social.shared, [8]);
+  assert.deepEqual(shared.player, scout.player);
+  assert.equal(shared.planets[8].owner, owner.name);
+  assert.equal(shared.ranks.find((r) => r.name === scout.name).mapped, scout.player.mapped.length);
+  const to = sectors[8].links.find((id) => id > 8);
+  await act(owner, { type: "jump", to });
+  assert.ok((await state(scout)).social.shared.includes(to));
+  await share(false);
+  const hidden = await state(scout);
+  assert.deepEqual(hidden.chart, scout.player.mapped);
+  assert.equal(hidden.planets[8], undefined);
+  assert.equal((await attempt(scout, { type: "travel", to: 8 })).status, 400);
+  await share(true);
+  const credits = scout.player.credits;
+  await act(scout, { type: "travel", to: 8 });
+  assert.deepEqual(scout.player.visited, [1, 4, 8]);
+  assert.equal(scout.player.credits, credits + 700);
+  assert.equal(scout.claims[8], owner.name);
+  assert.ok(!scout.social.shared.includes(8));
+  await act(owner, { type: "social", op: "kick", corp, target: scout.name });
+  const kicked = await state(scout);
+  assert.deepEqual(kicked.social.shared, []);
+  assert.ok(kicked.chart.includes(8) && !kicked.chart.includes(to));
+});
+
+test("only active allies can reinforce a colony and they cannot raid or take its assets", async (t) => {
+  const { owner, arrive, act, attempt, state } = await frontierColony(t);
+  const ally = await arrive("Comet");
+  await act(owner, { type: "social", op: "create", name: "Nova Fleet" });
+  await act(ally, { type: "social", op: "create", name: "Comet Fleet" });
+  const a = owner.social.corp.id,
+    b = ally.social.corp.id;
+  const deploy = { type: "deploy", unit: "fighters", qty: 1 };
+  await act(owner, { type: "social", op: "ally", corp: a, target: b });
+  assert.equal((await attempt(ally, deploy)).status, 400);
+  await act(ally, { type: "social", op: "approve", corp: b, target: a });
+  await act(ally, deploy);
+  await act(ally, { type: "buy", good: 0, qty: 4, price: ally.markets[8][0].buy });
+  await act(ally, { type: "develop", part: "factories" });
+  const after = await state(owner);
+  assert.equal(after.planets[8].defense.fighters, 1);
+  assert.equal(after.planets[8].factories, 1);
+  assert.ok(after.reports.some((r) => r.support?.includes(ally.name)));
+  for (const denied of [
+    { ...deploy, type: "recall" },
+    { type: "collect" },
+    raidPlanet,
+    { type: "bombard", target: 8, quote: bombForecast(ally.planets[8], ships[ally.player.ship]) },
+  ])
+    assert.equal((await attempt(ally, denied)).status, 400);
+  await act(owner, { type: "social", op: "revoke", corp: a, target: b });
+  assert.equal((await attempt(ally, deploy)).status, 400);
+  await act(ally, raidPlanet);
+  assert.equal((await state(owner)).reports[0].attacker, ally.name);
+});
+
+test("a concurrent expulsion cannot be overwritten by a stale corporation post", async (t) => {
+  const { owner, arrive, act, attempt, state, race, advance } = await frontierColony(t);
+  const member = await arrive("Rook");
+  await act(owner, { type: "social", op: "create", name: "Nova Fleet" });
+  const corp = owner.social.corp.id;
+  await act(owner, { type: "social", op: "invite", corp, target: member.name });
+  await act(member, { type: "social", op: "accept", target: corp });
+  const kick = { type: "social", op: "kick", corp, target: member.name };
+  const post = { type: "social", op: "post", channel: "corp", corp, text: "Crew secret" };
+  const [winner] = await compete(race, [owner, member], (p) => attempt(p, p === owner ? kick : post));
+  if (winner === member) await act(owner, kick);
+  advance(3000);
+  const removed = await state(member);
+  assert.equal(removed.social.corp, null);
+  assert.deepEqual(removed.social.messages, []);
+  assert.equal((await attempt({ ...removed, token: member.token }, post)).status, 400);
+  assert.equal((await state(owner)).social.messages.length, winner === member ? 1 : 0);
+});

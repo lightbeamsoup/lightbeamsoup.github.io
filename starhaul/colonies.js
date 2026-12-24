@@ -1,4 +1,6 @@
-import { defenses, equipment } from "./defenses.js?v=3";
+import { rollClass, growFood } from "./worlds.js";
+import { friendly } from "./social.js";
+import { defenses, equipment } from "./defenses.js?v=4";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
 // Store the last settled cycle and derive the rest from the server clock.
 const cycleMs = 20 * 60_000;
@@ -30,14 +32,15 @@ export function buildCost(part, level) {
 }
 
 const capacity = (planet) => 250 * (1 + planet.farms);
-const treasury = (planet) => 400 + 500 * planet.citadel;
-const growth = (planet) => 2 + 2 * planet.farms;
+const treasury = (planet) => 400 + 500 * planet.citadel + (planet.worldClass === "glacial" ? 250 : 0);
+const growth = (planet) => 2 + (planet.worldClass === "ocean" ? 3 : 2) * planet.farms;
 export const fighterWork = 200;
 
 // Production is split before the cash cap. A full garrison returns all
 // output to the treasury. Keep unfinished work when the line is paused.
 export function output(c) {
-  const base = 2 + Math.floor(c.population / 100) * (1 + 2 * c.factories);
+  const bonus = c.worldClass === "forge" && c.factories ? 1 : 0;
+  const base = 2 + Math.floor(c.population / 100) * (1 + 2 * c.factories + bonus);
   const gross = c.disruption > 0 ? Math.ceil(base / 2) : base;
   const room = defenses(c).fighters < equipment.fighters.slots + c.citadel;
   const work =
@@ -48,7 +51,7 @@ export function output(c) {
 }
 
 export function settle(stored, now) {
-  const planet = { ...stored };
+  const planet = { ...stored, worldClass: stored.worldClass ?? "temperate" };
   let cycles = Math.max(0, Math.floor((now - planet.at) / cycleMs));
   planet.at += cycles * cycleMs;
 
@@ -74,6 +77,7 @@ export function settle(stored, now) {
         planet.work = 0;
       }
     }
+    growFood(planet, batch);
     if (planet.disruption > 0) planet.disruption -= batch;
     planet.cash = Math.min(treasury(planet), planet.cash + batch * income);
     planet.population = Math.min(max, planet.population + batch * rate);
@@ -100,7 +104,7 @@ export function planetView(p, w, now) {
   return planets;
 }
 
-export function planetAction(p, w, a, now, pilot, berths = 20) {
+export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   const id = p.sector;
   const stored = w.planets?.[id];
   const passengers = p.passengers ?? 0;
@@ -139,6 +143,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20) {
     w.planets[id] = {
       name,
       owner: pilot,
+      worldClass: rollClass(id, w.genesisSeed),
       at: now,
       population: 100,
       cash: 0,
@@ -155,7 +160,14 @@ export function planetAction(p, w, a, now, pilot, berths = 20) {
   const planet = settle(stored, now);
   const owner = planet.owner === pilot;
   let message;
-  if (a.type === "production") {
+  if (a.type === "harvest") {
+    check(owner && a.target === id, "Only the founder can load provisions in orbit.");
+    const qty = Math.min(planet.provisions ?? 0, hold - p.cargo.reduce((sum, x) => sum + x, 0));
+    check(qty > 0, "Check your hold and available provisions.");
+    planet.provisions -= qty;
+    p.cargo[1] += qty;
+    message = "Loaded " + qty + " provisions from " + planet.name + ".";
+  } else if (a.type === "production") {
     check(owner && a.target === id, "Manage fighter production from your own planet.");
     check(planet.factories > 0, "Build a factory first.");
     check(
@@ -189,9 +201,11 @@ export function planetAction(p, w, a, now, pilot, berths = 20) {
     if (!owner) p.credits += 300;
     message = settlers + " settlers joined " + planet.name + "." + (owner ? "" : " +300 cr");
   } else if (a.type === "develop") {
-    check(owner, "Only the founder can develop this planet.");
+    check(owner || friendly(w, pilot, planet.owner), "Only founders and allies can develop this planet.");
     const part = a.part;
     check(typeof part === "string" && Object.hasOwn(recipes, part), "Unknown building.");
+    if (a.level !== undefined)
+      check(a.level === planet[part], "This building changed. Review the new price.");
     const cost = buildCost(part, planet[part]);
     check(cost, "Already at maximum level.");
     check(p.credits >= cost.credits, "Not enough credits.");

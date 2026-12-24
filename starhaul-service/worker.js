@@ -127,7 +127,7 @@ function requirePilot(row) {
 async function state(db, hash) {
   const now = Date.now();
   // Keep heartbeats separate from the save file and avoid a write on every poll.
-  const [, current, online, ranks, parked] = await db.batch([
+  const [, current, online, ranks, parked, roster] = await db.batch([
     db
       .prepare("UPDATE sessions SET seen=? WHERE digest=? AND expires>? AND seen<=?")
       .bind(now, hash, now, now - 20000),
@@ -141,9 +141,11 @@ async function state(db, hash) {
     db.prepare("SELECT name,credits,mapped FROM players ORDER BY credits DESC,id LIMIT 25"),
     db.prepare(`SELECT p.name,p.sector FROM world w, json_each(w.data,'$.careers') c
       JOIN players p ON p.name=substr(c.key,2) WHERE w.id=1 AND json_extract(c.value,'$.bounty')>0`),
+    db.prepare("SELECT name FROM players ORDER BY name LIMIT 200"),
   ]);
   const { ship, data, name, version, season } = requirePilot(current.results[0]);
   const snapshotView = view(JSON.parse(ship), JSON.parse(data), now, name);
+  snapshotView.social.pilots = roster.results.map((r) => r.name);
   const locations = new Map(parked.results.map((p) => [p.name, p.sector]));
   for (const entry of snapshotView.wanted) entry.sector = locations.get(entry.name);
   return {
@@ -172,6 +174,20 @@ async function act(db, hash, body) {
   if (version !== current.version) throw stale;
   const player = JSON.parse(current.ship);
   const world = JSON.parse(current.data);
+  if (action.type === "found" && world.genesisSeed === undefined)
+    world.genesisSeed = crypto.getRandomValues(new Uint32Array(1))[0];
+  if (action.type === "social") {
+    const field =
+      action.op === "invite" ? "target" : action.op === "post" && action.channel === "mail" ? "to" : null;
+    if (field) {
+      const input = action[field];
+      if (typeof input !== "string" || !/^[A-Za-z0-9_-]{3,16}$/.test(input.trim()))
+        throw new GameError(400, "Enter a pilot callsign.");
+      const recipient = await db.prepare("SELECT name FROM players WHERE name=?").bind(input.trim()).first();
+      if (!recipient) throw new GameError(400, "No registered pilot has that callsign.");
+      action[field] = recipient.name;
+    }
+  }
   const target = action.type === "hunt" ? action.target : null;
   if (action.type === "hunt" && (typeof target !== "string" || !/^[A-Za-z0-9_-]{3,16}$/.test(target)))
     throw new GameError(400, "Invalid target.");

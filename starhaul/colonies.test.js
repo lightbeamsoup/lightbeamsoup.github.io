@@ -32,6 +32,7 @@ test("a Seed torpedo founds one shared planet outside the core using the server 
   assert.equal(p.torpedoes, 0);
   assert.deepEqual(view(0), {
     name: "Eden Prime",
+    worldClass: "temperate",
     owner: "Nova",
     population: 100,
     capacity: 250,
