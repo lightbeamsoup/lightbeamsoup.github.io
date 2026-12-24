@@ -29,9 +29,17 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Frontier industry
+
+See the [frontier playtest and research notes](FRONTIER.md) for balance results and future ideas. Planet owners can enable fighter production once they build a factory. A fighter costs 200 credits of output. A full garrison pauses the line until space opens up.
+
+Only colonies with at least 250 settlers and a factory can be bombarded. A strike costs 6,000 credits, eight turns and hull. It can displace up to 20% of settlers and halve production for up to 108 cycles. It grants the colony 72 hours of protection against bombardment and six hours of protection against raids. Normal growth, provisions and ferry deliveries can replace displaced settlers. Facilities and ownership survive.
+
+Build up to three independent outposts per pilot. Frontier belts support asteroid mines and frontier ports support trading posts. Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
+
 ## Planet defenses
 
-In orbit, select **Planets**, visit your colony and choose **Manage defenses**. The server resolves defenses on a deliberate treasury raid even when the founder is logged out. Fighters and citadel levels are permanent. One mine fires if the permanent defense would let the attacking ship through. The preview uses the same rules as the server. The server rejects a changed hull cost or payout before taking turns, cash or mines.
+In orbit, select **Planets**, visit your colony and choose **Manage defenses**. The server resolves defenses on a deliberate treasury raid or bombardment even when the founder is logged out. Fighters and citadel levels are permanent. One mine fires if the permanent defense would let the attacking ship through. The preview uses the same rules as the server. The server rejects a changed hull cost or payout before taking turns, cash or mines.
 
 The six-hour raid shield, treasury and mine inventory persist together on the planet. The last 20 battle reports per founder live in the shared world and are returned only to that founder. Older colonies use their saved citadel level and begin with no fighters or mines. This update requires no migration or reset.
 

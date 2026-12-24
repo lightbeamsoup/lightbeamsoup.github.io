@@ -1,4 +1,4 @@
-import { defenses } from "./defenses.js";
+import { defenses, equipment } from "./defenses.js?v=3";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
 // Store the last settled cycle and derive the rest from the server clock.
 const cycleMs = 20 * 60_000;
@@ -32,21 +32,50 @@ export function buildCost(part, level) {
 const capacity = (planet) => 250 * (1 + planet.farms);
 const treasury = (planet) => 400 + 500 * planet.citadel;
 const growth = (planet) => 2 + 2 * planet.farms;
-const income = (planet) => 2 + Math.floor(planet.population / 100) * (1 + 2 * planet.factories);
+export const fighterWork = 200;
+
+// Production is split before the cash cap. A full garrison returns all
+// output to the treasury. Keep unfinished work when the line is paused.
+export function output(c) {
+  const base = 2 + Math.floor(c.population / 100) * (1 + 2 * c.factories);
+  const gross = c.disruption > 0 ? Math.ceil(base / 2) : base;
+  const room = defenses(c).fighters < equipment.fighters.slots + c.citadel;
+  const work =
+    c.assembling && c.factories && room
+      ? Math.min(fighterWork - (c.work ?? 0), Math.max(1, Math.floor(gross / 4)))
+      : 0;
+  return { work, income: gross - work };
+}
 
 export function settle(stored, now) {
   const planet = { ...stored };
   let cycles = Math.max(0, Math.floor((now - planet.at) / cycleMs));
   planet.at += cycles * cycleMs;
 
-  // Batch whole cycles at a constant income. Even after years away there
-  // are at most ten population tiers, with no per-cycle catch-up loop.
+  // Skip whole batches until a population tier, factory recovery or
+  // fighter completion. No per-cycle loop even after years offline.
   const max = capacity(planet);
   const rate = growth(planet);
   while (cycles > 0) {
     const nextTier = 100 - (planet.population % 100);
-    const batch = planet.population >= max ? cycles : Math.min(cycles, Math.ceil(nextTier / rate));
-    planet.cash = Math.min(treasury(planet), planet.cash + batch * income(planet));
+    const { work, income } = output(planet);
+    let batch = planet.population >= max ? cycles : Math.min(cycles, Math.ceil(nextTier / rate));
+    if (planet.disruption > 0) {
+      batch = Math.min(planet.disruption, batch);
+    }
+    if (work) {
+      const remaining = fighterWork - (planet.work ?? 0);
+      // Split the final partial installment so unused credits go to cash.
+      batch = Math.min(batch, Math.floor(remaining / work));
+      planet.work = (planet.work ?? 0) + work * batch;
+      if (planet.work === fighterWork) {
+        planet.defense = defenses(planet);
+        planet.defense.fighters++;
+        planet.work = 0;
+      }
+    }
+    if (planet.disruption > 0) planet.disruption -= batch;
+    planet.cash = Math.min(treasury(planet), planet.cash + batch * income);
     planet.population = Math.min(max, planet.population + batch * rate);
     cycles -= batch;
   }
@@ -65,7 +94,7 @@ export function planetView(p, w, now) {
       capacity: capacity(planet),
       treasury: treasury(planet),
       growth: growth(planet),
-      income: income(planet),
+      income: output(planet).income,
     };
   }
   return planets;
@@ -126,7 +155,16 @@ export function planetAction(p, w, a, now, pilot, berths = 20) {
   const planet = settle(stored, now);
   const owner = planet.owner === pilot;
   let message;
-  if (a.type === "land") {
+  if (a.type === "production") {
+    check(owner && a.target === id, "Manage fighter production from your own planet.");
+    check(planet.factories > 0, "Build a factory first.");
+    check(
+      typeof a.enabled === "boolean" && a.enabled !== !!planet.assembling,
+      "Check your production order.",
+    );
+    planet.assembling = a.enabled;
+    message = planet.name + " fighter production " + (a.enabled ? "enabled." : "paused.");
+  } else if (a.type === "land") {
     check(qty <= passengers, "You don't have that many colonists on board.");
     check(qty <= capacity(planet) - planet.population, "Not enough room for these colonists.");
     const fare = qty * farePerColonist;

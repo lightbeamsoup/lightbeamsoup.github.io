@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { sectors } from "../starhaul/game.js";
+import { sectors, ships } from "../starhaul/game.js";
+import { bombForecast } from "../starhaul/defenses.js";
 import worker from "./worker.js";
 
 const migration = readFileSync(new URL("./migrations/0001.sql", import.meta.url), "utf8");
@@ -409,4 +410,104 @@ test("concurrent collection and attack cannot spend the same colony funds", asyn
   assert.equal(collected, collection.status === 200 ? cash : 0);
   assert.equal(after.reports.length, raid.status === 200 ? 1 : 0);
   assert.equal(stolen, after.reports[0]?.loot ?? 0);
+});
+
+// Both requests reach their conditional write with the same world revision.
+async function compete(race, pilots, submit) {
+  race();
+  const results = await Promise.all(pilots.map(submit));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const winner = results.findIndex((r) => r.status === 200);
+  return [pilots[winner], pilots[1 - winner]];
+}
+
+test("only one buyer receives the last unit listed at a player trading post", async (t) => {
+  const { owner, arrive, act, attempt, state, race } = await frontierColony(t);
+  await act(owner, { type: "buy", good: 0, qty: 1, price: owner.markets[8][0].buy });
+  const post = { type: "outpost", target: 8 };
+  await act(owner, { ...post, op: "build" });
+  await act(owner, { ...post, op: "list", revision: owner.outposts[8].revision, good: 0, qty: 1 });
+  const buyers = [await arrive("Blue-1"), await arrive("Red-2")];
+  const { revision, prices } = buyers[0].outposts[8];
+  const order = { ...post, op: "buy", revision, good: 0, qty: 1, price: prices[0] };
+  const [winner, loser] = await compete(race, buyers, (p) => attempt(p, order));
+  const purchase = await state(winner);
+  assert.equal(purchase.player.cargo[0], 1);
+  assert.equal(purchase.player.credits, winner.player.credits - order.price);
+  assert.equal(purchase.outposts[8].cash, undefined);
+  assert.equal((await attempt(loser, order)).status, 400);
+  assert.deepEqual((await state(loser)).player, loser.player);
+  const settled = (await state(owner)).outposts[8];
+  assert.equal(settled.stock[0], 0);
+  assert.equal(settled.cash, order.price);
+  const balance = owner.player.credits;
+  await act(owner, { ...post, op: "collect", revision: settled.revision });
+  assert.equal(owner.player.credits, balance + order.price);
+  assert.equal(owner.outposts[8].cash, 0);
+});
+
+test("simultaneous bombardments commit one strike and protect the colony for 72 hours", async (t) => {
+  const { owner, arrive, advance, act, attempt, state, race } = await frontierColony(t);
+  await act(owner, { type: "buy", good: 0, qty: 4, price: owner.markets[8][0].buy });
+  await act(owner, { type: "develop", part: "factories" });
+  await act(owner, { type: "deploy", unit: "mines", qty: 1 });
+  const pilots = [await arrive("Blue-1"), await arrive("Red-2")];
+  const strike = (p) => ({
+    type: "bombard",
+    target: 8,
+    quote: bombForecast(p.planets[8], ships[p.player.ship]),
+  });
+  const [winner, loser] = await compete(race, pilots, (p) => attempt(p, strike(p)));
+  const { quote } = strike(winner);
+  const charged = await state(winner);
+  assert.equal(charged.player.credits, winner.player.credits - 6000);
+  assert.equal(charged.turns, winner.turns - 8);
+  assert.equal(charged.player.hull, winner.player.hull - quote.damage);
+  assert.equal(charged.career.bounty, quote.bounty);
+  const unchanged = await state(loser);
+  assert.deepEqual(unchanged.player, loser.player);
+  assert.equal(unchanged.career.bounty, 0);
+  const after = await state(owner);
+  const planet = after.planets[8];
+  assert.equal(after.reports.length, 1);
+  assert.equal(after.reports[0].attacker, winner.name);
+  assert.equal(planet.population, owner.planets[8].population - quote.displaced);
+  assert.equal(planet.disruption, quote.cycles);
+  assert.equal(planet.defense.mines, 0);
+  const delay = 72 * 60 * 60 * 1000;
+  assert.equal(planet.bombShield, Date.now() + delay);
+  // A fresh quote and a recovered population must not bypass the longer shield.
+  advance(delay - 1);
+  const ready = await state(loser);
+  assert.equal(ready.planets[8].population, 250);
+  const retry = await attempt(loser, strike(ready));
+  assert.equal(retry.status, 400);
+  assert.match(retry.body.error, /protected/i);
+  assert.deepEqual((await state(loser)).player, loser.player);
+  advance(1);
+  await act(loser, strike(await state(loser)));
+  assert.equal((await state(owner)).reports.length, 2);
+});
+
+test("a passing ship pays just one pilot when two sellers race to fill its order", async (t) => {
+  const { race, send, ok } = service(t);
+  t.mock.method(Date, "now", () => Date.UTC(2030, 0, 1));
+  const pilots = [];
+  for (const name of ["Blue-1", "Red-2"]) {
+    const p = await ok("/register", { ...account, name });
+    const { good, qty } = p.traffic[1][0].offer;
+    const action = { type: "buy", good, qty, price: p.markets[1][good].buy };
+    const loaded = await ok("/action", { version: p.version, action }, p.token);
+    pilots.push({ ...loaded, token: p.token });
+  }
+  const { id, offer } = pilots[0].traffic[1][0];
+  const sell = (p) => send("/action", { version: p.version, action: { type: "contact", id } }, p.token);
+  const [winner, loser] = await compete(race, pilots, sell);
+  const paid = await ok("/state", undefined, winner.token);
+  assert.equal(paid.player.credits, winner.player.credits + offer.pay);
+  assert.equal(paid.player.cargo[offer.good], 0);
+  assert.equal((await sell(loser)).status, 400);
+  const remaining = await ok("/state", undefined, loser.token);
+  assert.deepEqual(remaining.player, loser.player);
+  assert.equal(remaining.traffic[1].find((ship) => ship.id === id).claimed, true);
 });

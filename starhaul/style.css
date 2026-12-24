@@ -1698,3 +1698,84 @@ nav button.unread::after {
     font-size: 12px;
   }
 }
+
+.factory,
+.recovery {
+  padding: 14px;
+  margin: 16px 0;
+  border: 1px solid #334764;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #15263b, #13182e);
+  font-size: 14px;
+}
+.factory .agent img {
+  background: none;
+  width: 52px;
+}
+.factory small,
+.recovery small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.factory progress {
+  height: 7px;
+  margin: 12px 0 4px;
+  accent-color: var(--mint);
+}
+.factory p {
+  font-size: 13px;
+  margin: 9px 0 0;
+}
+.factory button,
+.bomb-review {
+  margin-top: 12px;
+}
+.recovery {
+  background: #2c1c32;
+  border-color: #69405a;
+  color: var(--pink);
+}
+.recovery small {
+  color: #e5cbdf;
+}
+.site-mark,
+.traffic-mark {
+  position: absolute;
+  display: flex;
+  border-radius: 5px;
+  background: #141e35;
+  border: 1px solid #787c9f;
+  padding: 2px;
+}
+.site-mark {
+  right: 85%;
+  top: 68%;
+  border-color: #ca906b;
+}
+.traffic-mark {
+  left: 83%;
+  bottom: 74%;
+  border-color: #5076a1;
+}
+.routes .job {
+  padding: 9px 6px;
+  font-size: 14px;
+}
+.routes .job small {
+  font-size: 12px;
+}
+#legend .key {
+  max-height: min(310px, calc(100cqh - 84px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#chart {
+  container-type: size;
+}
+/* Keep civilian traffic clear of the pilot sprite above the current sector. */
+.here .traffic-mark {
+  left: calc(50% - 12px);
+  bottom: calc(50% + 58px * var(--unit));
+}

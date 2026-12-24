@@ -1,5 +1,6 @@
-import { buildCost } from "./colonies.js?v=2";
-import { ships, number } from "./game.js?v=2";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js";
+import { buildCost } from "./colonies.js?v=3";
+import { ships, number } from "./game.js?v=3";
 import {
   defenses,
   defensesAt,
@@ -8,7 +9,7 @@ import {
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js";
+} from "./defenses.js?v=3";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -103,6 +104,7 @@ export function defensePanel(state, id) {
       <div><small>${owner ? "Credits" : "Your hull"}</small><b>${owner ? money(p.credits) : p.hull + " / 100"}</b></div>
     </div>
     ${minutes > 0 ? `<p class="shield-status">${img("defense-badge")} Raid shield · ${Math.floor(minutes / 60)}h ${minutes % 60}m remaining</p>` : ""}
+    ${industrialStatus(c, state.serverTime)}
     ${owner ? `<p>Defenses fire automatically, even while you’re offline. Trade and ferry flights pass safely.</p>` : ""}
     ${owner && !here ? '<p class="muted">Travel here to change defenses.</p>' : ""}
     ${loadout(c, p, owner && here)}
@@ -111,13 +113,14 @@ export function defensePanel(state, id) {
         ? `<div class="raid-preview"><b>Next raid · ${total} defense</b>
       <small>${blocks.length === ships.length ? "Stops every ship while mines last." : blocks.length ? "Stops " + blocks.map((s) => s.name).join(", ") + "." : "Reach 30 defense to stop a Kestrel."} Weaker defenses still reduce theft.</small>
       <small>Each raid activates a ${shieldHours}-hour shield. Check Log for reports.</small></div>`
-        : raidDetails(c, state, here)
+        : raidDetails(c, state, here) + bombPanel(c, state, here)
     }`;
 }
 
 export function confirmRaid(state, id, quote) {
   const c = state.planets[id],
     p = state.player;
+  if (quote.bomb) return confirmBomb(state, id, quote);
   return `<div class="duel">${img(ships[p.ship].asset)}${icon("arrow-right")}${img("citadel")}</div>
     <p>Attack <b>${c.name}</b>, founded by ${c.owner}? Your callsign will appear in their defense log.</p>
     <div class="row basic">Your hull<b>${p.hull} → ${p.hull - quote.damage}</b></div>
@@ -133,7 +136,7 @@ export function defenseReports(state) {
   return `<h3>Defense reports · Private</h3>${state.reports
     .map(
       (r) => `<div class="log-line defense-report">
-    ${img("defense-badge")}<div><b>${state.planets[r.sector]?.name || "Sector " + number(r.sector)}</b> · ${r.loot ? r.attacker + " took " + money(r.loot) : "Repelled " + r.attacker}
+    ${img("defense-badge")}<div><b>${state.planets[r.sector]?.name || "Sector " + number(r.sector)}</b> · ${attackReport(r)}
     <small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>
     <small>${new Date(r.at).toLocaleString()}</small></div>
     </div>`,

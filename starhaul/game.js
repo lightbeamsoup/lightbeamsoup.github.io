@@ -1,6 +1,8 @@
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=2";
-import { outfit, raidColony, raidTurns } from "./defenses.js";
-import { planetAction, planetView, settle } from "./colonies.js?v=2";
+import { outpostAction, outpostView } from "./outposts.js";
+import { contact, trafficView } from "./traffic.js";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=3";
+import { outfit, raidColony, raidTurns, bombTurns, bombCost } from "./defenses.js?v=3";
+import { planetAction, planetView, settle } from "./colonies.js?v=3";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -282,6 +284,8 @@ export function view(player, world, now, pilot = "Guest") {
     claims,
     mines,
     threats,
+    outposts: outpostView(player, world, now, pilot, sectors),
+    traffic: trafficView(player, world, now, pilot, sectors),
     bulletin: world.bulletin || [],
     reports: world.reports?.["@" + pilot] ?? [],
     serverTime: now,
@@ -331,18 +335,40 @@ export function apply(p, w, a, now, pilot = "Guest") {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
   switch (a.type) {
+    case "outpost":
+      log(outpostAction(p, w, a, now, pilot, sectors, capacity(p)));
+      if (a.op === "build") announce("opened " + w.outposts[id].name + " in sector " + id + ".");
+      break;
+    case "contact":
+      log(contact(p, w, a, now, pilot, sectors));
+      break;
     case "deploy":
     case "recall":
+    case "bombard":
     case "raidPlanet": {
       const colony = w.planets?.[id];
       requireRule(id > 7 && colony, "No frontier colony in this sector.");
       const planet = settle(colony, now);
-      if (a.type === "raidPlanet") {
-        requireRule(turnsLeft(p, now) >= raidTurns, "Not enough turns to raid this colony.");
+      if (a.type === "raidPlanet" || a.type === "bombard") {
+        const turns = a.type === "bombard" ? bombTurns : raidTurns;
+        requireRule(turnsLeft(p, now) >= turns, "Not enough turns to attack this colony.");
         const result = raidColony(p, w, planet, a, now, pilot, ships[p.ship]);
-        p.spent = daily - turnsLeft(p, now) + raidTurns;
+        p.spent = daily - turnsLeft(p, now) + turns;
         p.day = dayOf(now);
-        if (result.loot) {
+        if (result.bomb) {
+          recordPiracy(w, pilot, result.bounty);
+          log(
+            (result.blocked ? "Intercepted at " : "Bombarded ") +
+              planet.name +
+              ". −" +
+              bombCost +
+              " cr, −" +
+              result.damage +
+              " hull, +" +
+              result.bounty +
+              " cr bounty.",
+          );
+        } else if (result.loot) {
           recordPiracy(w, pilot, result.bounty);
           log(
             "Raided " +
@@ -416,6 +442,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
     case "torpedo":
     case "found":
     case "aid":
+    case "production":
     case "develop":
     case "collect":
       log(planetAction(p, w, a, now, pilot, ships[p.ship].berths));

@@ -18,12 +18,24 @@ import {
   total,
   repairCost,
   daily,
-} from "./game.js?v=2";
-import { buildCost, canBoard } from "./colonies.js?v=2";
-import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=2";
+} from "./game.js?v=3";
+import { buildCost, canBoard } from "./colonies.js?v=3";
+import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=3";
 import { button, img, money, num, go } from "./ui.js";
-import { defensesAt, raidForecast, shieldHours, raidTurns } from "./defenses.js";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js";
+import {
+  bombForecast,
+  bombTurns,
+  bombCost,
+  bombShieldHours,
+  defensesAt,
+  raidForecast,
+  shieldHours,
+  raidTurns,
+} from "./defenses.js?v=3";
+import { factoryPanel, industrialStatus } from "./industry-panel.js";
+import { outpostPanel, outpostCommand } from "./outpost-panel.js";
+import { trafficPanel } from "./traffic-panel.js";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=3";
 import { icon } from "./icons.js";
 
 const apiHost = ["localhost", "127.0.0.1"].includes(location.hostname)
@@ -136,6 +148,17 @@ function draw(focus = false) {
   setChart(state, chosen, focus);
   details();
 }
+function outpostLink(id) {
+  const site = state.outposts?.[id];
+  if (id <= 7 || (!site && id !== state.player.sector)) return "";
+  const mine = !hasPort(id);
+  return button(
+    "outpost",
+    img(mine ? "rig-badge" : "post-badge") +
+      (site ? site.name : mine ? "Set up asteroid mine" : "Set up trading post"),
+    "secondary wide",
+  );
+}
 function details() {
   const p = state.player,
     id = chosen,
@@ -202,10 +225,12 @@ function details() {
       <div class="muted subtype">${known ? desc[s.kind] + (hasPort(id) ? " <i>·</i> Trading port" : " <i>·</i> Mining zone") : "No survey data"}</div>
       ${here ? primary : travel}
       ${colony ? button("planet", icon("globe") + colony.name + icon("chevron-right", 16), "planet-link wide") : here && id > 7 ? button("planet", icon("globe") + "Create planet", "secondary wide") : ""}
+      ${outpostLink(id)}
       ${here && id > 7 && !state.hostile ? button("ranks", icon("trophy", 16) + "Bounties & piracy", "secondary wide") : ""}
       ${state.claims[id] ? `<p class="claim">Discovered by ${state.claims[id]}</p>` : ""}
       ${locals.length && known ? button("ranks", icon("users", 16) + locals.length + " other pilot" + (locals.length > 1 ? "s" : "") + " here", "secondary wide") : ""}
     </div>
+    ${trafficPanel(state, id)}
     ${
       here
         ? `<section class="routes"><h3>${icon("route", 17)}Jump routes <small>${s.links.length}</small></h3>${ports}</section>
@@ -288,12 +313,12 @@ async function refresh(manual = false) {
     draw();
     if (screen === "review" && changedPilot) {
       show("defense");
-      notify("Your ship changed. Review the raid again.");
+      notify("Your ship changed. Review the attack again.");
       return;
     }
     if (
       screen &&
-      ["combat", "contract", "planet", "ranks", "colonies", "log", "defense"].includes(screen) &&
+      ["combat", "contract", "planet", "ranks", "colonies", "log", "defense", "outpost"].includes(screen) &&
       !$("dialog form")
     )
       show(screen);
@@ -313,11 +338,15 @@ async function action(a, after = "") {
       save(gameKey, solo);
       state = offline();
     }
+    const scroll = after === screen ? modal.scrollTop : 0;
     chosen = state.player.sector;
     if (screen) close();
     draw();
     if (state.hostile && ["jump", "travel"].includes(a.type)) show("combat");
-    else if (after) show(after);
+    else if (after) {
+      show(after);
+      modal.scrollTop = scroll;
+    }
     notify(state.player.log[0]);
   } catch (err) {
     problem(err);
@@ -433,7 +462,8 @@ function ferry() {
 function colonies() {
   const p = state.player,
     id = p.sector,
-    all = Object.entries(state.planets);
+    all = Object.entries(state.planets),
+    sites = Object.entries(state.outposts ?? {});
   const launch = !state.planets[id] && id > 7;
   return `
     <div class="world-art">${img("green")}</div>
@@ -447,7 +477,10 @@ function colonies() {
           : '<p class="muted">Leave the seven core sectors to found a colony. Select a question mark on the map to set a course.</p>'
     }
     ${button("torpedo", "Buy torpedo · 3,500 cr", "secondary wide", p.credits < 3500)}
+    ${outpostLink(id)}
     ${ferry()}
+    <h3>Outposts · ${sites.length}</h3>
+    ${sites.map(([to, s]) => go(to, img(s.type === "mine" ? "rig-badge" : "post-badge") + `<span>${s.name}<small>${s.owner} · ${s.type === "mine" ? s.stock[0] + " ore" : s.stock.reduce((n, x) => n + x, 0) + " listed"}</small></span>` + icon("chevron-right", 15), "row colony-row")).join("") || '<p class="muted">Build a mine in a frontier belt or open a trading post at a frontier port.</p>'}
     <h3>Known colonies · ${all.length}</h3>
     ${all.map(([to, c]) => go(to, `${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[to].name} · ${c.owner}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || '<p class="muted">No colonies on your chart yet.</p>'}`;
 }
@@ -472,9 +505,11 @@ function planetPanel() {
     <div class="row balance">${sectors[id].name} <span>Founded by ${c.owner}</span></div>
     <p class="row">Settlers · ${num(c.population)} / ${num(c.capacity)}<span>+${c.growth} / 20 min</span></p>
     <p class="row">Treasury · ${num(c.cash)} / ${money(c.treasury)}<span>+${c.income} cr / 20 min</span></p>
+    ${industrialStatus(c, state.serverTime)}
     ${defenseLink(c, owner)}
     ${here ? button("aid", "Deliver 3 provisions" + (owner ? " · +60 settlers" : " · +300 cr"), "secondary wide", c.population === c.capacity) : "<p>Travel here to visit the colony.</p>"}
     ${here && owner ? button("collect", "Collect " + money(c.cash), "primary wide", !c.cash) : ""}
+    ${owner ? factoryPanel(c, here) : ""}
     ${here ? ferry() : ""}
     <h3>Development</h3>
     ${["farms", "factories", "citadel"]
@@ -523,7 +558,7 @@ function careerPanel() {
       .join("")}
     <p class="muted">Ranks rise at 1, 50 and 100 points. Claim the Aurora at Marshal or the Revenant at Dreadlord in the shipyard. Each career reduces your standing in the other.</p>
     <p>Patrol · Raiders defeated ${c.kills} · Bounties claimed ${c.hunts}</p>
-    <p>Piracy · Successful raids ${c.raids} · Times caught ${c.captures}</p>
+    <p>Piracy · Raids and strikes ${c.raids} · Times caught ${c.captures}</p>
     ${c.lastHunter ? '<p class="danger">Last captured by ' + c.lastHunter + ". Lost up to 3 infamy.</p>" : ""}
     <h3>Frontier operations</h3>
     <p class="muted">The Meridian Patrol pays bounties for defeating raiders (+2 standing). Raid a civilian convoy to earn 1,200 cr and 1 infamy. It costs 18 hull and 2 turns, and adds 600 cr to your bounty.</p>
@@ -579,6 +614,8 @@ function content() {
       return shipyard();
     case "ranks":
       return ranks();
+    case "outpost":
+      return outpostPanel(state, chosen);
     case "defense":
       return defensePanel(state, chosen);
     case "review":
@@ -613,8 +650,12 @@ function content() {
       <h3>Turns &amp; raiders</h3><p>Pilots receive ${daily} turns at midnight UTC. Each jump costs 1–3 turns depending on ship type. Refueling does not restore turns. Hostile ships can stop a long trip. Fight for the bounty, spend credits on decoys, or jump away. Open Ranks to hunt wanted pilots, raid convoys and unlock exclusive ships.</p>
       <h3>Trade</h3><p>Buy cargo where supplies are high, then sell at another port. Compare port prices by selecting destinations. Mine belts for free cargo or complete freight contracts. Refuel and buy faster or larger ships in Ship.</p>
       <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income.</p>
+      <h3>Outposts &amp; traffic</h3><p>Open a trading post at a frontier port and offer cargo to other pilots. A mine in a frontier belt produces iron ore while you’re away. You can run three outposts. Visit each site to load cargo or collect proceeds. Public ports and mining stay available to everyone.</p>
+      <p>Civilian ships travel every three minutes. Check the sector panel for cargo requests. Only one pilot can fill a ship’s order at each stop.</p>
+      <h3>Fighter production</h3><p>Build a factory and start production on your planet. Each fighter uses 200 cr of colony output. The line pauses when your defenses are full. You can also buy fighters outright.</p>
       <h3>Planet defenses</h3><p>In orbit, visit your planet and choose Manage defenses. Fighters and citadels stay on duty. One mine fires if the permanent defenses would let a raider through. When defense matches or beats ship power, the treasury is safe. You can recall unused equipment for half price.</p>
-      <p>Only a deliberate treasury raid triggers defenses. Inspect another pilot’s planet to preview an attack. Each attempt costs ${raidTurns} turns and hull, then shields the planet for ${shieldHours} hours. Raiders can take up to half the treasury. Settlers, buildings and ownership are safe. Open Log to see who attacked while you were away.</p>
+      <p>Only a deliberate raid or bombardment triggers defenses. Inspect another pilot’s planet to preview an attack. Each attempt costs ${raidTurns} turns and hull, then shields the planet for ${shieldHours} hours. Raiders can take up to half the treasury. Treasury raids leave settlers and buildings untouched. Open Log to see who attacked while you were away.</p>
+      <h3>Bombardment</h3><p>Inspect a rival’s defenses to target a planet with a factory and 250 or more settlers. A bomb costs ${money(bombCost)} and ${bombTurns} turns. It pays no loot, displaces up to 20% of settlers and halves output for up to 36 hours. Defense reduces both effects. Even an intercepted strike costs the full price. The planet gains ${bombShieldHours} hours of protection against further bombardment. The colony retains its buildings and owner, and its population can recover naturally or by ferry.</p>
       <h3>Shared galaxy</h3><p>Guest flights save locally. Each signed-in pilot has a personal chart in a shared world. Port inventories, mining, contracts, discoveries and colonies affect everyone. Online pilots appear on your map in known sectors. While wanted, your ship can be captured offline. Park in the core for safety.</p>
       ${!token ? button("login", "Log in to play together", "primary wide") : ""}`;
   }
@@ -632,7 +673,8 @@ function show(next) {
     ranks: "Ranks & bounties",
     log: "Flight log",
     defense: "Planet defenses",
-    review: "Confirm raid",
+    review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
+    outpost: state.outposts?.[chosen]?.name || (hasPort(chosen) ? "Trading post" : "Asteroid mine"),
     colonies: "Planets",
     planet: state.planets[chosen]?.name || "Create planet",
     contract: "Local contract",
@@ -651,6 +693,10 @@ async function handle(command) {
   if (busy) return;
   const [op, value] = command.split("-");
   const p = state.player;
+  if (op === "contact") return action({ type: "contact", id: +value });
+  if (command.startsWith("outpost-")) return action(outpostCommand(command, state, chosen), "outpost");
+  if (command === "startLine" || command === "pauseLine")
+    return action({ type: "production", target: chosen, enabled: command === "startLine" }, "planet");
   if (op === "hunt") return action({ type: "hunt", target: command.slice(5) }, "ranks");
   if (op === "sector") return select(+value);
   if (op === "switch") return action({ type: "ship", index: +value }, "ship");
@@ -658,13 +704,20 @@ async function handle(command) {
   if (op === "build") return action({ type: "develop", part: value }, "planet");
   if (op === "deploy" || op === "recall") return action({ type: op, unit: value, qty: 1 }, "defense");
   if (command === "reinforce") return action({ type: "develop", part: "citadel" }, "defense");
-  if (command === "review") {
-    raidQuote = raidForecast(state.planets[chosen], ships[p.ship]);
+  if (command === "review" || command === "reviewBomb") {
+    raidQuote = (command === "reviewBomb" ? bombForecast : raidForecast)(
+      state.planets[chosen],
+      ships[p.ship],
+    );
     return show("review");
   }
   if (command === "launch" && screen === "review")
-    return action({ type: "raidPlanet", target: chosen, quote: raidQuote }, "defense");
-  if (state.hostile && ["trade", "contract", "colonies", "planet"].includes(command)) return show("combat");
+    return action(
+      { type: raidQuote.bomb ? "bombard" : "raidPlanet", target: chosen, quote: raidQuote },
+      "defense",
+    );
+  if (state.hostile && ["trade", "contract", "colonies", "planet", "outpost"].includes(command))
+    return show("combat");
   if (
     [
       "combat",
@@ -680,6 +733,7 @@ async function handle(command) {
       "log",
       "planet",
       "defense",
+      "outpost",
     ].includes(command)
   ) {
     if (command === "colonies" && chosen !== p.sector) select(p.sector);
