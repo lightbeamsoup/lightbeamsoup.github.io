@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1021" />
+    <meta
+      name="description"
+      content="Pilot a ship through a shared pixel galaxy. Chart 64 sectors, trade at distant ports and claim first discoveries."
+    />
+    <link rel="icon" href="assets/ship.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="assets/space.webp" as="image" />
+    <title>Starhaul · Galaxy Map</title>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./" aria-label="Starhaul home"><img src="assets/emblem.png" alt="" />STARHAUL</a>
+      <div id="stats" class="stats"></div>
+      <div id="account" class="account"></div>
+    </header>
+    <nav id="nav" aria-label="Game menu"></nav>
+    <main id="chart" aria-label="Interactive galaxy map">
+      <div id="field">
+        <div id="space"></div>
+        <div id="nodes"></div>
+      </div>
+      <section id="map-heading">
+        <h1>Galaxy Map</h1>
+        <div id="progress"></div>
+      </section>
+      <div id="expand"></div>
+      <div id="legend"></div>
+      <div id="tools"></div>
+    </main>
+    <aside id="inspector" aria-label="Sector details"></aside>
+    <dialog aria-labelledby="modal-title" id="modal"></dialog>
+    <div id="notice" role="status"></div>
+    <noscript>Enable JavaScript to play Starhaul.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

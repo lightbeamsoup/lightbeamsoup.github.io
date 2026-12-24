@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://starhaul.joshcodes-ai.workers.dev http://localhost:8787; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Universe control · Starhaul</title>
+    <link rel="icon" href="../assets/emblem.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="console.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../" class="brand"><img src="../assets/emblem.png" alt="" />STARHAUL</a>
+      <a href="../" class="secondary">Back to game</a>
+    </header>
+    <main>
+      <div class="row">
+        <h1>Universe control</h1>
+        <button type="button" id="lock" hidden>Lock console</button>
+      </div>
+      <p id="status" role="status"></p>
+      <form id="unlock">
+        <h3>Owner access</h3>
+        <p>Enter the private owner key. It stays in this tab until you lock the console or leave.</p>
+        <label
+          >Owner key<input required type="password" id="key" autocomplete="off" spellcheck="false"
+        /></label>
+        <button type="submit" class="primary wide">Unlock console</button>
+      </form>
+      <section id="overview" hidden>
+        <div class="row">
+          <div>
+            <h2 id="title"></h2>
+            <p id="start"></p>
+          </div>
+          <button type="button" class="secondary" id="update">Refresh</button>
+        </div>
+        <dl id="totals"></dl>
+        <hr />
+        <h3>Archived sessions</h3>
+        <div id="history"></div>
+        <hr />
+        <h3 class="danger">Start a new session</h3>
+        <p>
+          Use this only when the group agrees to start over. The current galaxy and pilot saves will be
+          archived. Pilots keep their accounts and start with fresh ships, credits, maps and ranks. All
+          markets and colonies start over.
+        </p>
+        <button type="button" class="secondary danger" id="review">Review reset</button>
+        <form id="confirm" hidden>
+          <label class="check"
+            ><input type="checkbox" id="agreed" required />Our group has agreed to end this session.</label
+          >
+          <label
+            >Type <b id="phrase"></b> to confirm<input
+              type="text"
+              autocomplete="off"
+              id="typed"
+              required
+              spellcheck="false"
+          /></label>
+          <p>There is no undo button. Solo flights are unaffected.</p>
+          <div class="row">
+            <button type="button" class="secondary" id="cancel">Cancel</button>
+            <button type="submit" class="primary" id="launch" disabled>Archive and reset</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="console.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+# Starhaul
+
+The static client lives at `/starhaul/` on joshcodes. Guests play a separate browser-local game. Registered pilots share one persistent galaxy on the Starhaul Worker and D1 database. Account progress starts fresh and cannot be imported from a guest save.
+
+## Local play
+
+Use Node 24 and run `npm ci` at the repository root. Apply the local schema once, then start each server in its own terminal.
+
+```sh
+npx wrangler d1 migrations apply starhaul --config starhaul-service/wrangler.jsonc --local
+npx wrangler dev --config starhaul-service/wrangler.jsonc --local --port 8787 --var LOCAL:true
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+Open [the local game](http://localhost:3000/starhaul/). The localhost client contacts the local Worker. Two browser profiles let you test shared markets and bounties with different pilots. Run `node --test starhaul/*.test.js starhaul-service/*.test.js` for game, authentication and concurrency tests.
+
+## Deployment and state
+
+The homepage and browser assets publish via GitHub Pages. For changes to the server or shared rules, apply any new D1 migrations and deploy the Worker before publishing the client.
+
+```sh
+npx wrangler d1 migrations apply starhaul --config starhaul-service/wrangler.jsonc --remote
+npx wrangler deploy --config starhaul-service/wrangler.jsonc
+```
+
+The Worker accepts the joshcodes origins. The production binding must keep LOCAL unset. The browser stores an opaque session token. The server stores its digest, expiring sessions after 30 days. Callsigns and ranks are public in-game. No email address or password reset service is used.
+
+Players send actions with a saved version. D1 commits the pilot and world in one conditional batch. A concurrent edit returns a conflict so the client can fetch new quotes. Bounty claims also require the wanted ship to be in the same frontier sector at commit, including when parked offline. The server uses UTC for daily turns, colony income and stock recovery.
+
+The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
+
+## Owner console
+
+Open `/starhaul/control/` and paste the private owner key. It stays in memory until the page closes or you lock the console. Keep the key outside source control and share only the game URL with other pilots. To rotate a lost key, generate 32 secure random bytes encoded as 64 lowercase hexadecimal characters. In D1, replace the digest on row 1 of the control table with the lowercase SHA-256 hex digest of that ASCII key without a trailing newline. Only the digest belongs in D1.
+
+Reset only when the group has agreed to a fresh session. Check the summary, choose **Review reset**, check the agreement box, type the displayed session-specific phrase, then select **Archive and reset**. The server atomically saves the previous world in `season_archive` and the ships and charts in `pilot_archive`, with no password or session tokens. It advances the session number, preserves accounts and invalidates pending actions against old saves. The archive list is read-only. There is no automatic reset or one-click restore.
