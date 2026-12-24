@@ -1,5 +1,6 @@
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait } from "./careers.js";
-import { planetAction, planetView } from "./colonies.js";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=2";
+import { outfit, raidColony, raidTurns } from "./defenses.js";
+import { planetAction, planetView, settle } from "./colonies.js?v=2";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -146,6 +147,7 @@ export const ships = [
     name: "Revenant",
     role: "Pirate flagship",
     asset: "revenant",
+    raidBonus: 6,
     hold: 120,
     fuel: 3,
     cost: 0,
@@ -281,6 +283,8 @@ export function view(player, world, now, pilot = "Guest") {
     mines,
     threats,
     bulletin: world.bulletin || [],
+    reports: world.reports?.["@" + pilot] ?? [],
+    serverTime: now,
     career: career(world, pilot),
     wanted: wanted(world),
     convoy: convoyWait(world, player.sector, now),
@@ -327,6 +331,39 @@ export function apply(p, w, a, now, pilot = "Guest") {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
   switch (a.type) {
+    case "deploy":
+    case "recall":
+    case "raidPlanet": {
+      const colony = w.planets?.[id];
+      requireRule(id > 7 && colony, "No frontier colony in this sector.");
+      const planet = settle(colony, now);
+      if (a.type === "raidPlanet") {
+        requireRule(turnsLeft(p, now) >= raidTurns, "Not enough turns to raid this colony.");
+        const result = raidColony(p, w, planet, a, now, pilot, ships[p.ship]);
+        p.spent = daily - turnsLeft(p, now) + raidTurns;
+        p.day = dayOf(now);
+        if (result.loot) {
+          recordPiracy(w, pilot, result.bounty);
+          log(
+            "Raided " +
+              planet.name +
+              ". +" +
+              result.loot +
+              " cr, −" +
+              result.damage +
+              " hull, +" +
+              result.bounty +
+              " cr bounty.",
+          );
+        } else {
+          log("Raid failed at " + planet.name + ". −" + result.damage + " hull.");
+        }
+      } else {
+        log(outfit(p, planet, a, pilot));
+      }
+      w.planets[id] = planet;
+      break;
+    }
     case "hunt":
     case "raid": {
       requireRule(turnsLeft(p, now) >= 2, "You need 2 turns.");

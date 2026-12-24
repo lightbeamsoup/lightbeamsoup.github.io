@@ -81,12 +81,17 @@ function requireFrontier(p, damage) {
   if (!(p.hull > damage)) throw new Error("Repair your hull before engaging.");
 }
 
+export function recordPiracy(w, pilot, bounty = 600) {
+  const stats = advance(w, pilot, -1);
+  stats.raids++;
+  stats.bounty += bounty;
+  return stats;
+}
+
 export function raid(p, w, now, pilot) {
   requireFrontier(p, 18);
   if (convoyWait(w, p.sector, now)) throw new Error("No convoy yet. Try another sector.");
-  const stats = advance(w, pilot, -1);
-  stats.raids++;
-  stats.bounty += 600;
+  const stats = recordPiracy(w, pilot);
   w.convoys ??= {};
   w.convoys[p.sector] = now + convoyDelay;
   p.hull -= 18;

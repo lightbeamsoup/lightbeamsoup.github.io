@@ -251,3 +251,162 @@ test("hunters must find the wanted ship in the same frontier sector, even if par
   assert.equal(state.career.bounty, 0);
   assert.equal(state.career.lastHunter, hunter.name);
 });
+
+const raidPlanet = { type: "raidPlanet", target: 8 };
+const protection = 6 * 60 * 60 * 1000;
+
+async function frontierColony(t) {
+  const { ok, send, race } = service(t);
+  let now = Date.UTC(2030, 0, 1);
+  t.mock.method(Date, "now", () => now);
+  const advance = (ms) => {
+    now += ms;
+  };
+  const state = (pilot) => ok("/state", undefined, pilot.token);
+  const attempt = (pilot, action) => send("/action", { version: pilot.version, action }, pilot.token);
+  const act = async (pilot, action) =>
+    Object.assign(pilot, await ok("/action", { version: pilot.version, action }, pilot.token));
+  const arrive = async (name) => {
+    const pilot = await ok("/register", { ...account, name });
+    for (const to of [4, 8]) await act(pilot, { type: "jump", to });
+    return pilot;
+  };
+  const owner = await arrive(account.name);
+  await act(owner, { type: "found", name: "Shore" });
+  // Fill the treasury through normal production without changing saved data.
+  const fill = async () => {
+    advance(72 * 60 * 60 * 1000);
+    const { cash, treasury } = (await state(owner)).planets[8];
+    assert.equal(cash, treasury);
+    assert.ok(cash > 0);
+    return cash;
+  };
+  const cash = await fill();
+  return { owner, cash, arrive, advance, fill, act, attempt, state, ok, race };
+}
+
+test("only the authenticated founder can deploy and recall defenses within the colony limits", async (t) => {
+  const { owner, arrive, act, attempt, state } = await frontierColony(t);
+  const visitor = await arrive("Blue-1");
+  const credits = owner.player.credits;
+  assert.equal((await attempt(owner, raidPlanet)).status, 400);
+  for (const [unit, limit] of [
+    ["fighters", 4],
+    ["mines", 3],
+  ]) {
+    const deploy = { type: "deploy", unit, qty: 1 };
+    await act(owner, deploy);
+    assert.equal(owner.planets[8].defense[unit], 1);
+    for (const type of ["deploy", "recall"]) {
+      const forged = { ...deploy, type, owner: owner.name, pilot: owner.name, target: 8 };
+      assert.equal((await attempt(visitor, forged)).status, 400);
+    }
+    assert.equal((await state(owner)).planets[8].defense[unit], 1);
+    for (let i = 1; i < limit; i++) await act(owner, deploy);
+    assert.equal((await attempt(owner, deploy)).status, 400);
+    assert.equal((await state(owner)).planets[8].defense[unit], limit);
+    await act(owner, { ...deploy, type: "recall" });
+    assert.equal(owner.planets[8].defense[unit], limit - 1);
+  }
+  assert.ok(owner.player.credits < credits);
+  const unchanged = await state(visitor);
+  assert.equal(unchanged.version, visitor.version);
+  assert.equal(unchanged.player.credits, visitor.player.credits);
+});
+
+test("offline defenses fire automatically, persist through login, and report privately to the founder", async (t) => {
+  const { owner, cash, arrive, advance, fill, act, attempt, state, ok } = await frontierColony(t);
+  const first = await arrive("Blue-1");
+  const initial = first.player.credits;
+  await act(first, raidPlanet);
+  const openLoot = first.player.credits - initial;
+  assert.ok(openLoot > 0 && openLoot <= cash / 2);
+
+  // Compare the same colony at the same cash balance with fresh defenses.
+  assert.equal(await fill(), cash);
+  for (let i = 0; i < 4; i++) await act(owner, { type: "deploy", unit: "fighters", qty: 1 });
+  await act(owner, { type: "deploy", unit: "mines", qty: 1 });
+  const ownerCredits = owner.player.credits;
+  await ok("/logout", undefined, owner.token);
+  const next = await arrive("Red-2");
+  assert.ok(!next.online.some((p) => p.name === owner.name));
+  const { player, turns } = next;
+  const at = Date.now();
+  await act(next, raidPlanet);
+  const loot = next.player.credits - player.credits;
+  assert.ok(loot >= 0 && loot < openLoot);
+  assert.equal(next.turns, turns - 4);
+  assert.ok(next.player.hull < player.hull);
+  assert.ok(next.career.infamy > 0 && next.career.bounty > 0);
+  assert.deepEqual(next.reports, []);
+  assert.deepEqual((await state(first)).reports, []);
+
+  const returned = await ok("/login", account);
+  const planet = returned.planets[8];
+  assert.equal(planet.owner, owner.name);
+  assert.equal(returned.player.credits, ownerCredits);
+  assert.equal(planet.cash, cash - loot);
+  assert.equal(planet.defense.fighters, 4);
+  assert.equal(planet.defense.mines, 0);
+  assert.equal(planet.defense.protectedUntil, at + protection);
+  assert.deepEqual(
+    returned.reports.map(({ sector, attacker, loot }) => ({ sector, attacker, loot })),
+    [
+      { sector: 8, attacker: next.name, loot },
+      { sector: 8, attacker: first.name, loot: openLoot },
+    ],
+  );
+  assert.equal(returned.reports[0].at, at);
+  assert.ok(returned.reports[1].at < at);
+
+  const third = await arrive("Gold-3");
+  advance(protection - 1);
+  assert.equal((await attempt(third, raidPlanet)).status, 400);
+  assert.equal((await state(third)).version, third.version);
+  assert.equal((await state(returned)).reports.length, 2);
+  advance(1);
+  await act(third, raidPlanet);
+  assert.equal((await state(returned)).reports[0].attacker, third.name);
+});
+
+test("two simultaneous attackers can claim only a single payout", async (t) => {
+  const { owner, cash, arrive, race, attempt, state } = await frontierColony(t);
+  const attackers = [await arrive("Blue-1"), await arrive("Red-2")];
+  race();
+  const results = await Promise.all(attackers.map((pilot) => attempt(pilot, raidPlanet)));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const colony = await state(owner);
+  assert.equal(colony.reports.length, 1);
+  const { attacker, loot } = colony.reports[0];
+  assert.ok(loot > 0 && loot <= cash / 2);
+  assert.equal(colony.planets[8].cash, cash - loot);
+  for (const [i, pilot] of attackers.entries()) {
+    const current = await state(pilot);
+    const won = results[i].status === 200;
+    assert.equal(attacker === pilot.name, won);
+    assert.equal(current.version, pilot.version + (won ? 1 : 0));
+    assert.equal(current.player.credits, pilot.player.credits + (won ? loot : 0));
+    assert.equal(current.turns, pilot.turns - (won ? 4 : 0));
+    assert.equal(current.career.bounty > 0, won);
+    if (!won) assert.equal(current.player.hull, pilot.player.hull);
+  }
+});
+
+test("concurrent collection and attack cannot spend the same colony funds", async (t) => {
+  const { owner, cash, arrive, race, attempt, state } = await frontierColony(t);
+  const attacker = await arrive("Blue-1");
+  race();
+  const [collection, raid] = await Promise.all([
+    attempt(owner, { type: "collect" }),
+    attempt(attacker, raidPlanet),
+  ]);
+  assert.deepEqual([collection.status, raid.status].sort(), [200, 409]);
+  const after = await state(owner);
+  const pirate = await state(attacker);
+  const collected = after.player.credits - owner.player.credits;
+  const stolen = pirate.player.credits - attacker.player.credits;
+  assert.equal(collected + stolen + after.planets[8].cash, cash);
+  assert.equal(collected, collection.status === 200 ? cash : 0);
+  assert.equal(after.reports.length, raid.status === 200 ? 1 : 0);
+  assert.equal(stolen, after.reports[0]?.loot ?? 0);
+});

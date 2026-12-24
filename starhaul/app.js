@@ -18,9 +18,12 @@ import {
   total,
   repairCost,
   daily,
-} from "./game.js";
-import { buildCost, canBoard } from "./colonies.js";
-import { $, initChart, mapControl, setChart, planet } from "./chart.js";
+} from "./game.js?v=2";
+import { buildCost, canBoard } from "./colonies.js?v=2";
+import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=2";
+import { button, img, money, num, go } from "./ui.js";
+import { defensesAt, raidForecast, shieldHours, raidTurns } from "./defenses.js";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js";
 import { icon } from "./icons.js";
 
 const apiHost = ["localhost", "127.0.0.1"].includes(location.hostname)
@@ -58,12 +61,6 @@ let state = offline(),
   busy = false,
   revision = 0;
 const modal = $("#modal");
-const num = (n) => n.toLocaleString("en-US");
-const img = (name, cls = "") => `<img class="${cls}" src="assets/${name}.png" alt="">`;
-const button = (act, label, cls = "", disabled = false) =>
-  `<button data-do="${act}" class="${cls}" ${disabled ? "disabled" : ""}>${label}</button>`;
-const go = (to, text, cls = "") => button("sector-" + to, text, cls);
-const money = (n) => `${num(n)} cr`;
 const fuel = (n) => `<span class="charge">${icon("fuel", 15)}${n}</span>`;
 const cargoIcons = ["box", "package", "activity", "gem"];
 const nav = [
@@ -84,7 +81,16 @@ const desc = {
   green: "Jungle world",
   belt: "Asteroid belt",
 };
-let toastTimer;
+let toastTimer, raidQuote;
+function reportBadge() {
+  const key = "starhaul.reports." + state.season + "." + state.name;
+  const newest = state.reports?.[0]?.at;
+  if (screen === "log" && newest && newest !== read(key)) save(key, newest);
+  const unread = !!newest && newest !== read(key);
+  const log = $('nav [data-do="log"]');
+  log.classList.toggle("unread", unread);
+  log.setAttribute("aria-label", unread ? "Log, new defense reports" : "Log");
+}
 function notify(message) {
   clearTimeout(toastTimer);
   const el = $("#notice");
@@ -126,6 +132,7 @@ function draw(focus = false) {
       `${img("pilot")}<span>${token ? state.name : "Guest Pilot"}<small>${token ? "<i></i> " + state.online.length + " online" : "Solo mode"}</small></span>${token ? icon("chevron-down", 16) : ""}`,
       "profile",
     ) + (token ? "" : button("login", "Log in", "login"));
+  reportBadge();
   setChart(state, chosen, focus);
   details();
 }
@@ -276,11 +283,17 @@ async function refresh(manual = false) {
     }
     if (next.career.captures > state.career.captures)
       notify("Captured by " + next.career.lastHunter + ". Your bounty was claimed.");
+    const changedPilot = next.version !== state.version;
     state = next;
     draw();
+    if (screen === "review" && changedPilot) {
+      show("defense");
+      notify("Your ship changed. Review the raid again.");
+      return;
+    }
     if (
       screen &&
-      ["combat", "contract", "planet", "ranks", "colonies", "log"].includes(screen) &&
+      ["combat", "contract", "planet", "ranks", "colonies", "log", "defense"].includes(screen) &&
       !$("dialog form")
     )
       show(screen);
@@ -312,6 +325,7 @@ async function action(a, after = "") {
       setTimeout(async () => {
         await refresh();
         if (screen === "trade") show("trade");
+        if (screen === "review") show("defense");
       }, 100);
   } finally {
     busy = false;
@@ -435,7 +449,7 @@ function colonies() {
     ${button("torpedo", "Buy torpedo · 3,500 cr", "secondary wide", p.credits < 3500)}
     ${ferry()}
     <h3>Known colonies · ${all.length}</h3>
-    ${all.map(([to, c]) => go(to, `<span>${c.name}<small>${sectors[to].name} · ${c.owner}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || '<p class="muted">No colonies on your chart yet.</p>'}`;
+    ${all.map(([to, c]) => go(to, `${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[to].name} · ${c.owner}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || '<p class="muted">No colonies on your chart yet.</p>'}`;
 }
 function planetPanel() {
   const p = state.player,
@@ -458,6 +472,7 @@ function planetPanel() {
     <div class="row balance">${sectors[id].name} <span>Founded by ${c.owner}</span></div>
     <p class="row">Settlers · ${num(c.population)} / ${num(c.capacity)}<span>+${c.growth} / 20 min</span></p>
     <p class="row">Treasury · ${num(c.cash)} / ${money(c.treasury)}<span>+${c.income} cr / 20 min</span></p>
+    ${defenseLink(c, owner)}
     ${here ? button("aid", "Deliver 3 provisions" + (owner ? " · +60 settlers" : " · +300 cr"), "secondary wide", c.population === c.capacity) : "<p>Travel here to visit the colony.</p>"}
     ${here && owner ? button("collect", "Collect " + money(c.cash), "primary wide", !c.cash) : ""}
     ${here ? ferry() : ""}
@@ -465,7 +480,7 @@ function planetPanel() {
     ${["farms", "factories", "citadel"]
       .map((part, i) => {
         const cost = buildCost(part, c[part]);
-        return `<div class="row upgrade"><div><b>${["Farms", "Factories", "Citadel"][i]} · Lv ${c[part]}</b><small>${["More settlers and faster growth", "More income per settler", "More treasury space"][i]}</small>
+        return `<div class="row upgrade"><div><b>${["Farms", "Factories", "Citadel"][i]} · Lv ${c[part]}</b><small>${["More settlers and faster growth", "More income per settler", "More defense, unit slots and treasury space"][i]}</small>
         ${
           cost && owner
             ? "<small>" +
@@ -508,7 +523,7 @@ function careerPanel() {
       .join("")}
     <p class="muted">Ranks rise at 1, 50 and 100 points. Claim the Aurora at Marshal or the Revenant at Dreadlord in the shipyard. Each career reduces your standing in the other.</p>
     <p>Patrol · Raiders defeated ${c.kills} · Bounties claimed ${c.hunts}</p>
-    <p>Piracy · Convoys raided ${c.raids} · Times caught ${c.captures}</p>
+    <p>Piracy · Successful raids ${c.raids} · Times caught ${c.captures}</p>
     ${c.lastHunter ? '<p class="danger">Last captured by ' + c.lastHunter + ". Lost up to 3 infamy.</p>" : ""}
     <h3>Frontier operations</h3>
     <p class="muted">The Meridian Patrol pays bounties for defeating raiders (+2 standing). Raid a civilian convoy to earn 1,200 cr and 1 infamy. It costs 18 hull and 2 turns, and adds 600 cr to your bounty.</p>
@@ -564,11 +579,17 @@ function content() {
       return shipyard();
     case "ranks":
       return ranks();
+    case "defense":
+      return defensePanel(state, chosen);
+    case "review":
+      return confirmRaid(state, chosen, raidQuote);
     case "log":
       return (
+        defenseReports(state) +
         (token
           ? `<h3>Galaxy news</h3>${state.bulletin.map((event) => `<div class="log-line">${icon("radio", 16)}<div>${event.message}<small>${new Date(event.at).toLocaleString()}</small></div></div>`).join("") || '<p class="muted">Colony launches and bounty claims will appear here.</p>'}<h3>Personal log</h3>`
-          : "") + p.log.map((msg) => `<div class="log-line">${icon("terminal", 16)}${msg}</div>`).join("")
+          : "") +
+        p.log.map((msg) => `<div class="log-line">${icon("terminal", 16)}${msg}</div>`).join("")
       );
     case "colonies":
       return colonies();
@@ -592,6 +613,8 @@ function content() {
       <h3>Turns &amp; raiders</h3><p>Pilots receive ${daily} turns at midnight UTC. Each jump costs 1–3 turns depending on ship type. Refueling does not restore turns. Hostile ships can stop a long trip. Fight for the bounty, spend credits on decoys, or jump away. Open Ranks to hunt wanted pilots, raid convoys and unlock exclusive ships.</p>
       <h3>Trade</h3><p>Buy cargo where supplies are high, then sell at another port. Compare port prices by selecting destinations. Mine belts for free cargo or complete freight contracts. Refuel and buy faster or larger ships in Ship.</p>
       <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income.</p>
+      <h3>Planet defenses</h3><p>In orbit, visit your planet and choose Manage defenses. Fighters and citadels stay on duty. One mine fires if the permanent defenses would let a raider through. When defense matches or beats ship power, the treasury is safe. You can recall unused equipment for half price.</p>
+      <p>Only a deliberate treasury raid triggers defenses. Inspect another pilot’s planet to preview an attack. Each attempt costs ${raidTurns} turns and hull, then shields the planet for ${shieldHours} hours. Raiders can take up to half the treasury. Settlers, buildings and ownership are safe. Open Log to see who attacked while you were away.</p>
       <h3>Shared galaxy</h3><p>Guest flights save locally. Each signed-in pilot has a personal chart in a shared world. Port inventories, mining, contracts, discoveries and colonies affect everyone. Online pilots appear on your map in known sectors. While wanted, your ship can be captured offline. Park in the core for safety.</p>
       ${!token ? button("login", "Log in to play together", "primary wide") : ""}`;
   }
@@ -599,6 +622,7 @@ function content() {
 function show(next) {
   if (screen !== next) modal.scrollTop = 0;
   screen = next;
+  if (next === "log") reportBadge();
   const titles = {
     combat: "Raider encounter",
     login: "Pilot login",
@@ -607,6 +631,8 @@ function show(next) {
     ship: "My ship",
     ranks: "Ranks & bounties",
     log: "Flight log",
+    defense: "Planet defenses",
+    review: "Confirm raid",
     colonies: "Planets",
     planet: state.planets[chosen]?.name || "Create planet",
     contract: "Local contract",
@@ -630,6 +656,14 @@ async function handle(command) {
   if (op === "switch") return action({ type: "ship", index: +value }, "ship");
   if (op === "upgrade") return action({ type: "upgrade", part: value }, "ship");
   if (op === "build") return action({ type: "develop", part: value }, "planet");
+  if (op === "deploy" || op === "recall") return action({ type: op, unit: value, qty: 1 }, "defense");
+  if (command === "reinforce") return action({ type: "develop", part: "citadel" }, "defense");
+  if (command === "review") {
+    raidQuote = raidForecast(state.planets[chosen], ships[p.ship]);
+    return show("review");
+  }
+  if (command === "launch" && screen === "review")
+    return action({ type: "raidPlanet", target: chosen, quote: raidQuote }, "defense");
   if (state.hostile && ["trade", "contract", "colonies", "planet"].includes(command)) return show("combat");
   if (
     [
@@ -645,8 +679,10 @@ async function handle(command) {
       "ranks",
       "log",
       "planet",
+      "defense",
     ].includes(command)
   ) {
+    if (command === "colonies" && chosen !== p.sector) select(p.sector);
     if (command === "trade") {
       qty = 1;
       side = "buy";

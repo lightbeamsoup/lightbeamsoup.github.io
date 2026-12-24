@@ -1565,3 +1565,136 @@ progress {
     top: -18px;
   }
 }
+
+nav button.unread::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  right: calc(50% - 18px);
+  width: 8px;
+  height: 8px;
+  background: var(--pink);
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+}
+.colony-mark:has(img) {
+  border-color: #408ba6;
+  padding: 2px;
+}
+.defense-link {
+  padding: 12px 14px;
+  border: 1px solid #30516a;
+  background: linear-gradient(105deg, #142e42, #191f36);
+  text-align: left;
+  font-size: 15px;
+}
+.defense-link:hover {
+  border-color: var(--cyan);
+}
+.defense-link img {
+  width: 30px;
+  margin-right: 5px;
+}
+.defense-link span {
+  flex: 1;
+}
+.defense-link small,
+.defense-report small {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.defense-back {
+  color: var(--cyan);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding-bottom: 12px;
+}
+.defense-stats {
+  border-radius: 10px;
+  background:
+    linear-gradient(#0d152983, #111a31c9),
+    url(assets/space.webp) center center/cover;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  border: 1px solid #2d3b59;
+  font: 14px var(--mono);
+}
+.defense-stats small {
+  margin-bottom: 6px;
+  color: #c1cbe6;
+}
+.defense-stats > :first-child b,
+.garrison strong,
+.shield-status {
+  color: var(--mint);
+}
+.defense-stats > :last-child b {
+  color: #fdd577;
+}
+.shield-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.garrison {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+.garrison img {
+  width: 100%;
+}
+.garrison small,
+.raid-preview small {
+  font-size: 13px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.garrison strong {
+  font: 13px var(--mono);
+}
+.unit-actions,
+.build-action {
+  grid-column: 2;
+  display: flex;
+  gap: 8px;
+}
+.build-action {
+  flex-direction: column;
+}
+.unit-actions button,
+.build-action button {
+  font-size: 13px;
+  padding: 7px 4px;
+  flex: 1;
+  color: var(--cyan);
+}
+.unit-actions button:last-child {
+  color: #c1c9db;
+}
+.raid-preview {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--mint);
+}
+.defense-report div {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 460px) {
+  .unit-actions,
+  .build-action {
+    grid-column: 1 / -1;
+  }
+  .garrison {
+    grid-template-columns: 46px 1fr;
+  }
+  .defense-stats {
+    padding: 11px 8px;
+    font-size: 12px;
+  }
+}

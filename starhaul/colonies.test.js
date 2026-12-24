@@ -37,6 +37,7 @@ test("a Seed torpedo founds one shared planet outside the core using the server 
     capacity: 250,
     cash: 0,
     treasury: 400,
+    defense: { fighters: 0, mines: 0, protectedUntil: 0 },
     growth: 2,
     income: 3,
     farms: 0,

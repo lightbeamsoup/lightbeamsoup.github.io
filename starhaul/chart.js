@@ -1,4 +1,5 @@
-import { sectors, total, ships, number, route } from "./game.js";
+import { defensesAt } from "./defenses.js";
+import { sectors, total, ships, number, route } from "./game.js?v=2";
 import { icon } from "./icons.js";
 
 export const planet = (id, known = true) =>
@@ -73,6 +74,7 @@ function render() {
           known = mapped.has(id),
           here = id === current;
         const colony = state.planets[id];
+        const fortified = colony && defensesAt(colony).total > 0;
         const danger = state.threats.includes(id);
         const others = state.online.filter((o) => o.sector === id && o.name !== state.name);
         const name = known ? s.name : "Uncharted";
@@ -81,6 +83,7 @@ function render() {
           " · Sector " +
           number(id) +
           (here ? " · Your ship" : "") +
+          (colony ? " · " + colony.name + (fortified ? " (fortified)" : "") : "") +
           (others.length ? " · " + others.map((o) => o.name).join(", ") : "");
         const base = known
           ? { haven: 78, purple: 118, station: 82, ice: 58, lava: 67, green: 61, belt: 78 }[s.kind]
@@ -94,7 +97,7 @@ function render() {
         ${planet(id, known)}
         ${here ? `<img src="assets/${ships[p.ship].asset}.png" class="craft" alt="">` : ""}
         ${danger ? `<img class="raider" src="assets/raider.png" alt="Hostile ship">` : ""}
-        ${colony ? `<span class="colony-mark" title="${colony.name}">${icon("orbit", 15)}</span>` : ""}
+        ${colony ? `<span class="colony-mark" title="${colony.name}">${fortified ? '<img src="assets/defense-badge.png" alt="Fortified">' : icon("orbit", 15)}</span>` : ""}
         ${showLabel ? `<span class="node-label">${here ? icon("map-pin", labelScale) : ""}${name}</span>` : ""}
         ${others.length && known ? `<span class="other-pilots">${icon("users", 13)}${others.length}</span>` : ""}
         </button>`;
@@ -115,6 +118,8 @@ function render() {
     <div><img src="assets/ship.png" alt="">Your ship</div>
     <div><img src="assets/planet-lava.png" alt="">Trade port</div>
     <div><img src="assets/planet-belt.png" alt="">Mining belt</div>
+    <div><span>${icon("orbit", 16)}</span>Colony</div>
+    <div><img src="assets/defense-badge.png" alt="">Fortified colony</div>
     <div><span>?</span>Uncharted</div>
     <div><i></i>Jump route</div></div>`
       : ""

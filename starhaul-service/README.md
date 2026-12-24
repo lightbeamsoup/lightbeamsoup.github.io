@@ -29,6 +29,14 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Planet defenses
+
+In orbit, select **Planets**, visit your colony and choose **Manage defenses**. The server resolves defenses on a deliberate treasury raid even when the founder is logged out. Fighters and citadel levels are permanent. One mine fires if the permanent defense would let the attacking ship through. The preview uses the same rules as the server. The server rejects a changed hull cost or payout before taking turns, cash or mines.
+
+The six-hour raid shield, treasury and mine inventory persist together on the planet. The last 20 battle reports per founder live in the shared world and are returned only to that founder. Older colonies use their saved citadel level and begin with no fighters or mines. This update requires no migration or reset.
+
+Run `node --test starhaul/defenses.test.js starhaul-service/worker.test.js` for the 21-day raid scenario, a founder logging out and back in, and concurrent raids and collections.
+
 ## Owner console
 
 Open `/starhaul/control/` and paste the private owner key. It stays in memory until the page closes or you lock the console. Keep the key outside source control and share only the game URL with other pilots. To rotate a lost key, generate 32 secure random bytes encoded as 64 lowercase hexadecimal characters. In D1, replace the digest on row 1 of the control table with the lowercase SHA-256 hex digest of that ASCII key without a trailing newline. Only the digest belongs in D1.

@@ -1,3 +1,4 @@
+import { defenses } from "./defenses.js";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
 // Store the last settled cycle and derive the rest from the server clock.
 const cycleMs = 20 * 60_000;
@@ -33,7 +34,7 @@ const treasury = (planet) => 400 + 500 * planet.citadel;
 const growth = (planet) => 2 + 2 * planet.farms;
 const income = (planet) => 2 + Math.floor(planet.population / 100) * (1 + 2 * planet.factories);
 
-function settle(stored, now) {
+export function settle(stored, now) {
   const planet = { ...stored };
   let cycles = Math.max(0, Math.floor((now - planet.at) / cycleMs));
   planet.at += cycles * cycleMs;
@@ -60,6 +61,7 @@ export function planetView(p, w, now) {
     const { at, ...planet } = settle(stored, now);
     planets[id] = {
       ...planet,
+      defense: defenses(planet),
       capacity: capacity(planet),
       treasury: treasury(planet),
       growth: growth(planet),
