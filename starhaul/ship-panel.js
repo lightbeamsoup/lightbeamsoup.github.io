@@ -1,4 +1,4 @@
-import { relayLink } from "./relay-panel.js?v=10";
+import { relayLink } from "./relay-panel.js?v=11";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 import {
@@ -12,10 +12,10 @@ import {
   ships,
   upgrades,
   upgradeCost,
-} from "./game.js?v=10";
+} from "./game.js?v=11";
 import { fighterCap, fighterRating } from "./escorts.js?v=10";
 import { port } from "./ports.js?v=10";
-import { escortPanel, gates, shipButton } from "./flight-panel.js?v=10";
+import { escortPanel, gates, shipButton } from "./flight-panel.js?v=11";
 import {
   repairPanel,
   isBase,
@@ -24,7 +24,7 @@ import {
   routeLink,
   stockPanel,
   surveyPanel,
-} from "./services.js?v=10";
+} from "./services.js?v=11";
 
 export const shipSections = {
   overview: ["Overview", "rocket", "fuel"],

@@ -1,6 +1,6 @@
 import { defensesAt } from "./defenses.js?v=10";
-import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=10";
-import { planetKeys } from "./colonies.js?v=10";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=11";
+import { planetKeys } from "./colonies.js?v=11";
 import { port } from "./ports.js?v=10";
 import { region, wormhole } from "./regions.js";
 import { observationLabel } from "./intel.js?v=10";

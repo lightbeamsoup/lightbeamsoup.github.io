@@ -1,6 +1,6 @@
 import { img, button, num, money } from "./ui.js";
 import { icon } from "./icons.js";
-import { cargoCount, capacity, daily, ships } from "./game.js?v=10";
+import { cargoCount, capacity, daily, ships } from "./game.js?v=11";
 import { fighterCap } from "./escorts.js?v=10";
 import { unitCap } from "./defenses.js?v=10";
 

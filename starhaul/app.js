@@ -1,8 +1,9 @@
+import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=11";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=10";
-import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=10";
-import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=10";
-import { createManual } from "./manual.js?v=10";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=11";
+import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=11";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=11";
+import { createManual } from "./manual.js?v=11";
 import {
   combatPanel,
   regionLine,
@@ -11,7 +12,7 @@ import {
   sources,
   escortPanel,
   riskPanel,
-} from "./flight-panel.js?v=10";
+} from "./flight-panel.js?v=11";
 import { escortPreview } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
 import { port, setChartDock } from "./ports.js?v=10";
@@ -23,7 +24,7 @@ import {
   pilotLocation,
   sightings,
   seedButton,
-} from "./services.js?v=10";
+} from "./services.js?v=11";
 import {
   apply,
   newPlayer,
@@ -38,15 +39,15 @@ import {
   cargoCount,
   totalPrice,
   hasPort,
-} from "./game.js?v=10";
-import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=10";
-import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=10";
+} from "./game.js?v=11";
+import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=11";
+import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=11";
 import { button, img, money, num, go } from "./ui.js";
 import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=10";
-import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=10";
-import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=10";
-import { trafficPanel } from "./traffic-panel.js?v=10";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=10";
+import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=11";
+import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=11";
+import { trafficPanel } from "./traffic-panel.js?v=11";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=11";
 import { icon } from "./icons.js";
 
 import {
@@ -156,6 +157,7 @@ const openGuide = createManual(
 const helpTopics = {
   coverage: "coverage",
   trade: "trade",
+  ledger: "trade",
   source: "trade",
   contract: "trade",
   outpost: "trade",
@@ -537,7 +539,7 @@ async function refresh(requested = false) {
       return;
     }
     if (
-      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "defense", "outpost"].includes(
+      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "defense", "outpost"].includes(
         screen,
       ) &&
       (!$("dialog form") || (screen === "outpost" && !$("#post-editor[open]")))
@@ -611,9 +613,9 @@ let good = 0,
 function trade() {
   const p = state.player;
   if (!hasPort(p.sector))
-    return sectors[p.sector].kind === "empty"
+    return tradeLink(p) + (sectors[p.sector].kind === "empty"
       ? `<p>Open space. No public port here.</p>${outpostLink(p.sector)}${button("ship-sensors", "Check nearby sectors", "secondary wide")}`
-      : `<p>There's no port at this mining belt. Visit a trade port to buy or sell.</p>${button("mine", "Mine asteroids", "primary wide", !!state.mines[p.sector])}`;
+      : `<p>There's no port at this mining belt. Visit a trade port to buy or sell.</p>${button("mine", "Mine asteroids", "primary wide", !!state.mines[p.sector])}`);
   const items = state.markets[p.sector];
   const item = items[good];
   if (item.buy === null) side = "sell";
@@ -640,6 +642,8 @@ function trade() {
       ${button("max", "Max", "secondary", !max)}
       ${button("confirm", max ? (buy ? "Buy" : "Sell") + " · " + money(cost) : buy ? "Cannot buy" : p.cargo[good] ? "Port full" : "None aboard", "primary", !max)}
     </div>
+    ${!buy && max ? salePreview(p, good, qty, cost) : ""}
+    ${tradeLink(p)}
     ${item.buy === null ? `<p class="muted">${goods[good]} in storage are reserved for local use. You can sell here.</p>${sources(state, good)}` : ""}
     <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby report for " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
     ${button("contract", icon("radio", 16) + "Local contract · " + state.job.name, "secondary wide")}`;
@@ -879,6 +883,8 @@ function content() {
       return login(screen === "register");
     case "trade":
       return trade();
+    case "ledger":
+      return tradeHistory(state);
     case "ship":
       return shipPanel(state, shipTab, ferry);
     case "ranks":
@@ -893,6 +899,7 @@ function content() {
       return seasonHistory(seasons);
     case "log":
       return (
+        tradeLink(p) +
         button("briefing", "Read the flight briefing", "secondary wide") +
         (token ? button("history", "Season history", "secondary wide") : "") +
         defenseReports(state) +
@@ -923,6 +930,7 @@ function content() {
       <div class="row agent">${img("npc" + ((p.sector - 1) % 4))}<div><b>${j.name}</b><small>Freight agent · ${sectors[p.sector].name}</small></div></div>
       <p>${j.wait ? "The last shipment just came in. Check back in " + j.wait + " seconds." : "“I need " + j.qty + " units of " + goods[j.good].toLowerCase() + " here at " + sectors[p.sector].name + ". I can offer " + money(j.pay) + " on delivery.”"}</p>
       <p class="row balance">In hold <span>${p.cargo[j.good]} / ${j.qty} ${goods[j.good]}</span></p>
+      ${!j.wait && j.qty <= p.cargo[j.good] ? salePreview(p, j.good, j.qty, j.pay) : ""}
       ${button("job", "Deliver · " + money(j.pay), "primary wide", !!j.wait || j.qty > p.cargo[j.good])}
       ${sources(state, j.good)}`;
   }
@@ -948,6 +956,7 @@ function show(next) {
     ship: "My ship",
     ranks: "Ranks & bounties",
     log: "Flight log",
+    ledger: "Trade history",
     history: "Season history",
     defense: "Planet defenses",
     review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
@@ -1129,6 +1138,7 @@ async function handle(command) {
       "colonies",
       "ranks",
       "log",
+      "ledger",
       "planet",
       "defense",
       "outpost",

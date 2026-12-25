@@ -1,8 +1,8 @@
-import { topics } from "./manual-topics.js?v=10";
-import { serviceDestination } from "./services.js?v=10";
+import { topics } from "./manual-topics.js?v=11";
+import { serviceDestination } from "./services.js?v=11";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
-import { ships } from "./game.js?v=10";
+import { ships } from "./game.js?v=11";
 import { fighterCap } from "./escorts.js?v=10";
 import { worldClasses } from "./worlds.js";
 import { planetIcon } from "./creation.js";

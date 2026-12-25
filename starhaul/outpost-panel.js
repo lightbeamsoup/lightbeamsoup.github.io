@@ -1,8 +1,9 @@
+import { profitLine } from "./ledger-panel.js?v=11";
 import { isLive } from "./intel.js?v=10";
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=10";
-import { buildPrices, maxAskingPrice, oreHours, siteLimits, siteType, storage } from "./outposts.js?v=10";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=11";
+import { buildPrices, maxAskingPrice, oreHours, siteLimits, siteType, storage } from "./outposts.js?v=11";
 import { button, go, img, money } from "./ui.js";
-import { buyerHours, receiptLimit, localBids } from "./traffic.js?v=10";
+import { buyerHours, receiptLimit, localBids } from "./traffic.js?v=11";
 
 function priceEditor(site) {
   return `<details id="post-editor">
@@ -35,11 +36,11 @@ export function outpostPrice(form, target) {
 function ledger(site, now) {
   const wait = Math.ceil((site.nextBuyerAt - now) / 60_000);
   const buyers = wait > 0 ? "NPC sales resume in " + wait + " min" : "Open for NPC trade";
-  const rows = site.receipts.map(({ buyer, npc, good, price, qty, at }) => {
+  const rows = site.receipts.map(({ buyer, npc, good, price, qty, at, profit }) => {
     const time = new Date(at).toISOString();
     return `<div class="post-receipt">
       <span><b>${buyer}</b> · ${npc ? "NPC" : "Pilot"}<small>${qty} × ${goods[good]} at ${money(price)}</small></span>
-      <span>+${money(qty * price)}<time datetime="${time}">${time.slice(5, 10)} ${time.slice(11, 16)} UTC</time></span>
+      <span>Sale ${money(qty * price)}${profitLine(profit)}<time datetime="${time}">${time.slice(5, 10)} ${time.slice(11, 16)} UTC</time></span>
     </div>`;
   });
   return `<h3>Recent sales <small>${site.receipts.length} / ${receiptLimit}</small></h3>

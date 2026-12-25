@@ -1,3 +1,5 @@
+import { profitLine } from "./ledger-panel.js?v=11";
+import { saleFigures } from "./ledger.js?v=11";
 import { isLive } from "./intel.js?v=10";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
@@ -23,7 +25,7 @@ export function trafficPanel(state, id) {
     const detail =
       img(ship.asset) +
       `<span><b>${ship.name}</b> · ${ship.role}
-        <small>${order}</small><small>${live ? "Next stop" : "Reported course"} · ${next}${departure}</small></span>`;
+        <small>${order}</small>${ready ? `<small>${profitLine(saleFigures(p, good, qty, pay).profit)}</small>` : ""}<small>${live ? "Next stop" : "Reported course"} · ${next}${departure}</small></span>`;
     if (ready)
       return button("contact-" + ship.id, detail + icon("arrow-left-right", 16), "job wide secondary");
     if (local && !ship.claimed) return button("source-" + good, detail + icon("route", 16), "job wide");

@@ -158,6 +158,10 @@ export const topics = [
         "Each port sells two goods. A dash under Buy means the port only accepts deliveries of that item. Select it in Trade to see known suppliers. Prices change with each unit, so check the total before buying.",
       ],
       [
+        "Check your profit",
+        "Select Sell and change the quantity to preview your profit or loss. Open Trade history from Trade or Log for your recent purchases and sales. Each sale uses the oldest units first, at their actual purchase prices. Mined and harvested cargo costs zero. Unpriced cargo from earlier saves stays out of profit totals.",
+      ],
+      [
         "Find a customer",
         "Check Local contract or the civilian ships in the sector panel. They request imports. Ships move every three minutes and accept one delivery per stop across all pilots.",
       ],

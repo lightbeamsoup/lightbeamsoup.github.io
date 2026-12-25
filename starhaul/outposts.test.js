@@ -272,7 +272,7 @@ test("only the local operator may set all four asks and a quote cannot survive r
   assert.equal(buyer.p.credits, before - 190);
   assert.equal(seller.site().cash, 190);
   assert.deepEqual(seller.site().receipts, [
-    { buyer: "Vega", npc: false, good: 0, qty: 2, price: 95, at: start },
+    { buyer: "Vega", npc: false, good: 0, qty: 2, price: 95, at: start, cost: null, profit: null },
   ]);
   assert.equal(buyer.site().receipts, undefined);
   assert.equal(buyer.site().bids, undefined);
@@ -392,4 +392,24 @@ test("unfilled stops can still be filled in person but repricing mid-stop never 
   const inPort = trafficView(buyer.p, world, time, "Vega", sectors)[13].find((s) => s.id === crew.id);
   assert.equal(inPort.claimed, true);
   assert.equal(inPort.filledAtPost, false);
+});
+
+test("listing and withdrawing retain costs, and offline sales do not mutate the saved lots", () => {
+  const { pilot, world, advance } = fixture();
+  const seller = pilot("Nova", 13);
+  seller.act("build");
+  seller.p.cargo[0] = 5;
+  seller.p.cargoCosts = [[50, 51, 52, 53, 54], [], [], []];
+  seller.act("list-0-5");
+  seller.act("take-0-1");
+  assert.deepEqual(seller.p.cargoCosts[0], [50]);
+  const before = structuredClone(world);
+  advance(24 * hour);
+  const receipt = seller.site().receipts.at(-1);
+  assert.equal(receipt.cost, 51 + 52 + 53);
+  assert.equal(receipt.profit, 240 - receipt.cost);
+  assert.deepEqual(world, before);
+  seller.act("collect");
+  assert.deepEqual(seller.site().receipts.at(-1), receipt);
+  assert.deepEqual(seller.p.trades, []);
 });

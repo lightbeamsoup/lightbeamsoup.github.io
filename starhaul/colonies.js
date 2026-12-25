@@ -1,3 +1,4 @@
+import { loadCargo, unloadCargo } from "./ledger.js?v=11";
 import { withdrawal } from "./treasury.js?v=10";
 import { rollClass, growFood } from "./worlds.js?v=7";
 import { friendly } from "./social.js?v=10";
@@ -182,7 +183,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
     const qty = Math.min(planet.provisions ?? 0, hold - p.cargo.reduce((sum, x) => sum + x, 0));
     check(qty > 0, "Check your hold and available provisions.");
     planet.provisions -= qty;
-    p.cargo[1] += qty;
+    loadCargo(p, 1, Array(qty).fill(0));
     message = "Loaded " + qty + " provisions from " + planet.name + ".";
   } else if (a.type === "production") {
     check(owner && a.target === id, "Manage fighter production from your own planet.");
@@ -213,7 +214,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
     const settlers = Math.min(60, capacity(planet) - planet.population);
     check(settlers > 0, "This colony is at capacity.");
     check(p.cargo[1] >= 3, "Bring 3 provisions to support settlers.");
-    p.cargo[1] -= 3;
+    unloadCargo(p, 1, 3);
     planet.population += settlers;
     if (!owner) p.credits += 300;
     message = settlers + " settlers joined " + planet.name + "." + (owner ? "" : " +300 cr");
@@ -230,7 +231,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
       check(p.cargo[i] >= qty, "Bring " + qty + " " + cargoNames[i] + " to build.");
     p.credits -= cost.credits;
     cost.cargo.forEach((qty, i) => {
-      p.cargo[i] -= qty;
+      if (qty) unloadCargo(p, i, qty);
     });
     planet[part]++;
     message = planet.name + " " + part + " reached level " + planet[part] + ".";

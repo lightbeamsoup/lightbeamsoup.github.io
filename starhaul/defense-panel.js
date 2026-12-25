@@ -1,6 +1,6 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=10";
-import { buildCost, planetSector } from "./colonies.js?v=10";
-import { ships, number } from "./game.js?v=10";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=11";
+import { buildCost, planetSector } from "./colonies.js?v=11";
+import { ships, number } from "./game.js?v=11";
 import { fighterCap } from "./escorts.js?v=10";
 import {
   defenses,

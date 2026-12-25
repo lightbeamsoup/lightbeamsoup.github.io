@@ -21,6 +21,7 @@ export function shipLoss(p, ships) {
   p.hull = 100;
   p.evaded = false;
   p.cargo.fill(0);
+  delete p.cargoCosts;
   p.passengers = 0;
 
   let message = ship.name + " destroyed. Rescued at Haven in a free " + ships[0].name + ".";

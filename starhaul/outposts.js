@@ -1,4 +1,5 @@
-import { priceGuide, projectPost, localBids, recordSale } from "./traffic.js?v=10";
+import { buyCargo, loadCargo, unloadCargo } from "./ledger.js?v=11";
+import { priceGuide, projectPost, localBids, recordSale } from "./traffic.js?v=11";
 
 export const siteLimits = { mine: 3, post: 3 };
 export const buildPrices = { mine: 3000, post: 2000 };
@@ -112,8 +113,7 @@ export function outpostAction(p, w, a, now, pilot, sectors, capacity) {
       check(qty <= p.cargo[good], "Not enough cargo on board.");
       const used = next.stock.reduce((sum, n) => sum + n, 0);
       check(qty <= storage.post - used, "Not enough room at the trading post.");
-      p.cargo[good] -= qty;
-      next.stock[good] += qty;
+      loadCargo(next, good, unloadCargo(p, good, qty));
       message = "Listed " + item + " at " + site.name + ".";
     } else {
       const buy = op === "buy";
@@ -127,12 +127,13 @@ export function outpostAction(p, w, a, now, pilot, sectors, capacity) {
         check(p.credits >= cost, "Not enough credits for this purchase.");
         p.credits -= cost;
         recordSale(next, pilot, false, good, qty, now);
+        buyCargo(p, now, "Trading post", good, Array(qty).fill(site.prices[good]));
         message = "Bought " + item + " from " + site.name + " for " + cost + " cr.";
       } else {
-        next.stock[good] -= qty;
+        const prices = unloadCargo(next, good, qty);
+        loadCargo(p, good, mine ? Array(qty).fill(0) : prices);
         message = "Loaded " + item + " from " + site.name + ".";
       }
-      p.cargo[good] += qty;
     }
   }
   w.outposts[id] = next;

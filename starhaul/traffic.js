@@ -1,3 +1,4 @@
+import { saleFigures, sellCargo, unloadCargo } from "./ledger.js?v=11";
 import { demand } from "./commerce.js?v=10";
 // Five local shuttles, seventeen frontier crews and sixty-two deep-space ships.
 // Each ship advances one actual jump every three minutes, even between visits.
@@ -89,9 +90,13 @@ export const localBids = (sectors, id) => [...arrivals(sectors, id).bids];
 
 export function recordSale(post, buyer, npc, good, qty, at) {
   const price = post.prices[good];
-  post.stock[good] -= qty;
+  const figures = saleFigures(post, good, qty, price * qty);
+  unloadCargo(post, good, qty);
   post.cash += price * qty;
-  post.receipts = [{ buyer, npc, good, qty, price, at }, ...(post.receipts ?? [])].slice(0, receiptLimit);
+  post.receipts = [{ buyer, npc, good, qty, price, at, ...figures }, ...(post.receipts ?? [])].slice(
+    0,
+    receiptLimit,
+  );
 }
 
 // A crew tries posted stock on arrival. Unfilled orders stay open to local
@@ -169,7 +174,7 @@ export function contact(player, world, action, now, pilot, sectors) {
   // One shared sale per stop, with just the latest receipt per ship persisted.
   world.contacts ??= {};
   world.contacts[npc.shipId] = npc.id;
-  player.cargo[good] -= qty;
+  const result = sellCargo(player, now, "NPC · " + npc.name, good, qty, pay);
   player.credits += pay;
-  return "Sold " + qty + " × " + item + " to " + npc.name + ". +" + pay + " cr.";
+  return "Sold " + qty + " × " + item + " to " + npc.name + ". +" + pay + " cr." + result;
 }

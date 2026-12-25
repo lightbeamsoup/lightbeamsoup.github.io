@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { sectors, ships } from "../starhaul/game.js";
+import { sectors, ships, totalPrice } from "../starhaul/game.js";
 import { bombForecast } from "../starhaul/defenses.js";
 import worker from "./worker.js";
 
@@ -177,6 +177,48 @@ test("changes to stock are shared, saves persist separately, and presence expire
   assert.equal((await ok("/state", undefined, a.token)).version, 1);
 });
 
+test("private trade history preserves partial-sale costs and ignores stale or rejected orders", async (t) => {
+  const { ok, send } = service(t);
+  const a = await ok("/register", account);
+  const b = await ok("/register", { ...account, name: "Comet" });
+  const quote = a.markets[1][0];
+  const order = buy(a);
+  order.action.qty = 4;
+  const loaded = await ok("/action", order, a.token);
+  const paid = a.player.credits - loaded.player.credits;
+  const costs = Array.from(
+    { length: 4 },
+    (_, i) => totalPrice(quote, 0, i + 1, true) - totalPrice(quote, 0, i, true),
+  );
+  assert.deepEqual(loaded.player.cargoCosts[0], costs);
+  const price = loaded.markets[1][0].sell;
+  const sale = { version: loaded.version, action: { type: "sell", good: 0, qty: 2, price } };
+  const sold = await ok("/action", sale, a.token);
+  const revenue = sold.player.credits - loaded.player.credits;
+  const cost = costs[0] + costs[1];
+  assert.ok(revenue < cost);
+  assert.deepEqual(sold.player.cargoCosts[0], costs.slice(2));
+  assert.deepEqual(
+    sold.player.trades.map(({ side, sector, good, qty, total }) => [side, sector, good, qty, total]),
+    [
+      ["sell", 1, 0, 2, revenue],
+      ["buy", 1, 0, 4, paid],
+    ],
+  );
+  assert.equal(sold.player.trades[0].cost, cost);
+  assert.equal(sold.player.trades[0].profit, revenue - cost);
+  assert.equal((await send("/action", sale, a.token)).status, 409);
+  const invalid = { version: sold.version, action: { ...sale.action, price: -1 } };
+  assert.equal((await send("/action", invalid, a.token)).status, 400);
+  const reopened = await ok("/login", account);
+  assert.deepEqual(reopened.player.trades, sold.player.trades);
+  assert.deepEqual(reopened.player.cargoCosts, sold.player.cargoCosts);
+  const other = await ok("/state", undefined, b.token);
+  assert.deepEqual(other.player.trades ?? [], []);
+  assert.deepEqual(other.player.cargoCosts?.[0] ?? [], []);
+  assert.doesNotMatch(JSON.stringify(other), /"side":"(?:sell|buy)"/);
+});
+
 for (const same of [true, false]) {
   test(
     "atomic competing trades by " + (same ? "one pilot in two sessions" : "different pilots"),
@@ -191,6 +233,7 @@ for (const same of [true, false]) {
       for (const state of states) {
         assert.equal(state.markets[1][0].stock, a.markets[1][0].stock - 1);
         assert.equal(state.player.cargo[0], a.player.cargo[0] + state.version);
+        assert.equal(state.player.trades?.length ?? 0, state.version);
       }
       assert.equal(states[0].version + states[1].version, same ? 2 : 1);
     },
@@ -444,12 +487,17 @@ test("only one buyer receives the last unit listed at a player trading post", as
   const purchase = await state(winner);
   assert.equal(purchase.player.cargo[0], 1);
   assert.equal(purchase.player.credits, winner.player.credits - order.price);
+  assert.deepEqual(purchase.player.cargoCosts[0], [order.price]);
+  assert.equal(purchase.player.trades[0].total, order.price);
   assert.equal(purchase.outposts[8].cash, undefined);
+  assert.equal(purchase.outposts[8].receipts, undefined);
+  assert.equal(purchase.outposts[8].cargoCosts, undefined);
   assert.equal((await attempt(loser, order)).status, 400);
   assert.deepEqual((await state(loser)).player, loser.player);
   const settled = (await state(owner)).outposts[8];
   assert.equal(settled.stock[0], 0);
   assert.equal(settled.cash, order.price);
+  assert.equal(settled.receipts[0].profit, order.price - owner.player.trades[0].total);
   const balance = owner.player.credits;
   await act(owner, { ...post, op: "collect", revision: settled.revision });
   assert.equal(owner.player.credits, balance + order.price);
@@ -521,6 +569,7 @@ test("a passing ship pays just one pilot when two sellers race to fill its order
   const paid = await ok("/state", undefined, winner.token);
   assert.equal(paid.player.credits, winner.player.credits + offer.pay);
   assert.equal(paid.player.cargo[offer.good], 0);
+  assert.equal(paid.player.trades[0].profit, offer.pay - winner.player.trades[0].total);
   assert.equal((await sell(loser)).status, 400);
   const remaining = await ok("/state", undefined, loser.token);
   assert.deepEqual(remaining.player, loser.player);
