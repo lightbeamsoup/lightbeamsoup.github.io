@@ -1,0 +1,348 @@
+/* Keep each service identifiable when the chart switches from text to icons. */
+#nodes .node-label {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.18;
+  background: none;
+  padding: 0;
+  border: none;
+}
+.map-name,
+.map-port {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-name {
+  text-shadow:
+    0 1px 2px #020412,
+    0 0 5px #040615,
+    0 0 10px #050720;
+}
+.here .map-name {
+  padding: 3px 9px;
+  background: #301529;
+  border: 1px solid #d64a70;
+  color: #ff85a6;
+  border-radius: 6px;
+}
+.port-hub {
+  --service: #ffdb74;
+}
+.port-trade {
+  --service: #71e5ba;
+}
+.port-yard {
+  --service: #72ccff;
+}
+.port-base {
+  --service: #d1b1ff;
+}
+.port-mine {
+  --service: #c5cee8;
+}
+.map-port {
+  font: 500 clamp(10px, calc(var(--unit) * 11px), 12px)/1 var(--mono);
+  color: var(--service);
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 1px 2px #020412,
+    0 0 4px #020412,
+    0 0 8px #020412;
+}
+.map-port img {
+  width: 16px;
+  height: 16px;
+}
+#nodes.compact .node-label {
+  flex-direction: row-reverse;
+  gap: 3px;
+}
+.compact .map-port img {
+  width: 13px;
+  height: 13px;
+}
+.compact .here .map-name {
+  padding: 2px 5px;
+}
+.compact .here .map-name svg {
+  display: none;
+}
+.distant .node:not(.target, .here) .node-label {
+  top: 60%;
+  left: 65%;
+}
+.distant .overview:not(.unknown) > img {
+  opacity: 0.23;
+}
+.distant .overview .node-label {
+  top: auto !important;
+  left: auto !important;
+}
+.distant .overview .map-port > * {
+  width: clamp(8px, calc(var(--unit) * 60px), 15px);
+  height: auto;
+}
+.distant .lanes line {
+  stroke-opacity: 0.38;
+  stroke-width: 1;
+}
+.distant .lanes .follow {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.node.target,
+.node:hover,
+.node:focus-visible {
+  z-index: 4;
+}
+.node.shared:before {
+  inset: auto;
+  width: calc(2 * var(--edge) + 7px);
+  height: calc(2 * var(--edge) + 7px);
+}
+.survey-count,
+.scan {
+  --survey: #7bdcff;
+}
+.probe {
+  --survey: #ffcb74;
+}
+.survey-count,
+.key .scan,
+.key .probe {
+  color: var(--survey);
+}
+
+/* Contacts sit above the orbital plane, installations below it. */
+.map-contacts,
+.node .site-mark,
+.node .colony-mark,
+.survey-mark {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b152bed;
+  border: 1px solid #425479;
+  border-radius: 5px;
+  padding: 1px 3px;
+  gap: 2px;
+  color: #dbeaff;
+  box-shadow: 0 2px 5px #05081680;
+  font: 500 11px/1 var(--mono);
+  white-space: nowrap;
+}
+.node .site-mark,
+.node .colony-mark {
+  top: calc(50% + 0.26 * var(--edge));
+}
+.node .site-mark {
+  right: calc(50% + 0.78 * var(--edge));
+  padding-inline: 2px;
+}
+.node .colony-mark {
+  left: calc(50% + 0.78 * var(--edge));
+  border-color: #8a6e4e;
+  color: #ffd187;
+}
+.node .colony-mark:has(img) {
+  border-color: #367b99;
+  color: var(--cyan);
+}
+.survey-mark {
+  right: calc(50% + 0.78 * var(--edge));
+  bottom: calc(50% + 0.34 * var(--edge));
+  padding: 2px;
+  color: var(--survey);
+  border-color: color-mix(in srgb, var(--survey) 55%, #23284a);
+}
+.map-contacts {
+  bottom: calc(50% + var(--edge) + 4px);
+  padding-inline: 5px;
+  gap: 5px;
+}
+.here .map-contacts {
+  transform: translateX(-12%);
+}
+.map-contacts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.map-contacts img,
+.node .site-mark img,
+.node .colony-mark img {
+  width: 16px;
+}
+.map-contacts .hostile-contact img {
+  width: 21px;
+}
+.node.here > img.raider {
+  width: calc(40px * var(--unit));
+  top: calc(50% - var(--edge));
+  right: calc(50% + 0.83 * var(--edge));
+}
+.map-contacts.ghost {
+  border-style: dashed;
+  border-color: #8e89bd;
+  background: #14182deb;
+}
+.ghost > span:not(.report-age) {
+  opacity: 0.85;
+}
+.report-age {
+  color: #d1cafa;
+  font-size: 10px;
+}
+.ally-contact {
+  color: var(--mint);
+}
+.rival-contact {
+  color: #ffa05b;
+}
+.compact .map-contacts,
+.compact .node .site-mark,
+.compact .node .colony-mark,
+.compact .survey-mark {
+  gap: 1px;
+  font-size: 10px;
+  padding: 1px;
+}
+.compact .map-contacts {
+  bottom: calc(50% + var(--edge) + 1px);
+  gap: 3px;
+  padding-inline: 3px;
+}
+.compact :is(.map-contacts, .colony-mark, .site-mark, .survey-mark) :is(img, svg) {
+  width: 12px;
+  height: 12px;
+}
+.compact .map-contacts .hostile-contact img {
+  width: 16px;
+}
+
+/* The key expands above its toggle, keeping the zoom controls usable. */
+#legend {
+  z-index: 5;
+}
+#legend .key {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: -1px;
+  width: min(332px, calc(100cqw - 32px));
+  max-height: calc(100cqh - 84px);
+  background: #101528fa;
+  border: 1px solid #363e5e;
+  box-shadow: 0 8px 30px #0008;
+  border-radius: 12px;
+  padding: 14px;
+  gap: 7px 8px;
+  grid-template-columns: 1fr 1fr;
+  color: #e6ebfb;
+  font-size: 13px;
+}
+.key h3,
+.key p {
+  grid-column: 1/-1;
+}
+.key h3 {
+  font-size: 11px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #29304c;
+}
+.key h3:not(:first-child) {
+  margin-top: 7px;
+}
+.key p {
+  font-size: 12px;
+  color: #aab6d0;
+  line-height: 1.4;
+}
+.key div > span {
+  display: inline-flex;
+  width: 24px;
+  color: #d0d8f5;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+}
+.key img {
+  width: 18px;
+}
+.key div {
+  min-height: 18px;
+  gap: 5px;
+}
+.key .shared-ring {
+  display: inline-block;
+}
+.sector-tip {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(318px, calc(100cqw - 16px));
+  max-height: calc(100cqh - 16px);
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid #414e70;
+  background: #0c1226fa;
+  color: #bfcee9;
+  box-shadow: 0 10px 30px #030815aa;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sector-tip::first-line {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+}
+@container (max-width: 500px) {
+  #map-heading {
+    max-width: calc(100cqw - 75px);
+  }
+  #legend .key {
+    font-size: 12px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .sector-tip {
+    font-size: 12px;
+  }
+}
+#map-heading {
+  isolation: isolate;
+}
+#map-heading::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -30px -24px -11px -32px;
+  border-radius: 0 0 20px 0;
+  background: #070b1bc9;
+  filter: blur(11px);
+  z-index: -1;
+}
+.compact .survey-mark {
+  right: calc(50% + 0.92 * var(--edge));
+  bottom: calc(50% + 0.09 * var(--edge));
+}
+.distant .overview.dangerous:after {
+  content: "";
+  position: absolute;
+  inset: auto;
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 4px var(--pink);
+  bottom: 79%;
+  left: 77%;
+}
+#nodes .node:not(.here) :is(.site-mark, .colony-mark) {
+  border-style: dashed;
+}

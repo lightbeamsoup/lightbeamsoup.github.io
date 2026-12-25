@@ -52,7 +52,7 @@ function requirePilot(row) {
 async function state(db, hash) {
   const now = Date.now();
   // Keep heartbeats separate from the save file and avoid a write on every poll.
-  const [, current, online, ranks, parked, roster] = await db.batch([
+  const [, current, online, ranks, directory] = await db.batch([
     db
       .prepare("UPDATE sessions SET seen=? WHERE digest=? AND expires>? AND seen<=?")
       .bind(now, hash, now, now - 20000),
@@ -64,21 +64,20 @@ async function state(db, hash) {
       )
       .bind(now - ONLINE_MS, now),
     db.prepare("SELECT name,credits,mapped FROM players ORDER BY credits DESC,id LIMIT 25"),
-    db.prepare(`SELECT p.name,p.sector FROM world w, json_each(w.data,'$.careers') c
-      JOIN players p ON p.name=substr(c.key,2) WHERE w.id=1 AND json_extract(c.value,'$.bounty')>0`),
-    db.prepare("SELECT name FROM players ORDER BY name LIMIT 200"),
+    // Coordinates never go straight to the browser. Only currently shared
+    // crew records can supply remote details in the filtered pilot view.
+    db.prepare("SELECT name,sector,json_extract(ship,'$.intel') AS intel FROM players ORDER BY name"),
   ]);
   const { ship, data, name, version, season } = requirePilot(current.results[0]);
-  const snapshotView = view(JSON.parse(ship), JSON.parse(data), now, name);
-  snapshotView.social.pilots = roster.results.map((r) => r.name);
-  const locations = new Map(parked.results.map((p) => [p.name, p.sector]));
-  for (const entry of snapshotView.wanted) entry.sector = locations.get(entry.name);
+  const player = JSON.parse(ship);
+  const snapshotView = view(player, JSON.parse(data), now, name, directory.results);
+  snapshotView.social.pilots = directory.results.slice(0, 200).map((r) => r.name);
   return {
     ...snapshotView,
     season,
     name,
     version,
-    online: online.results,
+    online: online.results.map((row) => (row.sector === player.sector ? row : { name: row.name })),
     ranks: ranks.results,
   };
 }
@@ -116,8 +115,11 @@ async function act(db, hash, body) {
   const target = action.type === "hunt" ? action.target : null;
   if (action.type === "hunt" && (typeof target !== "string" || !/^[A-Za-z0-9_-]{3,16}$/.test(target)))
     throw new GameError(400, "Invalid target.");
+  const pilots = await db
+    .prepare("SELECT json_group_array(json_object('name',name,'sector',sector)) AS roster FROM players")
+    .first();
   try {
-    apply(player, world, action, now, current.name);
+    apply(player, world, action, now, current.name, JSON.parse(pilots.roster));
   } catch (error) {
     throw new GameError(400, error.message);
   }

@@ -292,6 +292,10 @@ function management(state) {
     <p>Invite pilots, share maps and open a private board for your crew. Leaders can propose alliances to other corporations.</p>
     ${directory(state)}`;
   const lead = c.leader === state.name;
+  const sources = new Map();
+  for (const { by } of Object.values(state.intel ?? {})) {
+    if (by !== state.name) sources.set(by, (sources.get(by) || 0) + 1);
+  }
   return `<div class="bbs-head"><div><strong>${esc(c.name)}</strong><small>${lead ? "You lead this corporation" : "Led by " + esc(c.leader)} · ${c.members.length}/16 pilots</small></div>
     ${btn("tab-corp", "Corp board")}</div>
     <div class="bbs-share">${entry(
@@ -303,7 +307,8 @@ function management(state) {
         s.sharing ? "" : "bbs-primary",
       ),
     )}
-      <small>Your chart is visible to your corporation and its direct allies while sharing is on. You can view their shared maps either way.</small>
+      <small>Corporation visits automatically refresh reports on mutually known sectors. Map sharing also reveals your chart and reports to your corporation and direct allies.</small>
+      ${sources.size ? `<p class="crew-credit">Latest reports · ${[...sources].map(([name, count]) => esc(name) + " × " + count).join(" · ")}</p>` : ""}
     </div>
     <h3>Members</h3>
     ${c.members

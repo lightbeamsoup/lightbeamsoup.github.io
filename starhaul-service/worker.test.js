@@ -166,7 +166,7 @@ test("changes to stock are shared, saves persist separately, and presence expire
   assert.equal(aAgain.player.cargo[0], a.player.cargo[0] + 1);
   assert.deepEqual(
     aAgain.online.find((p) => p.name === b.name),
-    { name: b.name, sector: 2 },
+    { name: b.name },
   );
   db.exec("UPDATE sessions SET seen=0");
   const online = await ok("/state", undefined, a.token);
@@ -270,8 +270,13 @@ async function frontierColony(t) {
   const attempt = (pilot, action) => send("/action", { version: pilot.version, action }, pilot.token);
   const act = async (pilot, action) =>
     Object.assign(pilot, await ok("/action", { version: pilot.version, action }, pilot.token));
-  const arrive = async (name) => {
+  const arrive = async (name, arm = false) => {
     const pilot = await ok("/register", { ...account, name });
+    if (arm) await act(pilot, { type: "stock", unit: "bombs", qty: 1 });
+    if (name === account.name) {
+      await act(pilot, { type: "stock", unit: "fighters", qty: 2 });
+      await act(pilot, { type: "stock", unit: "mines", qty: 1 });
+    }
     for (const to of [4, 8]) await act(pilot, { type: "jump", to });
     return pilot;
   };
@@ -312,7 +317,9 @@ test("only the authenticated founder can deploy and recall defenses within the c
     await act(owner, { ...deploy, type: "recall" });
     assert.equal(owner.planets[8].defense[unit], limit - 1);
   }
-  assert.ok(owner.player.credits < credits);
+  assert.equal(owner.player.credits, credits);
+  assert.equal(owner.player.fighters, 1);
+  assert.equal(owner.player.mines, 1);
   const unchanged = await state(visitor);
   assert.equal(unchanged.version, visitor.version);
   assert.equal(unchanged.player.credits, visitor.player.credits);
@@ -454,7 +461,7 @@ test("simultaneous bombardments commit one strike and protect the colony for 72 
   await act(owner, { type: "buy", good: 0, qty: 4, price: owner.markets[8][0].buy });
   await act(owner, { type: "develop", part: "factories" });
   await act(owner, { type: "deploy", unit: "mines", qty: 1 });
-  const pilots = [await arrive("Blue-1"), await arrive("Red-2")];
+  const pilots = [await arrive("Blue-1", true), await arrive("Red-2", true)];
   const strike = (p) => ({
     type: "bombard",
     target: 8,
@@ -463,7 +470,8 @@ test("simultaneous bombardments commit one strike and protect the colony for 72 
   const [winner, loser] = await compete(race, pilots, (p) => attempt(p, strike(p)));
   const { quote } = strike(winner);
   const charged = await state(winner);
-  assert.equal(charged.player.credits, winner.player.credits - 6000);
+  assert.equal(charged.player.credits, winner.player.credits);
+  assert.equal(charged.player.bombs, 0);
   assert.equal(charged.turns, winner.turns - 8);
   assert.equal(charged.player.hull, winner.player.hull - quote.damage);
   assert.equal(charged.career.bounty, quote.bounty);
@@ -830,4 +838,98 @@ test("a login verified before recovery cannot create a session after the passwor
   assert.equal(denied.status, 401);
   assert.ok(!("token" in denied.body));
   assert.equal(snapshot().sessions.length, 0);
+});
+
+test("saved scan prices return after logout and after leaving a corporation with newer reports", async (t) => {
+  const { owner, ok, act, state, advance } = await frontierColony(t);
+  const scout = { ...account, name: "Scout" };
+  let pilot = await ok("/register", scout);
+  await act(pilot, { type: "upgrade", part: "scanner" });
+  await act(pilot, { type: "scan" });
+  const { markets, intel } = pilot;
+  assert.equal(intel[4].method, "scan");
+  await ok("/logout", undefined, pilot.token);
+
+  advance(5000);
+  const trader = await ok("/register", { ...account, name: "Trader" });
+  await act(trader, { type: "jump", to: 4 });
+  await act(trader, { type: "buy", good: 0, qty: 10, price: trader.markets[4][0].buy });
+  assert.notEqual(trader.markets[4][0].buy, markets[4][0].buy);
+  pilot = await ok("/login", scout);
+  assert.deepEqual(pilot.markets[4], markets[4]);
+  assert.deepEqual(pilot.intel[4], intel[4]);
+
+  await act(owner, { type: "social", op: "create", name: "Pilots" });
+  const corp = owner.social.corp.id;
+  await act(owner, { type: "social", op: "invite", corp, target: pilot.name });
+  await act(pilot, { type: "social", op: "accept", target: corp });
+  assert.equal(owner.social.sharing, false);
+  assert.deepEqual(pilot.markets[4], markets[4]);
+  await act(owner, { type: "jump", to: 4 });
+  advance(12000);
+  const refreshed = await state(pilot);
+  assert.deepEqual(refreshed.markets[4], trader.markets[4]);
+  assert.equal(refreshed.intel[4].by, owner.name);
+  assert.equal(refreshed.intel[4].method, "visit");
+  assert.equal(refreshed.serverTime - refreshed.intel[4].at, 12000);
+  assert.ok(!refreshed.chart.includes(8));
+  assert.equal(refreshed.intel[8], undefined);
+  await act(pilot, { type: "social", op: "leave", corp });
+  assert.deepEqual(pilot.markets[4], markets[4]);
+  assert.deepEqual(pilot.intel[4], intel[4]);
+});
+
+test("remote presence hides positions and wanted sectors follow the observer's last sighting", async (t) => {
+  const { owner, ok, act, state, advance } = await frontierColony(t);
+  const scout = await ok("/register", { ...account, name: "Scout" });
+  await act(owner, { type: "raid" });
+  const unseen = await state(scout);
+  assert.deepEqual(
+    unseen.online.find((r) => r.name === owner.name),
+    { name: owner.name },
+  );
+  assert.equal(unseen.wanted[0].sector, undefined);
+  await act(scout, { type: "probe", to: 8 });
+  assert.deepEqual(scout.intel[8].pilots, [owner.name]);
+  assert.equal(scout.wanted[0].sector, 8);
+  advance(1000);
+  await act(owner, { type: "jump", to: 4 });
+  const stale = await state(scout);
+  assert.equal(stale.wanted[0].sector, 8);
+  assert.deepEqual(stale.intel[4].pilots, []);
+  assert.deepEqual(
+    stale.online.find((r) => r.name === owner.name),
+    { name: owner.name },
+  );
+  await act(scout, { type: "upgrade", part: "scanner" });
+  await act(scout, { type: "scan" });
+  assert.equal(scout.wanted[0].sector, 4);
+  assert.deepEqual(scout.intel[4].pilots, [owner.name]);
+  assert.deepEqual(scout.intel[8].pilots, []);
+  const outsider = await ok("/register", { ...account, name: "Outsider" });
+  assert.equal(outsider.wanted[0].sector, undefined);
+  assert.equal(outsider.intel[4], undefined);
+});
+
+test("only one competing fifth planet commits and its garrison stays separate", async (t) => {
+  const { owner, arrive, act, attempt, state, race } = await frontierColony(t);
+  const found = (name) => ({ type: "found", name });
+  for (const name of ["Beta", "Gamma", "Delta"]) await act(await arrive(name), found(name));
+  const pilots = [await arrive("East"), await arrive("West")];
+  race();
+  const results = await Promise.all(pilots.map((p) => attempt(p, found(p.name))));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const [winner, loser] = results[0].status === 200 ? pilots : pilots.reverse();
+  Object.assign(winner, await state(winner));
+  assert.deepEqual(winner.player.colonies, [4104]);
+  assert.equal((await attempt(loser, found(loser.name))).status, 400);
+  assert.equal((await state(loser)).player.torpedoes, 1);
+  const deploy = { type: "deploy", target: 8, planet: 4104, unit: "fighters", qty: 1 };
+  assert.equal((await attempt(loser, deploy)).status, 400);
+  await act(winner, deploy);
+  const { planets } = await state(owner);
+  assert.equal(Object.keys(planets).length, 5);
+  assert.equal(planets[4104].owner, winner.name);
+  assert.equal(planets[4104].defense.fighters, 1);
+  assert.equal(planets[8].defense.fighters, 0);
 });

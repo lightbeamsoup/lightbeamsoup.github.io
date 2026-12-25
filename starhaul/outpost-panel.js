@@ -1,4 +1,4 @@
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=4";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=6";
 import { buildPrices, oreHours, outpostLimit, siteType, storage } from "./outposts.js";
 import { button, go, img, money } from "./ui.js";
 
@@ -57,7 +57,9 @@ export function outpostPanel(state, id) {
       : "";
   if (!site) {
     const cost = buildPrices[type];
-    const count = Object.values(state.outposts ?? {}).filter((s) => s.owner === state.name).length;
+    const count =
+      Object.values(state.outposts ?? {}).filter((s) => s.owner === state.name).length +
+      (state.unreportedSites?.length ?? 0);
     const desc = mine
       ? `Start with 1 iron ore. The drill adds 1 every ${oreHours} hours, even offline. Return here to load up to ${storage.mine} ore.`
       : `List up to ${storage.post} cargo units at fixed prices. Other pilots can buy while you’re offline. Return to withdraw goods or collect sale proceeds.`;
@@ -75,7 +77,7 @@ export function outpostPanel(state, id) {
     return (
       head +
       `<div class="row basic">Stored iron ore<b>${ore} / ${storage.mine}</b></div>
-      <p>Produces 1 iron ore every ${oreHours} hours. ${site.nextAt ? "Next unit in " + minutes + " min." : "Storage is full."}</p>
+      <p>Produces 1 iron ore every ${oreHours} hours. ${!here ? "Visit for current inventory." : site.nextAt ? "Next unit in " + minutes + " min." : "Storage is full."}</p>
       ${
         !owner
           ? '<p class="muted">Only the operator can load ore. You can still mine the belt.</p>'
@@ -98,7 +100,7 @@ export function outpostPanel(state, id) {
       ${
         here
           ? button("outpost-collect", "Collect " + money(site.cash), "primary wide", !site.cash)
-          : `<div class="row basic">Sale proceeds<b>${money(site.cash)}</b></div>`
+          : `<p>Visit to check and collect sale proceeds.</p>`
       }`
       : "<p>Buy directly from the operator at fixed prices. The local port trades separately.</p>") +
     (!here ? travel : "") +

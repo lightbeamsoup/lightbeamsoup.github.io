@@ -1,9 +1,21 @@
-import { friendly, socialView, socialAction, updateChart } from "./social.js";
+import { configurePorts, checkService, rescue } from "./ports.js?v=6";
+import { planetKey } from "./planets.js?v=6";
+import { observe, sensorView } from "./intel.js";
+import { friendly, socialView, socialAction, updateChart } from "./social.js?v=6";
 import { outpostAction, outpostView } from "./outposts.js";
 import { contact, trafficView } from "./traffic.js";
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=4";
-import { colonyReport, outfit, raidColony, raidTurns, bombTurns, bombCost } from "./defenses.js?v=4";
-import { planetAction, planetView, settle } from "./colonies.js?v=4";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=6";
+import {
+  equipment,
+  unitCap,
+  colonyReport,
+  outfit,
+  raidColony,
+  raidTurns,
+  bombTurns,
+  bombCost,
+} from "./defenses.js?v=6";
+import { planetAction, planetView, settle } from "./colonies.js?v=6";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -163,8 +175,23 @@ export const ships = [
 export const fuelCost = (p) => Math.max(1, ships[p.ship].fuel - p.drive);
 export const cargoCount = (p) => p.cargo.reduce((a, b) => a + b, 0);
 export const capacity = (p) => ships[p.ship].hold + 10 * p.hold;
+export const upgrades = {
+  hold: ["Cargo hold", "+10 cargo slots"],
+  drive: ["Jump drive", "−1 fuel per jump, minimum 1"],
+  plating: ["Hull plating", "−2 raider damage, minimum 5"],
+};
+export const armor = (p, ship = ships[p.ship]) => ship.armor + 2 * (p.plating ?? 0);
 export const upgradeCost = (level) => 4000 * 2 ** level;
 export const resupplyCost = (p) => (100 - p.fuel) * 5;
+configurePorts(sectors, fuelCost, resupplyCost);
+export const scannerPrice = 4000;
+export const probeRange = 4;
+export const supplies = {
+  fighters: { label: "Fighters", price: equipment.fighters.cost, cap: unitCap },
+  mines: { label: "Mines", price: equipment.mines.cost, cap: unitCap },
+  probes: { label: "Probes", price: 250, cap: 8 },
+  bombs: { label: "Bombs", price: bombCost, cap: 3 },
+};
 export const number = (id) => String(id).padStart(2, "0");
 
 export function newPlayer() {
@@ -175,6 +202,7 @@ export function newPlayer() {
     cargo: [0, 0, 0, 0],
     hold: 0,
     drive: 0,
+    plating: 0,
     passengers: 0,
     hull: 100,
     day: 0,
@@ -183,6 +211,12 @@ export function newPlayer() {
     ship: 0,
     hangar: [0],
     torpedoes: 1,
+    fighters: 2,
+    mines: 2,
+    bombs: 0,
+    probes: 1,
+    scanner: false,
+    scouted: [],
     colonies: [],
     mapped: [1, 2, 3, 4, 5, 6, 7],
     visited: [1],
@@ -265,45 +299,48 @@ function raider(id, p, w, now) {
   const tier = (id * 3) % 5;
   return {
     name: ["Ash Jackal", "Night Corsair", "Red Claw", "Void Wasp", "Ghost Talon"][tier],
-    damage: Math.max(5, 24 + tier * 5 - ships[p.ship].armor),
+    damage: Math.max(5, 24 + tier * 5 - armor(p)),
     bounty: 580 + 100 * tier,
   };
 }
-export function view(player, world, now, pilot = "Guest") {
-  const markets = {},
-    claims = {},
-    mines = {};
+const instruments = {
+  sectors,
+  quotes: market,
+  quote,
+  enemy: raider,
+  traffic: trafficView,
+  colonies: planetView,
+  outpost: outpostView,
+};
+function knownChart(player, social) {
+  return [...new Set([...player.mapped, ...(player.scouted ?? []), ...social.shared])];
+}
+
+export function view(player, world, now, pilot = "Guest", directory = []) {
   const social = socialView(player, world, now, pilot);
-  // Alliance data is a revocable overlay. Neither rankings nor discovery
-  // rewards use other people's surveys.
-  const chart = social.shared.length ? [...player.mapped, ...social.shared] : player.mapped;
-  const observer = { ...player, mapped: chart };
-  for (const id of chart) {
-    if (hasPort(id)) markets[id] = market(world, id, now);
-    else mines[id] = Math.max(0, Math.ceil(((world.mines[id] || 0) - now) / 1000));
-    if (world.claims[id]) claims[id] = world.claims[id];
-  }
-  const threats = chart.filter((id) => raider(id, player, world, now));
+  const chart = knownChart(player, social);
+  const sensors = sensorView(player, world, now, pilot, chart, social, directory, instruments);
+  const { intel: privateRecords, ...publicShip } = player;
+  const sightings = new Map();
+  for (const [id, report] of Object.entries(sensors.intel))
+    for (const name of report.pilots) sightings.set(name, +id);
   return {
-    player,
+    player: publicShip,
     chart,
     social,
-    markets,
-    claims,
-    mines,
-    threats,
-    outposts: outpostView(observer, world, now, pilot, sectors),
-    traffic: trafficView(observer, world, now, pilot, sectors),
+    ...sensors,
     bulletin: world.bulletin || [],
     reports: world.reports?.["@" + pilot] ?? [],
     serverTime: now,
     career: career(world, pilot),
-    wanted: wanted(world),
+    wanted: wanted(world).map((entry) => ({
+      ...entry,
+      sector: entry.name === pilot ? player.sector : sightings.get(entry.name),
+    })),
     convoy: convoyWait(world, player.sector, now),
     available: ships.map((_, i) => player.hangar.includes(i) || canFly(world, pilot, i)),
     hostile: raider(player.sector, player, world, now),
     turns: turnsLeft(player, now),
-    planets: planetView(observer, world, now),
     job: contract(player.sector, world, now),
   };
 }
@@ -323,7 +360,33 @@ export function route(p, target, chart = p.mapped) {
   return [];
 }
 
-export function apply(p, w, a, now, pilot = "Guest") {
+export function apply(p, w, a, now, pilot = "Guest", directory = []) {
+  const before = p.sector;
+  runCommand(p, w, a, now, pilot, directory);
+  if (a.type === "travel") return; // Each successful leg records its own visit.
+  p.intel ??= {};
+  if (before !== p.sector)
+    p.intel[before] = { ...observe(w, before, now, "visit", directory, pilot, instruments), departed: true };
+  p.intel[p.sector] = observe(w, p.sector, now, "visit", directory, pilot, instruments);
+}
+
+export function probePath(p, to) {
+  if (!Number.isInteger(to) || !sectors[to] || to === p.sector) return [];
+  let queue = [[p.sector]],
+    seen = new Set([p.sector]);
+  for (const path of queue) {
+    if (path.length > probeRange) break;
+    for (const id of sectors[path.at(-1)].links) {
+      if (seen.has(id)) continue;
+      if (id === to) return [...path, id];
+      seen.add(id);
+      queue.push([...path, id]);
+    }
+  }
+  return [];
+}
+
+function runCommand(p, w, a, now, pilot, directory) {
   const id = p.sector;
   const here = sectors[id];
   const log = (message) => {
@@ -343,7 +406,52 @@ export function apply(p, w, a, now, pilot = "Guest") {
   if (foe && !["social", "fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)) {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
+  checkService(id, a.type);
   switch (a.type) {
+    case "stock": {
+      requireRule(typeof a.unit === "string" && Object.hasOwn(supplies, a.unit), "Select equipment.");
+      const spec = supplies[a.unit];
+      const carried = p[a.unit] ?? 0;
+      requireRule(
+        Number.isSafeInteger(a.qty) && a.qty > 0 && a.qty <= spec.cap - carried,
+        "Check your equipment capacity.",
+      );
+      spend(a.qty * spec.price);
+      p[a.unit] = carried + a.qty;
+      log("Loaded " + spec.label.toLowerCase() + " × " + a.qty + ". −" + a.qty * spec.price + " cr.");
+      break;
+    }
+    case "probe":
+    case "scan": {
+      const probing = a.type === "probe";
+      requireRule(
+        probing ? p.probes > 0 : p.scanner,
+        probing ? "Buy a probe at a military base." : "Install a scanner at a shipyard.",
+      );
+      const targets = probing ? probePath(p, a.to).slice(1) : here.links;
+      requireRule(targets.length, "Choose a different sector within " + probeRange + " jumps.");
+      const left = turnsLeft(p, now);
+      requireRule(left > 0, "Out of turns. Your allowance resets at midnight UTC.");
+      p.day = dayOf(now);
+      p.spent = daily - left + 1;
+      if (probing) p.probes--;
+      p.scouted ??= [];
+      p.intel ??= {};
+      for (const target of targets) {
+        if (!p.mapped.includes(target) && !p.scouted.includes(target)) p.scouted.push(target);
+        p.intel[target] = observe(w, target, now, a.type, directory, pilot, instruments);
+      }
+      updateChart(p, w, pilot);
+      log(
+        (probing ? "Probe" : "Scan") +
+          " reported on " +
+          targets.length +
+          " sector" +
+          (targets.length === 1 ? "" : "s") +
+          ". −1 turn.",
+      );
+      break;
+    }
     case "social":
       log(socialAction(p, w, a, now, pilot));
       break;
@@ -358,7 +466,8 @@ export function apply(p, w, a, now, pilot = "Guest") {
     case "recall":
     case "bombard":
     case "raidPlanet": {
-      const colony = w.planets?.[id];
+      const key = planetKey(p, w, a);
+      const colony = w.planets?.[key];
       requireRule(id > 7 && colony, "No frontier colony in this sector.");
       const planet = settle(colony, now);
       const ally = friendly(w, pilot, planet.owner);
@@ -374,9 +483,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
           log(
             (result.blocked ? "Intercepted at " : "Bombarded ") +
               planet.name +
-              ". −" +
-              bombCost +
-              " cr, −" +
+              ". −1 bomb, −" +
               result.damage +
               " hull, +" +
               result.bounty +
@@ -404,10 +511,11 @@ export function apply(p, w, a, now, pilot = "Guest") {
           colonyReport(w, planet.owner, {
             at: now,
             sector: id,
+            planet: key,
             support: pilot + " deployed " + a.qty + " " + (a.qty === 1 ? a.unit.slice(0, -1) : a.unit) + ".",
           });
       }
-      w.planets[id] = planet;
+      w.planets[key] = planet;
       break;
     }
     case "hunt":
@@ -467,18 +575,24 @@ export function apply(p, w, a, now, pilot = "Guest") {
     case "harvest":
     case "production":
     case "develop":
-    case "collect":
+    case "storeFuel":
+    case "takeFuel":
+    case "fixHull":
+    case "collect": {
+      const key = ["board", "disembark", "torpedo", "found"].includes(a.type) ? null : planetKey(p, w, a);
       log(planetAction(p, w, a, now, pilot, ships[p.ship].berths, capacity(p)));
-      if (a.type === "develop" && w.planets[id].owner !== pilot)
-        colonyReport(w, w.planets[id].owner, {
+      if (a.type === "develop" && w.planets[key].owner !== pilot)
+        colonyReport(w, w.planets[key].owner, {
           at: now,
           sector: id,
-          support: pilot + " upgraded " + a.part + " to level " + w.planets[id][a.part] + ".",
+          planet: key,
+          support: pilot + " upgraded " + a.part + " to level " + w.planets[key][a.part] + ".",
         });
-      if (a.type === "found") announce("founded " + w.planets[id].name + " in sector " + id + ".");
-      if ((a.type === "land" || a.type === "aid") && w.planets[id].owner !== pilot)
-        announce("helped settle " + w.planets[id].name + ".");
+      if (a.type === "found") announce("founded " + w.planets[p.colonies.at(-1)].name + ".");
+      if ((a.type === "land" || a.type === "aid") && w.planets[key].owner !== pilot)
+        announce("helped settle " + w.planets[key].name + ".");
       break;
+    }
     case "ship": {
       requireRule(
         Number.isInteger(a.index) && !!ships[a.index] && p.ship !== a.index,
@@ -498,8 +612,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
       break;
     }
     case "travel": {
-      const shared = socialView(p, w, now, pilot).shared;
-      const chart = p.mapped.concat(shared);
+      const chart = knownChart(p, socialView(p, w, now, pilot));
       const path = route(p, a.to, chart);
       requireRule(path.length > 1 && chart.includes(a.to), "Select a mapped sector.");
       requireRule(p.fuel >= (path.length - 1) * fuelCost(p), "Not enough fuel for this route.");
@@ -508,7 +621,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
         "Not enough turns for this route.",
       );
       for (const to of path.slice(1)) {
-        apply(p, w, { type: "jump", to }, now, pilot);
+        apply(p, w, { type: "jump", to }, now, pilot, directory);
         if (raider(to, p, w, now)) break;
       }
       break;
@@ -538,6 +651,7 @@ export function apply(p, w, a, now, pilot = "Guest") {
           message += " Galaxy charted! +50000 cr";
         }
       }
+      if (p.scouted?.includes(a.to)) p.scouted = p.scouted.filter((n) => n !== a.to);
       updateChart(p, w, pilot);
       log(message);
       break;
@@ -588,20 +702,23 @@ export function apply(p, w, a, now, pilot = "Guest") {
       break;
     }
     case "rescue": {
-      requireRule(
-        p.fuel < fuelCost(p) && p.credits < resupplyCost(p),
-        "Emergency fuel is for stranded pilots only.",
-      );
-      p.fuel = fuelCost(p);
-      log("Rescue tug delivered fuel for one jump.");
+      log(rescue(p));
       break;
     }
     case "upgrade": {
-      requireRule(a.part === "hold" || a.part === "drive", "Unknown upgrade.");
-      requireRule(p[a.part] < 3, "Already at maximum level.");
-      spend(upgradeCost(p[a.part]));
-      p[a.part]++;
-      log((a.part === "hold" ? "Cargo hold" : "Jump drive") + " upgraded to level " + p[a.part] + ".");
+      if (a.part === "scanner") {
+        requireRule(!p.scanner, "Scanner already installed.");
+        spend(scannerPrice);
+        p.scanner = true;
+        log("Installed a sector scanner.");
+        break;
+      }
+      requireRule(typeof a.part === "string" && Object.hasOwn(upgrades, a.part), "Unknown upgrade.");
+      const level = p[a.part] ?? 0;
+      requireRule(level < 3, "Already at maximum level.");
+      spend(upgradeCost(level));
+      p[a.part] = level + 1;
+      log(upgrades[a.part][0] + " upgraded to level " + p[a.part] + ".");
       break;
     }
     case "mine": {

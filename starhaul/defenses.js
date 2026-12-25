@@ -1,5 +1,8 @@
+import { planetKey } from "./planets.js?v=6";
+
 // The client previews the same deterministic exchange the Worker resolves.
-// These prices include delivery to a colony. Recall salvages half the cost.
+// Shops sell equipment. Deploy and recall transfer it between ship and orbit.
+export const unitCap = 12;
 export const equipment = {
   fighters: { cost: 350, strength: 3, slots: 4 },
   mines: { cost: 40, strength: 12, slots: 3 },
@@ -33,31 +36,19 @@ export function outfit(p, planet, action, pilot, ally = false) {
   if (typeof unit !== "string" || !Object.hasOwn(equipment, unit) || !Number.isSafeInteger(qty) || qty < 1)
     throw Error("Choose a unit and a positive quantity.");
   const d = defenses(planet);
-  const { cost, slots } = equipment[unit];
+  const aboard = p[unit] ?? 0;
   const deploy = type === "deploy";
   if (deploy) {
-    if (qty > slots + planet.citadel - d[unit]) throw Error("No room for that many units.");
-    if (p.credits < cost * qty) throw Error("Not enough credits.");
+    if (qty > equipment[unit].slots + planet.citadel - d[unit]) throw Error("No room for that many units.");
+    if (qty > aboard) throw Error("Not enough " + unit + " aboard your ship.");
   } else if (type !== "recall" || qty > d[unit]) {
     throw Error("Not enough deployed units.");
-  }
-  const delta = deploy ? -cost * qty : (cost * qty) / 2;
+  } else if (qty > unitCap - aboard) throw Error("No room aboard for that many " + unit + ".");
   d[unit] += deploy ? qty : -qty;
-  p.credits += delta;
+  p[unit] = aboard + (deploy ? -qty : qty);
   planet.defense = d;
   const label = qty === 1 ? unit.slice(0, -1) : unit;
-  return (
-    (deploy ? "Deployed " : "Recalled ") +
-    qty +
-    " " +
-    label +
-    " at " +
-    planet.name +
-    ". " +
-    (delta > 0 ? "+" : "") +
-    delta +
-    " cr"
-  );
+  return (deploy ? "Deployed " : "Recalled ") + qty + " " + label + " at " + planet.name + ".";
 }
 
 // A mine detonates only if the permanent defenses haven't already repelled
@@ -89,7 +80,7 @@ export function bombForecast(planet, ship) {
     Math.floor((planet.population * impact) / 5),
   );
   const cycles = Math.ceil(108 * impact);
-  return { ...result, bomb: true, cost: bombCost, displaced, cycles, bounty: bombBounty, loot: 0 };
+  return { ...result, bomb: true, bombs: 1, cost: 0, displaced, cycles, bounty: bombBounty, loot: 0 };
 }
 
 export function bombEligibility(planet, now) {
@@ -100,6 +91,7 @@ export function bombEligibility(planet, now) {
 }
 
 export function raidColony(p, world, planet, action, now, pilot, ship) {
+  const key = planetKey(p, world, action);
   if (action.target !== p.sector || planet.owner === pilot)
     throw Error("Choose another pilot’s colony in this sector.");
   const d = defenses(planet);
@@ -108,14 +100,15 @@ export function raidColony(p, world, planet, action, now, pilot, ship) {
   if (bomb) {
     const reason = bombEligibility(planet, now);
     if (reason) throw Error(reason);
-    if (p.credits < bombCost) throw Error("Not enough credits for a bomb.");
+    if (!(p.bombs > 0)) throw Error("Bring an industrial bomb aboard your ship.");
   } else if (planet.cash < 2) throw Error("There is no loot in this treasury.");
   const result = bomb ? bombForecast(planet, ship) : raidForecast(planet, ship);
   // An owner may have collected funds or reinforced between preview and
   // launch. A changed quote must never commit a surprise loss.
   if (
     bomb &&
-    (action.quote?.cost !== bombCost ||
+    (action.quote?.cost !== result.cost ||
+      action.quote.bombs !== result.bombs ||
       !action.quote?.bomb ||
       ["damage", "displaced", "cycles", "mineUsed", "power", "bounty"].some(
         (k) => action.quote[k] !== result[k],
@@ -133,7 +126,7 @@ export function raidColony(p, world, planet, action, now, pilot, ship) {
   d.protectedUntil = now + shieldHours * 3600000;
   planet.defense = d;
   if (bomb) {
-    p.credits -= bombCost;
+    p.bombs--;
     planet.population -= result.displaced;
     planet.disruption = result.cycles;
     planet.bombShield = now + bombShieldHours * 3600000;
@@ -144,7 +137,7 @@ export function raidColony(p, world, planet, action, now, pilot, ship) {
 
   // Keep a bounded inbox in the shared transaction. No session or write
   // to the founder's save is necessary while they are offline.
-  colonyReport(world, planet.owner, { at: now, sector: p.sector, attacker: pilot, ...result });
+  colonyReport(world, planet.owner, { at: now, sector: p.sector, planet: key, attacker: pilot, ...result });
   return result;
 }
 

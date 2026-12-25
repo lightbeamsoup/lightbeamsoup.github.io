@@ -1,15 +1,16 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=4";
-import { buildCost } from "./colonies.js?v=4";
-import { ships, number } from "./game.js?v=4";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=6";
+import { buildCost, planetSector } from "./colonies.js?v=6";
+import { ships, number } from "./game.js?v=6";
 import {
   defenses,
   defensesAt,
   equipment,
+  unitCap,
   battery,
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js?v=4";
+} from "./defenses.js?v=6";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -31,17 +32,19 @@ function loadout(c, p, editable, owner) {
   const d = defenses(c);
   const rows = Object.entries(equipment).map(([unit, spec]) => {
     const count = d[unit],
+      aboard = p[unit] ?? 0,
       max = spec.slots + c.citadel;
     const effect = unit === "mines" ? "one fires per raid if needed" : "each, reusable";
     return `<section class="garrison">
       ${img(sprite[unit])}
       <div><div class="row"><b>${unitNames[unit]}</b><strong>${count} / ${max}</strong></div>
-      <small>+${spec.strength} defense · ${effect}</small></div>
+      <small>+${spec.strength} defense · ${effect}</small>
+      <small>Aboard your ship · ${aboard} / ${unitCap}</small></div>
       ${
         editable
           ? `<div class="unit-actions">
-        ${button("deploy-" + unit, "Deploy · " + money(spec.cost), "secondary", count >= max || p.credits < spec.cost)}
-        ${owner ? button("recall-" + unit, "Recall +" + money(spec.cost / 2), "secondary", !count) : ""}
+        ${button("deploy-" + unit, "Deploy 1", "secondary", count >= max || !aboard)}
+        ${owner ? button("recall-" + unit, "Recall 1", "secondary", !count || aboard >= unitCap) : ""}
       </div>`
           : ""
       }
@@ -93,10 +96,11 @@ export function defensePanel(state, id) {
     c = state.planets[id],
     owner = c.owner === state.name,
     ally = state.social.friends.includes(c.owner),
-    here = p.sector === id;
+    here = p.sector === planetSector(id);
   const { protectedUntil } = defenses(c);
   const { fixed, total } = defensesAt(c);
-  const minutes = Math.ceil((protectedUntil - state.serverTime) / 60000);
+  const observed = here ? state.serverTime : (state.intel?.[planetSector(id)]?.at ?? state.serverTime);
+  const minutes = Math.ceil((protectedUntil - observed) / 60000);
   const blocks = ships.filter((ship) => raidForecast(c, ship).blocked);
   return `<button data-do="planet" class="defense-back">${icon("chevron-left", 16)}${c.name}</button>
     <div class="defense-stats">
@@ -105,9 +109,9 @@ export function defensePanel(state, id) {
       <div><small>${owner || ally ? "Credits" : "Your hull"}</small><b>${owner || ally ? money(p.credits) : p.hull + " / 100"}</b></div>
     </div>
     ${minutes > 0 ? `<p class="shield-status">${img("defense-badge")} Raid shield · ${Math.floor(minutes / 60)}h ${minutes % 60}m remaining</p>` : ""}
-    ${industrialStatus(c, state.serverTime)}
-    ${owner ? `<p>Defenses fire automatically, even while you’re offline. Trade and ferry flights pass safely.</p>` : ""}
-    ${ally ? '<p class="ally-note">Allied planet · Use your own credits and cargo to defend ' + c.owner + ". Only the founder may recall units.</p>" : ""}
+    ${industrialStatus(c, observed)}
+    ${owner ? `<p>Defenses fire automatically, even while you’re offline. Recall fighters and unused mines to your ship.</p>` : ""}
+    ${ally ? '<p class="ally-note">Allied planet · Deploy units from your ship to defend ' + c.owner + ". Only the founder may recall them.</p>" : ""}
     ${(owner || ally) && !here ? '<p class="muted">Travel here to change defenses.</p>' : ""}
     ${loadout(c, p, (owner || ally) && here, owner)}
     ${
@@ -138,7 +142,7 @@ export function defenseReports(state) {
   return `<h3>Colony reports · Private</h3>${state.reports
     .map(
       (r) => `<div class="log-line defense-report">
-    ${img("defense-badge")}<div><b>${state.planets[r.sector]?.name || "Sector " + number(r.sector)}</b> · ${r.support || attackReport(r)}
+    ${img("defense-badge")}<div><b>${state.planets[r.planet ?? r.sector]?.name || "Sector " + number(r.sector)}</b> · ${r.support || attackReport(r)}
     ${r.support ? "" : `<small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>`}
     <small>${new Date(r.at).toLocaleString()}</small></div>
     </div>`,

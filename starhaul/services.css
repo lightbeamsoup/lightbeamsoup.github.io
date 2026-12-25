@@ -1,0 +1,110 @@
+.service-sign {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background:
+    linear-gradient(110deg, #162943db, #172137b0),
+    url(assets/space.webp) center/cover;
+  border-radius: 10px;
+  border: 1px solid #2f4967;
+}
+.service-sign img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.service-sign b {
+  color: var(--cyan);
+}
+.service-sign small {
+  display: block;
+  margin-top: 3px;
+  color: #c6d2ec;
+}
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 13px;
+  color: #ffc974;
+  font: 500 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.stamp.local {
+  color: var(--mint);
+}
+.stamp.missing {
+  color: var(--sub);
+}
+#inspector .system-label {
+  margin: 16px 0 7px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#inspector .small-world {
+  width: 25px;
+  height: 25px;
+  margin-right: 4px;
+}
+#inspector .sighting {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.4;
+  padding-block: 10px;
+}
+.purchases {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#probe-form {
+  margin: 8px 0;
+}
+#probe-form input {
+  width: 106px;
+  padding-inline: 8px;
+  min-width: 70px;
+}
+#probe-form button {
+  flex-shrink: 0;
+}
+.crew-credit {
+  font: 500 12px/1.65 var(--mono);
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 490px) {
+  .upgrade .purchases button {
+    padding: 6px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  #probe-form button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .stamp {
+    font-size: 11px;
+  }
+}
+
+.survey-prices {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, auto);
+  gap: 12px 16px;
+  margin: 16px 0 24px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.survey-prices > :nth-child(4n + 1) {
+  text-align: left;
+}
+.survey-prices > :nth-child(4n + 2) {
+  color: var(--sub);
+}
+.survey-prices > :nth-child(4n) {
+  color: var(--mint);
+}

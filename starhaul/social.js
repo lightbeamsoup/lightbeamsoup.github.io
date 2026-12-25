@@ -36,7 +36,7 @@ export function friendly(world, pilot, other) {
 // A viewer's merged chart is never persisted or used as a survey record.
 function chart(p) {
   const bytes = new Uint8Array(128);
-  for (const id of p.mapped) {
+  for (const id of [...p.mapped, ...(p.scouted ?? [])]) {
     const bit = id - 1;
     bytes[bit >>> 3] |= 1 << (bit & 7);
   }
@@ -56,7 +56,7 @@ function sharedChart(p, charts, friends) {
     const bytes = atob(data);
     for (let i = 0; i < bytes.length; i++) union[i] |= bytes.charCodeAt(i);
   }
-  for (const id of p.mapped) {
+  for (const id of [...p.mapped, ...(p.scouted ?? [])]) {
     const bit = id - 1;
     union[bit >>> 3] &= ~(1 << (bit & 7));
   }

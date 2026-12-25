@@ -2,8 +2,19 @@
 // No writes or external services. Sample three weeks of traffic, then have
 // three and four pilots act on profitable orders during staggered sessions.
 import assert from "node:assert/strict";
-import { apply, newPlayer, newWorld, sectors, view, fuelCost, totalPrice } from "../starhaul/game.js";
-import { contact, trafficView } from "../starhaul/traffic.js";
+import {
+  apply,
+  newPlayer,
+  newWorld,
+  sectors,
+  view,
+  fuelCost,
+  totalPrice,
+  resupplyCost,
+  turnsLeft,
+} from "../starhaul/game.js";
+import { trafficView } from "../starhaul/traffic.js";
+import { port } from "../starhaul/ports.js?v=6";
 
 const start = Date.UTC(2027, 0, 1),
   minute = 60000,
@@ -67,8 +78,10 @@ function flights(count) {
         const pool = links.filter((id) => id <= limit);
         const unknown = pool.filter((id) => !p.visited.includes(id));
         const choices = unknown.length ? unknown : pool;
-        if (p.fuel < fuelCost(p)) act("refuel");
+        if (port(p.sector) && p.fuel < 3 * fuelCost(p) && p.credits >= resupplyCost(p)) act("refuel");
+        if (p.fuel < fuelCost(p)) act("rescue");
         act("jump", { to: choices[Math.floor(random() * choices.length)] });
+        assert.ok(turnsLeft(p, now) >= 0 && p.fuel >= 0);
         now += Math.floor((0.3 + random() * 0.5) * minute);
         const nearby = trafficView(p, w, now, name, sectors)[p.sector] || [];
         stats.visits++;
@@ -85,7 +98,7 @@ function flights(count) {
           const before = p.credits;
           act("buy", { good, qty, stock: item.stock, price: item.buy });
           now += 10000;
-          contact(p, w, { type: "contact", id: npc.id }, now, name, sectors);
+          act("contact", { id: npc.id });
           stats.orders++;
           stats.profit += p.credits - before;
           assert.equal(p.credits - before, pay - cost);

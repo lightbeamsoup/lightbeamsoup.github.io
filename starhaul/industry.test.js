@@ -12,6 +12,7 @@ function facility() {
     attacker = newPlayer(),
     w = newWorld();
   owner.sector = attacker.sector = 8;
+  attacker.bombs = 1;
   owner.mapped.push(8);
   attacker.mapped.push(8);
   const manage = (action, n = 0) => apply(owner, w, action, now + n * tick, "Ash");
@@ -35,7 +36,7 @@ test("only the local founder can schedule fighters at an industrial colony", () 
 });
 
 test("fighter assembly charges exactly 200 output, resumes and pauses automatically at capacity", () => {
-  const { w, manage, planet } = facility();
+  const { w, manage, planet, owner } = facility();
   manage(line);
   const initial = structuredClone(w);
   assert.equal(planet(11).work, 198);
@@ -52,7 +53,9 @@ test("fighter assembly charges exactly 200 output, resumes and pauses automatica
   assert.equal(planet(1e6).defense.fighters, 7);
   assert.equal(planet(1e6).income, 72);
   assert.equal(planet(1e6).cash, 1900);
+  const { fighters, credits } = owner;
   manage({ type: "recall", unit: "fighters", qty: 1 }, 100);
+  assert.deepEqual([owner.fighters, owner.credits], [fighters + 1, credits]);
   assert.equal(planet(100).defense.fighters, 6);
   assert.equal(planet(112).defense.fighters, 7);
 });
@@ -81,12 +84,14 @@ test("one offline catch-up matches individual cycles across growth, disruption a
     }
 });
 
-test("a paid strike displaces settlers, halves production temporarily and pays no loot", () => {
+test("a strike consumes one carried bomb, displaces settlers, halves production temporarily and pays no loot", () => {
   const { w, owner, attacker, attack, planet, preview, manage } = facility();
   Object.assign(w.planets[8], { citadel: 0, cash: 187 });
+  attacker.credits = 0;
   const ship = structuredClone(attacker);
   attack(preview());
-  assert.equal(attacker.credits, ship.credits - 6000);
+  assert.equal(attacker.credits, ship.credits);
+  assert.equal(attacker.bombs, 0);
   assert.equal(attacker.hull, ship.hull - 10);
   assert.equal(attacker.spent, 8);
   assert.equal(w.careers["@Pine"].bounty, 1500);
@@ -108,13 +113,14 @@ test("a paid strike displaces settlers, halves production temporarily and pays n
   assert.throws(() => attack({ type: "raidPlanet", target: 8 }), /protected/);
 });
 
-test("eligibility, stale previews, ownership, payment, hull and daily turns are enforced before damage", () => {
+test("eligibility, stale previews, ownership, inventory, hull and daily turns are enforced before damage", () => {
   const { w, owner, attacker, attack, manage, preview } = facility();
   const saved = preview();
   assert.throws(() => manage(saved), /another/);
   assert.throws(() => attack({ ...saved, target: 9 }), /sector/);
   assert.throws(() => attack({ ...saved, quote: null }), /changed/);
-  assert.throws(() => attack({ ...saved, quote: { ...saved.quote, cost: 0 } }), /changed/);
+  assert.throws(() => attack({ ...saved, quote: { ...saved.quote, cost: 6000 } }), /changed/);
+  assert.throws(() => attack({ ...saved, quote: { ...saved.quote, bombs: 0 } }), /changed/);
   w.planets[8].factories = 0;
   assert.throws(() => attack(saved), /factory/);
   Object.assign(w.planets[8], { population: 249, factories: 3 });
@@ -123,9 +129,11 @@ test("eligibility, stale previews, ownership, payment, hull and daily turns are 
   manage({ type: "deploy", unit: "mines", qty: 1 });
   const before = structuredClone({ owner, w });
   assert.throws(() => attack(saved), /changed/);
-  attacker.credits = 5999;
-  assert.throws(() => attack(preview()), /credits/);
-  attacker.credits = 6000;
+  delete attacker.bombs;
+  assert.throws(() => attack(preview()), /bomb/);
+  attacker.bombs = 0;
+  assert.throws(() => attack(preview()), /bomb/);
+  attacker.bombs = 1;
   attacker.day = dayOf(now);
   attacker.spent = daily - 7;
   assert.throws(() => attack(preview()), /turns/);
@@ -133,12 +141,14 @@ test("eligibility, stale previews, ownership, payment, hull and daily turns are 
   attacker.hull = 46;
   assert.throws(() => attack(preview()), /Repair/);
   assert.deepEqual({ owner, w }, before);
-  assert.equal(attacker.credits, 6000);
+  assert.equal(attacker.bombs, 1);
 });
 
 test("a fully fortified planet intercepts a flagship bomb and holds its production", () => {
-  const { w, attacker, attack, manage, preview, planet } = facility();
+  const { w, owner, attacker, attack, manage, preview, planet } = facility();
+  owner.fighters = 7;
   attacker.ship = 5;
+  const credits = attacker.credits;
   manage({ type: "deploy", unit: "fighters", qty: 7 });
   manage({ type: "deploy", unit: "mines", qty: 2 });
   const a = preview();
@@ -150,6 +160,23 @@ test("a fully fortified planet intercepts a flagship bomb and holds its producti
   assert.equal(c.disruption, 0);
   assert.equal(c.defense.mines, 1);
   assert.equal(c.defense.fighters, 7);
-  assert.equal(attacker.credits, 6500);
+  assert.equal(attacker.credits, credits);
+  assert.equal(attacker.bombs, 0);
   assert.ok(w.reports["@Ash"][0].blocked);
+});
+
+test("bomb damage, shield and report target the second colony independently", () => {
+  const { w, owner, attacker, attack, manage } = facility();
+  owner.torpedoes++;
+  manage({ type: "found", name: "Far Range" });
+  const first = structuredClone(w.planets[8]);
+  const second = w.planets[1032];
+  Object.assign(second, { factories: 1, population: 250 });
+  const quote = bombForecast(second, ships[attacker.ship]);
+  attack({ type: "bombard", target: 8, planet: 1032, quote });
+  assert.equal(w.planets[1032].population, 200);
+  assert.ok(w.planets[1032].bombShield > now);
+  assert.deepEqual(w.planets[8], first);
+  const report = w.reports["@Ash"][0];
+  assert.deepEqual([report.sector, report.planet, report.bombs], [8, 1032, 1]);
 });

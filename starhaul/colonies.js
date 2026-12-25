@@ -1,6 +1,8 @@
-import { rollClass, growFood } from "./worlds.js";
-import { friendly } from "./social.js";
-import { defenses, equipment } from "./defenses.js?v=4";
+import { rollClass, growFood } from "./worlds.js?v=6";
+import { friendly } from "./social.js?v=6";
+import { defenses, equipment } from "./defenses.js?v=6";
+import { freePlanetKey, planetKey, planetKeys } from "./planets.js?v=6";
+export { maxPlanets, planetKey, planetKeys, planetSector } from "./planets.js?v=6";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
 // Store the last settled cycle and derive the rest from the server clock.
 const cycleMs = 20 * 60_000;
@@ -32,9 +34,20 @@ export function buildCost(part, level) {
 }
 
 const capacity = (planet) => 250 * (1 + planet.farms);
+const fuelCapacity = (planet) => 100 * planet.citadel;
 const treasury = (planet) => 400 + 500 * planet.citadel + (planet.worldClass === "glacial" ? 250 : 0);
 const growth = (planet) => 2 + (planet.worldClass === "ocean" ? 3 : 2) * planet.farms;
 export const fighterWork = 200;
+
+// The reserve is supplied by pilots. Keep enough aboard for a return jump.
+export function serviceTerms(planet, ship) {
+  const fuel = planet.fuel ?? 0;
+  return {
+    deposit: Math.max(0, Math.min(25, ship.fuel - 10, fuelCapacity(planet) - fuel)),
+    refill: Math.min(100 - ship.fuel, fuel),
+    repair: (100 - ship.hull) * 4,
+  };
+}
 
 // Production is split before the cash cap. A full garrison returns all
 // output to the treasury. Keep unfinished work when the line is paused.
@@ -89,24 +102,25 @@ export function settle(stored, now) {
 export function planetView(p, w, now) {
   const planets = {};
   for (const id of p.mapped) {
-    const stored = w.planets?.[id];
-    if (!stored) continue;
-    const { at, ...planet } = settle(stored, now);
-    planets[id] = {
-      ...planet,
-      defense: defenses(planet),
-      capacity: capacity(planet),
-      treasury: treasury(planet),
-      growth: growth(planet),
-      income: output(planet).income,
-    };
+    for (const key of planetKeys(w.planets, id)) {
+      const { at, ...planet } = settle(w.planets[key], now);
+      planets[key] = {
+        ...planet,
+        defense: defenses(planet),
+        capacity: capacity(planet),
+        fuel: planet.fuel ?? 0,
+        fuelCapacity: fuelCapacity(planet),
+        treasury: treasury(planet),
+        growth: growth(planet),
+        income: output(planet).income,
+      };
+    }
   }
   return planets;
 }
 
 export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   const id = p.sector;
-  const stored = w.planets?.[id];
   const passengers = p.passengers ?? 0;
   const qty = a.qty;
   if (a.type === "board" || a.type === "land") {
@@ -131,8 +145,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   }
 
   if (a.type === "found") {
-    check(Number.isSafeInteger(id) && id >= 8, "Found a planet beyond the seven core sectors.");
-    check(!stored, "This sector already has a colony.");
+    const key = freePlanetKey(w.planets, id);
     check(p.torpedoes > 0, "You need a Seed torpedo.");
     const name = typeof a.name === "string" ? a.name.trim().replace(/ +/g, " ") : "";
     check(
@@ -140,10 +153,10 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
       "Use 2–24 letters, numbers, spaces or dashes. Start with a letter or number.",
     );
     w.planets ??= {};
-    w.planets[id] = {
+    w.planets[key] = {
       name,
       owner: pilot,
-      worldClass: rollClass(id, w.genesisSeed),
+      worldClass: rollClass(key, w.genesisSeed),
       at: now,
       population: 100,
       cash: 0,
@@ -152,15 +165,36 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
       citadel: 0,
     };
     p.torpedoes--;
-    p.colonies.push(id);
+    p.colonies.push(key);
     return "Founded " + name + " in sector " + id + " with 100 settlers.";
   }
 
-  check(stored, "There is no colony in this sector.");
-  const planet = settle(stored, now);
+  const key = planetKey(p, w, a);
+  const planet = settle(w.planets[key], now);
   const owner = planet.owner === pilot;
   let message;
-  if (a.type === "harvest") {
+  if (a.type === "storeFuel" || a.type === "takeFuel" || a.type === "fixHull") {
+    check(owner || friendly(w, pilot, planet.owner), "Only founders and allies can use these services.");
+    check(planet.citadel > 0, "Build a citadel first.");
+    const { deposit, refill, repair } = serviceTerms(planet, p);
+    if (a.type === "storeFuel") {
+      check(deposit > 0, "Check reserve capacity and keep 10 fuel on your ship.");
+      p.fuel -= deposit;
+      planet.fuel = (planet.fuel ?? 0) + deposit;
+      message = "Stored " + deposit + " fuel at " + planet.name + ".";
+    } else if (a.type === "takeFuel") {
+      check(refill > 0, "Reserve empty or your tank is full.");
+      planet.fuel -= refill;
+      p.fuel += refill;
+      message = "Loaded " + refill + " fuel from " + planet.name + ".";
+    } else {
+      check(repair > 0, "Hull is intact.");
+      check(p.credits >= repair, "Not enough credits to repair your hull.");
+      p.credits -= repair;
+      p.hull = 100;
+      message = "Hull repaired at " + planet.name + " for " + repair + " cr.";
+    }
+  } else if (a.type === "harvest") {
     check(owner && a.target === id, "Only the founder can load provisions in orbit.");
     const qty = Math.min(planet.provisions ?? 0, hold - p.cargo.reduce((sum, x) => sum + x, 0));
     check(qty > 0, "Check your hold and available provisions.");
@@ -226,6 +260,6 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   } else {
     throw new Error("Unknown colony command.");
   }
-  w.planets[id] = planet;
+  w.planets[key] = planet;
   return message;
 }

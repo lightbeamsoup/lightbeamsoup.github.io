@@ -26,7 +26,7 @@ Run `node starhaul-service/industry-balance.mjs` to reproduce. The scenario uses
 
 A 21-day simulation sampled the galaxy once a minute. Over 30,240 samples, every sector saw traffic and no sector hosted more than two civilian ships at once. The average fraction of occupied sectors was 67.9% in the core, 19.3% in the inner frontier and 6.5% in deep space. Three- and four-pilot simulations with 756 jumps per pilot earned 88–1,562 credits per day in additional trading profit depending on route. Those figures subtract merchandise costs and exclude travel expenses.
 
-Run `node starhaul-service/traffic-balance.mjs` to rerun both traffic tests. Run `node starhaul-service/balance.mjs 21 12 4` or replace 4 with 3 for the separate [baseline economy simulation](BALANCE.md).
+Run `node starhaul-service/traffic-balance.mjs` to rerun both traffic tests. Run `node starhaul-service/balance.mjs 21 12 4` or replace 4 with 3 for the [current logistics simulation](LOGISTICS.md).
 
 ## Research and next features
 
@@ -35,5 +35,5 @@ Run `node starhaul-service/traffic-balance.mjs` to rerun both traffic tests. Run
 For a small group playing at different times, I would prioritize the following.
 
 1. **Shared logistics and dispatches.** Let a founder authorize one friend to restock mines or deliver cargo, with separate permissions for withdrawals. Record transfers and leave a note explaining what the next pilot needs to do.
-2. **Survey probes.** Let a pilot spend a probe to scout a short route. Return dated sightings and incomplete information when defenses interrupt the flight. Keep first-discovery payouts for actual visits.
+2. **Probe interception.** Probes now return dated sightings along routes up to four jumps long. Consider letting planetary defenses intercept them at the edge of a fortified sector.
 3. **Freight orders at player posts.** Let an owner reserve credits for a specific delivery. A friend can haul ore from a remote mine, see the payout before leaving, and complete the order while the owner is away.

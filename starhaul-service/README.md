@@ -29,6 +29,23 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Ports and supplies
+
+Open **Ship** for directions to the nearest known service. Haven in sector 1 offers every service. All ports trade cargo, sell fuel at 5 credits per unit and repair hulls at 8 credits per point. Asteroid belts have no port.
+
+- **Shipyards** sell ships and handle transfers, flagship claims and upgrades. Each hull plating level adds 2 armor against raiders, with a minimum of 5 damage per encounter. A reusable scanner costs 4,000 credits.
+- **Military bases** sell fighters for 350 credits each, mines for 40, bombs for 6,000, probes for 250 and Seed torpedoes for 3,500. A ship can carry 12 fighters, 12 mines, 3 bombs and 8 probes.
+
+Below one jump of fuel, use **Rescue** in a belt or at a port where you cannot afford a full tank. The tug supplies exactly the shortfall at 5 credits per unit plus a 100-credit fee in belts, capped at your available credits. Even a broke pilot can escape. Each jump still costs turns, which reset at midnight UTC.
+
+The [logistics playtest](LOGISTICS.md) covers all 1,024 starting sectors, every ship and drive level, and three weeks of shared play with three or four pilots.
+
+## Survey reports
+
+Your current sector is live. Remote prices, pilots, raiders, traffic, colonies and outposts show the latest observation with its source and age. Check the date before buying cargo or pursuing a bounty. **Ranks** lists online callsigns and last sightings.
+
+A scanner checks every neighboring sector. A single-use probe surveys a route up to four jumps away. Launch either from **Ship** or the map for one turn. Scouting adds routes to your chart. Only an actual visit earns survey credits.
+
 ## Pilot recovery
 
 Apply migration `0003.sql` before deploying this Worker. It adds a table for recovery code digests and leaves existing pilots, sessions and game state untouched.
@@ -45,11 +62,15 @@ The Worker checks the code, replaces the verifier, revokes sessions and rotates 
 
 From **BBS → Manage**, registered pilots can create a corporation or accept an invitation. A leader can invite pilots by callsign, transfer leadership and offer or accept alliances. A galaxy supports 32 corporations with up to 16 members and 8 direct allies each. The public board, corporation boards, bilateral alliance boards and private pilot mail share a rolling archive of 200 messages. Replies stay within the thread’s audience. Ending an alliance deletes that pair’s board. Disbanding deletes the corporation’s boards. Messages are plain text, up to 360 characters plus a 60-character subject, with a three-second posting interval.
 
-Map sharing starts off. **Share my map** makes the pilot’s own discoveries visible to their corporation and its direct allies. Shared sectors can be used for routing. A pilot must still visit a sector to earn survey credit and keep the chart entry after access ends. The server checks current membership when pilots use shared charts, upgrade a friendly colony or deploy defenses. Helpers pay from their own ships and the founder receives reports in **Log**. Only founders can collect income, load provisions, recall defenses or change fighter production. Allies cannot raid, bombard or hunt each other.
+Corporation members automatically exchange reports on sectors they both know. Full atlas sharing is optional. Enable **Share my map** to publish your own chart and observations, including scouted sectors, to your corporation and its direct allies. You can route through shared sectors while you have access. Visit or scout them yourself to keep them. Pilots cannot pass along charts they received from others.
+
+Members and direct allies can fund construction and deploy defenses from their own ships. The founder receives reports in **Log**. Only founders can collect income, load provisions, recall defenses or change fighter production. Allies cannot raid, bombard or hunt each other.
 
 ## Seed torpedoes and farms
 
-The galaxy rolls the class of a new planet from the sector and a private world seed. Existing planets default to Class M. Watch the launch or skip to the result, then use **Replay formation** on the planet panel to see it again. No supplies are consumed on replay.
+Each frontier sector beyond the seven core sectors has five independent planetary orbits. In **Planets**, spend one Seed torpedo to found a colony with 100 settlers. Select a planet by name to visit, build or collect. Each has its own owner, treasury, defenses and fuel reserve.
+
+The galaxy rolls a planet’s class from its orbit and a private world seed. Older planets without a class default to Class M. Use **Replay formation** to watch the launch again for free.
 
 | Class | Chance | Hours per provision per farm | Storage | Specialization |
 | --- | ---: | ---: | ---: | --- |
@@ -65,13 +86,15 @@ Farms produce provisions while pilots are offline, up to local storage capacity.
 
 See the [frontier playtest and research notes](FRONTIER.md) for balance results and future ideas. Planet owners can enable fighter production once they build a factory. A fighter costs 200 credits of output. A full garrison pauses the line until space opens up.
 
-Only colonies with at least 250 settlers and a factory can be bombarded. A strike costs 6,000 credits, eight turns and hull. It can displace up to 20% of settlers and halve production for up to 108 cycles. It grants the colony 72 hours of protection against bombardment and six hours of protection against raids. Normal growth, provisions and ferry deliveries can replace displaced settlers. Facilities and ownership survive.
+Only colonies with at least 250 settlers and a factory can be bombarded. Launching consumes one bomb and eight turns and damages the attacker’s hull, even on interception. A hit can displace up to 20% of settlers and halve production for up to 108 cycles. Every launch grants the colony 72 hours of protection against bombardment and six hours of protection against raids. Normal growth, provisions and ferry deliveries can replace displaced settlers. Facilities and ownership survive.
 
 Build up to three independent outposts per pilot. Frontier belts support asteroid mines and frontier ports support trading posts. Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
 
-## Planet defenses
+## Planet defenses and reserves
 
-In orbit, select **Planets**, visit your colony and choose **Manage defenses**. The server resolves defenses on a deliberate treasury raid or bombardment even when the founder is logged out. Fighters and citadel levels are permanent. One mine fires if the permanent defense would let the attacking ship through. The preview uses the same rules as the server. The server rejects a changed hull cost or payout before taking turns, cash or mines.
+Each citadel level adds room for 100 fuel. Founders, corporation members and direct allies can deposit up to 25 fuel at a time while keeping at least 10 aboard. They can draw from the reserve until their tank fills or the reserve runs dry. Friendly citadels also repair hulls for 4 credits per point.
+
+In orbit, select **Planets**, visit your colony and choose **Manage defenses**. Deploy fighters and mines from your ship. Recalling unused units requires room aboard and returns the units to your ship. Fighters and citadels stay on duty even when the founder logs out. One mine fires if the permanent defense would let an attack through. The server rejects a changed forecast before spending turns or equipment.
 
 The six-hour raid shield, treasury and mine inventory persist together on the planet. The last 20 battle reports per founder live in the shared world and are returned only to that founder. Older colonies use their saved citadel level and begin with no fighters or mines. This update requires no migration or reset.
 

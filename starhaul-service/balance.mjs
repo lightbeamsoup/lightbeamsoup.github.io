@@ -10,7 +10,9 @@ import {
   fuelCost,
   newPlayer,
   newWorld,
+  resupplyCost,
   route,
+  scannerPrice,
   sectors,
   ships,
   totalPrice,
@@ -18,8 +20,9 @@ import {
   upgradeCost,
   view,
 } from "../starhaul/game.js";
-import { buildCost, canBoard, torpedoPrice } from "../starhaul/colonies.js";
+import { buildCost, canBoard, settle, torpedoPrice } from "../starhaul/colonies.js";
 import { career } from "../starhaul/careers.js";
+import { port } from "../starhaul/ports.js?v=6";
 
 const days = Number(process.argv[2] || 21),
   legs = Number(process.argv[3] || 12);
@@ -37,6 +40,9 @@ let seed = 583,
   now,
   day;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// The engine can observe all pilots, including those parked offline. The
+// simulated captains only see sightings returned by their own sensor view.
+const directory = () => players.map(({ name, p }) => ({ name, sector: p.sector }));
 
 class Pilot {
   constructor(name, role) {
@@ -47,7 +53,7 @@ class Pilot {
     this.startingCredits = this.p.credits;
     this.net = {};
     this.legs = this.turns = this.daysCapped = this.landed = this.dry = this.marketVisits = this.crowded = 0;
-    this.loop = 0;
+    this.loop = this.shipments = this.dated = 0;
   }
   // Project only known neighboring sectors for cheap quote checks. The
   // authoritative player and persistent chart are passed intact to apply.
@@ -56,12 +62,13 @@ class Pilot {
     const mapped = all
       ? p.mapped
       : [p.sector, ...sectors[p.sector].links.filter((id) => p.mapped.includes(id))];
-    return view({ ...p, mapped }, world, now, this.name);
+    const scouted = all ? p.scouted : p.scouted.filter((id) => sectors[p.sector].links.includes(id));
+    return view({ ...p, mapped, scouted }, world, now, this.name, directory());
   }
   act(type, data = {}, category = type) {
     const p = this.p,
       cash = p.credits;
-    apply(p, world, { type, ...data }, now, this.name);
+    apply(p, world, { type, ...data }, now, this.name, directory());
     this.count[type] = (this.count[type] || 0) + 1;
     this.net[category] = (this.net[category] || 0) + p.credits - cash;
     if (type === "land") this.landed += data.qty;
@@ -124,7 +131,17 @@ class Pilot {
   }
   outfit() {
     const p = this.p,
-      available = this.state().available;
+      here = port(p.sector);
+    if (
+      this.role === "settler" &&
+      (here === "hub" || here === "base") &&
+      p.colonies.length < names.length &&
+      !p.torpedoes &&
+      p.credits >= torpedoPrice + 4000
+    )
+      this.act("torpedo", {}, "settlement");
+    if (here !== "yard" && here !== "hub") return;
+    const available = this.state().available;
     const flagship = this.role === "pirate" ? 5 : 4;
     let index = this.role === "patrol" ? 1 : 2;
     if (available[flagship]) index = flagship;
@@ -138,6 +155,8 @@ class Pilot {
       this.act("ship", { index }, "equipment");
       if (index >= 4 && !this.elite) this.elite = day;
     }
+    if (["trader", "patrol"].includes(this.role) && !p.scanner && p.credits >= scannerPrice + 6000)
+      this.act("upgrade", { part: "scanner" }, "equipment");
     for (const part of ["hold", "drive"]) {
       if (p[part] < 3 && p.credits >= upgradeCost(p[part]) + 12000)
         this.act("upgrade", { part }, "equipment");
@@ -148,7 +167,7 @@ class Pilot {
       id = p.sector;
     if (canBoard(id)) {
       const qty = ships[p.ship].berths - p.passengers;
-      const need = Object.values(this.state().planets)
+      const need = Object.values(this.state(true).planets)
         .filter((planet) => planet.owner === this.name)
         .reduce((total, planet) => total + planet.capacity - planet.population, 0);
       const board = p.colonies.length < names.length ? qty : Math.min(qty, need - p.passengers);
@@ -156,7 +175,6 @@ class Pilot {
       return;
     }
     if (!world.planets[id] && p.colonies.length < names.length) {
-      if (!p.torpedoes && p.credits >= torpedoPrice + 4000) this.act("torpedo", {}, "settlement");
       if (p.torpedoes) this.act("found", { name: names[p.colonies.length] });
     }
     if (!p.colonies.includes(id)) return;
@@ -181,16 +199,18 @@ class Pilot {
   combat() {
     const p = this.p,
       state = this.state();
-    if (p.hull <= 70) this.act("repair", {}, "combat");
-    if (state.hostile) this.act(this.role === "pirate" ? "evade" : "fight", {}, "combat");
+    if (p.hull <= 70 && port(p.sector)) this.act("repair", {}, "combat");
+    if (state.hostile) {
+      const evade = this.role === "pirate" || p.hull <= state.hostile.damage;
+      this.act(evade ? "evade" : "fight", {}, "combat");
+    }
     if (p.sector < 8 || turnsLeft(p, now) < 2) return;
-    if (this.role === "pirate" && !state.convoy) this.act("raid");
+    if (this.role === "pirate" && !state.convoy && p.hull > 18) this.act("raid");
     // Offline bounty capture requires the other pilot's actual frontier location.
-    if (this.role === "patrol" && pirate.p.sector === p.sector && this.prize())
-      this.act("hunt", { target: pirate.name });
-  }
-  prize() {
-    return pirate.p.sector >= 8 && career(world, pirate.name).bounty > 0;
+    if (this.role === "patrol" && p.hull > 24) {
+      const target = state.wanted.find((w) => state.intel[p.sector].pilots.includes(w.name));
+      if (target) this.act("hunt", { target: target.name });
+    }
   }
   destination() {
     const p = this.p,
@@ -208,12 +228,20 @@ class Pilot {
         if (id < 8) return id === 1 ? 4 : 8;
         return convoyLoop[(convoyLoop.indexOf(id) + 1) % convoyLoop.length];
       }
-      if (this.prize() && p.mapped.includes(pirate.p.sector)) {
-        const path = route(p, pirate.p.sector);
+      const state = this.state(true);
+      const target = state.wanted.find((w) => w.sector >= 8);
+      if (target) {
+        const path = route(p, target.sector, state.chart);
         if (path.length > 1 && path.length <= 20) return path[1];
       }
+      if (state.wanted.length) {
+        // Lost sight of the target. Sweep the known convoy lane again.
+        if (convoyLoop.includes(id)) return convoyLoop[(convoyLoop.indexOf(id) + 1) % convoyLoop.length];
+        const path = route(p, 8, state.chart);
+        if (path.length > 1 && path.length <= 12) return path[1];
+      }
       // Explore nearby sectors, prioritizing known hostiles on the return.
-      const targets = this.state().threats;
+      const targets = state.threats;
       const score = (to) => (!p.visited.includes(to) ? 6 : 0) + (targets.includes(to) ? 4 : 0) + random();
       const options = links.map((to) => ({ to, score: score(to) }));
       return options.sort((a, b) => b.score - a.score)[0].to;
@@ -231,10 +259,24 @@ class Pilot {
       this.outfit();
       if (this.role === "settler") this.colony();
       if (i === legs || turnsLeft(p, now) < ships[p.ship].turns) break;
-      if (p.fuel < fuelCost(p)) this.act("refuel");
+      // Carry a reserve for belts. Emergency fuel can never bypass turn costs.
+      if (port(p.sector) && p.fuel < 3 * fuelCost(p) && p.credits >= resupplyCost(p)) this.act("refuel");
+      if (p.fuel < fuelCost(p)) this.act("rescue");
+      // Both trader and patrol invest in frequent scanning. Other pilots estimate
+      // demand using the prices they saw on their previous visit.
+      if (p.scanner && turnsLeft(p, now) > ships[p.ship].turns) {
+        const { intel } = this.state();
+        if (sectors[p.sector].links.some((id) => !intel[id] || now - intel[id].at > 600000)) this.act("scan");
+      }
       const to = this.destination(),
         { qty, i: good } = this.shipment(to);
-      if (qty) this.trade("buy", good, qty);
+      if (qty) {
+        const report = this.state().intel[to];
+        assert.ok(report && report.at <= now, "Shipment needs a dated market report.");
+        this.shipments++;
+        if (now - report.at > 600000) this.dated++;
+        this.trade("buy", good, qty);
+      }
       this.act("jump", { to }, "surveys");
       this.legs++;
     }
@@ -244,13 +286,14 @@ class Pilot {
     // Equipment at purchase price plus liquid credits and uncollected cash.
     // Excludes unsold cargo and the hypothetical resale value of colonies.
     const shipsPaid = p.hangar.reduce((sum, i) => sum + ships[i].cost, 0);
-    const treasury = Object.values(this.state(true).planets)
+    const treasury = Object.values(world.planets)
       .filter((planet) => planet.owner === this.name)
-      .reduce((s, x) => s + x.cash, 0);
+      .reduce((s, x) => s + settle(x, now).cash, 0);
     return (
       p.credits +
       shipsPaid +
       treasury +
+      (p.scanner ? scannerPrice : 0) +
       [p.hold, p.drive].reduce(
         (s, lvl) => s + Array.from({ length: lvl }, (_, i) => upgradeCost(i)).reduce((a, b) => a + b, 0),
         0,
@@ -320,6 +363,10 @@ const result = players.map((pilot) => {
     daysCapped,
     busy: pilot.crowded,
     ports: pilot.marketVisits,
+    scans: count.scan || 0,
+    shipments: pilot.shipments,
+    olderThan10m: pilot.dated,
+    rescues: count.rescue || 0,
   };
 });
 console.table(result, [
@@ -349,6 +396,7 @@ console.table(result, [
   "busy",
   "ports",
 ]);
+console.table(result, ["role", "scans", "shipments", "olderThan10m", "rescues"]);
 // 'dry' counts visits with a full or depleted commodity, 'busy' counts
 // unavailable contracts. 'elite' is the first day flying a prestige ship.
 console.table(

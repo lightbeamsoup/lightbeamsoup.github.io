@@ -20,8 +20,6 @@ function run({
   const w = newWorld();
   const players = names.map((name, i) => {
     const p = newPlayer();
-    p.sector = sector;
-    p.mapped.push(sector);
     p.credits = 80000;
     if (i > 0) {
       p.ship = 5;
@@ -31,6 +29,21 @@ function run({
   });
   let now = start;
   const act = (i, a) => apply(players[i], w, a, now, names[i]);
+  // Fly from Haven via the nearest military base. Preload the three pirates
+  // for a maximum of seven strikes in rotation. Unspent ordnance stays aboard.
+  for (const [i, p] of players.entries()) {
+    act(i, { type: "jump", to: 4 });
+    if (!i && fortified) {
+      act(i, { type: "stock", unit: "fighters", qty: 7 - p.fighters });
+      act(i, { type: "stock", unit: "mines", qty: 6 - p.mines });
+    }
+    if (i && attack) {
+      const credits = p.credits;
+      act(i, { type: "stock", unit: "bombs", qty: 3 });
+      assert.equal(p.credits, credits - 3 * bombCost);
+    }
+    act(i, { type: "jump", to: sector });
+  }
   act(0, { type: "found", name: "Grove" });
   Object.assign(w.planets[sector], { farms: 3, factories, citadel, population: 1000 });
   if (fortified) {
@@ -48,7 +61,7 @@ function run({
   for (let h = 0; h < days * 24; h++) {
     now = start + h * hour;
     // Cycle through three fully funded pirate flagships every 8 hours.
-    // Deliberately ignore their travel costs and stop against certain interception.
+    // Count only ordnance consumed and repairs after the initial approach.
     if (attack && h % 8 === 0) {
       const i = 1 + ((h / 8 + Math.floor(h / 72)) % 3);
       const p = players[i],
@@ -64,15 +77,17 @@ function run({
         intercepted++;
       } else {
         const credits = p.credits,
+          bombs = p.bombs,
           turns = turnsLeft(p, now);
         fire();
-        assert.equal(p.credits, credits - bombCost);
+        assert.equal(p.credits, credits);
+        assert.equal(p.bombs, bombs - 1);
         assert.equal(turnsLeft(p, now), turns - bombTurns);
         assert.equal(c.population - colony().population, quote.displaced);
         assert.equal(c.cash, colony().cash);
         assert.equal(colony().factories, factories);
         act(i, { type: "repair" });
-        repair += credits - bombCost - p.credits;
+        repair += credits - p.credits;
         displaced += quote.displaced;
         strikes++;
       }
@@ -86,6 +101,11 @@ function run({
   assert.equal(c.owner, names[0]);
   assert.equal(c.population, 1000);
   assert.equal(c.disruption ?? 0, 0);
+  if (attack)
+    assert.equal(
+      players.slice(1).reduce((n, p) => n + p.bombs, 0),
+      9 - strikes,
+    );
   assert.ok(strikes <= 7);
   return {
     revenue: players[0].credits - initial,
