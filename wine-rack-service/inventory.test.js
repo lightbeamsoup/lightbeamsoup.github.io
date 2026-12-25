@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {searchInventory} from './inventory.js';
+import {bottleSize, sizeLabel} from '../wine-rack/bottle-size.js';
 
 const year = new Date().getUTCFullYear();
 const wines = [
@@ -13,6 +14,45 @@ const wines = [
   {id: 'invalid', color: 'Red', quantity: 0.5},
 ];
 const rich = {intent: 'recommend', color: 'red', prefer: ['Malbec', 'Syrah', 'Merlot']};
+
+const formats = [
+  {id:'standard', name:'Reserve', year:2018, size:'750 mL', quantity:1, color:'Red', notes:'Prefer the magnum'},
+  {id:'large', name:'Reserve', year:2018, size:'1.5 L', quantity:1, color:'Red', location:'Closet', value:85},
+  {id:'half', name:'Reserve', year:2018, size:'375ml', quantity:2, color:'Red'},
+  {id:'past', name:'Reserve', size:'Magnum', quantity:0},
+  {id:'double', size:'3 L', quantity:1, color:'White'},
+  {id:'unknown', name:'Magnum Estate', year:2018, quantity:4, color:'Red'},
+];
+
+test('formats match the recorded volume even across different spellings and identical labels', () => {
+  for (const query of ['magnum','Magnums','mag','1.5 L','1.5L','1.5-liter','1,5 litres','1500 mL','1,500ml','150 cl','Reserve 2018 magnum']) {
+    const result = searchInventory(formats, query);
+    assert.deepEqual(result.bottles.map(b => b.id), ['large'], query);
+    assert.equal(result.bottles[0].size, '1.5 L');
+    assert.equal(result.totalBottles, 1);
+  }
+  assert.equal(bottleSize('1.5 L (magnum)'), '1.5 L');
+  assert.equal(bottleSize('.75 L'), '750 mL');
+  assert.equal(sizeLabel('1500 ml'), 'Magnum (1.5 L)');
+  assert.equal(sizeLabel(''), '');
+  assert.equal(searchInventory(formats,'750ml').bottles[0].id, 'standard');
+  assert.equal(searchInventory(formats,'half-bottles').totalBottles, 2);
+  assert.equal(searchInventory(formats,'double magnum').bottles[0].id, 'double');
+  assert.equal(searchInventory(formats,'large format').totalBottles, 2);
+  assert.equal(searchInventory(formats,'small format').totalBottles, 2);
+});
+
+test('stock, price, color and format remain strict for recommendations and size counts include unknowns', () => {
+  assert.equal(searchInventory(formats,'magnum',{...rich,maxUSD:80}).totalBottles,0);
+  assert.equal(searchInventory(formats,'magnum',{...rich,color:'white'}).totalBottles,0);
+  assert.deepEqual(searchInventory(formats,'Syrah magnum',rich).bottles.map(b=>b.id),['large']);
+  assert.equal(searchInventory(formats,'6 L',rich).totalBottles,0);
+  const result = searchInventory([...formats, {id:'extra',size:'1500mL',quantity:2}], '', {groupBy:'size'});
+  assert.equal(result.totalBottles,11);
+  assert.deepEqual(result.breakdown.groups.slice(0,3),[
+    {label:'Unrecorded',quantity:4},{label:'1.5 L',quantity:3},{label:'375 mL',quantity:2},
+  ]);
+});
 
 test('a style ranks available wines without filtering on inferred grapes or tasting notes', () => {
   const matches = searchInventory(wines, '', rich);

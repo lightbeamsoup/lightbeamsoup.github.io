@@ -1,3 +1,5 @@
+import {bottleSize, parseSizeQuery} from '../wine-rack/bottle-size.js';
+
 const RACK_URL = 'https://www.joshcodes.ai/wine-rack/';
 const LIMIT = 20;
 const compact = (value, maximum = 120) => String(value ?? '').trim().slice(0, maximum);
@@ -46,7 +48,7 @@ function bottleDetails(wine, priceBasis) {
   const id = compact(wine.id);
   const bottle = {
     id, producer: compact(wine.producer), name: compact(wine.name), vintage: compact(wine.year, 20),
-    grape: compact(wine.grape), quantity: wine.quantity,
+    grape: compact(wine.grape), quantity: wine.quantity, size: compact(bottleSize(wine.size), 40),
     location: compact(wine.location) || 'Location unrecorded', shelf: compact(wine.shelf),
     url: RACK_URL + '#wine=' + encodeURIComponent(id),
   };
@@ -139,21 +141,23 @@ export function searchInventory(wines, query, {
   intent = 'lookup', color = 'any', prefer = [], groupBy = 'none', sort = 'default',
   priceBasis = 'none', minUSD = null, maxUSD = null, notes = 'none', noteQuery = '',
 } = {}) {
-  const terms = normalized(query).split(' ').filter(Boolean);
+  const format = parseSizeQuery(query);
+  const terms = normalized(format.text).split(' ').filter(Boolean);
   const noteTerms = normalized(noteQuery).split(' ').filter(Boolean);
   const recommending = intent === 'recommend';
   const includePast = notes === 'history' && !recommending;
   const requireNotes = notes === 'match' || notes === 'history';
   const eligible = wines.filter(wine => wine && Number.isSafeInteger(wine.quantity)
     && (wine.quantity > 0 || (includePast && wine.quantity === 0))
-    && wine.id && compact(wine.id) && (color === 'any' || recordedColor(wine) === color));
+    && wine.id && compact(wine.id) && format.matches(wine.size)
+    && (color === 'any' || recordedColor(wine) === color));
   let matching = eligible.filter(wine => {
     const text = normalized([wine.producer, wine.name, wine.year, wine.type, wine.color, wine.grape,
       wine.appellation, wine.region, wine.country, wine.location, wine.shelf].join(' '));
     return terms.every(term => text.includes(term));
   });
 
-  // Only recommendations can offer alternatives. Never relax the color or a factual lookup.
+  // Alternatives must still meet the size and color requirements.
   const alternatives = recommending && !requireNotes && !matching.length && eligible.length > 0;
   if (alternatives) {
     // A color in a failed phrase can constrain alternatives without excluding a label like "White Rock".

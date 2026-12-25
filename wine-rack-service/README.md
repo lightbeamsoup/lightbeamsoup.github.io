@@ -6,6 +6,8 @@ The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Wor
 
 Each turn searches the live inventory. For a lookup, the Worker calculates on-hand quantities, locations and any requested breakdown before limiting the displayed wines to 20. A missing label returns zero results.
 
+The rack and Ask My Cellar share the same bottle-size search. Choose **Bottle size** or search for a format such as `magnum`, `1.5 L`, `1500 mL`, `half bottle` or `large format`. Combine a format with a producer or vintage to distinguish otherwise identical wines. Size filters use the recorded volume and exclude missing sizes. “What bottle sizes do I have?” counts physical bottles by size, including an unrecorded group.
+
 For a recommendation, the model translates the occasion, meal and style into optional grape, region or wine type preferences. The Worker ranks the whole selection, considers recorded drinking windows and makes room for different varieties. If a literal search misses, the Worker can offer alternatives within the requested color. The model can link only bottles from the returned selection. It can infer likely style from the wine details.
 
 For budget questions, the Worker uses current value per bottle (Inventory column U) and falls back to average purchase price (column S) when needed. Valuation questions use only current values. Questions about what was paid use only purchase prices. The Worker skips blank, zero and invalid amounts when filtering or sorting by price. It totals on-hand quantities by source and counts bottles with unknown prices separately. Price questions send the selected numeric prices in USD and their source to the model. Other searches omit prices.

@@ -1,4 +1,5 @@
-import {setupCellarChat} from './cellar-chat.js?v=history-notes';
+import {setupCellarChat} from './cellar-chat.js?v=bottle-size';
+import {bottleSize, compareSizes, parseSizeQuery, sizeLabel} from './bottle-size.js';
 import {setupStock} from './stock-controls.js';
 import {matchesSearch, searchTerms, setupHistory} from './history-view.js?v=history-notes';
 import {bottlePhotoUrl,findBottlePhoto} from './bottle-photos.js';
@@ -11,7 +12,7 @@ function requestApi(path,options) {
 }
 let wines = [], synced = '', loadNumber = 0;
 let sessionActive = false, sessionGeneration = 0;
-const filters = {location:'Location',color:'Color',type:'Type',grape:'Varietal',year:'Vintage'};
+const filters = {size:'Bottle size',location:'Location',color:'Color',type:'Type',grape:'Varietal',year:'Vintage'};
 const controls = {};
 const availability=document.createElement('select');
 
@@ -49,23 +50,30 @@ for (const [key,label] of Object.entries(filters)) {
   $('filters').append(wrapper);
 }
 
+function filterValue(wine, key) {
+  return (key === 'size' ? bottleSize(wine.size) : wine[key]) || 'Unspecified';
+}
 function fillFilters() {
   for (const [key,select] of Object.entries(controls)) {
     const old = select.value;
-    const values = [...new Set(availableWines().map(w => w[key] || 'Unspecified'))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    const values = [...new Set(availableWines().map(w => filterValue(w,key)))];
+    values.sort(key === 'size' ? compareSizes : (a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     if (key === 'year') values.reverse();
-    select.replaceChildren(new Option('All',''),...values.map(v=>new Option(v,v)));
+    select.replaceChildren(new Option('All',''),...values.map(v=>new Option(key === 'size' ? sizeLabel(v) : v,v)));
     if (values.includes(old)) select.value=old;
   }
 }
 const sum = items => items.reduce((n,w) => n + w.quantity,0);
 const count = (n,word) => n+' '+word+(n===1?'':'s');
 function renderRack() {
-  const terms = searchTerms($('search').value), hits = new Map();
+  const query = $('search').value.trim();
+  const format = parseSizeQuery(query);
+  const terms = searchTerms(format.text), hits = new Map();
   const onHand=wines.filter(w => w.quantity>0);
   function matchesFilters(w) {
-    if (!Object.entries(controls).every(([k,c])=>!c.value || (w[k] || 'Unspecified')===c.value)) return false;
-    const fields = [w.producer,w.name,w.year,w.type,w.grape,w.region,w.country,w.appellation,w.location,w.shelf];
+    if (!format.matches(w.size)) return false;
+    if (!Object.entries(controls).every(([k,c])=>!c.value || filterValue(w,k)===c.value)) return false;
+    const fields = [w.producer,w.name,w.year,w.color,w.type,w.grape,w.region,w.country,w.appellation,w.location,w.shelf];
     if (!terms.length || matchesSearch(terms, fields)) return true;
     const notes = [...(w.historyNotes || []).map(n => n.text), w.notes,
       ...(w.tastings || []).map(t => t['Tasting Notes'])];
@@ -105,8 +113,10 @@ function renderRack() {
         image.src = bottlePhotoUrl(photo);
         stage.append(image);
       }
-      slot.setAttribute('aria-label',[w.producer,w.name,w.year,count(w.quantity,'bottle')].filter(Boolean).join(', '));
+      const size = sizeLabel(w.size);
+      slot.setAttribute('aria-label',[w.producer,w.name,w.year,size,count(w.quantity,'bottle')].filter(Boolean).join(', '));
       slot.append(stage,el('strong',w.name || w.producer || w.id),el('span',[w.type,w.year,count(w.quantity,'bottle')].filter(Boolean).join(' · '),'caption'));
+      if (size) slot.append(el('span',size,'slot-size'));
       if (hits.has(w)) slot.append(el('span', hits.get(w), 'note-hit'));
       slot.onclick=()=>showWine(w);
       slots.append(slot);
@@ -116,7 +126,7 @@ function renderRack() {
   if (!visible.length) {
     const empty = !onHand.length && availability.value === 'on';
     rack.append(el('p',empty ? 'There are no bottles on hand in the inventory.' : 'No bottles match these filters.','empty'));
-    if (terms.length && availability.value === 'on') {
+    if (query && availability.value === 'on') {
       const finished = wines.filter(w => w.quantity === 0 && matchesFilters(w));
       if (finished.length) {
         const show = el('button', 'Show ' + count(finished.length, 'matching out-of-stock wine'));
@@ -146,7 +156,7 @@ function showWine(w, acquisitions) {
     credit.append(source);
     content.append(credit);
   }
-  const fields={'On hand':w.quantity,'Pending pickup':w.pending,'Storage':[w.location,w.shelf].filter(Boolean).join(' · '),'Bottle size':w.size,'Average purchase price':w.price || 'Unrecorded','Acquisition cost':w.cost || 'Unrecorded','Value per bottle':w.value,'Drink from':w.from,'Peak year':w.peak,'Drink by':w.until,'Personal rating':w.rating,'Buy again':w.rebuy};
+  const fields={'On hand':w.quantity,'Pending pickup':w.pending,'Storage':[w.location,w.shelf].filter(Boolean).join(' · '),'Bottle size':sizeLabel(w.size) || 'Unrecorded','Average purchase price':w.price || 'Unrecorded','Acquisition cost':w.cost || 'Unrecorded','Value per bottle':w.value,'Drink from':w.from,'Peak year':w.peak,'Drink by':w.until,'Personal rating':w.rating,'Buy again':w.rebuy};
   for (const [label,value] of Object.entries(fields)) if (value || value===0) {
     const pair=el('div');pair.append(el('dt',label,'field-name'),el('dd',value));facts.append(pair);
   }

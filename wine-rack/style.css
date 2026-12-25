@@ -17,10 +17,8 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:2.2rem;width:min(
     gap: .8rem 1rem;
     align-items: end;
   }
-  #filters { display: contents; }
   .tools label { min-width: 0; }
   .tools input, .tools select { width: 100%; max-width: none; }
-  #clear { justify-self: start; }
   .title-row { padding: 2.2rem 0 1.5rem; }
   .slots { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
@@ -38,8 +36,6 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:2.2rem;width:min(
   .slot .caption { font-size: .875rem; }
 }
 @media (max-width: 600px) {
-  #filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-  #filters label { min-width: 0; }
   .slot .stage { min-height: 204px; }
 }
 
@@ -98,6 +94,22 @@ details[open] .entry-note { display:block; }
   .history-day { display:block; }
   .history-day h2 { padding-bottom:.25rem; }
   .entry-fields { margin-inline:.5rem; grid-template-columns:minmax(5rem,36%) minmax(0,1fr); }
+}
+
+.slot-size { margin-top:.2rem; font-size:.82rem; color:var(--wine); font-weight:600; overflow-wrap:anywhere; }
+#collection .tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem 1rem; }
+#filters { display:contents; }
+#collection .tools label { min-width:0; }
+#collection .tools input, #filters select { width:100%; max-width:none; }
+#clear { justify-self:start; }
+@media (min-width:1024px) {
+  #collection .tools { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  #collection .tools > label { grid-column:span 2; }
+}
+@media (max-width:600px) {
+  #collection .tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #collection .tools > label { grid-column:1/-1; }
+  #clear { justify-self:stretch; }
 }
 
 .stage { position: relative; }

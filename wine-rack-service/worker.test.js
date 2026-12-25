@@ -21,8 +21,8 @@ function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel, plan, h
   const model = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
     name: 'ask-cellar-test',
-    modulesRoot: fileURLToPath(new URL('.', import.meta.url)),
-    modules: ['worker.js', 'cellar.js', 'inventory.js', 'usage.js', 'history-notes.js'].map(name => ({
+    modulesRoot: fileURLToPath(new URL('..', import.meta.url)),
+    modules: ['worker.js', 'cellar.js', 'inventory.js', 'usage.js', 'history-notes.js', '../wine-rack/bottle-size.js'].map(name => ({
       type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)),
     })),
     compatibilityDate: '2026-10-30',
@@ -122,6 +122,27 @@ test('Rutherford lookup and dinner pairing use fresh on-hand matches, with serve
   const usage = await response.json();
   assert.deepEqual(usage, {budget: BUDGET, spent: 3_780_000, reserved: 0, remaining: BUDGET - 3_780_000});
   assert.equal(model.length, 8);
+});
+
+test('Ask My Cellar sees sizes and distinct locations for matching vintages and can count magnums', async t => {
+  const inventory = [
+    {...wines[0], size:'750 mL'},
+    {...wines[0], id:'large', size:'1.5 L', quantity:1, location:'Closet'},
+    {...wines[2], size:'1.5 L'},
+  ];
+  const plan = {groupBy:'size'};
+  const {ask, model} = fixture(t, {inventory, plan});
+  const response = await ask('What sizes of Rutherford do I own?');
+  assert.equal(response.status, 200);
+  const result = JSON.parse(model.at(-1).input.at(-1).output);
+  assert.deepEqual(result.breakdown.groups, [{label:'750 mL',quantity:3},{label:'1.5 L',quantity:1}]);
+  assert.deepEqual(result.bottles.map(w=>[w.size,w.location]), [['750 mL','Wine Fridge'],['1.5 L','Closet']]);
+  plan.query = 'magnum';
+  plan.groupBy = 'none';
+  const {matches} = await (await ask('Where is my magnum?')).json();
+  assert.equal(matches.totalBottles, 1);
+  assert.equal(matches.bottles[0].id, 'large');
+  assert.equal(JSON.parse(model.at(-1).input.at(-1).output).bottles[0].size, '1.5 L');
 });
 
 test('budget questions send only eligible prices and their sources through the model tool', async t => {

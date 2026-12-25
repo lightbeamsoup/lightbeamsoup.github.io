@@ -1,3 +1,5 @@
+import {bottleSize, sizeLabel} from './bottle-size.js';
+
 const dollars = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4,
 });
@@ -39,7 +41,7 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
       if (!wine) continue;
       const item = el('li');
       const text = [wine.producer, wine.name || wine.grape, wine.vintage].filter(Boolean).join(' ') || wine.id;
-      const link = el('a', text);
+      const link = el('a', [text, sizeLabel(wine.size)].filter(Boolean).join(' · '));
       link.href = '#wine=' + encodeURIComponent(wine.id);
       link.addEventListener('click', event => {
         if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close();
@@ -137,7 +139,7 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
 
   return {
     open(wine) {
-      selectedWine = wine ? [wine.producer, wine.name, wine.year].filter(Boolean).join(' ').slice(0, 180) : '';
+      selectedWine = wine ? [wine.producer, wine.name, wine.year, bottleSize(wine.size)].filter(Boolean).join(' ').slice(0, 180) : '';
       $('chat-context').textContent = selectedWine;
       if (!dialog.open) dialog.showModal();
     },
