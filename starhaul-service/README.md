@@ -83,7 +83,9 @@ If the forecast is lethal, a raider encounter offers a **Last stand** with separ
 
 ## Survey reports
 
-Your current sector is live. Remote prices, pilots, raiders, traffic, colonies and outposts show the latest observation with its source and age. Check the date before buying cargo or pursuing a bounty. **Ranks** lists online callsigns and last sightings.
+Your location and up to nine sectors with your own colonies, asteroid mines or trading posts report live every 15 seconds while the game is visible. Each distinct sector takes one slot. The first nine connect automatically. On older saves, available slots fill in sector number order. To switch, visit an uncovered holding and open **Planets → Live sectors** or **Ship → Sensors → Live sectors**. Choose **Replace** beside a connected sector and confirm. The old sector retains a private snapshot. No turns or credits are charged. The game continues to require a visit to load cargo, collect income or attack.
+
+Only the pilot who owns a holding receives its live feed. Trading post proceeds are private to the operator, including in sectors monitored by multiple owners. A corporation or alliance can still see normal dated observations under its existing sharing rules. In other sectors, prices, pilots, raiders, traffic, colonies and outposts show the latest observation with its source and age. Check the date before buying cargo or pursuing a bounty. **Ranks** lists online callsigns and last sightings.
 
 A scanner checks every neighboring sector. A single-use probe surveys a route up to four jumps away. Launch either from **Ship** or the map for one turn. Scouting adds routes to your chart. Only an actual visit earns survey credits.
 
@@ -109,7 +111,7 @@ Members and direct allies can fund construction and deploy defenses from their o
 
 ## Seed torpedoes and farms
 
-Each frontier sector beyond the seven core sectors has five independent planetary orbits. In **Planets**, spend one Seed torpedo to found a colony with 100 settlers. Select a planet by name to visit, build or collect. Each has its own owner, treasury, defenses and fuel reserve.
+Each frontier sector beyond the seven core sectors has five independent planetary orbits. There is no personal cap on planet ownership. In **Planets**, spend one Seed torpedo to found a colony with 100 settlers. Select a planet by name to visit, build or collect. Each has its own owner, treasury, defenses and fuel reserve.
 
 The galaxy rolls a planet’s class from its orbit and a private world seed. Older planets without a class default to Class M. Use **Replay formation** to watch the launch again for free.
 
@@ -129,7 +131,7 @@ See the [frontier playtest and research notes](FRONTIER.md) for balance results 
 
 Only colonies with at least 250 settlers and a factory can be bombarded. Launching consumes one bomb and eight turns and damages the attacker’s hull, even on interception. A hit can displace up to 20% of settlers and halve production for up to 108 cycles. Every launch grants the colony 72 hours of protection against bombardment and six hours of protection against raids. Normal growth, provisions and ferry deliveries can replace displaced settlers. Facilities and ownership survive.
 
-Build up to three independent outposts per pilot. Frontier belts support asteroid mines and frontier ports support trading posts. Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
+Each pilot can operate up to three asteroid mines and three trading posts independently. Each sector supports one outpost. Frontier belts support asteroid mines and frontier ports support trading posts. Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
 
 ## Planet defenses and reserves
 

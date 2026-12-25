@@ -113,7 +113,7 @@ export const topics = [
       ],
       [
         "Read reports",
-        "Only your sector is live. Check the source and age of remote prices and sightings. In Ship → Sensors, scan neighbors or send a disposable probe up to four regular jumps. Either costs one turn.",
+        "Your location and connected holdings report live. Elsewhere, check the source and age of the last report. In Ship → Sensors, scan neighbors or send a disposable probe up to four regular jumps. Either costs one turn.",
       ],
       [
         "Earn survey credits",
@@ -122,6 +122,29 @@ export const topics = [
       [
         "Cross a wormhole",
         "Find a violet spiral. Crossing costs one jump of fuel and one extra turn. Chart both ends for automatic routing.",
+      ],
+    ],
+  },
+  {
+    id: "coverage",
+    title: "Live sectors",
+    summary: "Monitor your colonies, mines and trading posts",
+    sections: [
+      [
+        "Connect a sector",
+        "Your first nine sectors with a planet, asteroid mine or trading post connect automatically. Several holdings in the same sector share one slot. Found as many planets as you like, up to five per sector.",
+      ],
+      [
+        "Read a live feed",
+        "Open Planets → Live sectors or Ship → Sensors. A green radio on the map marks remote coverage. Markets, ships, defenses and production refresh every 15 seconds while you play. Visit to collect income, move goods or attack.",
+      ],
+      [
+        "Switch coverage",
+        "Once all nine slots are in use, visit an uncovered holding. Open Live sectors, choose Replace on the old feed and confirm. The previous sector keeps a dated report. Switching is free.",
+      ],
+      [
+        "Share a report",
+        "Live feeds and post earnings are private. Visits, probes and scans still update shared reports for your crew.",
       ],
     ],
   },
@@ -144,7 +167,7 @@ export const topics = [
       ],
       [
         "Build an outpost",
-        "Beyond the core, build an ore mine in a belt or a trading post at a port. Run up to three outposts. Return to collect cargo or proceeds.",
+        "Beyond the core, build an ore mine in a belt or a trading post at a port. Operate up to three mines and three trading posts. Return to collect cargo or proceeds.",
       ],
     ],
   },

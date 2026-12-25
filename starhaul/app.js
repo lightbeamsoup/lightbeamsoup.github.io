@@ -1,10 +1,11 @@
-import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js";
-import { createManual } from "./manual.js";
-import { regionLine, gatePanel, exportLine, sources, escortPanel, riskPanel } from "./flight-panel.js?v=8";
+import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=9";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=9";
+import { createManual } from "./manual.js?v=9";
+import { regionLine, gatePanel, exportLine, sources, escortPanel, riskPanel } from "./flight-panel.js?v=9";
 import { escortPreview } from "./escorts.js";
 import { wormhole } from "./regions.js";
 import { port } from "./ports.js?v=7";
-import { observationLabel } from "./intel.js?v=7";
+import { isLive, observationLabel } from "./intel.js?v=9";
 import {
   portNames,
   reportStamp,
@@ -12,7 +13,7 @@ import {
   pilotLocation,
   sightings,
   seedButton,
-} from "./services.js?v=8";
+} from "./services.js?v=9";
 import {
   apply,
   newPlayer,
@@ -30,15 +31,15 @@ import {
   fuelCost,
   hasPort,
   daily,
-} from "./game.js?v=7";
+} from "./game.js?v=9";
 import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=7";
-import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=7";
+import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=9";
 import { button, img, money, num, go } from "./ui.js";
 import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=7";
-import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=7";
-import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=7";
-import { trafficPanel } from "./traffic-panel.js?v=7";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=7";
+import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=9";
+import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=9";
+import { trafficPanel } from "./traffic-panel.js?v=9";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=9";
 import { icon } from "./icons.js";
 
 import { boardPanel, boardCommand, boardSubmit, boardReset, boardCommit, boardUnread } from "./board.js?v=7";
@@ -94,6 +95,7 @@ const openGuide = createManual(
   markActive,
 );
 const helpTopics = {
+  coverage: "coverage",
   trade: "trade",
   source: "trade",
   contract: "trade",
@@ -142,7 +144,7 @@ const desc = {
   green: "Jungle world",
   belt: "Asteroid belt",
 };
-let toastTimer, raidQuote;
+let toastTimer, raidQuote, relayQuote;
 function boardBadge() {
   const unread = boardUnread(state);
   const board = $('nav [data-do="board"]');
@@ -186,7 +188,15 @@ function close() {
 }
 function markActive() {
   for (const btn of document.querySelectorAll("nav button"))
-    btn.classList.toggle("active", btn.dataset.do === (manual.open ? "help" : screen || "map"));
+    btn.classList.toggle(
+      "active",
+      btn.dataset.do ===
+        (manual.open
+          ? "help"
+          : screen === "coverage" || screen === "transfer"
+            ? "colonies"
+            : screen || "map"),
+    );
 }
 function draw(focus = false) {
   const p = state.player;
@@ -293,6 +303,7 @@ function details() {
   const job = state.job;
   const current = sectors[p.sector];
   const market = state.markets[id];
+  const live = isLive(report);
   $("#inspector").innerHTML = `
     <div class="panorama ${known ? "" : "fog"}">${known ? img(s.kind) : ""}
     <div class="overline">${here ? icon("crosshair", 15) : icon("scan", 15)} Sector ${number(id)}</div>
@@ -305,18 +316,20 @@ function details() {
       ${here ? primary : travel}
       ${here ? serviceShortcuts(id) : ""}
       ${!here && steps > 0 && p.fuel >= cost && p.fuel - cost < fuelCost(p) && (!known || !port(id)) ? '<p class="danger">Low arrival fuel. A rescue tug may be needed for the next jump.</p>' : ""}
-      ${!here && report?.enemy ? '<p class="danger">Raider sighted · ' + report.enemy + "</p>" : ""}
+      ${!here && report?.enemy ? '<p class="danger">' + (live ? "Raider present" : "Raider sighted") + " · " + report.enemy + "</p>" : ""}
       ${known ? gatePanel(state, id) : ""}
       ${known ? exportLine(id) : ""}
       ${intelControls(state, id)}
       ${worlds.length ? '<h3 class="system-label">Planets · ' + worlds.length + " / 5</h3>" + worlds.map((key) => button("world-" + key, img(planetIcon(state.planets[key].worldClass), "small-world") + state.planets[key].name + icon("chevron-right", 16), "planet-link wide")).join("") : ""}
       ${here && id > 7 && worlds.length < maxPlanets ? button("seed", icon("globe") + "Create planet", "secondary wide") : ""}
       ${outpostLink(id)}
+      ${here && state.coverage?.sites[id] && !state.coverage.active.includes(id) ? relayLink(state) : ""}
       ${here && id > 7 && !state.hostile ? button("ranks", icon("trophy", 16) + "Bounties & piracy", "secondary wide") : ""}
       ${state.claims[id] ? `<p class="claim">Discovered by ${state.claims[id]}</p>` : ""}
-      ${locals.length && known ? button("ranks", icon("users", 16) + (here ? "In sector · " : "Last seen · ") + locals.join(", "), "secondary wide sighting") : ""}
+      ${locals.length && known ? button("ranks", icon("users", 16) + (live ? "In sector · " : "Last seen · ") + locals.join(", "), "secondary wide sighting") : ""}
     </div>
     ${trafficPanel(state, id)}
+    ${!here ? remoteStatus(state, id) : ""}
     ${
       here
         ? `<section class="routes"><h3>${icon("route", 17)}Jump routes <small>${s.links.length}</small></h3>${ports}</section>
@@ -330,7 +343,7 @@ function details() {
       ${path.slice(1).some((to) => state.threats.includes(to)) ? '<p class="danger">Raider reported on route. Travel stops if you encounter one.</p>' : ""}
       ${state.social.shared.includes(id) ? '<p class="ally-note">Shared by your crew. Fly here to add it to your own chart.</p>' : ""}
       ${!known ? "<p>Explore by ship or send a probe. The first pilot to visit earns 1,500 credits.</p>" : ""}
-      ${market ? `<h3>Last port prices</h3>${reportStamp(state, id)}<div class="survey-prices"><small>Goods</small><small>Stock</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><span>${q.stock}</span><b>${q.buy ?? "—"}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
+      ${market ? `<h3>${live ? "Live port prices" : "Last port prices"}</h3>${reportStamp(state, id)}<div class="survey-prices"><small>Goods</small><small>Stock</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><span>${q.stock}</span><b>${q.buy ?? "—"}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
       ${button("back", icon("chevron-left", 16) + "Back to " + current.name, "secondary wide")}
     </section>`
     }
@@ -427,6 +440,10 @@ async function refresh(requested = false) {
     const changedPilot = next.version !== state.version;
     state = next;
     draw();
+    if (screen === "transfer" && (changedPilot || next.hostile)) {
+      show("coverage");
+      return;
+    }
     if (screen === "risk" && (changedPilot || !next.hostile)) {
       close();
       notify("Combat changed. Check the new forecast.");
@@ -449,8 +466,16 @@ async function refresh(requested = false) {
         replacement.value = field.value;
       return;
     }
+    if (screen === "colonies" && $("#ferry-form")) {
+      // Keep the pending passenger quantity and focus while the holdings refresh.
+      const lists = $("#holding-lists");
+      if (lists) lists.innerHTML = holdingLists();
+      return;
+    }
     if (
-      ["combat", "contract", "planet", "ranks", "colonies", "log", "defense", "outpost"].includes(screen) &&
+      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "defense", "outpost"].includes(
+        screen,
+      ) &&
       !$("dialog form")
     )
       show(screen);
@@ -580,12 +605,10 @@ function ferry() {
   }
   ${board && p.passengers ? button("disembark", "Return passengers to port", "link wide") : ""}`;
 }
-function colonies() {
+function holdingLists() {
   const p = state.player,
-    id = p.sector,
     all = Object.entries(state.planets),
     sites = Object.entries(state.outposts ?? {});
-  const local = planetKeys(state.planets, id);
   const pending = [...new Set((p.colonies ?? []).filter((key) => !state.planets[key]).map(planetSector))];
   function locate(ids, kind) {
     return (ids ?? [])
@@ -599,8 +622,21 @@ function colonies() {
       .join("");
   }
   return `
+    <h3>Outposts · ${sites.length + (state.unreportedSites?.length ?? 0)}</h3>
+    ${locate(state.unreportedSites, "outpost")}
+    ${sites.map(([to, s]) => go(to, img(s.type === "mine" ? "rig-badge" : "post-badge") + `<span>${s.name}<small>${observationLabel(state.intel[to], state.serverTime)}</small><small>${s.owner} · ${s.type === "mine" ? s.stock[0] + " ore" : s.stock.reduce((n, x) => n + x, 0) + " listed"}</small></span>` + icon("chevron-right", 15), "row colony-row")).join("") || (state.unreportedSites?.length ? "" : '<p class="muted">Build a mine in a frontier belt or open a trading post at a frontier port.</p>')}
+    <h3>Known colonies · ${all.length + pending.length}</h3>
+    ${locate(pending, "colony")}
+    ${all.map(([to, c]) => button("world-" + to, `${img(planetIcon(c.worldClass), "planet-thumb")}${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[planetSector(to)].name} · ${c.owner}</small><small>${observationLabel(state.intel[planetSector(to)], state.serverTime)}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || (pending.length ? "" : '<p class="muted">No colonies on your chart yet.</p>')}`;
+}
+function colonies() {
+  const p = state.player,
+    id = p.sector;
+  const local = planetKeys(state.planets, id);
+  return `
     <div class="world-art">${img("green")}</div>
     <div class="row balance">Seed torpedoes × ${p.torpedoes}<span>${money(p.credits)}</span></div>
+    ${relayLink(state)}
     <p>Each frontier sector has five orbits. A Seed torpedo creates one planet with 100 settlers.</p>
     ${
       id > 7
@@ -612,12 +648,7 @@ function colonies() {
     ${seedButton(state)}
     ${outpostLink(id)}
     ${ferry()}
-    <h3>Outposts · ${sites.length + (state.unreportedSites?.length ?? 0)}</h3>
-    ${locate(state.unreportedSites, "outpost")}
-    ${sites.map(([to, s]) => go(to, img(s.type === "mine" ? "rig-badge" : "post-badge") + `<span>${s.name}<small>${observationLabel(state.intel[to], state.serverTime)}</small><small>${s.owner} · ${s.type === "mine" ? s.stock[0] + " ore" : s.stock.reduce((n, x) => n + x, 0) + " listed"}</small></span>` + icon("chevron-right", 15), "row colony-row")).join("") || (state.unreportedSites?.length ? "" : '<p class="muted">Build a mine in a frontier belt or open a trading post at a frontier port.</p>')}
-    <h3>Known colonies · ${all.length + pending.length}</h3>
-    ${locate(pending, "colony")}
-    ${all.map(([to, c]) => button("world-" + to, `${img(planetIcon(c.worldClass), "planet-thumb")}${defensesAt(c).total ? img("defense-badge") : ""}<span>${c.name}<small>${sectors[planetSector(to)].name} · ${c.owner}</small><small>${observationLabel(state.intel[planetSector(to)], state.serverTime)}</small></span><b>${num(c.population)} settlers</b>${icon("chevron-right", 15)}`, "row colony-row")).join("") || (pending.length ? "" : '<p class="muted">No colonies on your chart yet.</p>')}`;
+    <div id="holding-lists">${holdingLists()}</div>`;
 }
 function planetPanel() {
   const p = state.player,
@@ -798,6 +829,10 @@ function content() {
           : "") +
         p.log.map((msg) => `<div class="log-line">${icon("terminal", 16)}${msg}</div>`).join("")
       );
+    case "coverage":
+      return coveragePanel(state);
+    case "transfer":
+      return reviewSwitch(state, relayQuote.replace);
     case "colonies":
       return colonies();
     case "planet":
@@ -839,6 +874,8 @@ function show(next) {
     defense: "Planet defenses",
     review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
     outpost: state.outposts?.[chosen]?.name || (hasPort(chosen) ? "Trading post" : "Asteroid mine"),
+    coverage: "Live sectors",
+    transfer: "Switch coverage",
     colonies: "Planets",
     planet: state.planets[orbit]?.name || "Create planet",
     contract: "Local contract",
@@ -875,6 +912,12 @@ async function handle(command) {
     modal.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     return;
   }
+  if (command === "coverage") return show("coverage");
+  if (op === "replace" && screen === "coverage") {
+    relayQuote = { type: "relay", target: p.sector, replace: +value };
+    return show("transfer");
+  }
+  if (command === "connect" && screen === "transfer") return action(relayQuote, "coverage");
   if (command === "copyCodes") return copyCodes();
   if (["recover", "backups", "login"].includes(command)) {
     const name = token
@@ -1085,7 +1128,7 @@ document.addEventListener("keydown", (e) => {
     !e.metaKey &&
     !e.altKey &&
     !e.target.closest("input, textarea, select, [contenteditable]") &&
-    !["codes", "review", "risk", "backups"].includes(screen)
+    !["codes", "review", "transfer", "risk", "backups"].includes(screen)
   ) {
     e.preventDefault();
     help(currentTopic());

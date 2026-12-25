@@ -1,3 +1,4 @@
+import { isLive } from "./intel.js?v=9";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -5,11 +6,12 @@ export function trafficPanel(state, id) {
   const contacts = state.traffic?.[id];
   if (!contacts?.length) return "";
   const p = state.player;
+  const live = p.sector === id || isLive(state.intel?.[id]);
   const rows = contacts.map((ship) => {
     const { good, item, qty, pay } = ship.offer;
     const next = ship.destination === null ? "Uncharted" : "Sector " + ship.destination;
     const minutes = Math.ceil((ship.departAt - state.serverTime) / 60_000);
-    const departure = p.sector === id && minutes > 0 ? " · " + minutes + " min" : "";
+    const departure = live && minutes > 0 ? " · " + minutes + " min" : "";
     const local = p.sector === id && !state.hostile;
     const ready = local && !ship.claimed && p.cargo[good] >= qty;
     const action = ready ? "Sell" : local ? "Bring" : "Wants";
@@ -19,11 +21,11 @@ export function trafficPanel(state, id) {
     const detail =
       img(ship.asset) +
       `<span><b>${ship.name}</b> · ${ship.role}
-        <small>${order}</small><small>${p.sector === id ? "Next stop" : "Reported course"} · ${next}${departure}</small></span>`;
+        <small>${order}</small><small>${live ? "Next stop" : "Reported course"} · ${next}${departure}</small></span>`;
     if (ready)
       return button("contact-" + ship.id, detail + icon("arrow-left-right", 16), "job wide secondary");
     if (local && !ship.claimed) return button("source-" + good, detail + icon("route", 16), "job wide");
     return `<div class="job wide row">${detail}</div>`;
   });
-  return `<section class="routes"><h3>${icon("satellite-dish", 17)}${p.sector === id ? "Civilian ships" : "Civilian sightings"}<small>${contacts.length}</small></h3>${rows.join("")}</section>`;
+  return `<section class="routes"><h3>${icon("satellite-dish", 17)}${live ? "Civilian ships" : "Civilian sightings"}<small>${contacts.length}</small></h3>${rows.join("")}</section>`;
 }

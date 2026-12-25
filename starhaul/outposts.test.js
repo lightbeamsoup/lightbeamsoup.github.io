@@ -67,8 +67,8 @@ test("outposts follow terrain and remain independent of colonies, ports and belt
   a.move(10);
   a.act("build");
   a.move(11);
-  a.reject("build");
-  b.move(11);
+  a.act("build");
+  b.move(12);
   b.p.credits = 0;
   b.reject("build");
 });
@@ -186,4 +186,34 @@ test("panel actions reflect ownership, remote access, stock and available cargo 
   b.move(belt);
   b.act("build");
   assert.match(outpostPanel(b.state(), belt), /data-do="outpost-take-0-1"/);
+});
+
+test("each operator can build three mines and three trading posts in separate sectors", () => {
+  const { world, pilot } = fixture();
+  const ids = (mine) => sectors.filter((s) => s?.id > 7 && (s.kind === "belt") === mine).map((s) => s.id);
+  const mines = ids(true),
+    posts = ids(false);
+  const a = pilot("Nova", mines[0]),
+    b = pilot("Jet", posts[3]);
+  a.p.credits = 50000;
+  for (const id of [...mines.slice(0, 3), ...posts.slice(0, 3)]) {
+    a.move(id);
+    assert.doesNotMatch(outpostPanel(a.state(), id), /outpost-build[^>]*disabled/);
+    a.act("build");
+  }
+  assert.equal(a.p.credits, 35000);
+  assert.equal(Object.keys(world.outposts).length, 6);
+  for (const [id, kind] of [
+    [mines[3], "post"],
+    [posts[3], "mine"],
+  ]) {
+    a.move(id);
+    const panel = outpostPanel(a.state(), id);
+    assert.match(panel, /3 of 3/);
+    assert.match(panel, /outpost-build[^>]*disabled/);
+    a.reject({ ...a.command("build"), owner: "Jet", kind });
+    b.move(id);
+    b.act("build");
+    assert.equal(b.site().owner, "Jet");
+  }
 });

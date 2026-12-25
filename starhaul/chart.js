@@ -1,9 +1,9 @@
 import { defensesAt } from "./defenses.js?v=7";
-import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=7";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=9";
 import { planetKeys } from "./colonies.js?v=7";
 import { port } from "./ports.js?v=7";
 import { region, wormhole } from "./regions.js";
-import { observationLabel } from "./intel.js?v=7";
+import { observationLabel } from "./intel.js?v=9";
 import { icon } from "./icons.js";
 
 export const planet = (id, known = true) =>
@@ -106,7 +106,7 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
   const traffic = state.traffic?.[id] || [];
   const danger = here ? state.hostile?.name : report?.enemy || (state.threats.includes(id) ? "Raider" : "");
   const method = report?.method;
-  const survey = !here && (method === "scan" || method === "probe") ? method : "";
+  const survey = !here && ["scan", "probe", "relay"].includes(method) ? method : "";
   const distance = distances.has(id) ? jumps(distances.get(id)) + " by lane" : "No known lane route";
   lines.push(
     [services[type] || "Mining belt", here ? "Your ship" : distance, shared.has(id) && "Shared chart"]
@@ -123,7 +123,8 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
     const legs = mapped.has(exit) ? route({ sector: id }, exit, state.chart).length - 1 : 0;
     if (legs > 0) lines.push("Between endpoints · " + jumps(legs) + " by lane");
   }
-  if (!here && report) {
+  if (method === "relay") lines.push(observationLabel(report, state.serverTime));
+  else if (!here && report) {
     const when = Number.isFinite(report.at) ? new Date(report.at).toUTCString().slice(5, 22) + " UTC" : "";
     lines.push("Last report · " + when, observationLabel(report, state.serverTime));
   } else if (!here) lines.push(danger || traffic.length ? "Last known contacts" : "No report yet");
@@ -172,13 +173,14 @@ function markers(info, here, detailed, compact) {
   let marks = "";
   if (here && danger) marks += '<img class="raider" src="assets/raider.png" alt="">';
   if (contacts.length) {
-    const clock = !here
+    const dated = !here && survey !== "relay";
+    const clock = dated
       ? `<span class="report-age">${icon("clock-3", 12)}${!compact && contacts.length < 3 ? age : ""}</span>`
       : "";
-    marks += `<span class="map-contacts ${here ? "" : "ghost"}">${clock}${contacts.join("")}</span>`;
+    marks += `<span class="map-contacts ${dated ? "ghost" : ""}">${clock}${contacts.join("")}</span>`;
   }
   if (survey)
-    marks += `<span class="survey-mark">${icon(survey === "probe" ? "satellite-dish" : "radar", 14)}</span>`;
+    marks += `<span class="survey-mark">${icon(survey === "relay" ? "radio" : survey === "probe" ? "satellite-dish" : "radar", 14)}</span>`;
   if (site)
     marks += `<span class="site-mark">${badge(site.type === "mine" ? "rig-badge" : "post-badge")}</span>`;
   if (colonies)
@@ -249,6 +251,7 @@ function legendKey() {
     ${row('<b class="ally-contact">' + icon("users", 16) + "</b>", "Friendly pilot")}
     ${row('<b class="rival-contact">' + icon("crosshair", 16) + "</b>", "Rival pilot")}
     ${row(badge("traffic-badge"), "Civilian ship")}${row(icon("clock-3", 15), "Last sighting")}
+    ${row('<b class="relay">' + icon("radio", 16) + "</b>", "Live sector")}
     <p>Dashed contact badges show past sightings. Hover or hold a sector for its report time.</p>
     <h3>Navigation</h3>
     ${row('<b class="probe">' + icon("satellite-dish", 16) + "</b>", "Probed")}

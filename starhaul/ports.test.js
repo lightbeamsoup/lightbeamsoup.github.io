@@ -147,22 +147,24 @@ test("hull plating on an older ship reduces raider damage and caps at three leve
   assert.equal(p.hull, 100 - original + 6);
 });
 
-test("older pilots keep their installation locations without leaking unobserved data", () => {
+test("older pilots get live coverage from existing installations without scouting", () => {
   const { p, w, act } = flight(4);
   act("jump", { to: 8 });
   act("found", { name: "Antares" });
   act("outpost", { op: "build", target: 8 });
   act("jump", { to: 4 });
+  delete p.relays;
   delete p.intel;
   delete p.scouted;
   const state = view(p, w, now);
-  assert.deepEqual(state.unreportedSites, [8]);
+  assert.deepEqual(state.unreportedSites, []);
   assert.deepEqual(state.player.colonies, [8]);
-  assert.ok(!state.outposts[8] && !state.planets[8] && !state.markets[8]);
-  act("probe", { to: 8 });
-  const refreshed = view(p, w, now);
-  assert.deepEqual(refreshed.unreportedSites, []);
-  assert.equal(refreshed.planets[8].name, "Antares");
-  assert.equal(refreshed.outposts[8].type, "post");
-  assert.ok(!("cash" in refreshed.outposts[8]));
+  assert.deepEqual(state.coverage.active, [8]);
+  assert.equal(state.intel[8].method, "relay");
+  assert.deepEqual(state.intel[8].sources, { colony: true, post: true });
+  assert.equal(state.planets[8].name, "Antares");
+  assert.equal(state.outposts[8].cash, 0);
+  assert.ok(state.markets[8]);
+  assert.equal(p.intel, undefined);
+  assert.equal(state.intel[9], undefined);
 });

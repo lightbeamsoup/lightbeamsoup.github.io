@@ -915,6 +915,132 @@ test("remote presence hides positions and wanted sectors follow the observer's l
   assert.equal(outsider.intel[4], undefined);
 });
 
+test("a second-orbit colony relays the whole sector while scouts retain dated observations", async (t) => {
+  const { owner, arrive, act, advance, attempt, ok, state } = await frontierColony(t);
+  const founder = await arrive("Orbiter");
+  await act(founder, { type: "found", name: "Moon" });
+  await act(founder, { type: "jump", to: 4 });
+  const scout = await ok("/register", { ...account, name: "Lookout" });
+  await act(scout, { type: "probe", to: 8 });
+  advance(20 * 60 * 1000);
+  await act(owner, { type: "deploy", unit: "fighters", qty: 1 });
+  await act(owner, { type: "buy", good: 0, qty: 4, price: owner.markets[8][0].buy });
+  await act(owner, { type: "jump", to: 4 });
+  const live = await state(founder);
+  assert.equal(live.intel[8].method, "relay");
+  assert.equal(live.intel[8].by, founder.name);
+  assert.equal(live.intel[8].at, live.serverTime);
+  assert.deepEqual(live.intel[8].pilots, []);
+  assert.deepEqual(live.intel[4].pilots, [owner.name]);
+  assert.equal(live.markets[8][0].stock, scout.markets[8][0].stock - 4);
+  assert.equal(live.planets[8].defense.fighters, 1);
+  assert.ok(live.planets[1032].cash > 0);
+  assert.equal((await attempt(founder, { type: "collect", target: 8, planet: 1032 })).status, 400);
+  assert.deepEqual(live.player, founder.player);
+  assert.equal(live.version, founder.version);
+  const stale = await state(scout);
+  assert.deepEqual(stale.intel[8], scout.intel[8]);
+  assert.deepEqual(stale.markets[8], scout.markets[8]);
+  assert.deepEqual(stale.planets[8], scout.planets[8]);
+  assert.equal(stale.planets[1032].cash, 0);
+});
+
+test("a trading post relays private sales to its operator without republishing them to the crew", async (t) => {
+  const { owner, arrive, act, advance, attempt, ok, state } = await frontierColony(t);
+  const trader = await arrive("Trader");
+  const crew = await ok("/register", { ...account, name: "Mate" });
+  const post = { type: "outpost", target: 8 };
+  await act(trader, { type: "buy", good: 0, qty: 1, price: trader.markets[8][0].buy });
+  await act(trader, { ...post, op: "build" });
+  await act(trader, { ...post, op: "list", revision: trader.outposts[8].revision, good: 0, qty: 1 });
+  await act(trader, { type: "social", op: "create", name: "Couriers" });
+  const corp = trader.social.corp.id;
+  await act(trader, { type: "social", op: "invite", corp, target: crew.name });
+  await act(crew, { type: "social", op: "accept", target: corp });
+  await act(trader, { type: "social", op: "share", corp, enabled: true });
+  const { revision, prices } = trader.outposts[8];
+  await act(trader, { type: "jump", to: 4 });
+  const snapshot = await state(crew);
+  assert.equal(snapshot.intel[8].method, "visit");
+  assert.equal(snapshot.outposts[8].stock[0], 1);
+  advance(12000);
+  await act(owner, { ...post, op: "buy", revision, good: 0, qty: 1, price: prices[0] });
+  const live = await state(trader);
+  assert.equal(live.intel[8].method, "relay");
+  assert.deepEqual(live.intel[8].pilots, [owner.name]);
+  assert.equal(live.outposts[8].stock[0], 0);
+  assert.equal(live.outposts[8].cash, prices[0]);
+  const collect = { ...post, op: "collect", revision: live.outposts[8].revision };
+  assert.equal((await attempt(trader, collect)).status, 400);
+  assert.equal(owner.outposts[8].cash, undefined);
+  await act(owner, { type: "jump", to: 4 });
+  assert.equal(owner.intel[8].method, "relay");
+  assert.equal(owner.outposts[8].stock[0], 0);
+  assert.equal(owner.outposts[8].cash, undefined);
+  assert.deepEqual((await state(trader)).intel[8].pilots, []);
+  const dated = await state(crew);
+  assert.deepEqual(dated.intel[8], snapshot.intel[8]);
+  assert.deepEqual(dated.outposts[8], snapshot.outposts[8]);
+  assert.equal(dated.outposts[8].cash, undefined);
+  await act(trader, { type: "jump", to: 8 });
+  assert.equal(trader.intel[8].method, "local");
+  await act(trader, collect);
+  assert.equal(trader.player.credits, live.player.credits + prices[0]);
+});
+
+test("an asteroid mine relays ore production and returning raiders without enabling remote loading", async (t) => {
+  const { owner, act, advance, attempt, state } = await frontierColony(t);
+  await act(owner, { type: "jump", to: 4 });
+  await act(owner, { type: "jump", to: 9 });
+  await act(owner, { type: "fight" });
+  const mine = { type: "outpost", target: 9 };
+  await act(owner, { ...mine, op: "build" });
+  await act(owner, { type: "jump", to: 4 });
+  assert.equal(owner.outposts[9].stock[0], 1);
+  assert.equal(owner.intel[9].enemy, null);
+  advance(2 * 60 * 60 * 1000);
+  const live = await state(owner);
+  assert.equal(live.intel[9].method, "relay");
+  assert.ok(live.intel[9].enemy);
+  assert.ok(live.threats.includes(9));
+  assert.equal(live.outposts[9].stock[0], 2);
+  const take = { ...mine, op: "take", revision: live.outposts[9].revision, good: 0, qty: 1 };
+  assert.equal((await attempt(owner, take)).status, 400);
+  assert.deepEqual((await state(owner)).player, owner.player);
+});
+
+test("two tabs competing for a tenth sector commit one free relay handoff", async (t) => {
+  const { db, ok, send, race } = service(t);
+  const first = await ok("/register", account);
+  db.prepare("UPDATE players SET ship=json_set(ship,'$.torpedoes',10) WHERE name=?").run(first.name);
+  const act = async (action) =>
+    Object.assign(first, await ok("/action", { version: first.version, action }, first.token));
+  for (const to of [4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
+    await act({ type: "jump", to });
+    if (first.hostile) await act({ type: "evade" });
+    if (to >= 8) await act({ type: "found", name: "Moon " + to });
+  }
+  const second = await ok("/login", account);
+  assert.deepEqual(second.coverage.active, [8, 9, 10, 11, 12, 13, 14, 15, 16]);
+  const replace = (tab) => (tab === first ? 8 : 9);
+  const submit = (tab) => {
+    const action = { type: "relay", target: 17, replace: replace(tab) };
+    return send("/action", { version: tab.version, action }, tab.token);
+  };
+  const [winner, loser] = await compete(race, [first, second], submit);
+  assert.equal((await submit(loser)).status, 409);
+  const saved = await ok("/state", undefined, loser.token);
+  assert.equal(saved.version, first.version + 1);
+  assert.deepEqual(
+    saved.coverage.active,
+    first.coverage.active.map((id) => (id === replace(winner) ? 17 : id)),
+  );
+  assert.equal(saved.intel[replace(winner)].method, "archive");
+  assert.equal(saved.intel[replace(loser)].method, "relay");
+  assert.equal(saved.turns, first.turns);
+  assert.deepEqual({ ...saved.player, log: first.player.log }, first.player);
+});
+
 test("only one competing fifth planet commits and its garrison stays separate", async (t) => {
   const { owner, arrive, act, attempt, state, race } = await frontierColony(t);
   const found = (name) => ({ type: "found", name });

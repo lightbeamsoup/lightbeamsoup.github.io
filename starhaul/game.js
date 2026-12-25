@@ -1,3 +1,4 @@
+import { coverageFor, switchRelay } from "./relays.js";
 import { escortPreview, resolveEscort, fighterCap, fitBay } from "./escorts.js";
 import { configureRegions, hasRaider, region, wormhole } from "./regions.js";
 import { fastestCourse } from "./courses.js";
@@ -5,9 +6,9 @@ import { shipLoss, reclaimShip } from "./recovery-yard.js";
 import { demand, exportsAt, targetStock } from "./commerce.js";
 import { configurePorts, checkService, rescue } from "./ports.js?v=7";
 import { planetKey } from "./planets.js?v=7";
-import { observe, sensorView } from "./intel.js?v=7";
+import { observe, sensorView } from "./intel.js?v=9";
 import { friendly, socialView, socialAction, updateChart } from "./social.js?v=7";
-import { outpostAction, outpostView } from "./outposts.js";
+import { outpostAction, outpostView } from "./outposts.js?v=9";
 import { contact, trafficView } from "./traffic.js?v=7";
 import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=7";
 import {
@@ -321,16 +322,25 @@ const instruments = {
   traffic: trafficView,
   colonies: planetView,
   outpost: outpostView,
+  contract,
 };
-function knownChart(player, social) {
-  return [...new Set([...player.mapped, ...(player.scouted ?? []), ...social.shared])];
+function knownChart(player, social, coverage) {
+  return [
+    ...new Set([
+      ...player.mapped,
+      ...(player.scouted ?? []),
+      ...social.shared,
+      ...Object.keys(coverage.sites).map(Number),
+    ]),
+  ];
 }
 
 export function view(player, world, now, pilot = "Guest", directory = []) {
   const social = socialView(player, world, now, pilot);
-  const chart = knownChart(player, social);
-  const sensors = sensorView(player, world, now, pilot, chart, social, directory, instruments);
-  const { intel: privateRecords, ...publicShip } = player;
+  const coverage = coverageFor(player, world, pilot);
+  const chart = knownChart(player, social, coverage);
+  const sensors = sensorView(player, world, now, pilot, chart, social, directory, instruments, coverage);
+  const { intel: privateRecords, relayArchive, relays, ...publicShip } = player;
   const sightings = new Map();
   for (const [id, report] of Object.entries(sensors.intel))
     for (const name of report.pilots) sightings.set(name, +id);
@@ -339,6 +349,7 @@ export function view(player, world, now, pilot = "Guest", directory = []) {
     chart,
     social,
     ...sensors,
+    coverage,
     bulletin: world.bulletin || [],
     reports: world.reports?.["@" + pilot] ?? [],
     serverTime: now,
@@ -378,12 +389,16 @@ export function plotFlight(p, target, chart = p.mapped) {
 
 export function apply(p, w, a, now, pilot = "Guest", directory = []) {
   const before = p.sector;
+  const building = a.type === "found" || (a.type === "outpost" && a.op === "build");
+  const previous = building ? coverageFor(p, w, pilot).active : null;
   runCommand(p, w, a, now, pilot, directory);
+  if (building) p.relays = coverageFor({ relays: previous }, w, pilot).active;
   if (a.type === "travel") return; // Each successful leg records its own visit.
   p.intel ??= {};
   if (before !== p.sector)
     p.intel[before] = { ...observe(w, before, now, "visit", directory, pilot, instruments), departed: true };
   p.intel[p.sector] = observe(w, p.sector, now, "visit", directory, pilot, instruments);
+  if (p.relayArchive) delete p.relayArchive[p.sector];
 }
 
 export function probePath(p, to) {
@@ -427,6 +442,15 @@ function runCommand(p, w, a, now, pilot, directory) {
   }
   checkService(id, a.type);
   switch (a.type) {
+    case "relay": {
+      switchRelay(p, w, pilot, a);
+      // Save the last received report privately. Crew members retain the
+      // last actual visit or scan, never a snapshot of a private feed.
+      p.relayArchive ??= {};
+      p.relayArchive[a.replace] = observe(w, a.replace, now, "archive", directory, pilot, instruments);
+      log("Live coverage moved from " + sectors[a.replace].name + " to " + here.name + ".");
+      break;
+    }
     case "escort":
       requireRule(typeof a.enabled === "boolean" && !!p.escort !== a.enabled, "Check your escort order.");
       p.escort = a.enabled;
@@ -475,6 +499,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       for (const target of targets) {
         if (!p.mapped.includes(target) && !p.scouted.includes(target)) p.scouted.push(target);
         p.intel[target] = observe(w, target, now, a.type, directory, pilot, instruments);
+        if (p.relayArchive) delete p.relayArchive[target];
       }
       updateChart(p, w, pilot);
       log(
@@ -678,7 +703,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       break;
     }
     case "travel": {
-      const chart = knownChart(p, socialView(p, w, now, pilot));
+      const chart = knownChart(p, socialView(p, w, now, pilot), coverageFor(p, w, pilot));
       const course = a.via === true ? plotFlight(p, a.to, chart) : null;
       const path = course?.path ?? route(p, a.to, chart);
       const cost = course?.turns ?? (path.length - 1) * ships[p.ship].turns;

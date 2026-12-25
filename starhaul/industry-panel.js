@@ -7,7 +7,7 @@ import {
   defenses,
   equipment,
 } from "./defenses.js?v=7";
-import { ships } from "./game.js?v=7";
+import { ships } from "./game.js?v=9";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 

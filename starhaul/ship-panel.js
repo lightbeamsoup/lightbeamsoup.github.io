@@ -1,3 +1,4 @@
+import { relayLink } from "./relay-panel.js?v=9";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 import {
@@ -11,11 +12,11 @@ import {
   ships,
   upgrades,
   upgradeCost,
-} from "./game.js?v=7";
+} from "./game.js?v=9";
 import { fighterCap } from "./escorts.js";
 import { port } from "./ports.js?v=7";
-import { escortPanel, gates, shipButton } from "./flight-panel.js?v=8";
-import { fuelPanel, isBase, isYard, portBanner, routeLink, stockPanel, surveyPanel } from "./services.js?v=8";
+import { escortPanel, gates, shipButton } from "./flight-panel.js?v=9";
+import { fuelPanel, isBase, isYard, portBanner, routeLink, stockPanel, surveyPanel } from "./services.js?v=9";
 
 export const shipSections = {
   overview: ["Overview", "rocket", "fuel"],
@@ -128,7 +129,7 @@ export function shipPanel(state, section, ferry) {
     upgrades: () => upgradeList(state),
     supplies: () => serviceAccess(state, "base") + stockPanel(state),
     fleet: () => fleet(state),
-    sensors: () => surveyPanel(state) + gates(state),
+    sensors: () => relayLink(state) + surveyPanel(state) + gates(state),
   };
   return `<div class="ship-tabs" role="group" aria-label="Ship menu">${controls}</div>
     ${portBanner(state.player)}

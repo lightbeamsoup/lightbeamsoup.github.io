@@ -472,6 +472,20 @@
   bottom: 79%;
   left: 77%;
 }
-#nodes .node:not(.here) :is(.site-mark, .colony-mark) {
+#nodes .node:not(.here, .relay) :is(.site-mark, .colony-mark) {
   border-style: dashed;
+}
+
+.node.relay {
+  --survey: var(--mint);
+}
+.key .relay {
+  color: var(--mint);
+}
+.node.relay .map-contacts {
+  border-color: #388d81;
+  background: #102938;
+}
+.overview.relay .node-label .map-port {
+  box-shadow: 0 0 0 1px var(--mint);
 }

@@ -18,7 +18,7 @@ export function observe(world, id, now, method, directory, pilot, rules) {
   return result;
 }
 
-export function sensorView(player, world, now, pilot, chart, social, directory, rules) {
+export function sensorView(player, world, now, pilot, chart, social, directory, rules, coverage) {
   const visible = new Set(chart);
   const location = player.sector;
   const reports = new Map();
@@ -31,12 +31,20 @@ export function sensorView(player, world, now, pilot, chart, social, directory, 
     }
   }
   consider(pilot, player.intel);
+  consider(pilot, player.relayArchive);
   for (const other of directory) {
     if (other.name === pilot || !social.friends.includes(other.name)) continue;
     // Corporation mates refresh already known sectors automatically. Direct
     // allies only contribute when they have opted in to sharing their charts.
     if (!social.corp.members.includes(other.name) && !world.social.charts["@" + other.name]) continue;
     consider(other.name, typeof other.intel === "string" ? JSON.parse(other.intel) : other.intel);
+  }
+  // Build each live report from this request's world and roster. Nothing
+  // from a remote installation is written back into a shareable chart.
+  for (const id of coverage.active) {
+    if (id === location) continue;
+    reports.delete(id); // Reinsert after dated reports so live observations win timestamp ties.
+    reports.set(id, { report: observe(world, id, now, "relay", directory, pilot, rules), by: pilot });
   }
   reports.set(location, {
     report: observe(world, location, now, "local", directory, pilot, rules),
@@ -58,6 +66,10 @@ export function sensorView(player, world, now, pilot, chart, social, directory, 
   for (const [id, { report: r, by }] of reports) {
     const { at, method } = r;
     intel[id] = { at, by, method, pilots: [], enemy: r.enemy ?? null };
+    if (method === "relay") {
+      intel[id].sources = coverage.sites[id];
+      intel[id].job = rules.contract(id, world, now);
+    }
     if (r.stock) markets[id] = r.stock.map((stock, i) => rules.quote(stock, i, id));
     if (r.enemy) threats.push(id);
     if (r.planets) Object.assign(planets, r.planets);
@@ -72,24 +84,33 @@ export function sensorView(player, world, now, pilot, chart, social, directory, 
       ...ship,
       destination: visible.has(ship.destination) ? ship.destination : null,
     });
-  // The only live commercial balance is the owner's local post. Shared
-  // snapshots never contain posted funds or any pilot's inventory.
-  if (outposts[location])
-    outposts[location] = rules.outpost({ mapped: [location] }, world, now, pilot, rules.sectors)[location];
-  if (rules.sectors[location].kind === "belt")
-    mines[location] = Math.max(0, Math.ceil(((world.mines[location] || 0) - now) / 1000));
+  // Add private balances only after merging public observations.
+  const live = new Set([location, ...coverage.active]);
+  Object.assign(outposts, rules.outpost({ mapped: [...live] }, world, now, pilot, rules.sectors));
+  for (const id of live) {
+    if (rules.sectors[id].kind === "belt")
+      mines[id] = Math.max(0, Math.ceil(((world.mines[id] || 0) - now) / 1000));
+  }
   for (const id of chart) if (world.claims[id]) claims[id] = world.claims[id];
-  // Pilots with older saves still know the locations of their installations.
-  // Do not invent a visit timestamp or reveal current stock and production.
+  // Older saves can have more installations than live slots and no saved visits.
   const unreportedSites = Object.keys(world.outposts ?? {})
     .filter((id) => world.outposts[id].owner === pilot && !outposts[id])
     .map(Number);
   return { intel, markets, claims, mines, threats, traffic, planets, outposts, unreportedSites };
 }
 
+export const isLive = (report) => report?.method === "local" || report?.method === "relay";
+
+export function sourceLabel(sites) {
+  return [sites.colony && "Colony", sites.mine && "Asteroid mine", sites.post && "Trading post"]
+    .filter(Boolean)
+    .join(" + ");
+}
+
 export function observationLabel(report, now) {
   if (!report) return "No report yet";
   if (report.method === "local") return "Live · Your sector";
+  if (report.method === "relay") return "Live · " + sourceLabel(report.sources);
   const seconds = Math.max(0, Math.floor((now - report.at) / 1000));
   const age =
     seconds < 60
@@ -99,6 +120,6 @@ export function observationLabel(report, now) {
         : seconds < 86400
           ? Math.floor(seconds / 3600) + "h"
           : Math.floor(seconds / 86400) + "d";
-  const method = { visit: "Visit", scan: "Scan", probe: "Probe" }[report.method];
+  const method = { visit: "Visit", scan: "Scan", probe: "Probe", archive: "Last feed" }[report.method];
   return method + " · " + report.by + " · " + age + " ago";
 }

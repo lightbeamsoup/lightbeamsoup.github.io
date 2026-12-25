@@ -1,5 +1,6 @@
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=7";
-import { buildPrices, oreHours, outpostLimit, siteType, storage } from "./outposts.js";
+import { isLive } from "./intel.js?v=9";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=9";
+import { buildPrices, oreHours, siteLimits, siteType, storage } from "./outposts.js?v=9";
 import { button, go, img, money } from "./ui.js";
 
 function listings(site, p, owner, here, free) {
@@ -41,6 +42,7 @@ export function outpostPanel(state, id) {
   if (id <= 7 || !(state.chart ?? p.mapped).includes(id))
     return "<p>Explore beyond the core to find an outpost site.</p>";
   const here = p.sector === id;
+  const live = here || isLive(state.intel?.[id]);
   const site = state.outposts?.[id];
   const type = siteType(sectors[id]);
   const mine = type === "mine";
@@ -57,17 +59,18 @@ export function outpostPanel(state, id) {
       : "";
   if (!site) {
     const cost = buildPrices[type];
-    const count =
-      Object.values(state.outposts ?? {}).filter((s) => s.owner === state.name).length +
-      (state.unreportedSites?.length ?? 0);
+    const count = state.coverage
+      ? Object.values(state.coverage.sites).filter((s) => s[type]).length
+      : Object.values(state.outposts ?? {}).filter((s) => s.owner === state.name && s.type === type).length;
+    const limit = siteLimits[type];
     const desc = mine
       ? `Start with 1 iron ore. The drill adds 1 every ${oreHours} hours, even offline. Return here to load up to ${storage.mine} ore.`
       : `List up to ${storage.post} cargo units at fixed prices. Other pilots can buy while you’re offline. Return to withdraw goods or collect sale proceeds.`;
     return (
       head +
       `<p>${desc}</p>${solo}
-      <p class="muted">One outpost per sector. You operate ${count} of ${outpostLimit}. No colony required.</p>
-      ${here ? button("outpost-build", "Build " + (mine ? "mine" : "trading post") + " · " + money(cost), "primary wide", p.credits < cost || count >= outpostLimit) : travel}`
+      <p class="muted">One outpost per sector. You operate ${count} of ${limit} ${mine ? "asteroid mines" : "trading posts"}. No colony required.</p>
+      ${here ? button("outpost-build", "Build " + (mine ? "mine" : "trading post") + " · " + money(cost), "primary wide", p.credits < cost || count >= limit) : travel}`
     );
   }
   if (mine) {
@@ -77,7 +80,7 @@ export function outpostPanel(state, id) {
     return (
       head +
       `<div class="row basic">Stored iron ore<b>${ore} / ${storage.mine}</b></div>
-      <p>Produces 1 iron ore every ${oreHours} hours. ${!here ? "Visit for current inventory." : site.nextAt ? "Next unit in " + minutes + " min." : "Storage is full."}</p>
+      <p>Produces 1 iron ore every ${oreHours} hours. ${!live ? "Visit for current inventory." : site.nextAt ? "Next unit in " + minutes + " min." : "Storage is full."}</p>
       ${
         !owner
           ? '<p class="muted">Only the operator can load ore. You can still mine the belt.</p>'
@@ -100,7 +103,9 @@ export function outpostPanel(state, id) {
       ${
         here
           ? button("outpost-collect", "Collect " + money(site.cash), "primary wide", !site.cash)
-          : `<p>Visit to check and collect sale proceeds.</p>`
+          : live
+            ? `<p>Sales balance · <b>${money(site.cash)}</b>. Visit to collect.</p>`
+            : `<p>Visit to check and collect sale proceeds.</p>`
       }`
       : "<p>Buy directly from the operator at fixed prices. The local port trades separately.</p>") +
     (!here ? travel : "") +

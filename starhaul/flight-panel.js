@@ -1,10 +1,10 @@
 import { region, wormhole } from "./regions.js";
 import { exportsAt } from "./commerce.js";
-import { observationLabel } from "./intel.js?v=7";
+import { observationLabel } from "./intel.js?v=9";
 import { fighterCap, escortPreview } from "./escorts.js";
 import { reclaimCost } from "./recovery-yard.js";
-import { wormholeIcon } from "./chart.js?v=7";
-import { fuelCost, goods, sectors, ships, lastStandTurns } from "./game.js?v=7";
+import { wormholeIcon } from "./chart.js?v=9";
+import { fuelCost, goods, sectors, ships, lastStandTurns } from "./game.js?v=9";
 import { button, go, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 

@@ -64,8 +64,8 @@ async function state(db, hash) {
       )
       .bind(now - ONLINE_MS, now),
     db.prepare("SELECT name,credits,mapped FROM players ORDER BY credits DESC,id LIMIT 25"),
-    // Coordinates never go straight to the browser. Only currently shared
-    // crew records can supply remote details in the filtered pilot view.
+    // Only local and active owner feeds expose current coordinates. Other
+    // sectors rely on stored personal and shared reports.
     db.prepare("SELECT name,sector,json_extract(ship,'$.intel') AS intel FROM players ORDER BY name"),
   ]);
   const { ship, data, name, version, season } = requirePilot(current.results[0]);

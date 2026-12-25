@@ -1,4 +1,4 @@
-export const outpostLimit = 3;
+export const siteLimits = { mine: 3, post: 3 };
 export const buildPrices = { mine: 3000, post: 2000 };
 export const storage = { mine: 12, post: 40 };
 export const oreHours = 2;
@@ -51,9 +51,12 @@ export function outpostAction(p, w, a, now, pilot, sectors, capacity) {
   const site = w.outposts?.[id];
   if (a.op === "build") {
     check(!site, "A pilot already operates an outpost here.");
-    const owned = Object.values(w.outposts ?? {}).filter((s) => s.owner === pilot).length;
-    check(owned < outpostLimit, "You already operate three outposts.");
     const type = siteType(sectors[id]);
+    const owned = Object.values(w.outposts ?? {}).filter((s) => s.owner === pilot && s.type === type).length;
+    check(
+      owned < siteLimits[type],
+      type === "mine" ? "You already operate three mines." : "You already operate three trading posts.",
+    );
     const cost = buildPrices[type];
     check(p.credits >= cost, "Not enough credits to build this outpost.");
     const name = sectors[id].name + (type === "mine" ? " Mine" : " Exchange");

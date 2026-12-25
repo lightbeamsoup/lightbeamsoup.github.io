@@ -195,3 +195,87 @@ button.danger {
     gap: 5px;
   }
 }
+
+.relay-link,
+.relay-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid #276357;
+  background: linear-gradient(115deg, #103139, #122437);
+  color: var(--mint);
+  text-align: left;
+}
+.relay-link:hover:not(:disabled) {
+  background: #164550;
+}
+.relay-link span,
+.relay-row button.wide span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.relay-link small {
+  color: #bfdaea;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.relay-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.relay-row button.wide {
+  padding: 11px 2px;
+  text-align: left;
+  gap: 10px;
+  font-size: 14px;
+  min-width: 0;
+}
+.relay-row button.wide:hover {
+  background: #1a2138;
+}
+.relay-row img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.relay-row small {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.relay-row button.wide > small {
+  max-width: 32%;
+  overflow-wrap: anywhere;
+}
+.relay-row .connected {
+  color: var(--mint);
+}
+.relay-row .secondary {
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.relay-row .relay-contacts {
+  color: #ffc082;
+}
+.swap-hint {
+  padding-left: 10px;
+  border-left: 2px solid var(--cyan);
+}
+@media (max-width: 430px) {
+  .relay-row button.wide {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .relay-row button.wide:has(+ button) > .connected {
+    display: none;
+  }
+  .relay-row img {
+    width: 25px;
+    height: 25px;
+  }
+}

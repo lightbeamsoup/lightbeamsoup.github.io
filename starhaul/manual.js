@@ -1,8 +1,8 @@
-import { topics } from "./manual-topics.js";
-import { serviceDestination } from "./services.js?v=8";
+import { topics } from "./manual-topics.js?v=9";
+import { serviceDestination } from "./services.js?v=9";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
-import { ships } from "./game.js?v=7";
+import { ships } from "./game.js?v=9";
 import { fighterCap } from "./escorts.js";
 import { worldClasses } from "./worlds.js";
 import { planetIcon } from "./creation.js";
@@ -31,6 +31,11 @@ const guides = {
     "turns",
     "travel probes routes warp exploration sector map reset time intel scanner sensors",
     ["ship-sensors", "Open sensors"],
+  ],
+  coverage: [
+    "post-badge",
+    "relay reports monitor live coverage remote holdings sectors feeds switch",
+    ["coverage", "Live sectors"],
   ],
   trade: [
     "cargo",

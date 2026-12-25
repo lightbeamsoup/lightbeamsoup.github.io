@@ -10,12 +10,12 @@ import {
   ships,
   resupplyCost,
   repairCost,
-} from "./game.js?v=7";
+} from "./game.js?v=9";
 import { port, rescueCost } from "./ports.js?v=7";
 import { torpedoPrice } from "./colonies.js?v=7";
 import { button, img, money, go } from "./ui.js";
 import { icon } from "./icons.js";
-import { observationLabel } from "./intel.js?v=7";
+import { isLive, observationLabel } from "./intel.js?v=9";
 
 export const portNames = { hub: "Haven hub", base: "Military base", yard: "Shipyard", trade: "Trading port" };
 export const isBase = (id) => ["base", "hub"].includes(port(id));
@@ -25,7 +25,7 @@ export function reportStamp(state, id) {
   const report = state.intel?.[id];
   if (!report) return '<div class="stamp missing">No report · Visit or scout to update</div>';
   const date = new Date(report.at);
-  return `<time class="stamp ${report.method === "local" ? "local" : ""}" datetime="${date.toISOString()}" title="${date.toLocaleString()}">${icon("satellite-dish", 14)} ${observationLabel(report, state.serverTime)}</time>`;
+  return `<time class="stamp ${isLive(report) ? "local" : ""}" datetime="${date.toISOString()}" title="${date.toLocaleString()}">${icon("satellite-dish", 14)} ${observationLabel(report, state.serverTime)}</time>`;
 }
 
 function nearest(state, available) {
@@ -137,7 +137,7 @@ export function surveyPanel(state) {
 export function intelControls(state, id) {
   const p = state.player;
   const local = id === p.sector;
-  if (state.hostile) return "";
+  if (state.hostile || state.intel?.[id]?.method === "relay") return "";
   const next = sectors[p.sector].links.includes(id);
   const scan =
     p.scanner && (local || next)
