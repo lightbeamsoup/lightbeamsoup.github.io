@@ -99,7 +99,7 @@ export function escortPanel(p, atYard = false) {
    ${atYard && p.reserveFighters ? button("reload", "Load reserves · " + p.reserveFighters + " stored", "secondary wide", p.fighters >= cap) : ""}
  </section>`;
 }
-export function shipButton(state, i) {
+export function shipButton(state, i, docked) {
   const p = state.player,
     s = ships[i];
   if (p.wrecks?.includes(i))
@@ -107,7 +107,7 @@ export function shipButton(state, i) {
       "reclaim-" + i,
       "Reclaim · " + money(reclaimCost(s)),
       "secondary",
-      p.credits < reclaimCost(s) || !!state.hostile,
+      !docked || p.credits < reclaimCost(s) || !!state.hostile,
     );
   const owned = p.hangar.includes(i);
   return button(
@@ -120,9 +120,9 @@ export function shipButton(state, i) {
           ? state.available[i]
             ? "Claim"
             : s.rank
-          : money(s.cost),
+          : (docked ? "Buy · " : "") + money(s.cost),
     "secondary",
-    i === p.ship || !state.available[i] || !!state.hostile || (!owned && s.cost > p.credits),
+    !docked || i === p.ship || !state.available[i] || !!state.hostile || (!owned && s.cost > p.credits),
   );
 }
 export function riskPanel(state) {

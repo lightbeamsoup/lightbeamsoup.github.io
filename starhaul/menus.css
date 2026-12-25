@@ -1,0 +1,387 @@
+/* Dock services are reachable from the sector panel and the same five ship menus. */
+.ship-links {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 6px;
+  margin: 9px 0;
+}
+.ship-links button {
+  flex-direction: column;
+  padding: 6px 1px;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ship-links img {
+  width: 26px;
+  height: 23px;
+  object-fit: contain;
+}
+.ship-links svg {
+  margin-left: 4px;
+  color: var(--cyan);
+}
+.dialog-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.title .guide-button {
+  width: auto;
+  padding: 0 9px;
+  gap: 5px;
+  color: var(--cyan);
+  font-size: 13px;
+}
+.title .guide-button:hover {
+  background: #21345b;
+}
+dialog.ship-modal {
+  width: min(560px, 95vw);
+  height: min(676px, 90dvh);
+  --gap: clamp(12px, 4vw, 24px);
+  padding: 0 var(--gap) var(--gap);
+}
+.ship-modal .title {
+  top: 0;
+  padding: 17px 0 12px;
+  margin: 0;
+}
+.ship-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  position: sticky;
+  top: 61px;
+  z-index: 1;
+  padding: 3px 0 11px;
+  margin-bottom: 4px;
+  background: var(--panel);
+}
+.ship-tabs button {
+  flex-direction: column;
+  gap: 5px;
+  height: 60px;
+  font-size: 13px;
+  background: #191f36;
+  border: 1px solid transparent;
+  color: #b5bfda;
+  border-radius: 0;
+}
+.ship-tabs button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.ship-tabs button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.ship-tabs button:hover {
+  background: #272e4b;
+}
+.ship-tabs button[aria-pressed="true"] {
+  color: #ff92ae;
+  border-color: #ac476d;
+  background: #3a2037;
+  font-weight: bold;
+  border-radius: 8px;
+}
+.ship-modal .service-sign {
+  min-height: 76px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+.ship-modal .service-sign img {
+  width: 52px;
+  height: 50px;
+}
+.service-sign strong {
+  margin-left: auto;
+  color: #fdd577;
+  font: 500 14px var(--mono);
+  white-space: nowrap;
+}
+.ship-modal .service-sign b {
+  font-size: 17px;
+}
+.ship-modal .upgrade {
+  min-height: 78px;
+}
+.ship-modal .upgrade small {
+  font-size: 13px;
+}
+.ship-modal .upgrade b {
+  font-size: 15px;
+}
+.ship-modal .ship-row img {
+  height: 51px;
+  object-fit: contain;
+}
+.ship-modal .ship-row button {
+  max-width: 38%;
+}
+.ship-modal .upgrade .secondary:enabled,
+.ship-modal .ship-row .secondary:enabled {
+  background: #163148;
+  border-color: #295d78;
+  color: #87e6ff;
+}
+.ship-modal :is(.upgrade, .ship-row) .secondary:enabled:hover {
+  background: #204969;
+  color: white;
+}
+.ship-level,
+.fitted {
+  font: 500 12px var(--mono);
+  color: var(--mint);
+  white-space: nowrap;
+}
+.install {
+  flex: none;
+  text-align: right;
+}
+.install small {
+  color: #ffc974;
+}
+.service-route {
+  border-left: 2px solid var(--cyan);
+  padding-left: 12px;
+  margin: 15px 0;
+}
+.service-route p {
+  margin: 6px 0 9px;
+}
+.ship-more {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ship-more .link {
+  padding: 0;
+}
+.ship-modal .fleet-note {
+  margin-bottom: 0;
+}
+.ship-modal .flight-wing {
+  margin-bottom: 6px;
+}
+/* Flight manual */
+#manual {
+  padding: 0;
+  width: min(690px, 95vw);
+  max-height: 91dvh;
+  --edge: clamp(14px, 4vw, 24px);
+  overscroll-behavior: contain;
+}
+.manual-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background:
+    linear-gradient(90deg, #132544ed, #241e44aa),
+    url(assets/space.webp) 50% 43% / cover;
+  padding: 15px var(--edge);
+  border-bottom: 1px solid #38405f;
+}
+.manual-title h2,
+.manual-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.manual-title h2 {
+  font-size: 23px;
+}
+.manual-title h2 svg,
+.manual-back {
+  color: var(--cyan);
+}
+.manual-title button {
+  min-height: 36px;
+  min-width: 36px;
+}
+.manual-title [data-dismiss] {
+  background: #101426c4;
+}
+#manual article,
+.manual-content {
+  padding: 17px var(--edge) var(--edge);
+}
+#manual input {
+  margin-top: 0;
+  font-size: 16px;
+}
+.manual-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 6px;
+}
+.manual-links button {
+  flex: auto;
+}
+.jump-links button {
+  border-color: #285575;
+  color: #86e0fb;
+  background: #162941;
+}
+.manual-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 19px;
+  margin-top: 10px;
+}
+.manual-item {
+  display: grid;
+  grid-template-columns: 40px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border-radius: 0;
+  padding: 12px 3px;
+  border-bottom: 1px solid var(--border);
+}
+.manual-item:hover {
+  background: #1a2138;
+}
+.manual-item img,
+#manual .agent img,
+.manual-heading img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.manual-item small {
+  margin-top: 2px;
+  line-height: 1.35;
+  font-size: 13px;
+}
+.manual-item svg {
+  color: var(--cyan);
+}
+.no-matches {
+  grid-column: 1/-1;
+}
+.manual-heading img {
+  width: 54px;
+  height: 54px;
+}
+.manual-heading h2 {
+  font-size: 24px;
+}
+#manual article h3 {
+  margin: 20px 0 6px;
+  line-height: 1.5;
+}
+#manual article p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+  font-size: 15px;
+}
+#manual .agent small {
+  line-height: 1.55;
+  font-size: 13px;
+}
+#manual article h2:focus {
+  outline: none;
+}
+@media (max-width: 620px) {
+  .manual-list {
+    grid-template-columns: 1fr;
+  }
+  .manual-item {
+    padding: 10px 1px;
+  }
+  .manual-links {
+    gap: 5px;
+  }
+  .manual-links button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .jump-links button svg {
+    display: none;
+  }
+  .manual-heading h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 510px) {
+  .ship-tabs button {
+    font-size: 11px;
+    height: 55px;
+  }
+  .title .guide-button span {
+    display: none;
+  }
+  .title .guide-button {
+    padding: 0;
+    width: 32px;
+  }
+  .ship-modal .service-sign {
+    padding: 9px;
+    gap: 8px;
+  }
+  .ship-modal .service-sign img {
+    width: 42px;
+  }
+  .ship-modal .service-sign strong {
+    font-size: 12px;
+  }
+  .ship-modal .service-sign small {
+    font-size: 12px;
+  }
+  .ship-modal .upgrade small {
+    font-size: 12px;
+  }
+  .ship-modal .upgrade b {
+    font-size: 14px;
+  }
+  .install .secondary,
+  .ship-modal .ship-row button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .ship-level {
+    display: block;
+    margin: 3px 0;
+  }
+  .ship-modal .ship-row {
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .ship-tabs button {
+    font-size: 10px;
+  }
+  .ship-links button,
+  .manual-links button {
+    font-size: 11px;
+  }
+  .manual-links button {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 540px) {
+  .ship-tabs {
+    position: static;
+  }
+}
+#manual .agent .destination {
+  color: var(--mint);
+}
+#manual .agent .secondary {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  #manual .agent .secondary svg {
+    display: none;
+  }
+  #manual .agent img {
+    width: 30px;
+    height: 30px;
+  }
+  #manual .agent .secondary {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

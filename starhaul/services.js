@@ -5,7 +5,6 @@ import {
   fuelCost,
   sectors,
   plotFlight,
-  scannerPrice,
   probePath,
   probeRange,
   ships,
@@ -45,16 +44,20 @@ function nearest(state, available) {
   }
 }
 
-export function routeLink(state, kind) {
+export function serviceDestination(state, kind) {
   const id = nearest(state, kind === "yard" ? isYard : kind === "base" ? isBase : port);
-  if (!id || id === state.player.sector) return "";
+  if (!id) return null;
   const steps = plotFlight(state.player, id, state.chart).path.length - 1;
+  const place = sectors[id].name + " #" + id;
+  const label = steps ? place + " · " + steps + " jump" + (steps === 1 ? "" : "s") : place;
+  return { id, label, here: !steps };
+}
+
+export function routeLink(state, kind) {
+  const target = serviceDestination(state, kind);
+  if (!target || target.here) return "";
   const label = kind === "fuel" ? "Fuel" : portNames[kind];
-  return go(
-    id,
-    `${label} · ${sectors[id].name} · ${steps} jump${steps === 1 ? "" : "s"} ${icon("chevron-right", 15)}`,
-    "secondary wide",
-  );
+  return go(target.id, `${label} · ${target.label} ${icon("chevron-right", 15)}`, "secondary wide");
 }
 
 export function fuelPanel(state) {
@@ -91,7 +94,7 @@ export function seedButton(state) {
 export function stockPanel(state) {
   const p = state.player;
   const shop = isBase(p.sector);
-  return `<h3>Equipment ${shop ? "· Military supply" : ""}</h3>
+  return `<h3>Military supplies</h3>
     ${Object.entries(supplies)
       .map(([unit, { label, price, cap }]) => {
         const n = p[unit] ?? 0;
@@ -104,11 +107,11 @@ export function stockPanel(state) {
             n + qty > cap || p.credits < price * qty || !!state.hostile,
           );
         return `<div class="row upgrade"><div><b>${label}</b><small>${n} / ${cap} aboard</small></div>
-        ${shop ? `<div class="purchases">${buy(1)}${cap > 3 ? buy(3) : ""}</div>` : ""}</div>`;
+        ${shop ? `<div class="purchases">${buy(1)}${cap > 3 ? buy(3) : ""}</div>` : money(price) + " each"}</div>`;
       })
       .join("")}
-    <p class="row">Seed torpedoes <b>× ${p.torpedoes}</b></p>
-    ${seedButton(state)}
+    <p class="row">Seed torpedoes <b>× ${p.torpedoes}</b>${shop ? "" : money(torpedoPrice) + " each"}</p>
+    ${shop ? seedButton(state) : ""}
     <p class="muted">Carry fighters and mines to a friendly planet, then deploy them under Defenses. Bombs are expended on impact.</p>`;
 }
 
@@ -124,17 +127,11 @@ export function surveyPanel(state) {
           "secondary wide",
           !state.turns || !!state.hostile,
         )
-      : isYard(p.sector)
-        ? button(
-            "upgrade-scanner",
-            "Install scanner · " + money(scannerPrice),
-            "secondary wide",
-            p.credits < scannerPrice || !!state.hostile,
-          )
-        : "<p>Install a scanner at a shipyard to check every neighboring sector.</p>"
+      : button("ship-upgrades", icon("wrench", 16) + "Get a sector scanner", "secondary wide")
   }
   <p class="muted">A probe surveys a route up to ${probeRange} jumps away. Pick a sector on the map or enter its number. You have ${p.probes ?? 0} aboard.</p>
-  <form id="probe-form" class="ferry"><input name="to" type="number" placeholder="Sector" aria-label="Probe target sector" min="1" max="${sectors.length - 1}" required><button class="secondary" ${!(p.probes > 0) || !state.turns || state.hostile ? "disabled" : ""}>Launch probe · 1 turn</button></form>`;
+  <form id="probe-form" class="ferry"><input name="to" type="number" placeholder="Sector" aria-label="Probe target sector" min="1" max="${sectors.length - 1}" required><button class="secondary" ${!(p.probes > 0) || !state.turns || state.hostile ? "disabled" : ""}>Launch probe · 1 turn</button></form>
+    ${button("ship-supplies", "Get probes", "link wide")}`;
 }
 
 export function intelControls(state, id) {
@@ -177,13 +174,10 @@ export function sightings(state) {
   }`;
 }
 
-export function portBanner(id) {
-  const type = port(id);
-  const caption = {
-    hub: "All services",
-    base: "Fuel, repairs, equipment and trade",
-    yard: "Fuel, repairs, upgrades and trade",
-    trade: "Fuel, repairs and trade",
-  };
-  return `<div class="service-sign">${img(type ? "map-" + type : "belt")}<div><b>${type ? portNames[type] : "Asteroid belt"}${type === "hub" ? "" : " · " + sectors[id].name}</b><small>${caption[type] || "Deep space · No port"}</small></div></div>`;
+export function portBanner(p) {
+  const type = port(p.sector);
+  const ship = ships[p.ship];
+  const station =
+    type === "hub" ? "Haven · All services" : sectors[p.sector].name + " · " + (portNames[type] || "No port");
+  return `<div class="service-sign">${img(ship.asset)}<div><b>${ship.name}</b><small>${station}</small></div><strong>${money(p.credits)}</strong></div>`;
 }

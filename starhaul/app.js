@@ -1,14 +1,7 @@
-import {
-  regionLine,
-  gatePanel,
-  gates,
-  exportLine,
-  sources,
-  escortPanel,
-  shipButton,
-  riskPanel,
-} from "./flight-panel.js";
-import { fighterCap, escortPreview } from "./escorts.js";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js";
+import { createManual } from "./manual.js";
+import { regionLine, gatePanel, exportLine, sources, escortPanel, riskPanel } from "./flight-panel.js?v=8";
+import { escortPreview } from "./escorts.js";
 import { wormhole } from "./regions.js";
 import { port } from "./ports.js?v=7";
 import { observationLabel } from "./intel.js?v=7";
@@ -18,14 +11,8 @@ import {
   intelControls,
   pilotLocation,
   sightings,
-  portBanner,
-  isYard,
   seedButton,
-  surveyPanel,
-  stockPanel,
-  routeLink,
-  fuelPanel,
-} from "./services.js?v=7";
+} from "./services.js?v=8";
 import {
   apply,
   newPlayer,
@@ -39,28 +26,15 @@ import {
   ships,
   capacity,
   cargoCount,
-  upgrades,
-  armor,
-  upgradeCost,
   totalPrice,
   fuelCost,
   hasPort,
-  total,
   daily,
 } from "./game.js?v=7";
 import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=7";
 import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=7";
 import { button, img, money, num, go } from "./ui.js";
-import {
-  bombForecast,
-  bombTurns,
-  bombCost,
-  bombShieldHours,
-  defensesAt,
-  raidForecast,
-  shieldHours,
-  raidTurns,
-} from "./defenses.js?v=7";
+import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=7";
 import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=7";
 import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=7";
 import { trafficPanel } from "./traffic-panel.js?v=7";
@@ -108,6 +82,45 @@ let state = offline(),
   busy = false,
   revision = 0;
 const modal = $("#modal");
+let shipTab = "overview";
+const manual = $("#manual");
+const openGuide = createManual(
+  manual,
+  (command) => {
+    if (command === screen || (screen === "ship" && command === "ship-" + shipTab)) return;
+    if (command.startsWith("sector-")) select(Number(command.slice(7)), true);
+    else handle(command);
+  },
+  markActive,
+);
+const helpTopics = {
+  trade: "trade",
+  source: "trade",
+  contract: "trade",
+  outpost: "trade",
+  colonies: "planets",
+  planet: "planets",
+  defense: "defenses",
+  log: "defenses",
+  ranks: "combat",
+  combat: "combat",
+  rescued: "combat",
+  board: "crew",
+  profile: "account",
+  login: "account",
+  register: "account",
+  recover: "account",
+};
+function currentTopic() {
+  return screen === "ship" ? shipSections[shipTab][2] : helpTopics[screen];
+}
+function help(topic) {
+  const form = modal.querySelector("#bbs-post, #planet-form, .bbs-inline input:not([type=hidden])");
+  const readingOnly =
+    document.body.classList.contains("launching") ||
+    (modal.open && (form || accountScreens.includes(screen)));
+  openGuide(topic, readingOnly ? null : state);
+}
 const fuel = (n) => `<span class="charge">${icon("fuel", 15)}${n}</span>`;
 const cargoIcons = ["box", "package", "activity", "gem"];
 const nav = [
@@ -173,7 +186,7 @@ function close() {
 }
 function markActive() {
   for (const btn of document.querySelectorAll("nav button"))
-    btn.classList.toggle("active", btn.dataset.do === (screen || "map"));
+    btn.classList.toggle("active", btn.dataset.do === (manual.open ? "help" : screen || "map"));
 }
 function draw(focus = false) {
   const p = state.player;
@@ -290,7 +303,7 @@ function details() {
       ${known ? regionLine(id) : ""}
       ${known && !here ? reportStamp(state, id) : ""}
       ${here ? primary : travel}
-      ${here ? button("ship", icon("rocket", 16) + (port(id) ? portNames[port(id)] + " services" : "Ship & emergency fuel"), "secondary wide") : ""}
+      ${here ? serviceShortcuts(id) : ""}
       ${!here && steps > 0 && p.fuel >= cost && p.fuel - cost < fuelCost(p) && (!known || !port(id)) ? '<p class="danger">Low arrival fuel. A rescue tug may be needed for the next jump.</p>' : ""}
       ${!here && report?.enemy ? '<p class="danger">Raider sighted · ' + report.enemy + "</p>" : ""}
       ${known ? gatePanel(state, id) : ""}
@@ -351,6 +364,7 @@ async function api(path, body, session = token) {
   return result;
 }
 function enter(next) {
+  manual.close();
   revision++;
   boardReset();
   const previous = token;
@@ -370,13 +384,14 @@ function problem(error) {
   }
   notify(error.status || !token ? error.message : "Unable to reach the shared galaxy. Try again.");
 }
-async function refresh(manual = false) {
+async function refresh(requested = false) {
   if (busy) return;
   const version = revision;
   try {
     const next = token ? await api("state") : offline();
     if (version !== revision || busy) return;
     if (next.season !== state.season) {
+      manual.close();
       boardReset();
       state = next;
       chosen = next.player.sector;
@@ -425,7 +440,8 @@ async function refresh(manual = false) {
     if (screen === "board") {
       // Never replace the message composer or interrupt typing in a management form.
       const field = modal.querySelector(".bbs-inline input:not([type=hidden])");
-      if ($("#bbs-post") || (!manual && field && (field.value || field === document.activeElement))) return;
+      if ($("#bbs-post") || (!requested && field && (field.value || field === document.activeElement)))
+        return;
       const corp = field?.form.elements.namedItem("corp")?.value;
       show("board");
       const replacement = field && modal.querySelector("#" + field.form.id + " input:not([type=hidden])");
@@ -439,7 +455,7 @@ async function refresh(manual = false) {
     )
       show(screen);
   } catch (err) {
-    if (version === revision && (manual || err.status === 401)) problem(err);
+    if (version === revision && (requested || err.status === 401)) problem(err);
   }
 }
 async function action(a, after = "") {
@@ -527,47 +543,6 @@ function trade() {
     ${item.buy === null ? `<p class="muted">${goods[good]} in storage are reserved for local use. You can sell here.</p>${sources(state, good)}` : ""}
     <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby report for " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
     ${button("contract", icon("radio", 16) + "Local contract · " + state.job.name, "secondary wide")}`;
-}
-function shipyard() {
-  const p = state.player;
-  return `
-    ${portBanner(p.sector)}
-    <div class="row balance">${money(p.credits)} <span>${cargoCount(p)} / ${capacity(p)} cargo</span></div>
-    ${fuelPanel(state)}
-    <p class="muted">${state.turns} of ${daily} turns left. Resets at midnight UTC.</p>
-    ${escortPanel(p, isYard(p.sector))}
-    <p class="muted">Each escort blocks up to 3 hull damage. Every 50 damage blocked costs a fighter. Excess fighters stay in reserve when you change ships.</p>
-    ${gates(state)}
-    ${surveyPanel(state)}
-    ${stockPanel(state)}
-    ${
-      isYard(p.sector)
-        ? `<h3>Shipyard</h3>
-    ${ships
-      .map(
-        (
-          s,
-          i,
-        ) => `<div class="ship-row row">${img(s.asset)}<div><b>${s.name}</b> · ${s.role}<small>${s.hold + p.hold * 10} cargo · ${Math.max(1, s.fuel - p.drive)} fuel · ${s.turns} turn${s.turns === 1 ? "" : "s"} / jump</small><small>${s.berths} berths · ${armor(p, s)} armor · ${fighterCap(i)} fighters</small></div>
-      ${shipButton(state, i)}</div>`,
-      )
-      .join("")}
-    <h3>Fleet upgrades</h3>
-    ${Object.entries(upgrades)
-      .map(([k, [label, benefit]]) => {
-        const level = p[k] ?? 0;
-        return `<div class="row upgrade"><div>${label} · Lv ${level}<small>${benefit}</small></div>
-      ${button("upgrade-" + k, level === 3 ? "Max" : money(upgradeCost(level)), "secondary", level === 3)}</div>`;
-      })
-      .join("")}
-    `
-        : '<h3>Shipyard</h3><p class="muted">Visit a shipyard to switch ships, install scanners or upgrade cargo holds, drives and hull plating.</p>' +
-          routeLink(state, "yard")
-    }
-    ${ferry()}
-    <h3>Cargo</h3>
-    ${goods.map((item, i) => `<p class="row">${item}<b>${p.cargo[i]}</b></p>`).join("")}
-    ${hasPort(p.sector) ? button("trade", "Trade cargo", "secondary wide") : ""}`;
 }
 function combat() {
   const foe = state.hostile,
@@ -793,7 +768,7 @@ function content() {
     case "risk":
       return riskPanel(state);
     case "rescued":
-      return `<div class="world-art">${img("haven")}</div><p>${p.log[0]}</p>${button("ship", "Visit Haven shipyard", "primary wide")}`;
+      return `<div class="world-art">${img("haven")}</div><p>${p.log[0]}</p>${button("ship-fleet", "Visit Haven shipyard", "primary wide")}`;
     case "recover":
       return recoveryPanel(!!token);
     case "backups":
@@ -806,7 +781,7 @@ function content() {
     case "trade":
       return trade();
     case "ship":
-      return shipyard();
+      return shipPanel(state, shipTab, ferry);
     case "ranks":
       return ranks();
     case "outpost":
@@ -838,42 +813,13 @@ function content() {
       <p class="row balance">In hold <span>${p.cargo[j.good]} / ${j.qty} ${goods[j.good]}</span></p>
       ${button("job", "Deliver · " + money(j.pay), "primary wide", !!j.wait || j.qty > p.cargo[j.good])}
       ${sources(state, j.good)}`;
-    case "help":
-      return `
-      <h3>Explore</h3><p>Choose a sector and confirm the jump. Drag the map, pinch or scroll to zoom, and use the crosshair to find your ship. Question marks are unexplored sectors. Travel through mapped sectors in one trip.</p>
-      <p>First visits earn 350 cr. The first pilot to chart a frontier sector earns 1,500 cr instead. Visit all ${num(total)} sectors for a 50,000 cr bonus.</p>
-      <h3>Supply and demand</h3><p>Every port exports two commodities. Other stock is reserved for local industry. Sell imports to the port, or deliver them to a freight agent or passing merchant. Select an import in Trade to find suppliers on your chart. Pilots can also supply shortages through trading posts.</p>
-      <h3>Regions and wormholes</h3><p>Hot regions have more raiders. Each hits 6 harder and pays a 250 cr bonus. Calm regions have fewer ambushes. Look for violet spirals on the map. Cross at the entrance for one jump of fuel and one extra turn. Once both ends are charted, flight plans use the fastest known route. Scanners and probes follow ordinary links.</p>
-      <h3>Fighters and ship loss</h3><p>Turn on escorts in Ship, Ranks or combat. Up to a quarter of your fighter bays, rounded up, can launch. Each blocks up to 3 damage against raiders, convoys and wanted pilots. At least 1 hull damage gets through. Every 50 damage blocked costs a fighter. Wear follows your fleet. Planetary attacks use separate defenses.</p>
-      <p>If a raider would destroy your ship, evade, leave, repair at port or risk a last stand. A last stand costs 3 turns. You have a 50% chance to win with 1 hull. On defeat you lose freight, passengers evacuate and you get a free Kestrel at Haven. Reclaim the lost ship at a shipyard for 15% of its price or 12,000 credits for a flagship. Offline bounty capture preserves the ship.</p>
-      <h3>Ports &amp; rescue</h3><p>All ports offer fuel, repairs and trade. Shipyards sell ships and upgrades. Military bases supply fighters, mines, bombs, probes and Seed torpedoes. Haven offers every service. Select Ship for directions. If you lack fuel for one jump, an emergency tug can deliver the shortfall at a premium in a belt, even if you are broke.</p>
-      <h3>Survey reports</h3><p>Only your current sector is live. Visits record prices, traffic, pilots, raiders and planets. Each remote report shows its source and age. A shipyard scanner checks every adjacent sector. Send a probe up to four jumps from Ship or the map. Each operation takes one turn. Scouting awards no survey credits.</p>
-      <h3>Corporations &amp; alliances</h3><p>Open BBS → Manage to found or join a corporation. Leaders invite registered pilots and offer alliances to other corporations. Both groups must agree. Your corporation automatically updates reports on sectors you both know. Enable chart sharing to show your personal discoveries to your corporation and its direct allies. Mint rings mark shared sectors. Travel there for your own survey credit.</p>
-      <p>Friends can fund upgrades, deploy fighters and lay mines in orbit. Citadels let allies share fuel reserves and repair hulls. Only founders can collect income, harvest crops, recall defenses or change fighter production. Check Log for contributions. Leave a public post, write to your corporation or an allied board, or send private pilot mail in BBS. The galaxy retains the latest 200 messages across boards and mail.</p>
-      <h3>World classes</h3><p>Seed torpedoes reveal a world’s class at launch. Build farms to produce provisions. Load them into your hold for trade, new farms and colony aid.</p>
-      ${Object.entries(worldClasses)
-        .map(
-          ([id, t]) =>
-            `<div class="row agent basic">${img(planetIcon(id))}<div><b>${t.code} · ${t.name}</b><small>${t.trait}. One provision per farm every ${t.hours} hours.</small></div></div>`,
-        )
-        .join("")}
-      <h3>Turns &amp; raiders</h3><p>Pilots receive ${daily} turns at midnight UTC. Each jump costs 1–3 turns depending on ship type. Refueling does not restore turns. Hostile ships can stop a long trip. Fight for the bounty, spend credits on decoys, or jump away. Open Ranks to hunt wanted pilots, raid convoys and unlock exclusive ships.</p>
-      <h3>Trade</h3><p>Buy cargo where supplies are high, then sell at another port. Compare port prices by selecting destinations. Mine belts for free cargo or complete freight contracts. Visit a shipyard to switch ships.</p>
-      <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Each sector can hold up to five independently owned planets. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income. A level-three citadel holds 5,200 cr, about a day of full industrial output.</p>
-      <h3>Outposts &amp; traffic</h3><p>Open a trading post at a frontier port and offer cargo to other pilots. A mine in a frontier belt produces iron ore while you’re away. You can run three outposts. Visit each site to load cargo or collect proceeds. Public ports and mining stay available to everyone.</p>
-      <p>Civilian ships travel every three minutes. Check the sector panel for cargo requests. Only one pilot can fill a ship’s order at each stop.</p>
-      <h3>Fighter production</h3><p>Build a factory and start production on your planet. Each fighter uses 200 cr of colony output. The line pauses when your defenses are full. You can also buy fighters outright.</p>
-      <h3>Planet defenses</h3><p>In orbit, visit your planet and choose Manage defenses. Fighters and citadels stay on duty. One mine fires if the permanent defenses would let a raider through. When defense matches or beats ship power, the treasury is safe. Founders can recall unused equipment to their ship.</p>
-      <p>Only a deliberate raid or bombardment triggers defenses. Inspect another pilot’s planet to preview an attack. Each attempt costs ${raidTurns} turns and hull, then shields the planet for ${shieldHours} hours. Raiders can take up to half the treasury. Treasury raids leave settlers and buildings untouched. Open Log to see who attacked while you were away.</p>
-      <h3>Bombardment</h3><p>Inspect a rival’s defenses to target a planet with a factory and 250 or more settlers. Buy a bomb for ${money(bombCost)} at a military base or Haven. Launching it costs ${bombTurns} turns. It pays no loot, displaces up to 20% of settlers and halves output for up to 36 hours. Defense reduces both effects. Interception still consumes the bomb. The planet gains ${bombShieldHours} hours of protection against further bombardment. The colony retains its buildings and owner, and its population can recover naturally or by ferry.</p>
-      <h3>Shared galaxy</h3><p>Guest flights save locally. Each signed-in pilot has a personal chart in a shared world. Port inventories, mining, contracts, discoveries and colonies affect everyone. Ranks shows online callsigns and your last sightings. While wanted, your ship can be captured offline. Park in the core for safety.</p>
-      ${!token ? button("login", "Log in to play together", "primary wide") : ""}`;
   }
 }
 function show(next) {
   if (screen !== next) modal.scrollTop = 0;
   screen = next;
   modal.classList.toggle("bbs-modal", next === "board");
+  modal.classList.toggle("ship-modal", next === "ship");
   if (next === "log") reportBadge();
   const titles = {
     board: "Starhaul BBS",
@@ -897,7 +843,6 @@ function show(next) {
     planet: state.planets[orbit]?.name || "Create planet",
     contract: "Local contract",
     profile: token ? state.name : "Guest Pilot",
-    help: "Flight manual",
   };
   const top = modal.scrollTop;
   const stamp =
@@ -905,7 +850,10 @@ function show(next) {
       ? reportStamp(state, chosen)
       : "";
   document.body.append($("#notice"));
-  modal.innerHTML = `<div class="row title"><h2 id="modal-title">${titles[next]}</h2><button data-do="close" aria-label="Close">${icon("x")}</button></div>${stamp}${content()}`;
+  const guide = currentTopic()
+    ? `<button class="guide-button" data-do="guide-${currentTopic()}" aria-label="Help for this screen" title="Help for this screen (?)">${icon("circle-help", 19)}<span>Help</span></button>`
+    : "";
+  modal.innerHTML = `<div class="row title"><h2 id="modal-title">${titles[next]}</h2><div class="dialog-tools">${guide}<button data-do="close" aria-label="Close">${icon("x")}</button></div></div>${stamp}${content()}`;
   if (!modal.open) modal.showModal();
   if (next === "board") boardBadge();
   markActive();
@@ -916,6 +864,17 @@ async function handle(command) {
   if (busy) return;
   const [op, value] = command.split("-");
   const p = state.player;
+  if (command === "help") return help();
+  if (op === "guide") return help(value);
+  if (op === "ship") {
+    const section = value || "overview";
+    if (!Object.hasOwn(shipSections, section)) return;
+    shipTab = section;
+    modal.scrollTop = 0;
+    show("ship");
+    modal.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   if (command === "copyCodes") return copyCodes();
   if (["recover", "backups", "login"].includes(command)) {
     const name = token
@@ -1013,9 +972,7 @@ async function handle(command) {
       "register",
       "trade",
       "profile",
-      "ship",
       "contract",
-      "help",
       "colonies",
       "ranks",
       "log",
@@ -1120,6 +1077,20 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (manual.open) return;
+  if (
+    e.key === "?" &&
+    !busy &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !e.target.closest("input, textarea, select, [contenteditable]") &&
+    !["codes", "review", "risk", "backups"].includes(screen)
+  ) {
+    e.preventDefault();
+    help(currentTopic());
+    return;
+  }
   if (e.key === "Escape" && !busy && !modal.open && !document.body.classList.contains("launching")) {
     if (document.body.classList.contains("full")) mapControl("minimize");
     else select(state.player.sector);
@@ -1187,6 +1158,7 @@ modal.addEventListener("submit", async (e) => {
 $("#nav").innerHTML = nav
   .map(([cmd, symbol, name]) => button(cmd, icon(symbol, 23) + "<span>" + name + "</span>"))
   .join("");
+$('nav [data-do="help"]').title = "Flight manual (?)";
 markActive();
 initChart(select);
 draw(true);

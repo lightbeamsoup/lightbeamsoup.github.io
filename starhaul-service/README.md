@@ -29,6 +29,22 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Finding services and help
+
+Choose **Upgrades** or **Supplies** in the current sector panel. A route symbol means you need to travel. You can preview prices anywhere. When the service is unavailable, select the suggested port to review a flight plan before jumping.
+
+The **Ship** menu groups actions into five sections.
+
+| Section | Actions |
+| --- | --- |
+| Overview | Refuel, repair, call a rescue tug, manage escorts, ferry colonists and check cargo |
+| Upgrades | Compare current and upgraded stats, buy hold space, improve the drive or armor and install a scanner |
+| Supplies | Buy fighters, mines, bombs, probes and Seed torpedoes |
+| Fleet | Compare, buy, switch or reclaim ships |
+| Sensors | Scan neighbors, launch probes and review wormhole entrances |
+
+Open **Help** or press **?** while flying to search the manual. **Port directory** finds services on your own chart. The question mark on a menu opens its guide. Close the guide to resume your previous screen. The title screen's **Flight manual** works before login.
+
 ## Ports and supplies
 
 Open **Ship** for directions to the nearest known service. Haven in sector 1 offers every service. All ports trade cargo, sell fuel at 5 credits per unit and repair hulls at 8 credits per point. Asteroid belts have no port.
