@@ -8,7 +8,7 @@ const SITE = 'https://www.joshcodes.ai';
 const WORKER = 'https://ask-cellar.joshcodes-ai.workers.dev';
 const cookie = 'cellar_session=fixture';
 const lookupPlan = {intent: 'lookup', query: '', color: 'any', prefer: [], groupBy: 'none', sort: 'default',
-  priceBasis: 'none', minUSD: null, maxUSD: null};
+  priceBasis: 'none', minUSD: null, maxUSD: null, notes: 'none', noteQuery: ''};
 const wines = [
   {id: 'W-A', name: 'Rutherford', producer: 'Test Winery', year: '2022', quantity: 3, location: 'Wine Fridge', shelf: 'Top', notes: 'Private'},
   {id: 'W-B', name: 'Rutherford', producer: 'Test Winery', year: '2021', quantity: 1, location: 'Rack'},
@@ -16,17 +16,20 @@ const wines = [
   {id: 'W-D', name: 'Estate Reserve', producer: 'Test Winery', grape: 'Cabernet Franc', year: '2023', quantity: 2, location: 'Wine Fridge', shelf: 'Bottom'},
 ];
 
-function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel, plan} = {}) {
+function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel, plan, history} = {}) {
   const upstream = [];
   const model = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
     name: 'ask-cellar-test',
     modulesRoot: fileURLToPath(new URL('.', import.meta.url)),
-    modules: ['worker.js', 'cellar.js', 'inventory.js', 'usage.js'].map(name => ({
+    modules: ['worker.js', 'cellar.js', 'inventory.js', 'usage.js', 'history-notes.js'].map(name => ({
       type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)),
     })),
     compatibilityDate: '2026-10-30',
-    durableObjects: {CELLAR_USAGE: {className: 'CellarUsage', useSQLite: true}},
+    durableObjects: {
+      CELLAR_USAGE: {className: 'CellarUsage', useSQLite: true},
+      HISTORY_NOTES: {className: 'HistoryNotes', useSQLite: true},
+    },
     bindings: {OPENAI_API_KEY: key},
     serviceBindings: {
       async CELLAR(request) {
@@ -39,6 +42,7 @@ function fixture(t, {key = 'fixture-key', inventory = wines, fetchModel, plan} =
           }});
         }
         if (request.headers.get('Cookie') !== cookie) return Response.json({}, {status: 401});
+        if (new URL(request.url).pathname === '/api/history') return Response.json(history);
         return Response.json({wines: inventory});
       },
     },
@@ -255,4 +259,88 @@ test('unsupported breakdowns are rejected before sending any inventory to the mo
   assert.equal(response.status, 502);
   assert.equal(model.length, 2);
   assert(!JSON.stringify(model).includes('Private'));
+});
+
+function historyFixture() {
+  const event = {wineId:'W-A', title:'Test Winery Rutherford', date:'11/12/2025', type:'Consume', quantity:'1'};
+  return {
+    transactions: [
+      {...event, details:{'Transaction ID':'002', Notes:'Private receipt'}},
+      {...event, details:{'Transaction ID':'001'}},
+    ],
+    tastings: [{...event, type:'Tasting', quantity:'', details:{'Tasting Notes':'Fresh cherry'}}],
+  };
+}
+
+test('history notes stay on their own events, appear in the rack and help recall a wine', async t => {
+  const history = historyFixture();
+  const plan = {query:'', notes:'history', noteQuery:'velvet'};
+  const {request, ask, model, upstream} = fixture(t, {history, plan});
+  const read = async () => (await request('history')).json();
+  const initial = await read();
+  const id = initial.transactions[0].entryId;
+  const tasting = initial.tastings[0].entryId;
+  assert.equal(new Set([id, tasting, initial.transactions[1].entryId]).size, 3);
+  const write = (entryId, text, revision = 0) => request('history/note', {
+    method:'POST', body:{entryId, text, revision, wineId:'W-B'},
+  });
+  const response = await write(id, '  Velvet finish with dark fruit  ');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  const {note} = await response.json();
+  assert.equal(note.wineId, 'W-A');
+  assert.equal(note.text, 'Velvet finish with dark fruit');
+  assert.equal(note.revision, 1);
+  assert.deepEqual((await (await write(id, note.text)).json()).note, note);
+  assert.equal((await write(tasting, 'Unrelated memory')).status, 200);
+  history.transactions.unshift({...history.transactions[0], details:{'Transaction ID':'003'}});
+  const reloaded = await read();
+  assert.equal(reloaded.transactions[0].personalNote, undefined);
+  assert.equal(reloaded.transactions[1].personalNote.text, note.text);
+  assert.equal(reloaded.transactions[1].details.Notes, 'Private receipt');
+  assert.equal(reloaded.transactions[2].personalNote, undefined);
+  assert.equal(reloaded.tastings[0].personalNote.text, 'Unrelated memory');
+  assert.equal(reloaded.tastings[0].details['Tasting Notes'], 'Fresh cherry');
+  const rack = (await (await request('inventory')).json()).wines;
+  assert.equal(rack[0].historyNotes.length, 2);
+  assert.equal(rack[0].quantity, 3);
+  assert.deepEqual(rack[1].historyNotes, []);
+  assert.equal((await ask('What did I describe as velvet?')).status, 200);
+  const result = JSON.parse(model.at(-1).input.at(-1).output);
+  assert.equal(result.bottles.length, 1);
+  assert.equal(result.bottles[0].noteMatches[0].excerpt, note.text);
+  assert.equal(result.bottles[0].noteMatches[0].date, history.transactions[0].date);
+  assert.doesNotMatch(JSON.stringify(model), /Private|Unrelated memory|Fresh cherry|Transaction ID/);
+  plan.notes = 'none';
+  plan.noteQuery = '';
+  assert.equal((await ask('How many wines?')).status, 200);
+  assert.doesNotMatch(JSON.stringify(model.slice(-4)), /Velvet|Unrelated memory/);
+  assert.equal((await write(id, 'New impression', 1)).status, 200);
+  assert.equal((await write(id, 'Stale opinion', 1)).status, 409);
+  assert.equal((await read()).transactions[1].personalNote.text, 'New impression');
+  assert.equal((await write(id, '', 2)).status, 200);
+  assert.equal((await write(id, 'Old draft', 0)).status, 409);
+  assert.deepEqual((await read()).transactions[1].personalNote, {text:'', revision:3});
+  assert.equal((await (await request('inventory')).json()).wines[0].historyNotes.length, 1);
+  assert(upstream.every(([method, path]) => method === 'GET' && ['/api/history','/api/inventory'].includes(path)));
+});
+
+test('notes require the existing login, origin, a real event and valid text but no model access', async t => {
+  const {request, model} = fixture(t, {key:'', history:historyFixture()});
+  const {entryId} = (await (await request('history')).json()).tastings[0];
+  const edit = (fields, options = {}) => request('history/note', {
+    method:'POST', body:{entryId, revision:0, text:'Good with lamb', ...fields}, ...options,
+  });
+  assert.equal((await edit({}, {origin:''})).status, 403);
+  assert.equal((await edit({}, {origin:'https://example.org'})).status, 403);
+  assert.equal((await edit({}, {token:''})).status, 401);
+  assert.equal((await edit({}, {token:'invalid'})).status, 401);
+  assert.equal((await edit({entryId:'unrelated'})).status, 409);
+  assert.equal((await edit({text:'x'.repeat(2001)})).status, 400);
+  assert.equal((await edit({text:'x'.repeat(19000)})).status, 413);
+  assert.equal((await edit({text:[]})).status, 400);
+  assert.equal((await edit({revision:-1})).status, 400);
+  const writes = await Promise.all([edit({}), edit({text:'Second draft'})]);
+  assert.deepEqual(writes.map(r => r.status).sort(), [200,409]);
+  assert.equal(model.length, 0);
 });

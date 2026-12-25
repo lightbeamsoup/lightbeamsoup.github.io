@@ -4,11 +4,19 @@ The `ask-cellar` Cloudflare Worker sits in front of the existing `wine-rack` Wor
 
 ## How questions use the rack
 
-Each turn searches fresh on-hand stock. For a lookup, the Worker calculates quantities, locations and any requested breakdown before limiting the displayed wines to 20. A missing label returns zero results.
+Each turn searches the live inventory. For a lookup, the Worker calculates on-hand quantities, locations and any requested breakdown before limiting the displayed wines to 20. A missing label returns zero results.
 
 For a recommendation, the model translates the occasion, meal and style into optional grape, region or wine type preferences. The Worker ranks the whole selection, considers recorded drinking windows and makes room for different varieties. If a literal search misses, the Worker can offer alternatives within the requested color. The model can link only bottles from the returned selection. It can infer likely style from the wine details.
 
-For budget questions, the Worker uses current value per bottle (Inventory column U) and falls back to average purchase price (column S) when needed. Valuation questions use only current values. Questions about what was paid use only purchase prices. The Worker skips blank, zero and invalid amounts when filtering or sorting by price. It totals on-hand quantities by source and counts bottles with unknown prices separately. Price questions send the selected numeric prices in USD and their source to the model. Other searches omit prices. Personal notes, tasting logs, receipts and transaction records stay out of the search results.
+For budget questions, the Worker uses current value per bottle (Inventory column U) and falls back to average purchase price (column S) when needed. Valuation questions use only current values. Questions about what was paid use only purchase prices. The Worker skips blank, zero and invalid amounts when filtering or sorting by price. It totals on-hand quantities by source and counts bottles with unknown prices separately. Price questions send the selected numeric prices in USD and their source to the model. Other searches omit prices.
+
+## History notes
+
+Open **History**, choose **Transactions** or **Tasting Log**, and select **Add note** beside an entry. Each event can have one editable note of up to 2,000 characters. **With my notes** filters the current view. Search the rack by note text and open the wine for the full notes. Switch the stock filter to **Out of stock** to find a finished bottle.
+
+Everyone signed in to this cellar shares the notes. The gateway checks each save against live history and stores it in the SQLite-backed `HistoryNotes` Durable Object. The v2 migration adds this class alongside the existing usage ledger. Notes are separate from Google Sheets and leave the tracker’s receipts, tasting fields and quantities intact. The revision check prevents accidental overwrites from stale editors. The key uses the source, wine, date, activity, quantity and occurrence in original sheet order. Appending new events is safe. Manually changing those identifying fields or reordering identical events in Sheets can disrupt the association.
+
+Ask My Cellar can recall notes on finished wines. Recommendations always require stock. For style and pairing requests, a matching note can raise a bottle’s rank. When searching notes, the Worker can send the model up to two short matching excerpts per wine from saved history notes, personal inventory notes or the Tasting Notes field. Ordinary inventory searches omit notes. The Worker excludes receipts, other transaction fields and the rest of the tasting log.
 
 ## Activate on Cloudflare
 
@@ -26,6 +34,7 @@ For budget questions, the Worker uses current value per bottle (Inventory column
 ## Verify
 
 - Ask “Just for a late night sip” and follow up with “A rich red”. Check for a specific bottle, a reason it would work on its own, and a link to the corresponding on-hand red if one is available.
+- Save a history note with a distinctive description. Reload and find the same words in History and the rack. Ask “Which wine did I describe as silky?” using your own descriptor, then check the corresponding wine and stock.
 - Ask “Which grapes do I have the most bottles of?” Compare the leading counts with the rack’s varietal filter.
 - Ask “Pick a rich red under $100” and check the price and source against its bottle details. Ask “What is my cellar worth?” and check that the total includes only bottles with a current value and states the coverage.
 - Ask “How many Rutherford bottles do I have, and where are they?” Compare the on-hand total and locations with a Rutherford search in the rack. Open one of the bottle links.

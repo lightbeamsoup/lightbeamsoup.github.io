@@ -1,12 +1,14 @@
 import {askCellar, CellarError} from './cellar.js';
 import {usageLedger} from './usage.js';
+import {attachNotes, identifyHistory} from './history-notes.js';
 export {CellarUsage} from './usage.js';
+export {HistoryNotes} from './history-notes.js';
 
 const CELLAR_ORIGIN = 'https://wine-rack.joshcodes-ai.workers.dev';
 const SITE_ORIGINS = ['https://www.joshcodes.ai', 'https://joshcodes.ai'];
 const ROUTES = new Map([
   ['/api/login', 'POST'], ['/api/logout', 'POST'], ['/api/inventory', 'GET'],
-  ['/api/history', 'GET'], ['/api/stock', 'POST'],
+  ['/api/history', 'GET'], ['/api/history/note', 'POST'], ['/api/stock', 'POST'],
   ['/api/ask-cellar', 'POST'], ['/api/ask-cellar/usage', 'GET'],
 ]);
 
@@ -48,9 +50,9 @@ function error(status, message) {
   return Response.json({error: message}, {status});
 }
 
-async function getMessages(request) {
+async function readJson(request) {
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') {
-    throw new CellarError(415, 'Send a JSON question.');
+    throw new CellarError(415, 'Send a JSON request.');
   }
 
   let body;
@@ -65,16 +67,20 @@ async function getMessages(request) {
       size += value.byteLength;
       if (size > 18_000) {
         void reader.cancel();
-        throw new CellarError(413, 'This conversation is too large.');
+        throw new CellarError(413, 'This request is too large.');
       }
       raw += decoder.decode(value, {stream: true});
     }
     body = JSON.parse(raw + decoder.decode());
   } catch (failure) {
     if (failure instanceof CellarError) throw failure;
-    throw new CellarError(400, 'Send a valid JSON question.');
+    throw new CellarError(400, 'Send a valid JSON request.');
   }
+  return body;
+}
 
+async function getMessages(request) {
+  const body = await readJson(request);
   const messages = body?.messages;
   if (!Array.isArray(messages) || messages.length > 5 || messages.length % 2 !== 1
     || !messages.every((item, index) => item?.role === (index % 2 ? 'assistant' : 'user')
@@ -82,6 +88,45 @@ async function getMessages(request) {
     throw new CellarError(400, 'Enter a question of up to 2,000 characters.');
   }
   return messages.map(({role, content}) => ({role, content: content.trim()}));
+}
+
+const notesForCellar = env => env.HISTORY_NOTES.getByName('wine-rack');
+
+async function handleHistory(env, request, origin, editing) {
+  if (!request.headers.has('Cookie')) return error(401, 'Enter the cellar password to continue.');
+  // Authenticate and validate the event against the same tracker snapshot.
+  // The browser never supplies a wine ID, date or transaction to write.
+  const response = await upstream(env, request, '/api/history', origin);
+  if (response.status >= 300 && response.status < 400) return error(502, 'The cellar unexpectedly redirected.');
+  if (!response.ok) return response;
+  const history = await response.json();
+  const entries = identifyHistory(history);
+  const store = notesForCellar(env);
+  if (editing) {
+    const {entryId, text, revision} = await readJson(request) ?? {};
+    if (typeof entryId !== 'string' || typeof text !== 'string' || text.length > 2000
+      || !Number.isSafeInteger(revision) || revision < 0) {
+      return error(400, 'Send a history entry and a note of up to 2,000 characters.');
+    }
+    const entry = entries.get(entryId);
+    if (!entry) return error(409, 'This history entry changed. Refresh and select the entry again.');
+    const {wineId, date, type} = entry;
+    const note = await store.save({entryId, wineId, date, type}, text.trim(), revision);
+    if (!note) return error(409, 'This note changed on another device. Copy your draft, then refresh History and reopen the note.');
+    return Response.json({saved: true, note});
+  }
+  for (const {entryId, text, revision} of await store.list()) {
+    const entry = entries.get(entryId);
+    if (entry) entry.personalNote = {text, revision};
+  }
+  return Response.json(history);
+}
+
+async function readInventory(env, response) {
+  const inventory = await response.json();
+  if (!Array.isArray(inventory.wines)) throw new CellarError(502, 'The live cellar inventory could not be read.');
+  attachNotes(inventory.wines, await notesForCellar(env).list());
+  return inventory;
 }
 
 async function route(request, env, origin) {
@@ -96,9 +141,13 @@ async function route(request, env, origin) {
   }
   if (request.method !== method) return error(405, 'This method is not supported.');
 
+  if (path === '/api/history' || path === '/api/history/note') {
+    return handleHistory(env, request, origin, method === 'POST');
+  }
   if (!path.startsWith('/api/ask-cellar')) {
     const response = await upstream(env, request, path, origin, method === 'POST');
     if (response.status >= 300 && response.status < 400) return error(502, 'The cellar unexpectedly redirected.');
+    if (path === '/api/inventory' && response.ok) return Response.json(await readInventory(env, response));
     const cookies = response.headers.getSetCookie();
     if (cookies.length === 0) return response;
     const headers = new Headers(response.headers);
@@ -125,8 +174,7 @@ async function route(request, env, origin) {
   }
 
   const messages = await getMessages(request);
-  const {wines} = await inventory.json();
-  if (!Array.isArray(wines)) return error(502, 'The live cellar inventory could not be read.');
+  const {wines} = await readInventory(env, inventory);
 
   // The existing password login represents one cellar account across devices.
   const admission = await ledger('admit', {user: 'cellar-owner'});

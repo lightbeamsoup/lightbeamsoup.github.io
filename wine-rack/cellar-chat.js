@@ -30,6 +30,7 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
     const total = matches.totalBottles;
     const heading = matches.alternativesFor ? 'Other options on hand'
       : picks.length ? 'Suggested from your rack'
+      : matches.includesPast ? `${matches.totalEntries} matching ${matches.totalEntries === 1 ? 'wine' : 'wines'} · ${total} on hand`
       : `${total} matching ${total === 1 ? 'bottle' : 'bottles'} on hand`;
     results.append(el('p', heading));
     const list = el('ul');
@@ -44,7 +45,8 @@ export function setupCellarChat({$, el, requestApi, onExpired}) {
         if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close();
       });
       const location = [wine.location, wine.shelf].filter(Boolean).join(' · ');
-      item.append(link, el('span', `${wine.quantity} on hand · ${location}`));
+      item.append(link, el('span', wine.quantity ? `${wine.quantity} on hand · ${location}` : 'Out of stock'));
+      if (wine.noteMatches?.length) item.append(el('span', wine.noteMatches[0].excerpt, 'note-hit'));
       list.append(item);
     }
     results.append(list);

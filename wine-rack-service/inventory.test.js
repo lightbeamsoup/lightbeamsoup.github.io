@@ -121,3 +121,32 @@ test('price ranking and totals cover the full selection and ignore invalid price
   assert.equal(result.prices.unknownBottles, 8);
   assert.deepEqual(result.prices.currentValue, {bottles: 26, totalUSD: 2829.12});
 });
+
+test('a remembered note finds a finished wine without recommending it or mixing up vintages', () => {
+  const inventory = [
+    {...wines[2], historyNotes:[{text:'Violet and flint', date:'June 2'}]},
+    {...wines[4], year:'2019', historyNotes:[{text:'Smoky at the café', date:'May 4'}]},
+  ];
+  const request = {notes:'history', noteQuery:'smoky cafe'};
+  const past = searchInventory(inventory, 'merlot', request);
+  assert.equal(past.totalEntries, 1);
+  assert.equal(past.totalBottles, 0);
+  assert.deepEqual(past.locations, []);
+  assert.equal(past.bottles[0].vintage, '2019');
+  assert.deepEqual(searchInventory(inventory, '2023', request).bottles, []);
+  assert.deepEqual(searchInventory(inventory, '', {...request, ...rich}).bottles, []);
+  assert.deepEqual(searchInventory(inventory, '', {...request, notes:'match'}).bottles, []);
+});
+
+test('soft note preferences boost relevant wines before the result limit and keep other choices', () => {
+  const rack = Array.from({length: 24}, (_,i) => ({id:'red'+i, color:'Red', quantity:1, grape:'Merlot'}));
+  rack.push({...wines[1], historyNotes:[{text:'x'.repeat(1800)+' Silky finish'}], source:'Private'});
+  const match = searchInventory(rack, '', {...rich, notes:'prefer', noteQuery:'silky'});
+  assert.equal(match.bottles[0].id, 'pinot');
+  assert.equal(match.totalBottles, 27);
+  assert.match(match.bottles[0].noteMatches[0].excerpt, /Silky finish/);
+  assert(match.bottles[0].noteMatches[0].excerpt.length < 245);
+  assert.doesNotMatch(JSON.stringify(match), /Private/);
+  assert.doesNotMatch(JSON.stringify(searchInventory(rack, '', rich)), /Silky finish/);
+  assert.equal(searchInventory(rack, '', {...rich, notes:'prefer', noteQuery:'tart'}).totalBottles, 27);
+});

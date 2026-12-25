@@ -1,10 +1,33 @@
 const RACK_URL = 'https://www.joshcodes.ai/wine-rack/';
 const LIMIT = 20;
 const compact = (value, maximum = 120) => String(value ?? '').trim().slice(0, maximum);
-const normalized = value => compact(value, 1600).normalize('NFD').replace(/\p{M}/gu, '')
+const normalized = value => compact(value, 4000).normalize('NFD').replace(/\p{M}/gu, '')
   .toLowerCase().replace(/\bcab\s+(franc|sauvignon)\b/g, 'cabernet $1')
   .replace(/\bcab(?:ernet)?\s+sauv\b/g, 'cabernet sauvignon')
-  .replace(/[^a-z0-9]+/g, ' ').trim();
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// Search note text locally. Send only short, relevant excerpts, never the
+// history row, transaction receipt, inventory source or other tasting fields.
+function noteMatches(wine, terms) {
+  const notes = [
+    ...(wine.historyNotes ?? []),
+    ...(wine.tastings ?? []).map(t => ({
+      date: t['Date Opened'], type: 'Tasting', text: t['Tasting Notes'],
+    })),
+    {type: 'Personal', text: wine.notes},
+  ];
+  const matches = [];
+  for (const {text, date, type} of notes) {
+    if (!text?.trim()) continue;
+    const content = normalized(text);
+    if (!terms.every(term => content.includes(term))) continue;
+    const start = terms.length ? Math.max(0, content.indexOf(terms[0]) - 70) : 0;
+    const excerpt = (start ? '…' : '') + text.slice(start, start + 240) + (text.length > start + 240 ? '…' : '');
+    matches.push({date: compact(date, 30), type: compact(type, 40), excerpt});
+    if (matches.length === 2) break;
+  }
+  return matches;
+}
 
 // The rack can return Sheets display strings or raw numbers. Unallocated
 // mixed-pack purchases can display $0.00 even when no unit cost was entered.
@@ -84,7 +107,8 @@ function recommend(bottles, prefer) {
     const outsideWindow = bottle.from > year || bottle.until < year;
     return {bottle, outsideWindow, rank: index < 0 ? preferences.length : index};
   });
-  ranked.sort((a, b) => a.outsideWindow - b.outsideWindow || a.rank - b.rank
+  ranked.sort((a, b) => a.outsideWindow - b.outsideWindow
+    || Number(!!b.bottle.noteMatches) - Number(!!a.bottle.noteMatches) || a.rank - b.rank
     || b.bottle.quantity - a.bottle.quantity);
 
   // Leave room for different grapes even when a single varietal fills the first page.
@@ -113,11 +137,15 @@ function breakdown(bottles, field) {
 
 export function searchInventory(wines, query, {
   intent = 'lookup', color = 'any', prefer = [], groupBy = 'none', sort = 'default',
-  priceBasis = 'none', minUSD = null, maxUSD = null,
+  priceBasis = 'none', minUSD = null, maxUSD = null, notes = 'none', noteQuery = '',
 } = {}) {
   const terms = normalized(query).split(' ').filter(Boolean);
+  const noteTerms = normalized(noteQuery).split(' ').filter(Boolean);
   const recommending = intent === 'recommend';
-  const eligible = wines.filter(wine => wine && Number.isSafeInteger(wine.quantity) && wine.quantity > 0
+  const includePast = notes === 'history' && !recommending;
+  const requireNotes = notes === 'match' || notes === 'history';
+  const eligible = wines.filter(wine => wine && Number.isSafeInteger(wine.quantity)
+    && (wine.quantity > 0 || (includePast && wine.quantity === 0))
     && wine.id && compact(wine.id) && (color === 'any' || recordedColor(wine) === color));
   let matching = eligible.filter(wine => {
     const text = normalized([wine.producer, wine.name, wine.year, wine.type, wine.color, wine.grape,
@@ -126,7 +154,7 @@ export function searchInventory(wines, query, {
   });
 
   // Only recommendations can offer alternatives. Never relax the color or a factual lookup.
-  const alternatives = recommending && !matching.length && eligible.length > 0;
+  const alternatives = recommending && !requireNotes && !matching.length && eligible.length > 0;
   if (alternatives) {
     // A color in a failed phrase can constrain alternatives without excluding a label like "White Rock".
     const fallbackColor = color === 'any' && terms.find(term => ['red', 'white', 'rose'].includes(term));
@@ -135,7 +163,16 @@ export function searchInventory(wines, query, {
   const byPrice = sort === 'cheapest' || sort === 'priciest';
   const requirePrice = byPrice || minUSD !== null || maxUSD !== null;
   if (priceBasis === 'none' && requirePrice) priceBasis = 'available';
-  let bottles = matching.map(wine => bottleDetails(wine, priceBasis));
+  let bottles = [];
+  for (const wine of matching) {
+    const bottle = bottleDetails(wine, priceBasis);
+    if (requireNotes || (notes === 'prefer' && noteTerms.length)) {
+      const excerpts = noteMatches(wine, noteTerms);
+      if (!excerpts.length && requireNotes) continue;
+      if (excerpts.length) bottle.noteMatches = excerpts;
+    }
+    bottles.push(bottle);
+  }
   let prices;
   if (priceBasis !== 'none') {
     const {selected, summary} = priceSelection(bottles, minUSD, maxUSD, requirePrice || recommending);
@@ -145,6 +182,7 @@ export function searchInventory(wines, query, {
   const locations = new Map();
   let totalBottles = 0;
   for (const bottle of bottles) {
+    if (!bottle.quantity) continue;
     const place = [bottle.location, bottle.shelf].filter(Boolean).join(' · ');
     locations.set(place, (locations.get(place) ?? 0) + bottle.quantity);
     totalBottles += bottle.quantity;
@@ -164,6 +202,7 @@ export function searchInventory(wines, query, {
 
   return {
     totalBottles, totalEntries: bottles.length,
+    ...(includePast && {includesPast: true}),
     ...(prices && {prices}),
     locations: Array.from(locations, ([location, quantity]) => ({location, quantity})).slice(0, 30),
     ...(groupBy !== 'none' && {breakdown: breakdown(bottles, groupBy)}),

@@ -1,6 +1,6 @@
-import {setupCellarChat} from './cellar-chat.js';
+import {setupCellarChat} from './cellar-chat.js?v=history-notes';
 import {setupStock} from './stock-controls.js';
-import {setupHistory} from './history-view.js?v=history-details';
+import {matchesSearch, searchTerms, setupHistory} from './history-view.js?v=history-notes';
 import {bottlePhotoUrl,findBottlePhoto} from './bottle-photos.js';
 
 const $ = id => document.getElementById(id);
@@ -61,10 +61,19 @@ function fillFilters() {
 const sum = items => items.reduce((n,w) => n + w.quantity,0);
 const count = (n,word) => n+' '+word+(n===1?'':'s');
 function renderRack() {
-  const search = $('search').value.trim().toLocaleLowerCase();
+  const terms = searchTerms($('search').value), hits = new Map();
   const onHand=wines.filter(w => w.quantity>0);
-  const visible = availableWines().filter(w => Object.entries(controls).every(([k,c])=>!c.value || (w[k] || 'Unspecified')===c.value)
-    && [w.producer,w.name,w.year,w.type,w.grape,w.region,w.country,w.appellation,w.location,w.shelf].join(' ').toLocaleLowerCase().includes(search));
+  function matchesFilters(w) {
+    if (!Object.entries(controls).every(([k,c])=>!c.value || (w[k] || 'Unspecified')===c.value)) return false;
+    const fields = [w.producer,w.name,w.year,w.type,w.grape,w.region,w.country,w.appellation,w.location,w.shelf];
+    if (!terms.length || matchesSearch(terms, fields)) return true;
+    const notes = [...(w.historyNotes || []).map(n => n.text), w.notes,
+      ...(w.tastings || []).map(t => t['Tasting Notes'])];
+    const hit = notes.find(note => note && matchesSearch(terms, [...fields, note]));
+    if (hit) hits.set(w, hit);
+    return !!hit;
+  }
+  const visible = availableWines().filter(matchesFilters);
   $('summary').textContent=count(sum(onHand),'bottle')+' on hand · '+count(onHand.length,'wine');
   $('result').textContent=(availability.value==='out'?count(visible.length,'out-of-stock wine'):count(sum(visible),'bottle'))+' shown';
   const rack=$('rack');
@@ -98,12 +107,29 @@ function renderRack() {
       }
       slot.setAttribute('aria-label',[w.producer,w.name,w.year,count(w.quantity,'bottle')].filter(Boolean).join(', '));
       slot.append(stage,el('strong',w.name || w.producer || w.id),el('span',[w.type,w.year,count(w.quantity,'bottle')].filter(Boolean).join(' · '),'caption'));
+      if (hits.has(w)) slot.append(el('span', hits.get(w), 'note-hit'));
       slot.onclick=()=>showWine(w);
       slots.append(slot);
     }
     shelf.append(heading,slots);rack.append(shelf);
   }
-  if (!visible.length) rack.append(el('p',onHand.length?'No bottles match these filters.':'There are no bottles on hand in the inventory.','empty'));
+  if (!visible.length) {
+    const empty = !onHand.length && availability.value === 'on';
+    rack.append(el('p',empty ? 'There are no bottles on hand in the inventory.' : 'No bottles match these filters.','empty'));
+    if (terms.length && availability.value === 'on') {
+      const finished = wines.filter(w => w.quantity === 0 && matchesFilters(w));
+      if (finished.length) {
+        const show = el('button', 'Show ' + count(finished.length, 'matching out-of-stock wine'));
+        show.onclick = () => {
+          availability.value = 'out';
+          fillFilters();
+          renderRack();
+          availability.focus();
+        };
+        rack.append(show);
+      }
+    }
+  }
 }
 function showWine(w, acquisitions) {
   const content=$('detail-content'),facts=el('dl',null,'facts');
@@ -139,7 +165,16 @@ function showWine(w, acquisitions) {
       content.append(line);
     }
   }
-  content.append(stock.controls(w,()=>{if($('details').open)$('details').close();}),el('h3','Notes'),el('p',w.notes || 'No personal notes recorded.','note'));
+  content.append(stock.controls(w,()=>{if($('details').open)$('details').close();}));
+  if (w.notes || !w.historyNotes?.length) {
+    content.append(el('h3','Notes'),el('p',w.notes || 'No personal notes recorded.','note'));
+  }
+  if (w.historyNotes?.length) content.append(el('h3','My history notes'));
+  for (const {date,type,text} of w.historyNotes || []) {
+    const note = el('p',null,'note');
+    note.append(el('strong',[date,type].filter(Boolean).join(' · ')),el('br'),document.createTextNode(text));
+    content.append(note);
+  }
   for (const t of w.tastings) content.append(el('h3',t['Date Opened'] || 'Tasting'),el('p',Object.entries(t).filter(([k])=>k!=='Date Opened').map(([k,v])=>k+' · '+v).join('\n') || 'No tasting notes recorded.'));
   if (w.source) content.append(el('h3','Inventory notes'),el('p',w.source));
   const ask=el('button','Ask about this wine');ask.style.marginTop='1rem';
@@ -151,7 +186,13 @@ const stock=setupStock({el,requestApi,session:()=>sessionActive ? sessionGenerat
   if(sessionActive)statusLine().textContent='Bottle change saved. '+statusLine().textContent;
 }});
 const chat=setupCellarChat({$,el,requestApi,onExpired:()=>lock('Enter the cellar password to continue.')});
-const historyView=setupHistory({el,$,showWine});
+const historyView=setupHistory({el,$,showWine,requestApi,
+  onExpired:()=>lock('Enter the cellar password to continue.'),
+  onSaved:async message=>{
+    await load();
+    if (sessionActive && showingHistory()) $('history-status').textContent=message+' '+$('history-status').textContent;
+  },
+});
 const showingHistory=()=>location.hash==='#history';
 const refreshButton=() => $(showingHistory() ? 'history-refresh' : 'refresh');
 const statusLine=() => $(showingHistory() ? 'history-status' : 'update');
@@ -233,7 +274,7 @@ async function load(restore=false) {
     } else {
       wines=data.wines;synced=time;fillFilters();renderRack();
     }
-    status.textContent='Synced with Google Sheets at '+time+'.';
+    status.textContent=(history ? 'History updated at ' : 'Rack updated at ')+time+'.';
     if (history && !inventory?.wines) status.textContent+=' Bottle details could not load. Select Refresh to retry.';
     showPage();
     if (pendingBottleLink) {

@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f4eb"><meta name="referrer" content="no-referrer">
   <title>Wine Rack · joshcodes</title>
-  <link rel="stylesheet" href="./style.css?v=ask-cellar">
-  <script type="module" src="./rack.js?v=ask-cellar"></script>
+  <link rel="stylesheet" href="./style.css?v=history-notes">
+  <script type="module" src="./rack.js?v=history-notes"></script>
 </head>
 <body>
   <header><a href="https://www.joshcodes.ai/">joshcodes</a><span class="slash">/</span><span>Wine Rack</span><button id="account" hidden>Sign out</button></header>
@@ -21,7 +21,7 @@
     </section>
     <section id="collection" hidden>
       <div class="title-row"><div><p class="kicker">Personal collection</p><h1>Wine <i>rack.</i></h1><p id="summary"></p></div><button id="ask" class="primary">Ask My Cellar</button></div>
-      <div class="tools"><label>Find a wine<input type="search" id="search" placeholder="Winery, wine, vintage…"></label><div id="filters"></div><button id="clear">Reset</button></div>
+      <div class="tools"><label>Find a wine<input type="search" id="search" placeholder="Wine, vintage, or notes…"></label><div id="filters"></div><button id="clear">Reset</button></div>
       <div class="rack-meta"><span id="result" role="status"></span><button id="refresh">Refresh</button></div>
       <p id="update" role="status"></p><div id="rack"></div>
     </section>
@@ -31,6 +31,7 @@
         <label>View<select id="history-source"><option value="transactions">Transactions</option><option value="tastings">Tasting Log</option></select></label>
         <label>Find an entry<input type="search" id="history-search" placeholder="Wine, vintage, or notes…"></label>
         <label id="activity-label">Activity<select id="history-type"><option value="">All activities</option></select></label>
+        <label class="notes-filter"><input id="history-noted" type="checkbox">With my notes</label>
       </div>
       <div class="rack-meta"><span id="history-count" role="status"></span><button id="history-refresh">Refresh</button></div>
       <p id="history-status" role="status"></p>
@@ -39,6 +40,24 @@
   </main>
   <footer><span>Wine Rack</span><span>joshcodes</span></footer>
   <dialog id="details"><button class="close" aria-label="Close wine details">×</button><div id="detail-content"></div></dialog>
+  <dialog id="note-editor" aria-labelledby="note-title">
+    <button class="close" aria-label="Close note editor">×</button>
+    <p id="note-event" class="kicker"></p>
+    <h2 id="note-title">Add note</h2>
+    <p id="note-wine"></p>
+    <form id="note-form">
+      <label for="note-text">My note</label>
+      <textarea id="note-text" maxlength="2000" rows="5" required autofocus
+        placeholder="How did it taste? What would you pair it with next time?"></textarea>
+      <p class="note-help">Shared with everyone signed in to this cellar. Ask My Cellar can use matching excerpts in its answers.</p>
+      <p id="note-status" role="status"></p>
+      <div class="note-actions">
+        <button id="note-remove" type="button" hidden>Remove note</button>
+        <button id="note-cancel" type="button">Cancel</button>
+        <button id="note-save" class="primary" type="submit">Save note</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="chat" aria-labelledby="cellar-chat-title">
     <button class="close" aria-label="Close Ask My Cellar">×</button>
     <h2 id="cellar-chat-title">Ask <i>My Cellar.</i></h2>
