@@ -1,4 +1,4 @@
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=6";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=7";
 import { buildPrices, oreHours, outpostLimit, siteType, storage } from "./outposts.js";
 import { button, go, img, money } from "./ui.js";
 

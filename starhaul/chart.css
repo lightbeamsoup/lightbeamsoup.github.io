@@ -68,18 +68,19 @@
 .compact .here .map-name svg {
   display: none;
 }
-.distant .node:not(.target, .here) .node-label {
+.compact .craft {
+  left: calc(50% + 32px * var(--unit));
+  top: calc(50% - 47px * var(--unit));
+}
+.distant .node:not(.target, .here, .overview) .node-label {
   top: 60%;
   left: 65%;
 }
-.distant .overview:not(.unknown) > img {
-  opacity: 0.23;
-}
 .distant .overview .node-label {
-  top: auto !important;
-  left: auto !important;
+  top: auto;
+  left: auto;
 }
-.distant .overview .map-port > * {
+.distant .overview .map-port > :is(img, svg) {
   width: clamp(8px, calc(var(--unit) * 60px), 15px);
   height: auto;
 }
@@ -112,6 +113,134 @@
 .key .scan,
 .key .probe {
   color: var(--survey);
+}
+
+/* Regional risk is separate from hostile sightings. The glyph points down for
+   calm space and has two upward chevrons for hot space. */
+.risk {
+  display: inline-flex;
+  flex-direction: column;
+  width: 10px;
+  color: #ff985d;
+  filter: drop-shadow(0 1px 1px #020418);
+}
+.risk::before,
+.risk.hot::after {
+  content: "";
+  background: currentColor;
+  width: 100%;
+  height: 5px;
+  clip-path: polygon(
+    0 60%,
+    20% 60%,
+    20% 30%,
+    40% 30%,
+    40% 0,
+    60% 0,
+    60% 30%,
+    80% 30%,
+    80% 60%,
+    100% 60%,
+    100% 100%,
+    80% 100%,
+    80% 70%,
+    60% 70%,
+    60% 45%,
+    40% 45%,
+    40% 70%,
+    20% 70%,
+    20% 100%,
+    0 100%
+  );
+}
+.risk.calm {
+  color: #68f7d2;
+}
+.risk.calm::before {
+  transform: scaleY(-1);
+}
+.key .risk {
+  width: 12px;
+}
+.compact .risk {
+  width: 8px;
+}
+.compact .risk::before,
+.compact .risk.hot::after {
+  height: 4px;
+}
+.distant .map-port .risk {
+  position: absolute;
+  left: 93%;
+  width: 6px;
+  filter: none;
+}
+.vortex {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 4px #ab76ffb0);
+}
+.wormhole-mark {
+  position: absolute;
+  left: calc(50% + 0.87 * var(--edge));
+  bottom: calc(50% + 0.18 * var(--edge));
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #140e2df2;
+  border: 1px solid #9a79e7;
+  box-shadow: 0 0 9px #ab6cff82;
+  border-radius: 50%;
+  padding: 2px;
+}
+.wormhole-mark:has(b) {
+  padding-right: 7px;
+  border-radius: 14px;
+}
+.wormhole-mark b {
+  white-space: nowrap;
+  font: 600 11px/1 var(--mono);
+  color: #ecd9ff;
+}
+.crossing .wormhole-mark {
+  border-color: #ff89a8;
+  box-shadow:
+    0 0 0 2px #d72e60,
+    0 0 13px var(--pink);
+  background: #471435;
+}
+.crossing .wormhole-mark b {
+  color: #ffbccf;
+}
+.here .wormhole-mark {
+  left: auto;
+  right: calc(50% + 0.88 * var(--edge));
+  bottom: calc(50% - 0.11 * var(--edge));
+}
+.compact .wormhole-mark {
+  padding: 1px;
+  left: calc(50% + 0.95 * var(--edge));
+  bottom: calc(50% + 0.05 * var(--edge));
+}
+.compact .here .wormhole-mark {
+  left: auto;
+  bottom: calc(50% - 0.18 * var(--edge));
+}
+.compact .vortex {
+  width: 16px;
+  height: 16px;
+}
+.overview:where(.passage) {
+  z-index: 1;
+}
+.overview .wormhole-mark {
+  left: auto;
+  bottom: calc(50% + 5px);
+  padding: 0;
+}
+.overview .vortex {
+  width: 12px;
+  height: 12px;
 }
 
 /* Contacts sit above the orbital plane, installations below it. */

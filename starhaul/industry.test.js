@@ -52,7 +52,7 @@ test("fighter assembly charges exactly 200 output, resumes and pauses automatica
   assert.equal(planet(21).defense.fighters, 1);
   assert.equal(planet(1e6).defense.fighters, 7);
   assert.equal(planet(1e6).income, 72);
-  assert.equal(planet(1e6).cash, 1900);
+  assert.equal(planet(1e6).cash, 5200);
   const { fighters, credits } = owner;
   manage({ type: "recall", unit: "fighters", qty: 1 }, 100);
   assert.deepEqual([owner.fighters, owner.credits], [fighters + 1, credits]);

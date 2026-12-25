@@ -2,31 +2,42 @@
 
 ## Does industry still pay under bombardment?
 
-Yes, in all five 21-day scenarios. Three rival pilots shared one target, a fully populated planet with level-three farms and factories. They checked for a strike every eight hours, alternating fully funded pirate flagships. They stayed in orbit and skipped attacks that the forecast showed would be intercepted. The founder collected on a fixed schedule.
+Yes, in all five 21-day scenarios. Three pilots each bought three bombs at the military base in sector 4 and flew to sector 8. Their pirate flagships took turns checking for an opening every eight hours. They skipped strikes the defenses would intercept. The founder collected on a fixed schedule.
 
-The control planet had the same population, farms, citadel and collection schedule with no factories. It collected 18,144 credits. The last column measures the fraction of the extra income above that control retained under attack. Figures exclude initial building costs. The fighter production row includes the 1,400 credits of output needed to build seven fighters.
+The target was a temperate planet with 1,000 settlers and level-three farms and factories. At full output it produces 72 credits every 20 minutes, or 5,184 per day. The new level-three vault holds 5,200 credits. Once-daily collection now matches three collections a day, both in peace and under attack.
 
-| Colony and collection schedule | Peace | Under attack | Income lost | Attacker spending | Factory advantage retained |
+The same colony without factories collected 18,144 credits. The last column shows how much of the factory income above that baseline survived. Figures exclude setup costs. The fighter line used 1,400 credits of output to build seven fighters.
+
+| Colony and collection schedule | Peace | Under attack | Income lost | Bombs used + repairs | Factory advantage retained |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | No defenses, hourly collection | 108,864 | 80,759 | 28,105 | 42,336 | 69% |
 | Level 3 citadel, three visits daily | 108,864 | 92,869 | 15,995 | 43,232 | 82% |
-| Level 3 citadel, daily collection | 39,900 | 39,900 | 0 | 43,232 | 100% |
+| Level 3 citadel, daily collection | 108,864 | 92,869 | 15,995 | 43,232 | 82% |
 | Level 3 citadel building fighters, three visits daily | 107,464 | 100,337 | 7,127 | 44,240 | 92% |
 | Level 3 citadel, seven fighters and six mines, three visits daily | 108,864 | 108,864 | 0 | 0 | 100% |
 
-Seven strikes cost 42,000 credits for bombs, plus repairs and 56 turns. The colony-wide 72-hour shield prevented 56 additional strikes. The unfortified colony lost 4,015 credits per hit on average. A 3,000-credit bomb would let attackers deny more income than they spent in that scenario. The 6,000-credit price keeps a strike expensive even if a friend later collects its 1,500-credit bounty.
+Seven strikes consumed 42,000 credits of bombs and 56 turns. The 72-hour shield prevented 56 additional strikes. The remaining two bombs stayed aboard. Even the unfortified colony lost only 4,015 credits per hit on average, below the 6,000-credit purchase price.
 
-Once-daily collection can conceal temporary losses because the treasury still fills. The fully defended row models deterrence. A committed attacker can spend a bomb to consume a mine, even if the strike is intercepted. After the mine supply runs out, that defense weakens. The test excludes ordinary treasury raids, travel, bounty hunting and active resupply.
+Full defenses deterred all 63 attempts, leaving all nine bombs unused. A determined attacker could still expend a bomb to consume a mine. The test excludes ordinary treasury raids, approach costs, bounty hunting and active resupply.
 
 Run `node starhaul-service/industry-balance.mjs` to reproduce. The scenario uses fixed starting assets and the shared game engine. The tests in `starhaul/industry.test.js` also verify intercepted strikes, ferry recovery, interrupted manufacturing and multi-day offline catch-up.
 
 ## How many roaming ships?
 
-84 civilian ships advance once every three minutes. Five serve the seven core sectors, 17 serve sectors 8–91, and 62 cover deep space. Each follows connected routes even while all players are offline. They post small cargo requests, which one pilot can fill per stop. They do not take offline actions against players or empty trade posts.
+The 84 civilian ships move every three minutes along ordinary links. Five serve the core, 17 serve sectors 8–91 and 62 cover sectors 92–1,024. One pilot can fill each ship's cargo request per stop.
 
-A 21-day simulation sampled the galaxy once a minute. Over 30,240 samples, every sector saw traffic and no sector hosted more than two civilian ships at once. The average fraction of occupied sectors was 67.9% in the core, 19.3% in the inner frontier and 6.5% in deep space. Three- and four-pilot simulations with 756 jumps per pilot earned 88–1,562 credits per day in additional trading profit depending on route. Those figures subtract merchandise costs and exclude travel expenses.
+Across 30,240 one-minute samples over 21 days, all 1,024 sectors saw traffic. At most two civilian ships occupied any sector simultaneously. Average occupancy was 67.9% in the core, 19.3% in sectors 8–91 and 6.5% farther out.
 
-Run `node starhaul-service/traffic-balance.mjs` to rerun both traffic tests. Run `node starhaul-service/balance.mjs 21 12 4` or replace 4 with 3 for the [current logistics simulation](LOGISTICS.md).
+Each pilot flew 756 jumps and stocked one order of each commodity when available. Every completed order used cargo bought in another sector. Daily profits deduct the cost of goods sold and exclude travel expenses and unsold inventory.
+
+| Route | Orders with 3 pilots | Daily profit | Orders with 4 pilots | Daily profit |
+| --- | ---: | ---: | ---: | ---: |
+| Core shuttle | 345 | 2,326 | 351 | 2,345 |
+| Regional | 94 | 667 | 94 | 674 |
+| Explorer | 37 | 246 | 50 | 342 |
+| Hauler | — | — | 37 | 274 |
+
+Run `node starhaul-service/traffic-balance.mjs` to reproduce both traffic tests. The [logistics playtest](LOGISTICS.md) covers shared markets, escorts, recovery and full-chart wormhole routes.
 
 ## Research and next features
 

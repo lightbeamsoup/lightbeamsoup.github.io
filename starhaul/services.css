@@ -108,3 +108,90 @@
 .survey-prices > :nth-child(4n) {
   color: var(--mint);
 }
+.region-line,
+.cargo-list {
+  font: 500 12px/1.5 var(--mono);
+  margin: 8px 0 10px;
+  color: #becbe9;
+}
+.region-line.calm,
+.region-line.safe {
+  color: var(--mint);
+}
+.region-line.hot {
+  color: #ffac7c;
+}
+.cargo-list {
+  color: var(--cyan);
+}
+.gate-card,
+.flight-wing,
+.gate-list {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid #533887;
+  background: linear-gradient(108deg, #271b48, #181833);
+}
+.gate-card b,
+.gate-list summary,
+.flight-wing .row > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+#inspector .gate-card {
+  padding: 12px;
+}
+.gate-card b,
+.gate-list summary {
+  color: #dbbcff;
+}
+.gate-list summary {
+  cursor: pointer;
+}
+.gate-card .wide,
+.flight-wing .wide {
+  margin-top: 9px;
+}
+.gate-card .secondary {
+  border-color: #854bbd;
+  background: #472779;
+}
+.flight-wing {
+  background: #111e33;
+  border-color: #273c5a;
+}
+.flight-wing img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.flight-wing .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.flight-wing small {
+  margin-top: 8px;
+  color: #c7d5eb;
+}
+.flight-wing .secondary {
+  font-size: 13px;
+}
+button.danger {
+  border: 1px solid #ad4565;
+  background: #431b2e;
+  margin-top: 12px;
+  padding: 12px;
+  color: #ffb0bd;
+}
+@media (max-width: 400px) {
+  .flight-wing .secondary {
+    padding-inline: 8px;
+  }
+  .flight-wing .row > div {
+    gap: 5px;
+  }
+}

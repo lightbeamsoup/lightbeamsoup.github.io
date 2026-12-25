@@ -1,6 +1,7 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=6";
-import { buildCost, planetSector } from "./colonies.js?v=6";
-import { ships, number } from "./game.js?v=6";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=7";
+import { buildCost, planetSector } from "./colonies.js?v=7";
+import { ships, number } from "./game.js?v=7";
+import { fighterCap } from "./escorts.js";
 import {
   defenses,
   defensesAt,
@@ -10,7 +11,7 @@ import {
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js?v=6";
+} from "./defenses.js?v=7";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -33,18 +34,19 @@ function loadout(c, p, editable, owner) {
   const rows = Object.entries(equipment).map(([unit, spec]) => {
     const count = d[unit],
       aboard = p[unit] ?? 0,
+      cap = unit === "fighters" ? fighterCap(p.ship) : unitCap,
       max = spec.slots + c.citadel;
     const effect = unit === "mines" ? "one fires per raid if needed" : "each, reusable";
     return `<section class="garrison">
       ${img(sprite[unit])}
       <div><div class="row"><b>${unitNames[unit]}</b><strong>${count} / ${max}</strong></div>
       <small>+${spec.strength} defense · ${effect}</small>
-      <small>Aboard your ship · ${aboard} / ${unitCap}</small></div>
+      <small>Aboard your ship · ${aboard} / ${cap}</small></div>
       ${
         editable
           ? `<div class="unit-actions">
         ${button("deploy-" + unit, "Deploy 1", "secondary", count >= max || !aboard)}
-        ${owner ? button("recall-" + unit, "Recall 1", "secondary", !count || aboard >= unitCap) : ""}
+        ${owner ? button("recall-" + unit, "Recall 1", "secondary", !count || aboard >= cap) : ""}
       </div>`
           : ""
       }
@@ -59,7 +61,7 @@ function loadout(c, p, editable, owner) {
     <section class="garrison">
     ${img("citadel")}
     <div><div class="row"><b>Citadel</b><strong>Lv ${c.citadel} / 3</strong></div>
-    <small>+${battery} defense, +1 slot per unit type and +500 cr capacity per level</small></div>
+    <small>+${battery} defense, +1 slot per unit type per level. Level 3 unlocks a 5,200 cr treasury.</small></div>
     ${
       build
         ? `<div class="build-action"><small>Requires ${cost.cargo[2]} microchips and ${cost.cargo[3]} nova crystal</small>

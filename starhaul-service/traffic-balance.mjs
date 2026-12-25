@@ -14,7 +14,7 @@ import {
   turnsLeft,
 } from "../starhaul/game.js";
 import { trafficView } from "../starhaul/traffic.js";
-import { port } from "../starhaul/ports.js?v=6";
+import { port } from "../starhaul/ports.js?v=7";
 
 const start = Date.UTC(2027, 0, 1),
   minute = 60000,
@@ -60,13 +60,44 @@ console.table(
   })),
 );
 
+// Keep one full order of each good on board. Track each lot separately so
+// cargo still in the hold at the end of the run is excluded from sale costs.
+const loads = [3, 3, 2, 1];
+function restock(stats, w, now, act) {
+  const { player: p, lots, name } = stats;
+  if (!port(p.sector) || lots.every(Boolean)) return;
+  const state = view(p, w, now, name);
+  if (state.hostile) return;
+  for (const [good, qty] of loads.entries()) {
+    const item = state.markets[p.sector][good];
+    if (lots[good] || item.buy === null || item.stock < qty) continue;
+    const quoted = totalPrice(item, good, qty, true);
+    if (quoted > p.credits) continue;
+    const before = p.credits;
+    act("buy", { good, qty, stock: item.stock, price: item.buy });
+    const cost = before - p.credits;
+    assert.equal(cost, quoted);
+    assert.equal(p.cargo[good], qty);
+    lots[good] = { cost, source: p.sector };
+    stats.purchases += cost;
+  }
+}
+
 function flights(count) {
   let seed = 481;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const w = newWorld();
-  const pilots = ["Shuttle", "Regional", "Explorer", "Hauler"]
-    .slice(0, count)
-    .map((name) => ({ name, player: newPlayer(), visits: 0, encounters: 0, orders: 0, profit: 0 }));
+  const pilots = ["Shuttle", "Regional", "Explorer", "Hauler"].slice(0, count).map((name) => ({
+    name,
+    player: newPlayer(),
+    visits: 0,
+    encounters: 0,
+    orders: 0,
+    lots: loads.map(() => null),
+    purchases: 0,
+    costOfSales: 0,
+    profit: 0,
+  }));
   for (let session = 0; session < 3 * days; session++) {
     for (const [index, stats] of pilots.entries()) {
       const { name, player: p } = stats;
@@ -80,40 +111,50 @@ function flights(count) {
         const choices = unknown.length ? unknown : pool;
         if (port(p.sector) && p.fuel < 3 * fuelCost(p) && p.credits >= resupplyCost(p)) act("refuel");
         if (p.fuel < fuelCost(p)) act("rescue");
+        restock(stats, w, now, act);
         act("jump", { to: choices[Math.floor(random() * choices.length)] });
         assert.ok(turnsLeft(p, now) >= 0 && p.fuel >= 0);
         now += Math.floor((0.3 + random() * 0.5) * minute);
         const nearby = trafficView(p, w, now, name, sectors)[p.sector] || [];
         stats.visits++;
         if (nearby.length) stats.encounters++;
+        if (!nearby.length) continue;
+        const state = view(p, w, now, name);
+        if (state.hostile) continue;
         for (const npc of nearby) {
           if (npc.claimed || npc.departAt <= now + 10000) continue;
-          // Use the live port quote to source cargo. No free inventory.
-          const state = view(p, w, now, name);
-          if (state.hostile || !state.markets[p.sector]) continue;
           const { good, qty, pay } = npc.offer;
-          const item = state.markets[p.sector][good];
-          const cost = totalPrice(item, good, qty, true);
-          if (cost >= pay || cost > p.credits || item.stock < qty) continue;
+          if (port(p.sector)) assert.equal(state.markets[p.sector][good].buy, null);
+          const lot = stats.lots[good];
+          if (!lot || lot.cost >= pay) continue;
+          assert.notEqual(lot.source, p.sector);
+          assert.equal(p.cargo[good], qty);
           const before = p.credits;
-          act("buy", { good, qty, stock: item.stock, price: item.buy });
           now += 10000;
           act("contact", { id: npc.id });
+          assert.equal(p.credits - before, pay);
+          assert.equal(p.cargo[good], 0);
+          stats.lots[good] = null;
           stats.orders++;
-          stats.profit += p.credits - before;
-          assert.equal(p.credits - before, pay - cost);
+          stats.costOfSales += lot.cost;
+          stats.profit += p.credits - before - lot.cost;
         }
       }
     }
   }
+  for (const { purchases, costOfSales, lots } of pilots) {
+    const unsold = lots.reduce((sum, lot) => sum + (lot?.cost ?? 0), 0);
+    assert.equal(purchases, costOfSales + unsold);
+  }
   assert.ok(Object.keys(w.contacts).length <= 84);
   console.log({ pilots: count, receiptBytes: JSON.stringify(w.contacts).length });
   console.table(
-    pilots.map(({ name, visits, encounters, orders, profit }) => ({
+    pilots.map(({ name, visits, encounters, orders, costOfSales, profit }) => ({
       name,
       visits,
       encounters,
       orders,
+      costOfSales,
       profit,
       creditsPerDay: Math.round(profit / days),
     })),

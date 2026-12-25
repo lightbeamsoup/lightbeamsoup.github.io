@@ -1,20 +1,22 @@
+import { fighterCap } from "./escorts.js";
+import { wormhole } from "./regions.js";
 import {
   supplies,
   fuelCost,
   sectors,
-  route,
+  plotFlight,
   scannerPrice,
   probePath,
   probeRange,
   ships,
   resupplyCost,
   repairCost,
-} from "./game.js?v=6";
-import { port, rescueCost } from "./ports.js?v=6";
-import { torpedoPrice } from "./colonies.js?v=6";
+} from "./game.js?v=7";
+import { port, rescueCost } from "./ports.js?v=7";
+import { torpedoPrice } from "./colonies.js?v=7";
 import { button, img, money, go } from "./ui.js";
 import { icon } from "./icons.js";
-import { observationLabel } from "./intel.js";
+import { observationLabel } from "./intel.js?v=7";
 
 export const portNames = { hub: "Haven hub", base: "Military base", yard: "Shipyard", trade: "Trading port" };
 export const isBase = (id) => ["base", "hub"].includes(port(id));
@@ -34,7 +36,7 @@ function nearest(state, available) {
   const queue = [p.sector];
   for (const id of queue) {
     if (available(id)) return id;
-    for (const n of sectors[id].links) {
+    for (const n of [...sectors[id].links, wormhole(id)]) {
       if (!seen.has(n) && known.has(n)) {
         seen.add(n);
         queue.push(n);
@@ -46,7 +48,7 @@ function nearest(state, available) {
 export function routeLink(state, kind) {
   const id = nearest(state, kind === "yard" ? isYard : kind === "base" ? isBase : port);
   if (!id || id === state.player.sector) return "";
-  const steps = route(state.player, id, state.chart).length - 1;
+  const steps = plotFlight(state.player, id, state.chart).path.length - 1;
   const label = kind === "fuel" ? "Fuel" : portNames[kind];
   return go(
     id,
@@ -93,6 +95,7 @@ export function stockPanel(state) {
     ${Object.entries(supplies)
       .map(([unit, { label, price, cap }]) => {
         const n = p[unit] ?? 0;
+        if (unit === "fighters") cap = fighterCap(p.ship);
         const buy = (qty) =>
           button(
             "stock-" + unit + "-" + qty,

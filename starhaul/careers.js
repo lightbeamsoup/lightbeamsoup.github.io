@@ -1,3 +1,5 @@
+import { escortPreview, resolveEscort } from "./escorts.js";
+
 // Reputation and bounties live in the shared world. The server supplies
 // canonical callsigns. Prefix keys so even "__proto__" is an ordinary pilot.
 const ranks = {
@@ -89,19 +91,28 @@ export function recordPiracy(w, pilot, bounty = 600) {
 }
 
 export function raid(p, w, now, pilot) {
-  requireFrontier(p, 18);
+  const preview = escortPreview(p, 18);
+  requireFrontier(p, preview.damage);
   if (convoyWait(w, p.sector, now)) throw new Error("No convoy yet. Try another sector.");
   const stats = recordPiracy(w, pilot);
   w.convoys ??= {};
   w.convoys[p.sector] = now + convoyDelay;
-  p.hull -= 18;
+  p.hull -= preview.damage;
   p.credits += 1200;
-  return "Raided a convoy. +1,200 cr, −18 hull. Bounty now " + stats.bounty + " cr.";
+  return (
+    "Raided a convoy. +1,200 cr, −" +
+    preview.damage +
+    " hull. Bounty now " +
+    stats.bounty +
+    " cr." +
+    resolveEscort(p, preview)
+  );
 }
 
 // The Worker checks the target's live location before committing this action.
 export function hunt(p, w, now, pilot, target) {
-  requireFrontier(p, 24);
+  const preview = escortPreview(p, 24);
+  requireFrontier(p, preview.damage);
   if (typeof target !== "string" || target.toLowerCase() === pilot.toLowerCase())
     throw new Error("Choose another pilot.");
   const pirate = record(w, target);
@@ -112,7 +123,9 @@ export function hunt(p, w, now, pilot, target) {
   pirate.infamy = Math.max(0, pirate.infamy - 3);
   pirate.lastHunter = pilot;
   pirate.captures++;
-  p.hull -= 24;
+  p.hull -= preview.damage;
   p.credits += prize;
-  return "Captured " + target + ". +" + prize + " cr, −24 hull.";
+  return (
+    "Captured " + target + ". +" + prize + " cr, −" + preview.damage + " hull." + resolveEscort(p, preview)
+  );
 }

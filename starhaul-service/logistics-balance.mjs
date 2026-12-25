@@ -14,7 +14,7 @@ import {
   turnsLeft,
   view,
 } from "../starhaul/game.js";
-import { port, rescueCost } from "../starhaul/ports.js?v=6";
+import { port, rescueCost } from "../starhaul/ports.js?v=7";
 
 function nearest(origin, accept) {
   const seen = new Set([origin]),

@@ -1,3 +1,4 @@
+import { demand } from "./commerce.js";
 // Five local shuttles, seventeen frontier crews and sixty-two deep-space ships.
 // Each ship advances one actual jump every three minutes, even between visits.
 export const stopMs = 180_000;
@@ -36,10 +37,10 @@ function schedule(sectors) {
     for (let i = 0; i < count; i++) {
       const shipId = ships.length;
       const name = first[shipId % first.length] + " " + last[shipId % last.length];
-      const { role, asset, ...offer } = manifests[shipId % manifests.length];
+      const { role, asset } = manifests[shipId % manifests.length];
       // Space departures over the whole circuit, including partial stops.
       const offset = Math.floor((i * path.length * stopMs) / count);
-      ships.push({ path, offset, shipId, name, role, asset, offer });
+      ships.push({ path, offset, shipId, name, role, asset });
     }
   }
   line([1, 2, 6, 5, 1, 4, 3, 2, 1, 5, 7, 4], 5);
@@ -52,7 +53,7 @@ function schedule(sectors) {
 export function trafficView(player, world, now, pilot, sectors) {
   const mapped = new Set(player.mapped),
     traffic = {};
-  for (const { path, offset, shipId, name, role, asset, offer } of schedule(sectors)) {
+  for (const { path, offset, shipId, name, role, asset } of schedule(sectors)) {
     const slot = Math.floor((now + offset) / stopMs);
     const here = path[slot % path.length];
     if (!mapped.has(here)) continue;
@@ -60,13 +61,15 @@ export function trafficView(player, world, now, pilot, sectors) {
     // A stale click stays invalid even when the same ship returns.
     const id = slot * 100 + shipId;
     const next = path[(slot + 1) % path.length];
+    // Merchants change their orders at each stop to match local shortages.
+    const { good, item, qty, pay } = manifests[demand(sectors[here], 1 + (shipId % 2))];
     (traffic[here] ??= []).push({
       id,
       shipId,
       name,
       role,
       asset,
-      offer: { ...offer },
+      offer: { good, item, qty, pay },
       destination: mapped.has(next) ? next : null,
       departAt: (slot + 1) * stopMs - offset,
       claimed: world.contacts?.[shipId] >= id,

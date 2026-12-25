@@ -1,8 +1,9 @@
-import { defensesAt } from "./defenses.js?v=6";
-import { sectors, total, ships, number, route } from "./game.js?v=6";
-import { planetKeys } from "./colonies.js?v=6";
-import { port } from "./ports.js?v=6";
-import { observationLabel } from "./intel.js";
+import { defensesAt } from "./defenses.js?v=7";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=7";
+import { planetKeys } from "./colonies.js?v=7";
+import { port } from "./ports.js?v=7";
+import { region, wormhole } from "./regions.js";
+import { observationLabel } from "./intel.js?v=7";
 import { icon } from "./icons.js";
 
 export const planet = (id, known = true) =>
@@ -22,6 +23,7 @@ let state,
   selected,
   zoom = 1,
   center = { x: 0, y: 0 },
+  renderedCenter,
   dragged = false,
   legend = false;
 const coords = new Map();
@@ -36,6 +38,25 @@ function position() {
   $("#space").style.transform = `translate(${-center.x * 0.015}px,${-center.y * 0.015}px)`;
 }
 const services = { hub: "Hub", trade: "Trading port", yard: "Shipyard", base: "Military base" };
+const hazards = {
+  safe: "Safe",
+  frontier: "Moderate risk",
+  calm: "Calm · Low risk",
+  hot: "Hot · High risk",
+};
+// Two interlocking pixel arms circle a dark aperture. The same glyph serves
+// both ends so a shortcut never reads as another permanent jump lane.
+const arm = `
+  <path fill="#8461ff" d="M1 9H0V7H1V5H2V4H4V3H6V2H11V3H14V5H16V8H14V10H12V7H10V6H7V7H5V8H3V11H1Z"/>
+  <path fill="#f7a6ff" d="M1 8V6H2V5H3V4H5V3H10V4H7V5H5V6H3V8Z"/>
+  <path fill="#6dd8ff" d="M5 7V6H7V5H11V6H13V7H14V10H12V8H11V7H9V6H7V7Z"/>
+  <path fill="#faffff" d="M10 6H12V7H13V9H12V8H11V7H10ZM14 0H15V1H16V2H15V3H14V2H13V1H14Z"/>`;
+const vortex = `<svg class="vortex" aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges">
+  <path fill="#0b0827" d="M1 6H3V4H15V6H17V12H15V14H3V12H1Z"/>
+  ${arm}<g transform="rotate(180 9 9)">${arm}</g></svg>`;
+export const wormholeIcon = () => vortex;
+const riskIcon = (danger) =>
+  danger === "calm" || danger === "hot" ? `<span class="risk ${danger}" aria-hidden="true"></span>` : "";
 const sectorSize = { haven: 78, purple: 118, station: 82, ice: 58, lava: 67, green: 61, belt: 78 };
 const badge = (asset) => `<img alt="" src="assets/${asset}.png">`;
 const serviceIcon = (type) => (type ? badge("map-" + type) : icon("pickaxe", 14));
@@ -49,14 +70,31 @@ function elapsed(at) {
   return mins < 1440 ? Math.floor(mins / 60) + "h" : Math.floor(mins / 1440) + "d";
 }
 
+// Compute distances along charted lanes once per map, excluding voluntary
+// wormhole passages. Scanned islands may have no known route from the ship.
+function jumpDistances(start, mapped) {
+  const distances = new Map([[start, 0]]);
+  for (const [id, steps] of distances) {
+    for (const next of sectors[id].links) {
+      if (mapped.has(next) && !distances.has(next)) distances.set(next, steps + 1);
+    }
+  }
+  return distances;
+}
+const jumps = (count) => count + (count === 1 ? " jump" : " jumps");
+
 // Uncharted neighbors get only their public sector number. Never infer remote
 // ship positions from the online list or the moving civilian schedules.
-function sectorDetails(id, known, here, shared, friends) {
+function sectorDetails(id, known, here, { mapped, shared, friends, distances, steps }) {
   const name = known ? sectors[id].name : "Uncharted";
   const lines = [name + " · Sector " + number(id)];
   if (!known) return { name, lines };
   const type = port(id),
     report = state.intel?.[id];
+  const area = region(id),
+    exit = wormhole(id);
+  const crossing = exit && Math.abs(steps.get(id) - steps.get(exit)) === 1;
+  const inbound = crossing && steps.get(id) > steps.get(exit);
   const site = state.outposts?.[id];
   const worlds = planetKeys(state.planets, id).map((key) => state.planets[key]);
   const fortified = worlds.some((c) => defensesAt(c).total > 0);
@@ -69,11 +107,22 @@ function sectorDetails(id, known, here, shared, friends) {
   const danger = here ? state.hostile?.name : report?.enemy || (state.threats.includes(id) ? "Raider" : "");
   const method = report?.method;
   const survey = !here && (method === "scan" || method === "probe") ? method : "";
+  const distance = distances.has(id) ? jumps(distances.get(id)) + " by lane" : "No known lane route";
   lines.push(
-    [services[type] || "Mining belt", here && "Your ship", shared && "Shared chart"]
+    [services[type] || "Mining belt", here ? "Your ship" : distance, shared.has(id) && "Shared chart"]
       .filter(Boolean)
       .join(" · "),
+    area.name + " · " + hazards[area.danger],
   );
+  if (exit) {
+    const destination = mapped.has(exit) ? sectors[exit].name : "Uncharted";
+    const direction = inbound ? " from " : " → ";
+    lines.push(
+      (crossing ? "Plotted wormhole" : "Wormhole") + direction + destination + " · Sector " + number(exit),
+    );
+    const legs = mapped.has(exit) ? route({ sector: id }, exit, state.chart).length - 1 : 0;
+    if (legs > 0) lines.push("Between endpoints · " + jumps(legs) + " by lane");
+  }
   if (!here && report) {
     const when = Number.isFinite(report.at) ? new Date(report.at).toUTCString().slice(5, 22) + " UTC" : "";
     lines.push("Last report · " + when, observationLabel(report, state.serverTime));
@@ -92,6 +141,10 @@ function sectorDetails(id, known, here, shared, friends) {
     name,
     lines,
     type,
+    risk: area.danger,
+    exit,
+    crossing,
+    inbound,
     site,
     colonies: worlds.length,
     fortified,
@@ -133,14 +186,14 @@ function markers(info, here, detailed, compact) {
   return marks;
 }
 
-function chartNode(id, f, scale, mapped, shared, friends) {
+function chartNode(id, f, scale, chartData) {
   const p = state.player,
     s = sectors[id];
-  const known = mapped.has(id),
+  const known = chartData.mapped.has(id),
     here = id === p.sector,
     target = id === selected;
-  const info = sectorDetails(id, known, here, shared.has(id), friends);
-  const { name, lines, type, survey } = info;
+  const info = sectorDetails(id, known, here, chartData);
+  const { name, lines, type, survey, risk, exit } = info;
   const base = known ? sectorSize[s.kind] : 42;
   const radius = here ? 52 : Math.min(base / 2, 38);
   const detailed = here || target,
@@ -149,7 +202,9 @@ function chartNode(id, f, scale, mapped, shared, friends) {
   const classes = [
     "node",
     known ? s.kind : "unknown",
-    shared.has(id) && "shared",
+    known && chartData.shared.has(id) && "shared",
+    exit && "passage",
+    info.crossing && "crossing",
     survey,
     info.danger && "dangerous",
     here && "here",
@@ -157,18 +212,20 @@ function chartNode(id, f, scale, mapped, shared, friends) {
     overview && "overview",
   ];
   const service = type || "mine";
+  const gateLabel = exit && f >= 0.85 ? `<b>${info.inbound ? "←" : "→"} ${number(exit)}</b>` : "";
   const label = known
     ? `<span class="node-label port-${service}">
-    ${showName ? `<span class="map-name">${here ? icon("map-pin", 14) : ""}${name}</span>` : ""}
-    <span class="map-port">${serviceIcon(type)}${f >= 0.62 ? services[type] || "Mining belt" : ""}</span>
+    ${showName ? `<span class="map-name">${here ? icon("map-pin", 14) : ""}${name}${riskIcon(risk)}</span>` : ""}
+    <span class="map-port">${serviceIcon(type)}${f >= 0.62 ? services[type] || "Mining belt" : ""}${!showName ? riskIcon(risk) : ""}</span>
   </span>`
     : "";
   return `<button class="${classes.filter(Boolean).join(" ")}" data-id="${id}" aria-label="${escape(lines.join("\n"))}"
     style="left:${s.x * f}px;top:${s.y * f}px;--sprite:${base * scale}px;--offset:${(here ? 56 : radius + 8) * scale}px;--edge:${radius * scale}px;--ring:${104 * scale}px;--unit:${scale}">
     ${here ? '<span class="reticle"></span>' : ""}
-    ${planet(id, known)}
+    ${overview && known ? "" : planet(id, known)}
     ${here ? `<img src="assets/${ships[p.ship].asset}.png" class="craft" alt="">` : ""}
     ${known && !overview ? markers(info, here, detailed, f < 0.62) : ""}
+    ${exit ? `<span class="wormhole-mark">${vortex}${gateLabel}</span>` : ""}
     ${label}
     </button>`;
 }
@@ -176,6 +233,10 @@ function chartNode(id, f, scale, mapped, shared, friends) {
 function legendKey() {
   const row = (symbol, text) => `<div><span>${symbol}</span>${text}</div>`;
   return `<div class="key" tabindex="0" aria-label="Galaxy map legend">
+    <h3>Regions &amp; passages</h3>
+    ${row(riskIcon("calm"), "Calm · Low risk")}${row(riskIcon("hot"), "Hot · High risk")}
+    ${row(vortex, "Wormhole")}${row("<i></i>", "Jump route")}
+    <p>Wormholes offer optional shortcuts. Pink rings mark crossings on your route. Hover or hold to see the exit.</p>
     <h3>Facilities</h3>
     ${Object.entries(services)
       .map(([key, label]) => row(serviceIcon(key), label))
@@ -193,7 +254,6 @@ function legendKey() {
     ${row('<b class="probe">' + icon("satellite-dish", 16) + "</b>", "Probed")}
     ${row('<b class="scan">' + icon("radar", 16) + "</b>", "Scanned")}
     ${row('<b class="shared-ring"></b>', "Shared chart")}${row("?", "Uncharted")}
-    ${row("<i></i>", "Jump route")}
   </div>`;
 }
 
@@ -210,6 +270,9 @@ function drawLegend() {
   if (!legend) box.querySelector(".key")?.remove();
 }
 
+// Keep a margin around the viewport for labels and smooth drags. The route
+// always uses the entire chart, even when most sectors are off screen.
+const panMargin = 144;
 function render() {
   if (!state) return;
   hideTip();
@@ -223,8 +286,19 @@ function render() {
   const f = factor();
   const size = Math.max(0.09, Math.min(1.5, Math.pow(f, 0.78)));
   const scale = small() ? Math.min(0.92, size) : size;
-  const path = route(p, selected, state.chart);
+  const path = mapped.has(selected)
+    ? plotFlight(p, selected, state.chart).path
+    : route(p, selected, state.chart);
   const steps = new Map(path.map((id, i) => [id, i]));
+  const chartData = { mapped, shared, friends, steps, distances: jumpDistances(current, mapped) };
+  const width = (chart.clientWidth / 2 + 2 * panMargin) / f;
+  const height = (chart.clientHeight / 2 + 2 * panMargin) / f;
+  const inView = (start, end = start) =>
+    Math.min(start.x, end.x) <= center.x + width &&
+    Math.max(start.x, end.x) >= center.x - width &&
+    Math.min(start.y, end.y) <= center.y + height &&
+    Math.max(start.y, end.y) >= center.y - height;
+  renderedCenter = { ...center };
   for (const id of mapped) {
     for (const dest of sectors[id].links) {
       visible.add(dest);
@@ -232,6 +306,7 @@ function render() {
       const start = sectors[id],
         end = sectors[dest];
       const marked = Math.abs(steps.get(id) - steps.get(dest)) === 1;
+      if (!marked && !inView(start, end)) continue;
       const mode = marked
         ? "follow"
         : !mapped.has(dest)
@@ -244,13 +319,16 @@ function render() {
       );
     }
   }
+  const nearby = [...visible].filter(
+    (id) => id === current || id === selected || steps.has(id) || inView(sectors[id]),
+  );
   const labelScale = Math.max(small() || f < 0.55 ? 11 : 13, Math.min(17, 15 * scale));
   nodes.style.setProperty("--label-size", labelScale + "px");
   nodes.classList.toggle("compact", f < 0.62);
   nodes.classList.toggle("distant", f <= 0.31);
   nodes.innerHTML =
     `<svg class="lanes" width="1" height="1">${edges.join("")}</svg>` +
-    [...visible].map((id) => chartNode(id, f, scale, mapped, shared, friends)).join("");
+    nearby.map((id) => chartNode(id, f, scale, chartData)).join("");
   position();
   const surveyed = Math.max(0, mapped.size - shared.size - p.mapped.length);
   $("#progress").innerHTML =
@@ -303,20 +381,28 @@ export function setChart(next, id, focus = false) {
   const old = state?.player.sector;
   state = next;
   selected = id;
+  const crossing = old && wormhole(old) === state.player.sector;
   if (focus || old !== state.player.sector) {
     const s = sectors[focus ? id : state.player.sector];
+    const nearby = Math.hypot(center.x - s.x, center.y - s.y) * factor() < chart.clientWidth;
     center = { x: s.x, y: s.y };
-    nodes.classList.add("flying");
+    nodes.classList.toggle("flying", nearby && !crossing);
   }
   render();
   if (old && old !== state.player.sector) {
     const s = sectors[old],
       e = sectors[state.player.sector];
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      $(".craft").animate(
+      const craft = $(".craft");
+      const gate = crossing && $(".here .wormhole-mark .vortex");
+      const start = gate ? gate.getBoundingClientRect() : null;
+      const end = craft.getBoundingClientRect();
+      const x = start ? start.x - end.x + (start.width - end.width) / 2 : (s.x - e.x) * factor();
+      const y = start ? start.y - end.y + (start.height - end.height) / 2 : (s.y - e.y) * factor();
+      craft.animate(
         [
-          { translate: `${(s.x - e.x) * factor()}px ${(s.y - e.y) * factor()}px`, filter: "brightness(3)" },
-          { translate: "0 0" },
+          { translate: `${x}px ${y}px`, filter: "brightness(3)", scale: start ? 0.3 : 1 },
+          { translate: "0 0", scale: 1 },
         ],
         { duration: 520, easing: "ease-out" },
       );
@@ -398,9 +484,11 @@ export function initChart(select) {
       const before = Math.hypot(other[0] - last[0], other[1] - last[1]);
       if (before > 1) magnify((zoom * Math.hypot(other[0] - e.clientX, other[1] - e.clientY)) / before);
     } else {
-      center.x = clamp(center.x - dx / factor(), 4550);
-      center.y = clamp(center.y - dy / factor(), 3500);
-      position();
+      const f = factor();
+      center.x = clamp(center.x - dx / f, 4550);
+      center.y = clamp(center.y - dy / f, 3500);
+      if (Math.hypot(center.x - renderedCenter.x, center.y - renderedCenter.y) * f > panMargin) render();
+      else position();
     }
     coords.set(e.pointerId, [e.clientX, e.clientY]);
   });

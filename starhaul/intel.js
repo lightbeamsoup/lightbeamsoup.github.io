@@ -58,7 +58,7 @@ export function sensorView(player, world, now, pilot, chart, social, directory, 
   for (const [id, { report: r, by }] of reports) {
     const { at, method } = r;
     intel[id] = { at, by, method, pilots: [], enemy: r.enemy ?? null };
-    if (r.stock) markets[id] = r.stock.map(rules.quote);
+    if (r.stock) markets[id] = r.stock.map((stock, i) => rules.quote(stock, i, id));
     if (r.enemy) threats.push(id);
     if (r.planets) Object.assign(planets, r.planets);
     if (r.site) outposts[id] = r.site;

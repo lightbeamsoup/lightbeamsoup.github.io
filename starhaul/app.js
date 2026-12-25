@@ -1,5 +1,17 @@
-import { port } from "./ports.js?v=6";
-import { observationLabel } from "./intel.js";
+import {
+  regionLine,
+  gatePanel,
+  gates,
+  exportLine,
+  sources,
+  escortPanel,
+  shipButton,
+  riskPanel,
+} from "./flight-panel.js";
+import { fighterCap, escortPreview } from "./escorts.js";
+import { wormhole } from "./regions.js";
+import { port } from "./ports.js?v=7";
+import { observationLabel } from "./intel.js?v=7";
 import {
   portNames,
   reportStamp,
@@ -13,7 +25,7 @@ import {
   stockPanel,
   routeLink,
   fuelPanel,
-} from "./services.js";
+} from "./services.js?v=7";
 import {
   apply,
   newPlayer,
@@ -22,7 +34,8 @@ import {
   goods,
   sectors,
   number,
-  route,
+  plotFlight,
+  lastStandTurns,
   ships,
   capacity,
   cargoCount,
@@ -34,9 +47,9 @@ import {
   hasPort,
   total,
   daily,
-} from "./game.js?v=6";
-import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=6";
-import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=6";
+} from "./game.js?v=7";
+import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=7";
+import { $, initChart, mapControl, setChart, planet } from "./chart.js?v=7";
 import { button, img, money, num, go } from "./ui.js";
 import {
   bombForecast,
@@ -47,14 +60,14 @@ import {
   raidForecast,
   shieldHours,
   raidTurns,
-} from "./defenses.js?v=6";
-import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=6";
-import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=6";
-import { trafficPanel } from "./traffic-panel.js?v=6";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=6";
+} from "./defenses.js?v=7";
+import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=7";
+import { outpostPanel, outpostCommand } from "./outpost-panel.js?v=7";
+import { trafficPanel } from "./traffic-panel.js?v=7";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=7";
 import { icon } from "./icons.js";
 
-import { boardPanel, boardCommand, boardSubmit, boardReset, boardCommit, boardUnread } from "./board.js?v=6";
+import { boardPanel, boardCommand, boardSubmit, boardReset, boardCommit, boardUnread } from "./board.js?v=7";
 import { planetIcon, playCreation } from "./creation.js";
 import { recoveryPanel, backupPanel, codesPanel, copyCodes } from "./recovery.js";
 import { worldClasses, worldType } from "./worlds.js";
@@ -205,7 +218,7 @@ function details() {
     s = sectors[id],
     here = id === p.sector,
     known = state.chart.includes(id);
-  const path = route(p, id, state.chart),
+  const { path, turns, crossings } = plotFlight(p, id, state.chart),
     steps = path.length - 1;
   const worlds = planetKeys(state.planets, id),
     report = state.intel?.[id],
@@ -256,7 +269,11 @@ function details() {
           : button(
               "jump",
               icon("navigation", 18) +
-                (steps > 1 ? "Travel · " + steps + " jumps" : "Jump to sector") +
+                (crossings
+                  ? "Via wormhole · " + turns + " turns"
+                  : steps > 1
+                    ? "Travel · " + steps + " jumps"
+                    : "Jump to sector") +
                 fuel(cost),
               "primary wide",
             );
@@ -270,11 +287,14 @@ function details() {
     <div class="info">
       <div class="row"><h2>${known ? s.name : "Uncharted"}</h2>${badge}</div>
       <div class="muted subtype">${known ? desc[s.kind] + (hasPort(id) ? " <i>·</i> " + portNames[port(id)] : " <i>·</i> Mining zone") : "No survey data"}</div>
+      ${known ? regionLine(id) : ""}
       ${known && !here ? reportStamp(state, id) : ""}
       ${here ? primary : travel}
       ${here ? button("ship", icon("rocket", 16) + (port(id) ? portNames[port(id)] + " services" : "Ship & emergency fuel"), "secondary wide") : ""}
       ${!here && steps > 0 && p.fuel >= cost && p.fuel - cost < fuelCost(p) && (!known || !port(id)) ? '<p class="danger">Low arrival fuel. A rescue tug may be needed for the next jump.</p>' : ""}
       ${!here && report?.enemy ? '<p class="danger">Raider sighted · ' + report.enemy + "</p>" : ""}
+      ${known ? gatePanel(state, id) : ""}
+      ${known ? exportLine(id) : ""}
       ${intelControls(state, id)}
       ${worlds.length ? '<h3 class="system-label">Planets · ' + worlds.length + " / 5</h3>" + worlds.map((key) => button("world-" + key, img(planetIcon(state.planets[key].worldClass), "small-world") + state.planets[key].name + icon("chevron-right", 16), "planet-link wide")).join("") : ""}
       ${here && id > 7 && worlds.length < maxPlanets ? button("seed", icon("globe") + "Create planet", "secondary wide") : ""}
@@ -292,12 +312,12 @@ function details() {
       ${button("contract", `${img("npc" + ((id - 1) % 4))}<span><b>${job.name}</b><small>${job.wait ? "Returns in " + job.wait + "s" : job.qty + " × " + goods[job.good] + " · <strong>" + money(job.pay) + "</strong>"}</small></span>${icon("chevron-right", 16)}`, "job wide")}
     </section>`
         : `<section class="routes"><h3>${icon("route", 17)}Flight plan</h3>
-      <p>${path.map((next) => (state.chart.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
-      ${steps > 0 ? `<p class="muted">${steps} jump${steps === 1 ? "" : "s"} · ${cost} fuel · ${steps * ships[p.ship].turns} turns</p>` : ""}
+      <p>${path.map((next, i) => (i && wormhole(path[i - 1]) === next ? "Wormhole → " : "") + (state.chart.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
+      ${steps > 0 ? `<p class="muted">${steps} jump${steps === 1 ? "" : "s"} · ${cost} fuel · ${turns} turns</p>` : ""}
       ${path.slice(1).some((to) => state.threats.includes(to)) ? '<p class="danger">Raider reported on route. Travel stops if you encounter one.</p>' : ""}
       ${state.social.shared.includes(id) ? '<p class="ally-note">Shared by your crew. Fly here to add it to your own chart.</p>' : ""}
       ${!known ? "<p>Explore by ship or send a probe. The first pilot to visit earns 1,500 credits.</p>" : ""}
-      ${market ? `<h3>Last port prices</h3>${reportStamp(state, id)}<div class="survey-prices"><small>Goods</small><small>Stock</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><span>${q.stock}</span><b>${q.buy}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
+      ${market ? `<h3>Last port prices</h3>${reportStamp(state, id)}<div class="survey-prices"><small>Goods</small><small>Stock</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><span>${q.stock}</span><b>${q.buy ?? "—"}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
       ${button("back", icon("chevron-left", 16) + "Back to " + current.name, "secondary wide")}
     </section>`
     }
@@ -392,6 +412,11 @@ async function refresh(manual = false) {
     const changedPilot = next.version !== state.version;
     state = next;
     draw();
+    if (screen === "risk" && (changedPilot || !next.hostile)) {
+      close();
+      notify("Combat changed. Check the new forecast.");
+      return;
+    }
     if (screen === "review" && changedPilot) {
       show("defense");
       notify("Your ship changed. Review the attack again.");
@@ -444,7 +469,8 @@ async function action(a, after = "") {
       document.body.classList.remove("pending");
       await playCreation(state.planets[orbit]).catch(() => {});
     }
-    if (state.hostile && ["jump", "travel"].includes(a.type)) show("combat");
+    if (a.lastStand && state.player.sector === 1) show("rescued");
+    else if (state.hostile && ["jump", "travel", "wormhole"].includes(a.type)) show("combat");
     else if (after) {
       show(after);
       modal.scrollTop = scroll;
@@ -473,8 +499,9 @@ function trade() {
   if (!hasPort(p.sector))
     return `<p>There's no port at this mining belt. Jump to a planet or station to trade.</p>${button("mine", "Mine asteroids", "primary wide", !!state.mines[p.sector])}`;
   const items = state.markets[p.sector];
-  const buy = side === "buy",
-    item = items[good];
+  const item = items[good];
+  if (item.buy === null) side = "sell";
+  const buy = side === "buy";
   const limit = buy
     ? Math.min(item.stock, capacity(p) - cargoCount(p))
     : Math.min(p.cargo[good], 210 - item.stock);
@@ -487,16 +514,18 @@ function trade() {
   const best = links.sort((a, b) => state.markets[b][good].sell - state.markets[a][good].sell)[0];
   return `
     <div class="row balance">${money(p.credits)} <span>${cargoCount(p)} / ${capacity(p)} cargo</span></div>
+    ${exportLine(p.sector)}
     <div class="table-head"><span>Goods</span><span>Port</span><span>Buy</span><span>Sell</span><span>Hold</span></div>
-    ${items.map((q, i) => button("good-" + i, `<span>${icon(cargoIcons[i], 17)}${goods[i]}</span><span>${q.stock}</span><span>${q.buy}</span><span>${q.sell}</span><span>${p.cargo[i]}</span>`, "trade-item " + (i === good ? "picked" : ""))).join("")}
-    <div class="switches">${button("buy", "Buy", buy ? "picked" : "")}${button("sell", "Sell", !buy ? "picked" : "")}</div>
+    ${items.map((q, i) => button("good-" + i, `<span>${icon(cargoIcons[i], 17)}${goods[i]}</span><span>${q.stock}</span><span>${q.buy ?? "—"}</span><span>${q.sell}</span><span>${p.cargo[i]}</span>`, "trade-item " + (i === good ? "picked" : ""))).join("")}
+    <div class="switches">${button("buy", item.buy === null ? "Import only" : "Buy", buy ? "picked" : "", item.buy === null)}${button("sell", "Sell", !buy ? "picked" : "")}</div>
     <div class="order">
       ${button("less", icon("minus", 17), "secondary", qty === 1)}
       <b>${qty}</b>${button("more", icon("plus", 17), "secondary", qty >= max)}
       ${button("max", "Max", "secondary", !max)}
-      ${button("confirm", max ? (buy ? "Buy" : "Sell") + " · " + money(cost) : buy ? "Cannot buy" : "Cannot sell", "primary", !max)}
+      ${button("confirm", max ? (buy ? "Buy" : "Sell") + " · " + money(cost) : buy ? "Cannot buy" : p.cargo[good] ? "Port full" : "None aboard", "primary", !max)}
     </div>
-    <p class="muted">Prices in credits per unit. Each unit traded changes the next price. ${best ? "Best nearby report for " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
+    ${item.buy === null ? `<p class="muted">${goods[good]} in storage are reserved for local use. You can sell here.</p>${sources(state, good)}` : ""}
+    <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby report for " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
     ${button("contract", icon("radio", 16) + "Local contract · " + state.job.name, "secondary wide")}`;
 }
 function shipyard() {
@@ -506,6 +535,9 @@ function shipyard() {
     <div class="row balance">${money(p.credits)} <span>${cargoCount(p)} / ${capacity(p)} cargo</span></div>
     ${fuelPanel(state)}
     <p class="muted">${state.turns} of ${daily} turns left. Resets at midnight UTC.</p>
+    ${escortPanel(p, isYard(p.sector))}
+    <p class="muted">Each escort blocks up to 3 hull damage. Every 50 damage blocked costs a fighter. Excess fighters stay in reserve when you change ships.</p>
+    ${gates(state)}
     ${surveyPanel(state)}
     ${stockPanel(state)}
     ${
@@ -516,8 +548,8 @@ function shipyard() {
         (
           s,
           i,
-        ) => `<div class="ship-row row">${img(s.asset)}<div><b>${s.name}</b> · ${s.role}<small>${s.hold + p.hold * 10} cargo · ${Math.max(1, s.fuel - p.drive)} fuel · ${s.turns} turn${s.turns === 1 ? "" : "s"} / jump</small><small>${s.berths} berths · ${armor(p, s)} armor</small></div>
-      ${button("switch-" + i, p.ship === i ? "Flying" : p.hangar.includes(i) ? "Select" : s.rank ? (state.available[i] ? "Claim" : s.rank) : money(s.cost), "secondary", i === p.ship || !state.available[i])}</div>`,
+        ) => `<div class="ship-row row">${img(s.asset)}<div><b>${s.name}</b> · ${s.role}<small>${s.hold + p.hold * 10} cargo · ${Math.max(1, s.fuel - p.drive)} fuel · ${s.turns} turn${s.turns === 1 ? "" : "s"} / jump</small><small>${s.berths} berths · ${armor(p, s)} armor · ${fighterCap(i)} fighters</small></div>
+      ${shipButton(state, i)}</div>`,
       )
       .join("")}
     <h3>Fleet upgrades</h3>
@@ -544,9 +576,13 @@ function combat() {
   return `<div class="duel">${img(ships[p.ship].asset)}${img("raider")}</div>
   <h3 class="danger">Hostile · ${foe.name}</h3>
   <p>A raider is blocking local operations. Fight for the bounty and 2 patrol standing to clear the sector for everyone for 30 minutes. Evade to slip through alone, or jump away.</p>
-  <div class="row balance">Hull ${p.hull}% <span>Incoming damage ${foe.damage}%</span></div>
+  ${escortPanel(p)}
+  <p class="muted">${foe.incoming} damage after armor · ${foe.escort.blocked} blocked by fighters${foe.escort.lost ? " · 1 fighter will be lost" : ""}</p>
+  <div class="row balance">Hull ${p.hull} <span>Incoming damage ${foe.damage}</span></div>
+  ${p.hull <= foe.damage ? '<p class="danger">A direct hit would destroy your ship.</p>' : ""}
   ${p.hull > foe.damage ? button("fight", "Fight · +" + money(foe.bounty), "primary wide") : button("ship", hasPort(p.sector) ? "Repair at port" : "Ship & emergency fuel", "primary wide")}
   ${button("evade", "Evade · " + money(Math.min(120, p.credits)), "secondary wide")}
+  ${p.hull <= foe.damage ? button("risk", "Review last stand · 50% ship loss", "wide danger", state.turns < lastStandTurns) : ""}
   ${button("close", "Back to map", "link wide")}`;
 }
 function ferry() {
@@ -681,6 +717,8 @@ function login(register) {
 function careerPanel() {
   const c = state.career,
     p = state.player;
+  const pursuit = escortPreview(p, 24),
+    convoy = escortPreview(p, 18);
   const tracks = [
     ["Patrol", "Ranger · Captain · Marshal", c.standing, 4],
     ["Piracy", "Raider · Corsair · Dreadlord", c.infamy, 5],
@@ -699,7 +737,8 @@ function careerPanel() {
     <p>Piracy · Raids and strikes ${c.raids} · Times caught ${c.captures}</p>
     ${c.lastHunter ? '<p class="danger">Last captured by ' + c.lastHunter + ". Lost up to 3 infamy.</p>" : ""}
     <h3>Frontier operations</h3>
-    <p class="muted">The Meridian Patrol pays bounties for defeating raiders (+2 standing). Raid a civilian convoy to earn 1,200 cr and 1 infamy. It costs 18 hull and 2 turns, and adds 600 cr to your bounty.</p>
+    ${escortPanel(p)}
+    <p class="muted">The Meridian Patrol pays bounties for defeating raiders (+2 standing). Raid a civilian convoy to earn 1,200 cr and 1 infamy. It costs ${convoy.damage} hull${convoy.lost ? ", one fighter" : ""} and 2 turns, and adds 600 cr to your bounty.</p>
     ${
       p.sector <= 7
         ? "<p>The seven core sectors are safe. Head to the frontier to encounter raiders and convoys.</p>"
@@ -713,7 +752,7 @@ function careerPanel() {
             )
     }
     <h3>Wanted pilots</h3>
-    <p class="muted">Wanted ships can be captured in the same frontier sector, even when parked offline. Return to the core for safety. A capture costs 24 hull and 2 turns, earns the bounty and 4 standing, and reduces the target’s infamy by up to 3.</p>
+    <p class="muted">Wanted ships can be captured in the same frontier sector, even when parked offline. Return to the core for safety. A capture costs ${pursuit.damage} hull${pursuit.lost ? ", one fighter" : ""} and 2 turns, earns the bounty and 4 standing, and reduces the target’s infamy by up to 3.</p>
     ${
       state.wanted
         .map((t) => {
@@ -749,6 +788,12 @@ function content() {
       return boardPanel(state);
     case "combat":
       return combat();
+    case "source":
+      return sources(state, good);
+    case "risk":
+      return riskPanel(state);
+    case "rescued":
+      return `<div class="world-art">${img("haven")}</div><p>${p.log[0]}</p>${button("ship", "Visit Haven shipyard", "primary wide")}`;
     case "recover":
       return recoveryPanel(!!token);
     case "backups":
@@ -792,11 +837,15 @@ function content() {
       <p>${j.wait ? "The last shipment just came in. Check back in " + j.wait + " seconds." : "“I need " + j.qty + " units of " + goods[j.good].toLowerCase() + " here at " + sectors[p.sector].name + ". I can offer " + money(j.pay) + " on delivery.”"}</p>
       <p class="row balance">In hold <span>${p.cargo[j.good]} / ${j.qty} ${goods[j.good]}</span></p>
       ${button("job", "Deliver · " + money(j.pay), "primary wide", !!j.wait || j.qty > p.cargo[j.good])}
-      ${hasPort(p.sector) ? button("order", "Trade at port", "secondary wide") : ""}`;
+      ${sources(state, j.good)}`;
     case "help":
       return `
       <h3>Explore</h3><p>Choose a sector and confirm the jump. Drag the map, pinch or scroll to zoom, and use the crosshair to find your ship. Question marks are unexplored sectors. Travel through mapped sectors in one trip.</p>
       <p>First visits earn 350 cr. The first pilot to chart a frontier sector earns 1,500 cr instead. Visit all ${num(total)} sectors for a 50,000 cr bonus.</p>
+      <h3>Supply and demand</h3><p>Every port exports two commodities. Other stock is reserved for local industry. Sell imports to the port, or deliver them to a freight agent or passing merchant. Select an import in Trade to find suppliers on your chart. Pilots can also supply shortages through trading posts.</p>
+      <h3>Regions and wormholes</h3><p>Hot regions have more raiders. Each hits 6 harder and pays a 250 cr bonus. Calm regions have fewer ambushes. Look for violet spirals on the map. Cross at the entrance for one jump of fuel and one extra turn. Once both ends are charted, flight plans use the fastest known route. Scanners and probes follow ordinary links.</p>
+      <h3>Fighters and ship loss</h3><p>Turn on escorts in Ship, Ranks or combat. Up to a quarter of your fighter bays, rounded up, can launch. Each blocks up to 3 damage against raiders, convoys and wanted pilots. At least 1 hull damage gets through. Every 50 damage blocked costs a fighter. Wear follows your fleet. Planetary attacks use separate defenses.</p>
+      <p>If a raider would destroy your ship, evade, leave, repair at port or risk a last stand. A last stand costs 3 turns. You have a 50% chance to win with 1 hull. On defeat you lose freight, passengers evacuate and you get a free Kestrel at Haven. Reclaim the lost ship at a shipyard for 15% of its price or 12,000 credits for a flagship. Offline bounty capture preserves the ship.</p>
       <h3>Ports &amp; rescue</h3><p>All ports offer fuel, repairs and trade. Shipyards sell ships and upgrades. Military bases supply fighters, mines, bombs, probes and Seed torpedoes. Haven offers every service. Select Ship for directions. If you lack fuel for one jump, an emergency tug can deliver the shortfall at a premium in a belt, even if you are broke.</p>
       <h3>Survey reports</h3><p>Only your current sector is live. Visits record prices, traffic, pilots, raiders and planets. Each remote report shows its source and age. A shipyard scanner checks every adjacent sector. Send a probe up to four jumps from Ship or the map. Each operation takes one turn. Scouting awards no survey credits.</p>
       <h3>Corporations &amp; alliances</h3><p>Open BBS → Manage to found or join a corporation. Leaders invite registered pilots and offer alliances to other corporations. Both groups must agree. Your corporation automatically updates reports on sectors you both know. Enable chart sharing to show your personal discoveries to your corporation and its direct allies. Mint rings mark shared sectors. Travel there for your own survey credit.</p>
@@ -810,7 +859,7 @@ function content() {
         .join("")}
       <h3>Turns &amp; raiders</h3><p>Pilots receive ${daily} turns at midnight UTC. Each jump costs 1–3 turns depending on ship type. Refueling does not restore turns. Hostile ships can stop a long trip. Fight for the bounty, spend credits on decoys, or jump away. Open Ranks to hunt wanted pilots, raid convoys and unlock exclusive ships.</p>
       <h3>Trade</h3><p>Buy cargo where supplies are high, then sell at another port. Compare port prices by selecting destinations. Mine belts for free cargo or complete freight contracts. Visit a shipyard to switch ships.</p>
-      <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Each sector can hold up to five independently owned planets. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income.</p>
+      <h3>Settle</h3><p>Use Planets to launch a Seed torpedo beyond the core. Each sector can hold up to five independently owned planets. Pick up colonists in Planets at any core port, then ferry them to your colony. Expand with cargo and return to collect income. A level-three citadel holds 5,200 cr, about a day of full industrial output.</p>
       <h3>Outposts &amp; traffic</h3><p>Open a trading post at a frontier port and offer cargo to other pilots. A mine in a frontier belt produces iron ore while you’re away. You can run three outposts. Visit each site to load cargo or collect proceeds. Public ports and mining stay available to everyone.</p>
       <p>Civilian ships travel every three minutes. Check the sector panel for cargo requests. Only one pilot can fill a ship’s order at each stop.</p>
       <h3>Fighter production</h3><p>Build a factory and start production on your planet. Each fighter uses 200 cr of colony output. The line pauses when your defenses are full. You can also buy fighters outright.</p>
@@ -829,6 +878,9 @@ function show(next) {
   const titles = {
     board: "Starhaul BBS",
     combat: "Raider encounter",
+    source: "Find cargo",
+    risk: "Last stand",
+    rescued: "Rescued at Haven",
     login: "Pilot login",
     recover: "Reset password",
     backups: "Backup codes",
@@ -883,6 +935,17 @@ async function handle(command) {
     landing(true);
     return;
   }
+  if (op === "wormhole") return action({ type: "wormhole", to: +value });
+  if (op === "source") {
+    good = +value;
+    return show("source");
+  }
+  if (op === "escort") return action({ type: "escort", enabled: value === "on" }, screen);
+  if (op === "reclaim") return action({ type: "reclaim", index: +value }, "ship");
+  if (command === "reload") return action({ type: "reload" }, "ship");
+  if (command === "risk" && state.hostile) return show("risk");
+  if (command === "riskShip" && screen === "risk")
+    return action({ type: "fight", lastStand: true, sector: p.sector, ship: p.ship, hull: p.hull });
   if (op === "stock") return action({ type: "stock", unit: value, qty: +command.split("-")[2] }, "ship");
   if (command === "scan") return action({ type: "scan" });
   if (op === "probe") return action({ type: "probe", to: +value });
@@ -925,7 +988,7 @@ async function handle(command) {
   if (command === "startLine" || command === "pauseLine")
     return action({ type: "production", target: chosen, enabled: command === "startLine" }, "planet");
   if (op === "hunt") return action({ type: "hunt", target: command.slice(5) }, "ranks");
-  if (op === "sector") return select(+value);
+  if (op === "sector") return select(+value, !!screen);
   if (op === "switch") return action({ type: "ship", index: +value }, "ship");
   if (op === "upgrade") return action({ type: "upgrade", part: value }, "ship");
   if (op === "build")
@@ -965,6 +1028,8 @@ async function handle(command) {
     if (command === "trade") {
       qty = 1;
       side = "buy";
+      if (state.markets[p.sector]?.[good]?.buy === null)
+        good = state.markets[p.sector].findIndex((q) => q.buy !== null);
     }
     modal.scrollTop = 0;
     return show(command);
@@ -991,8 +1056,17 @@ async function handle(command) {
       select(p.sector, true);
       if (command !== "back") mapControl("locate-fixed");
       return;
-    case "jump":
-      return action({ type: state.chart.includes(chosen) ? "travel" : "jump", to: chosen });
+    case "jump": {
+      if (!state.chart.includes(chosen)) return action({ type: "jump", to: chosen });
+      const course = plotFlight(p, chosen, state.chart);
+      return action({
+        type: "travel",
+        to: chosen,
+        via: true,
+        turns: course.turns,
+        jumps: course.path.length - 1,
+      });
+    }
     case "raid":
       return action({ type: "raid" }, "ranks");
     case "fight":
@@ -1012,11 +1086,6 @@ async function handle(command) {
       return action({ type: command }, "planet");
     case "torpedo":
       return action({ type: command }, screen === "ship" ? "ship" : "colonies");
-    case "order":
-      good = state.job.good;
-      qty = Math.max(1, state.job.qty - p.cargo[good]);
-      side = "buy";
-      return show("trade");
     case "buy":
     case "sell":
       side = command;
@@ -1036,6 +1105,7 @@ async function handle(command) {
     default:
       if (op === "good") {
         good = +value;
+        side = state.markets[p.sector][good].buy === null || p.cargo[good] > 0 ? "sell" : "buy";
         qty = 1;
       } else return mapControl(command);
   }

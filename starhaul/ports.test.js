@@ -14,7 +14,7 @@ import {
   turnsLeft,
   view,
 } from "./game.js";
-import { checkService, port, rescueCost } from "./ports.js?v=6";
+import { checkService, port, rescueCost } from "./ports.js?v=7";
 
 const now = Date.UTC(2030, 1, 1);
 const flight = (sector, fields = {}) => {
@@ -46,9 +46,11 @@ test("specialists divide services, with fuel, repair and trade at every port", (
     act("refuel");
     act("repair");
     assert.deepEqual([p.fuel, p.hull], [100, 100]);
-    const item = view(p, w, now).markets[id][0];
-    act("buy", { qty: 1, good: 0, price: item.buy, stock: item.stock });
-    assert.equal(p.cargo[0], 1);
+    const market = view(p, w, now).markets[id];
+    const good = market.findIndex((item) => item.buy !== null);
+    const item = market[good];
+    act("buy", { qty: 1, good, price: item.buy, stock: item.stock });
+    assert.equal(p.cargo[good], 1);
   }
 });
 

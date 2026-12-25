@@ -1,4 +1,5 @@
-import { planetKey } from "./planets.js?v=6";
+import { planetKey } from "./planets.js?v=7";
+import { fighterCap } from "./escorts.js";
 
 // The client previews the same deterministic exchange the Worker resolves.
 // Shops sell equipment. Deploy and recall transfer it between ship and orbit.
@@ -37,13 +38,14 @@ export function outfit(p, planet, action, pilot, ally = false) {
     throw Error("Choose a unit and a positive quantity.");
   const d = defenses(planet);
   const aboard = p[unit] ?? 0;
+  const cap = unit === "fighters" ? fighterCap(p.ship) : unitCap;
   const deploy = type === "deploy";
   if (deploy) {
     if (qty > equipment[unit].slots + planet.citadel - d[unit]) throw Error("No room for that many units.");
     if (qty > aboard) throw Error("Not enough " + unit + " aboard your ship.");
   } else if (type !== "recall" || qty > d[unit]) {
     throw Error("Not enough deployed units.");
-  } else if (qty > unitCap - aboard) throw Error("No room aboard for that many " + unit + ".");
+  } else if (qty > cap - aboard) throw Error("No room aboard for that many " + unit + ".");
   d[unit] += deploy ? qty : -qty;
   p[unit] = aboard + (deploy ? -qty : qty);
   planet.defense = d;

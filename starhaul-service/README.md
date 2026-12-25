@@ -33,12 +33,37 @@ The shared economy, colony and career records currently use a single world row, 
 
 Open **Ship** for directions to the nearest known service. Haven in sector 1 offers every service. All ports trade cargo, sell fuel at 5 credits per unit and repair hulls at 8 credits per point. Asteroid belts have no port.
 
-- **Shipyards** sell ships and handle transfers, flagship claims and upgrades. Each hull plating level adds 2 armor against raiders, with a minimum of 5 damage per encounter. A reusable scanner costs 4,000 credits.
-- **Military bases** sell fighters for 350 credits each, mines for 40, bombs for 6,000, probes for 250 and Seed torpedoes for 3,500. A ship can carry 12 fighters, 12 mines, 3 bombs and 8 probes.
+- **Shipyards** sell ships and handle transfers, flagship claims and upgrades. Each hull plating level adds 2 armor against raiders, with a minimum of 5 damage before escorts. A reusable scanner costs 4,000 credits.
+- **Military bases** sell fighters for 350 credits each, mines for 40, bombs for 6,000, probes for 250 and Seed torpedoes for 3,500. Each ship can carry 12 mines, 3 bombs and 8 probes. Fighter capacity varies by hull.
 
 Below one jump of fuel, use **Rescue** in a belt or at a port where you cannot afford a full tank. The tug supplies exactly the shortfall at 5 credits per unit plus a 100-credit fee in belts, capped at your available credits. Even a broke pilot can escape. Each jump still costs turns, which reset at midnight UTC.
 
 The [logistics playtest](LOGISTICS.md) covers all 1,024 starting sectors, every ship and drive level, and three weeks of shared play with three or four pilots.
+
+## Markets and freight
+
+Every port produces two of the four commodities and accepts deliveries of all four until its warehouse is full. Imported stock is for local consumption. The same rules apply to dated prices. Select a missing commodity to see charted suppliers and reports. At each stop, NPCs and freight agents ask for cargo unavailable at the public market. Belts request provisions or chips. Player-run trading posts can supply local shortages.
+
+## Regions and wormholes
+
+The seven core sectors are safe. The inner frontier has moderate risk. Eight outer regions have different concentrations of raiders. The three hot regions have more encounters, 6 more incoming damage and 250 extra credits per victory. Existing defenses and sector numbers are unchanged.
+
+Sixteen bidirectional wormholes connect distant ports. In Axiom, sector 8, use **Cross** to reach sector 588. The crossing costs one jump of fuel and one additional turn. After both ends are charted, the flight planner includes shortcuts in the fastest route and shows crossings before departure. Ordinary jumps, probes, scanners and civilian schedules still use ordinary lanes. **Ship** lists charted entrances.
+
+## Fighter escorts and recovery
+
+Escorts start off. Enable them in **Ship**, **Ranks** or a raider encounter. Against raiders, armor and plating reduce the hit first. Escorts then block up to 3 damage per fighter, leaving at least 1 point of hull damage. Escorts also screen the attacker during convoy raids and bounty hunts. A fighter is lost for every 50 damage blocked. Wear persists through transfers. Excess fighters move into reserve on smaller ships. Load them at a shipyard or switch to a larger ship.
+
+| Ship | Fighter bays | Maximum launched |
+| --- | ---: | ---: |
+| Kestrel | 12 | 3 |
+| Swift | 16 | 4 |
+| Bison | 14 | 4 |
+| Specter | 24 | 6 |
+| Aurora | 36 | 9 |
+| Revenant | 30 | 8 |
+
+If the forecast is lethal, a raider encounter offers a **Last stand** with separate confirmation. It costs 3 turns. The server gives a 50% chance of victory with 1 hull remaining. On defeat, freight is lost, passengers evacuate, and a full Kestrel awaits at Haven. Credits, colonies, remaining equipment, ranks, charts and spent turns persist. A shipyard can return the lost hull to the hangar for 15% of its price or 12,000 credits for an earned flagship. The starter replacement is free. Offline captures never destroy a ship.
 
 ## Survey reports
 
@@ -92,7 +117,7 @@ Build up to three independent outposts per pilot. Frontier belts support asteroi
 
 ## Planet defenses and reserves
 
-Each citadel level adds room for 100 fuel. Founders, corporation members and direct allies can deposit up to 25 fuel at a time while keeping at least 10 aboard. They can draw from the reserve until their tank fills or the reserve runs dry. Friendly citadels also repair hulls for 4 credits per point.
+At level three the treasury holds 5,200 credits, enough for a day of production on a fully developed temperate world. Each citadel level adds room for 100 fuel. Founders, corporation members and direct allies can deposit up to 25 fuel at a time while keeping at least 10 aboard. They can draw from the reserve until their tank fills or the reserve runs dry. Friendly citadels also repair hulls for 4 credits per point.
 
 In orbit, select **Planets**, visit your colony and choose **Manage defenses**. Deploy fighters and mines from your ship. Recalling unused units requires room aboard and returns the units to your ship. Fighters and citadels stay on duty even when the founder logs out. One mine fires if the permanent defense would let an attack through. The server rejects a changed forecast before spending turns or equipment.
 

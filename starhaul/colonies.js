@@ -1,8 +1,8 @@
-import { rollClass, growFood } from "./worlds.js?v=6";
-import { friendly } from "./social.js?v=6";
-import { defenses, equipment } from "./defenses.js?v=6";
-import { freePlanetKey, planetKey, planetKeys } from "./planets.js?v=6";
-export { maxPlanets, planetKey, planetKeys, planetSector } from "./planets.js?v=6";
+import { rollClass, growFood } from "./worlds.js?v=7";
+import { friendly } from "./social.js?v=7";
+import { defenses, equipment } from "./defenses.js?v=7";
+import { freePlanetKey, planetKey, planetKeys } from "./planets.js?v=7";
+export { maxPlanets, planetKey, planetKeys, planetSector } from "./planets.js?v=7";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
 // Store the last settled cycle and derive the rest from the server clock.
 const cycleMs = 20 * 60_000;
@@ -35,7 +35,8 @@ export function buildCost(part, level) {
 
 const capacity = (planet) => 250 * (1 + planet.farms);
 const fuelCapacity = (planet) => 100 * planet.citadel;
-const treasury = (planet) => 400 + 500 * planet.citadel + (planet.worldClass === "glacial" ? 250 : 0);
+const treasury = (planet) =>
+  (planet.citadel === 3 ? 5200 : 400 + 500 * planet.citadel) + (planet.worldClass === "glacial" ? 250 : 0);
 const growth = (planet) => 2 + (planet.worldClass === "ocean" ? 3 : 2) * planet.farms;
 export const fighterWork = 200;
 

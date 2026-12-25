@@ -19,7 +19,7 @@ export const port = (id) => (Number.isInteger(id) ? (ports[id] ?? null) : null);
 export function checkService(id, type) {
   const here = port(id);
   if (here === "hub") return;
-  if ((type === "ship" || type === "upgrade") && here !== "yard")
+  if ((type === "ship" || type === "reload" || type === "reclaim" || type === "upgrade") && here !== "yard")
     throw Error("Visit a shipyard or Haven to change ships or upgrade.");
   if ((type === "torpedo" || type === "stock") && here !== "base")
     throw Error("Visit a military base or Haven to buy supplies.");

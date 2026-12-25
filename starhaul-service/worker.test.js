@@ -507,9 +507,13 @@ test("a passing ship pays just one pilot when two sellers race to fill its order
   for (const name of ["Blue-1", "Red-2"]) {
     const p = await ok("/register", { ...account, name });
     const { good, qty } = p.traffic[1][0].offer;
-    const action = { type: "buy", good, qty, price: p.markets[1][good].buy };
-    const loaded = await ok("/action", { version: p.version, action }, p.token);
-    pilots.push({ ...loaded, token: p.token });
+    assert.equal(p.markets[1][good].buy, null);
+    const hop = (pilot, action) => ok("/action", { version: pilot.version, action }, p.token);
+    const supplier = await hop(p, { type: "jump", to: 3 });
+    const action = { type: "buy", good, qty, price: supplier.markets[3][good].buy };
+    const loaded = await hop(supplier, action);
+    const arrived = await hop(loaded, { type: "jump", to: 1 });
+    pilots.push({ ...arrived, token: p.token });
   }
   const { id, offer } = pilots[0].traffic[1][0];
   const sell = (p) => send("/action", { version: p.version, action: { type: "contact", id } }, p.token);
@@ -932,4 +936,36 @@ test("only one competing fifth planet commits and its garrison stays separate", 
   assert.equal(planets[4104].owner, winner.name);
   assert.equal(planets[4104].defense.fighters, 1);
   assert.equal(planets[8].defense.fighters, 0);
+});
+
+test("a last stand cannot be forced or replayed and the yard charges for a lost ship exactly once", async (t) => {
+  const { ok, db, send } = service(t);
+  const pilot = await ok("/register", account);
+  const { token } = pilot;
+  const act = async (action) =>
+    Object.assign(pilot, await ok("/action", { action, version: pilot.version }, token));
+  const attempt = async (action) => send("/action", { action, version: pilot.version }, token);
+  await act({ type: "ship", index: 1 });
+  await act({ type: "jump", to: 4 });
+  await act({ type: "jump", to: 9 });
+  db.prepare("UPDATE players SET ship=json_set(ship,'$.hull',1) WHERE name=?").run(account.name);
+  assert.equal((await attempt({ type: "fight" })).status, 400);
+  const original = crypto.getRandomValues.bind(crypto);
+  t.mock.method(crypto, "getRandomValues", (bytes) => (bytes.length === 1 ? bytes.fill(0) : original(bytes)));
+  const payload = { type: "fight", lastStand: true, hull: 1, ship: 1, sector: 9 };
+  const version = pilot.version;
+  await act(payload);
+  assert.equal(pilot.turns, 91);
+  assert.deepEqual(pilot.player.wrecks, [1]);
+  assert.equal(pilot.player.sector, 1);
+  assert.equal((await send("/action", { version, action: payload }, token)).status, 409);
+  assert.equal((await attempt({ type: "ship", index: 1 })).status, 400);
+  const credits = pilot.player.credits;
+  await act({ type: "reclaim", index: 1 });
+  assert.equal((await attempt({ type: "reclaim", index: 1 })).status, 400);
+  await act({ type: "ship", index: 1 });
+  const saved = await ok("/state", undefined, token);
+  assert.equal(saved.player.ship, 1);
+  assert.equal(saved.player.credits, credits - 1050);
+  assert.deepEqual(saved.player.wrecks, []);
 });

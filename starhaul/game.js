@@ -1,10 +1,15 @@
-import { configurePorts, checkService, rescue } from "./ports.js?v=6";
-import { planetKey } from "./planets.js?v=6";
-import { observe, sensorView } from "./intel.js";
-import { friendly, socialView, socialAction, updateChart } from "./social.js?v=6";
+import { escortPreview, resolveEscort, fighterCap, fitBay } from "./escorts.js";
+import { configureRegions, hasRaider, region, wormhole } from "./regions.js";
+import { fastestCourse } from "./courses.js";
+import { shipLoss, reclaimShip } from "./recovery-yard.js";
+import { demand, exportsAt, targetStock } from "./commerce.js";
+import { configurePorts, checkService, rescue } from "./ports.js?v=7";
+import { planetKey } from "./planets.js?v=7";
+import { observe, sensorView } from "./intel.js?v=7";
+import { friendly, socialView, socialAction, updateChart } from "./social.js?v=7";
 import { outpostAction, outpostView } from "./outposts.js";
-import { contact, trafficView } from "./traffic.js";
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=6";
+import { contact, trafficView } from "./traffic.js?v=7";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=7";
 import {
   equipment,
   unitCap,
@@ -14,8 +19,8 @@ import {
   raidTurns,
   bombTurns,
   bombCost,
-} from "./defenses.js?v=6";
-import { planetAction, planetView, settle } from "./colonies.js?v=6";
+} from "./defenses.js?v=7";
+import { planetAction, planetView, settle } from "./colonies.js?v=7";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -184,6 +189,7 @@ export const armor = (p, ship = ships[p.ship]) => ship.armor + 2 * (p.plating ??
 export const upgradeCost = (level) => 4000 * 2 ** level;
 export const resupplyCost = (p) => (100 - p.fuel) * 5;
 configurePorts(sectors, fuelCost, resupplyCost);
+configureRegions(sectors);
 export const scannerPrice = 4000;
 export const probeRange = 4;
 export const supplies = {
@@ -230,19 +236,11 @@ function requireRule(ok, message) {
   if (!ok) throw Error(message);
 }
 
-const supply = {
-  haven: [90, 145, 70, 40],
-  lava: [160, 46, 79, 104],
-  green: [40, 172, 102, 68],
-  station: [62, 77, 169, 89],
-  purple: [95, 42, 128, 141],
-  ice: [135, 112, 42, 149],
-};
 const interval = 60000;
 // Inventories slowly return to their local equilibrium. A unit changes price
 // after every fill, equally in both directions, to prevent bulk round trips.
 function inventory(id, i, world, now) {
-  const target = supply[sectors[id].kind][i] + ((id * 17 + i * 7) % 13) - 6;
+  const target = targetStock(sectors[id], i);
   const entry = world.ports[id]?.[i];
   if (!entry) return target;
   const d = target - entry.stock;
@@ -254,7 +252,13 @@ function quote(stock, i) {
   const mid = Math.round([84, 60, 176, 310][i] * (1.6 - stock / 170));
   return { stock, buy: mid + 4, sell: mid - 4 };
 }
+function marketQuote(stock, i, id) {
+  const item = quote(stock, i);
+  if (!exportsAt(sectors[id]).includes(i)) item.buy = null;
+  return item;
+}
 export function totalPrice(item, i, qty, buy) {
+  if (buy && item.buy === null && qty > 0) return Infinity;
   let sum = 0;
   for (let j = 0; j < qty; j++) {
     const q = quote(item.stock + (buy ? -j : j), i);
@@ -263,7 +267,7 @@ export function totalPrice(item, i, qty, buy) {
   return sum;
 }
 function market(world, id, now) {
-  return goods.map((_, i) => quote(inventory(id, i, world, now), i));
+  return goods.map((_, i) => marketQuote(inventory(id, i, world, now), i, id));
 }
 
 // Freight agents compete for scarce deliveries. A completed contract
@@ -279,7 +283,7 @@ export function contract(id, world, now) {
     "Mika Ray",
     "Ember Fox",
   ];
-  const i = (id * 7 + 1) % 4;
+  const i = demand(sectors[id]);
   const qty = 3 + (id % 4);
   return {
     name: names[(id - 1) % names.length],
@@ -294,19 +298,25 @@ export const dayOf = (now) => Math.floor(now / 86400000);
 export const turnsLeft = (p, now) => daily - (dayOf(now) === p.day ? p.spent : 0);
 export const repairCost = (p) => (100 - p.hull) * 8;
 
+export const lastStandTurns = 3;
 function raider(id, p, w, now) {
-  if (id < 8 || id % 4 !== 1 || (w.raids[id] || 0) > now || (id === p.sector && p.evaded)) return null;
+  if (!hasRaider(id) || (w.raids[id] || 0) > now || (id === p.sector && p.evaded)) return null;
   const tier = (id * 3) % 5;
+  const hot = region(id).danger === "hot";
+  const incoming = Math.max(5, 24 + tier * 5 + (hot ? 6 : 0) - armor(p));
+  const escort = escortPreview(p, incoming);
   return {
     name: ["Ash Jackal", "Night Corsair", "Red Claw", "Void Wasp", "Ghost Talon"][tier],
-    damage: Math.max(5, 24 + tier * 5 - armor(p)),
-    bounty: 580 + 100 * tier,
+    incoming,
+    escort,
+    damage: escort.damage,
+    bounty: 580 + 100 * tier + (hot ? 250 : 0),
   };
 }
 const instruments = {
   sectors,
   quotes: market,
-  quote,
+  quote: marketQuote,
   enemy: raider,
   traffic: trafficView,
   colonies: planetView,
@@ -338,7 +348,9 @@ export function view(player, world, now, pilot = "Guest", directory = []) {
       sector: entry.name === pilot ? player.sector : sightings.get(entry.name),
     })),
     convoy: convoyWait(world, player.sector, now),
-    available: ships.map((_, i) => player.hangar.includes(i) || canFly(world, pilot, i)),
+    available: ships.map(
+      (_, i) => !player.wrecks?.includes(i) && (player.hangar.includes(i) || canFly(world, pilot, i)),
+    ),
     hostile: raider(player.sector, player, world, now),
     turns: turnsLeft(player, now),
     job: contract(player.sector, world, now),
@@ -358,6 +370,10 @@ export function route(p, target, chart = p.mapped) {
     }
   }
   return [];
+}
+
+export function plotFlight(p, target, chart = p.mapped) {
+  return fastestCourse(sectors, p.sector, target, chart, ships[p.ship].turns);
 }
 
 export function apply(p, w, a, now, pilot = "Guest", directory = []) {
@@ -403,17 +419,36 @@ function runCommand(p, w, a, now, pilot, directory) {
     p.credits -= price;
   };
   const foe = raider(id, p, w, now);
-  if (foe && !["social", "fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)) {
+  if (
+    foe &&
+    !["social", "escort", "fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)
+  ) {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
   checkService(id, a.type);
   switch (a.type) {
+    case "escort":
+      requireRule(typeof a.enabled === "boolean" && !!p.escort !== a.enabled, "Check your escort order.");
+      p.escort = a.enabled;
+      log(p.escort ? "Fighters will escort your ship in combat." : "Fighters standing by for deployment.");
+      break;
+    case "reload": {
+      const before = p.fighters ?? 0;
+      requireRule(
+        p.reserveFighters > 0 && before < fighterCap(p.ship),
+        "Check your reserve and fighter bays.",
+      );
+      fitBay(p, p.ship);
+      log("Loaded " + (p.fighters - before) + " fighters from reserve.");
+      break;
+    }
     case "stock": {
       requireRule(typeof a.unit === "string" && Object.hasOwn(supplies, a.unit), "Select equipment.");
       const spec = supplies[a.unit];
       const carried = p[a.unit] ?? 0;
+      const cap = a.unit === "fighters" ? fighterCap(p.ship) : spec.cap;
       requireRule(
-        Number.isSafeInteger(a.qty) && a.qty > 0 && a.qty <= spec.cap - carried,
+        Number.isSafeInteger(a.qty) && a.qty > 0 && a.qty <= cap - carried,
         "Check your equipment capacity.",
       );
       spend(a.qty * spec.price);
@@ -540,12 +575,38 @@ function runCommand(p, w, a, now, pilot, directory) {
     }
     case "fight": {
       requireRule(foe, "The raider has left.");
-      requireRule(p.hull > foe.damage, "Repair your hull or evade.");
-      p.hull -= foe.damage;
+      if (p.hull <= foe.damage) {
+        // Never turn a stale normal attack into a ship-loss roll.
+        requireRule(
+          a.lastStand === true && a.sector === id && a.ship === p.ship && a.hull === p.hull,
+          "Repair, evade or confirm a last stand.",
+        );
+        const remaining = turnsLeft(p, now);
+        requireRule(remaining >= lastStandTurns, "Not enough turns for a last stand.");
+        p.day = dayOf(now);
+        p.spent = daily - remaining + lastStandTurns;
+        if (crypto.getRandomValues(new Uint8Array(1))[0] < 128) {
+          const losses = resolveEscort(p, foe.escort);
+          log(shipLoss(p, ships) + losses);
+          break;
+        }
+        p.hull = 1;
+      } else {
+        requireRule(!a.lastStand, "Check the new combat forecast.");
+        p.hull -= foe.damage;
+      }
+      const losses = resolveEscort(p, foe.escort);
       p.credits += foe.bounty;
       w.raids[id] = now + 1800000;
       patrolWin(w, pilot);
-      log("Defeated " + foe.name + ". +" + foe.bounty + " cr, −" + foe.damage + " hull.");
+      log(
+        "Defeated " +
+          foe.name +
+          ". +" +
+          foe.bounty +
+          (a.lastStand ? " cr. Last stand won with 1 hull remaining." : " cr, −" + foe.damage + " hull.") +
+          losses,
+      );
       break;
     }
     case "evade": {
@@ -593,11 +654,15 @@ function runCommand(p, w, a, now, pilot, directory) {
         announce("helped settle " + w.planets[key].name + ".");
       break;
     }
+    case "reclaim":
+      log(reclaimShip(p, a.index, ships));
+      break;
     case "ship": {
       requireRule(
         Number.isInteger(a.index) && !!ships[a.index] && p.ship !== a.index,
         "Choose a different ship.",
       );
+      requireRule(!p.wrecks?.includes(a.index), "Reclaim that ship at a shipyard first.");
       const next = ships[a.index];
       requireRule(p.passengers <= next.berths, "Land your passengers before changing to a smaller ship.");
       requireRule(cargoCount(p) <= next.hold + 10 * p.hold, "Unload excess cargo before switching ships.");
@@ -607,29 +672,39 @@ function runCommand(p, w, a, now, pilot, directory) {
         p.hangar.push(a.index);
         if (next.rank) announce("claimed the " + next.name + " flagship.");
       }
+      fitBay(p, a.index);
       p.ship = a.index;
       log("Transferred to " + next.name + ".");
       break;
     }
     case "travel": {
       const chart = knownChart(p, socialView(p, w, now, pilot));
-      const path = route(p, a.to, chart);
+      const course = a.via === true ? plotFlight(p, a.to, chart) : null;
+      const path = course?.path ?? route(p, a.to, chart);
+      const cost = course?.turns ?? (path.length - 1) * ships[p.ship].turns;
       requireRule(path.length > 1 && chart.includes(a.to), "Select a mapped sector.");
+      if (course)
+        requireRule(
+          a.turns === cost && a.jumps === path.length - 1,
+          "Route changed. Check the new flight plan.",
+        );
       requireRule(p.fuel >= (path.length - 1) * fuelCost(p), "Not enough fuel for this route.");
-      requireRule(
-        turnsLeft(p, now) >= (path.length - 1) * ships[p.ship].turns,
-        "Not enough turns for this route.",
-      );
+      requireRule(turnsLeft(p, now) >= cost, "Not enough turns for this route.");
       for (const to of path.slice(1)) {
-        apply(p, w, { type: "jump", to }, now, pilot, directory);
+        const type = wormhole(p.sector) === to ? "wormhole" : "jump";
+        apply(p, w, { type, to }, now, pilot, directory);
         if (raider(to, p, w, now)) break;
       }
       break;
     }
+    case "wormhole":
     case "jump": {
-      requireRule(here.links.includes(a.to), "Choose a connected sector.");
+      const crossing = a.type === "wormhole";
+      if (crossing)
+        requireRule(Number.isInteger(a.to) && wormhole(id) === a.to, "Choose the linked wormhole exit.");
+      else requireRule(here.links.includes(a.to), "Choose a connected sector.");
       requireRule(p.fuel >= fuelCost(p), "Refuel your ship before jumping.");
-      const turns = ships[p.ship].turns;
+      const turns = ships[p.ship].turns + (crossing ? 1 : 0);
       requireRule(turnsLeft(p, now) >= turns, "Out of turns. Your allowance resets at midnight UTC.");
       p.spent = daily - turnsLeft(p, now) + turns;
       p.day = dayOf(now);
@@ -637,7 +712,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       p.fuel -= fuelCost(p);
       p.sector = a.to;
       const dest = sectors[a.to];
-      let message = "Jumped to " + dest.name + ".";
+      let message = (crossing ? "Crossed the wormhole to " : "Jumped to ") + dest.name + ".";
       if (!p.visited.includes(a.to)) {
         p.visited.push(a.to);
         if (!p.mapped.includes(a.to)) p.mapped.push(a.to);
@@ -671,6 +746,10 @@ function runCommand(p, w, a, now, pilot, directory) {
       );
       const item = market(w, id, now)[i],
         buy = a.type === "buy";
+      requireRule(
+        !buy || item.buy !== null,
+        "This port only accepts deliveries of " + goods[i].toLowerCase() + ".",
+      );
       requireRule(
         price === item[a.type] && (a.stock === undefined || a.stock === item.stock),
         "Prices changed. Check the latest quote.",

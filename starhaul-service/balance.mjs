@@ -22,7 +22,8 @@ import {
 } from "../starhaul/game.js";
 import { buildCost, canBoard, settle, torpedoPrice } from "../starhaul/colonies.js";
 import { career } from "../starhaul/careers.js";
-import { port } from "../starhaul/ports.js?v=6";
+import { fighterCap } from "../starhaul/escorts.js";
+import { port } from "../starhaul/ports.js?v=7";
 
 const days = Number(process.argv[2] || 21),
   legs = Number(process.argv[3] || 12);
@@ -92,19 +93,19 @@ class Pilot {
     this.marketVisits++;
     if (port.some((item) => item.stock === 0 || item.stock === 210)) this.dry++;
     if (job.wait) this.crowded++;
-    p.cargo.forEach((qty, i) => this.trade("sell", i, Math.min(qty, 210 - port[i].stock)));
-    // Buy at the local port to fill a contract if the posted fee covers it.
-    const quote = this.state().markets[p.sector][job.good];
-    const cost = totalPrice(quote, job.good, job.qty, true);
-    if (
-      !job.wait &&
-      job.qty <= quote.stock &&
-      cost < job.pay &&
-      cost <= p.credits &&
-      job.qty <= capacity(p) - cargoCount(p)
-    ) {
-      this.trade("buy", job.good, job.qty, "jobs");
-      this.act("job", {}, "jobs");
+    // Haul in the freight before selling excess cargo to the public port.
+    // Settlers set aside one construction kit across stops on the circuit.
+    const kit = this.role === "settler" ? [4, 4, 2, 1] : [0, 0, 0, 0];
+    if (!job.wait && p.cargo[job.good] >= job.qty + kit[job.good]) this.act("job", {}, "jobs");
+    p.cargo.forEach((qty, i) =>
+      this.trade("sell", i, Math.min(Math.max(0, qty - kit[i]), 210 - port[i].stock)),
+    );
+    if (this.role === "settler") {
+      for (const [i, item] of this.state().markets[p.sector].entries()) {
+        const qty = Math.min(kit[i] - p.cargo[i], item.stock, capacity(p) - cargoCount(p));
+        if (qty > 0 && item.buy !== null && totalPrice(item, i, qty, true) <= p.credits - 4000)
+          this.trade("buy", i, qty, "settlement");
+      }
     }
   }
   shipment(to) {
@@ -116,7 +117,7 @@ class Pilot {
     // Choose one commodity with a positive marginal spread after slippage.
     let best = { profit: 0 };
     for (const [i, item] of from.entries()) {
-      if (item.buy >= dest[i].sell) continue;
+      if (item.buy === null || item.buy >= dest[i].sell) continue;
       const limit = Math.min(item.stock, 210 - dest[i].stock, capacity(p) - cargoCount(p));
       let profit = 0;
       for (let qty = 1; qty <= limit; qty++) {
@@ -140,6 +141,16 @@ class Pilot {
       p.credits >= torpedoPrice + 4000
     )
       this.act("torpedo", {}, "settlement");
+    if (
+      (here === "hub" || here === "base") &&
+      ["patrol", "pirate"].includes(this.role) &&
+      process.env.ESCORTS !== "off"
+    ) {
+      const fill = Math.ceil(fighterCap(p.ship) / 4) + 2 - p.fighters;
+      if (fill > 0 && p.credits >= fill * 350 + 4000)
+        this.act("stock", { unit: "fighters", qty: fill }, "fighters");
+      if (!p.escort) this.act("escort", { enabled: true });
+    }
     if (here !== "yard" && here !== "hub") return;
     const available = this.state().available;
     const flagship = this.role === "pirate" ? 5 : 4;
@@ -182,17 +193,11 @@ class Pilot {
     const qty = Math.min(p.passengers, planet.capacity - planet.population);
     if (qty > 0) this.act("land", { qty }, "settlement");
     if (planet.cash) this.act("collect", {}, "settlement");
-    // Develop one tier per visit, sourcing all materials at the sector port.
+    // Develop using the materials gathered on earlier legs, even in belts.
     for (const part of ["farms", "factories", "citadel"]) {
-      const { markets, planets } = this.state();
-      const recipe = buildCost(part, planets[id][part]);
-      if (!recipe || !markets[id]) continue;
-      const cost = recipe.cargo.reduce(
-        (n, q, i) => n + totalPrice(markets[id][i], i, q, true),
-        recipe.credits,
-      );
-      if (cost > p.credits - 4000 || recipe.cargo.some((q, i) => markets[id][i].stock < q)) continue;
-      recipe.cargo.forEach((q, i) => this.trade("buy", i, q, "settlement"));
+      const recipe = buildCost(part, this.state().planets[id][part]);
+      if (!recipe || recipe.credits > p.credits - 3000 || recipe.cargo.some((q, i) => p.cargo[i] < q))
+        continue;
       this.act("develop", { part }, "settlement");
     }
   }
@@ -367,6 +372,7 @@ const result = players.map((pilot) => {
     shipments: pilot.shipments,
     olderThan10m: pilot.dated,
     rescues: count.rescue || 0,
+    fighterCost: -(pilot.net.fighters || 0),
   };
 });
 console.table(result, [
@@ -396,7 +402,7 @@ console.table(result, [
   "busy",
   "ports",
 ]);
-console.table(result, ["role", "scans", "shipments", "olderThan10m", "rescues"]);
+console.table(result, ["role", "scans", "shipments", "olderThan10m", "rescues", "fighterCost"]);
 // 'dry' counts visits with a full or depleted commodity, 'busy' counts
 // unavailable contracts. 'elite' is the first day flying a prestige ship.
 console.table(
