@@ -31,12 +31,12 @@ test("legacy citadels defend immediately and expand equipment capacity at every 
   w.planets[8].citadel = 1;
   assert.deepEqual(defensesAt(view(owner, w, start, "Daylight").planets[8]), { fixed: 8, total: 8 });
   assert.equal(view(newPlayer(), w, start, "Stranger").planets[8], undefined);
-  owner.fighters = 7;
+  owner.fighters = 35;
   owner.mines = 6;
   owner.cargo = [0, 0, 4, 2];
   for (let level = 1; level <= 3; level++) {
     if (level !== 1) act({ type: "develop", part: "citadel" });
-    act({ ...fighter, qty: level === 1 ? 5 : 1 });
+    act({ ...fighter, qty: level === 1 ? 25 : 5 });
     act({ ...mine, qty: level === 1 ? 4 : 1 });
     assert.throws(() => act(fighter), /room/);
     assert.throws(() => act(mine), /room/);
@@ -52,7 +52,7 @@ test("legacy citadels defend immediately and expand equipment capacity at every 
 
 test("deploy and recall transfer carried units without charging or refunding credits", () => {
   const { owner, w, act } = setup();
-  assert.deepEqual([owner.fighters, owner.mines], [2, 2]);
+  assert.deepEqual([owner.fighters, owner.mines], [20, 2]);
   owner.credits = 0;
   const before = structuredClone({ owner, w });
   for (const unit of ["citadel", "__proto__", "constructor", ["mines"], null])
@@ -63,17 +63,17 @@ test("deploy and recall transfer carried units without charging or refunding cre
   assert.deepEqual({ owner, w }, before);
   act(fighter);
   act(mine);
-  assert.deepEqual([owner.fighters, owner.mines, owner.credits], [1, 1, 0]);
+  assert.deepEqual([owner.fighters, owner.mines, owner.credits], [19, 1, 0]);
   act({ ...fighter, type: "recall" });
   act({ ...mine, type: "recall" });
-  assert.deepEqual([owner.fighters, owner.mines, owner.credits], [2, 2, 0]);
+  assert.deepEqual([owner.fighters, owner.mines, owner.credits], [20, 2, 0]);
   owner.credits = 12000;
   assert.throws(() => act({ ...mine, qty: 3 }), /aboard/);
   owner.sector = 1;
   assert.throws(() => act(fighter), /sector/);
 });
 
-test("legacy ships start with no carried defenses and cannot recall beyond 12 of each unit", () => {
+test("legacy ships start with no carried defenses and cannot recall beyond the active bay", () => {
   const { w, owner, act } = setup();
   w.planets[8].defense = { fighters: 2, mines: 2, protectedUntil: 0 };
   for (const command of [fighter, mine]) {
@@ -82,13 +82,14 @@ test("legacy ships start with no carried defenses and cannot recall beyond 12 of
     assert.throws(() => act(command), /aboard/);
     act({ ...command, type: "recall" });
     assert.equal(owner[unit], 1);
-    owner[unit] = 12;
+    const cap = unit === "fighters" ? 60 : 12;
+    owner[unit] = cap;
     const before = structuredClone({ owner, w });
     assert.throws(() => act({ ...command, type: "recall" }), /room/);
     assert.deepEqual({ owner, w }, before);
     act(command);
     act({ ...command, type: "recall" });
-    assert.equal(owner[unit], 12);
+    assert.equal(owner[unit], cap);
   }
 });
 
@@ -97,17 +98,17 @@ test("allies can donate from their own ship to one planet and only the founder c
   owner.torpedoes++;
   act({ type: "found", name: "New Moon" });
   const first = structuredClone(w.planets[8]);
-  const gift = { ...fighter, qty: 2, planet: 1032 };
+  const gift = { ...fighter, qty: 20, planet: 1032 };
   assert.throws(() => attack({ ...gift, ally: true, owner: "Nightshift" }), /founder/);
   w.social = { corps: [{ members: ["Daylight", "Nightshift"], allies: [] }] };
   attack(gift);
-  assert.deepEqual([owner.fighters, visitor.fighters, w.planets[1032].defense.fighters], [2, 0, 2]);
+  assert.deepEqual([owner.fighters, visitor.fighters, w.planets[1032].defense.fighters], [20, 0, 20]);
   const report = w.reports["@Daylight"][0];
   assert.deepEqual([report.sector, report.planet], [8, 1032]);
-  assert.throws(() => attack(gift), /aboard/);
+  assert.throws(() => attack(gift), /room/);
   assert.throws(() => attack({ ...gift, type: "recall" }), /founder/);
   act({ ...gift, type: "recall" });
-  assert.equal(owner.fighters, 4);
+  assert.equal(owner.fighters, 40);
   assert.equal(w.planets[1032].defense.fighters, 0);
   assert.deepEqual(w.planets[8], first);
 });
@@ -139,9 +140,9 @@ test("colocated planets have independent defenses, raid shields and treasury rep
 
 test("aid and ferry flights leave even a fully armed planet peaceful", () => {
   const { w, owner, visitor, act } = setup();
-  owner.fighters = 4;
+  owner.fighters = 20;
   owner.mines = 3;
-  act({ ...fighter, qty: 4 });
+  act({ ...fighter, qty: 20 });
   act({ ...mine, qty: 3 });
   visitor.cargo[1] = 3;
   visitor.passengers = 20;
@@ -183,10 +184,10 @@ test("stale quotes, incorrect targets and inadequate turns or hull leave no batt
 test("21 days of alternating attackers consume mines only when permanent defenses fall short", () => {
   const { w, owner, visitor, act } = setup();
   owner.cargo = [0, 0, 6, 3];
-  owner.fighters = 7;
+  owner.fighters = 35;
   owner.mines = 6;
   for (let i = 0; i < 3; i++) act({ type: "develop", part: "citadel" });
-  act({ ...fighter, qty: 7 });
+  act({ ...fighter, qty: 35 });
   act({ ...mine, qty: 6 });
   const other = pilot();
   visitor.ship = 5;
@@ -211,7 +212,7 @@ test("21 days of alternating attackers consume mines only when permanent defense
     fire();
     const after = w.planets[8];
     assert.equal(after.cash, before.cash);
-    assert.equal(after.defense.fighters, 7);
+    assert.equal(after.defense.fighters, 35);
     assert.equal(after.defense.mines, before.defense.mines - Number(p === visitor));
     assert.equal(after.owner, "Daylight");
     assert.equal(after.citadel, 3);

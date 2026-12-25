@@ -35,29 +35,29 @@ test("only the local founder can schedule fighters at an industrial colony", () 
   assert.throws(() => manage(line), /factory/);
 });
 
-test("fighter assembly charges exactly 200 output, resumes and pauses automatically at capacity", () => {
+test("fighter assembly charges exactly 25 output, resumes and pauses automatically at capacity", () => {
   const { w, manage, planet, owner } = facility();
   manage(line);
   const initial = structuredClone(w);
-  assert.equal(planet(11).work, 198);
-  assert.equal(planet(11).defense.fighters, 0);
-  assert.equal(planet(12).cash, 12 * 72 - 200);
-  assert.equal(planet(12).defense.fighters, 1);
-  assert.equal(planet(12).work, 0);
+  assert.equal(planet(1).work, 18);
+  assert.equal(planet(1).defense.fighters, 0);
+  assert.equal(planet(2).cash, 2 * 72 - 25);
+  assert.equal(planet(2).defense.fighters, 1);
+  assert.equal(planet(2).work, 0);
   assert.deepEqual(w, initial);
-  manage({ ...line, enabled: false }, 11);
-  assert.equal(planet(20).work, 198);
+  manage({ ...line, enabled: false }, 1);
+  assert.equal(planet(20).work, 18);
   assert.equal(planet(20).income, 72);
   manage(line, 20);
   assert.equal(planet(21).defense.fighters, 1);
-  assert.equal(planet(1e6).defense.fighters, 7);
+  assert.equal(planet(1e6).defense.fighters, 35);
   assert.equal(planet(1e6).income, 72);
   assert.equal(planet(1e6).cash, 5200);
   const { fighters, credits } = owner;
   manage({ type: "recall", unit: "fighters", qty: 1 }, 100);
   assert.deepEqual([owner.fighters, owner.credits], [fighters + 1, credits]);
-  assert.equal(planet(100).defense.fighters, 6);
-  assert.equal(planet(112).defense.fighters, 7);
+  assert.equal(planet(100).defense.fighters, 34);
+  assert.equal(planet(112).defense.fighters, 35);
 });
 
 test("one offline catch-up matches individual cycles across growth, disruption and assembly", () => {
@@ -70,7 +70,7 @@ test("one offline catch-up matches individual cycles across growth, disruption a
         factories,
         assembling: true,
         disruption: 31,
-        work: 147,
+        work: 17,
         defense: { fighters: 2, mines: 1, protectedUntil: now + tick },
       };
       const before = structuredClone(original);
@@ -146,10 +146,10 @@ test("eligibility, stale previews, ownership, inventory, hull and daily turns ar
 
 test("a fully fortified planet intercepts a flagship bomb and holds its production", () => {
   const { w, owner, attacker, attack, manage, preview, planet } = facility();
-  owner.fighters = 7;
+  owner.fighters = 35;
   attacker.ship = 5;
   const credits = attacker.credits;
-  manage({ type: "deploy", unit: "fighters", qty: 7 });
+  manage({ type: "deploy", unit: "fighters", qty: 35 });
   manage({ type: "deploy", unit: "mines", qty: 2 });
   const a = preview();
   assert.ok(a.quote.blocked);
@@ -159,7 +159,7 @@ test("a fully fortified planet intercepts a flagship bomb and holds its producti
   assert.equal(c.income, 72);
   assert.equal(c.disruption, 0);
   assert.equal(c.defense.mines, 1);
-  assert.equal(c.defense.fighters, 7);
+  assert.equal(c.defense.fighters, 35);
   assert.equal(attacker.credits, credits);
   assert.equal(attacker.bombs, 0);
   assert.ok(w.reports["@Ash"][0].blocked);

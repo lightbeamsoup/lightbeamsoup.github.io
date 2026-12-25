@@ -1,11 +1,11 @@
 import { planetKey } from "./planets.js?v=7";
-import { fighterCap } from "./escorts.js";
+import { fighterCap } from "./escorts.js?v=10";
 
 // The client previews the same deterministic exchange the Worker resolves.
 // Shops sell equipment. Deploy and recall transfer it between ship and orbit.
 export const unitCap = 12;
 export const equipment = {
-  fighters: { cost: 350, strength: 3, slots: 4 },
+  fighters: { cost: 40, strength: 3, slots: 20 },
   mines: { cost: 40, strength: 12, slots: 3 },
 };
 export const battery = 8;
@@ -24,9 +24,13 @@ export function defenses(planet) {
   return { fighters, mines, protectedUntil };
 }
 
+export function fighterSlots(planet) {
+  return equipment.fighters.slots + 5 * planet.citadel;
+}
+
 export function defensesAt(planet) {
   const { fighters, mines } = defenses(planet);
-  const fixed = planet.citadel * battery + fighters * equipment.fighters.strength;
+  const fixed = planet.citadel * battery + Math.ceil((fighters * equipment.fighters.strength) / 5);
   return { fixed, total: fixed + (mines ? equipment.mines.strength : 0) };
 }
 
@@ -41,7 +45,8 @@ export function outfit(p, planet, action, pilot, ally = false) {
   const cap = unit === "fighters" ? fighterCap(p.ship) : unitCap;
   const deploy = type === "deploy";
   if (deploy) {
-    if (qty > equipment[unit].slots + planet.citadel - d[unit]) throw Error("No room for that many units.");
+    const slots = unit === "fighters" ? fighterSlots(planet) : equipment[unit].slots + planet.citadel;
+    if (qty > slots - d[unit]) throw Error("No room for that many units.");
     if (qty > aboard) throw Error("Not enough " + unit + " aboard your ship.");
   } else if (type !== "recall" || qty > d[unit]) {
     throw Error("Not enough deployed units.");

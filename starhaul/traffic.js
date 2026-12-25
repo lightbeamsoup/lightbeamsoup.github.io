@@ -1,7 +1,10 @@
-import { demand } from "./commerce.js";
+import { demand } from "./commerce.js?v=10";
 // Five local shuttles, seventeen frontier crews and sixty-two deep-space ships.
 // Each ship advances one actual jump every three minutes, even between visits.
 export const stopMs = 180_000;
+export const priceGuide = [80, 56, 168, 295];
+export const buyerHours = 2;
+export const receiptLimit = 8;
 const manifests = [
   { role: "Hauler", asset: "hauler", good: 0, item: "iron ore", qty: 3, pay: 360 },
   { role: "Courier", asset: "scout", good: 1, item: "provisions", qty: 3, pay: 264 },
@@ -50,6 +53,81 @@ function schedule(sectors) {
   return ships;
 }
 
+// At a public port, crews look for imports. A stop in empty space can
+// attract any of the four orders, including goods exported by nearby ports.
+function order(sector, shipId) {
+  return manifests[demand(sector, 1 + (shipId % 4))];
+}
+
+// Each crew returns to this sector on a fixed loop. Index just the stops of
+// sectors with a post. Even years away take at most 40 successful sales to
+// simulate, independent of the number of days since the last visit.
+const callers = new WeakMap();
+function arrivals(sectors, id) {
+  if (!callers.has(sectors)) callers.set(sectors, new Map());
+  const sites = callers.get(sectors);
+  if (!sites.has(id)) {
+    const stops = [],
+      bids = [0, 0, 0, 0];
+    for (const { path, offset, shipId, name } of schedule(sectors)) {
+      let index = path.indexOf(id);
+      if (index < 0) continue;
+      const { good, qty, pay } = order(sectors[id], shipId);
+      // Personal delivery still pays a premium over automated service.
+      const budget = Math.floor((pay * (64 + ((shipId * 5 + id * 7) % 27))) / (100 * qty));
+      bids[good] = Math.max(bids[good], budget);
+      for (; index >= 0; index = path.indexOf(id, index + 1)) {
+        stops.push({ shipId, name, good, qty, budget, index, offset, length: path.length });
+      }
+    }
+    sites.set(id, { stops, bids });
+  }
+  return sites.get(id);
+}
+
+export const localBids = (sectors, id) => [...arrivals(sectors, id).bids];
+
+export function recordSale(post, buyer, npc, good, qty, at) {
+  const price = post.prices[good];
+  post.stock[good] -= qty;
+  post.cash += price * qty;
+  post.receipts = [{ buyer, npc, good, qty, price, at }, ...(post.receipts ?? [])].slice(0, receiptLimit);
+}
+
+// A crew tries posted stock on arrival. Unfilled orders stay open to local
+// pilots for the rest of the stop. Never replay an arrival after listing,
+// restocking or repricing. Only an accepted post command commits this copy.
+export function projectPost(site, now, sectors, id) {
+  const post = { ...site, stock: [...site.stock], prices: [...(site.prices ?? priceGuide)] };
+  const previous = site.at ?? now;
+  post.at = Math.max(previous, now);
+  let ready = Math.max(previous + 1, site.nextBuyerAt ?? 0);
+  if (ready > now || !post.stock.some(Boolean)) return post;
+  const { stops } = arrivals(sectors, id);
+  while (ready <= now) {
+    let at = Infinity,
+      buyer;
+    for (const stop of stops) {
+      if (!post.stock[stop.good] || post.prices[stop.good] > stop.budget) continue;
+      const first = stop.index * stopMs - stop.offset;
+      const period = stop.length * stopMs;
+      const arrival = first + Math.ceil((ready - first) / period) * period;
+      if (arrival < at) {
+        at = arrival;
+        buyer = stop;
+      }
+    }
+    if (at > now) break;
+    const qty = Math.min(post.stock[buyer.good], buyer.qty);
+    recordSale(post, buyer.name, true, buyer.good, qty, at);
+    // Keep the claimed stop even if a flurry of player sales fills the ledger.
+    post.lastOrder = ((at + buyer.offset) / stopMs) * 100 + buyer.shipId;
+    post.revision++;
+    ready = post.nextBuyerAt = at + buyerHours * 3600000;
+  }
+  return post;
+}
+
 export function trafficView(player, world, now, pilot, sectors) {
   const mapped = new Set(player.mapped),
     traffic = {};
@@ -62,7 +140,9 @@ export function trafficView(player, world, now, pilot, sectors) {
     const id = slot * 100 + shipId;
     const next = path[(slot + 1) % path.length];
     // Merchants change their orders at each stop to match local shortages.
-    const { good, item, qty, pay } = manifests[demand(sectors[here], 1 + (shipId % 2))];
+    const { good, item, qty, pay } = order(sectors[here], shipId);
+    const site = world.outposts?.[here];
+    const filledAtPost = site?.type === "post" && projectPost(site, now, sectors, here).lastOrder === id;
     (traffic[here] ??= []).push({
       id,
       shipId,
@@ -72,7 +152,8 @@ export function trafficView(player, world, now, pilot, sectors) {
       offer: { good, item, qty, pay },
       destination: mapped.has(next) ? next : null,
       departAt: (slot + 1) * stopMs - offset,
-      claimed: world.contacts?.[shipId] >= id,
+      claimed: filledAtPost || world.contacts?.[shipId] >= id,
+      filledAtPost,
     });
   }
   return traffic;

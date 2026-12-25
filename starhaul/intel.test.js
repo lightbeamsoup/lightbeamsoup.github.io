@@ -43,7 +43,7 @@ test("one probe surveys a four-hop path without moving or awarding exploration c
   assert.deepEqual(p.scouted, [23]);
   assert.ok(p.mapped.includes(10));
   assert.deepEqual(w.claims, { 10: "Nova" });
-  assert.equal(p.credits, before.credits + 350 + 350 + 1500);
+  assert.equal(p.credits, before.credits + 150 + 150 + 1500);
 });
 
 test("invalid targets, missing equipment and exhausted turns leave probes and reports untouched", () => {

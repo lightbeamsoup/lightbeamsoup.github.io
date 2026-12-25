@@ -1,0 +1,325 @@
+/* The dashboard always keeps hull, fighters and turns in view. */
+.stats {
+  gap: clamp(10px, 2vw, 38px);
+}
+.stats button {
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 38px;
+}
+.stats em {
+  margin-left: 2px;
+}
+.stats img {
+  object-fit: contain;
+}
+.stats .danger b {
+  color: var(--pink);
+}
+#ticker {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  pointer-events: none;
+  z-index: 3;
+}
+#ticker button {
+  width: 100%;
+  background: #080f21eb;
+  border: 1px solid #344162;
+  color: #dce2fc;
+  padding: 9px 12px;
+  gap: 8px;
+  height: 38px;
+  border-radius: 8px;
+  pointer-events: auto;
+  font-size: 13px;
+}
+#ticker time {
+  color: var(--mint);
+  font: 11px var(--mono);
+}
+#ticker svg {
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+#ticker span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: left;
+  flex: 1;
+}
+@media (min-width: 1140px) {
+  #ticker {
+    display: block;
+    left: 160px;
+    right: 230px;
+    transform: none;
+  }
+}
+#notice.show {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(540px, 94vw);
+  z-index: 30;
+  padding: 9px 12px 9px 17px;
+  border-radius: 12px;
+  border-color: #3d6682;
+  background: #112338;
+  bottom: 68px;
+}
+#notice.priority {
+  border-color: var(--pink);
+}
+#notice button {
+  pointer-events: auto;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--cyan);
+  border: 1px solid #ffffff2e;
+  border-radius: 8px;
+  font-size: 20px;
+}
+#modal #notice.show {
+  position: sticky;
+  transform: none;
+  left: 0;
+  margin: 6px auto;
+  bottom: 0;
+  width: 100%;
+  max-width: 100%;
+}
+#brief {
+  width: min(94vw, 528px);
+  padding: 0;
+  max-height: min(92dvh, 830px);
+  border-radius: 17px;
+  border: 1px solid #354967;
+  background: linear-gradient(170deg, #182239, #0c1123 65%);
+  color: var(--white);
+}
+#brief[open] {
+  display: flex;
+  flex-direction: column;
+}
+#brief::backdrop {
+  background: rgba(3, 5, 16, 0.82);
+  backdrop-filter: blur(5px);
+}
+.transmission {
+  background:
+    linear-gradient(90deg, #0a1025e6, #0a102500),
+    url(assets/space.webp) center/cover;
+  padding: 22px 24px;
+  border-bottom: 1px solid #31405f;
+  position: relative;
+  isolation: isolate;
+}
+.transmission::after {
+  content: "";
+  background: url(assets/cruiser.png) center/contain no-repeat;
+  image-rendering: pixelated;
+  z-index: -1;
+  position: absolute;
+  right: 5%;
+  top: 10%;
+  width: 22%;
+  height: 80%;
+}
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--mono);
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.transmission h2 {
+  font:
+    900 clamp(17px, 4.5vw, 25px) Orbit,
+    sans-serif;
+  margin: 10px 0 0;
+}
+#brief .brief-body {
+  padding: 16px 24px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#brief p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #c4cbe1;
+  margin: 3px 0 0;
+}
+#brief .brief-body > p {
+  color: #edf2ff;
+  margin: 0;
+}
+#brief .change {
+  display: flex;
+  gap: 15px;
+  padding-top: 15px;
+  margin-top: 15px;
+  border-top: 1px solid #2a3348;
+}
+#brief .change img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  margin-top: 3px;
+}
+#brief footer {
+  padding: 12px 22px 18px;
+  border-top: 1px solid #273351;
+}
+#brief footer p:empty {
+  display: none;
+}
+#brief footer p {
+  color: var(--pink);
+}
+#brief footer button {
+  margin: 0;
+}
+.archive {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.archive p {
+  margin: 3px 0;
+}
+.archive .ranks {
+  overflow-wrap: anywhere;
+  margin: 12px 0 18px;
+}
+@media (min-width: 801px) and (max-width: 1330px) {
+  .stats img {
+    width: 22px;
+    height: 22px;
+  }
+  .stats b {
+    font-size: 14px;
+  }
+  .stats button {
+    gap: 5px;
+  }
+  .stats {
+    gap: 13px;
+  }
+  .stats small {
+    font-size: 9px;
+  }
+  .stats em {
+    font-size: 11px;
+  }
+  .profile span {
+    display: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 1010px) {
+  .stats img {
+    display: none;
+  }
+  .stats {
+    gap: 14px;
+  }
+  .stats em {
+    display: inline;
+    font-size: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .stats {
+    gap: 5px;
+  }
+  .stats button {
+    gap: 3px;
+  }
+  #notice.show {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 610px) {
+  :root {
+    --top: 134px;
+  }
+  header {
+    grid-template-rows: 48px auto;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 6px;
+  }
+  .stats button {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .stats small {
+    letter-spacing: 1px;
+    font-size: 9px;
+  }
+  .stats img {
+    width: 23px;
+    height: 23px;
+  }
+  .stats b {
+    font-size: 13px;
+  }
+  .stats em {
+    display: inline;
+    font-size: 10px;
+  }
+  #brief .brief-body {
+    padding: 15px;
+  }
+  #brief .change {
+    gap: 11px;
+  }
+  .transmission {
+    padding: 16px;
+  }
+  .signal {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  header {
+    padding-inline: 9px;
+  }
+  .stats button {
+    gap: 4px;
+  }
+  .stats img {
+    width: 18px;
+    height: 18px;
+  }
+  .stats b {
+    font-size: 12px;
+  }
+  .stats em {
+    font-size: 9px;
+  }
+  .profile:only-child span {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.collection {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.collection summary {
+  color: var(--cyan);
+  cursor: pointer;
+}

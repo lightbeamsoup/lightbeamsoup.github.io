@@ -2,42 +2,34 @@
 
 ## Does industry still pay under bombardment?
 
-Yes, in all five 21-day scenarios. Three pilots each bought three bombs at the military base in sector 4 and flew to sector 8. Their pirate flagships took turns checking for an opening every eight hours. They skipped strikes the defenses would intercept. The founder collected on a fixed schedule.
+Yes. Even with no orbital defenses, a founder kept **69% of the extra income from factories** over 60 days of attacks. With a level-three citadel and automatic fighter production the founder kept **93%**.
 
-The target was a temperate planet with 1,000 settlers and level-three farms and factories. At full output it produces 72 credits every 20 minutes, or 5,184 per day. The new level-three vault holds 5,200 credits. Once-daily collection now matches three collections a day, both in peace and under attack.
+Three pilots in Revenants took turns checking for an opening every eight hours. They bought bombs at the military base in sector 4, flew to sector 8 and returned for more bombs when needed. The target was a temperate planet with 1,000 settlers, level-three farms and three factories. At full output it produces 72 credits every 20 minutes, or 5,184 per day. The level-three vault holds 5,200 credits, enough for a full day.
 
-The same colony without factories collected 18,144 credits. The last column shows how much of the factory income above that baseline survived. Figures exclude setup costs. The fighter line used 1,400 credits of output to build seven fighters.
+The comparison colony without factories collected 51,840 credits. The last column measures how much of each colony’s peacetime income above that baseline survived. All figures are credits except the last column. The fighter line diverted 875 credits to build and deploy 35 fighters, which would have cost 1,400 credits at a military base.
 
 | Colony and collection schedule | Peace | Under attack | Income lost | Bombs used + repairs | Factory advantage retained |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| No defenses, hourly collection | 108,864 | 80,759 | 28,105 | 42,336 | 69% |
-| Level 3 citadel, three visits daily | 108,864 | 92,869 | 15,995 | 43,232 | 82% |
-| Level 3 citadel, daily collection | 108,864 | 92,869 | 15,995 | 43,232 | 82% |
-| Level 3 citadel building fighters, three visits daily | 107,464 | 100,337 | 7,127 | 44,240 | 92% |
-| Level 3 citadel, seven fighters and six mines, three visits daily | 108,864 | 108,864 | 0 | 0 | 100% |
+| No defenses, hourly | 311,040 | 230,740 | 80,300 | 120,960 | 69% |
+| Level 3 citadel, three visits daily | 311,040 | 265,340 | 45,700 | 123,520 | 82% |
+| Level 3 citadel, daily | 311,040 | 265,340 | 45,700 | 123,520 | 82% |
+| Level 3 citadel building fighters, three visits daily | 310,165 | 292,547 | 17,618 | 126,712 | 93% |
+| Level 3 citadel, 35 fighters and six mines, attacks deterred | 311,040 | 311,040 | 0 | 0 | 100% |
+| Same defenses, attackers deliberately deplete the mines | 311,040 | 299,742 | 11,298 | 127,456 | 96% |
 
-Seven strikes consumed 42,000 credits of bombs and 56 turns. The 72-hour shield prevented 56 additional strikes. The remaining two bombs stayed aboard. Even the unfortified colony lost only 4,015 credits per hit on average, below the 6,000-credit purchase price.
+Twenty strikes consumed 120,000 credits of bombs and 160 turns. Five resupply trips cost another ten turns. The 72-hour shield blocked 160 additional launches. The unfortified colony lost an average of 4,015 credits per hit, below the 6,000-credit purchase price.
 
-Full defenses deterred all 63 attempts, leaving all nine bombs unused. A determined attacker could still expend a bomb to consume a mine. The test excludes ordinary treasury raids, approach costs, bounty hunting and active resupply.
+Pilots who skipped fully intercepted strikes passed up all 180 opportunities against the fully defended colony. In the last scenario they attacked anyway. The first six strikes used up the six mines. The remaining 14 strikes each disrupted production by 807 credits on average. The founder never replenished the minefield.
 
-Run `node starhaul-service/industry-balance.mjs` to reproduce. The scenario uses fixed starting assets and the shared game engine. The tests in `starhaul/industry.test.js` also verify intercepted strikes, ferry recovery, interrupted manufacturing and multi-day offline catch-up.
+Run `node starhaul-service/industry-balance.mjs 60` to reproduce. Use `30` for a one-month check. Both lengths showed the same 69%, 82% and 93% results for the first four rows. The simulation uses the shared game engine with fixed starting assets and excludes initial construction, initial approach, unsold inventory, ordinary treasury raids and bounty hunting. Only consumed bombs and repair bills count toward the pilots’ expense. The tests in `starhaul/industry.test.js` also verify intercepted strikes, ferry recovery, interrupted manufacturing and multi-day offline catch-up.
 
 ## How many roaming ships?
 
-The 84 civilian ships move every three minutes along ordinary links. Five serve the core, 17 serve sectors 8–91 and 62 cover sectors 92–1,024. One pilot can fill each ship's cargo request per stop.
+The 84 civilian ships move every three minutes along ordinary links. Five serve the core, 17 serve sectors 8–91 and 62 cover sectors 92–1,024. Each stop supports one order. A ship first checks a trading post on arrival. Pilots can fill orders that remain open.
 
-Across 30,240 one-minute samples over 21 days, all 1,024 sectors saw traffic. At most two civilian ships occupied any sector simultaneously. Average occupancy was 67.9% in the core, 19.3% in sectors 8–91 and 6.5% farther out.
+Across 86,400 one-minute samples over 60 days, all 1,024 sectors saw traffic. At most two civilian ships occupied any one sector. Average occupancy was 67.9% in the core, 19.3% in sectors 8–91 and 6.5% farther out.
 
-Each pilot flew 756 jumps and stocked one order of each commodity when available. Every completed order used cargo bought in another sector. Daily profits deduct the cost of goods sold and exclude travel expenses and unsold inventory.
-
-| Route | Orders with 3 pilots | Daily profit | Orders with 4 pilots | Daily profit |
-| --- | ---: | ---: | ---: | ---: |
-| Core shuttle | 345 | 2,326 | 351 | 2,345 |
-| Regional | 94 | 667 | 94 | 674 |
-| Explorer | 37 | 246 | 50 | 342 |
-| Hauler | — | — | 37 | 274 |
-
-Run `node starhaul-service/traffic-balance.mjs` to reproduce both traffic tests. The [logistics playtest](LOGISTICS.md) covers shared markets, escorts, recovery and full-chart wormhole routes.
+The [market playtest](MARKETS.md) compares direct orders for three and four pilots, along with 60 days of offline post sales at four prices across nine locations. Run `node starhaul-service/traffic-balance.mjs 60` for the traffic test.
 
 ## Research and next features
 

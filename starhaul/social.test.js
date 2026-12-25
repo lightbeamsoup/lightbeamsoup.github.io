@@ -173,9 +173,9 @@ test("corporate and bilateral boards, mail and replies stay within their actual 
 
 test("board text and rate limits are enforced without logging message content", () => {
   const { act, fail, post, view } = galaxy();
-  for (const text of ["", "  ", {}, "<img>", "a\u0000b", "x".repeat(361)])
+  for (const text of ["", "  ", {}, "<img>", "a\u0000b", "x".repeat(2001)])
     fail("Nova", "post", { channel: "public", text });
-  fail("Nova", "post", { channel: "public", text: "Hi", subject: "a".repeat(61) });
+  fail("Nova", "post", { channel: "public", text: "Hi", subject: "a".repeat(101) });
   fail("Nova", "post", { channel: "public", text: "Hi", to: "Vega" });
   fail("Nova", "post", { channel: "mail", text: "Hi", to: "nova" });
   const log = act("Nova", "post", {

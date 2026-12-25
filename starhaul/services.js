@@ -1,25 +1,20 @@
-import { fighterCap } from "./escorts.js";
+import { fighterCap } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
-import {
-  supplies,
-  fuelCost,
-  sectors,
-  plotFlight,
-  probePath,
-  probeRange,
-  ships,
-  resupplyCost,
-  repairCost,
-} from "./game.js?v=9";
-import { port, rescueCost } from "./ports.js?v=7";
-import { torpedoPrice } from "./colonies.js?v=7";
+import { supplies, sectors, plotFlight, probePath, rangeFor, ships, repairCost } from "./game.js?v=10";
+import { port } from "./ports.js?v=10";
+import { torpedoPrice } from "./colonies.js?v=10";
 import { button, img, money, go } from "./ui.js";
 import { icon } from "./icons.js";
-import { isLive, observationLabel } from "./intel.js?v=9";
+import { isLive, observationLabel } from "./intel.js?v=10";
 
-export const portNames = { hub: "Haven hub", base: "Military base", yard: "Shipyard", trade: "Trading port" };
+export const portNames = {
+  hub: "Star dock",
+  base: "Military base",
+  yard: "Star dock",
+  trade: "Trading port",
+};
 export const isBase = (id) => ["base", "hub"].includes(port(id));
-export const isYard = (id) => ["yard", "hub"].includes(port(id));
+export const isYard = (id) => port(id) === "hub";
 
 export function reportStamp(state, id) {
   const report = state.intel?.[id];
@@ -56,28 +51,16 @@ export function serviceDestination(state, kind) {
 export function routeLink(state, kind) {
   const target = serviceDestination(state, kind);
   if (!target || target.here) return "";
-  const label = kind === "fuel" ? "Fuel" : portNames[kind];
+  const label = kind === "fuel" ? "Repair" : portNames[kind];
   return go(target.id, `${label} · ${target.label} ${icon("chevron-right", 15)}`, "secondary wide");
 }
 
-export function fuelPanel(state) {
+export function repairPanel(state) {
   const p = state.player,
-    cost = rescueCost(p),
+    cost = repairCost(p),
     here = port(p.sector);
-  const safe = Math.floor(p.fuel / fuelCost(p));
-  const tug = cost !== null ? button("rescue", "Rescue · " + money(cost), "primary") : "";
-  const fuel = here
-    ? button(
-        "refuel",
-        p.fuel === 100 ? "Tank full" : "Refuel · " + money(resupplyCost(p)),
-        "primary",
-        p.fuel === 100 || p.credits < resupplyCost(p),
-      )
-    : "";
-  return `<div class="row upgrade"><div><b>Fuel · ${p.fuel}/100</b><small>${safe} jumps left</small></div>${tug || fuel}</div>
-    ${tug ? '<p class="muted">Emergency delivery covers one jump. If you run dry again, call another tug.</p>' : ""}
-    <div class="row upgrade"><div>Hull · ${p.hull}%</div>${here ? button("repair", "Repair · " + money(repairCost(p)), "secondary", p.hull === 100 || p.credits < repairCost(p)) : ""}</div>
-    ${!here ? '<p class="muted">No port here. Head for a port or a friendly citadel to resupply.</p>' + routeLink(state, "fuel") : ""}`;
+  return `<div class="row upgrade"><div><b>Hull integrity · ${p.hull}%</b><small>${100 - p.hull} damage</small></div>${here ? button("repair", "Repair · " + money(cost), "secondary", !cost || p.credits < cost) : ""}</div>
+    ${!here ? '<p class="muted">Repair at any port or friendly citadel.</p>' + routeLink(state, "fuel") : ""}`;
 }
 
 export function seedButton(state) {
@@ -88,7 +71,7 @@ export function seedButton(state) {
         "secondary wide",
         state.player.credits < torpedoPrice || !!state.hostile,
       )
-    : '<p class="muted">Buy Seed torpedoes at a military base or Haven.</p>' + routeLink(state, "base");
+    : '<p class="muted">Buy Seed torpedoes at a military base or star dock.</p>' + routeLink(state, "base");
 }
 
 export function stockPanel(state) {
@@ -106,8 +89,10 @@ export function stockPanel(state) {
             "secondary",
             n + qty > cap || p.credits < price * qty || !!state.hostile,
           );
+        const limit = Math.min(cap - n, Math.floor(p.credits / price));
+        const bulk = unit === "fighters" ? [10, limit].filter((q) => q > 1) : cap > 3 ? [3] : [];
         return `<div class="row upgrade"><div><b>${label}</b><small>${n} / ${cap} aboard</small></div>
-        ${shop ? `<div class="purchases">${buy(1)}${cap > 3 ? buy(3) : ""}</div>` : money(price) + " each"}</div>`;
+        ${shop ? `<div class="purchases">${buy(1)}${[...new Set(bulk)].map(buy).join("")}</div>` : money(price) + " each"}</div>`;
       })
       .join("")}
     <p class="row">Seed torpedoes <b>× ${p.torpedoes}</b>${shop ? "" : money(torpedoPrice) + " each"}</p>
@@ -118,6 +103,7 @@ export function stockPanel(state) {
 export function surveyPanel(state) {
   const p = state.player;
   const installed = p.scanner;
+  const probeRange = rangeFor(p);
   return `<h3>Reconnaissance</h3>
   ${
     installed
@@ -178,6 +164,6 @@ export function portBanner(p) {
   const type = port(p.sector);
   const ship = ships[p.ship];
   const station =
-    type === "hub" ? "Haven · All services" : sectors[p.sector].name + " · " + (portNames[type] || "No port");
+    sectors[p.sector].name + " · " + (type === "hub" ? "All services" : portNames[type] || "No port");
   return `<div class="service-sign">${img(ship.asset)}<div><b>${ship.name}</b><small>${station}</small></div><strong>${money(p.credits)}</strong></div>`;
 }

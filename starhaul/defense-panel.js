@@ -1,17 +1,18 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=9";
-import { buildCost, planetSector } from "./colonies.js?v=7";
-import { ships, number } from "./game.js?v=9";
-import { fighterCap } from "./escorts.js";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=10";
+import { buildCost, planetSector } from "./colonies.js?v=10";
+import { ships, number } from "./game.js?v=10";
+import { fighterCap } from "./escorts.js?v=10";
 import {
   defenses,
   defensesAt,
+  fighterSlots,
   equipment,
   unitCap,
   battery,
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js?v=7";
+} from "./defenses.js?v=10";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -35,8 +36,10 @@ function loadout(c, p, editable, owner) {
     const count = d[unit],
       aboard = p[unit] ?? 0,
       cap = unit === "fighters" ? fighterCap(p.ship) : unitCap,
-      max = spec.slots + c.citadel;
-    const effect = unit === "mines" ? "one fires per raid if needed" : "each, reusable";
+      max = unit === "fighters" ? fighterSlots(c) : spec.slots + c.citadel;
+    const effect = unit === "mines" ? "one fires per raid if needed" : "per 5 fighters, rounded up";
+    const put = Math.min(max - count, aboard);
+    const take = Math.min(count, cap - aboard);
     return `<section class="garrison">
       ${img(sprite[unit])}
       <div><div class="row"><b>${unitNames[unit]}</b><strong>${count} / ${max}</strong></div>
@@ -44,9 +47,11 @@ function loadout(c, p, editable, owner) {
       <small>Aboard your ship · ${aboard} / ${cap}</small></div>
       ${
         editable
-          ? `<div class="unit-actions">
+          ? `<div class="unit-actions transfer-units">
         ${button("deploy-" + unit, "Deploy 1", "secondary", count >= max || !aboard)}
+        ${put > 1 ? button("deploy-" + unit + "-" + put, "Deploy " + put, "secondary") : ""}
         ${owner ? button("recall-" + unit, "Recall 1", "secondary", !count || aboard >= cap) : ""}
+        ${owner && take > 1 ? button("recall-" + unit + "-" + take, "Recall " + take, "secondary") : ""}
       </div>`
           : ""
       }
@@ -61,7 +66,7 @@ function loadout(c, p, editable, owner) {
     <section class="garrison">
     ${img("citadel")}
     <div><div class="row"><b>Citadel</b><strong>Lv ${c.citadel} / 3</strong></div>
-    <small>+${battery} defense, +1 slot per unit type per level. Level 3 unlocks a 5,200 cr treasury.</small></div>
+    <small>+${battery} defense, +5 fighter slots and +1 mine slot per level. Level 3 unlocks a 5,200 cr treasury.</small></div>
     ${
       build
         ? `<div class="build-action"><small>Requires ${cost.cargo[2]} microchips and ${cost.cargo[3]} nova crystal</small>

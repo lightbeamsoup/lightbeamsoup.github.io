@@ -1,4 +1,4 @@
-import { relayLink } from "./relay-panel.js?v=9";
+import { relayLink } from "./relay-panel.js?v=10";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 import {
@@ -6,17 +6,25 @@ import {
   capacity,
   cargoCount,
   daily,
-  fuelCost,
+  rangeFor,
   goods,
   scannerPrice,
   ships,
   upgrades,
   upgradeCost,
-} from "./game.js?v=9";
-import { fighterCap } from "./escorts.js";
-import { port } from "./ports.js?v=7";
-import { escortPanel, gates, shipButton } from "./flight-panel.js?v=9";
-import { fuelPanel, isBase, isYard, portBanner, routeLink, stockPanel, surveyPanel } from "./services.js?v=9";
+} from "./game.js?v=10";
+import { fighterCap, fighterRating } from "./escorts.js?v=10";
+import { port } from "./ports.js?v=10";
+import { escortPanel, gates, shipButton } from "./flight-panel.js?v=10";
+import {
+  repairPanel,
+  isBase,
+  isYard,
+  portBanner,
+  routeLink,
+  stockPanel,
+  surveyPanel,
+} from "./services.js?v=10";
 
 export const shipSections = {
   overview: ["Overview", "rocket", "fuel"],
@@ -34,7 +42,7 @@ export function serviceShortcuts(id) {
       "secondary",
     );
   return `<div class="ship-links" role="group" aria-label="Ship services">
-    ${link("overview", port(id) ? "Fuel & repair" : "Fuel & rescue", "fuel", true)}
+    ${link("overview", "Ship & repair", "ship", true)}
     ${link("upgrades", "Upgrades", "map-yard", isYard(id))}
     ${link("supplies", "Supplies", "fighters", isBase(id))}
   </div>`;
@@ -44,9 +52,9 @@ function serviceAccess(state, kind) {
   const id = state.player.sector;
   const here = kind === "yard" ? isYard(id) : isBase(id);
   if (!here) {
-    const name = kind === "yard" ? "a shipyard" : "a military base";
+    const name = kind === "yard" ? "a star dock" : "a military base or star dock";
     const route = routeLink(state, kind);
-    return `<div class="service-route"><p>Available at ${name} or Haven. ${route ? "Select a port to plot the route." : "Explore nearby sectors to find a route."}</p>${route}</div>`;
+    return `<div class="service-route"><p>Available at ${name}. ${route ? "Select a port to plot the route." : "Explore nearby sectors to find a route."}</p>${route}</div>`;
   }
   return state.hostile
     ? `<div class="service-route"><p>A raider is blocking service here. Fight or evade to dock.</p>${button("combat", "Review encounter", "secondary wide")}</div>`
@@ -58,8 +66,8 @@ function upgradeList(state) {
   const canInstall = isYard(p.sector) && !state.hostile;
   const stats = {
     hold: [capacity(p), capacity(p) + 10, "cargo slots"],
-    drive: [fuelCost(p), Math.max(1, fuelCost(p) - 1), "fuel per jump"],
-    plating: [armor(p), armor(p) + 2, "armor against raiders"],
+    drive: [rangeFor(p), rangeFor(p) + 1, "jumps of probe range"],
+    plating: [armor(p), armor(p) + 2, "armor"],
   };
   function install(part, cost) {
     const short = cost - p.credits;
@@ -72,14 +80,14 @@ function upgradeList(state) {
       .map(([key, [label]]) => {
         const level = p[key] ?? 0;
         const [now, next, unit] = stats[key];
-        const change =
-          level === 3
-            ? now + " " + unit
-            : now === next
-              ? "Minimum fuel use on this ship"
-              : now + " → " + next + " " + unit;
+        const change = level === 3 ? now + " " + unit : now + " → " + next + " " + unit;
+        const rating = fighterRating(p);
+        const strength =
+          key === "plating"
+            ? `<small>${rating}%${level === 3 ? "" : " → " + (rating + 5) + "%"} fighter rating</small>`
+            : "";
         return `<div class="row upgrade">
-        <div><b>${label}</b> <span class="ship-level">Lv ${level}/3</span><small>${change}</small></div>
+        <div><b>${label}</b> <span class="ship-level">Lv ${level}/3</span><small>${change}</small>${strength}</div>
         ${level === 3 ? '<span class="fitted">Max level</span>' : install(key, upgradeCost(level))}
       </div>`;
       })
@@ -96,8 +104,8 @@ function fleet(state) {
     ${ships
       .map(
         (s, i) => `<div class="ship-row row">${img(s.asset)}<div><b>${s.name}</b> · ${s.role}
-    <small>${s.hold + p.hold * 10} cargo · ${Math.max(1, s.fuel - p.drive)} fuel · ${s.turns} turn${s.turns === 1 ? "" : "s"} / jump</small>
-    <small>${s.berths} berths · ${armor(p, s)} armor · ${fighterCap(i)} fighters</small></div>
+    <small>${s.hold + p.hold * 10} cargo · ${s.turns} turn${s.turns === 1 ? "" : "s"} / jump</small>
+    <small>${s.berths} berths · ${armor(p, s)} armor · ${fighterCap(i)} fighters · ${fighterRating({ ...p, ship: i })}% rating</small></div>
     ${shipButton(state, i, isYard(p.sector))}</div>`,
       )
       .join("")}
@@ -106,8 +114,8 @@ function fleet(state) {
 
 function overview(state, ferry) {
   const p = state.player;
-  return `${fuelPanel(state)}
-    <p class="muted">${state.turns} of ${daily} turns left. Resets at midnight UTC.</p>
+  return `${repairPanel(state)}
+    <p class="muted">${state.turns} of ${daily} turns left. ${ships[p.ship].turns} per jump. Wormholes cost 1 extra turn. Resets at midnight UTC.</p>
     ${escortPanel(p, isYard(p.sector))}
     <div class="ship-more">${button("guide-supply", "How escorts work", "link")}${button("ship-supplies", "Get fighters", "link")}</div>
     ${gates(state)}

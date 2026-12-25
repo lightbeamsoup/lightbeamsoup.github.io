@@ -2,9 +2,9 @@ import { planetIcon } from "./creation.js";
 import { planetKeys } from "./planets.js?v=7";
 import { icon } from "./icons.js";
 import { button, go, img, money } from "./ui.js";
-import { goods, sectors } from "./game.js?v=9";
-import { observationLabel, sourceLabel } from "./intel.js?v=9";
-import { siteLimits } from "./outposts.js?v=9";
+import { goods, sectors } from "./game.js?v=10";
+import { observationLabel, sourceLabel } from "./intel.js?v=10";
+import { siteLimits } from "./outposts.js?v=10";
 
 function canSwitch(state) {
   const { active, sites, limit } = state.coverage;
@@ -81,6 +81,7 @@ export function remoteStatus(state, id) {
   const report = state.intel[id];
   if (report?.method !== "relay") return "";
   const job = report.job;
+  if (!job) return "";
   const belt = state.mines[id];
   return `<section class="routes"><h3>${icon("radio", 16)}Freight · ${job.name}</h3>
     <p>${job.wait ? "Returns in " + job.wait + "s" : job.qty + " × " + goods[job.good] + " · " + money(job.pay)}</p>

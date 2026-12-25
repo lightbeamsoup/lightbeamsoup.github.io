@@ -1,13 +1,38 @@
-import { defensesAt } from "./defenses.js?v=7";
-import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=9";
-import { planetKeys } from "./colonies.js?v=7";
-import { port } from "./ports.js?v=7";
+import { defensesAt } from "./defenses.js?v=10";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=10";
+import { planetKeys } from "./colonies.js?v=10";
+import { port } from "./ports.js?v=10";
 import { region, wormhole } from "./regions.js";
-import { observationLabel } from "./intel.js?v=9";
+import { observationLabel } from "./intel.js?v=10";
 import { icon } from "./icons.js";
+import { planetIcon } from "./creation.js";
+
+// Never use the trade specialization as a proxy for a planet. A charted
+// sector gets a planet only when the report contains a real settled orbit.
+function sectorSprite(id) {
+  const first = planetKeys(state.planets, id)[0];
+  if (first) return planetIcon(state.planets[first].worldClass) + ".png";
+  const dock = port(id);
+  if (dock === "hub") return "planet-station.png";
+  if (dock === "base") return "bastion.svg";
+  if (dock === "trade") return "commercial.svg";
+  if (sectors[id].kind === "belt") return "planet-belt.png";
+  return state.outposts?.[id] ? "outpost.png" : "waypoint.svg";
+}
 
 export const planet = (id, known = true) =>
-  !known ? '<span class="mystery">?</span>' : `<img alt="" src="assets/${"planet-" + sectors[id].kind}.png">`;
+  !known ? '<span class="mystery">?</span>' : `<img alt="" src="assets/${sectorSprite(id)}">`;
+
+export function panorama(id) {
+  const sprite = sectorSprite(id);
+  const variant = sectors[id].kind;
+  return `<div class="sector-scene trade-${variant}" style="--sky:${(id * 17) % 100}% ${(id * 31) % 100}%">
+    ${sprite === "waypoint.svg" ? "" : planet(id)}
+    ${port(id) ? '<img class="shuttle" src="assets/hauler.png" alt="">' : ""}
+    ${variant === "belt" ? '<img class="debris" src="assets/planet-belt.png" alt="">' : ""}
+  </div>`;
+}
+
 export const $ = (sel) => document.querySelector(sel);
 const field = $("#field"),
   nodes = $("#nodes"),
@@ -37,7 +62,7 @@ function position() {
   nodes.style.transform = `translate(${Math.round(sx)}px,${Math.round(sy)}px)`;
   $("#space").style.transform = `translate(${-center.x * 0.015}px,${-center.y * 0.015}px)`;
 }
-const services = { hub: "Hub", trade: "Trading port", yard: "Shipyard", base: "Military base" };
+const services = { hub: "Star dock", trade: "Trading port", base: "Military base" };
 const hazards = {
   safe: "Safe",
   frontier: "Moderate risk",
@@ -57,7 +82,7 @@ const vortex = `<svg class="vortex" aria-hidden="true" viewBox="0 0 18 18" shape
 export const wormholeIcon = () => vortex;
 const riskIcon = (danger) =>
   danger === "calm" || danger === "hot" ? `<span class="risk ${danger}" aria-hidden="true"></span>` : "";
-const sectorSize = { haven: 78, purple: 118, station: 82, ice: 58, lava: 67, green: 61, belt: 78 };
+const sectorSize = { hub: 88, trade: 68, base: 78, belt: 78, empty: 42 };
 const badge = (asset) => `<img alt="" src="assets/${asset}.png">`;
 const serviceIcon = (type) => (type ? badge("map-" + type) : icon("pickaxe", 14));
 const escape = (text) =>
@@ -109,7 +134,11 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
   const survey = !here && ["scan", "probe", "relay"].includes(method) ? method : "";
   const distance = distances.has(id) ? jumps(distances.get(id)) + " by lane" : "No known lane route";
   lines.push(
-    [services[type] || "Mining belt", here ? "Your ship" : distance, shared.has(id) && "Shared chart"]
+    [
+      services[type] || (sectors[id].kind === "belt" ? "Mining belt" : "Open space"),
+      here ? "Your ship" : distance,
+      shared.has(id) && "Shared chart",
+    ]
       .filter(Boolean)
       .join(" · "),
     area.name + " · " + hazards[area.danger],
@@ -196,7 +225,7 @@ function chartNode(id, f, scale, chartData) {
     target = id === selected;
   const info = sectorDetails(id, known, here, chartData);
   const { name, lines, type, survey, risk, exit } = info;
-  const base = known ? sectorSize[s.kind] : 42;
+  const base = !known ? 42 : info.colonies ? 68 : sectorSize[type || s.kind];
   const radius = here ? 52 : Math.min(base / 2, 38);
   const detailed = here || target,
     showName = detailed || f > 0.31;
@@ -213,12 +242,18 @@ function chartNode(id, f, scale, chartData) {
     target && "target",
     overview && "overview",
   ];
-  const service = type || "mine";
+  const service = type || (s.kind === "belt" ? "mine" : "empty");
   const gateLabel = exit && f >= 0.85 ? `<b>${info.inbound ? "←" : "→"} ${number(exit)}</b>` : "";
   const label = known
     ? `<span class="node-label port-${service}">
     ${showName ? `<span class="map-name">${here ? icon("map-pin", 14) : ""}${name}${riskIcon(risk)}</span>` : ""}
-    <span class="map-port">${serviceIcon(type)}${f >= 0.62 ? services[type] || "Mining belt" : ""}${!showName ? riskIcon(risk) : ""}</span>
+    ${
+      overview && (info.site || info.colonies || service === "empty")
+        ? `<span class="map-port">${planet(id)}</span>`
+        : service === "empty"
+          ? ""
+          : `<span class="map-port">${serviceIcon(type)}${f >= 0.62 ? services[type] || "Mining belt" : ""}${!showName ? riskIcon(risk) : ""}</span>`
+    }
   </span>`
     : "";
   return `<button class="${classes.filter(Boolean).join(" ")}" data-id="${id}" aria-label="${escape(lines.join("\n"))}"
@@ -243,6 +278,8 @@ function legendKey() {
     ${Object.entries(services)
       .map(([key, label]) => row(serviceIcon(key), label))
       .join("")}
+    ${row('<img src="assets/waypoint.svg" alt="">', "Open space")}
+    ${row(badge("class-temperate"), "Settled planet")}
     ${row(icon("pickaxe", 16), "Mining belt")}${row(badge("rig-badge"), "Asteroid mine")}
     ${row(badge("post-badge"), "Trading post")}${row(icon("orbit", 16) + "3", "Colony count")}
     ${row(badge("defense-badge"), "Fortified colony")}

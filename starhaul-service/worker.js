@@ -5,7 +5,7 @@ import { GameError, digest, callsign, authenticate, recover, replaceCodes } from
 const SITES = new Set(["https://www.joshcodes.ai", "https://joshcodes.ai"]);
 const ONLINE_MS = 75000;
 const MAX_BYTES = 4096;
-async function readJson(request) {
+async function readJson(request, maxBytes = MAX_BYTES) {
   if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json")
     throw new GameError(415, "Expected a JSON request.");
   const reader = request.body?.getReader();
@@ -17,7 +17,7 @@ async function readJson(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BYTES) {
+    if (size > maxBytes) {
       void reader.cancel();
       throw new GameError(413, "Request too large.");
     }
@@ -119,7 +119,12 @@ async function act(db, hash, body) {
     .prepare("SELECT json_group_array(json_object('name',name,'sector',sector)) AS roster FROM players")
     .first();
   try {
-    apply(player, world, action, now, current.name, JSON.parse(pilots.roster));
+    if (action.type === "acknowledge") {
+      // Per-pilot confirmation, including during a hostile encounter. Keep the
+      // ordinary revision check to serialize it with a concurrent reset.
+      if (action.season !== current.season) throw Error("The season changed. Reload your ship.");
+      player.briefed = current.season;
+    } else apply(player, world, action, now, current.name, JSON.parse(pilots.roster));
   } catch (error) {
     throw new GameError(400, error.message);
   }
@@ -176,6 +181,17 @@ async function route(request, env, path) {
     await env.DB.prepare("SELECT id FROM world LIMIT 1").first();
     return { ok: true };
   }
+  // Old pages use different sector and combat rules. Pause gameplay while
+  // deploying the new universe, leaving the owner console available.
+  if (env.CLIENT_RELEASE && ["/state", "/action", "/login", "/register"].includes(path)) {
+    if (new URL(request.url).searchParams.get("release") !== env.CLIENT_RELEASE)
+      throw new GameError(409, "Starhaul has changed. Reload this page to join the new season.");
+    if (
+      env.LOCAL !== "true" &&
+      (await env.DB.prepare("SELECT season FROM control WHERE id=1").first()).season < 2
+    )
+      throw new GameError(503, "Preparing the new galaxy. Try again in a moment.");
+  }
   if (method === "POST" && ["/register", "/login", "/recover"].includes(path)) {
     await limit(env.AUTH_LIMIT, "ip:" + ip);
     const body = await readJson(request);
@@ -186,7 +202,7 @@ async function route(request, env, path) {
     return { ...login, ...(await state(env.DB, hash)) };
   }
   if (
-    path === "/state"
+    ["/state", "/history"].includes(path)
       ? method !== "GET"
       : method !== "POST" || !["/action", "/logout", "/backup-codes"].includes(path)
   )
@@ -196,6 +212,28 @@ async function route(request, env, path) {
   if (!token) throw new GameError(401, "Sign in to play.");
   const hash = await digest(token);
   if (path === "/state") return state(env.DB, hash);
+  if (path === "/history") {
+    const db = env.DB;
+    // Never serialize archived saves, charts, inventories, credentials or BBS mail.
+    const [pilot, seasons, results] = await db.batch([
+      db.prepare("SELECT pilot FROM sessions WHERE digest=? AND expires>?").bind(hash, Date.now()),
+      db.prepare(`SELECT season, started, ended, pilots,
+      (SELECT count(*) FROM json_each(a.world, '$.planets')) AS colonies,
+      (SELECT count(*) FROM json_each(a.world, '$.outposts')) AS outposts
+      FROM season_archive a ORDER BY season DESC LIMIT 12`),
+      db.prepare(`SELECT season,name,json_extract(ship,'$.credits') AS credits,
+      json_array_length(ship,'$.mapped') AS mapped FROM pilot_archive
+      WHERE season IN (SELECT season FROM season_archive ORDER BY season DESC LIMIT 12)
+      ORDER BY season DESC, credits DESC, name`),
+    ]);
+    requirePilot(pilot.results[0]);
+    return {
+      seasons: seasons.results.map((s) => ({
+        ...s,
+        standings: results.results.filter((p) => p.season === s.season),
+      })),
+    };
+  }
   if (path === "/backup-codes") {
     await limit(env.AUTH_LIMIT, "ip:" + ip);
     const { password } = await readJson(request);
@@ -208,7 +246,7 @@ async function route(request, env, path) {
     await env.DB.prepare("DELETE FROM sessions WHERE digest=?").bind(hash).run();
     return {};
   }
-  return act(env.DB, hash, await readJson(request));
+  return act(env.DB, hash, await readJson(request, 16384));
 }
 
 export default {

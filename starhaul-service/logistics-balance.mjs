@@ -1,12 +1,11 @@
 // node starhaul-service/logistics-balance.mjs
 // Worst-case escape routes on a charted galaxy. No discovery bonuses,
-// spare cargo, usable fuel, credits or turns, and only one hull point.
+// spare cargo, fighters, credits or turns, and only one hull point.
 import assert from "node:assert/strict";
 import {
   apply,
   daily,
   dayOf,
-  fuelCost,
   newPlayer,
   newWorld,
   sectors,
@@ -14,7 +13,7 @@ import {
   turnsLeft,
   view,
 } from "../starhaul/game.js";
-import { port, rescueCost } from "../starhaul/ports.js?v=7";
+import { port, deepDock, serviceAt } from "../starhaul/ports.js?v=10";
 
 function nearest(origin, accept) {
   const seen = new Set([origin]),
@@ -35,17 +34,17 @@ const midnight = Date.UTC(2031, 0, 2);
 let flights = 0,
   jumps = 0,
   maxTurns = 0,
-  minCash = Infinity;
-function recover(path, belt, ship, drive) {
+  minCash = Infinity,
+  minAfterRepair = Infinity;
+function recover(path, belt, ship) {
   // Previsit the whole route so none of these jumps pays out survey credits.
   const known = [...new Set(path)];
   const p = {
     ...newPlayer(),
     ship,
-    drive,
     hangar: ship ? [0, ship] : [0],
     sector: path[0],
-    fuel: 0,
+    fighters: 0,
     credits: 0,
     hull: 1,
     mapped: known,
@@ -57,11 +56,14 @@ function recover(path, belt, ship, drive) {
   let now = midnight - 1;
   const act = (type, data = {}) => apply(p, w, { type, ...data }, now);
   const local = () => view(p, w, now);
+  let evasions = 0;
   const evade = () => {
-    if (local().hostile) act("evade");
+    if (local().hostile) {
+      act("evade");
+      evasions++;
+    }
   };
-  // A tug can arrive before midnight, but it cannot reset the turn clock.
-  act("rescue");
+  // Even a broke pilot can escape once the next UTC day begins.
   assert.throws(() => act("jump", { to: path[1] }), /turns/);
   assert.equal(turnsLeft(p, now), 0);
   now = midnight;
@@ -74,15 +76,8 @@ function recover(path, belt, ship, drive) {
       now += 120000;
       act("mine");
     }
-    if (!p.fuel) {
-      assert.equal(rescueCost(p), 0);
-      act("rescue");
-    }
-    assert.equal(p.fuel, fuelCost(p));
-    assert.equal(rescueCost(p), null);
     act("jump", { to });
     assert.equal(p.credits, 0);
-    assert.equal(p.fuel, 0);
     jumps++;
   }
   assert.ok(port(p.sector));
@@ -91,32 +86,39 @@ function recover(path, belt, ship, drive) {
     const { sell, stock } = local().markets[p.sector][good];
     act("sell", { good, qty: p.cargo[good], price: sell, stock });
   }
-  act("refuel");
-  assert.equal(p.fuel, 100);
-  assert.ok(p.credits >= 0);
-  const spent = (path.length - 1) * ships[ship].turns;
-  assert.equal(turnsLeft(p, now), daily - spent);
   minCash = Math.min(minCash, p.credits);
+  act("repair");
+  assert.equal(p.hull, 100);
+  assert.ok(p.credits >= 0);
+  minAfterRepair = Math.min(minAfterRepair, p.credits);
+  const spent = (path.length - 1) * ships[ship].turns + evasions;
+  assert.equal(turnsLeft(p, now), daily - spent);
   maxTurns = Math.max(maxTurns, spent);
   flights++;
 }
 
 const counts = {},
-  furthest = { fuel: 0, yard: 0, base: 0, belt: 0 };
-for (const { id } of sectors.slice(1)) {
-  const kind = port(id) ?? "belt";
+  furthest = { repair: 0, dock: 0, base: 0, belt: 0 };
+const docks = new Set(sectors.slice(1).map((s) => deepDock({ dockSeed: s.id })));
+for (const sector of sectors.slice(1)) {
+  const id = sector.id;
+  const kind = port(id) ?? sector.kind;
   counts[kind] = (counts[kind] ?? 0) + 1;
-  for (const service of ["yard", "base"]) {
-    const hops = nearest(id, (to) => [service, "hub"].includes(port(to))).length - 1;
-    furthest[service] = Math.max(furthest[service], hops);
-  }
-  furthest.fuel = Math.max(furthest.fuel, nearest(id, port).length - 1);
-  const path = nearest(id, (to) => !port(to));
+  // Use only the fixed dock at Haven here. Every possible second dock
+  // can only shorten these routes.
+  furthest.dock = Math.max(furthest.dock, nearest(id, (to) => to === 1).length - 1);
+  furthest.base = Math.max(
+    furthest.base,
+    nearest(id, (to) => ["hub", "base"].includes(serviceAt(to, null))).length - 1,
+  );
+  furthest.repair = Math.max(furthest.repair, nearest(id, port).length - 1);
+  const path = nearest(id, (to) => sectors[to].kind === "belt");
   furthest.belt = Math.max(furthest.belt, path.length - 1);
   const belt = path.at(-1);
   path.push(...nearest(belt, port).slice(1));
-  for (const ship of ships.keys()) for (let drive = 0; drive <= 3; drive++) recover(path, belt, ship, drive);
+  for (const ship of ships.keys()) recover(path, belt, ship);
 }
-assert.ok(furthest.yard <= 5 && furthest.base <= 5 && furthest.fuel <= 2);
+assert.deepEqual(counts, { hub: 2, base: 12, trade: 242, belt: 128, empty: 640 });
+assert.ok(furthest.repair <= 4 && furthest.base <= 11 && furthest.belt <= 6 && furthest.dock <= 19);
 assert.ok(maxTurns <= daily);
-console.log({ counts, furthest, flights, jumps, maxTurns, minCashAfterRefuel: minCash });
+console.log({ counts, furthest, possibleDocks: docks.size, flights, jumps, maxTurns, minCash, minAfterRepair });

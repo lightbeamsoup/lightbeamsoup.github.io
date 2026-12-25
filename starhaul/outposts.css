@@ -1,0 +1,81 @@
+#post-editor {
+  margin-top: 12px;
+  background: #112237;
+  border: 1px solid #25536d;
+  border-radius: 8px;
+}
+#post-editor summary {
+  padding: 12px;
+  color: var(--cyan);
+  font-weight: bold;
+  cursor: pointer;
+}
+#post-editor summary small {
+  float: right;
+  font-weight: 500;
+}
+#post-editor summary:focus-visible {
+  outline: 2px solid var(--cyan);
+}
+#post-prices {
+  padding: 0 12px 12px;
+}
+#post-prices p {
+  margin-top: 0;
+}
+#post-prices label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0;
+}
+#post-prices input {
+  margin: 0;
+  font: 500 16px var(--mono);
+  padding: 0 6px;
+  text-align: right;
+}
+#post-prices small {
+  font-weight: 500;
+}
+.post-item p > span:last-child,
+.post-receipt > span:last-child {
+  color: #fbd083;
+  text-align: right;
+  font: 500 14px var(--mono);
+  white-space: nowrap;
+}
+.post-receipt {
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+}
+.post-receipt time {
+  display: block;
+  color: var(--sub);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.post-receipt > span:last-child,
+.post-status {
+  color: var(--mint);
+}
+.post-item .unit-actions {
+  flex-wrap: wrap;
+}
+.post-item .unit-actions button {
+  flex-basis: 20%;
+  min-height: 40px;
+}
+.post-bid {
+  margin: 4px 0;
+}
+.post-bid small {
+  color: var(--mint);
+}

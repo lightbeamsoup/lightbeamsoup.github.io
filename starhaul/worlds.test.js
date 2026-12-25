@@ -55,7 +55,7 @@ test("three weeks offline matches individual cycles through bombardment, assembl
       worldClass,
       disruption: 108,
       assembling: true,
-      work: 195,
+      work: 20,
       farms: 3,
       factories: 3,
     };
@@ -67,7 +67,7 @@ test("three weeks offline matches individual cycles through bombardment, assembl
     assert.equal(batch.population, 1000);
     assert.equal(batch.provisions, type.store);
     assert.equal(batch.cash, worldClass === "glacial" ? 1150 : 900);
-    assert.equal(batch.defense.fighters, 5);
+    assert.equal(batch.defense.fighters, 25);
     assert.equal(batch.disruption, 0);
     assert.equal(batch.at, cycles * cycle);
   }

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { capacity, newPlayer, newWorld, sectors } from "./game.js";
 import { outpostAction, outpostView } from "./outposts.js";
-import { outpostCommand, outpostPanel } from "./outpost-panel.js";
+import { contact, trafficView, stopMs } from "./traffic.js";
+import { outpostCommand, outpostPanel, outpostPrice } from "./outpost-panel.js";
 
 const start = 1_800_000_000_000;
 const hour = 3600000;
@@ -216,4 +217,179 @@ test("each operator can build three mines and three trading posts in separate se
     b.act("build");
     assert.equal(b.site().owner, "Jet");
   }
+});
+
+test("only the local operator may set all four asks and a quote cannot survive repricing", () => {
+  const { pilot } = fixture();
+  const seller = pilot("Nova", 13),
+    buyer = pilot("Vega", 13);
+  seller.act("build");
+  assert.equal(sectors[13].kind, "empty");
+  assert.ok(seller.site().bids.every((bid) => bid > 0));
+  seller.p.cargo[0] = 3;
+  seller.act("list-0-3");
+  const oldOrder = buyer.command("buy-0-2");
+  const asks = [95, 1, 9999, 340];
+  const priceAction = outpostPrice(
+    {
+      dataset: { revision: String(oldOrder.revision) },
+      elements: { namedItem: (field) => ({ value: String(asks[Number(field.at(-1))]) }) },
+    },
+    13,
+  );
+  assert.deepEqual(priceAction, {
+    type: "outpost",
+    op: "prices",
+    target: 13,
+    revision: oldOrder.revision,
+    prices: asks,
+  });
+  buyer.reject(priceAction);
+  for (const prices of [
+    null,
+    [],
+    {},
+    new Array(4),
+    [1, 2, 3],
+    [1, 2, 3, 4, 5],
+    ...[NaN, "1", null, 0, -1, 10000, 1.1].map((n) => [1, 2, n, 4]),
+  ]) {
+    seller.reject({ ...priceAction, prices });
+  }
+  seller.move(1);
+  seller.reject(priceAction);
+  seller.move(13);
+  seller.act(priceAction);
+  const quote = buyer.command("buy-0-2");
+  assert.equal(quote.price, 95);
+  assert.match(outpostPanel(seller.state(), 13), /id="post-prices"/);
+  assert.match(outpostPanel(seller.state(), 13), /Pilots only/);
+  assert.doesNotMatch(outpostPanel(buyer.state(), 13), /post-prices|Recent sales/);
+  buyer.reject(oldOrder);
+  buyer.reject({ ...quote, price: 80 });
+  const before = buyer.p.credits;
+  buyer.act(quote);
+  assert.equal(buyer.p.credits, before - 190);
+  assert.equal(seller.site().cash, 190);
+  assert.deepEqual(seller.site().receipts, [
+    { buyer: "Vega", npc: false, good: 0, qty: 2, price: 95, at: start },
+  ]);
+  assert.equal(buyer.site().receipts, undefined);
+  assert.equal(buyer.site().bids, undefined);
+  seller.move(belt);
+  seller.act("build");
+  seller.reject({ ...priceAction, target: belt, revision: 0 });
+});
+
+test("arriving crews buy at the posted ask once per visit, including when the owner is offline", () => {
+  const { pilot, world, advance } = fixture();
+  const seller = pilot("Nova", 13),
+    buyer = pilot("Vega", 13);
+  seller.act("build");
+  seller.p.cargo[0] = 12;
+  seller.act("list-0-12");
+  const quote = buyer.command("buy-0-1");
+  const original = structuredClone(world);
+  const future = outpostView(buyer.p, world, start + 24 * hour, "Nova", sectors)[13];
+  const first = future.receipts.at(-1);
+  assert.equal(first.npc, true);
+  assert.equal(first.good, 0);
+  assert.equal(first.qty, 3);
+  seller.move(1);
+  advance(first.at - start - 1);
+  assert.equal(buyer.site().stock[0], 12);
+  advance(1);
+  assert.equal(seller.state().outposts[13].cash, 240);
+  assert.equal(buyer.site().stock[0], 9);
+  assert.deepEqual(world, original);
+  const [crew] = trafficView(buyer.p, world, first.at, "Vega", sectors)[13].filter(
+    (s) => s.name === first.buyer,
+  );
+  assert.equal(crew.claimed, true);
+  assert.equal(crew.filledAtPost, true);
+  assert.equal(crew.departAt, first.at + stopMs);
+  buyer.p.cargo[0] = 3;
+  assert.throws(() => contact(buyer.p, world, { id: crew.id }, first.at, "Vega", sectors), /filled/);
+  buyer.reject(quote);
+  seller.move(13);
+  const collect = seller.command("collect");
+  const prior = seller.p.credits;
+  seller.act(collect);
+  assert.equal(seller.p.credits, prior + 240);
+  assert.equal(seller.site().cash, 0);
+  assert.equal(
+    trafficView(buyer.p, world, first.at, "Vega", sectors)[13].find((s) => s.name === first.buyer).claimed,
+    true,
+  );
+  seller.reject(collect);
+  advance(2 * hour - 1);
+  assert.equal(seller.site().stock[0], 9);
+  advance(4 * 24 * hour);
+  assert.equal(seller.site().cash, 720);
+  assert.equal(seller.site().stock[0], 0);
+  seller.act("collect");
+  assert.equal(seller.p.credits, prior + 960);
+});
+
+test("prices and stock at the time of arrival decide the sale, with no time bank or retroactive buyers", () => {
+  const { pilot, world, advance } = fixture();
+  const seller = pilot("Nova", 13),
+    buyer = pilot("Vega", 13);
+  seller.act("build");
+  seller.p.cargo[3] = 12;
+  const max = seller.site().bids[3];
+  const reprice = (ask) => seller.act({ ...seller.command("prices"), prices: [80, 56, 168, ask] });
+  reprice(max + 1);
+  seller.act("list-3-12");
+  advance(21 * 24 * hour);
+  assert.equal(seller.site().cash, 0);
+  buyer.act("buy-3-1");
+  assert.equal(seller.site().cash, max + 1);
+  reprice(max);
+  assert.equal(seller.site().stock[3], 11);
+  const at = start + 21 * 24 * hour;
+  advance(1000 * 24 * hour);
+  const projected = seller.site();
+  assert.equal(projected.receipts.length, 8);
+  assert.ok(
+    projected.receipts.every(({ price, buyer, at: t, npc }) => price === max && buyer && t > at && npc),
+  );
+  for (let i = 1; i < projected.receipts.length; i++)
+    assert.ok(projected.receipts[i - 1].at - projected.receipts[i].at >= 2 * hour);
+  assert.equal(projected.cash, max * 12 + 1);
+  assert.equal(projected.stock[3], 0);
+  reprice(1);
+  assert.equal(world.outposts[13].cash, projected.cash);
+  seller.p.cargo[3] = 2;
+  seller.act("list-3-2");
+  assert.equal(seller.site().stock[3], 2);
+  advance(24 * hour);
+  assert.equal(seller.site().cash, projected.cash + 2);
+});
+
+test("unfilled stops can still be filled in person but repricing mid-stop never replays an arrival", () => {
+  const { pilot, world, advance } = fixture();
+  const seller = pilot("Nova", 13),
+    buyer = pilot("Vega", 13);
+  seller.act("build");
+  const at = start + hour;
+  let crew,
+    time = at;
+  for (; !crew && time < at + hour; time += 1000) {
+    crew = trafficView(buyer.p, world, time, "Vega", sectors)[13]?.[0];
+    if (crew) break;
+  }
+  assert.ok(crew);
+  advance(time - start);
+  const { good, qty } = crew.offer;
+  buyer.p.cargo[good] = qty;
+  contact(buyer.p, world, { id: crew.id }, time, "Vega", sectors);
+  seller.p.cargo[good] = qty;
+  seller.act("list-" + good + "-" + qty);
+  seller.act({ ...seller.command("prices"), prices: [1, 1, 1, 1] });
+  assert.equal(seller.site().cash, 0);
+  assert.equal(seller.site().stock[good], qty);
+  const inPort = trafficView(buyer.p, world, time, "Vega", sectors)[13].find((s) => s.id === crew.id);
+  assert.equal(inPort.claimed, true);
+  assert.equal(inPort.filledAtPost, false);
 });

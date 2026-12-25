@@ -3,7 +3,9 @@ import test from "node:test";
 import {
   apply,
   capacity,
-  fuelCost,
+  rangeFor,
+  daily,
+  dayOf,
   newPlayer,
   newWorld,
   route,
@@ -66,18 +68,19 @@ test("an unexplored sector can end a route but cannot serve as a shortcut", () =
   assert.equal(p.credits, credits);
 });
 
-test("multi-jump travel checks the entire fuel cost before leaving", () => {
+test("multi-jump travel checks the entire turn cost before leaving", () => {
   const { p, act } = flight();
   const trip = { type: "travel", to: 6, path: [1, 6] };
-  p.fuel = 2 * fuelCost(p) - 1;
+  p.day = dayOf(start);
+  p.spent = daily - 3;
   assert.throws(() => act(trip));
   assert.deepEqual(p.visited, [1]);
   assert.equal(p.sector, 1);
-  p.fuel++;
+  p.spent--;
   act(trip);
   assert.deepEqual(p.visited, [1, 2, 6]);
   assert.equal(p.sector, 6);
-  assert.equal(p.fuel, 0);
+  assert.equal(p.spent, daily);
 });
 
 test("bulk orders pay the changing unit price and immediately affect other pilots", () => {
@@ -156,21 +159,25 @@ test("a mining belt has no port and its cooldown is shared", () => {
   assert.deepEqual(other.p.cargo, p.cargo);
 });
 
-test("emergency fuel grants one jump only to a pilot who cannot refuel", () => {
-  const { p, act } = flight();
-  p.fuel = 0;
-  assert.throws(() => act({ type: "rescue" }));
-  const credits = p.credits;
-  act({ type: "refuel" });
-  assert.equal(p.credits, credits - 500);
-  assert.equal(p.fuel, 100);
-  p.fuel = p.credits = 0;
-  assert.throws(() => act({ type: "refuel" }));
-  act({ type: "rescue" });
-  assert.equal(p.fuel, fuelCost(p));
-  assert.throws(() => act({ type: "rescue" }));
-  act({ type: "jump", to: 2 });
-  assert.equal(p.fuel, 0);
+test("open space has neither public goods nor ore but supports colonies and tiered discovery rewards", () => {
+  const { p, w, act, state } = flight();
+  p.sector = 13;
+  p.mapped.push(13);
+  const before = p.credits;
+  act({ type: "jump", to: 14 });
+  assert.equal(p.credits, before + 350);
+  assert.equal(state().job, null);
+  for (const type of ["mine", "buy", "sell", "job", "repair", "refuel", "rescue"])
+    assert.throws(() => act({ type }));
+  act({ type: "found", name: "Thorn" });
+  assert.equal(state().planets[14].name, "Thorn");
+  const echo = flight(w, "Echo");
+  echo.p.sector = 13;
+  echo.act({ type: "jump", to: 14 });
+  assert.equal(echo.p.credits, before + 150);
+  p.sector = 8;
+  act({ type: "jump", to: 9 });
+  assert.equal(p.credits, before + 350 + 700);
 });
 
 test("ship transfers charge once and require enough space for cargo", () => {
@@ -195,7 +202,7 @@ test("hold and drive upgrades cost more per level and stop at level three", () =
   const upgrade = (part) => act({ type: "upgrade", part, level: 99, cost: 0 });
   assert.throws(() => upgrade("credits"));
   const hold = capacity(p),
-    fuel = fuelCost(p);
+    range = rangeFor(p);
   for (const part of ["hold", "drive"]) {
     for (let i = 0; i < 3; i++) {
       const credits = p.credits;
@@ -206,7 +213,7 @@ test("hold and drive upgrades cost more per level and stop at level three", () =
     assert.throws(() => upgrade(part));
   }
   assert.equal(capacity(p), hold + 30);
-  assert.equal(fuelCost(p), fuel - 3);
+  assert.equal(rangeFor(p), range + 3);
   assert.equal(p.credits, 0);
 });
 
@@ -216,9 +223,9 @@ test("turns are per ship and reset at midnight UTC, including multi-hop travel",
     now = midnight - 1;
   apply(p, w, { type: "jump", to: 2 }, now);
   assert.equal(view(p, w, now).turns, 94);
-  apply(p, w, { type: "ship", index: 1 }, now);
   apply(p, w, { type: "jump", to: 1 }, now);
-  assert.equal(view(p, w, now).turns, 93);
+  apply(p, w, { type: "ship", index: 1 }, now);
+  assert.equal(view(p, w, now).turns, 92);
   p.spent = 95;
   assert.throws(() => apply(p, w, { type: "travel", to: 6 }, now), /turns/);
   assert.equal(p.sector, 1);
@@ -242,10 +249,11 @@ test("NPC intercepts block trade, can be evaded or defeated and respawn", () => 
   act({ type: "jump", to: 17 });
   const original = p.credits;
   act({ type: "fight" });
-  assert.ok(p.hull < 100 && p.credits > original);
+  assert.ok(p.hull === 100 && p.fighters < 20 && p.credits > original);
   assert.equal(view(p, w, start).career.standing, 2);
   assert.equal(view(p, w, start).hostile, null);
   assert.ok(view(p, w, start + 30 * minute).hostile);
+  act({ type: "travel", to: 1 });
   assert.throws(() => act({ type: "ship", index: 4 }), /rank/);
 });
 

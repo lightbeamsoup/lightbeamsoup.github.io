@@ -1,24 +1,14 @@
 // Run with node starhaul-service/traffic-balance.mjs
-// No writes or external services. Sample three weeks of traffic, then have
+// No writes or external services. Sample the traffic pattern, then have
 // three and four pilots act on profitable orders during staggered sessions.
 import assert from "node:assert/strict";
-import {
-  apply,
-  newPlayer,
-  newWorld,
-  sectors,
-  view,
-  fuelCost,
-  totalPrice,
-  resupplyCost,
-  turnsLeft,
-} from "../starhaul/game.js";
+import { apply, hasPort, newPlayer, newWorld, sectors, view, totalPrice, turnsLeft } from "../starhaul/game.js";
 import { trafficView } from "../starhaul/traffic.js";
-import { port } from "../starhaul/ports.js?v=7";
 
 const start = Date.UTC(2027, 0, 1),
   minute = 60000,
-  days = 21;
+  days = Number(process.argv[2] ?? 60);
+assert.ok(Number.isInteger(days) && days >= 1 && days <= 365);
 const map = { mapped: sectors.slice(1).map((s) => s.id) };
 const groups = [
   { range: [1, 7], visits: 0 },
@@ -65,7 +55,7 @@ console.table(
 const loads = [3, 3, 2, 1];
 function restock(stats, w, now, act) {
   const { player: p, lots, name } = stats;
-  if (!port(p.sector) || lots.every(Boolean)) return;
+  if (!hasPort(p.sector) || lots.every(Boolean)) return;
   const state = view(p, w, now, name);
   if (state.hostile) return;
   for (const [good, qty] of loads.entries()) {
@@ -109,11 +99,9 @@ function flights(count) {
         const pool = links.filter((id) => id <= limit);
         const unknown = pool.filter((id) => !p.visited.includes(id));
         const choices = unknown.length ? unknown : pool;
-        if (port(p.sector) && p.fuel < 3 * fuelCost(p) && p.credits >= resupplyCost(p)) act("refuel");
-        if (p.fuel < fuelCost(p)) act("rescue");
         restock(stats, w, now, act);
         act("jump", { to: choices[Math.floor(random() * choices.length)] });
-        assert.ok(turnsLeft(p, now) >= 0 && p.fuel >= 0);
+        assert.ok(turnsLeft(p, now) >= 0);
         now += Math.floor((0.3 + random() * 0.5) * minute);
         const nearby = trafficView(p, w, now, name, sectors)[p.sector] || [];
         stats.visits++;
@@ -124,7 +112,7 @@ function flights(count) {
         for (const npc of nearby) {
           if (npc.claimed || npc.departAt <= now + 10000) continue;
           const { good, qty, pay } = npc.offer;
-          if (port(p.sector)) assert.equal(state.markets[p.sector][good].buy, null);
+          if (hasPort(p.sector)) assert.equal(state.markets[p.sector][good].buy, null);
           const lot = stats.lots[good];
           if (!lot || lot.cost >= pay) continue;
           assert.notEqual(lot.source, p.sector);

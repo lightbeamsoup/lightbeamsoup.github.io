@@ -26,17 +26,17 @@ test("career reads are private copies and special callsigns cannot overwrite pro
   assert.equal(career(w, "__proto__").infamy, 1);
   assert.equal(career(w, "constructor").standing, 2);
   assert.equal(Object.getPrototypeOf(w.careers), Object.prototype);
-  assert.equal(w.careers["@__proto__"].bounty, 600);
+  assert.equal(w.careers["@__proto__"].bounty, 750);
   career(w, "__proto__").bounty = 0;
-  assert.equal(wanted(w)[0].bounty, 600);
+  assert.equal(wanted(w)[0].bounty, 750);
   assert.throws(() => patrolWin(w, "<img>"));
 });
 
 test("raids cost hull, pay immediately, and share a ten-minute cooldown in just one sector", () => {
   const w = { raids: { 8: now + 1800000 } };
   const p = ship();
-  assert.match(raid(p, w, now, "Echo"), /600/);
-  assert.deepEqual(p, { sector: 8, hull: 82, credits: 6200 });
+  assert.match(raid(p, w, now, "Echo"), /750/);
+  assert.deepEqual(p, { sector: 8, hull: 82, credits: 6400 });
   assert.equal(career(w, "Echo").rank, "Raider");
   assert.equal(convoyWait(w, 8, now), 600);
   assert.equal(convoyWait(w, 9, now), 0);
@@ -46,8 +46,8 @@ test("raids cost hull, pay immediately, and share a ten-minute cooldown in just 
   raid(ship(9), w, now, "Echo");
   raid(ship(), w, now + 600000, "Comet");
   assert.deepEqual(wanted(w), [
-    { name: "Echo", bounty: 1200, rank: "Raider" },
-    { name: "Comet", bounty: 600, rank: "Raider" },
+    { name: "Echo", bounty: 1500, rank: "Raider" },
+    { name: "Comet", bounty: 750, rank: "Raider" },
   ]);
   assert.deepEqual(w.raids, { 8: now + 1800000 });
 });
@@ -65,9 +65,9 @@ test("only a valid frontier hunt pays a bounty and the same prize cannot be clai
   assert.throws(() => raid(ship(1), w, now, "Tess"));
   assert.throws(() => raid({ ...ship(10), hull: 18 }, w, now, "Tess"));
   assert.deepEqual(w, before);
-  assert.match(hunt(hunter, w, now, "Tess", "Echo"), /1200/);
+  assert.match(hunt(hunter, w, now, "Tess", "Echo"), /1500/);
   assert.throws(() => hunt(hunter, w, now, "Tess", "Echo"));
-  assert.deepEqual(hunter, { sector: 8, hull: 76, credits: 6200 });
+  assert.deepEqual(hunter, { sector: 8, hull: 76, credits: 6500 });
   assert.equal(career(w, "Tess").hunts, 1);
   assert.equal(career(w, "Tess").standing, 4);
   assert.equal(career(w, "Echo").infamy, 0);
@@ -98,6 +98,6 @@ test("opposing paths have distinct ranks and elite ships, with no amnesty for ch
   assert.equal(career(w, "Pilot").raids, 100);
   patrolWin(w, "Pilot");
   assert.equal(career(w, "Pilot").infamy, 98);
-  assert.equal(career(w, "Pilot").bounty, 60000);
+  assert.equal(career(w, "Pilot").bounty, 75000);
   assert.ok(!canFly(w, "Pilot", 5));
 });

@@ -1,117 +1,157 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { escortPreview, fighterCap, fitBay, resolveEscort } from "./escorts.js";
+import { escortPreview, fighterCap, fighterRating, fitBay, orderWing, resolveEscort } from "./escorts.js";
 import { hunt, raid } from "./careers.js";
 import { outfit, raidColony } from "./defenses.js";
 import { shipLoss } from "./recovery-yard.js";
-import { newPlayer, ships } from "./game.js";
+import { newPlayer, ships, armor } from "./game.js";
 
 const now = Date.UTC(2030, 0, 1);
-const caps = [12, 16, 14, 24, 36, 30];
+const caps = [60, 80, 70, 120, 180, 150];
 
-test("each ship launches up to a quarter of its fighter capacity rounded up", () => {
+test("each ship launches just enough fighters to stop a complete enemy wing", () => {
   for (const [ship, fighters] of caps.entries()) {
     assert.equal(fighterCap(ship), fighters);
     const p = { ship, fighters, escort: true };
-    const launched = [3, 4, 4, 6, 9, 8][ship];
-    const blocked = 3 * launched;
-    assert.deepEqual(escortPreview(p, 40), {
-      damage: 40 - blocked,
-      launched,
-      blocked,
-      lost: 0,
-      wear: blocked,
-    });
+    assert.equal(fighterRating(p), [100, 115, 100, 130, 150, 140][ship]);
+    const outcome = escortPreview(p, 54, armor(p));
+    assert.equal(outcome.enemy, 18);
+    assert.equal(outcome.intercepted, 18);
+    assert.equal(outcome.launched, [18, 16, 18, 14, 12, 13][ship]);
+    assert.equal(outcome.damage, 0);
+    assert.equal(outcome.lost, [5, 4, 5, 4, 3, 4][ship]);
     assert.deepEqual(p, { ship, fighters, escort: true });
+    resolveEscort(p, outcome);
+    assert.equal(p.fighters, fighters - outcome.lost);
   }
-  const limited = { ship: 4, fighters: 2, reserveFighters: 25, escort: true };
-  assert.deepEqual(escortPreview(limited, 5), { damage: 1, launched: 2, blocked: 4, lost: 0, wear: 4 });
 });
 
-test("stowed, legacy and empty bays do not change damage, wear or pilot data", () => {
+test("stowed, legacy and empty bays do not intercept incoming fire", () => {
   for (const p of [
     {},
     { fighters: 2 },
     { escort: "true", fighters: 2 },
-    { escort: false, fighters: 12, wear: 49 },
-    { escort: true, fighters: 0, reserveFighters: 20, wear: 10 },
+    { escort: false, fighters: 12 },
+    { escort: true, fighters: 0, reserveFighters: 20 },
   ]) {
     const before = structuredClone(p);
     const preview = escortPreview(p, 18);
-    assert.deepEqual(preview, { damage: 18, launched: 0, blocked: 0, lost: 0, wear: p.wear ?? 0 });
+    assert.equal(preview.damage, 18);
+    assert.equal(preview.lost, 0);
+    assert.equal(preview.intercepted, 0);
     assert.equal(resolveEscort(p, preview), "");
     assert.deepEqual(p, before);
   }
 });
 
-test("only damage actually blocked counts toward a loss, including wear carried into a new bay", () => {
-  const p = { ship: 0, escort: true, fighters: 3, wear: 46 };
-  const first = escortPreview(p, 5);
-  assert.deepEqual(first, { damage: 1, launched: 3, blocked: 4, lost: 1, wear: 0 });
+test("fighter limits apply to each exchange, consume no reserves and can be reset to auto", () => {
+  const p = { ship: 0, escort: true, fighters: 6, reserveFighters: 20 };
+  orderWing(p, true, 3);
+  const first = escortPreview(p, 24);
+  assert.equal(first.launched, 3);
+  assert.equal(first.damage, 15);
+  assert.equal(first.lost, 1);
   assert.match(resolveEscort(p, first), /Lost 1 fighter/);
-  assert.deepEqual([p.fighters, p.wear], [2, 0]);
-  for (let i = 0; i < 8; i++) resolveEscort(p, escortPreview(p, 24));
-  assert.deepEqual([p.fighters, p.wear], [2, 48]);
-  fitBay(p, 5);
-  p.ship = 5;
-  resolveEscort(p, escortPreview(p, 24));
-  assert.deepEqual([p.fighters, p.wear], [1, 4]);
+  assert.equal(p.fighters, 5);
+  orderWing(p, true, 0);
+  const next = escortPreview(p, 24);
+  assert.equal(next.launched, 5);
+  assert.equal(next.damage, 9);
+  assert.equal(next.lost, 2);
+  resolveEscort(p, next);
+  assert.equal(p.fighters, 3);
+  assert.equal(p.reserveFighters, 20);
+  orderWing(p, false);
+  assert.equal(escortPreview(p, 24).damage, 24);
 });
 
-test("switching hulls and returning to Haven conserve fighters, reserves and wear", () => {
+test("armor applies to surviving enemy fighters, plating also improves interceptions", () => {
+  const p = { ship: 0, escort: true, fighters: 10 };
+  const before = escortPreview(p, 36, armor(p));
+  assert.equal(before.damage, 6);
+  p.plating = 2;
+  const after = escortPreview(p, 36, armor(p));
+  assert.equal(after.intercepted, 11);
+  assert.equal(after.damage, 1);
+  assert.equal(after.through, 1);
+  assert.equal(after.rating, 110);
+  assert.equal(after.blocked, 31);
+});
+
+test("every possible wing on every hull conserves fighters, and committing more never increases hull damage", () => {
+  for (const [ship, fighters] of caps.entries()) {
+    for (let plating = 0; plating <= 3; plating++) {
+      for (let n = 6; n <= 18; n++) {
+        let previous = Infinity;
+        for (let wing = 0; wing <= fighters; wing++) {
+          const p = { ship, fighters, plating, wing, escort: wing > 0 };
+          const q = escortPreview(p, n * 3, armor(p));
+          assert.ok(q.damage >= 0 && q.damage <= previous);
+          assert.equal(q.damage + q.blocked, q.incoming);
+          assert.equal(q.through + q.intercepted, n);
+          assert.equal(q.through === 0, q.damage === 0);
+          assert.ok(q.lost >= 0 && q.lost <= q.launched && q.launched <= wing);
+          assert.equal(q.through === 0, wing >= q.needed);
+          previous = q.damage;
+        }
+      }
+    }
+  }
+});
+
+test("switching hulls and returning to Haven conserve fighters and reserves", () => {
   for (const legacy of [{}, { fighters: 11 }]) {
     const before = structuredClone(legacy);
     fitBay(legacy, 1);
     assert.deepEqual(legacy, before);
   }
-  const p = { ...newPlayer(), ship: 4, hangar: [0, 4], escort: true, fighters: 35, wear: 47 };
+  const p = { ...newPlayer(), ship: 4, hangar: [0, 4], fighters: 175 };
   shipLoss(p, ships);
-  assert.deepEqual([p.ship, p.fighters, p.reserveFighters, p.wear], [0, 12, 23, 47]);
+  assert.deepEqual([p.ship, p.fighters, p.reserveFighters], [0, 60, 115]);
   for (const index of [3, 1, 5, 2, 0, 0, 4]) {
     fitBay(p, index);
-    assert.equal(p.fighters, Math.min(35, caps[index]));
-    assert.equal(p.fighters + p.reserveFighters, 35);
-    assert.equal(p.wear, 47);
+    assert.equal(p.fighters, Math.min(175, caps[index]));
+    assert.equal(p.fighters + p.reserveFighters, 175);
   }
 });
 
 test("convoy and bounty fights use the reduced damage and spend escorts only on success", () => {
   const w = {};
-  const pirate = { sector: 8, hull: 9, credits: 0, ship: 0, escort: true, fighters: 3, wear: 43 };
+  const pirate = { sector: 8, hull: 9, credits: 0, ship: 0, escort: true, fighters: 3 };
   const before = structuredClone(pirate);
   assert.throws(() => raid(pirate, w, now, "Jet"), /Repair/);
   assert.deepEqual(pirate, before);
   pirate.hull = 10;
   assert.match(raid(pirate, w, now, "Jet"), /−9 hull.*Lost 1 fighter/);
-  assert.deepEqual([pirate.hull, pirate.credits, pirate.fighters, pirate.wear], [1, 1200, 2, 2]);
+  assert.deepEqual([pirate.hull, pirate.credits, pirate.fighters], [1, 1400, 2]);
   const parked = structuredClone(pirate);
-  const hunter = { sector: 8, hull: 2, credits: 0, ship: 4, escort: true, fighters: 9, wear: 49 };
+  const hunter = { sector: 8, hull: 2, credits: 0, ship: 4, escort: true, fighters: 9 };
   const ready = structuredClone(hunter);
   assert.throws(() => hunt(hunter, w, now, "Nova", "Nobody"), /bounty/);
   assert.deepEqual(hunter, ready);
-  assert.match(hunt(hunter, w, now, "Nova", "Jet"), /−1 hull.*Lost 1 fighter/);
-  assert.deepEqual([hunter.hull, hunter.credits, hunter.fighters, hunter.wear], [1, 600, 8, 22]);
+  assert.match(hunt(hunter, w, now, "Nova", "Jet"), /no hull damage.*Lost 2 fighters/);
+  assert.deepEqual([hunter.hull, hunter.credits, hunter.fighters], [2, 750, 7]);
   assert.deepEqual(pirate, parked);
 });
 
 test("planetary recall uses the active fighter bay while mines stay capped at 12", () => {
   const recall = { type: "recall", unit: "fighters", qty: 1 };
   for (const [ship, cap] of caps.entries()) {
-    const p = { ship, fighters: cap - 1, mines: 12, wear: 49 };
+    const p = { ship, fighters: cap - 1, mines: 12 };
     const planet = { owner: "Nova", name: "Eden", citadel: 0, defense: { fighters: 2, mines: 1 } };
     outfit(p, planet, recall, "Nova");
     assert.equal(p.fighters, cap);
     assert.throws(() => outfit(p, planet, recall, "Nova"), /room/);
     assert.throws(() => outfit(p, planet, { ...recall, unit: "mines" }, "Nova"), /room/);
     outfit(p, planet, { ...recall, type: "deploy" }, "Nova");
-    assert.deepEqual(p, { ship, fighters: cap - 1, mines: 12, wear: 49 });
+    assert.deepEqual(p, { ship, fighters: cap - 1, mines: 12 });
   }
 });
 
-test("escorts never screen colony assaults", () => {
-  const p = { ship: 0, sector: 8, hull: 100, credits: 0, escort: true, fighters: 12, wear: 49 };
+test("escorts never screen planetary assaults", () => {
+  const p = { ship: 0, sector: 8, hull: 100, credits: 0, escort: true, fighters: 12 };
   const colony = { owner: "Jet", cash: 20, citadel: 0 };
   const w = { planets: { 8: colony } };
   raidColony(p, w, colony, { type: "raidPlanet", target: 8 }, now, "Nova", ships[0]);
-  assert.deepEqual([p.hull, p.fighters, p.wear], [90, 12, 49]);
+  assert.deepEqual([p.hull, p.fighters], [90, 12]);
 });

@@ -13,6 +13,12 @@ test("each public market supplies two goods and requests an import, including NP
     p.sector = id;
     const { markets, job } = view(p, w, now);
     const goods = exportsAt(sectors[id]);
+    if (sectors[id].kind === "empty") {
+      assert.equal(markets[id], undefined);
+      assert.deepEqual(goods, []);
+      assert.equal(job, null);
+      continue;
+    }
     if (sectors[id].kind === "belt") {
       assert.ok(!markets[id]);
       assert.ok([1, 2].includes(job.good));

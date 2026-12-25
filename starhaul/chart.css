@@ -489,3 +489,59 @@
 .overview.relay .node-label .map-port {
   box-shadow: 0 0 0 1px var(--mint);
 }
+/* Public terminals float against open sky. Settled orbits replace their
+   silhouettes, while the facility glyph stays available below the name. */
+.sector-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(110deg, #20184033, #16295620),
+    url(assets/space.webp) var(--sky) / auto max(250%, 480px);
+  overflow: hidden;
+}
+.sector-scene > img:first-child {
+  height: 69%;
+  max-width: 75%;
+  position: absolute;
+  top: 15%;
+  filter: drop-shadow(0 7px 18px #306aaf7d);
+}
+.sector-scene .shuttle {
+  position: absolute;
+  width: 12%;
+  bottom: 18%;
+  left: 15%;
+  transform: rotate(75deg);
+}
+.trade-lava,
+.node.lava {
+  --market-hue: 210deg;
+}
+.trade-ice,
+.node.ice {
+  --market-hue: 38deg;
+}
+.trade-purple,
+.node.purple {
+  --market-hue: 110deg;
+}
+.trade-haven,
+.node.haven {
+  --market-hue: 275deg;
+}
+:is(.sector-scene, .node) > img[src$="commercial.svg"] {
+  filter: hue-rotate(var(--market-hue, 0deg)) drop-shadow(0 0 9px #56deca66);
+}
+.node.empty:not(.here, .target) .port-empty {
+  color: #abb9d4;
+}
+.sector-scene .debris {
+  width: 29%;
+  position: absolute;
+  right: 3%;
+  top: 11%;
+  transform: rotate(9deg);
+  opacity: 0.65;
+}

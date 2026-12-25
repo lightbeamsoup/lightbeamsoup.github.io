@@ -4,6 +4,7 @@ const maxCorps = 32;
 const maxMembers = 16;
 const maxAllies = 8;
 const maxMessages = 200;
+export const postLimit = (channel) => (channel === "mail" ? 4000 : 2000);
 const key = (name) => "@" + name;
 const memberOf = (s, pilot) => s?.corps.find((c) => c.members.includes(pilot));
 const byId = (s, id) => s.corps.find((c) => c.id === id);
@@ -160,12 +161,12 @@ function post(s, a, pilot, corp, now) {
   // Board text is plain text. Renderers must still escape it for their output.
   const unsafe = /[<>\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/u;
   check(
-    text.length && text.length <= 360 && !unsafe.test(text.replaceAll("\n", "")),
-    "Enter 1–360 characters without angle brackets or control codes.",
+    text.length && text.length <= postLimit(channel) && !unsafe.test(text.replaceAll("\n", "")),
+    "Enter 1–" + postLimit(channel) + " characters without angle brackets or control codes.",
   );
   check(
-    typeof subject === "string" && subject.length <= 60 && !unsafe.test(subject),
-    "Use a plain subject of up to 60 characters.",
+    typeof subject === "string" && subject.length <= 100 && !unsafe.test(subject),
+    "Use a plain subject of up to 100 characters.",
   );
   const last = s.messages.find((m) => m.author === pilot);
   check(!last || now - last.at >= 3000, "Wait three seconds between messages.");
@@ -181,6 +182,15 @@ function post(s, a, pilot, corp, now) {
     reply,
   });
   if (s.messages.length > maxMessages) s.messages.pop();
+  // Leave room in the D1 world row even for long multibyte messages.
+  let bytes = 0;
+  for (const [i, m] of s.messages.entries()) {
+    bytes += new TextEncoder().encode(JSON.stringify(m)).length;
+    if (bytes > 640000) {
+      s.messages.length = i;
+      break;
+    }
+  }
   return channel === "mail" ? "Private mail sent." : "Message posted.";
 }
 

@@ -1,9 +1,9 @@
-import { topics } from "./manual-topics.js?v=9";
-import { serviceDestination } from "./services.js?v=9";
+import { topics } from "./manual-topics.js?v=10";
+import { serviceDestination } from "./services.js?v=10";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
-import { ships } from "./game.js?v=9";
-import { fighterCap } from "./escorts.js";
+import { ships } from "./game.js?v=10";
+import { fighterCap } from "./escorts.js?v=10";
 import { worldClasses } from "./worlds.js";
 import { planetIcon } from "./creation.js";
 
@@ -22,7 +22,7 @@ const guides = {
     ["ship-supplies", "Get supplies"],
     ["ship-overview", "Manage escorts"],
   ],
-  fuel: ["fuel", "refuel stranded stuck tank gas repair", ["ship-overview", "Fuel & repairs"]],
+  fuel: ["ship", "refuel rescue stranded stuck tank gas repair", ["ship-overview", "Turn costs & repairs"]],
   ports: [
     "map-hub",
     "where dock nearest services yard directory find port military base haven hub route map",
@@ -72,7 +72,7 @@ const references = {
   upgrades: ships.map((s, i) => [
     s.asset,
     s.name + " · " + s.role,
-    `${s.hold} cargo · ${s.berths} berths · ${s.armor} armor · ${fighterCap(i)} fighters · ${s.fuel} fuel and ${s.turns} turn${s.turns === 1 ? "" : "s"} per jump`,
+    `${s.hold} cargo · ${s.berths} berths · ${s.armor} armor · ${fighterCap(i)} fighters · ${s.turns} turn${s.turns === 1 ? "" : "s"} per jump`,
   ]),
   planets: Object.entries(worldClasses).map(([id, t]) => [
     planetIcon(id),
@@ -116,7 +116,7 @@ function topicList(matches) {
         ({ id, title, summary }) =>
           `<button class="manual-item" data-topic="${id}">${img(guides[id][0])}<span><b>${title}</b><small>${summary}</small></span>${icon("chevron-right", 16)}</button>`,
       )
-      .join("") || '<p class="no-matches">No topics found. Try “fuel”, “fighters” or “planets”.</p>'
+      .join("") || '<p class="no-matches">No topics found. Try “repair”, “fighters” or “planets”.</p>'
   );
 }
 
@@ -127,7 +127,7 @@ function shortcut([cmd, label], primary = false) {
 const directory = [
   ["yard", "Shipyard", "Ships, upgrades and scanners", "upgrades"],
   ["base", "Military base", "Fighters, mines, probes, bombs and Seed torpedoes", "supplies"],
-  ["fuel", "Any port", "Fuel, repairs and trade", "overview"],
+  ["fuel", "Any port", "Hull repairs and trade", "overview"],
 ];
 function portDirectory(state) {
   return directory
@@ -179,7 +179,7 @@ export function createManual(dialog, navigate, changed) {
     dialog.innerHTML = `${bar(false)}
       <div class="manual-content">
         <input type="search" aria-label="Search flight manual" placeholder="Search upgrades, trade, planets…" maxlength="80" autocomplete="off">
-        ${state ? `<div class="manual-links jump-links">${shortcut(["ship-upgrades", "Upgrades"])}${shortcut(["ship-supplies", "Supplies"])}${shortcut(["ship-overview", "Fuel & repair"])}</div>` : ""}
+        ${state ? `<div class="manual-links jump-links">${shortcut(["ship-upgrades", "Upgrades"])}${shortcut(["ship-supplies", "Supplies"])}${shortcut(["ship-overview", "Ship & repair"])}</div>` : ""}
         <div class="manual-list" aria-live="polite"></div>
       </div>`;
     const input = dialog.querySelector("input");

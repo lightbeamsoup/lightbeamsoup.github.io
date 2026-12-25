@@ -29,11 +29,11 @@ export const topics = [
     sections: [
       [
         "Find a shipyard",
-        "At Haven or a shipyard such as Cinder in sector 2, open Ship → Upgrades. Upgrades stay with you when you switch ships.",
+        "At Haven or the second star dock in deep space, open Ship → Upgrades. Upgrades stay with you when you switch ships.",
       ],
       [
         "Pick an upgrade",
-        "Each cargo hold level adds 10 slots. Each jump drive level saves 1 fuel per jump, down to 1. Each hull plating level blocks 2 more raider damage. Levels cost 4,000, 8,000 and 16,000 cr per system.",
+        "Each cargo hold level adds 10 slots. Each probe drive level extends probe range by one jump. Each hull plating level blocks 2 more raider damage. Levels cost 4,000, 8,000 and 16,000 cr per system.",
       ],
       [
         "Install a scanner",
@@ -52,53 +52,53 @@ export const topics = [
     sections: [
       [
         "Find a military base",
-        "Open Ship → Supplies at Haven or a military base such as Relay-7 in sector 4. Fighters cost 350 cr each, mines 40, probes 250, Seed torpedoes 3,500 and bombs 6,000.",
+        "Open Ship → Supplies at either star dock or a military base such as Relay-7 in sector 4. Buy fighters or mines for 40 cr each, probes for 250, Seed torpedoes for 3,500 and bombs for 6,000.",
       ],
       [
         "Protect your hull",
-        "Escorts start off. Choose Use fighters in Ship → Overview, Ranks or combat. Up to a quarter of your fighter bays can launch, rounded up. Each escort blocks up to 3 damage after armor. At least 1 hull damage gets through.",
+        "Start with 20 fighters on Auto. They launch only as many as needed to intercept an enemy wing. With a 100% fighter rating, each fighter stops one enemy. At 150%, two can stop three. Each plating upgrade adds five percentage points and two armor.",
       ],
       [
-        "Watch the wear meter",
-        "Every 50 damage blocked costs one fighter. Wear carries across ship changes. Stand down to save fighters for colonies. Deploy fighters and mines in orbit under Manage defenses.",
+        "Set your launch limit",
+        "In Ship → Overview, Ranks or a raider encounter, enter a maximum and choose Set. That limit applies to future ship fights. Stand down to save fighters for colonies. Choose Auto for full protection. Spare fighters at a star dock can refill your bay.",
       ],
     ],
   },
   {
     id: "fuel",
-    title: "Fuel, repairs & rescue",
-    summary: "Refill your tank or escape a mining belt",
+    title: "Turn costs & repairs",
+    summary: "Repair hull damage and check travel costs",
     sections: [
       [
-        "Dock at any port",
-        "Open Ship → Overview to refill at 5 cr per unit or repair at 8 cr per hull point. Check your remaining jumps before heading into a belt. Asteroids have no port.",
+        "Budget turns",
+        "Fuel tanks have been retired. Different hulls take 1–3 turns per jump. At zero turns you can still trade, build and post messages until the daily reset at midnight UTC.",
       ],
       [
-        "Call a tug",
-        "Below one jump of fuel, choose Rescue in a belt or at a port where you can’t afford a full tank. The tug supplies enough for one jump. A belt call adds 100 cr, but you can get help even with zero credits.",
+        "Repair a damaged ship",
+        "Open Ship → Overview for repairs at any port. Each hull point costs 8 cr. Check your fighter count before taking another fight.",
       ],
       [
         "Use a friendly citadel",
-        "Visit the colony in Planets. Draw from its fuel reserve or repair at 4 cr per hull point. Leave spare fuel for your allies. Each citadel level stores 100 units.",
+        "Repair for 4 cr per hull point at a citadel you own or a friendly colony. Evade a raider before docking at a colony.",
       ],
     ],
   },
   {
     id: "ports",
     title: "Port directory",
-    summary: "Find a shipyard, military base or fuel stop",
+    summary: "Find a shipyard, military base or repair stop",
     sections: [
       [
         "Read the map",
-        "Look for a wrench at shipyards and purple chevrons at military bases. Haven in sector 1 offers every service. Every port sells fuel, repairs hulls and trades cargo.",
+        "Haven and a hidden second star dock sell ships and upgrades. Twelve military bases also stock supplies. Every public port repairs hulls and trades cargo.",
       ],
       [
         "Find a service",
-        "Choose Upgrades or Supplies in the sector panel. A route icon means you’ll need to travel for that service. Select the suggested destination to check the fuel and turns before you depart.",
+        "Choose Upgrades or Supplies in the sector panel. A route icon means you’ll need to travel for that service. Select the suggested destination to check the turn cost before you depart.",
       ],
       [
         "Dock safely",
-        "If a raider blocks your destination, you can still refuel and repair. Fight or evade before shopping for equipment or upgrades.",
+        "If a raider blocks your destination, you can still repair. Fight or evade before shopping for equipment or upgrades.",
       ],
     ],
   },
@@ -113,15 +113,15 @@ export const topics = [
       ],
       [
         "Read reports",
-        "Your location and connected holdings report live. Elsewhere, check the source and age of the last report. In Ship → Sensors, scan neighbors or send a disposable probe up to four regular jumps. Either costs one turn.",
+        "Your location and connected holdings report live. Elsewhere, check the source and age of the last report. In Ship → Sensors, scan neighbors or send a disposable probe up to four regular jumps plus one per probe drive level. Either costs one turn.",
       ],
       [
         "Earn survey credits",
-        "Visit a new sector for 350 cr, or 1,500 if you discover it first beyond the core. Visit all 1,024 for 50,000 extra.",
+        "First discoveries beyond the core pay 1,500 cr at a port, 700 in a belt and 350 in open space. Other first visits pay 150 cr. Visit all 1,024 for 50,000 extra.",
       ],
       [
         "Cross a wormhole",
-        "Find a violet spiral. Crossing costs one jump of fuel and one extra turn. Chart both ends for automatic routing.",
+        "Find a violet spiral. Crossing costs a normal jump plus one extra turn. Chart both ends for automatic routing.",
       ],
     ],
   },
@@ -167,7 +167,11 @@ export const topics = [
       ],
       [
         "Build an outpost",
-        "Beyond the core, build an ore mine in a belt or a trading post at a port. Operate up to three mines and three trading posts. Return to collect cargo or proceeds.",
+        "Beyond the core, build an ore mine in a belt or a trading post at a port or in open space. Operate up to three mines and three trading posts. Return to collect cargo or proceeds.",
+      ],
+      [
+        "Set prices and attract merchants",
+        "At your post choose Set prices. Ask 1–9,999 cr per unit. NPCs buy local imports at ports or any commodity in open space, within budget. A post can fill one NPC order every two hours. Lower prices or move inventory if sales stall. Only you see the last eight receipts.",
       ],
     ],
   },
@@ -185,6 +189,10 @@ export const topics = [
         "Open Planets at any core port to pick up settlers for free. Visit a colony with space and land them for 4 cr each. Deliver three provisions to your own colony to add up to 60 settlers.",
       ],
       [
+        "Collect colony earnings",
+        "Across all your planets, keep the first 6,000 cr you withdraw each UTC day and 35% of additional withdrawals after administration. Check the net collection amount before withdrawing. Stored cash carries over up to each vault limit. This fee leaves factories, food and fighters untouched.",
+      ],
+      [
         "Expand in orbit",
         "Bring four provisions for a farm, four iron ore for a factory or two microchips and one nova crystal for a citadel. Farms grow food and raise population limits. Factories boost income. Return to collect credits and load provisions.",
       ],
@@ -197,11 +205,11 @@ export const topics = [
     sections: [
       [
         "Protect the treasury",
-        "Visit your planet and choose Manage defenses. Citadels and fighters guard it offline. One mine fires if permanent defenses fall short. A level-three citadel holds 5,200 cr.",
+        "Visit your planet and choose Manage defenses. It holds 20 fighters and 3 mines. Each citadel level adds 5 fighter slots, a mine slot and 8 defense. Every 5 fighters add 3 defense. One mine fires when needed, even offline.",
       ],
       [
         "Build fighters",
-        "Build a factory and select Start fighter production. Each fighter uses 200 cr of output and deploys automatically. A full garrison pauses assembly. Recall fighters to your ship to resume.",
+        "Build a factory and select Start fighter production. Each fighter uses 25 cr of output and deploys automatically. A full garrison pauses assembly. Recall fighters to your ship to resume.",
       ],
       [
         "Preview a raid",
@@ -220,7 +228,11 @@ export const topics = [
     sections: [
       [
         "Face a raider",
-        "Raiders interrupt travel. Fight, evade or jump away. In hot regions they hit 6 harder and pay 250 cr extra.",
+        "Check the forecast before you fight. Your fighters intercept first. Each enemy that gets through deals 3 hull damage before armor, at least 1 after. Your ship’s guns finish the fight if you survive. A victory clears the sector for 30 minutes. Hot regions add two enemy fighters and 250 cr to the reward.",
+      ],
+      [
+        "Keep your fighters",
+        "Evade for one turn to pass without losses. At zero turns, decoys cost up to 120 cr. The raider remains for other pilots. You can also close the encounter and jump away.",
       ],
       [
         "Risk a last stand",
@@ -228,11 +240,11 @@ export const topics = [
       ],
       [
         "Recover a ship",
-        "At a shipyard, open Ship → Fleet. Reclaim the ship for 15% of its price or 12,000 cr for a flagship.",
+        "At either star dock, open Ship → Fleet. Reclaim the ship for 15% of its price or 12,000 cr for a flagship.",
       ],
       [
         "Choose a career",
-        "Open Ranks. Hunt raiders and wanted pilots for standing. At 100 standing, claim the Aurora. Raiding convoys earns infamy and a bounty. At 100 infamy, claim the Revenant. Wanted pilots risk offline capture outside the core.",
+        "Open Ranks. Hunt raiders and wanted pilots for standing. At 100 standing, claim the Aurora. Each convoy raid pays 1,400 cr, earns 1 infamy and adds 750 cr to your bounty. At 100 infamy, claim the Revenant. Wanted pilots risk offline capture outside the core.",
       ],
     ],
   },
@@ -255,7 +267,7 @@ export const topics = [
       ],
       [
         "Leave a message",
-        "Choose Public, Corp or Allies to post. Use Mail to reach one pilot. The galaxy keeps the latest 200 messages across boards and mail.",
+        "Post up to 2,000 characters on Public, Corp or Allies. Private mail holds 4,000. Quote a message to reply. Drafts stay in this tab until cleared or sent. The BBS retains up to 200 messages across channels.",
       ],
     ],
   },

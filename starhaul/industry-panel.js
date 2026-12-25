@@ -1,13 +1,13 @@
-import { fighterWork, output, serviceTerms } from "./colonies.js?v=7";
+import { fighterWork, output, citadelRepair } from "./colonies.js?v=10";
 import {
   bombTurns,
   bombShieldHours,
   bombForecast,
   bombEligibility,
   defenses,
-  equipment,
-} from "./defenses.js?v=7";
-import { ships } from "./game.js?v=9";
+  fighterSlots,
+} from "./defenses.js?v=10";
+import { ships } from "./game.js?v=10";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 
@@ -27,28 +27,28 @@ export function industrialStatus(c, now) {
 
 export function colonyServices(c, p, here, owner, ally) {
   if (!owner && !ally) return "";
-  if (!c.citadel) return '<p class="muted">Build a citadel for shared fuel storage and hull repairs.</p>';
-  const { deposit, refill, repair } = serviceTerms(c, p);
+  if (!c.citadel) return '<p class="muted">Build a citadel to repair allied hulls at half price.</p>';
+  const repair = citadelRepair(p);
   return `<section class="factory">
-    <div class="row agent">${img("fuel")}<div><b>Citadel services</b>
-      <small>Fuel reserve ${c.fuel} / ${c.fuelCapacity} · Ship ${p.fuel} / 100</small>
+    <div class="row agent">${img("citadel")}<div><b>Citadel repair bay</b>
+      <small>Founders and allies · 4 cr per hull point</small>
     </div></div>
-    <p>Founder and allies share this reserve. Deposits leave at least 10 fuel aboard.</p>
     ${
       here
-        ? `<div class="unit-actions">
-        ${button("storeFuel", deposit ? "Store " + deposit + " fuel" : "Store fuel", "secondary", !deposit)}
-        ${button("takeFuel", refill ? "Take " + refill + " fuel" : "Take fuel", "secondary", !refill)}
-      </div>
-      ${button("fixHull", repair ? "Repair hull · " + money(repair) : "Hull intact", "secondary wide", !repair || p.credits < repair)}`
-        : "<small>Visit this planet to transfer fuel or repair your hull for 4 cr per point.</small>"
+        ? button(
+            "fixHull",
+            repair ? "Repair hull · " + money(repair) : "Hull intact",
+            "secondary wide",
+            !repair || p.credits < repair,
+          )
+        : "<small>Visit this planet to repair your hull.</small>"
     }
   </section>`;
 }
 
 export function factoryPanel(c, here) {
   const d = defenses(c),
-    max = equipment.fighters.slots + c.citadel;
+    max = fighterSlots(c);
   const { work } = output(c);
   const active = c.assembling;
   const status = !c.factories
@@ -57,7 +57,7 @@ export function factoryPanel(c, here) {
       ? "Garrison full. Recall fighters to your ship under Manage defenses to free up space."
       : active
         ? `${work} cr per cycle go to assembly. Fighters deploy automatically. Recall them to your ship under Manage defenses.`
-        : "Divert about 25% of income to build and deploy fighters, even offline.";
+        : "Divert a share of income to build and deploy fighters, even offline.";
   return `<section class="factory">
    <div class="row agent">${img("foundry")}<div><b>Fighter production</b>
     <small>Garrison ${d.fighters} / ${max} · ${!c.factories ? "No factory" : active ? (work ? "Running" : "Standby") : "Paused"}</small></div></div>

@@ -1,4 +1,4 @@
-import { fitBay } from "./escorts.js";
+import { fitBay } from "./escorts.js?v=10";
 
 export function reclaimCost(ship) {
   // Earned flagships have no purchase price. Only the starter is replaced free.
@@ -19,7 +19,6 @@ export function shipLoss(p, ships) {
   fitBay(p, p.ship);
   p.sector = 1;
   p.hull = 100;
-  p.fuel = 100;
   p.evaded = false;
   p.cargo.fill(0);
   p.passengers = 0;

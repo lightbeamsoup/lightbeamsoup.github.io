@@ -1,5 +1,7 @@
-// Only message IDs are persisted in this browser. The Worker supplies the
+// Read receipts are local. Drafts stay in this tab and are scoped to pilot,
+// season, channel, recipient and parent message. The Worker supplies the
 // boards, mail, invitations and permissions for the current pilot.
+import { postLimit } from "./social.js?v=10";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
 
@@ -71,7 +73,52 @@ export function boardUnread(state) {
   return pending(state.social) > 0 || state.social.messages.some((m) => unread(m, state));
 }
 // Called on a successful server response. Rejected posts leave the form intact.
+function draftKey() {
+  return [key, "draft", page.tab, page.corp ?? "", page.reply ?? "", page.target ?? ""].join(":");
+}
+
+export function editDraft(form, discard = false) {
+  const { text, subject, target } = form.elements;
+  if (discard) {
+    text.value = "";
+    if (subject) subject.value = "";
+    if (target) target.value = page.target ?? "";
+  }
+  const hint = form.querySelector(".draft-info");
+  form.querySelector("output").textContent = text.value.length + " / " + text.maxLength;
+  try {
+    if (discard || (!text.value && !subject?.value)) {
+      sessionStorage.removeItem(draftKey());
+      hint.textContent = "";
+    } else {
+      sessionStorage.setItem(
+        draftKey(),
+        JSON.stringify({ text: text.value, subject: subject?.value, target: target?.value }),
+      );
+      hint.textContent = "Draft saved in this tab";
+    }
+  } catch {
+    hint.textContent = "Draft storage unavailable";
+  }
+}
+export function resumeDraft(form) {
+  if (!form) return;
+  let draft;
+  try {
+    draft = JSON.parse(sessionStorage.getItem(draftKey()));
+  } catch {}
+  if (!draft) return;
+  for (const field of ["text", "subject", "target"]) {
+    if (draft[field] && form.elements.namedItem(field)) form.elements.namedItem(field).value = draft[field];
+  }
+  editDraft(form);
+}
 export function boardCommit() {
+  if (page.compose) {
+    try {
+      sessionStorage.removeItem(draftKey());
+    } catch {}
+  }
   page = { tab: page.tab };
 }
 
@@ -163,6 +210,7 @@ function list(state) {
 function conversation(state, messages) {
   mark(messages, state);
   const first = messages.at(-1);
+  const byId = new Map(messages.map((m) => [m.id, m]));
   return `${back("back", titles[page.tab])}
     <div class="bbs-head"><strong>${esc(subject(first))}</strong>${btn("reply-" + first.id, "Reply", "bbs-primary")}</div>
     ${partner(first, state) ? `<small>${page.tab === "mail" ? "Private mail with " : "Shared with "}${partner(first, state)}</small>` : ""}
@@ -172,7 +220,9 @@ function conversation(state, messages) {
       .map(
         (m) =>
           `<article><div><b>${esc(m.author)}</b><time>${date(m.at)}</time></div>
+       ${byId.has(m.reply) ? `<blockquote>${esc(byId.get(m.reply).author)} · ${esc(byId.get(m.reply).text.slice(0, 160))}${byId.get(m.reply).text.length > 160 ? "…" : ""}</blockquote>` : ""}
        <p>${esc(m.text)}</p>
+       ${btn("reply-" + m.id, "Quote & reply", "bbs-text")}
        ${page.tab !== "mail" && m.author !== state.name ? btn("mail-" + m.author, "Mail " + esc(m.author), "bbs-text") : ""}</article>`,
       )
       .join("")}
@@ -230,11 +280,12 @@ function compose(state) {
     <h3>${reply ? "Reply" : "New message"} · ${destination}</h3>
     ${
       reply
-        ? `<div class="bbs-quote"><b>${esc(subject(reply))}</b><small>${partner(reply, state) || esc(reply.author)}</small></div>`
+        ? `<div class="bbs-quote"><b>${esc(subject(reply))}</b><small>${esc(reply.author)} · ${esc(reply.text.slice(0, 160))}</small></div>`
         : to +
-          `<label>Subject <span>Optional</span><input name="subject" maxlength="60" placeholder="Up to 60 characters"></label>`
+          `<label>Subject <span>Optional</span><input name="subject" maxlength="100" placeholder="Up to 100 characters"></label>`
     }
-    <label>Message <span>Up to 360 characters</span><textarea name="text" rows="5" maxlength="360" required></textarea></label>
+    <label>Message <output>0 / ${postLimit(tab)}</output><textarea name="text" rows="7" maxlength="${postLimit(tab)}" required></textarea></label>
+    <div class="row draft-row"><small class="draft-info"></small>${btn("discard", "Clear draft", "bbs-text")}</div>
     ${submit(tab === "mail" ? "Send mail" : reply ? "Post reply" : "Post message")}
   </form>`;
 }

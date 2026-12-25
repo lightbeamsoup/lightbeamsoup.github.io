@@ -57,7 +57,8 @@ test("three mines, three posts, and colonies in three more systems fill nine fee
   for (const id of sites) {
     assert.equal(s.intel[id].method, "relay");
     assert.equal(s.intel[id].at, s.serverTime);
-    assert.equal(s.intel[id].job.good >= 0, true);
+    if (sectors[id].kind === "empty") assert.equal(s.intel[id].job, null);
+    else assert.equal(s.intel[id].job.good >= 0, true);
     assert.match(observationLabel(s.intel[id], s.serverTime), /^Live/);
   }
   assert.equal(s.planets[81].population, 106);
@@ -151,4 +152,33 @@ test("the live view follows pilot arrivals, belt regeneration and raiders, witho
   assert.equal(later.mines[9], 0);
   assert.ok(later.intel[9].enemy);
   assert.equal(later.intel[400], undefined);
+});
+
+test("empty-sector posts report overnight NPC revenue only to the active feed owner", () => {
+  const { p, w, build, at, state, act } = network();
+  build(13);
+  p.cargo[2] = 6;
+  act({ type: "outpost", target: 13, op: "list", good: 2, qty: 6, revision: 0 });
+  const last = p.intel[13];
+  assert.equal(last.site.stock[2], 6);
+  assert.equal(last.site.receipts, undefined);
+  at(1);
+  const observer = { ...newPlayer(), mapped: [1, 13], intel: { 13: last } };
+  const later = start + 48 * hour;
+  const report = state(later);
+  assert.equal(report.markets[13], undefined);
+  assert.equal(report.intel[13].job, null);
+  assert.equal(report.outposts[13].stock[2], 0);
+  assert.equal(report.outposts[13].cash, 6 * 168);
+  assert.equal(report.outposts[13].receipts.length, 3);
+  assert.match(outpostPanel({ ...report, name: "Sky" }, 13), /Recent sales/);
+  const dated = view(observer, w, later, "Jet");
+  assert.equal(dated.outposts[13].stock[2], 6);
+  assert.equal(dated.outposts[13].receipts, undefined);
+  observer.sector = 13;
+  const present = view(observer, w, later, "Jet");
+  assert.equal(present.outposts[13].stock[2], 0);
+  assert.equal(present.outposts[13].receipts, undefined);
+  assert.equal(present.outposts[13].cash, undefined);
+  assert.equal(present.outposts[13].bids, undefined);
 });

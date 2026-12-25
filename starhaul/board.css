@@ -407,3 +407,30 @@ dialog.bbs-modal {
     font-size: 16px;
   }
 }
+.bbs blockquote {
+  margin: 12px 0 0;
+  padding: 4px 10px;
+  color: var(--sub);
+  border-left: 2px solid var(--cyan);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bbs .draft-row {
+  min-height: 34px;
+  margin-bottom: 10px;
+}
+.bbs .draft-info {
+  font-size: 12px;
+  color: var(--mint);
+}
+.bbs output {
+  color: var(--sub);
+  font: 12px var(--mono);
+  float: right;
+}
+.bbs .bbs-text + .bbs-text {
+  margin-left: 12px;
+}
+.bbs-quote {
+  overflow-wrap: anywhere;
+}

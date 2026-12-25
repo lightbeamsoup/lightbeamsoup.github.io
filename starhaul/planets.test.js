@@ -14,7 +14,6 @@ function system(sector = 8) {
     credits: 5000,
     cargo: [4, 4, 2, 1],
     hull: 97,
-    fuel: 100,
   };
   const w = { genesisSeed: 37 };
   const act = (action) => planetAction(p, w, action, 0, "Delphi");
@@ -71,15 +70,11 @@ test("settlement, production, services and treasury address only the selected pl
   second("develop", { part: "factories" });
   second("production", { enabled: true });
   second("develop", { part: "citadel" });
-  second("storeFuel");
   second("fixHull");
   second("collect");
   const c = w.planets[1032];
-  assert.deepEqual(
-    [c.population, c.factories, c.assembling, c.citadel, c.fuel, c.cash],
-    [104, 1, true, 1, 25, 0],
-  );
-  assert.deepEqual([p.fuel, p.hull, p.credits], [75, 100, 5000 + 16 - 800 - 1200 - 12 + 177]);
+  assert.deepEqual([c.population, c.factories, c.assembling, c.citadel, c.cash], [104, 1, true, 1, 0]);
+  assert.deepEqual([p.hull, p.credits], [100, 5000 + 16 - 800 - 1200 - 12 + 177]);
   assert.deepEqual(w.planets[8], first);
   act({ type: "collect" });
   assert.equal(w.planets[8].cash, 0);

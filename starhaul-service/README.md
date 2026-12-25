@@ -2,6 +2,14 @@
 
 The static client lives at `/starhaul/` on joshcodes. Guests play a separate browser-local game. Registered pilots share one persistent galaxy on the Starhaul Worker and D1 database. Account progress starts fresh and cannot be imported from a guest save.
 
+## Season 2 · The open frontier
+
+[Pilot economy over 60 days](SEASON2-BALANCE.md) · [NPC sales](MARKETS.md) · [Recovery and route tests](LOGISTICS.md) · [Colony defense](FRONTIER.md) · [Phase 3 discussion](PHASE-3.md)
+
+Returning pilots see a flight briefing on sign-in or page reload. It stays open until acknowledged. Acknowledgement belongs to that pilot and season across devices. Reopen it in **Log**. **Ranks → Season history** shows the last twelve seasons with final credits, mapped counts and aggregate colony and outpost counts. Private messages, credentials, cargo and sector coordinates stay out of this view. A full private game archive remains in D1 for each reset. Solo games use a separate Season 2 browser save and preserve the prior key.
+
+The header shows credits, turns, hull, fighters, cargo and mines. The flight log dates the latest 60 actions. Routine notifications last eight seconds and important ones fifteen. Critical loss and attack alerts require dismissal.
+
 ## Local play
 
 Use Node 24 and run `npm ci` at the repository root. Apply the local schema once, then start each server in its own terminal.
@@ -23,6 +31,8 @@ npx wrangler d1 migrations apply starhaul --config starhaul-service/wrangler.jso
 npx wrangler deploy --config starhaul-service/wrangler.jsonc
 ```
 
+The Season 2 client marks game requests with `?release=2`. Set `CLIENT_RELEASE` from the Wrangler configuration when deploying. Old pages must reload before flying. On the live database the Season 2 Worker prevents gameplay on an unconverted first-season world. Its owner console remains available. Subsequent releases do not require a season change.
+
 The Worker accepts the joshcodes origins. The production binding must keep LOCAL unset. The browser stores an opaque session token. The server stores its digest, expiring sessions after 30 days. Callsigns and ranks are public in-game. Starhaul does not collect email addresses. Recovery uses personal backup codes or a code from the game owner.
 
 Players send actions with a saved version. D1 commits the pilot and world in one conditional batch. A concurrent edit returns a conflict so the client can fetch new quotes. Bounty claims also require the wanted ship to be in the same frontier sector at commit, including when parked offline. The server uses UTC for daily turns, colony income and stock recovery.
@@ -37,7 +47,7 @@ The **Ship** menu groups actions into five sections.
 
 | Section | Actions |
 | --- | --- |
-| Overview | Refuel, repair, call a rescue tug, manage escorts, ferry colonists and check cargo |
+| Overview | Repair, manage escorts, ferry colonists and check cargo |
 | Upgrades | Compare current and upgraded stats, buy hold space, improve the drive or armor and install a scanner |
 | Supplies | Buy fighters, mines, bombs, probes and Seed torpedoes |
 | Fleet | Compare, buy, switch or reclaim ships |
@@ -47,14 +57,11 @@ Open **Help** or press **?** while flying to search the manual. **Port directory
 
 ## Ports and supplies
 
-Open **Ship** for directions to the nearest known service. Haven in sector 1 offers every service. All ports trade cargo, sell fuel at 5 credits per unit and repair hulls at 8 credits per point. Asteroid belts have no port.
+Open **Ship** for directions to the nearest known service. There are 640 open sectors, 128 asteroid belts, 242 ordinary trading ports, twelve military bases and two star docks. A world icon appears when a pilot creates a planet. Public ports trade and repair hulls at 8 credits per point.
 
-- **Shipyards** sell ships and handle transfers, flagship claims and upgrades. Each hull plating level adds 2 armor against raiders, with a minimum of 5 damage before escorts. A reusable scanner costs 4,000 credits.
-- **Military bases** sell fighters for 350 credits each, mines for 40, bombs for 6,000, probes for 250 and Seed torpedoes for 3,500. Each ship can carry 12 mines, 3 bombs and 8 probes. Fighter capacity varies by hull.
-
-Below one jump of fuel, use **Rescue** in a belt or at a port where you cannot afford a full tank. The tug supplies exactly the shortfall at 5 credits per unit plus a 100-credit fee in belts, capped at your available credits. Even a broke pilot can escape. Each jump still costs turns, which reset at midnight UTC.
-
-The [logistics playtest](LOGISTICS.md) covers all 1,024 starting sectors, every ship and drive level, and three weeks of shared play with three or four pilots.
+- **Star docks** at Haven and one randomly chosen deep-space port sell ships, transfers, upgrades, scanners and military supplies. Learn the second location by charting it. A reusable scanner costs 4,000 credits.
+- **Military bases** sell fighters and mines for 40 credits each, bombs for 6,000, probes for 250 and Seed torpedoes for 3,500. Each ship can carry 12 mines, 3 bombs and 8 probes. Fighter capacity varies by hull.
+- **Turns** renew at midnight UTC. Spend 1–3 per jump according to the ship. No fuel is required. The probe drive adds one jump of probe range per upgrade.
 
 ## Markets and freight
 
@@ -64,20 +71,20 @@ Every port produces two of the four commodities and accepts deliveries of all fo
 
 The seven core sectors are safe. The inner frontier has moderate risk. Eight outer regions have different concentrations of raiders. The three hot regions have more encounters, 6 more incoming damage and 250 extra credits per victory. Existing defenses and sector numbers are unchanged.
 
-Sixteen bidirectional wormholes connect distant ports. In Axiom, sector 8, use **Cross** to reach sector 588. The crossing costs one jump of fuel and one additional turn. After both ends are charted, the flight planner includes shortcuts in the fastest route and shows crossings before departure. Ordinary jumps, probes, scanners and civilian schedules still use ordinary lanes. **Ship** lists charted entrances.
+Sixteen bidirectional wormholes connect distant ports. In Axiom, sector 8, use **Cross** to reach sector 588. The crossing costs one ordinary jump plus one turn. After both ends are charted, the flight planner includes shortcuts in the fastest route and shows crossings before departure. Ordinary jumps, probes, scanners and civilian schedules still use ordinary lanes. **Ship** lists charted entrances.
 
 ## Fighter escorts and recovery
 
-Escorts start off. Enable them in **Ship**, **Ranks** or a raider encounter. Against raiders, armor and plating reduce the hit first. Escorts then block up to 3 damage per fighter, leaving at least 1 point of hull damage. Escorts also screen the attacker during convoy raids and bounty hunts. A fighter is lost for every 50 damage blocked. Wear persists through transfers. Excess fighters move into reserve on smaller ships. Load them at a shipyard or switch to a larger ship.
+Start with 20 fighters on Auto. **Ship**, **Ranks** and raider encounters allow a per-battle limit or a stand-down order. The forecast shows how many pilots launch, fighter losses and hull damage. Fighters intercept first and armor reduces breakthrough damage. A superior rating allows fewer fighters to intercept a given wave. Each level of plating increases armor and adds five rating points. Retreat costs a turn, or up to 120 credits in decoys at zero turns. Smaller ships keep surplus fighters in reserve until a star dock reload or transfer.
 
-| Ship | Fighter bays | Maximum launched |
+| Ship | Fighter bays | Base rating |
 | --- | ---: | ---: |
-| Kestrel | 12 | 3 |
-| Swift | 16 | 4 |
-| Bison | 14 | 4 |
-| Specter | 24 | 6 |
-| Aurora | 36 | 9 |
-| Revenant | 30 | 8 |
+| Kestrel | 60 | 100% |
+| Swift | 80 | 115% |
+| Bison | 70 | 100% |
+| Specter | 120 | 130% |
+| Aurora | 180 | 150% |
+| Revenant | 150 | 140% |
 
 If the forecast is lethal, a raider encounter offers a **Last stand** with separate confirmation. It costs 3 turns. The server gives a 50% chance of victory with 1 hull remaining. On defeat, freight is lost, passengers evacuate, and a full Kestrel awaits at Haven. Credits, colonies, remaining equipment, ranks, charts and spent turns persist. A shipyard can return the lost hull to the hangar for 15% of its price or 12,000 credits for an earned flagship. The starter replacement is free. Offline captures never destroy a ship.
 
@@ -87,7 +94,7 @@ Your location and up to nine sectors with your own colonies, asteroid mines or t
 
 Only the pilot who owns a holding receives its live feed. Trading post proceeds are private to the operator, including in sectors monitored by multiple owners. A corporation or alliance can still see normal dated observations under its existing sharing rules. In other sectors, prices, pilots, raiders, traffic, colonies and outposts show the latest observation with its source and age. Check the date before buying cargo or pursuing a bounty. **Ranks** lists online callsigns and last sightings.
 
-A scanner checks every neighboring sector. A single-use probe surveys a route up to four jumps away. Launch either from **Ship** or the map for one turn. Scouting adds routes to your chart. Only an actual visit earns survey credits.
+A scanner checks every neighboring sector. A single-use probe surveys a route up to four jumps away or seven with a fully upgraded drive. Launch either from **Ship** or the map for one turn. Scouting adds routes to your chart. Only an actual visit earns survey credits.
 
 ## Pilot recovery
 
@@ -103,7 +110,7 @@ The Worker checks the code, replaces the verifier, revokes sessions and rotates 
 
 ## Corporations and the BBS
 
-From **BBS → Manage**, registered pilots can create a corporation or accept an invitation. A leader can invite pilots by callsign, transfer leadership and offer or accept alliances. A galaxy supports 32 corporations with up to 16 members and 8 direct allies each. The public board, corporation boards, bilateral alliance boards and private pilot mail share a rolling archive of 200 messages. Replies stay within the thread’s audience. Ending an alliance deletes that pair’s board. Disbanding deletes the corporation’s boards. Messages are plain text, up to 360 characters plus a 60-character subject, with a three-second posting interval.
+From **BBS → Manage**, registered pilots can create a corporation or accept an invitation. A leader can invite pilots by callsign, transfer leadership and offer or accept alliances. A galaxy supports 32 corporations with up to 16 members and 8 direct allies each. The public board, corporation boards, bilateral alliance boards and private pilot mail share a rolling archive of up to 200 messages (640 KB combined). Replies stay within the thread’s audience. Ending an alliance deletes that pair’s board. Disbanding deletes the corporation’s boards. Messages are plain text, up to 2,000 characters on shared boards and 4,000 in private mail. Subjects allow 100 characters. Leave three seconds between posts. Unsent drafts stay in the current tab and support multiline text and quoted replies.
 
 Corporation members automatically exchange reports on sectors they both know. Full atlas sharing is optional. Enable **Share my map** to publish your own chart and observations, including scouted sectors, to your corporation and its direct allies. You can route through shared sectors while you have access. Visit or scout them yourself to keep them. Pilots cannot pass along charts they received from others.
 
@@ -127,15 +134,15 @@ Farms produce provisions while pilots are offline, up to local storage capacity.
 
 ## Frontier industry
 
-See the [frontier playtest and research notes](FRONTIER.md) for balance results and future ideas. Planet owners can enable fighter production once they build a factory. A fighter costs 200 credits of output. A full garrison pauses the line until space opens up.
+See the [frontier playtest and research notes](FRONTIER.md) for balance results and future ideas. Planet owners can enable fighter production once they build a factory. A fighter costs 25 credits of output. Colonies have room for 20 fighters, plus five per citadel level. A full garrison pauses the line until space opens up.
 
 Only colonies with at least 250 settlers and a factory can be bombarded. Launching consumes one bomb and eight turns and damages the attacker’s hull, even on interception. A hit can displace up to 20% of settlers and halve production for up to 108 cycles. Every launch grants the colony 72 hours of protection against bombardment and six hours of protection against raids. Normal growth, provisions and ferry deliveries can replace displaced settlers. Facilities and ownership survive.
 
-Each pilot can operate up to three asteroid mines and three trading posts independently. Each sector supports one outpost. Frontier belts support asteroid mines and frontier ports support trading posts. Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
+Each pilot can operate up to three asteroid mines and three trading posts independently. Each sector supports one outpost. Frontier belts support asteroid mines and any non-belt frontier sector supports a trading post. Set local prices between 1 and 9,999 credits. Passing NPC crews can fill one order per post every two hours. Your eight latest receipts and sales balance are private. See [NPC trading and 60-day results](MARKETS.md). Mine inventory and civilian ship locations advance from the server clock. Player listings and cash balances persist in the shared world. Each civilian ship accepts a single sale per stop. These features require no migration or reset.
 
 ## Planet defenses and reserves
 
-At level three the treasury holds 5,200 credits, enough for a day of production on a fully developed temperate world. Each citadel level adds room for 100 fuel. Founders, corporation members and direct allies can deposit up to 25 fuel at a time while keeping at least 10 aboard. They can draw from the reserve until their tank fills or the reserve runs dry. Friendly citadels also repair hulls for 4 credits per point.
+At level three the treasury holds 5,200 credits, enough for a day of production on a fully developed temperate world. Each UTC day you retain the first 6,000 credits withdrawn across all your planets. After that, administration leaves you 35% of additional withdrawals. The collection button shows the net amount. Funds you leave in a treasury carry over up to its capacity. This affects only your withdrawals. Friendly citadels also repair hulls for 4 credits per point.
 
 In orbit, select **Planets**, visit your colony and choose **Manage defenses**. Deploy fighters and mines from your ship. Recalling unused units requires room aboard and returns the units to your ship. Fighters and citadels stay on duty even when the founder logs out. One mine fires if the permanent defense would let an attack through. The server rejects a changed forecast before spending turns or equipment.
 

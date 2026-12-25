@@ -41,7 +41,7 @@ async function reset(db, digest, body, now) {
   // require this particular request's archive marker, so a replay is a no-op.
   const marker = crypto.randomUUID();
   const owns = "EXISTS (SELECT 1 FROM season_archive WHERE season=? AND reset_id=?)";
-  const fresh = JSON.stringify(newWorld());
+  const fresh = JSON.stringify({ ...newWorld(), dockSeed: crypto.getRandomValues(new Uint32Array(1))[0] });
   const result = await db.batch([
     db
       .prepare(

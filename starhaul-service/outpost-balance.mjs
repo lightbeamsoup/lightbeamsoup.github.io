@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { newPlayer, newWorld, view, apply } from "../starhaul/game.js";
+import { newPlayer, newWorld, view, apply, sectors } from "../starhaul/game.js";
 // Pure production and sale ceiling. Position pilots at the required sectors to
-// exclude transit, refueling, survey rewards and intervening combat.
+// exclude transit, survey rewards and intervening combat.
 const planets = [8, 10, 11],
   mines = [16, 23, 40],
   posts = [43, 69, 75],
   assets = [...planets, ...mines, ...posts];
 const start = Date.UTC(2027, 0, 1);
+const days = Number(process.argv[2] ?? 60);
+assert.ok(Number.isInteger(days) && days >= 1 && days <= 365);
+console.log({ days });
 for (const takeOpeningOre of [true, false]) {
   const w = newWorld();
   let now = start;
@@ -49,7 +52,7 @@ for (const takeOpeningOre of [true, false]) {
   let total = 0,
     sales = 0,
     count = 0;
-  for (let day = takeOpeningOre ? 0 : 1; day <= 21; day++) {
+  for (let day = takeOpeningOre ? 0 : 1; day <= days; day++) {
     now = start + day * 86400000;
     at(owner, 1);
     const snapshot = state(owner);
@@ -86,7 +89,7 @@ for (const takeOpeningOre of [true, false]) {
       assert.equal(owner.cargo[0] + buyer.cargo[0], 0);
     }
   }
-  assert.equal(total, takeOpeningOre ? 759 : 756);
+  assert.equal(total, 3 * (days * 12 + Number(takeOpeningOre)));
   assert.equal(sales, total * 80);
   console.log({
     takeOpeningOre,
@@ -98,3 +101,66 @@ for (const takeOpeningOre of [true, false]) {
     buyerResaleProfit: buyer.credits - initialBuyerCash,
   });
 }
+
+// Compare pricing strategies over the same interval with real NPC routes. No human
+// buyers, no free stock and no colony income. Empty three mines once a day,
+// limited by each receiving post's remaining space. Day 0 uses opening ore.
+// Leave the last 24 hours for buyers and collect on the final morning.
+const dayMs = 86400000;
+const deep = sectors
+  .filter((s) => s?.id > 700 && s.kind === "empty")
+  .slice(0, 3)
+  .map((s) => s.id);
+function npcSales(destinations, ask) {
+  const world = newWorld();
+  const p = { ...newPlayer(), credits: 30000, evaded: true };
+  p.mapped.push(...mines, ...destinations);
+  const startingCredits = p.credits;
+  let now = start;
+  const site = (target, op, qty) => {
+    p.sector = target;
+    const { revision, prices } = view(p, world, now).outposts[target] ?? {};
+    if (op === "prices") prices[0] = ask;
+    apply(p, world, { type: "outpost", target, op, revision, good: 0, qty, prices }, now);
+  };
+  for (const id of [...mines, ...destinations]) site(id, "build");
+  const afterBuild = p.credits;
+  for (const id of destinations) site(id, "prices");
+  let listed = 0;
+  for (let day = 0; day <= days; day++) {
+    now = start + day * dayMs;
+    p.sector = 1;
+    const { outposts } = view(p, world, now);
+    for (const [i, id] of destinations.entries()) {
+      const post = outposts[id];
+      assert.ok(post.receipts.every((r) => r.npc && r.price === ask));
+      if (post.cash) site(id, "collect");
+      const qty = Math.min(outposts[mines[i]].stock[0], 40 - post.stock[0]);
+      if (qty && day < days) {
+        site(mines[i], "take", qty);
+        site(id, "list", qty);
+        listed += qty;
+      }
+    }
+  }
+  const { outposts } = view(p, world, now);
+  const remaining = destinations.reduce((n, id) => n + outposts[id].stock[0], 0);
+  const sold = listed - remaining;
+  assert.equal(p.credits - afterBuild, sold * ask);
+  assert.ok(listed <= 3 * (1 + (days - 1) * 12));
+  if (ask === 110) assert.equal(sold, 0);
+  if (ask === 80) assert.ok(sold > 0);
+  return {
+    sectors: destinations.join(", "),
+    ask,
+    listed,
+    sold,
+    remaining,
+    gross: sold * ask,
+    netOfConstruction: p.credits - startingCredits,
+  };
+}
+
+console.table(
+  [posts, [13, 14, 15], deep].flatMap((ids) => [80, 95, 104, 110].map((ask) => npcSales(ids, ask))),
+);

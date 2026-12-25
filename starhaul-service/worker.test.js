@@ -65,7 +65,7 @@ function service(t) {
   const allow = () => ({ success: true });
   const env = { DB, AUTH_LIMIT: { limit: allow }, WRITE_LIMIT: { limit: allow } };
   const send = async (path, body, token, origin = site) => {
-    const method = path === "/state" || path === "/health" ? "GET" : "POST";
+    const method = path === "/state" || path === "/history" || path === "/health" ? "GET" : "POST";
     const headers = { "Content-Type": "application/json" };
     if (origin) headers.Origin = origin;
     if (token) headers.Authorization = "Bearer " + token;
@@ -237,7 +237,7 @@ test("hunters must find the wanted ship in the same frontier sector, even if par
     for (const to of [4, 8]) await act(pilot, { type: "jump", to });
   }
   await act(pirate, { type: "raid" });
-  assert.equal(pirate.career.bounty, 600);
+  assert.equal(pirate.career.bounty, 750);
   assert.equal((await attempt(pirate, hunt)).status, 400);
   await act(pirate, { type: "jump", to: 4 });
   assert.equal((await attempt(hunter, hunt)).status, 409);
@@ -249,7 +249,7 @@ test("hunters must find the wanted ship in the same frontier sector, even if par
   const old = hunter.player.credits;
   await act(hunter, hunt);
   assert.equal(hunter.career.standing, 4);
-  assert.equal(hunter.player.credits, old + 600);
+  assert.equal(hunter.player.credits, old + 750);
   assert.equal((await attempt(hunter, hunt)).status, 400);
   const state = await ok("/login", { ...account, name: "Blue-1" });
   assert.equal(state.career.bounty, 0);
@@ -300,7 +300,7 @@ test("only the authenticated founder can deploy and recall defenses within the c
   const credits = owner.player.credits;
   assert.equal((await attempt(owner, raidPlanet)).status, 400);
   for (const [unit, limit] of [
-    ["fighters", 4],
+    ["fighters", 20],
     ["mines", 3],
   ]) {
     const deploy = { type: "deploy", unit, qty: 1 };
@@ -318,7 +318,7 @@ test("only the authenticated founder can deploy and recall defenses within the c
     assert.equal(owner.planets[8].defense[unit], limit - 1);
   }
   assert.equal(owner.player.credits, credits);
-  assert.equal(owner.player.fighters, 1);
+  assert.equal(owner.player.fighters, 3);
   assert.equal(owner.player.mines, 1);
   const unchanged = await state(visitor);
   assert.equal(unchanged.version, visitor.version);
@@ -611,7 +611,7 @@ test("chart sharing is live and revocable without granting survey credit until a
   const credits = scout.player.credits;
   await act(scout, { type: "travel", to: 8 });
   assert.deepEqual(scout.player.visited, [1, 4, 8]);
-  assert.equal(scout.player.credits, credits + 700);
+  assert.equal(scout.player.credits, credits + 300);
   assert.equal(scout.claims[8], owner.name);
   assert.ok(!scout.social.shared.includes(8));
   await act(owner, { type: "social", op: "kick", corp, target: scout.name });
@@ -1038,7 +1038,7 @@ test("two tabs competing for a tenth sector commit one free relay handoff", asyn
   assert.equal(saved.intel[replace(winner)].method, "archive");
   assert.equal(saved.intel[replace(loser)].method, "relay");
   assert.equal(saved.turns, first.turns);
-  assert.deepEqual({ ...saved.player, log: first.player.log }, first.player);
+  assert.deepEqual({ ...saved.player, log: first.player.log, logTimes: first.player.logTimes }, first.player);
 });
 
 test("only one competing fifth planet commits and its garrison stays separate", async (t) => {
@@ -1074,7 +1074,9 @@ test("a last stand cannot be forced or replayed and the yard charges for a lost 
   await act({ type: "ship", index: 1 });
   await act({ type: "jump", to: 4 });
   await act({ type: "jump", to: 9 });
-  db.prepare("UPDATE players SET ship=json_set(ship,'$.hull',1) WHERE name=?").run(account.name);
+  db.prepare("UPDATE players SET ship=json_set(ship,'$.hull',1,'$.fighters',0) WHERE name=?").run(
+    account.name,
+  );
   assert.equal((await attempt({ type: "fight" })).status, 400);
   const original = crypto.getRandomValues.bind(crypto);
   t.mock.method(crypto, "getRandomValues", (bytes) => (bytes.length === 1 ? bytes.fill(0) : original(bytes)));
@@ -1094,4 +1096,76 @@ test("a last stand cannot be forced or replayed and the yard charges for a lost 
   assert.equal(saved.player.ship, 1);
   assert.equal(saved.player.credits, credits - 1050);
   assert.deepEqual(saved.player.wrecks, []);
+});
+
+test("season change archives results privately, preserves login and codes, requires each pilot to explicitly acknowledge once", async (t) => {
+  const { db, ok, send, env } = service(t);
+  const a = await ok("/register", account),
+    b = await ok("/register", { ...account, name: "Orion" });
+  const old = await ok("/action", { version: 0, action: { type: "jump", to: 4 } }, a.token);
+  const secret = "Test mail stays private.";
+  await ok(
+    "/action",
+    {
+      version: 0,
+      action: { type: "social", op: "post", channel: "mail", to: a.name, text: secret + "宇".repeat(3900) },
+    },
+    b.token,
+  );
+  const digest = randomBytes(32).toString("hex");
+  db.prepare("UPDATE control SET digest=?").run(createHash("sha256").update(digest).digest("hex"));
+  const accounts = () => db.prepare("SELECT id,name,salt,verifier FROM players ORDER BY id").all();
+  const codes = () => db.prepare("SELECT * FROM recovery_codes ORDER BY pilot,digest").all();
+  const before = [accounts(), codes()];
+  const next = await ok("/control/reset", { season: 1, confirm: "RESET 1" }, digest);
+  assert.equal(next.season, 2);
+  assert.equal(next.pilots, 2);
+  assert.deepEqual([accounts(), codes()], before);
+  assert.ok(db.prepare("SELECT world FROM season_archive WHERE season=1").get().world.includes(secret));
+  assert.equal(db.prepare("SELECT count(*) n FROM pilot_archive WHERE season=1").get().n, 2);
+  assert.equal((await send("/history")).status, 401);
+  const { seasons } = await ok("/history", undefined, a.token);
+  assert.equal(seasons.length, 1);
+  assert.deepEqual(Object.keys(seasons[0]).sort(), [
+    "colonies",
+    "ended",
+    "outposts",
+    "pilots",
+    "season",
+    "standings",
+    "started",
+  ]);
+  assert.deepEqual(seasons[0].standings[0], {
+    season: 1,
+    name: a.name,
+    credits: old.player.credits,
+    mapped: old.player.mapped.length,
+  });
+  assert.ok(!JSON.stringify(seasons).includes(secret));
+  const fresh = await ok("/state", undefined, a.token);
+  assert.equal(fresh.season, 2);
+  assert.equal(fresh.player.sector, 1);
+  assert.equal(fresh.player.briefed, undefined);
+  assert.deepEqual(fresh.social.messages, []);
+  assert.equal(
+    (await send("/action", { version: old.version, action: { type: "jump", to: 8 } }, a.token)).status,
+    409,
+  );
+  const ack = { version: fresh.version, action: { type: "acknowledge", season: 2 } };
+  assert.equal(
+    (await send("/action", { ...ack, action: { ...ack.action, season: 1 } }, a.token)).status,
+    400,
+  );
+  const noted = await ok("/action", ack, a.token);
+  assert.equal(noted.turns, 96);
+  assert.deepEqual(noted.player, { ...fresh.player, briefed: 2 });
+  assert.equal((await ok("/login", account)).player.briefed, 2);
+  assert.equal((await ok("/state", undefined, b.token)).player.briefed, undefined);
+  assert.equal((await send("/control/reset", { season: 1, confirm: "RESET 1" }, digest)).status, 409);
+  env.CLIENT_RELEASE = "2";
+  assert.equal((await send("/action", ack, a.token)).status, 409);
+  const req = new Request("https://game.test/state?release=2", {
+    headers: { Origin: site, Authorization: "Bearer " + a.token },
+  });
+  assert.equal((await worker.fetch(req, env)).status, 200);
 });

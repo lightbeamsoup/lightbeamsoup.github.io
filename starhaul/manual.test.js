@@ -37,7 +37,7 @@ test("service directions use only charted sectors and never move a pilot", () =>
   }
   state.player.sector = 6;
   const before = structuredClone(state);
-  assert.deepEqual(serviceDestination(state, "yard"), { id: 2, here: false, label: "Cinder #2 · 1 jump" });
+  assert.deepEqual(serviceDestination(state, "yard"), { id: 1, here: false, label: "Haven #1 · 2 jumps" });
   assert.match(routeLink(state, "base"), /data-do="sector-1".*Haven #1 · 2 jumps/);
   assert.deepEqual(state, before);
   const isolated = { ...state, chart: [6] };
@@ -55,7 +55,7 @@ test("sensor instructions lead to the right shop and supply previews respect por
   assert.match(stockPanel(state), /data-do="stock-fighters-1"/);
   state.player.sector = 2;
   assert.doesNotMatch(stockPanel(state), /data-do="(stock-|torpedo)/);
-  assert.match(stockPanel(state), /350 cr each/);
+  assert.match(stockPanel(state), /40 cr each/);
 });
 
 test("the first-flight example pays the advertised payout with normal market and delivery rules", () => {

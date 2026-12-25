@@ -4,17 +4,16 @@ import {
   apply,
   daily,
   dayOf,
-  fuelCost,
+  probePath,
   hasPort,
   newPlayer,
   newWorld,
-  resupplyCost,
   scannerPrice,
   sectors,
   turnsLeft,
   view,
 } from "./game.js";
-import { checkService, port, rescueCost } from "./ports.js?v=7";
+import { checkService, port, deepDock, serviceAt, setChartDock } from "./ports.js?v=10";
 
 const now = Date.UTC(2030, 1, 1);
 const flight = (sector, fields = {}) => {
@@ -24,16 +23,23 @@ const flight = (sector, fields = {}) => {
   return { p, w, act };
 };
 
-test("specialists divide services, with fuel, repair and trade at every port", () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(port), ["hub", "yard", "trade", "base", "trade", null, "trade"]);
+test("specialists divide services, with repair and trade at every port", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(port), [
+    "hub",
+    "trade",
+    "trade",
+    "base",
+    "trade",
+    null,
+    "trade",
+  ]);
   for (const { id } of sectors.slice(1)) {
     const kind = port(id);
     assert.equal(!!kind, hasPort(id));
     for (const [type, allowed] of [
-      ["refuel", !!kind],
       ["repair", !!kind],
-      ["ship", kind === "hub" || kind === "yard"],
-      ["upgrade", kind === "hub" || kind === "yard"],
+      ["ship", kind === "hub"],
+      ["upgrade", kind === "hub"],
       ["torpedo", kind === "hub" || kind === "base"],
       ["stock", kind === "hub" || kind === "base"],
     ]) {
@@ -42,10 +48,9 @@ test("specialists divide services, with fuel, repair and trade at every port", (
     }
   }
   for (const id of [1, 2, 3, 4]) {
-    const { p, w, act } = flight(id, { fuel: 25, hull: 39 });
-    act("refuel");
+    const { p, w, act } = flight(id, { hull: 39 });
     act("repair");
-    assert.deepEqual([p.fuel, p.hull], [100, 100]);
+    assert.equal(p.hull, 100);
     const market = view(p, w, now).markets[id];
     const good = market.findIndex((item) => item.buy !== null);
     const item = market[good];
@@ -55,25 +60,22 @@ test("specialists divide services, with fuel, repair and trade at every port", (
 });
 
 test("no ship transfers or scanner fittings outside a yard, no military orders outside a base", () => {
-  for (const id of [2, 3, 4, 6]) {
-    const { p, w, act } = flight(id, { fuel: 0, hull: 78, hangar: [0, 1] });
+  for (const id of [2, 3, 4, 6, 14]) {
+    const { p, w, act } = flight(id, { hull: 78, hangar: [0, 1] });
     const before = structuredClone([p, w]);
-    if (id !== 2) {
-      assert.throws(() => act("ship", { index: 1 }), /shipyard/);
-      assert.throws(() => act("upgrade", { part: "scanner" }), /shipyard/);
-      assert.throws(() => act("upgrade", { part: "drive" }), /shipyard/);
-    }
+    assert.throws(() => act("ship", { index: 1 }), /shipyard/);
+    assert.throws(() => act("upgrade", { part: "scanner" }), /shipyard/);
+    assert.throws(() => act("upgrade", { part: "drive" }), /shipyard/);
     if (id !== 4) {
       assert.throws(() => act("torpedo"), /base/);
       assert.throws(() => act("stock", { unit: "probes", qty: 1 }), /base/);
     }
-    if (id === 6) {
-      assert.throws(() => act("refuel"), /port/);
+    if (!hasPort(id)) {
       assert.throws(() => act("repair"), /port/);
     }
     assert.deepEqual([p, w], before);
   }
-  const { p, act } = flight(2, { credits: scannerPrice });
+  const { p, act } = flight(1, { credits: scannerPrice });
   act("upgrade", { part: "scanner" });
   assert.equal(p.scanner, true);
   assert.equal(p.credits, 0);
@@ -82,7 +84,7 @@ test("no ship transfers or scanner fittings outside a yard, no military orders o
 
 test("military stock charges only the listed price and enforces each cargo limit", () => {
   for (const [unit, price, cap] of [
-    ["fighters", 350, 12],
+    ["fighters", 40, 60],
     ["mines", 40, 12],
     ["bombs", 6000, 3],
     ["probes", 250, 8],
@@ -106,31 +108,76 @@ test("military stock charges only the listed price and enforces each cargo limit
   assert.equal(p.credits, 5999);
 });
 
-test("emergency fuel fills exactly a single jump, caps payment and never buys turns", () => {
-  for (const id of [1, 6, 9])
-    for (const credits of [0, 1, 50, 450, 500, 10000]) {
-      const { p, act } = flight(id, { credits, fuel: 2, day: dayOf(now), spent: daily });
-      const missing = fuelCost(p) - p.fuel;
-      if (hasPort(id) && credits >= resupplyCost(p)) {
-        assert.equal(rescueCost(p), null);
-        assert.throws(() => act("rescue"));
-        continue;
-      }
-      const price = Math.min(credits, missing * 5 + (hasPort(id) ? 0 : 100));
-      assert.equal(rescueCost(p), price);
-      act("rescue", { qty: 100, cost: 0 });
-      assert.equal(p.fuel, fuelCost(p));
-      assert.equal(p.credits, credits - price);
-      assert.equal(turnsLeft(p, now), 0);
-      assert.equal(rescueCost(p), null);
-      assert.throws(() => act("rescue"));
-      assert.throws(() => act("jump", { to: sectors[id].links[0] }), /turns/);
-      assert.equal(p.fuel, fuelCost(p));
-    }
+test("a fresh galaxy has open dead ends and a sparse supply network", () => {
+  const counts = {};
+  for (const s of sectors.slice(1)) {
+    const kind = port(s.id) ?? s.kind;
+    counts[kind] = (counts[kind] ?? 0) + 1;
+    if (s.links.length === 1) assert.equal(kind, "empty");
+  }
+  assert.deepEqual(counts, { hub: 2, base: 12, trade: 242, belt: 128, empty: 640 });
+});
+
+test("only the actual second dock unlocks services regardless of remote charts or client state", () => {
+  const w1 = { ...newWorld(), dockSeed: 1 },
+    w2 = { ...newWorld(), dockSeed: 2 };
+  const first = deepDock(w1),
+    second = deepDock(w2);
+  assert.notEqual(first, second);
+  assert.equal(view(newPlayer(), w1, now).deepDock, null);
+  const p = { ...newPlayer(), sector: first, mapped: [1, first] };
+  assert.equal(view(p, w1, now).deepDock, first);
+  assert.equal(view(p, w2, now).deepDock, null);
+  const action = { type: "upgrade", part: "drive", deepDock: first };
+  try {
+    setChartDock(first);
+    assert.equal(port(first), "hub");
+    assert.equal(port(second), "trade");
+    assert.throws(() => apply(p, w2, action, now), /shipyard/);
+    setChartDock(null);
+    assert.equal(port(first), "trade");
+    apply(p, w1, action, now);
+    assert.equal(p.drive, 1);
+  } finally {
+    setChartDock(deepDock({}));
+  }
+  for (let dockSeed = 0; dockSeed < 128; dockSeed++) {
+    const dock = deepDock({ dockSeed });
+    assert.ok(dock >= 600);
+    assert.equal(serviceAt(dock, null), "trade");
+    assert.equal(view({ ...p, sector: dock }, w1, now).hostile, null);
+  }
+});
+
+test("broke pilots can travel at midnight with no tank, including when charting open space", () => {
+  for (const id of [1, 6, 9, 14]) {
+    const { p, w, act } = flight(id, { credits: 0, day: dayOf(now), spent: daily });
+    assert.equal("fuel" in p, false);
+    for (const type of ["refuel", "rescue"]) assert.throws(() => act(type));
+    const to = sectors[id].links[0];
+    assert.throws(() => act("jump", { to }), /turns/);
+    const tomorrow = now + 86400000;
+    apply(p, w, { type: "jump", to }, tomorrow);
+    assert.equal(p.sector, to);
+    assert.equal(turnsLeft(p, tomorrow), daily - 2);
+  }
+});
+
+test("each probe drive upgrade extends the launch limit by one ordinary jump", () => {
+  const { p, act } = flight(1, { credits: 28000, probes: 3 });
+  for (let i = 1; i <= 3; i++) {
+    const target = sectors.find((s) => s && probePath({ ...p, drive: i }, s.id).length === 5 + i).id;
+    assert.throws(() => act("probe", { to: target }), /jumps/);
+    act("upgrade", { part: "drive" });
+    act("probe", { to: target });
+    assert.ok(p.scouted.includes(target));
+    assert.equal(p.spent, i);
+    assert.equal(p.probes, 3 - i);
+  }
 });
 
 test("hull plating on an older ship reduces raider damage and caps at three levels", () => {
-  const { p, w, act } = flight(2, { credits: 28000 });
+  const { p, w, act } = flight(1, { credits: 28000, escort: false });
   delete p.plating;
   const damage = () => view({ ...p, sector: 9 }, w, now).hostile.damage;
   const original = damage();
@@ -140,7 +187,6 @@ test("hull plating on an older ship reduces raider damage and caps at three leve
   }
   assert.throws(() => act("upgrade", { part: "plating" }), /maximum/);
   assert.equal(p.credits, 0);
-  act("jump", { to: 1 });
   act("jump", { to: 4 });
   act("jump", { to: 9 });
   act("fight");

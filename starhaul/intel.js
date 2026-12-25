@@ -4,7 +4,8 @@ export function observe(world, id, now, method, directory, pilot, rules) {
   const { sectors, quotes, enemy, traffic, colonies, outpost } = rules;
   const seen = { mapped: [id] };
   const result = { at: now, method };
-  if (sectors[id].kind !== "belt") result.stock = quotes(world, id, now).map((q) => q.stock);
+  if (sectors[id].kind !== "belt" && sectors[id].kind !== "empty")
+    result.stock = quotes(world, id, now).map((q) => q.stock);
   const foe = enemy(id, { sector: 0, ship: 0 }, world, now);
   if (foe) result.enemy = foe.name;
   const pilots = directory.filter((p) => p.sector === id && p.name !== pilot).map((p) => p.name);

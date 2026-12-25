@@ -1,13 +1,14 @@
-// Run with node starhaul-service/industry-balance.mjs. Four pilots, one site,
-// three weeks. Fixed starting assets isolate differences in factory output.
+// Run with node starhaul-service/industry-balance.mjs [days=60]. Four pilots,
+// one site. Fixed starting assets isolate differences in factory output.
 import assert from "node:assert/strict";
 import { apply, newPlayer, newWorld, ships, view, turnsLeft } from "../starhaul/game.js";
 import { bombCost, bombForecast, bombTurns } from "../starhaul/defenses.js";
 
 const start = Date.UTC(2030, 0, 1),
   hour = 3600000,
-  days = 21,
+  days = Number(process.argv[2] || 60),
   sector = 8;
+assert.ok(days >= 3 && days <= 60 && days % 3 === 0, "Choose complete 72-hour cycles up to 60 days.");
 const names = ["Grove", "Hawk", "Swift", "Kite"];
 function run({
   hours = 8,
@@ -15,6 +16,7 @@ function run({
   attack = false,
   line = false,
   fortified = false,
+  force = false,
   citadel = 3,
 } = {}) {
   const w = newWorld();
@@ -30,11 +32,11 @@ function run({
   let now = start;
   const act = (i, a) => apply(players[i], w, a, now, names[i]);
   // Fly from Haven via the nearest military base. Preload the three pirates
-  // for a maximum of seven strikes in rotation. Unspent ordnance stays aboard.
+  // to capacity, then resupply at the same base as needed.
   for (const [i, p] of players.entries()) {
     act(i, { type: "jump", to: 4 });
     if (!i && fortified) {
-      act(i, { type: "stock", unit: "fighters", qty: 7 - p.fighters });
+      act(i, { type: "stock", unit: "fighters", qty: 35 - p.fighters });
       act(i, { type: "stock", unit: "mines", qty: 6 - p.mines });
     }
     if (i && attack) {
@@ -47,13 +49,14 @@ function run({
   act(0, { type: "found", name: "Grove" });
   Object.assign(w.planets[sector], { farms: 3, factories, citadel, population: 1000 });
   if (fortified) {
-    act(0, { type: "deploy", unit: "fighters", qty: 7 });
+    act(0, { type: "deploy", unit: "fighters", qty: 35 });
     act(0, { type: "deploy", unit: "mines", qty: 6 });
   }
   if (line) act(0, { type: "production", target: sector, enabled: true });
   const initial = players[0].credits;
   const colony = () => view(players[0], w, now, names[0]).planets[sector];
-  let strikes = 0,
+  let restocks = 0,
+    strikes = 0,
     locked = 0,
     intercepted = 0,
     repair = 0,
@@ -73,9 +76,17 @@ function run({
         assert.throws(fire, /protected/i);
         assert.equal(JSON.stringify([p, w]), before);
         locked++;
-      } else if (quote.blocked) {
+      } else if (quote.blocked && !force) {
         intercepted++;
       } else {
+        if (!p.bombs) {
+          const left = turnsLeft(p, now);
+          act(i, { type: "jump", to: 4 });
+          act(i, { type: "stock", unit: "bombs", qty: 3 });
+          act(i, { type: "jump", to: sector });
+          assert.equal(turnsLeft(p, now), left - 2 * ships[p.ship].turns);
+          restocks++;
+        }
         const credits = p.credits,
           bombs = p.bombs,
           turns = turnsLeft(p, now);
@@ -104,9 +115,10 @@ function run({
   if (attack)
     assert.equal(
       players.slice(1).reduce((n, p) => n + p.bombs, 0),
-      9 - strikes,
+      9 + 3 * restocks - strikes,
     );
-  assert.ok(strikes <= 7);
+  assert.ok(strikes <= days / 3);
+  if (attack) assert.equal(strikes + locked + intercepted, days * 3);
   return {
     revenue: players[0].credits - initial,
     strikes,
@@ -114,8 +126,10 @@ function run({
     intercepted,
     displaced,
     expense: strikes * bombCost + repair,
-    turns: strikes * bombTurns,
+    turns: strikes * bombTurns + restocks * 2 * ships[5].turns,
+    restocks,
     fighters: c.defense.fighters,
+    mines: c.defense.mines,
   };
 }
 const rows = [];
@@ -125,6 +139,7 @@ for (const [mode, opts] of Object.entries({
   "Citadel, 1 visit/day": { hours: 24 },
   "Building fighters": { line: true },
   "Full defenses": { fortified: true },
+  "Mine depletion": { fortified: true, force: true },
 })) {
   const base = run({ factories: 0, hours: opts.hours, citadel: opts.citadel });
   const peace = run(opts),
@@ -133,7 +148,8 @@ for (const [mode, opts] of Object.entries({
   const advantage = peace.revenue - base.revenue;
   assert.ok(war.revenue > base.revenue);
   assert.ok(war.expense >= lost);
-  assert.ok(!opts.fortified || !lost);
+  if (opts.fortified && !opts.force) assert.equal(lost, 0);
+  if (opts.force) assert.equal(war.mines, Math.max(6 - days / 3, 0));
   rows.push({
     mode,
     base: base.revenue,
@@ -146,7 +162,9 @@ for (const [mode, opts] of Object.entries({
     cooldowns: war.locked,
     deterred: war.intercepted,
     turns: war.turns,
+    restocks: war.restocks,
     fighters: war.fighters,
+    mines: war.mines,
   });
 }
 console.table(rows);

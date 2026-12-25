@@ -1,10 +1,10 @@
 import { region, wormhole } from "./regions.js";
-import { exportsAt } from "./commerce.js";
-import { observationLabel } from "./intel.js?v=9";
-import { fighterCap, escortPreview } from "./escorts.js";
-import { reclaimCost } from "./recovery-yard.js";
-import { wormholeIcon } from "./chart.js?v=9";
-import { fuelCost, goods, sectors, ships, lastStandTurns } from "./game.js?v=9";
+import { exportsAt } from "./commerce.js?v=10";
+import { observationLabel } from "./intel.js?v=10";
+import { fighterCap, fighterRating } from "./escorts.js?v=10";
+import { reclaimCost } from "./recovery-yard.js?v=10";
+import { wormholeIcon } from "./chart.js?v=10";
+import { hasPort, goods, sectors, ships, lastStandTurns } from "./game.js?v=10";
 import { button, go, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 
@@ -21,12 +21,7 @@ export function gatePanel(state, id) {
   const turns = ships[p.ship].turns + 1;
   const action =
     id === p.sector
-      ? button(
-          "wormhole-" + exit,
-          `Cross · ${fuelCost(p)} fuel · ${turns} turns`,
-          "secondary wide",
-          p.fuel < fuelCost(p) || state.turns < turns,
-        )
+      ? button("wormhole-" + exit, `Cross · ${turns} turns`, "secondary wide", state.turns < turns)
       : "";
   return `<section class="gate-card"><b>${wormholeIcon()} Wormhole to ${label} #${exit}</b>${action}</section>`;
 }
@@ -90,14 +85,61 @@ export function sources(state, good) {
 }
 
 export function escortPanel(p, atYard = false) {
-  const cap = fighterCap(p.ship);
-  const wing = escortPreview({ ...p, escort: true }, 100);
+  const cap = fighterCap(p.ship),
+    loaded = p.fighters ?? 0;
+  const auto = p.escort && !p.wing;
+  const order = p.escort ? (p.wing ? "Limit " + p.wing : "Auto") : "Off";
   return `<section class="flight-wing">
-   <div class="row"><div>${img("fighters")}<b>Escort · ${p.escort ? "On" : "Off"}</b></div>
-   ${button(p.escort ? "escort-off" : "escort-on", p.escort ? "Stand down" : "Use fighters", "secondary", !p.escort && !p.fighters)}</div>
-   <small>${p.fighters ?? 0} / ${cap} aboard · ${wing.launched} can launch · ${p.wear ?? 0}/50 wear</small>
-   ${atYard && p.reserveFighters ? button("reload", "Load reserves · " + p.reserveFighters + " stored", "secondary wide", p.fighters >= cap) : ""}
+   <div class="row"><div>${img("fighters")}<b>Escort · ${order}</b></div>
+   ${button(p.escort ? "escort-off" : "escort-on", p.escort ? "Stand down" : "Use fighters", "secondary", !p.escort && !loaded)}</div>
+   <small>${loaded} / ${cap} aboard · ${fighterRating(p)}% fighter rating</small>
+   ${
+     loaded
+       ? `<div class="wing-controls">
+    <label for="wing-limit">Launch limit</label>
+    <input type="number" inputmode="numeric" id="wing-limit" min="1" max="${loaded}" value="${Math.min(loaded, p.wing || loaded)}">
+    ${button("wing-set", "Set", "secondary")}
+    ${button("wing-0", "Auto", "secondary", auto)}
+   </div>`
+       : "<small>Bay empty. Load fighters at a military base, a star dock or your colony.</small>"
+   }
+   ${atYard && p.reserveFighters ? button("reload", "Load reserves · " + p.reserveFighters + " stored", "secondary wide", loaded >= cap) : ""}
  </section>`;
+}
+
+export function combatPanel(state) {
+  const foe = state.hostile,
+    p = state.player;
+  if (!foe) return "<p>Sector clear.</p>";
+  const e = foe.escort,
+    left = p.hull - foe.damage;
+  const safe = left > 0;
+  const hull = safe ? left + "%" : "Lethal";
+  const warning = e.through
+    ? `${e.through === 1 ? "1 fighter gets" : e.through + " fighters get"} through. Your hull guns return fire.`
+    : "All incoming fighters intercepted.";
+  return `<section class="battle">
+    <div class="duel">
+      <div>${img(ships[p.ship].asset)}<b>${ships[p.ship].name}</b><small>${e.launched} launching</small></div>
+      <span>VS</span>
+      <div>${img("raider")}<b>${foe.name}</b><small>${e.enemy} fighters</small></div>
+    </div>
+    <div class="battle-outcome">
+      <div><small>Interceptions</small><b>${e.intercepted} / ${e.enemy}</b></div>
+      <div><small>Fighters lost</small><b>${e.lost}</b></div>
+      <div><small>Hull after</small><b class="${safe ? "" : "danger"}">${hull}</b></div>
+    </div>
+    <p>${warning} ${foe.damage ? "Hull " + p.hull + "% → " + hull + " (−" + foe.damage + ")." : "Hull unharmed."}</p>
+    ${escortPanel(p)}
+    ${
+      safe
+        ? button("fight", "Fight · +" + money(foe.bounty) + " · +2 standing", "primary wide")
+        : button("ship", hasPort(p.sector) ? "Repair at port" : "Check ship & repairs", "primary wide")
+    }
+    ${button("evade", "Evade · " + (state.turns > 0 ? "1 turn" : money(Math.min(120, p.credits)) + " of decoys"), "secondary wide")}
+    ${safe ? "" : button("risk", "Review last stand · 50% ship loss", "wide danger", state.turns < lastStandTurns)}
+    <small>Winning clears this sector for 30 minutes. Evade to pass alone and keep your fighters, or jump away.</small>
+  </section>`;
 }
 export function shipButton(state, i, docked) {
   const p = state.player,
@@ -128,11 +170,12 @@ export function shipButton(state, i, docked) {
 export function riskPanel(state) {
   const p = state.player;
   const s = ships[p.ship],
-    fee = reclaimCost(s);
+    fee = reclaimCost(s),
+    lost = state.hostile.escort.lost;
   return `<div class="duel">${img(s.asset)}${img("raider")}</div>
  <h3 class="danger">50% chance of losing your ship</h3>
- <p>Spend ${lastStandTurns} turns. A win leaves you with 1 hull and earns ${money(state.hostile.bounty)}. Defeat destroys your ${s.name} and all freight. Colonists evacuate safely. You keep your credits, surviving equipment and colonies.</p>
- <p>After defeat you restart at Haven in a free Kestrel. ${fee ? "Reclaim your " + s.name + " at any shipyard for " + money(fee) + "." : ""}</p>
+ <p>Spend ${lastStandTurns} turns. ${lost ? "You lose " + lost + (lost === 1 ? " fighter" : " fighters") + " either way. " : ""}A win leaves you with 1 hull and earns ${money(state.hostile.bounty)}. Defeat destroys your ${s.name} and all freight. Colonists evacuate safely. You keep your credits, surviving equipment and colonies.</p>
+ <p>After defeat you restart at Haven in a free Kestrel. ${fee ? "Reclaim your " + s.name + " at either star dock for " + money(fee) + "." : ""}</p>
  ${button("combat", "Back to safer options", "secondary wide")}
  ${button("riskShip", "Risk my " + s.name + " · " + lastStandTurns + " turns", "wide danger", state.turns < lastStandTurns)}`;
 }

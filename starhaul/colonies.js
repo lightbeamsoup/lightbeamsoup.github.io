@@ -1,6 +1,7 @@
+import { withdrawal } from "./treasury.js?v=10";
 import { rollClass, growFood } from "./worlds.js?v=7";
-import { friendly } from "./social.js?v=7";
-import { defenses, equipment } from "./defenses.js?v=7";
+import { friendly } from "./social.js?v=10";
+import { defenses, fighterSlots } from "./defenses.js?v=10";
 import { freePlanetKey, planetKey, planetKeys } from "./planets.js?v=7";
 export { maxPlanets, planetKey, planetKeys, planetSector } from "./planets.js?v=7";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
@@ -34,21 +35,13 @@ export function buildCost(part, level) {
 }
 
 const capacity = (planet) => 250 * (1 + planet.farms);
-const fuelCapacity = (planet) => 100 * planet.citadel;
 const treasury = (planet) =>
   (planet.citadel === 3 ? 5200 : 400 + 500 * planet.citadel) + (planet.worldClass === "glacial" ? 250 : 0);
 const growth = (planet) => 2 + (planet.worldClass === "ocean" ? 3 : 2) * planet.farms;
-export const fighterWork = 200;
+export const fighterWork = 25;
 
-// The reserve is supplied by pilots. Keep enough aboard for a return jump.
-export function serviceTerms(planet, ship) {
-  const fuel = planet.fuel ?? 0;
-  return {
-    deposit: Math.max(0, Math.min(25, ship.fuel - 10, fuelCapacity(planet) - fuel)),
-    refill: Math.min(100 - ship.fuel, fuel),
-    repair: (100 - ship.hull) * 4,
-  };
-}
+// Citadels repair ships for half the public port price.
+export const citadelRepair = (ship) => (100 - ship.hull) * 4;
 
 // Production is split before the cash cap. A full garrison returns all
 // output to the treasury. Keep unfinished work when the line is paused.
@@ -56,7 +49,7 @@ export function output(c) {
   const bonus = c.worldClass === "forge" && c.factories ? 1 : 0;
   const base = 2 + Math.floor(c.population / 100) * (1 + 2 * c.factories + bonus);
   const gross = c.disruption > 0 ? Math.ceil(base / 2) : base;
-  const room = defenses(c).fighters < equipment.fighters.slots + c.citadel;
+  const room = defenses(c).fighters < fighterSlots(c);
   const work =
     c.assembling && c.factories && room
       ? Math.min(fighterWork - (c.work ?? 0), Math.max(1, Math.floor(gross / 4)))
@@ -66,6 +59,9 @@ export function output(c) {
 
 export function settle(stored, now) {
   const planet = { ...stored, worldClass: stored.worldClass ?? "temperate" };
+  // A previous solo season priced fighters at 200 units of work.
+  if (planet.work >= fighterWork)
+    planet.work = Math.min(fighterWork - 1, Math.floor((planet.work * fighterWork) / 200));
   let cycles = Math.max(0, Math.floor((now - planet.at) / cycleMs));
   planet.at += cycles * cycleMs;
 
@@ -109,8 +105,6 @@ export function planetView(p, w, now) {
         ...planet,
         defense: defenses(planet),
         capacity: capacity(planet),
-        fuel: planet.fuel ?? 0,
-        fuelCapacity: fuelCapacity(planet),
         treasury: treasury(planet),
         growth: growth(planet),
         income: output(planet).income,
@@ -174,27 +168,15 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   const planet = settle(w.planets[key], now);
   const owner = planet.owner === pilot;
   let message;
-  if (a.type === "storeFuel" || a.type === "takeFuel" || a.type === "fixHull") {
+  if (a.type === "fixHull") {
     check(owner || friendly(w, pilot, planet.owner), "Only founders and allies can use these services.");
     check(planet.citadel > 0, "Build a citadel first.");
-    const { deposit, refill, repair } = serviceTerms(planet, p);
-    if (a.type === "storeFuel") {
-      check(deposit > 0, "Check reserve capacity and keep 10 fuel on your ship.");
-      p.fuel -= deposit;
-      planet.fuel = (planet.fuel ?? 0) + deposit;
-      message = "Stored " + deposit + " fuel at " + planet.name + ".";
-    } else if (a.type === "takeFuel") {
-      check(refill > 0, "Reserve empty or your tank is full.");
-      planet.fuel -= refill;
-      p.fuel += refill;
-      message = "Loaded " + refill + " fuel from " + planet.name + ".";
-    } else {
-      check(repair > 0, "Hull is intact.");
-      check(p.credits >= repair, "Not enough credits to repair your hull.");
-      p.credits -= repair;
-      p.hull = 100;
-      message = "Hull repaired at " + planet.name + " for " + repair + " cr.";
-    }
+    const repair = citadelRepair(p);
+    check(repair > 0, "Hull is intact.");
+    check(p.credits >= repair, "Not enough credits to repair your hull.");
+    p.credits -= repair;
+    p.hull = 100;
+    message = "Hull repaired at " + planet.name + " for " + repair + " cr.";
   } else if (a.type === "harvest") {
     check(owner && a.target === id, "Only the founder can load provisions in orbit.");
     const qty = Math.min(planet.provisions ?? 0, hold - p.cargo.reduce((sum, x) => sum + x, 0));
@@ -255,8 +237,11 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   } else if (a.type === "collect") {
     check(owner, "Only the founder can collect this treasury.");
     check(planet.cash > 0, "The treasury is empty. Income arrives every 20 minutes.");
-    p.credits += planet.cash;
-    message = "Collected " + planet.cash + " cr from " + planet.name + ".";
+    const {net,fee,ledger} = withdrawal(p, planet.cash, now);
+    check(net>0, "Allow more income to accumulate before collecting.");
+    p.collections = ledger;
+    p.credits += net;
+    message = "Collected " + net + " cr from " + planet.name + "." + (fee ? " Administration cost "+fee+" cr." : "");
     planet.cash = 0;
   } else {
     throw new Error("Unknown colony command.");

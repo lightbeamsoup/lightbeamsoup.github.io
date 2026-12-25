@@ -13,7 +13,6 @@ function pilot() {
     torpedoes: 1,
     passengers: 0,
     credits: 12500,
-    fuel: 100,
     hull: 100,
     cargo: [4, 4, 2, 1],
   };
@@ -39,8 +38,6 @@ test("a Seed torpedo founds one shared planet outside the core using the server 
     population: 100,
     capacity: 250,
     cash: 0,
-    fuel: 0,
-    fuelCapacity: 0,
     treasury: 400,
     defense: { fighters: 0, mines: 0, protectedUntil: 0 },
     growth: 2,
@@ -200,40 +197,27 @@ test("landing checks remaining space after growth and preserves passengers on re
   assert.equal(p.credits, 12540);
 });
 
-test("citadel reserves use ship fuel, keep a jump in reserve and respect per-level capacity", () => {
+test("citadels repair at half price and no longer require a fuel reserve", () => {
   const { p, w, act, view } = colony();
-  const store = { type: "storeFuel", target: 8 };
-  const take = { type: "takeFuel", target: 8 };
-  assert.throws(() => act(store), /citadel/);
+  p.hull = 10;
+  assert.throws(() => act({ type: "fixHull" }), /citadel/);
   act({ type: "develop", part: "citadel" });
-  assert.throws(() => act(take), /empty/);
-  assert.equal(view(0).fuelCapacity, 100);
-  for (let i = 0; i < 4; i++) act(store);
-  assert.deepEqual([p.fuel, view(0).fuel], [10, 90]);
-  assert.throws(() => act(store), /reserve/);
-  p.fuel = 100;
-  act(store);
-  assert.deepEqual([p.fuel, view(0).fuel], [90, 100]);
-  assert.throws(() => act(store), /reserve/);
-  act(take);
-  assert.deepEqual([p.fuel, view(0).fuel], [100, 90]);
-  assert.throws(() => act(take), /full/);
-  p.cargo = [0, 0, 4, 2];
-  act({ type: "develop", part: "citadel" });
-  act({ type: "develop", part: "citadel" });
-  assert.equal(view(0).fuelCapacity, 300);
-  assert.equal(view(1e6).fuel, 90);
-  assert.equal(w.planets[8].fuel, 90);
+  const before = structuredClone([p, w]);
+  for (const type of ["storeFuel", "takeFuel"]) assert.throws(() => act({ type }), /Unknown/);
+  assert.deepEqual([p, w], before);
+  const credits = p.credits;
+  act({ type: "fixHull" });
+  assert.deepEqual([p.hull, p.credits], [100, credits - 360]);
+  assert.equal("fuel" in view(0), false);
 });
 
-test("only current friends can refuel and repair at another pilot's citadel", () => {
+test("only current friends can repair at another pilot's citadel", () => {
   const { p, w, act, view } = colony();
   act({ type: "develop", part: "citadel" });
-  act({ type: "storeFuel" });
-  const other = { ...pilot(), hull: 60, fuel: 5, credits: 159 };
+  const other = { ...pilot(), hull: 60, credits: 159 };
   const visit = (type) => planetAction(other, w, { type, planet: 8, owner: "Nova" }, start, "Jet");
   const before = structuredClone([w, p, other]);
-  for (const type of ["storeFuel", "takeFuel", "fixHull"]) assert.throws(() => visit(type), /allies/);
+  assert.throws(() => visit("fixHull"), /allies/);
   assert.deepEqual([w, p, other], before);
   w.social = {
     corps: [
@@ -241,10 +225,6 @@ test("only current friends can refuel and repair at another pilot's citadel", ()
       { id: 2, members: ["Jet"], allies: [1] },
     ],
   };
-  visit("takeFuel");
-  assert.deepEqual([other.fuel, view(0).fuel], [30, 0]);
-  visit("storeFuel");
-  assert.deepEqual([other.fuel, view(0).fuel], [10, 20]);
   assert.throws(() => visit("fixHull"), /credits/);
   assert.equal(other.hull, 60);
   other.credits++;
@@ -252,6 +232,5 @@ test("only current friends can refuel and repair at another pilot's citadel", ()
   assert.deepEqual([other.hull, other.credits], [100, 0]);
   assert.throws(() => visit("fixHull"), /intact/);
   w.social.corps[1].allies = [];
-  assert.throws(() => visit("takeFuel"), /allies/);
-  assert.equal(view(0).fuel, 20);
+  assert.throws(() => visit("fixHull"), /allies/);
 });

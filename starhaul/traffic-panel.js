@@ -1,4 +1,4 @@
-import { isLive } from "./intel.js?v=9";
+import { isLive } from "./intel.js?v=10";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";
 
@@ -16,7 +16,9 @@ export function trafficPanel(state, id) {
     const ready = local && !ship.claimed && p.cargo[good] >= qty;
     const action = ready ? "Sell" : local ? "Bring" : "Wants";
     const order = ship.claimed
-      ? "Order filled"
+      ? ship.filledAtPost
+        ? "Bought at trading post"
+        : "Order filled"
       : action + " " + qty + " × " + item + " · <strong>" + money(pay) + "</strong>";
     const detail =
       img(ship.asset) +

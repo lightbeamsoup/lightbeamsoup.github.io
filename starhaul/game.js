@@ -1,16 +1,16 @@
 import { coverageFor, switchRelay } from "./relays.js";
-import { escortPreview, resolveEscort, fighterCap, fitBay } from "./escorts.js";
+import { escortPreview, resolveEscort, fighterCap, fitBay, orderWing } from "./escorts.js?v=10";
 import { configureRegions, hasRaider, region, wormhole } from "./regions.js";
 import { fastestCourse } from "./courses.js";
-import { shipLoss, reclaimShip } from "./recovery-yard.js";
-import { demand, exportsAt, targetStock } from "./commerce.js";
-import { configurePorts, checkService, rescue } from "./ports.js?v=7";
+import { shipLoss, reclaimShip } from "./recovery-yard.js?v=10";
+import { demand, exportsAt, targetStock } from "./commerce.js?v=10";
+import { configurePorts, checkService, deepDock } from "./ports.js?v=10";
 import { planetKey } from "./planets.js?v=7";
-import { observe, sensorView } from "./intel.js?v=9";
-import { friendly, socialView, socialAction, updateChart } from "./social.js?v=7";
-import { outpostAction, outpostView } from "./outposts.js?v=9";
-import { contact, trafficView } from "./traffic.js?v=7";
-import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, recordPiracy } from "./careers.js?v=7";
+import { observe, sensorView } from "./intel.js?v=10";
+import { friendly, socialView, socialAction, updateChart } from "./social.js?v=10";
+import { outpostAction, outpostView } from "./outposts.js?v=10";
+import { contact, trafficView } from "./traffic.js?v=10";
+import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, convoyBounty, recordPiracy } from "./careers.js?v=10";
 import {
   equipment,
   unitCap,
@@ -20,8 +20,8 @@ import {
   raidTurns,
   bombTurns,
   bombCost,
-} from "./defenses.js?v=7";
-import { planetAction, planetView, settle } from "./colonies.js?v=7";
+} from "./defenses.js?v=10";
+import { planetAction, planetView, settle } from "./colonies.js?v=10";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -106,14 +106,13 @@ function distance(a, b) {
   return Math.hypot(sectors[a].x - sectors[b].x, sectors[a].y - sectors[b].y);
 }
 export const total = sectors.length - 1;
-export const hasPort = (id) => sectors[id].kind !== "belt";
+export const hasPort = (id) => sectors[id].kind !== "belt" && sectors[id].kind !== "empty";
 export const ships = [
   {
     name: "Kestrel",
     role: "Light trader",
     asset: "ship",
     hold: 30,
-    fuel: 5,
     cost: 0,
     berths: 20,
     turns: 2,
@@ -124,7 +123,6 @@ export const ships = [
     role: "Scout",
     asset: "scout",
     hold: 22,
-    fuel: 3,
     cost: 7000,
     berths: 10,
     turns: 1,
@@ -135,7 +133,6 @@ export const ships = [
     role: "Freighter",
     asset: "hauler",
     hold: 65,
-    fuel: 7,
     cost: 11800,
     berths: 60,
     turns: 3,
@@ -146,7 +143,6 @@ export const ships = [
     role: "Heavy cruiser",
     asset: "cruiser",
     hold: 80,
-    fuel: 4,
     cost: 45000,
     berths: 60,
     turns: 2,
@@ -157,7 +153,6 @@ export const ships = [
     role: "Patrol flagship",
     asset: "aurora",
     hold: 85,
-    fuel: 3,
     cost: 0,
     berths: 90,
     turns: 2,
@@ -170,7 +165,6 @@ export const ships = [
     asset: "revenant",
     raidBonus: 6,
     hold: 120,
-    fuel: 3,
     cost: 0,
     berths: 35,
     turns: 1,
@@ -178,23 +172,22 @@ export const ships = [
     rank: "Dreadlord",
   },
 ];
-export const fuelCost = (p) => Math.max(1, ships[p.ship].fuel - p.drive);
 export const cargoCount = (p) => p.cargo.reduce((a, b) => a + b, 0);
 export const capacity = (p) => ships[p.ship].hold + 10 * p.hold;
 export const upgrades = {
   hold: ["Cargo hold", "+10 cargo slots"],
-  drive: ["Jump drive", "−1 fuel per jump, minimum 1"],
-  plating: ["Hull plating", "−2 raider damage, minimum 5"],
+  drive: ["Probe drive", "+1 jump of probe range"],
+  plating: ["Hull plating", "+2 armor and +5% fighter rating"],
 };
 export const armor = (p, ship = ships[p.ship]) => ship.armor + 2 * (p.plating ?? 0);
 export const upgradeCost = (level) => 4000 * 2 ** level;
-export const resupplyCost = (p) => (100 - p.fuel) * 5;
-configurePorts(sectors, fuelCost, resupplyCost);
 configureRegions(sectors);
+configurePorts(sectors);
 export const scannerPrice = 4000;
 export const probeRange = 4;
+export const rangeFor = (p) => probeRange + (p.drive ?? 0);
 export const supplies = {
-  fighters: { label: "Fighters", price: equipment.fighters.cost, cap: unitCap },
+  fighters: { label: "Fighters", price: equipment.fighters.cost, cap: fighterCap(0) },
   mines: { label: "Mines", price: equipment.mines.cost, cap: unitCap },
   probes: { label: "Probes", price: 250, cap: 8 },
   bombs: { label: "Bombs", price: bombCost, cap: 3 },
@@ -205,7 +198,6 @@ export function newPlayer() {
   return {
     credits: 12500,
     sector: 1,
-    fuel: 100,
     cargo: [0, 0, 0, 0],
     hold: 0,
     drive: 0,
@@ -218,7 +210,9 @@ export function newPlayer() {
     ship: 0,
     hangar: [0],
     torpedoes: 1,
-    fighters: 2,
+    fighters: 20,
+    escort: true,
+    wing: 0,
     mines: 2,
     bombs: 0,
     probes: 1,
@@ -274,6 +268,7 @@ function market(world, id, now) {
 // Freight agents compete for scarce deliveries. A completed contract
 // leaves the board for everyone until the agent returns.
 export function contract(id, world, now) {
+  if (sectors[id].kind === "empty") return null;
   const names = [
     "Nia Vale",
     "Pax-9",
@@ -304,14 +299,14 @@ function raider(id, p, w, now) {
   if (!hasRaider(id) || (w.raids[id] || 0) > now || (id === p.sector && p.evaded)) return null;
   const tier = (id * 3) % 5;
   const hot = region(id).danger === "hot";
-  const incoming = Math.max(5, 24 + tier * 5 + (hot ? 6 : 0) - armor(p));
-  const escort = escortPreview(p, incoming);
+  const fighters = 8 + tier * 2 + (hot ? 2 : 0);
+  const escort = escortPreview(p, fighters * 3, armor(p));
   return {
     name: ["Ash Jackal", "Night Corsair", "Red Claw", "Void Wasp", "Ghost Talon"][tier],
-    incoming,
+    incoming: escort.incoming,
     escort,
     damage: escort.damage,
-    bounty: 580 + 100 * tier + (hot ? 250 : 0),
+    bounty: 783 + 135 * tier + (hot ? 250 : 0),
   };
 }
 const instruments = {
@@ -339,6 +334,7 @@ export function view(player, world, now, pilot = "Guest", directory = []) {
   const social = socialView(player, world, now, pilot);
   const coverage = coverageFor(player, world, pilot);
   const chart = knownChart(player, social, coverage);
+  const dock = deepDock(world);
   const sensors = sensorView(player, world, now, pilot, chart, social, directory, instruments, coverage);
   const { intel: privateRecords, relayArchive, relays, ...publicShip } = player;
   const sightings = new Map();
@@ -347,6 +343,7 @@ export function view(player, world, now, pilot = "Guest", directory = []) {
   return {
     player: publicShip,
     chart,
+    deepDock: chart.includes(dock) ? dock : null,
     social,
     ...sensors,
     coverage,
@@ -406,7 +403,7 @@ export function probePath(p, to) {
   let queue = [[p.sector]],
     seen = new Set([p.sector]);
   for (const path of queue) {
-    if (path.length > probeRange) break;
+    if (path.length > rangeFor(p)) break;
     for (const id of sectors[path.at(-1)].links) {
       if (seen.has(id)) continue;
       if (id === to) return [...path, id];
@@ -421,8 +418,10 @@ function runCommand(p, w, a, now, pilot, directory) {
   const id = p.sector;
   const here = sectors[id];
   const log = (message) => {
+    (p.logTimes ??= []).unshift(now);
+    if (p.logTimes.length > 60) p.logTimes.pop();
     p.log.unshift(message);
-    p.log.length = Math.min(30, p.log.length);
+    p.log.length = Math.min(60, p.log.length);
   };
   const announce = (text) => {
     w.bulletin ??= [];
@@ -436,11 +435,11 @@ function runCommand(p, w, a, now, pilot, directory) {
   const foe = raider(id, p, w, now);
   if (
     foe &&
-    !["social", "escort", "fight", "evade", "jump", "travel", "repair", "rescue", "refuel"].includes(a.type)
+    !["social", "escort", "fight", "evade", "jump", "travel", "repair"].includes(a.type)
   ) {
     throw Error("Hostile ship! Fight, evade or leave the sector.");
   }
-  checkService(id, a.type);
+  checkService(id, a.type, deepDock(w));
   switch (a.type) {
     case "relay": {
       switchRelay(p, w, pilot, a);
@@ -452,9 +451,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       break;
     }
     case "escort":
-      requireRule(typeof a.enabled === "boolean" && !!p.escort !== a.enabled, "Check your escort order.");
-      p.escort = a.enabled;
-      log(p.escort ? "Fighters will escort your ship in combat." : "Fighters standing by for deployment.");
+      log(orderWing(p, a.enabled, a.qty));
       break;
     case "reload": {
       const before = p.fighters ?? 0;
@@ -488,7 +485,7 @@ function runCommand(p, w, a, now, pilot, directory) {
         probing ? "Buy a probe at a military base." : "Install a scanner at a shipyard.",
       );
       const targets = probing ? probePath(p, a.to).slice(1) : here.links;
-      requireRule(targets.length, "Choose a different sector within " + probeRange + " jumps.");
+      requireRule(targets.length, "Choose a different sector within " + rangeFor(p) + " jumps.");
       const left = turnsLeft(p, now);
       requireRule(left > 0, "Out of turns. Your allowance resets at midnight UTC.");
       p.day = dayOf(now);
@@ -587,7 +584,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       p.spent = daily - turnsLeft(p, now) + 2;
       p.day = dayOf(now);
       if (a.type === "hunt") announce("collected the bounty on " + a.target + ".");
-      else if (career(w, pilot).bounty === 600) announce("raided a convoy and is now wanted.");
+      else if (career(w, pilot).bounty === convoyBounty) announce("raided a convoy and is now wanted.");
       log(message);
       break;
     }
@@ -629,21 +626,31 @@ function runCommand(p, w, a, now, pilot, directory) {
           foe.name +
           ". +" +
           foe.bounty +
-          (a.lastStand ? " cr. Last stand won with 1 hull remaining." : " cr, −" + foe.damage + " hull.") +
+          (a.lastStand ? " cr. Last stand won with 1 hull remaining." : foe.damage ? " cr, −" + foe.damage + " hull." : " cr, no hull damage.") +
           losses,
       );
       break;
     }
     case "evade": {
       requireRule(foe, "The raider has left.");
-      const loss = Math.min(120, p.credits);
-      p.credits -= loss;
+      const left = turnsLeft(p, now);
+      // A final jump can consume today's last turn. Decoys keep the pilot
+      // able to dock and restock without waiting for tomorrow's reset.
+      if (left > 0) {
+        p.spent = daily - left + 1;
+        p.day = dayOf(now);
+        log("Evaded " + foe.name + " in 1 turn. Fighters held back.");
+      } else {
+        const loss = Math.min(120, p.credits);
+        p.credits -= loss;
+        log("Evaded " + foe.name + " using " + loss + " cr of decoys.");
+      }
       p.evaded = true;
-      log("Evaded " + foe.name + " using " + loss + " cr of decoys.");
       break;
     }
     case "job": {
       const job = contract(id, w, now);
+      requireRule(job, "No freight agent in open space.");
       requireRule(!job.wait, "This contract was filled.");
       requireRule(p.cargo[job.good] >= job.qty, "Collect the requested cargo first.");
       p.cargo[job.good] -= job.qty;
@@ -661,8 +668,6 @@ function runCommand(p, w, a, now, pilot, directory) {
     case "harvest":
     case "production":
     case "develop":
-    case "storeFuel":
-    case "takeFuel":
     case "fixHull":
     case "collect": {
       const key = ["board", "disembark", "torpedo", "found"].includes(a.type) ? null : planetKey(p, w, a);
@@ -713,7 +718,6 @@ function runCommand(p, w, a, now, pilot, directory) {
           a.turns === cost && a.jumps === path.length - 1,
           "Route changed. Check the new flight plan.",
         );
-      requireRule(p.fuel >= (path.length - 1) * fuelCost(p), "Not enough fuel for this route.");
       requireRule(turnsLeft(p, now) >= cost, "Not enough turns for this route.");
       for (const to of path.slice(1)) {
         const type = wormhole(p.sector) === to ? "wormhole" : "jump";
@@ -728,13 +732,11 @@ function runCommand(p, w, a, now, pilot, directory) {
       if (crossing)
         requireRule(Number.isInteger(a.to) && wormhole(id) === a.to, "Choose the linked wormhole exit.");
       else requireRule(here.links.includes(a.to), "Choose a connected sector.");
-      requireRule(p.fuel >= fuelCost(p), "Refuel your ship before jumping.");
       const turns = ships[p.ship].turns + (crossing ? 1 : 0);
       requireRule(turnsLeft(p, now) >= turns, "Out of turns. Your allowance resets at midnight UTC.");
       p.spent = daily - turnsLeft(p, now) + turns;
       p.day = dayOf(now);
       p.evaded = false;
-      p.fuel -= fuelCost(p);
       p.sector = a.to;
       const dest = sectors[a.to];
       let message = (crossing ? "Crossed the wormhole to " : "Jumped to ") + dest.name + ".";
@@ -743,7 +745,7 @@ function runCommand(p, w, a, now, pilot, directory) {
         if (!p.mapped.includes(a.to)) p.mapped.push(a.to);
         const first = a.to > 7 && !w.claims[a.to];
         if (first) w.claims[a.to] = pilot;
-        const reward = first ? 1500 : 350;
+        const reward = !first ? 150 : hasPort(a.to) ? 1500 : dest.kind === "belt" ? 700 : 350;
         p.credits += reward;
         message += (first ? " First discovery!" : " Survey complete.") + " +" + reward + " cr";
         if (p.visited.length === total) {
@@ -797,18 +799,6 @@ function runCommand(p, w, a, now, pilot, directory) {
       );
       break;
     }
-    case "refuel": {
-      requireRule(p.fuel < 100, "Fuel tank is full.");
-      const cost = resupplyCost(p);
-      spend(cost);
-      p.fuel = 100;
-      log("Refueled for " + cost + " cr.");
-      break;
-    }
-    case "rescue": {
-      log(rescue(p));
-      break;
-    }
     case "upgrade": {
       if (a.part === "scanner") {
         requireRule(!p.scanner, "Scanner already installed.");
@@ -826,7 +816,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       break;
     }
     case "mine": {
-      requireRule(!hasPort(id), "Mining requires an asteroid belt.");
+      requireRule(here.kind === "belt", "Mining requires an asteroid belt.");
       requireRule(!(w.mines[id] > now), "This belt is regenerating.");
       requireRule(cargoCount(p) + 5 <= capacity(p), "Free up 5 cargo slots.");
       w.mines[id] = now + 120000;

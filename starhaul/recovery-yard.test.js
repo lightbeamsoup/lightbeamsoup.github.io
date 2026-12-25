@@ -4,12 +4,12 @@ import { newPlayer, ships } from "./game.js";
 import { reclaimCost, reclaimShip, shipLoss } from "./recovery-yard.js";
 
 test("a destroyed starter returns to Haven for free even on an older save with no credits", () => {
-  const p = { ...newPlayer(), sector: 9, hull: 0, fuel: 7, credits: 0 };
+  const p = { ...newPlayer(), sector: 9, hull: 0, credits: 0 };
   delete p.wrecks;
   const log = shipLoss(p, ships);
   assert.match(log, /Haven/);
   assert.doesNotMatch(log, /Reclaim/);
-  assert.deepEqual([p.ship, p.sector, p.hull, p.fuel, p.credits], [0, 1, 100, 100, 0]);
+  assert.deepEqual([p.ship, p.sector, p.hull, p.credits], [0, 1, 100, 0]);
   assert.deepEqual(p.hangar, [0]);
   assert.deepEqual(p.wrecks, []);
   assert.equal(reclaimCost(ships[0]), 0);
@@ -23,7 +23,6 @@ test("loss impounds only the active hull, clears freight and rescues passengers 
     wrecks: [3],
     sector: 9,
     hull: 4,
-    fuel: 31,
     cargo: [3, 4, 0, 2],
     passengers: 50,
     evaded: true,
@@ -54,7 +53,6 @@ test("loss impounds only the active hull, clears freight and rescues passengers 
     wrecks: [3, 2],
     sector: 1,
     hull: 100,
-    fuel: 100,
     cargo: [0, 0, 0, 0],
     passengers: 0,
     evaded: false,

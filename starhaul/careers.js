@@ -1,4 +1,4 @@
-import { escortPreview, resolveEscort } from "./escorts.js";
+import { escortPreview, resolveEscort } from "./escorts.js?v=10";
 
 // Reputation and bounties live in the shared world. The server supplies
 // canonical callsigns. Prefix keys so even "__proto__" is an ordinary pilot.
@@ -7,6 +7,8 @@ const ranks = {
   pirate: ["Raider", "Corsair", "Dreadlord"],
 };
 const elite = 100;
+export const convoyBounty = 750;
+export const convoyPay = 1400;
 const convoyDelay = 10 * 60_000;
 
 function key(name) {
@@ -83,7 +85,7 @@ function requireFrontier(p, damage) {
   if (!(p.hull > damage)) throw new Error("Repair your hull before engaging.");
 }
 
-export function recordPiracy(w, pilot, bounty = 600) {
+export function recordPiracy(w, pilot, bounty = convoyBounty) {
   const stats = advance(w, pilot, -1);
   stats.raids++;
   stats.bounty += bounty;
@@ -98,11 +100,13 @@ export function raid(p, w, now, pilot) {
   w.convoys ??= {};
   w.convoys[p.sector] = now + convoyDelay;
   p.hull -= preview.damage;
-  p.credits += 1200;
+  p.credits += convoyPay;
   return (
-    "Raided a convoy. +1,200 cr, −" +
-    preview.damage +
-    " hull. Bounty now " +
+    "Raided a convoy. +" +
+    convoyPay.toLocaleString("en-US") +
+    " cr, " +
+    (preview.damage ? "−" + preview.damage + " hull" : "no hull damage") +
+    ". Bounty now " +
     stats.bounty +
     " cr." +
     resolveEscort(p, preview)
@@ -126,6 +130,12 @@ export function hunt(p, w, now, pilot, target) {
   p.hull -= preview.damage;
   p.credits += prize;
   return (
-    "Captured " + target + ". +" + prize + " cr, −" + preview.damage + " hull." + resolveEscort(p, preview)
+    "Captured " +
+    target +
+    ". +" +
+    prize +
+    " cr, " +
+    (preview.damage ? "−" + preview.damage + " hull." : "no hull damage.") +
+    resolveEscort(p, preview)
   );
 }

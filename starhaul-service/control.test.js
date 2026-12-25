@@ -139,7 +139,9 @@ test("reset archives only game data, keeps credentials and sessions, and advance
   assert.equal(db.prepare("SELECT digest FROM control").get().digest, digest);
   const current = db.prepare("SELECT data,revision FROM world").get();
   assert.notEqual(current.revision, "revision-1");
-  assert.deepEqual(JSON.parse(current.data), newWorld());
+  const { dockSeed, ...clean } = JSON.parse(current.data);
+  assert.ok(Number.isInteger(dockSeed));
+  assert.deepEqual(clean, newWorld());
   const pilots = all("SELECT version,ship FROM players ORDER BY id");
   assert.deepEqual(
     pilots.map((p) => p.version),
@@ -163,7 +165,9 @@ test("simultaneous confirmations advance once, even before the first pilot regis
   assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
   assert.equal(attempts.find((r) => r.status === "rejected").reason.status, 409);
   assert.equal((await send()).season, 2);
-  assert.deepEqual(JSON.parse(db.prepare("SELECT data FROM world").get().data), newWorld());
+  const { dockSeed, ...clean } = JSON.parse(db.prepare("SELECT data FROM world").get().data);
+  assert.ok(Number.isInteger(dockSeed));
+  assert.deepEqual(clean, newWorld());
   assert.equal(db.prepare("SELECT count(*) n FROM season_archive").get().n, 1);
 });
 

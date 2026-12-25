@@ -4,7 +4,6 @@ import {
   apply,
   daily,
   dayOf,
-  fuelCost,
   newPlayer,
   newWorld,
   plotFlight,
@@ -36,7 +35,7 @@ const travel = (to, turns, jumps) => ({ type: "travel", via: true, to, turns, ju
 
 test("the first crossing charts the exit and pays once, even on return and replay", () => {
   const { p, w, act, state, reject } = flight();
-  const { credits, fuel, spent } = p;
+  const { credits, spent } = p;
   assert.deepEqual(plotFlight(p, 588).path, []);
   reject(travel(588, 3, 1));
   reject({ type: "probe", to: 588 });
@@ -54,40 +53,38 @@ test("the first crossing charts the exit and pays once, even on return and repla
   reject(travel(8, 3, 1));
   act(cross(588));
   assert.equal(p.credits, credits + 1500);
-  assert.equal(p.fuel, fuel - 3 * fuelCost(p));
+
   assert.equal(p.spent, spent + 9);
   assert.deepEqual(p.visited, [1, 4, 8, 588]);
 });
 
-test("every ship pays one jump of fuel and one extra turn in both directions at all gates", () => {
+test("every ship pays one ordinary jump plus one extra turn in both directions at all gates", () => {
   for (const ship of ships.keys())
     for (const id of all.filter(wormhole)) {
       const to = wormhole(id),
         turns = ships[ship].turns + 1,
         w = newWorld();
       const p = { ...newPlayer(), ship, sector: id, visited: [id], mapped: [id] };
-      const cost = fuelCost(p);
+
       apply(p, w, cross(to), now);
       assert.equal(p.sector, to);
-      assert.equal(p.fuel, 100 - cost);
+
       assert.equal(p.spent, turns);
       assert.equal(view(p, w, now).hostile, null);
       apply(p, w, travel(id, turns, 1), now);
       assert.equal(p.sector, id);
-      assert.equal(p.fuel, 100 - 2 * cost);
+
       assert.equal(p.spent, 2 * turns);
     }
 });
 
-test("a rescue cannot bypass the crossing surcharge or the daily turn limit", () => {
-  const { p, w, act, reject } = flight();
+test("an empty tank is irrelevant but crossing surcharges and daily turns always apply", () => {
+  const { p, w, reject } = flight();
   p.fuel = 0;
-  reject(cross(588), /fuel/);
   reject({ type: "rescue" });
   p.credits = 0;
   p.spent = daily - ships[p.ship].turns;
-  act({ type: "rescue" });
-  assert.equal(p.fuel, fuelCost(p));
+
   reject({ type: "rescue" });
   reject(cross(588), /turns/);
   p.spent = daily;
@@ -96,7 +93,6 @@ test("a rescue cannot bypass the crossing surcharge or the daily turn limit", ()
   apply(p, w, cross(588), tomorrow);
   assert.equal(p.day, dayOf(tomorrow));
   assert.equal(turnsLeft(p, tomorrow), daily - 3);
-  assert.equal(p.fuel, 0);
 });
 
 test("travel uses a scouted destination, rechecks the full cost and ignores an invented path", () => {
@@ -111,16 +107,13 @@ test("travel uses a scouted destination, rechecks the full cost and ignores an i
   reject({ ...trip, turns: 4 });
   reject({ ...trip, jumps: 1 });
   reject({ ...trip, turns: "5" });
-  p.fuel = 2 * fuelCost(p) - 1;
-  reject(trip, /fuel/);
-  p.fuel++;
   p.spent = daily - 4;
   reject(trip, /turns/);
   p.spent--;
   const cash = p.credits;
   act({ ...trip, path: [8, 589] });
   assert.equal(p.sector, 589);
-  assert.equal(p.fuel, 0);
+
   assert.equal(turnsLeft(p, now), 0);
   assert.equal(p.credits, cash + 1500);
   assert.ok(p.mapped.includes(589) && !p.scouted.includes(589));
@@ -144,11 +137,11 @@ test("a two-gate route rechecks shared access and preserves another pilot’s di
   social(first, "share", { enabled: false });
   reject(trip);
   social(first, "share", { enabled: true });
-  const { credits, fuel, spent } = p;
+  const { credits, spent } = p;
   act(trip);
   assert.equal(p.sector, 808);
-  assert.equal(p.credits, credits + 3 * 350);
-  assert.equal(p.fuel, fuel - 3 * fuelCost(p));
+  assert.equal(p.credits, credits + 3 * 150);
+
   assert.equal(p.spent, spent + 8);
   social(first, "share", { enabled: false });
   for (const id of [588, 589, 808]) {
@@ -161,14 +154,14 @@ test("a raider after a crossing stops travel and charges only completed legs", (
   const { p, act, state } = flight();
   act({ type: "probe", to: 10 });
   act(cross(588));
-  const { fuel, spent } = p;
+  const { spent } = p;
   assert.ok(p.scouted.includes(9) && !p.mapped.includes(9));
   assert.deepEqual(plotFlight(p, 10, state().chart), { path: [588, 8, 9, 10], turns: 7, crossings: 1 });
   act(travel(10, 7, 3));
   assert.ok(state().hostile);
   assert.equal(p.sector, 9);
   assert.equal(p.spent, spent + 5);
-  assert.equal(p.fuel, fuel - 2 * fuelCost(p));
+
   assert.ok(p.visited.includes(9) && !p.visited.includes(10));
 });
 
