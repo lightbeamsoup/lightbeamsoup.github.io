@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
@@ -6,7 +7,8 @@ import { sectors, ships } from "../starhaul/game.js";
 import { bombForecast } from "../starhaul/defenses.js";
 import worker from "./worker.js";
 
-const migration = readFileSync(new URL("./migrations/0001.sql", import.meta.url), "utf8");
+// Workers provides this operation on SubtleCrypto. Node exposes it separately.
+crypto.subtle.timingSafeEqual ??= timingSafeEqual;
 const site = "https://www.joshcodes.ai";
 const account = { name: "Nova_1", password: "quiet stars" };
 
@@ -15,8 +17,9 @@ const account = { name: "Nova_1", password: "quiet stars" };
 function service(t) {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
-  db.exec(migration);
-  db.exec(readFileSync(new URL("./migrations/0002.sql", import.meta.url), "utf8"));
+  for (const file of ["0001.sql", "0002.sql", "0003.sql"]) {
+    db.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), "utf8"));
+  }
   let blocked;
   const DB = {
     prepare(sql) {
@@ -653,4 +656,178 @@ test("a concurrent expulsion cannot be overwritten by a stale corporation post",
   assert.deepEqual(removed.social.messages, []);
   assert.equal((await attempt({ ...removed, token: member.token }, post)).status, 400);
   assert.equal((await state(owner)).social.messages.length, winner === member ? 1 : 0);
+});
+
+function recoveryFixture(t) {
+  const api = service(t);
+  const { db } = api;
+  const owner = randomBytes(32).toString("hex");
+  db.prepare("UPDATE control SET digest=? WHERE id=1").run(createHash("sha256").update(owner).digest("hex"));
+  const issue = { name: account.name, op: "issue", verified: true };
+  const reset = (code, password = "distant stars") => ({ name: account.name, password, code });
+  const snapshot = () => ({
+    accounts: db.prepare("SELECT * FROM players ORDER BY id").all(),
+    sessions: db.prepare("SELECT * FROM sessions ORDER BY digest").all(),
+    codes: db.prepare("SELECT * FROM recovery_codes ORDER BY digest").all(),
+    world: db.prepare("SELECT * FROM world").all(),
+  });
+  return { ...api, owner, issue, reset, snapshot };
+}
+
+function assertFreshCodes(result, old = []) {
+  assert.equal(result.name, account.name);
+  assert.equal(result.backupCodes.length, 5);
+  assert.equal(new Set(result.backupCodes).size, 5);
+  assert.ok(
+    result.backupCodes.every((code) => typeof code === "string" && code.length && !old.includes(code)),
+  );
+}
+
+test("backup codes appear once and rotation requires both a valid session and the current password", async (t) => {
+  const { ok, send, reset, snapshot, issue, owner } = recoveryFixture(t);
+  const created = await ok("/register", account);
+  assertFreshCodes(created);
+  const login = await ok("/login", account);
+  const current = await ok("/state", undefined, created.token);
+  assert.ok(!("backupCodes" in login || "backupCodes" in current));
+  const before = snapshot();
+  assert.equal(before.codes.length, 5);
+  assert.ok(before.codes.every((c) => c.kind === "backup"));
+  assert.ok(created.backupCodes.every((code) => !JSON.stringify(before).includes(code)));
+  const request = { password: account.password };
+  assert.equal((await send("/backup-codes", request)).status, 401);
+  assert.equal((await send("/backup-codes", { password: "wrong pass" }, created.token)).status, 401);
+  assert.deepEqual(snapshot(), before);
+  const rotated = await ok("/backup-codes", request, created.token);
+  assertFreshCodes(rotated, created.backupCodes);
+  assert.equal(snapshot().codes.length, 5);
+  assert.equal((await send("/recover", reset(created.backupCodes[0]))).status, 401);
+  await ok("/logout", undefined, created.token);
+  assert.equal((await send("/backup-codes", request, created.token)).status, 401);
+  const temporary = await ok("/control/recovery", issue, owner);
+  const recovered = await ok("/recover", reset(rotated.backupCodes[0]));
+  assertFreshCodes(recovered, rotated.backupCodes);
+  assert.equal((await send("/recover", reset(temporary.code))).status, 401);
+  assert.equal((await send("/recover", reset(rotated.backupCodes[1]))).status, 401);
+  assert.equal((await send("/state", undefined, login.token)).status, 401);
+});
+
+test("only the verified owner can issue or revoke a temporary code, and it expires after 15 minutes", async (t) => {
+  let now = Date.UTC(2030, 0, 1);
+  t.mock.method(Date, "now", () => now);
+  const { ok, send, owner, issue, reset, snapshot } = recoveryFixture(t);
+  const pilot = await ok("/register", account);
+  const before = snapshot();
+  for (const key of [null, pilot.token, randomBytes(32).toString("hex")])
+    assert.equal((await send("/control/recovery", issue, key)).status, 401);
+  for (const verified of [undefined, false, "true"])
+    assert.equal((await send("/control/recovery", { ...issue, verified }, owner)).status, 400);
+  assert.deepEqual(snapshot(), before);
+  const first = await ok("/control/recovery", issue, owner);
+  assert.equal(first.name, pilot.name);
+  assert.equal(typeof first.code, "string");
+  assert.equal(first.expires, now + 15 * 60000);
+  assert.ok(!JSON.stringify(snapshot()).includes(first.code));
+  const replacement = await ok("/control/recovery", issue, owner);
+  assert.notEqual(replacement.code, first.code);
+  assert.equal(snapshot().codes.filter((c) => c.kind === "owner").length, 1);
+  assert.equal((await send("/recover", reset(first.code))).status, 401);
+  const revoke = { ...issue, op: "revoke" };
+  assert.equal((await send("/control/recovery", revoke, pilot.token)).status, 401);
+  assert.deepEqual(await ok("/control/recovery", revoke, owner), { name: pilot.name, revoked: true });
+  assert.equal((await send("/recover", reset(replacement.code))).status, 401);
+  const last = await ok("/control/recovery", issue, owner);
+  now = last.expires;
+  assert.equal((await send("/recover", reset(last.code))).status, 401);
+  assert.deepEqual(
+    snapshot().codes.filter((c) => c.kind === "backup"),
+    before.codes,
+  );
+  assert.equal((await ok("/state", undefined, pilot.token)).name, pilot.name);
+});
+
+test("recovery preserves ships and other pilots while retiring all prior codes and sessions", async (t) => {
+  const { ok, send, owner, issue, reset, snapshot } = recoveryFixture(t);
+  const pilot = await ok("/register", account);
+  const second = await ok("/login", account);
+  const other = await ok("/register", { ...account, name: "Comet" });
+  const moved = await ok("/action", jump, pilot.token);
+  const { code } = await ok("/control/recovery", issue, owner);
+  const before = snapshot();
+  assert.equal((await send("/recover", reset(code, "short"))).status, 400);
+  assert.equal((await send("/recover", { ...reset(code), name: other.name })).status, 401);
+  assert.equal((await send("/recover", reset(other.backupCodes[0]))).status, 401);
+  assert.deepEqual(snapshot(), before);
+  const redemption = reset(code);
+  const recovered = await ok("/recover", redemption);
+  assertFreshCodes(recovered, pilot.backupCodes);
+  assert.ok(!("token" in recovered));
+  const after = snapshot();
+  assert.deepEqual(after.world, before.world);
+  assert.deepEqual(after.accounts[1], before.accounts[1]);
+  const otherCodes = (snapshot) => snapshot.codes.filter((c) => c.pilot === before.accounts[1].id);
+  assert.deepEqual(otherCodes(after), otherCodes(before));
+  assert.equal(after.accounts[0].id, before.accounts[0].id);
+  assert.equal(after.accounts[0].ship, before.accounts[0].ship);
+  assert.notEqual(after.accounts[0].salt, before.accounts[0].salt);
+  assert.notEqual(after.accounts[0].verifier, before.accounts[0].verifier);
+  assert.equal(after.sessions.length, 1);
+  assert.equal(after.sessions[0].pilot, after.accounts[1].id);
+  for (const token of [pilot.token, second.token])
+    assert.equal((await send("/state", undefined, token)).status, 401);
+  assert.equal((await send("/login", account)).status, 401);
+  for (const used of [code, ...pilot.backupCodes])
+    assert.equal((await send("/recover", reset(used, "yet another password"))).status, 401);
+  assert.deepEqual(snapshot(), after);
+  assert.equal((await ok("/state", undefined, other.token)).name, other.name);
+  const returned = await ok("/login", { name: pilot.name, password: redemption.password });
+  assert.deepEqual(returned.player, moved.player);
+  assert.ok(!("backupCodes" in returned));
+});
+
+test("concurrent recovery requests consume one code and only the winning password works", async (t) => {
+  const { ok, send, reset, race } = recoveryFixture(t);
+  const { backupCodes } = await ok("/register", account);
+  const requests = ["one new password", "a different password"].map((password) =>
+    reset(backupCodes[0], password),
+  );
+  race();
+  const results = await Promise.all(requests.map((body) => send("/recover", body)));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 401]);
+  for (const [i, result] of results.entries()) {
+    const login = await send("/login", { name: account.name, password: requests[i].password });
+    assert.equal(login.status, result.status);
+    if (result.status === 200) assertFreshCodes(result.body, backupCodes);
+    else assert.ok(!("backupCodes" in result.body));
+  }
+});
+
+test("a login verified before recovery cannot create a session after the password changes", async (t) => {
+  const { env, ok, send, reset, snapshot } = recoveryFixture(t);
+  const { backupCodes } = await ok("/register", account);
+  // Hold the login's session insert until after the reset revokes all sessions.
+  const ready = Promise.withResolvers(),
+    resume = Promise.withResolvers();
+  const commit = env.DB.batch.bind(env.DB);
+  t.mock.method(
+    env.DB,
+    "batch",
+    async (statements) => {
+      ready.resolve();
+      await resume.promise;
+      return commit(statements);
+    },
+    { times: 1 },
+  );
+  const pending = send("/login", account);
+  await ready.promise;
+  try {
+    await ok("/recover", reset(backupCodes[0]));
+  } finally {
+    resume.resolve();
+  }
+  const denied = await pending;
+  assert.equal(denied.status, 401);
+  assert.ok(!("token" in denied.body));
+  assert.equal(snapshot().sessions.length, 0);
 });

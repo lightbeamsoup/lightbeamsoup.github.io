@@ -40,6 +40,7 @@ import { icon } from "./icons.js";
 
 import { boardPanel, boardCommand, boardSubmit, boardReset, boardCommit, boardUnread } from "./board.js";
 import { planetIcon, playCreation } from "./creation.js";
+import { recoveryPanel, backupPanel, codesPanel, copyCodes } from "./recovery.js";
 import { worldClasses, worldType } from "./worlds.js";
 
 const apiHost = ["localhost", "127.0.0.1"].includes(location.hostname)
@@ -132,9 +133,11 @@ function notify(message) {
   el.classList.add("show");
   toastTimer = setTimeout(() => el.classList.remove("show"), 3300);
 }
+const accountScreens = ["recover", "backups", "codes", "login", "register"];
 function close() {
-  screen = "";
   document.body.append($("#notice"));
+  if (accountScreens.includes(screen)) modal.replaceChildren();
+  screen = "";
   modal.close();
   markActive();
 }
@@ -284,6 +287,9 @@ function select(id, focus = false) {
 async function api(path, body, session = token) {
   const res = await fetch(apiHost + "/" + path, {
     method: body ? "POST" : "GET",
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error",
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(session ? { Authorization: "Bearer " + session } : {}),
@@ -298,8 +304,10 @@ async function api(path, body, session = token) {
 function enter(next) {
   revision++;
   boardReset();
+  const previous = token;
   token = next?.token || null;
-  save(sessionKey, token);
+  // A stale tab may see a 401 after another tab has already logged back in.
+  if (token || previous === read(sessionKey)) save(sessionKey, token);
   state = next || offline();
   landing(!next);
   chosen = state.player.sector;
@@ -602,13 +610,13 @@ function planetPanel() {
 }
 function login(register) {
   return `<p>${register ? "Start a new pilot in the shared galaxy." : "Log in to trade, discover worlds and compete with other pilots."} Your solo flight stays on this device.</p>
-    <form id="auth">
+    <form id="auth" method="post">
       <label>Callsign<input name="name" required autocomplete="username" minlength="3" maxlength="16" placeholder="3–16 letters, digits, _ or -" spellcheck="false"></label>
       <label>Password<input name="password" type="password" required minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="${register ? "new-password" : "current-password"}"></label>
-      ${register ? '<p class="muted">Your callsign, sector and rank are visible to other pilots. Choose a unique password and save it. There is no email recovery.</p>' : ""}
+      ${register ? '<p class="muted">Your callsign, sector and rank are visible to other pilots. Save your password and the backup codes shown next. There is no email recovery.</p>' : ""}
       <p id="error" role="alert"></p>
       <button class="primary wide">${register ? "Create pilot" : "Log in"}</button>
-    </form>${button(register ? "login" : "register", register ? "Already a pilot? Log in" : "New pilot? Create account", "link wide")}`;
+    </form>${register ? "" : button("recover", "Forgot password?", "link wide")}${button(register ? "login" : "register", register ? "Already a pilot? Log in" : "New pilot? Create account", "link wide")}`;
 }
 function careerPanel() {
   const c = state.career,
@@ -681,6 +689,12 @@ function content() {
       return boardPanel(state);
     case "combat":
       return combat();
+    case "recover":
+      return recoveryPanel(!!token);
+    case "backups":
+      return backupPanel();
+    case "codes":
+      return codesPanel(!!token);
     case "login":
     case "register":
       return login(screen === "register");
@@ -711,7 +725,7 @@ function content() {
     case "profile":
       return `<div class="row balance">${token ? "Session " + state.season : "Solo mode"} <span>${p.visited.length} sectors visited</span></div>
       <p>${token ? "Your ship and chart are saved to your account." : "This flight saves locally. Create a pilot to enter the shared galaxy with a fresh ship."}</p>
-      ${token ? button("logout", "Log out", "secondary wide") : button("login", "Log in", "primary wide") + button("register", "Create pilot", "secondary wide") + button("title", "Title screen", "link wide")}`;
+      ${token ? button("backups", "Backup codes", "secondary wide") + button("recover", "Reset password", "secondary wide") + button("logout", "Log out", "link wide") : button("login", "Log in", "primary wide") + button("register", "Create pilot", "secondary wide") + button("title", "Title screen", "link wide")}`;
     case "contract":
       return `
       <div class="row agent">${img("npc" + ((p.sector - 1) % 4))}<div><b>${j.name}</b><small>Freight agent · ${sectors[p.sector].name}</small></div></div>
@@ -754,6 +768,9 @@ function show(next) {
     board: "Starhaul BBS",
     combat: "Raider encounter",
     login: "Pilot login",
+    recover: "Reset password",
+    backups: "Backup codes",
+    codes: "Save your backup codes",
     register: "Create pilot",
     trade: sectors[state.player.sector].name + " market",
     ship: "My ship",
@@ -781,6 +798,15 @@ async function handle(command) {
   if (busy) return;
   const [op, value] = command.split("-");
   const p = state.player;
+  if (command === "copyCodes") return copyCodes();
+  if (["recover", "backups", "login"].includes(command)) {
+    const name = token
+      ? state.name
+      : $("#code-pilot")?.textContent || $("#modal input[name=name]")?.value || "";
+    show(command);
+    $("#modal input[name=name]").value = name;
+    return;
+  }
   if (command === "solo") {
     landing(false);
     draw(true);
@@ -841,7 +867,6 @@ async function handle(command) {
   if (
     [
       "combat",
-      "login",
       "register",
       "trade",
       "profile",
@@ -939,7 +964,7 @@ async function handle(command) {
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-do]");
   if (btn) handle(btn.dataset.do);
-  else if (e.target === modal) {
+  else if (!busy && screen !== "codes" && e.target === modal) {
     const r = modal.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
   }
@@ -952,7 +977,10 @@ document.addEventListener("keydown", (e) => {
 });
 modal.addEventListener("cancel", (e) => {
   e.preventDefault();
-  close();
+  if (!busy) close();
+});
+window.addEventListener("pagehide", () => {
+  if (accountScreens.includes(screen)) close();
 });
 modal.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -966,18 +994,43 @@ modal.addEventListener("submit", async (e) => {
   if (e.target.id === "ferry-form")
     return action({ type: canBoard(state.player.sector) ? "board" : "land", qty: Number(data.qty) }, screen);
   if (e.target.id === "planet-form") return action({ type: "found", name: data.name }, "planet");
+  if (screen === "recover" && data.password !== data.confirm) {
+    $("#error").textContent = "The new passwords don’t match.";
+    return;
+  }
+  const mode = screen;
+  const submit = e.target.querySelector("button");
+  submit.disabled = true;
+  $("#error").textContent = "";
   busy = true;
-  e.submitter.disabled = true;
+  revision++;
   try {
-    const next = await api(screen, data, null);
-    enter(next);
-    notify("Welcome aboard, " + next.name + ".");
+    let result;
+    if (mode === "backups") result = await api("backup-codes", { password: data.password });
+    else if (mode === "recover") {
+      result = await api("recover", { name: data.name, code: data.code, password: data.password }, null);
+      enter();
+    } else {
+      result = await api(mode, data, null);
+      const { backupCodes, ...next } = result;
+      enter(next);
+      if (!backupCodes) notify("Welcome aboard, " + next.name + ".");
+    }
+    if (result.backupCodes) {
+      show("codes");
+      $("#code-pilot").textContent = result.name;
+      $("#backup-list").textContent = result.backupCodes.join("\n");
+    }
   } catch (err) {
     if ($("#error"))
-      $("#error").textContent = err.status ? err.message : "Could not connect. Please try again.";
+      $("#error").textContent = err.status
+        ? err.message
+        : mode === "recover"
+          ? "Connection lost. Try logging in with the new password before using another code."
+          : "Could not connect. Please try again.";
   } finally {
     busy = false;
-    e.submitter.disabled = false;
+    submit.disabled = false;
   }
 });
 $("#nav").innerHTML = nav

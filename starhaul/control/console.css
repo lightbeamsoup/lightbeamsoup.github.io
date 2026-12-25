@@ -107,6 +107,64 @@ hr {
 #start {
   margin: 2px 0;
 }
+#recovery {
+  margin-top: 26px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid #2b4963;
+  background: #111d33;
+  border-radius: 12px;
+}
+#recovery h3,
+#pilot-label,
+#issued-to {
+  color: var(--cyan);
+}
+#recovery-name {
+  margin-bottom: 0;
+  font: 500 16px var(--mono);
+}
+#recovery .check {
+  margin: 14px 0 18px;
+  overflow-wrap: anywhere;
+}
+#recovery .check input {
+  accent-color: var(--cyan);
+}
+.recovery-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.recovery-actions button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+#recovery-result {
+  border-top: 1px solid #2b4963;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+#recovery-code {
+  display: block;
+  user-select: all;
+  -webkit-user-select: all;
+  font: 500 clamp(16px, 4vw, 19px)/1.5 var(--mono);
+  text-align: center;
+  color: var(--mint);
+  background: #080e1e;
+  padding: 12px;
+  border: 1px solid #2b4963;
+  border-radius: 8px;
+}
+#recovery-status {
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+#recovery-status:empty {
+  margin: 0;
+}
 @media (max-width: 500px) {
   header .secondary {
     padding: 6px 8px;

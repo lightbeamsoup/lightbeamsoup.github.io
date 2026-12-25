@@ -23,11 +23,23 @@ npx wrangler d1 migrations apply starhaul --config starhaul-service/wrangler.jso
 npx wrangler deploy --config starhaul-service/wrangler.jsonc
 ```
 
-The Worker accepts the joshcodes origins. The production binding must keep LOCAL unset. The browser stores an opaque session token. The server stores its digest, expiring sessions after 30 days. Callsigns and ranks are public in-game. No email address or password reset service is used.
+The Worker accepts the joshcodes origins. The production binding must keep LOCAL unset. The browser stores an opaque session token. The server stores its digest, expiring sessions after 30 days. Callsigns and ranks are public in-game. Starhaul does not collect email addresses. Recovery uses personal backup codes or a code from the game owner.
 
 Players send actions with a saved version. D1 commits the pilot and world in one conditional batch. A concurrent edit returns a conflict so the client can fetch new quotes. Bounty claims also require the wanted ship to be in the same frontier sector at commit, including when parked offline. The server uses UTC for daily turns, colony income and stock recovery.
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
+
+## Pilot recovery
+
+Apply migration `0003.sql` before deploying this Worker. It adds a table for recovery code digests and leaves existing pilots, sessions and game state untouched.
+
+- At registration and after each successful reset, save the five personal backup codes in a password manager. They appear once. A single code lets someone set a new password, so keep the entire set private.
+- Existing players who know their password can select their callsign, open **Backup codes** and confirm the password to generate a new set. Generating a set retires all earlier personal codes.
+- If locked out, choose **Log in → Forgot password?**. If still signed in, select your callsign and **Reset password**. Enter one code and a new password, save the replacement codes and log in again. Resetting signs that pilot out on all devices and retires all previous codes. Game progress stays intact.
+- Without a backup code, ask the owner privately. The owner should verify the person through a trusted channel outside the game. A callsign alone is public information. In the [owner console](https://www.joshcodes.ai/starhaul/control/), use **Pilot account recovery**, confirm the callsign and select **Issue code**. The owner can also issue a code for their own pilot. Deliver only the temporary code, never the owner key. Avoid posting it on the BBS.
+- Each owner-issued code expires after 15 minutes. Issuing another replaces the earlier temporary code for that callsign. **Clear display** hides it. **Revoke code** invalidates it. Issuing or revoking alone does not change the password or sign anyone out.
+
+The Worker checks the code, replaces the verifier, revokes sessions and rotates codes in a single conditional D1 batch. Codes never go in game logs, world saves or season archives. The universe reset is unrelated to login recovery.
 
 ## Corporations and the BBS
 

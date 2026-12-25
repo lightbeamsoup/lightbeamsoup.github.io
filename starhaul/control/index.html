@@ -12,7 +12,7 @@
     <title>Universe control · Starhaul</title>
     <link rel="icon" href="../assets/emblem.png" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="console.css" />
+    <link rel="stylesheet" href="console.css?v=2" />
   </head>
   <body>
     <header>
@@ -42,6 +42,49 @@
           <button type="button" class="secondary" id="update">Refresh</button>
         </div>
         <dl id="totals"></dl>
+        <form id="recovery" autocomplete="off" aria-labelledby="recovery-title">
+          <h3 id="recovery-title">Pilot account recovery</h3>
+          <p>
+            Issue a one-time password reset code for any pilot, including yourself. It lasts 15 minutes and
+            replaces any earlier owner-issued code for that pilot. The galaxy and pilot saves stay intact.
+          </p>
+          <label for="recovery-name">Pilot callsign</label>
+          <input
+            id="recovery-name"
+            type="text"
+            required
+            placeholder="Exact callsign"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            pattern="[A-Za-z0-9_\-]{3,16}"
+            title="Use 3–16 letters, numbers, dashes or underscores."
+          />
+          <label class="check">
+            <input type="checkbox" id="verified" required disabled />
+            <span
+              >I verified the identity of <b id="pilot-label">this pilot</b> privately or this is my own
+              callsign.</span
+            >
+          </label>
+          <div class="recovery-actions">
+            <button type="submit" class="primary" id="issue-code" disabled>Issue code</button>
+            <button type="submit" class="secondary" id="revoke-code" disabled>Revoke code</button>
+          </div>
+          <div id="recovery-result" hidden>
+            <p>One-time code for <b id="issued-to"></b> · Expires at <span id="expires-at"></span></p>
+            <code id="recovery-code" translate="no"></code>
+            <p>
+              Deliver the code privately to the verified pilot. Never share your owner key. Use
+              <b>Forgot password?</b> at login or <b>Reset password</b> in the pilot profile.
+            </p>
+            <div class="recovery-actions">
+              <button type="button" class="secondary" id="copy-code">Copy code</button>
+              <button type="button" class="secondary" id="clear-code">Clear display</button>
+            </div>
+          </div>
+          <p id="recovery-status" role="status"></p>
+        </form>
         <hr />
         <h3>Archived sessions</h3>
         <div id="history"></div>
@@ -73,6 +116,6 @@
         </form>
       </section>
     </main>
-    <script type="module" src="console.js"></script>
+    <script type="module" src="console.js?v=2"></script>
   </body>
 </html>

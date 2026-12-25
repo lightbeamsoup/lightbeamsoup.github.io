@@ -1,3 +1,4 @@
+import { ownerRecovery } from "./accounts.js";
 import { newPlayer, newWorld } from "../starhaul/game.js";
 
 function fail(status, message) {
@@ -78,6 +79,7 @@ export async function control(request, env, path, body) {
   const db = env.DB;
   const digest = await authorize(request, db);
   const now = Date.now();
+  if (request.method === "POST" && path === "/control/recovery") return ownerRecovery(db, digest, body);
   let row;
   if (request.method === "GET" && path === "/control") {
     row = await summary(db, now).first();

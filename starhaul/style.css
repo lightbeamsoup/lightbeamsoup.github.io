@@ -1779,3 +1779,21 @@ nav button.unread::after {
   left: calc(50% - 12px);
   bottom: calc(50% + 58px * var(--unit));
 }
+#backup-list {
+  color: var(--mint);
+  text-align: center;
+  background: #090e21;
+  border: 1px dashed #38536a;
+  border-radius: 10px;
+  padding: 13px 3px;
+  font: 500 clamp(11px, 3.85vw, 16px) / 2 var(--mono);
+  user-select: all;
+  overflow-x: auto;
+}
+#copy-status {
+  color: var(--mint);
+}
+#recover input[readonly],
+#backups input[readonly] {
+  color: var(--cyan);
+}

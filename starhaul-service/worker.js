@@ -1,22 +1,10 @@
 import { control } from "./control.js";
-import { apply, newPlayer, newWorld, view } from "../starhaul/game.js";
+import { apply, view } from "../starhaul/game.js";
+import { GameError, digest, callsign, authenticate, recover, replaceCodes } from "./accounts.js";
 
 const SITES = new Set(["https://www.joshcodes.ai", "https://joshcodes.ai"]);
-const SESSION_MS = 30 * 86400000;
 const ONLINE_MS = 75000;
 const MAX_BYTES = 4096;
-const encode = (text) => new TextEncoder().encode(text);
-const base64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
-const random = (size) => base64(crypto.getRandomValues(new Uint8Array(size)));
-const digest = async (token) => base64(await crypto.subtle.digest("SHA-256", encode(token)));
-
-class GameError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
-
 async function readJson(request) {
   if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json")
     throw new GameError(415, "Expected a JSON request.");
@@ -45,69 +33,6 @@ async function readJson(request) {
 async function limit(binding, key) {
   const { success } = await binding.limit({ key });
   if (!success) throw new GameError(429, "Too many requests. Try again in a minute.");
-}
-
-// Use native HMAC verification with a non-extractable, password-derived key.
-// 100,000 iterations is the per-call PBKDF2 limit in Workers.
-const checkText = encode("starhaul-v1");
-async function passwordKey(password, salt) {
-  const key = await crypto.subtle.importKey("raw", encode(password), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", hash: "SHA-256", iterations: 100000, salt: encode(salt) },
-    key,
-    { name: "HMAC", hash: "SHA-256", length: 256 },
-    false,
-    ["sign", "verify"],
-  );
-}
-
-async function authenticate(env, request, register) {
-  const { DB } = env;
-  const body = await readJson(request);
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  if (!/^[A-Za-z0-9_-]{3,16}$/.test(name))
-    throw new GameError(400, "Use 3–16 letters, numbers, dashes or underscores for your callsign.");
-  const { password } = body;
-  if (typeof password !== "string" || password.length < 8 || password.length > 128)
-    throw new GameError(400, "Use a password of 8–128 characters.");
-
-  let pilot;
-  if (register) {
-    const salt = random(16);
-    const key = await passwordKey(password, salt);
-    const verifier = base64(await crypto.subtle.sign("HMAC", key, checkText));
-    pilot = await DB.prepare(
-      "INSERT INTO players(name,salt,verifier,ship) VALUES(?,?,?,?) ON CONFLICT(name) DO NOTHING RETURNING id",
-    )
-      .bind(name, salt, verifier, JSON.stringify(newPlayer()))
-      .first();
-    if (!pilot) throw new GameError(409, "That callsign is taken.");
-  } else {
-    await limit(env.AUTH_LIMIT, "name:" + name.toLowerCase());
-    pilot = await DB.prepare("SELECT id,salt,verifier FROM players WHERE name=?").bind(name).first();
-    const key = await passwordKey(password, pilot?.salt ?? random(16));
-    const expected = Uint8Array.from(atob(pilot?.verifier ?? random(32)), (c) => c.charCodeAt(0));
-    const valid = await crypto.subtle.verify("HMAC", key, expected, checkText);
-    if (!valid || !pilot) throw new GameError(401, "Incorrect callsign or password.");
-  }
-
-  const now = Date.now();
-  const token = random(32);
-  const hash = await digest(token);
-  await DB.batch([
-    DB.prepare("INSERT OR IGNORE INTO world(id,data,revision) VALUES(1,?,?)").bind(
-      JSON.stringify(newWorld()),
-      crypto.randomUUID(),
-    ),
-    DB.prepare("DELETE FROM sessions WHERE expires<=?").bind(now),
-    DB.prepare("INSERT INTO sessions(digest,pilot,expires,seen) VALUES(?,?,?,?)").bind(
-      hash,
-      pilot.id,
-      now + SESSION_MS,
-      now,
-    ),
-  ]);
-  return { token, ...(await state(DB, hash)) };
 }
 
 const snapshot = (db, hash, now) =>
@@ -235,7 +160,7 @@ async function act(db, hash, body) {
 async function route(request, env, path) {
   const { method, headers } = request;
   const ip = headers.get("CF-Connecting-IP") || "local";
-  if (path === "/control" || path === "/control/reset") {
+  if (["/control", "/control/reset", "/control/recovery"].includes(path)) {
     await limit(env.AUTH_LIMIT, "owner:" + ip);
     const body = method === "POST" ? await readJson(request) : null;
     try {
@@ -249,17 +174,33 @@ async function route(request, env, path) {
     await env.DB.prepare("SELECT id FROM world LIMIT 1").first();
     return { ok: true };
   }
-  if (method === "POST" && (path === "/register" || path === "/login")) {
+  if (method === "POST" && ["/register", "/login", "/recover"].includes(path)) {
     await limit(env.AUTH_LIMIT, "ip:" + ip);
-    return authenticate(env, request, path === "/register");
+    const body = await readJson(request);
+    const name = callsign(body.name);
+    if (path !== "/register") await limit(env.AUTH_LIMIT, "name:" + name.toLowerCase());
+    if (path === "/recover") return recover(env.DB, name, body);
+    const { hash, ...login } = await authenticate(env.DB, name, body.password, path === "/register");
+    return { ...login, ...(await state(env.DB, hash)) };
   }
-  if (path === "/state" ? method !== "GET" : method !== "POST" || !["/action", "/logout"].includes(path))
+  if (
+    path === "/state"
+      ? method !== "GET"
+      : method !== "POST" || !["/action", "/logout", "/backup-codes"].includes(path)
+  )
     throw new GameError(404, "Unknown route.");
 
   const token = headers.get("Authorization")?.match(/^Bearer ([A-Za-z0-9+/]{43}=)$/)?.[1];
   if (!token) throw new GameError(401, "Sign in to play.");
   const hash = await digest(token);
   if (path === "/state") return state(env.DB, hash);
+  if (path === "/backup-codes") {
+    await limit(env.AUTH_LIMIT, "ip:" + ip);
+    const { password } = await readJson(request);
+    return replaceCodes(env.DB, hash, password, (name) =>
+      limit(env.AUTH_LIMIT, "name:" + name.toLowerCase()),
+    );
+  }
   await limit(env.WRITE_LIMIT, "ip:" + ip);
   if (path === "/logout") {
     await env.DB.prepare("DELETE FROM sessions WHERE digest=?").bind(hash).run();
