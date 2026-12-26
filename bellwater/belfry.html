@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10282b">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="bell.svg" type="image/svg+xml">
   <link rel="manifest" href="game.webmanifest">
+  <link rel="icon" href="bell.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="belfry.css">
   <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="powerhouse.css">
+  <link rel="stylesheet" href="belfry.css?v=3">
   <script type="module" src="shell.js"></script>
 </head>
 <body>
@@ -21,42 +22,87 @@
       <button id="help" aria-label="Field guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Field guide</button>
       <button id="screen" aria-label="Full screen"></button>
     </header>
-    <div id="stage">
-      <div id="bay">
-        <div id="picture">
-          <canvas width="384" height="180" role="img" aria-label="Sunlight on a flooded belfry"></canvas>
-          <div id="mark" hidden><span></span></div>
+    <div id="stage" data-mode="kit">
+      <div id="battlefield">
+        <div id="place">
+          <div class="eyebrow">Expedition I · Low tide</div>
+          <h2>The Drowned Belfry</h2>
         </div>
-        <div id="lanes" hidden></div>
-        <div id="notes"></div>
-        <p id="brief"><b>Back in Bellwater</b> · The keeper can patrol the new landing, or the brass ring can frame a lamp. Both plans recover the gears.</p>
+        <div id="meters" hidden>
+          <div class="meter">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 3 9 0 12 7c4-7 15-4 9 5Z" fill="currentColor"/></svg>Skiff <strong id="health"></strong></div>
+            <progress id="life" aria-label="Skiff health"></progress>
+          </div>
+          <div class="meter">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 3-3 5 5-3 3m2-6 3-3 5 5-3 3M4 10a6 6 0 0 0 9 9l2-2M20 14a6 6 0 0 0-9-9L9 7"/></svg>Freed <strong id="percent"></strong></div>
+            <progress id="work" aria-label="Progress freeing the keeper"></progress>
+          </div>
+          <button id="pause">Pause</button>
+        </div>
+        <div id="arena">
+          <div id="view">
+            <canvas width="384" height="180" id="hall" role="img" aria-label="A giant crab guards a sunken bell tower. Mara and Orin approach in their skiff."></canvas>
+            <button data-spot="rune" aria-label="Inspect the steps"></button>
+            <button data-spot="chain" aria-label="Inspect the ferry chain"></button>
+            <button data-spot="sign" aria-label="Inspect the wooden sign"></button>
+            <button data-target="clamp" aria-label="Focus the bell clamp" hidden></button>
+            <button data-target="wisp" aria-label="Focus the bell wisp" hidden></button>
+          </div>
+          <div id="notice" hidden></div>
+        </div>
+        <div id="legend">
+          <p id="story" aria-live="polite">A brass clamp forces the keeper to defend the bell. Break it to free him and bring him home.</p>
+          <div id="opponents" hidden></div>
+        </div>
       </div>
-      <section id="paper">
-        <div id="news" aria-live="polite" aria-atomic="true">
-          <div id="strip"><div id="kicker"></div><div id="tide"></div></div>
-          <h2 id="title" tabindex="-1">The Drowned Belfry</h2>
-          <p id="text">Fetching the skiff…</p>
+      <section id="orders" aria-label="Crew orders">
+        <div id="kit">
+          <div class="eyebrow">Reclamation Guild</div>
+          <h2>Scout the tower</h2>
+          <p>Take the rune or rig the chain. Reading the sign is free.</p>
+          <div id="relics" role="group" aria-label="Explore the belfry"></div>
+          <button id="begin" class="primary" disabled>Free the keeper <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
         </div>
-        <div id="choices"></div>
-        <nav aria-label="Expedition controls"></nav>
+        <div id="fight" hidden>
+          <button class="voice" id="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V6l12-3v12M8 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m12-3a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></svg><span><b></b><small></small></span></button>
+          <div id="crew"></div>
+          <button data-order="handoff" class="primary" id="handoff">Let Mara finish <small>Optional</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9-12 6 6-6 6"/></svg></button>
+        </div>
+        <div id="choice" hidden>
+          <div class="eyebrow">A place in the skiff</div>
+          <h2 tabindex="-1">Pipkin is free</h2>
+          <p id="invitation"></p>
+          <button class="voice" id="home"><span><b></b><small>Bring the keeper home to Bellwater</small></span></button>
+          <button class="pick" id="salvage"><span>Salvage the brass ring<small>Light the quay. Pipkin stays at the tower.</small></span></button>
+          <button id="takeBack">Undo handoff</button>
+        </div>
+        <div id="report" hidden>
+          <div id="outcome" aria-live="polite"></div>
+          <div id="results"></div>
+          <div id="again"></div>
+        </div>
       </section>
     </div>
-    <footer><span id="saved"></span><span>The Drowned Belfry</span></footer>
+    <footer><span id="saved">Saves on this device</span><span id="tip">Landscape recommended · Pause anytime</span></footer>
+    <span id="alerts" class="sr" aria-live="polite"></span>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog"><button aria-label="Close field guide" autofocus>×</button></form>
     <div class="eyebrow">Mara’s field guide</div>
-    <h2 id="guide">The keeper hunts by sound</h2>
-    <p>Free the paired gears before the tide rises. You have six moves and all the time you like to make them.</p>
-    <h3>Read the water</h3>
-    <p><strong>First you act.</strong> Each order takes one move. Working on the sign or clamp keeps the skiff in place. Then the keeper dives at the red mark. A hit forces a retreat. Orin can shield you with the sign at the arch. It breaks, but you learn the name. Undo is free.</p>
-    <p><strong>Sound sets the next mark.</strong> On the steps route, the skiff makes noise where it lands. Once, Mara can ring the steps instead while Orin rows. On the arch route, the trailing chain rings where you started each move. The current carries you straight from the arch to the steps.</p>
-    <h3>Two ways to free the gears</h3>
-    <p><strong>Bring the keeper home.</strong> Read the old sign at the arch to learn its name. Be under the bell when the keeper strikes the steps. Mara sings automatically as you row in, or you can hold the note if you’re already there.</p>
-    <p><strong>Salvage the ring.</strong> Hook the clamp under the bell. This commits you to salvage. Draw the keeper’s next blow onto the bell as you row away. The ring will frame the quay lamp.</p>
-    <p>Both endings power the saw. Mara can take over from any safe position. Replaying lets you see the other outcome.</p>
-    <form method="dialog"><button class="solid">Back to the river</button></form>
+    <h2 id="guide">Free the keeper</h2>
+    <p>Break the brass clamp before your skiff sinks. The keeper is trapped in its grip. Nothing you do can hurt him.</p>
+    <h3>Scout at low tide</h3>
+    <p>Tap the markers to explore. Choose one advantage. The stone rune adds a second hit to Mara’s Arc 1.5 seconds later. The ferry chain turns every hit Orin blocks into damage to the clamp.</p>
+    <p><strong>Read the sign</strong> for free, then use the gold name button to turn the keeper’s next claw against the clamp. You can do this once, even while paused or while both heroes recover.</p>
+    <h3>Keep your skiff afloat</h3>
+    <p>Mara and Orin attack automatically. Tap the clamp or the wisp to aim. The keeper’s claw deals 7–9 damage. Each wisp hit deals 3–4 damage and welds 3 points back onto the clamp. A defeated wisp takes time to return.</p>
+    <p>Mara can strike both targets or mend the skiff. Orin can delay your target’s attack with Harpoon or block every hit for 3 seconds with Guard. Each hero recovers for 7.2 seconds after using either skill. Pause whenever you want to issue orders.</p>
+    <h3>Bringing him home</h3>
+    <p>When the clamp breaks, time stops. Even if you missed the sign, you can call the keeper by name and bring him home. You can also take the brass ring and leave him free at the tower.</p>
+    <p><strong>Let Mara finish</strong> is optional. It resolves just the fight. You keep the final choice and can undo the handoff.</p>
+    <p class="keys">Keyboard · Space pauses, 1 and 2 aim. Q, W, A and S use skills in reading order. C reads the sign or calls the keeper.</p>
+    <form method="dialog"><button class="solid">Back to the belfry</button></form>
   </dialog>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
