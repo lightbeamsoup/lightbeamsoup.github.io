@@ -1,7 +1,8 @@
+import {storeProgress} from './checkpoint.js';
 import {fieldKit,effect} from './guild.js?v=6';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
 import {makeJourney} from './journey.js?v=6';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=6';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=7';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
@@ -76,7 +77,7 @@ function save(){
   const data={mode,book,trip:trip.orders};
   if(mode!=='journey')Object.assign(data,snapshot(),{beforeCaptain,outcome});
   try {
-    localStorage.setItem(key,JSON.stringify(data));
+    storeProgress(key,JSON.stringify(data));
     $('saved').textContent='Saved on this device';
   } catch { $('saved').textContent='Session only · Storage blocked' }
 }
@@ -375,8 +376,9 @@ $('handoff').onclick=handoff;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 window.addEventListener('pagehide',()=>pause(true));
 window.addEventListener('blur',()=>pause(true));
+window.addEventListener('bellwater:pause',()=>pause(true));
 document.addEventListener('keydown',e=>{
-  if(guide.open||$('notebook').open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(document.querySelector('main').hidden||guide.open||$('notebook').open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   const cmd={KeyQ:'arc',KeyW:'mend',KeyA:'hook',KeyS:'guard',Digit1:'clamp',Digit2:'wisp'}[e.code];
   if(e.code==='Space'){e.preventDefault();pause(!paused)}
   if(e.code==='KeyC'){e.preventDefault();$('voice').click()}

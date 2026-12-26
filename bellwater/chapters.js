@@ -7,7 +7,7 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
 import {assignment,jobs} from './assignments.js?v=6';
 import {roster} from './guild.js?v=6';
-import {move} from './campaign.js?v=6';
+import {move} from './campaign.js?v=7';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js';

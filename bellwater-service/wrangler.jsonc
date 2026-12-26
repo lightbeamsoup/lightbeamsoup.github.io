@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "bellwater",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-23",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{ "binding": "CELLAR", "service": "wine-rack" }],
+  "durable_objects": {
+    "bindings": [{ "name": "VAULT", "class_name": "BellwaterVault" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BellwaterVault"] }],
+  "observability": {
+    "enabled": true, "head_sampling_rate": 0.01,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  }
+}

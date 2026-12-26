@@ -4,7 +4,7 @@ import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ag
 import {members,thresholds,roster} from './guild.js?v=6';
 import {jobs} from './assignments.js?v=6';
 import {available,titles} from './chapters.js?v=6';
-import {slot,otherTown,switchTown} from './campaign.js?v=6';
+import {slot,otherTown,switchTown} from './campaign.js?v=7';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);

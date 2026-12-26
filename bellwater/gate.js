@@ -1,0 +1,136 @@
+// The title screen uses a fixed illustration. Do not read either town or
+// import the campaign until the signed-in player can open a save.
+import {makeTown} from './town.js?v=6';
+
+export function gate(){
+  const game=document.querySelector('main');
+  const cover=document.createElement('section');
+  cover.className='bw-gate';
+  cover.setAttribute('role','main');
+  cover.setAttribute('aria-labelledby','bw-title');
+  cover.innerHTML=`
+    <div class="bw-river">
+      <div class="bw-brand">
+        <img src="bell.svg" alt="" width="54" height="54">
+        <h1 id="bw-title">Bellwater</h1>
+        <p>The Reclamation Guild</p>
+      </div>
+      <canvas width="384" height="180" aria-hidden="true"></canvas>
+    </div>
+    <div class="bw-paper"><div class="bw-content"></div></div>`;
+  const content=cover.querySelector('.bw-content');
+  let illustrated=false;
+
+  function show(title){
+    game.hidden=true;
+    if(!cover.isConnected)game.before(cover);
+    if(!illustrated){
+      const canvas=cover.querySelector('canvas');
+      if(canvas.getContext('2d'))makeTown(canvas)({orin:true,visit:true},2);
+      illustrated=true;
+    }
+    const heading=document.createElement('h2');
+    heading.textContent=title;
+    heading.tabIndex=-1;
+    content.replaceChildren(heading);
+    heading.focus({preventScroll:true});
+  }
+
+  function login(message,submit){
+    show('Sign in');
+    const form=document.createElement('form');
+    form.method='post';
+    form.innerHTML=`
+      <label for="bw-password">Use your Wine Rack password</label>
+      <div class="bw-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+        <input id="bw-password" type="password" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="bw-message" required>
+        <button type="button" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="bw-slash" d="M3 3l18 18"/></svg>
+        </button>
+      </div>
+      <button type="submit" class="solid">Enter Bellwater
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
+      <p id="bw-message" role="status"></p>`;
+    const input=form.querySelector('input'),toggle=form.querySelector('button');
+    const button=form.querySelector('[type=submit]'),note=form.querySelector('p');
+    note.textContent=message||'';
+    toggle.onclick=()=>{
+      const visible=input.type==='password';
+      input.type=visible?'text':'password';
+      toggle.setAttribute('aria-pressed',String(visible));
+      input.focus();
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(button.disabled||!input.value)return;
+      const password=input.value;
+      input.value='';
+      input.disabled=toggle.disabled=button.disabled=true;
+      note.textContent='Signing in…';
+      try{await submit(password)}
+      catch{note.textContent='Could not sign in. Check your connection and try again.'}
+      finally{input.disabled=toggle.disabled=button.disabled=false}
+    };
+    content.append(form);
+  }
+
+  function busy(message){
+    show('Bellwater');
+    const note=document.createElement('p');
+    note.setAttribute('role','status');
+    note.className='bw-busy';
+    note.textContent=message||'Opening the guild…';
+    content.append(note);
+  }
+
+  function problem(title,message,actions=[]){
+    show(title);
+    const note=document.createElement('p');
+    note.setAttribute('role','alert');
+    note.textContent=message;
+    content.append(note);
+    for(const [i,{label,run}] of actions.entries()){
+      const button=document.createElement('button');
+      button.className=i?'bw-secondary':'solid';
+      button.textContent=label;
+      button.onclick=async()=>{
+        const buttons=content.querySelectorAll('button');
+        for(const b of buttons)b.disabled=true;
+        try{await run()}
+        catch{note.textContent='Could not finish that request. Please try again.'}
+        finally{for(const b of buttons)b.disabled=false}
+      };
+      content.append(button);
+    }
+  }
+
+  function reveal(){
+    cover.remove();
+    content.replaceChildren();
+    game.hidden=false;
+  }
+
+  function status(label,open){
+    let cloud=game.querySelector('.bw-cloud');
+    if(!cloud){
+      cloud=document.createElement('button');
+      cloud.type='button';
+      cloud.className='bw-cloud';
+      cloud.setAttribute('aria-haspopup','dialog');
+      cloud.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 19a5 5 0 0 1-.4-10A7 7 0 0 1 19 10a4.5 4.5 0 0 1-.5 9Z"/>
+        <path class="bw-check" d="m9 13 2 2 4-4"/>
+        <path class="bw-warn" d="M12 9v3.5m0 2.5v.25"/>
+      </svg>`;
+      game.querySelector('#screen').before(cloud);
+    }
+    cloud.classList.toggle('bw-issue',/off|error|conflict|failed|pending|paused/i.test(label));
+    cloud.title=label+' · Cloud saves and sign out';
+    cloud.setAttribute('aria-label',cloud.title);
+    cloud.onclick=()=>open();
+  }
+
+  return {login,busy,problem,reveal,status};
+}

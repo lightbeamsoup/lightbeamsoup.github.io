@@ -1,3 +1,4 @@
+import {storeProgress} from './checkpoint.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
 import {readGear} from './equipment.js';
@@ -14,7 +15,7 @@ export function otherTown(){
   try{return JSON.parse(localStorage.getItem(slotKey('bellwater.age1.1',3-slot)))}catch{return null}
 }
 export function switchTown(){
-  try{localStorage.setItem(profileKey,String(3-slot));location.replace('./')}
+  try{storeProgress(profileKey,String(3-slot));location.replace('./')}
   catch{return false}
 }
 function age(data,legacy=false){
@@ -222,7 +223,7 @@ function restore(data,now){
 
 export function saveTown(s){
   try{
-    localStorage.setItem(townKey,JSON.stringify(s));
+    storeProgress(townKey,JSON.stringify(s));
     return true;
   }catch{return false}
 }

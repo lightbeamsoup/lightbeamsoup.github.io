@@ -6,7 +6,7 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 [Play Bellwater](https://www.joshcodes.ai/bellwater/) · [Revision history](https://github.com/lightbeamsoup/lightbeamsoup.github.io/commits/main/bellwater/DESIGN.md)
 
-**Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent dedications and an optional exchange carry choices across the ages. Landscape is the primary layout. Each browser stores two separate towns. Ages III–V below are design proposals.
+**Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent dedications and an optional exchange carry choices across the ages. Landscape is the primary layout. The signed-in campaign has two separate town slots. Ages III–V below are design proposals.
 
 [Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
 
@@ -142,9 +142,15 @@ The Belfry and riverworks fights run in real time. The signal watch, personal jo
 
 **Resuming work.** Each open activity records its starting crew, equipment, relevant town conditions and orders. Town stock can change while the activity is open. Returning reconstructs the same challenge. **Town** puts the job down. **Chapters** resumes it, including when another job is open. Replaying a completed activity lets the player try a different approach while the first report, choices, goods and experience stay put.
 
-Progress lives in this browser on this device. Town records permanent decisions and stock. Expedition records preserve discoveries and route choices. Combat saves reconstruct the fight from its starting conditions and timed orders, resuming paused. Generator practice before the tunnel has its own save. Replays cannot grant another gear pair or spend the landing order twice.
+**Sign-in and privacy** · At the [live game](https://joshcodes.ai/bellwater/), sign in with the Wine Rack password. The town, Belfry and generator all wait for authentication. This is a single shared password. Anyone who knows it can reach the same two towns. Bellwater verifies the password through Wine Rack’s rate-limited login and discards the cellar session. Its own session lasts up to 14 days, or up to eight hours in the current tab if the browser blocks partitioned cookies. Signing out of Bellwater leaves the cellar session alone. The site remains unlisted. The game source and static art are public. The saved campaign is private.
 
-Complete hours of unattended work count once. Partial hours carry forward. Storage holds 24 flour, 48 timber and 24 ore. Long absences require at most a week of hourly calculations. New discoveries wait for the player. Clearing browser data can erase progress.
+**Cloud saves** · Each move saves locally. Use the cloud button beside full screen to check the last upload, save immediately or sign out. Save before switching devices. Both towns, the active slot and the current combat records travel together. A first sign-in can bring in an existing browser town. When two devices have played independently, choose which copy of both towns to keep. A separate confirmation comes before replacing a copy. Clearing site data before an upload can lose recent changes. The earlier downloadable file has separate browser storage.
+
+**Cloudflare budget** · Keep assets on GitHub Pages. Login and save reads return both towns in a single response. Coalesce changes into one checkpoint after 45 seconds of play, with an earlier attempt on leaving the page, returning with unsent changes, reconnection or a manual save. There are no background polls or scheduled jobs. Only an outstanding update needs a write. Idle production advances by elapsed time in the browser. The Worker stores one revisioned campaign in a SQLite-backed Durable Object. A failed upload stays local until retried. Sign-out waits for a successful save and removes the browser copies. A new page requires a connection.
+
+Town records permanent decisions and stock. Expedition records preserve discoveries and route choices. Combat saves reconstruct the fight from its starting conditions and timed orders, resuming paused. Generator practice before the tunnel has its own save. Replays cannot grant another gear pair or spend the landing order twice.
+
+Complete hours of unattended work count once. Partial hours carry forward. Storage holds 24 flour, 48 timber and 24 ore. Long absences require at most a week of hourly calculations. New discoveries wait for the player. Use the cloud button before clearing browser data.
 
 ## Playable now · Equipment across both ages
 

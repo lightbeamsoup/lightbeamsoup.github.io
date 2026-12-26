@@ -1,5 +1,6 @@
+import {storeProgress} from './checkpoint.js';
 import {fieldKit,effect,kitText} from './guild.js?v=6';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=6';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=7';
 import {makeHall} from './clash.js';
 import {portrait,paintRelic} from './relics.js';
 import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=6';
@@ -48,7 +49,7 @@ function load(){
 }
 function save(){
   try {
-    localStorage.setItem(key,JSON.stringify({...snapshot(),mode,beforeCaptain}));
+    storeProgress(key,JSON.stringify({...snapshot(),mode,beforeCaptain}));
     $('saved').textContent='Saved on this device';
   } catch { $('saved').textContent='Session only · Storage blocked' }
 }
@@ -268,8 +269,9 @@ $('handoff').onclick=handoff;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 window.addEventListener('pagehide',()=>pause(true));
 window.addEventListener('blur',()=>pause(true));
+window.addEventListener('bellwater:pause',()=>pause(true));
 document.addEventListener('keydown',e=>{
-  if(guide.open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(document.querySelector('main').hidden||guide.open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   const cmd={KeyQ:'arc',KeyW:'mend',KeyA:'hook',KeyS:'guard',Digit1:'hound',Digit2:'wisp'}[e.code];
   if(e.code==='Space'){e.preventDefault();pause(!paused)}
   if(cmd){e.preventDefault();order(cmd)}

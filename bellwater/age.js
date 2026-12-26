@@ -1,4 +1,4 @@
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=6';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=7';
 import {titles,openEpisode,play,available} from './chapters.js?v=6';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
@@ -402,7 +402,7 @@ function journal(){
       ...Object.entries(relics).filter(([id])=>kit[id]).map(([,item])=>item[1]+' · '+item[4])
     ].filter(Boolean).join('\n')||'Take a guild job to earn your first keepsake.')+
     entry('The guild',tunnelLine+'\nScouts have a 14% base chance plus 10 points per skill and 6 per luck. Equipment can improve those odds. A lower roll is better.')+
-    entry('When you’re away','Supplies accumulate to their limits. Choices wait, fights pause and unfinished work carries over. Progress saves in this browser on this device.');
+    entry('When you’re away','Supplies accumulate to their limits. Choices wait, fights pause and unfinished work carries over. Moves save here first. Use the cloud button to save both towns before changing devices.');
   const {signal,departure}=s.age.results;
   function note(heading,content){
     const block=document.createElement('section');
