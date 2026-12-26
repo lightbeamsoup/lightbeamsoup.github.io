@@ -1,3 +1,4 @@
+import {stats} from './guild.js';
 // A tenth of a second is one tick. Replaying the seed plus the orders fully
 // reconstructs combat, including cooldowns, reinforcement times and gear procs.
 export const FULL=28, REPAIR=420, RECOVERY=72;
@@ -22,13 +23,13 @@ function rand(s,n){
 }
 function prepare(s,e,first=false) {
   const heavy=e.type==='hound';
-  e.power=heavy?7+rand(s,3):4+rand(s,2);
+  e.power=heavy?7+rand(s,3):4+rand(s,2)-s.stats.shock;
   e.wait=(heavy?49:40)+rand(s,15)+(first?rand(s,16):0);
   e.span=e.wait;
 }
-export function begin(gear,seed){
+export function begin(gear,seed,kit={}){
   if(typeof gear!=='string'||!Object.hasOwn(items,gear)||!Number.isInteger(seed)||seed<0||seed>0xffffffff) throw Error('Unknown kit or seed');
-  const s={gear,seed,rng:seed,time:0,hp:FULL,work:0,mara:0,orin:0,guard:0,echo:0,stall:0,
+  const s={gear,seed,rng:seed,time:0,hp:FULL,kit,lining:!!kit.lining,stats:stats(kit),work:stats(kit).work,mara:0,orin:0,guard:0,echo:0,stall:0,
     focus:'hound',shot:10,shooter:'mara',end:null,kills:0,blocks:0,heals:0,gearHits:0,
     casts:{arc:0,mend:0,hook:0,guard:0},foes:{}};
   for(const type of types){
@@ -75,21 +76,21 @@ export function cast(s,cmd,events=[]){
   s[skills[cmd].owner]=RECOVERY;
   s.casts[cmd]++;
   if(cmd==='arc'){
-    for(const id of types)hit(s,id,4,'arc',events);
+    for(const id of types)hit(s,id,s.stats.arc,'arc',events);
     if(s.gear==='fork')s.echo=15;
   }
   if(cmd==='mend'){
-    const n=Math.min(7,FULL-s.hp);
+    const n=Math.min(s.stats.mend,FULL-s.hp);
     s.hp+=n;s.heals+=n;
     events.push({type:'heal',n});
   }
   if(cmd==='hook'){
     const e=s.foes[s.focus];
-    hit(s,e.type,5,'hook',events);
-    if(e.hp){e.wait+=20;e.span+=20}
+    hit(s,e.type,s.stats.hook,'hook',events);
+    if(e.hp){e.wait+=s.stats.delay;e.span+=s.stats.delay}
   }
   if(cmd==='guard'){
-    s.guard=30;
+    s.guard=s.stats.guard;
     events.push({type:'guard'});
   }
   checkEnd(s);
@@ -137,7 +138,7 @@ export function tick(s,events=[]){
       }
     } else {
       s.hp=Math.max(0,s.hp-e.power);
-      if(id==='wisp')s.stall=15;
+      if(id==='wisp'){if(s.lining)s.lining=false;else s.stall=15}
       events.push({type:'hurt',id,n:e.power});
     }
     checkEnd(s);
@@ -166,10 +167,10 @@ export function captain(s,order){
   else if(s.gear!=='shield'&&enemies.length===1&&target.wait>=32)order('hook');
 }
 
-export function replay(gear,seed,time,commands){
+export function replay(gear,seed,time,commands,kit){
   if(!Number.isInteger(time)||time<0||time>900||!Array.isArray(commands)||commands.length>1800)throw Error('Invalid battle log');
   if(commands.some(row=>!Array.isArray(row)||row.length!==2))throw Error('Invalid command');
-  const s=begin(gear,seed);
+  const s=begin(gear,seed,kit);
   let i=0;
   while(true){
     while(i<commands.length&&commands[i][0]===s.time){

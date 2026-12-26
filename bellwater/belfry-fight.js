@@ -1,6 +1,7 @@
+import {stats} from './guild.js';
 // Same crew, charge times and automatic attacks as the riverworks.
 // The brass clamp is the hostile target. Pipkin never has a damage meter.
-import {skills as crewSkills, RECOVERY, FULL} from './defense.js';
+import {skills as crewSkills, RECOVERY, FULL} from './defense.js?v=5';
 export {RECOVERY, FULL};
 export const skills={...crewSkills,mend:{...crewSkills.mend,effect:'Heal skiff for 7'}};
 export const targets=['clamp','wisp'];
@@ -19,9 +20,9 @@ function windUp(s,id){
   e.wait=id==='clamp'?48+random(s,17):42+random(s,13);
   e.power=id==='clamp'?7+random(s,3):3+random(s,2);
 }
-export function begin(gear,known,seed,approach='standard'){
+export function begin(gear,known,seed,approach='standard',kit={}){
   if(!approaches.includes(approach)||!gearTypes.includes(gear)||typeof known!=='boolean'||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid approach');
-  const s={gear,known,seed,approach,turnsLeft:0,rng:seed,time:0,hp:FULL,focus:'clamp',mara:0,orin:0,
+  const s={gear,known,seed,approach,kit,stats:stats(kit),turnsLeft:0,rng:seed,time:0,hp:FULL,focus:'clamp',mara:0,orin:0,
     guard:0,echo:0,shot:10,shooter:'mara',called:false,turning:false,end:null,
     blocks:0,heals:0,kills:0,gearDamage:0,callDamage:0,
     foes:{clamp:{hp:CLAMP,max:CLAMP},wisp:{hp:WISP,max:WISP,respawn:0}}};
@@ -75,18 +76,18 @@ export function cast(s,cmd,fx=[]){
   }
   s[skills[cmd].owner]=RECOVERY;
   if(cmd==='arc'){
-    for(const id of targets)hit(s,id,4,'arc',fx);
+    for(const id of targets)hit(s,id,s.stats.arc,'arc',fx);
     if(s.gear==='rune')s.echo=15;
   }else if(cmd==='mend'){
-    const n=Math.min(7,FULL-s.hp);
+    const n=Math.min(s.stats.mend,FULL-s.hp);
     s.hp+=n;s.heals+=n;
     fx.push({type:'heal',n});
   }else if(cmd==='hook'){
     const e=s.foes[s.focus];
-    hit(s,s.focus,5,'hook',fx);
-    if(e.hp)e.wait+=20;
+    hit(s,s.focus,s.stats.hook,'hook',fx);
+    if(e.hp)e.wait+=s.stats.delay;
   }else if(cmd==='guard'){
-    s.guard=30;fx.push({type:'guard'});
+    s.guard=s.stats.guard;fx.push({type:'guard'});
   }
   return true;
 }
@@ -133,9 +134,9 @@ export function tick(s,fx=[]){
   }
   if(s.guard)s.guard--;
 }
-export function replay(gear,known,seed,time,orders,approach='standard'){
+export function replay(gear,known,seed,time,orders,approach='standard',kit={}){
   if(!Number.isInteger(time)||time<0||time>3600||!Array.isArray(orders)||orders.length>8000)throw Error('Invalid battle');
-  const s=begin(gear,known,seed,approach);
+  const s=begin(gear,known,seed,approach,kit);
   let i=0;
   while(true){
     while(i<orders.length&&orders[i]?.[0]===s.time){

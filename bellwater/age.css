@@ -76,3 +76,79 @@
   .town #journey:has(.compact) #stores {display:none}
   #task .compact .option {min-height:42px}
 }
+/* The town and the field notebook use the same landscape frame. */
+.where button {font-weight:550;color:#cae0d9;font-size:15px;position:relative}
+.where button:hover {color:white}
+#guild {padding-right:12px}
+#guild.ready:after {content:"";position:absolute;right:3px;top:8px;width:6px;height:6px;background:#ffd479;transform:rotate(45deg);box-shadow:0 0 6px #ffc24a77}
+.tools {display:flex;gap:8px;align-items:center}
+#clue {padding:0 10px;border-radius:8px;background:#ffdfa7;color:#233f3a;min-height:36px}
+#arena #markers button[data-spot] {min-width:0;min-height:0;border-radius:4px}
+#arena #markers button.bare:hover {box-shadow:0 0 0 1px #fff1adbd inset;background:#ffe1ae14}
+#arena #markers button.bare:focus-visible {outline:2px solid #ffe1a2;outline-offset:0}
+#arena #markers button.bare:active {background:#fffacd32}
+#task .option:disabled {opacity:.64;border-color:#b6a994;box-shadow:none;filter:grayscale(.7)}
+#task .option span {overflow-wrap:anywhere}
+#story {white-space:pre-line}
+#stage.activity #task .option {min-height:48px}
+#stage.activity #task .option:not(.primary) svg {height:17px;width:17px;color:#9b6929}
+#folio {width:min(570px,96%);padding:22px}
+#folio h2 {margin:6px 24px 12px 0}
+#folio .intro,#folio .long {font-size:14px;white-space:pre-line}
+#folio .intro {color:#456052}
+#folio .group {margin:17px 0 5px;font-size:18px}
+#pages p {font-size:14px}
+#pages .sheetRow {border-radius:8px;display:flex;flex-direction:column;width:100%;padding:10px 12px;gap:3px;align-items:stretch;justify-content:center;text-align:left;line-height:1.35;border:1px solid #cbb892;margin-top:6px;background:#fffaf0;color:#1c4e41}
+#pages div.sheetRow {color:#70675a;background:transparent;border-style:dashed;border-color:#c9b996}
+#pages .sheetRow span {font-size:13px;font-weight:420;color:#575947}
+#pages button.sheetRow:hover,#pages .talent:hover {background:#ffedcc;border-color:#a67c37}
+#pages .sheetRow.achieved {background:#e4eedb}
+#pages .guildCard {padding:16px 0;border-bottom:1px solid var(--rule)}
+#pages .gHead {display:flex;align-items:center;gap:9px}
+#pages .gName h3 {margin:0;font-size:18px}
+#pages .gName .rank {font-size:12px;color:#765027}
+#pages .face {width:44px;height:44px;flex:none}
+#pages .face {image-rendering:pixelated}
+#pages .wish {font:italic 16px/1.3 Georgia,serif;color:#464e3a}
+#pages .training {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px}
+#pages .talent {display:flex;flex-direction:column;align-items:stretch;justify-content:start;border:1px solid #b5a17e;border-radius:9px;background:#fffaf1;text-align:left;padding:9px;gap:4px;line-height:1.3}
+#pages .talent small {font-size:13px;font-weight:430}
+#pages .talent[aria-pressed=true] {color:#fff7df;border-color:#185546;background:#1a6152}
+#pages .talent[aria-pressed=true] b:after {content:" ✓";color:#ffd574}
+#pages .xp {margin-top:2px;color:#2e5344}
+#pages details summary {cursor:pointer;font-size:13px;color:#1c5244}
+#pages .guildCard:last-child {border:none}
+#folio button:focus-visible,.where button:focus-visible {outline:2px solid #b78635}
+@media(max-width:670px){.where button {font-size:13px}.where {gap:14px}}
+@media(max-width:380px){.where {gap:9px}.where button {font-size:12px}#folio {padding:15px}}
+@media(orientation:landscape) and (max-height:560px) {
+  #stage.activity #task .option {min-height:44px;line-height:1.2}
+  #stage.activity #actions {margin-top:9px;gap:6px}
+  #stage.activity #task .compact .option {padding:5px 8px}
+  #stage.activity #place h2 {font-size:19px}
+  .tools {gap:5px}
+  #stage.activity #visit,#stage.activity #clue {padding-inline:9px;font-size:13px}
+  #stage.activity #visit svg {display:none}
+  #stage.activity #story {font-size:12.5px;line-height:1.28}
+  #stage.activity #place {min-height:40px}
+}
+@media(orientation:landscape) and (max-height:390px) {
+  #stage.activity #task .compact .option {padding-block:4px}
+  #stage.activity #actions {gap:4px;margin-top:6px}
+  #stage.activity #story {font-size:12px}
+  #stage.activity #task .compact .option small {font-size:11.5px}
+  #stage.activity #place h2 {font-size:18px}
+  #stage.activity #task:has(.option:nth-child(4)) #passage {display:none}
+}
+@media(orientation:landscape) and (max-height:335px){
+  #stage.activity #task .compact .option {min-height:42px;padding-block:2px}
+  #stage.activity #actions {margin-top:5px;gap:3px}
+  #stage.activity #story {font-size:11.5px}
+  #stage.activity #task h2 {font-size:18px}
+  #stage.activity #task .option small {line-height:1.12}
+}
+@media (max-width:700px) and (orientation:landscape),(max-width:400px) {
+  #stage.activity #visit,#stage.activity #clue {padding-inline:7px;font-size:12px}
+  #stage.activity #visit svg {display:none}
+  #stage.activity #place h2 {font-size:17px;letter-spacing:-.03em}
+}

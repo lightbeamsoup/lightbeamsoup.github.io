@@ -1,12 +1,33 @@
 // One town record owns the Age I receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-export const townKey='bellwater.age1.1';
+import {signBonus} from './guild.js';
+export const profileKey='bellwater.profile';
+export function profile(){
+  try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}
+}
+// A running tab keeps its slot key even if another tab switches towns.
+export const slot=profile();
+export const slotKey=(key,n=slot)=>n===1?key:key+'.second';
+export const townKey=slotKey('bellwater.age1.1');
+export function otherTown(){
+  try{return JSON.parse(localStorage.getItem(slotKey('bellwater.age1.1',3-slot)))}catch{return null}
+}
+export function switchTown(){
+  try{localStorage.setItem(profileKey,String(3-slot));location.replace('./')}
+  catch{return false}
+}
+function age(data,legacy=false){
+  const record=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+  return {results:record(data?.results),skills:record(data?.skills),files:record(data?.files),
+    active:typeof data?.active==='string'?data.active:null, legacy:data?!!data.legacy:legacy,
+    notice:typeof data?.notice==='string'?data.notice:null};
+}
 export const scouts=[
   {id:'mara',name:'Mara',skill:4,luck:2,trait:'Reads old script'},
   {id:'orin',name:'Orin',skill:2,luck:3,trait:'Knows the river'},
   {id:'pip',name:'Pip',skill:5,luck:4,trait:'Guild surveyor'}
 ];
-export const odds=person=>14+10*person.skill+6*person.luck;
+export const odds=(person,s)=>Math.min(100,14+10*person.skill+6*person.luck+(s?signBonus(s,person.id):0));
 const HOUR=3600000;
 const FLOUR=24,TIMBER=48,ORE=24;
 const KIT_FLOUR=4,KIT_TIMBER=8;
@@ -16,7 +37,7 @@ const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
 
 export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
   return {
-    at:now,seed,
+    at:now,seed,age:age(),
     flour:2,timber:4,ore:0,wheel:null,orin:false,ending:null,machine:null,
     worked:false,landing:null,taught:false,second:false,hauled:false,
     found:false,leader:null,step:null,roll:null,tunnel:false,sign:false,
@@ -34,6 +55,9 @@ function hour(s){
   // One flour feeds the village. Only the excess above the landing order
   // can be traded, and the ferry stays home if the timber won't fit.
   s.flour+=s.wheel==='oak'?3:1;
+  const charter=s.age.results.reedbank?.charter;
+  if(charter==='orchard')s.flour++;
+  if(charter==='freight')s.timber++;
   if(s.machine==='saw')s.timber+=2;
   const keep=s.landing?0:KIT_FLOUR;
   if(s.machine==='winch'&&s.flour>=keep+2&&s.timber<=TIMBER-4){
@@ -137,7 +161,8 @@ export function move(s,cmd,now=Date.now()){
       // One campaign die, independent of the chosen scout. Only their odds differ.
       s.leader=person.id;
       s.roll=1+Math.floor(100*s.seed/SEEDS);
-      investigate(s,s.roll<=odds(person));
+      s.chance=odds(person,s);
+      investigate(s,s.roll<=s.chance);
     }
   }
   return true;
@@ -150,6 +175,7 @@ function restore(data,now){
   const s=fresh(now,Number.isInteger(seed)&&seed>=0&&seed<SEEDS?seed:undefined);
   if(!data||typeof data!=='object')return s;
   if(validTime(data.at))s.at=data.at;
+  s.age=age(data.age,!!data.wheel);
   if(!['oak','patch'].includes(data.wheel))return s;
   s.wheel=data.wheel;
   s.orin=data.orin===true;
@@ -177,6 +203,7 @@ function restore(data,now){
   }else if(scouts.some(p=>p.id===data.leader)&&data.tunnel===true&&
     Number.isInteger(data.roll)&&data.roll>=1&&data.roll<=100){
     s.leader=data.leader;s.roll=data.roll;
+    s.chance=Number.isInteger(data.chance)&&data.chance>=1&&data.chance<=100?data.chance:odds(scouts.find(p=>p.id===s.leader));
     s.tunnel=true;s.sign=data.sign===true;
   }
   s.found=!s.tunnel;

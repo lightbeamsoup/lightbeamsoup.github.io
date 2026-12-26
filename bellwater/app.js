@@ -1,14 +1,15 @@
+import {fieldKit,effect} from './guild.js';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
-import {makeJourney} from './journey.js';
-import {loadTown,saveTown,move} from './campaign.js';
+import {makeJourney} from './journey.js?v=5';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=5';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
 import {replay as oldBelfry} from './rules.js';
-import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=4';
+import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=5';
 
 const $=id=>document.getElementById(id);
-const key='bellwater.belfry.4';
+const key=slotKey('bellwater.belfry.4');
 const hall=makeScene($('hall'));
 const landing=makeLanding($('hall'));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,10 +33,10 @@ let s,orders=[],beforeCaptain=null,outcome=null,paused=true;
 let previous=0,partial=0,painted=0,lastStatus='',fxUntil=0;
 
 function snapshot(){
-  return {gear,known,approach,seed:s.seed,time:s.time,orders};
+  return {gear,known,approach,kit:s.kit,seed:s.seed,time:s.time,orders};
 }
 function recover(p){
-  return replay(p.gear,p.known,p.seed,p.time,p.orders,p.approach);
+  return replay(p.gear,p.known,p.seed,p.time,p.orders,p.approach,p.kit);
 }
 function restore(p){
   s=recover(p);
@@ -53,9 +54,9 @@ function load(){
       const town=loadTown();
       if(data.outcome&&town.orin&&!town.ending){trip=startTrip();return}
     }else{
-      data=JSON.parse(localStorage.getItem('bellwater.belfry.3'));
+      data=JSON.parse(localStorage.getItem(slotKey('bellwater.belfry.3')));
       if(!data){
-        const prev=JSON.parse(localStorage.getItem('bellwater.belfry.2'));
+        const prev=JSON.parse(localStorage.getItem(slotKey('bellwater.belfry.2')));
         book.name=!!(prev&&oldBelfry(prev.route,prev.path)?.sign);
         return;
       }
@@ -89,7 +90,7 @@ function quay(){
 function startFight(seed=newSeed()){
   orders=[];beforeCaptain=null;outcome=null;
   mode='fight';
-  s=begin(gear,known,seed,approach);
+  s=begin(gear,known,seed,approach,fieldKit(loadTown()));
   paused=false;partial=0;previous=performance.now();
   hall.clear();save();show();
 }
@@ -150,13 +151,12 @@ function focusMessage(text){
 }
 function prepareSkills(){
   for(const [code,skill] of Object.entries(skills)){
-    const bonus=code==='arc'&&gear==='rune'?'4 to both + 3 echo':
-      code==='guard'&&gear==='chain'?'Reflect all hits · 3s':'';
-    const effect=bonus||skill.effect;
+    const bonus=code==='arc'&&gear==='rune'||code==='guard'&&gear==='chain';
+    const details=effect(s,code);
     const b=refs[code];
-    b.querySelector('small').textContent=effect;
+    b.querySelector('small').textContent=details;
     b.classList.toggle('enhanced',!!bonus);
-    b.setAttribute('aria-label',(skill.owner==='mara'?'Mara':'Orin')+' · '+skill.name+' · '+effect);
+    b.setAttribute('aria-label',(skill.owner==='mara'?'Mara':'Orin')+' · '+skill.name+' · '+details);
   }
   $('life').max=FULL;
   $('work').max=s.foes.clamp.max;

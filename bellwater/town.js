@@ -583,12 +583,22 @@ export function makeTown(canvas){
     equipment(s.machine,t);
     if(s.landing){
       const mill=s.landing==='mill';
-      person(mill?75:280,mill?164:156,'founder');
+      if(s.age?.results?.reedbank||s.taught)person(mill?75:280,mill?164:156,'founder');
       if(s.taught)person(mill?94:300,mill?164:156,'student');
     }
     if(s.power){
       for(const [x,y] of [[33,57],[204,93],[308,110],[364,106]]){
         box(x-1,y,3,6,corn);glow(x,y+3,11,gold);
+      }
+    }
+    const lines=s.age?.results?.signal?.lines;
+    if(lines){
+      // Each district maintains its own lamp over the river after commissioning.
+      for(const [name,x,y] of [['Locks',108,93],['Post',243,87],['Pump',274,105],['Crossing',198,63],['Lowfern',337,83]]){
+        if(!lines.includes(name))continue;
+        box(x-1,y,2,9,beam);box(x-3,y-4,6,7,ink);box(x-2,y-3,4,5,corn);
+        box(x-3,y-5,6,1,copper);box(x-1,y-6,2,1,gold);
+        glow(x,y-1,10+sin(t*2+x),gold);
       }
     }
     if(s.visit||s.third){

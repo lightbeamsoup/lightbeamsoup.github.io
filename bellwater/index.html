@@ -12,14 +12,14 @@
   <link rel="stylesheet" href="shell.css?v=4">
   <link rel="stylesheet" href="powerhouse.css">
   <link rel="stylesheet" href="belfry.css?v=4">
-  <link rel="stylesheet" href="age.css">
+  <link rel="stylesheet" href="age.css?v=5">
   <script type="module" src="shell.js"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
-      <div class="where"><a href="./" aria-current="page">Town</a><a href="./belfry.html">Belfry</a><a href="./generator.html">Generator</a></div>
+      <div class="where"><button id="guild" aria-haspopup="dialog">Guild</button><button id="chapters" aria-haspopup="dialog">Chapters</button></div>
       <button id="help" aria-label="Journal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Journal</button>
       <button id="screen" aria-label="Full screen"></button>
     </header>
@@ -27,7 +27,7 @@
       <div id="battlefield">
         <div id="place">
           <div><div class="eyebrow">Age I · Rediscovery</div><h2>Bellwater</h2></div>
-          <button id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12q11-15 22 0-11 15-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Visit</span></button>
+          <div class="tools"><button id="clue" aria-haspopup="dialog" hidden>Hint</button><button id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12q11-15 22 0-11 15-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Visit</span></button></div>
         </div>
         <div id="arena">
           <div id="view">
@@ -39,6 +39,7 @@
       </div>
       <section id="orders" aria-label="Bellwater">
         <div id="journey">
+          <div id="chapterMark" hidden></div>
           <button id="stores" aria-haspopup="dialog" aria-label="Stores and supply orders"></button>
           <div id="task">
             <div id="passage" class="eyebrow"></div>
@@ -59,6 +60,13 @@
     <p><a href="https://github.com/lightbeamsoup/lightbeamsoup.github.io/blob/main/bellwater/DESIGN.md" target="_blank" rel="noopener noreferrer">Read the game design and roadmap ↗</a></p>
     <form method="dialog"><button class="solid">Back to Bellwater</button></form>
   </dialog>
-  <script type="module" src="age.js"></script>
+  <dialog id="folio" aria-labelledby="folioTitle">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <div class="eyebrow" id="folioKicker"></div>
+    <h2 id="folioTitle"></h2>
+    <div id="pages"></div>
+    <form method="dialog"><button class="solid">Back to the game</button></form>
+  </dialog>
+  <script type="module" src="age.js?v=5"></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
-import {loadTown,saveTown,move} from './campaign.js';
+import {fieldKit,effect,kitText} from './guild.js';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=5';
 import {makeHall} from './clash.js';
 import {portrait,paintRelic} from './relics.js';
-import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js';
+import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=5';
 
 const $=id=>document.getElementById(id);
-const mission=loadTown().tunnel;
-const key=mission?'bellwater.powerhouse.story.1':'bellwater.powerhouse.1';
+const mission=loadTown().tunnel,kit=fieldKit(loadTown());
+const key=slotKey(mission?'bellwater.powerhouse.story.1':'bellwater.powerhouse.1');
 const hall=makeHall($('hall'));
 const guide=document.querySelector('dialog');
 const gearIcon=$('gearBar').querySelector('canvas');
@@ -19,14 +20,14 @@ const vectors={
 };
 const svg=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+vectors[id]+'"/></svg>';
 const newSeed=()=>Math.floor(Math.random()*4294967296);
-let mode='kit',s=begin('shield',newSeed()),orders=[],beforeCaptain=null,paused=true;
+let mode='kit',s=begin('shield',newSeed(),kit),orders=[],beforeCaptain=null,paused=true;
 let previous=0,partial=0,painted=0,lastStatus='',fxUntil=0;
 const refs={};
 function snapshot(){
-  return {gear:s.gear,seed:s.seed,time:s.time,orders};
+  return {gear:s.gear,kit:s.kit,seed:s.seed,time:s.time,orders};
 }
 function restore(p){
-  const state=replay(p.gear,p.seed,p.time,p.orders);
+  const state=replay(p.gear,p.seed,p.time,p.orders,p.kit);
   orders=p.orders;
   s=state;
   paused=true;
@@ -36,12 +37,12 @@ function load(){
   try {
     const data=JSON.parse(localStorage.getItem(key));
     if(!data)return;
-    if(data.mode==='kit') s=begin(data.gear,newSeed());
+    if(data.mode==='kit') s=begin(data.gear,newSeed(),kit);
     else{
       restore(data);
       const prev=data.beforeCaptain;
       if(s.end&&prev&&prev.time<=s.time&&prev.seed===s.seed&&prev.gear===s.gear&&
-        !replay(prev.gear,prev.seed,prev.time,prev.orders).end) beforeCaptain=prev;
+        !replay(prev.gear,prev.seed,prev.time,prev.orders,prev.kit).end) beforeCaptain=prev;
     }
   } catch { $('saved').textContent='Starting a fresh test' }
 }
@@ -52,7 +53,7 @@ function save(){
   } catch { $('saved').textContent='Session only · Storage blocked' }
 }
 function newGame(gear,preparing,seed=newSeed()){
-  s=begin(gear,seed);orders=[];beforeCaptain=null;
+  s=begin(gear,seed,kit);orders=[];beforeCaptain=null;
   mode=preparing?'kit':'fight';
   paused=preparing;partial=0;
   previous=performance.now();
@@ -178,6 +179,10 @@ function show(){
   for(const b of document.querySelectorAll('[data-gear]'))b.setAttribute('aria-pressed',String(b.dataset.gear===s.gear));
   for(const id of types)refs[id].tap.disabled=!battling;
   if(battling){
+    for(const [id,skill] of Object.entries(skills)){
+      refs[id].querySelector('small').textContent=effect(s,id);
+      refs[id].setAttribute('aria-label',skill.name+' · '+effect(s,id));
+    }
     paintRelic(gearIcon,s.gear);
     $('gearBar').querySelector('b').textContent=items[s.gear].name;
     $('gearBar').querySelector('span').textContent=items[s.gear].effect;
@@ -186,6 +191,7 @@ function show(){
     $('tip').textContent='Tap a foe to focus · Each hero shares a cooldown between abilities';
     focusMessage(paused?'Paused. You can issue orders.':'Protect Tess. Select a target and use abilities.');
   }
+  if(mode==='kit'&&kitText(kit,true))$('kit').querySelector('p').textContent='Protect Tess · '+kitText(kit,true);
   if(mode==='report') renderReport();
   if(!battling) $('tip').textContent='Landscape recommended · Pause anytime';
   update();
