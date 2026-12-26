@@ -1,6 +1,7 @@
 import {deviceZone,homeCalendar,localLight} from './clock.js';
+import {prepareBoard} from './board.js';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js';
-import {makeTown} from './town.js?v=8';
+import {makeTown} from './town.js?v=9';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -35,7 +36,7 @@ export function daybook({save,walk,redraw}){
     button.dataset.phase=phase;
     button.dataset.season=season;
     button.classList.toggle('ready',ready(town.almanac.weekly));
-    button.title='Nia’s almanac · '+caption+' · Daily and weekly quests';
+    button.title='Nia’s almanac · '+caption+' · Optional sketches and pennants';
     button.setAttribute('aria-label',button.title);
     button.querySelector('path').setAttribute('d',phase==='night'?moon:phase==='dawn'||phase==='dusk'?horizon:sun);
     button.querySelector('span').textContent=time;
@@ -56,6 +57,7 @@ export function daybook({save,walk,redraw}){
     select.replaceChildren();
     for(const name of zones)select.add(new Option(friendly(name)+(name===here?' · device':''),name));
     select.value=zone;
+    prepareBoard(town,Date.now(),true);
     $('setHome').disabled=true;
   }
 
@@ -63,10 +65,10 @@ export function daybook({save,walk,redraw}){
     const a=town.almanac,{daily:d,weekly:w}=a;
     const {day,week}=homeCalendar(a.zone,now);
     const [,,name,note]=pages[pageIndex(d)];
-    $('dayLabel').textContent='Daily · '+d.seen.length+' / 2'+(d.since<day?' · Carried over':'');
+    $('dayLabel').textContent='Optional sketch · '+d.seen.length+' / 2'+(d.since<day?' · Carried over':'');
     $('dailyTitle').textContent=name;
     $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold glints in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
-    $('weekLabel').textContent='Weekly · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
+    $('weekLabel').textContent='Pennants · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
     $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay.':
       ready(w)?'Pick the colors to hang above the river.':
       'Visit '+w.goal+' different places. Choose the colors that will fly over the quay.';
@@ -116,6 +118,7 @@ export function daybook({save,walk,redraw}){
   select.onchange=()=>{$('setHome').disabled=select.value===town.almanac.zone};
   $('setHome').onclick=()=>{
     if(!changeZone(town.almanac,select.value))return;
+    prepareBoard(town,Date.now(),true);
     $('setHome').disabled=true;
     $('zoneNote').textContent='Home saved. The waterfront still follows local light.';
     save();redraw();

@@ -1,13 +1,14 @@
 import {localLight} from './clock.js';
 import {observe,ready as pennantsReady} from './almanac.js';
-import {daybook} from './daybook.js';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=8';
-import {titles,openEpisode,play,available} from './chapters.js?v=8';
+import {daybook} from './daybook.js?v=9';
+import {guildBoard} from './board-ui.js';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=9';
+import {titles,openEpisode,play,available} from './chapters.js?v=9';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=8';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=9';
 import {jobs} from './assignments.js?v=6';
-import {makeTown} from './town.js?v=8';
+import {makeTown} from './town.js?v=9';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -41,6 +42,7 @@ const firstCar=()=>s.car==='people'?'Passenger coach':'Freight wagon';
 const save=()=>{
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
+const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining});
 const bookView=daybook({save,walk(){visiting=true;show()},redraw:show});
 function describe(kicker,title,text,quote){
   $('passage').textContent=kicker;
@@ -295,14 +297,14 @@ function waterfront(){
 function markGlints(){
   const {daily,weekly}=s.almanac;
   $('visitGoals').textContent=pennantsReady(weekly)?'Choose pennant colors →':
-    'Daily '+daily.seen.length+'/2   ·   Weekly '+weekly.seen.length+'/'+weekly.goal+'   →';
+    'Sketch '+daily.seen.length+'/2   ·   Pennants '+weekly.seen.length+'/'+weekly.goal+'   →';
   for(const b of $('markers').querySelectorAll('[data-place]')){
     const id=b.dataset.place;
     const wanted=daily.targets.includes(id)&&!daily.seen.includes(id);
     const seen=weekly.seen.includes(id)||weekly.hung&&daily.seen.includes(id);
     b.classList.toggle('wanted',wanted);
     b.classList.toggle('checked',!wanted&&seen);
-    b.setAttribute('aria-label',places[id].label+(wanted?' · Daily sketch':seen?' · Visited':''));
+    b.setAttribute('aria-label',places[id].label+(wanted?' · Optional sketch':seen?' · Visited':''));
   }
 }
 function visit(){
@@ -331,6 +333,7 @@ function tickClock(){
   light=localLight(s,now);
   places=waterfront();
   bookView.update(s,places,light,now);
+  desk.update(now);
   if(visiting)markGlints();
 }
 function start(id,extra){
@@ -511,7 +514,7 @@ function frame(now){
 function sync(){
   s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
-  picking=false;show();
+  picking=false;show();desk.arrive();
 }
 $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],cmd=>act('step-'+cmd));
 $('gear').onclick=()=>locker(s,start,save);
@@ -529,5 +532,5 @@ setInterval(()=>{
   tickClock();
   if(still.matches&&light.minutes!==before.minutes)draw(performance.now());
 },30000);
-save();show();
+save();show();desk.arrive();
 requestAnimationFrame(frame);

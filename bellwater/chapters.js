@@ -1,3 +1,4 @@
+import {deed} from './board.js';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
 import {episode as reedbank} from './reedbank.js?v=6';
@@ -6,8 +7,8 @@ import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
 import {assignment,jobs} from './assignments.js?v=6';
-import {roster} from './guild.js?v=6';
-import {move} from './campaign.js?v=8';
+import {roster} from './guild.js?v=9';
+import {move} from './campaign.js?v=9';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js';
@@ -45,9 +46,25 @@ export function available(s,id){
     }
   }
 }
+// A paused trip needs its inputs, never a second copy of the whole town.
+// Keep this list with the episode registry so later ages opt in explicitly.
+const inputs={
+  reedbank:['charter'],survey:['hamlet'],forge:['tool','trade','commissions'],
+  signal:['mail','lines'],seam:['vein','oil'],kiln:['salvage'],gear:['drive'],
+  yard:['civic','requests'],apprentice:['marks','mail','method'],shift:['operator'],
+  pass:['road','discoveries','bearings'],convoy:['treaty','freed'],trial:['link']
+};
 function context(s,plan){
-  const {age,...town}=s;
-  return {town,crew:roster(s),results:structuredClone(age.results),
+  const {wheel,flour,timber,ore,ending,machine,car}=s;
+  const town={wheel,flour,timber,ore,ending,machine,car},results={},crew={};
+  for(const [id,{level,skill}] of Object.entries(roster(s)))crew[id]={level,skill};
+  for(const id of route.concat('reedbank','forge','survey','signal')){
+    const record=s.age.results[id];
+    if(!record||typeof record!=='object')continue;
+    results[id]={}; // Presence alone matters for dedication previews.
+    for(const key of inputs[id]||[])if(key in record)results[id][key]=structuredClone(record[key]);
+  }
+  return {town,crew,results,
     kit:plan.kit,support:plan.support,order:plan.extra,cost:plan.cost};
 }
 function legal(scene,id){
@@ -106,6 +123,7 @@ export function play(s,current,cmd){
     }
     if(id==='forge'&&!s.taught)move(s,'teach');
     if(id==='departure'&&!s.car)move(s,r.car);
+    deed(s,id);
     s.age.notice=id;
   }else s.age.notice='replay';
   return true;

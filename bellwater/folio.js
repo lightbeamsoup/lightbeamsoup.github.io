@@ -1,10 +1,10 @@
 import {blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {itemArt} from './keepsakes.js';
 import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
-import {members,thresholds,roster} from './guild.js?v=6';
+import {members,thresholds,roster} from './guild.js?v=9';
 import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=8';
-import {slot,otherTown,switchTown} from './campaign.js?v=8';
+import {available,titles} from './chapters.js?v=9';
+import {slot,otherTown,switchTown} from './campaign.js?v=9';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -39,6 +39,7 @@ export function guild(s,start,save){
   const el=open('Reclamation Guild · Training','The river crew');
   add(el,'p','intro','Distinct milestones earn experience. At level 2, choose a specialty. You can retrain for free before a new assignment.');
   if(s.orin)row(el,'Quartermaster · '+standards[outfit(s).standard].name,'Choose the standard kit, signatures and a workshop pattern.',()=>locker(s,start,save),'achieved');
+  row(el,'Field assignments · Guild board','Lead an outing or dispatch a crew. The first three kinds of fieldwork each earn 1 XP.',()=>$('board').click());
   const crew=roster(s);
   for(const [id,hero] of Object.entries(members)){
     const person=crew[id],locked=waiting(s,id);
@@ -181,6 +182,7 @@ export function locker(s,start,save,back=null){
     el.querySelector('[data-equip="'+key+'"]')?.focus({preventScroll:true});
   };
   if(back)row(el,'Return to dispatch',titles[back],()=>start(back),'achieved');
+  row(el,'Wisp · Field tools',(s.board?.tools.length||0)+' / 3 recovered · Choose one tool for all short outings.',()=>$('board').dispatchEvent(new Event('kit')));
   if(!s.orin){
     add(el,'p','long','Bake the first loaves for Orin to open the quartermaster’s stores. Gear belongs to the whole guild. Only your named heroes choose a personal keepsake.');
     return;

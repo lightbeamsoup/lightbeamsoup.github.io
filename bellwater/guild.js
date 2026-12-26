@@ -36,6 +36,7 @@ export function roster(s){
     add(s.car,'First departure',2);
     for(const [key,record] of Object.entries(r))if(key.startsWith('job')&&record.hero===id)add(true,record.job,3);
     for(const [key,[name]] of Object.entries(commissions))add(r[key],name,2);
+    for(const kind of s.board?.xp?.[id]||[])add(true,'Fieldwork · '+kind);
     const xp=work.reduce((n,c)=>n+c.xp,0);
     const level=thresholds.filter(n=>xp>=n).length;
     const skill=level>=2?member.paths.find(p=>p[0]===s.age?.skills?.[id])?.[0]||null:null;

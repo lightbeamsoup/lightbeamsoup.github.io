@@ -1,4 +1,5 @@
 import {keeper} from './sprites.js';
+import {civicArt} from './projects-art.js';
 
 const {abs,cos,sin,round,floor,sqrt,PI,min,max}=Math;
 const ink='#14243a',plum='#322a43',beam='#572f37',nut='#95503b',copper='#d67b40';
@@ -861,6 +862,7 @@ export function makeTown(canvas){
     }
     c.restore();
   }
+  const paintProjects=civicArt({box,line,disc,glow,star,shadow});
   return function draw(s,t=0,light={minutes:540,season:'spring'}){
     const minute=floor(light.minutes);
     const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season].join('|');
@@ -879,6 +881,7 @@ export function makeTown(canvas){
       if(f>.95)star(x+4*f,y,1,cream);
     }
     riverLife(t);
+    if(s.board)paintProjects(s.board,t,darkness);
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
     if(s.third&&s.car){
       const double=!!s.age?.results?.trial;

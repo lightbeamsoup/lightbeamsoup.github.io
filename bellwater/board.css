@@ -1,0 +1,82 @@
+/* The board shares the journal's paper and ink. Only its body scrolls, so
+   a short landscape viewport always has an exit and the five destinations. */
+#board {gap:2px;color:#ffe5a6}
+#board canvas {width:37px;height:37px;image-rendering:pixelated}
+#board.newWork::after {content:"";width:8px;height:8px;background:#ffa546;border-radius:50%;position:absolute;top:5px;left:3px;box-shadow:0 0 7px #ffba40}
+#openBoard {background:var(--pine);color:white;border-radius:10px;padding:10px;margin-top:14px;width:100%}
+#desk {width:min(960px,96vw);max-width:100vw;height:fit-content;max-height:94dvh;padding:0;overflow:hidden}
+#desk[open] {display:flex;flex-direction:column}
+.deskBar {display:flex;align-items:stretch;padding:0 8px;gap:4px;background:linear-gradient(105deg,#123539,#1f5146);color:#e3eade;flex:none}
+.deskBar button {font-size:clamp(13px,1.65vw,16px);min-height:52px;padding:0 clamp(4px,2vw,22px);border-block:3px solid transparent;line-height:1.1}
+.deskBar button[aria-pressed=true] {border-bottom-color:#efc377;background:#ffffff0c;color:#ffe0a1}
+#closeDesk {margin-left:auto;width:44px;padding:0;font:31px/1 Georgia}
+#deskBody {padding:clamp(14px,2.4vw,30px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}
+#deskBody:has(.deskCols) {padding-inline:clamp(12px,2vw,26px)}
+.deskCols {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.deskCols section {min-width:0}
+#desk h2 {font-size:clamp(23px,3vw,32px);margin:4px 0 11px;color:#123f38;line-height:1.07}
+#desk p {font-size:clamp(14px,1.6vw,16px);margin:9px 0 12px;line-height:1.42}
+#desk .eyebrow {color:#834720;line-height:1.4;letter-spacing:.11em}
+#desk small {display:block;line-height:1.36;font-size:clamp(13px,1.45vw,14px);color:#425a4e;margin-block:6px}
+#desk select {display:block;width:100%;min-height:44px;padding:8px;border-radius:8px;border:1px solid #b0aa88;background:#fffaf0;font:600 15px/1.25 system-ui;color:var(--pine)}
+#desk label {display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+#desk summary {cursor:pointer;font-weight:650;font-size:14px;color:#28564d;padding:10px 2px}
+.sheetAction {display:block;text-align:left;line-height:1.25;margin:8px 0;width:100%;border-radius:11px;border:1px solid #bba67a;box-shadow:0 2px 0 #ab86422b;padding:12px 15px;color:var(--pine);font-size:clamp(15px,1.8vw,17px);background:#fffaf0aa;min-height:46px}
+#desk .sheetAction small,#desk .shift small {margin:3px 0 0;font-weight:450}
+#desk .prime {background:linear-gradient(150deg,#236256,#16443f);color:#fff8df;border-color:#174440}
+#desk .prime small {color:#e5f3e9}
+#desk .glow {background:#f8e2ac;color:#643b11;border-color:#c28b35}
+#desk .plain {text-align:center;padding:8px 4px;background:none;box-shadow:none;border:none;font-size:14px;text-decoration:underline;text-underline-offset:3px;margin:1px 0}
+#desk .plain small {text-decoration:none}
+#desk .checked {background:#dfe8d5;box-shadow:none;border-color:#9dae90}
+#desk .locked {background:#eae1cc;border-style:dashed;box-shadow:none}
+#desk .shift {margin-top:9px;color:#18473b;border-bottom:1px solid #c2b390;padding:6px 0 12px}
+#desk .sheetAction:disabled {opacity:.62}
+#desk .sheetAction+.eyebrow {margin-top:18px}
+@media(hover:hover){#desk button:enabled:hover {filter:brightness(1.06);outline:2px solid #bb8946;outline-offset:-2px}}
+#goldGuide {width:80px;height:80px;float:left;margin:0 13px 6px 0;background:#19453e;border-radius:50%;image-rendering:pixelated}
+.jobGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jobGrid button {height:100%;margin:0;min-height:84px}
+#trail,#boardQuay {margin-top:10px;width:100%;border-radius:10px;overflow:hidden;background:#163939;box-shadow:0 0 0 1px #796641}
+#trail {position:relative;aspect-ratio:384/180}
+#routeArt,#boardQuay {display:block;image-rendering:pixelated;width:100%;height:auto}
+#trail button {position:absolute;transform:translate(-50%,-50%);width:12.76%;height:23.33%;min-height:0;border-radius:14px}
+#desk .trailStats {color:#fff1c7;background:#18443f;padding:10px 6px;border-radius:8px;text-align:center;font-size:14px;font-weight:650;margin-top:9px}
+#desk.onTrail .deskCols {grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+.deskFoot {display:flex;gap:7px}
+@media(max-width:760px){
+  #board canvas {width:32px;height:32px}
+  .where {gap:10px}
+  #deskBody {scrollbar-gutter:auto}
+  .sheetAction {padding:10px}
+}
+@media(max-width:650px){
+  #board span {display:none}
+  #board {min-width:36px}
+  #desk .deskCols,#desk.onTrail .deskCols {grid-template-columns:1fr;gap:12px}
+  .deskBar {gap:1px;padding:0 4px}
+  .deskBar button {flex:auto;min-height:46px}
+  #closeDesk {flex:none;width:34px}
+}
+@media(max-height:570px) and (min-width:540px){
+  #desk {width:99vw;max-height:99dvh}
+  #deskBody,#deskBody:has(.deskCols) {padding:12px}
+  .deskBar button {min-height:42px}
+  #desk .deskCols,#desk.onTrail .deskCols {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+  #desk.onTrail h2 {font-size:20px;margin:0 0 5px}
+  .sheetAction {font-size:14px;margin:5px 0;padding:8px 10px}
+  #desk p {font-size:13px;margin:5px 0}
+  #desk small {font-size:12px}
+  #desk .sheetAction small {margin-top:1px}
+  #desk .trailStats {font-size:12px;padding:6px 3px}
+}
+@media(max-width:440px){
+  header:has(#board) .crest h1 {font-size:17px}
+  header:has(#board) .where {gap:6px}
+  #desk {width:100vw;max-height:98dvh;border-radius:10px}
+}
+@media(max-width:385px){
+  header:has(#board) .crest h1 {font-size:0}
+  header:has(#board) .crest img {display:block;width:23px;height:23px}
+  #desk .deskBar button {font-size:12px}
+}

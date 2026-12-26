@@ -16,13 +16,14 @@
   <link rel="stylesheet" href="gate.css?v=2">
   <link rel="stylesheet" href="viewport.css?v=1">
   <link rel="stylesheet" href="almanac.css">
+  <link rel="stylesheet" href="board.css">
   <script type="module" src="shell.js?v=2"></script>
 </head>
 <body>
   <main hidden>
     <header>
       <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
-      <div class="where"><button id="guild" aria-haspopup="dialog">Guild</button><button id="gear" aria-haspopup="dialog">Gear</button><button id="chapters" aria-haspopup="dialog">Chapters</button></div>
+      <div class="where"><button id="board" aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>Report</span></button><button id="guild" aria-haspopup="dialog">Guild</button><button id="gear" aria-haspopup="dialog">Gear</button><button id="chapters" aria-haspopup="dialog">Chapters</button></div>
       <button id="help" aria-label="Journal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Journal</button>
       <button id="screen" aria-label="Full screen"></button>
     </header>
@@ -55,11 +56,23 @@
     </div>
     <footer><span id="saved">Saves on this device</span><span id="tip">First job · First loaves</span></footer>
   </main>
+  <dialog id="desk" aria-label="Guild board">
+    <div class="deskBar">
+      <button data-tab="report">Report</button>
+      <button data-tab="daily">Daily</button>
+      <button data-tab="weekly">Weekly</button>
+      <button data-tab="wisp">Wisp</button>
+      <button data-tab="kit">Kit</button>
+      <button id="closeDesk" aria-label="Back to Bellwater" autofocus>×</button>
+    </div>
+    <div id="deskBody"></div>
+  </dialog>
   <dialog id="journal" aria-labelledby="guide">
     <form method="dialog"><button aria-label="Close journal" autofocus>×</button></form>
     <div class="eyebrow">The Reclamation Guild</div>
     <h2 id="guide">The three bells</h2>
-    <button id="openBook" aria-haspopup="dialog">Nia’s almanac · Daily and weekly quests</button>
+    <button id="openBoard">Guild board · Daily &amp; weekly quests · Wisp</button>
+    <button id="openBook" aria-haspopup="dialog">Nia’s almanac · Optional sketches and pennants</button>
     <div id="log"></div>
     <p><a href="https://github.com/lightbeamsoup/lightbeamsoup.github.io/blob/main/bellwater/DESIGN.md" target="_blank" rel="noopener noreferrer">Read the game design and roadmap ↗</a></p>
     <form method="dialog"><button class="solid">Back to Bellwater</button></form>
@@ -97,7 +110,7 @@
     <details id="calendar">
       <summary></summary>
       <p id="homeNow"></p>
-      <p>The light follows your device. Seasons follow the story. Your home calendar offers a new sketch at midnight and new pennants on Mondays. Finish older quests whenever you like.</p>
+      <p>The light follows your device. Seasons follow the story. Your home calendar offers a new sketch at midnight and new pennants on Mondays. Finish older collections whenever you like. The guild board uses the same home calendar.</p>
       <label for="homeZone">Home time zone for this town</label>
       <div class="zoneRow"><select id="homeZone"></select><button class="solid" id="setHome">Set home</button></div>
       <p id="zoneNote" role="status"></p>
@@ -110,6 +123,6 @@
     <div id="pages"></div>
     <form method="dialog"><button class="solid">Back to the game</button></form>
   </dialog>
-  <script type="module" src="account.js?v=8" data-entry="age"></script>
+  <script type="module" src="account.js?v=9" data-entry="age"></script>
 </body>
 </html>

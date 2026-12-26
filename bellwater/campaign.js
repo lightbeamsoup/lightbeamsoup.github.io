@@ -1,9 +1,10 @@
+import {readBoard,packBoard,production,deed} from './board.js';
 import {readAlmanac} from './almanac.js';
 import {storeProgress} from './checkpoint.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
 import {readGear} from './equipment.js';
-import {signBonus} from './guild.js?v=6';
+import {signBonus} from './guild.js?v=9';
 export const profileKey='bellwater.profile';
 export function profile(){
   try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}
@@ -40,7 +41,7 @@ const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
 
 export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
   return {
-    at:now,seed,age:age(),almanac:readAlmanac(),
+    at:now,seed,age:age(),board:null,almanac:readAlmanac(),
     flour:2,timber:4,ore:0,wheel:null,orin:false,ending:null,machine:null,
     worked:false,landing:null,taught:false,second:false,hauled:false,
     found:false,leader:null,step:null,roll:null,tunnel:false,sign:false,
@@ -82,7 +83,11 @@ export function elapse(s,now=Date.now()){
   // Keep the partial hour, even when the player repeatedly opens the map.
   // Every production plan saturates within a week. Skip empty work beyond it.
   s.at+=hours*HOUR;
-  if(s.wheel)for(let i=0;i<Math.min(168,hours);i++)hour(s);
+  if(s.wheel&&hours){
+    const before={flour:s.flour,timber:s.timber,ore:s.ore};
+    for(let i=0;i<Math.min(168,hours);i++)hour(s);
+    if(s.board)production(s.board,before,s,hours);
+  }
   return hours;
 }
 
@@ -171,6 +176,8 @@ export function move(s,cmd,now=Date.now()){
       investigate(s,s.roll<=s.chance);
     }
   }
+  // The landing named "mill" and the playable mill chapter are different.
+  if(cmd!=='mill')deed(s,cmd,now);
   return true;
 }
 
@@ -183,7 +190,15 @@ function restore(data,now){
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
   if(data.almanac)s.almanac=readAlmanac(data.almanac);
-  if(!['oak','patch'].includes(data.wheel))return s;
+  if(data.board||!Object.hasOwn(data,'board'))s.board=readBoard(data.board);
+  if(!['oak','patch'].includes(data.wheel)){
+    // Quick outings are available even before repairing the wheel.
+    if(s.board){
+      if(Number.isInteger(data.flour))s.flour=Math.max(2,Math.min(FLOUR,data.flour));
+      if(Number.isInteger(data.timber))s.timber=Math.max(4,Math.min(TIMBER,data.timber));
+    }
+    return s;
+  }
   s.wheel=data.wheel;
   s.orin=data.orin===true;
   if(s.orin&&['keeper','lamp'].includes(data.ending))s.ending=data.ending;
@@ -225,7 +240,7 @@ function restore(data,now){
 
 export function saveTown(s){
   try{
-    storeProgress(townKey,JSON.stringify(s));
+    storeProgress(townKey,JSON.stringify(s.board?.run?{...s,board:packBoard(s.board)}:s));
     return true;
   }catch{return false}
 }
