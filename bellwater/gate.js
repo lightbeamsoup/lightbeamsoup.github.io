@@ -1,6 +1,7 @@
-// The title screen uses a fixed illustration. Do not read either town or
+// The title screen illustrates an unsaved town in local light. Never read a town or
 // import the campaign until the signed-in player can open a save.
-import {makeTown} from './town.js?v=6';
+import {localLight} from './clock.js';
+import {makeTown} from './town.js?v=8';
 
 export function gate(){
   const game=document.querySelector('main');
@@ -19,16 +20,25 @@ export function gate(){
     </div>
     <div class="bw-paper"><div class="bw-content"></div></div>`;
   const content=cover.querySelector('.bw-content');
-  let illustrated=false;
+  const sample={orin:true,visit:true};
+  let paint,minute;
+  function lightCover(){
+    if(!cover.isConnected||document.hidden)return;
+    const light=localLight(sample);
+    if(light.minutes===minute)return;
+    minute=light.minutes;
+    const canvas=cover.querySelector('canvas');
+    if(!canvas.getContext('2d'))return;
+    paint??=makeTown(canvas);
+    paint(sample,2,light);
+  }
+  setInterval(lightCover,30000);
+  document.addEventListener('visibilitychange',lightCover);
 
   function show(title){
     game.hidden=true;
     if(!cover.isConnected)game.before(cover);
-    if(!illustrated){
-      const canvas=cover.querySelector('canvas');
-      if(canvas.getContext('2d'))makeTown(canvas)({orin:true,visit:true},2);
-      illustrated=true;
-    }
+    lightCover();
     const heading=document.createElement('h2');
     heading.textContent=title;
     heading.tabIndex=-1;

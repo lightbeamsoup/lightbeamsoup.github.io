@@ -1,10 +1,13 @@
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=7';
-import {titles,openEpisode,play,available} from './chapters.js?v=6';
+import {localLight} from './clock.js';
+import {observe,ready as pennantsReady} from './almanac.js';
+import {daybook} from './daybook.js';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=8';
+import {titles,openEpisode,play,available} from './chapters.js?v=8';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=6';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=8';
 import {jobs} from './assignments.js?v=6';
-import {makeTown} from './town.js?v=6';
+import {makeTown} from './town.js?v=8';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -13,7 +16,7 @@ const town=makeTown($('hall'));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let s=loadTown(),visiting=false,picking=false,tunnel,painted=-100;
 let current=s.age.active?openEpisode(s,s.age.active):null;
-let scene=null;
+let scene=null,places,light;
 const art={
   flour:'M5 21 18 6M16 8q-2-6 6-6-1 7-6 6ZM12 13Q7 11 11 5q4 3 1 8Zm-5 5q-5-2-1-8 4 3 1 8Zm5-5q2 5 9 0-3-4-9 0Zm-5 5q2 6 9 0-4-4-9 0Z',
   timber:'M3 13 13 3c5-4 12 4 8 8L11 21M12 17a5 5 0 1 1-10 0 5 5 0 1 1 10 0M7 17h.1M9 11l7-6m-4 9 6-6',
@@ -38,6 +41,7 @@ const firstCar=()=>s.car==='people'?'Passenger coach':'Freight wagon';
 const save=()=>{
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
+const bookView=daybook({save,walk(){visiting=true;show()},redraw:show});
 function describe(kicker,title,text,quote){
   $('passage').textContent=kicker;
   $('heading').textContent=title;
@@ -60,7 +64,7 @@ function pin(x,y,title,action){
   const b=document.createElement('button');
   b.className='glint';b.style.setProperty('--x',100*x/384+'%');b.style.setProperty('--y',100*y/180+'%');
   b.setAttribute('aria-label',title);b.title=title;b.innerHTML=svg('glint');
-  b.onclick=action;$('markers').append(b);
+  b.onclick=action;$('markers').append(b);return b;
 }
 function stores(){
   const pledges=projects.filter(p=>s.age.results[p.bell]).length;
@@ -119,7 +123,7 @@ function project(){
       '“When the wheel turns by itself,” Mara tells Nia, “we’re going fishing.”');
     launch('mill','Inspect the waterwheel','Find the fault and test the current.','wheel');
   }else if(!s.orin){
-    describe('Daily job · First loaves','Mara lets go',
+    describe('First job · First loaves','Mara lets go',
       'The wheel keeps turning. One flour per hour feeds the village. Bake a meal for Orin and he’ll lend you his skiff.',
       'Nia gets the first bite. Mara has forgotten how to bait a hook.');
     button('loaves','Bake for Orin','Use 2 flour · Recruit your ferryman','flour');
@@ -254,31 +258,80 @@ function project(){
 }
 
 
-function visit(){
-  $('story').textContent='Tap a glint to visit a familiar place.';
-  const stop=(x,y,label,line)=>pin(x,y,label,()=>{$('story').textContent=line});
-  stop(86,91,'The mill',s.wheel?'The '+(s.wheel==='oak'?'oak':'patched')+' paddles turn. Each hour the mill sets one sack of flour aside for the village.':'Mara’s palms are green with light. The minute she looks away, the paddles stop.');
-  stop(35,125,'Mara and Nia',s.wheel?'Nia swears the fish under the wheel is the same one that stole their bait last summer.':'Nia has brought two fishing rods. She waits beside her mother.');
-  stop(276,42,'Bell towers',['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bells()]);
+function waterfront(){
+  const map={};
+  const stop=(id,x,y,label,line)=>{map[id]={x,y,label,line}};
+  stop('mill',86,91,'The mill',s.wheel?'The '+(s.wheel==='oak'?'oak':'patched')+' paddles turn. Each hour the mill sets one sack of flour aside for the village.':'Mara’s palms are green with light. The minute she looks away, the paddles stop.');
+  stop('family',35,125,'Mara and Nia',s.wheel?'Nia swears the fish under the wheel is the same one that stole their bait last summer.':'Nia has brought two fishing rods. She waits beside her mother.');
+  stop('towers',276,42,'Bell towers',['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bells()]);
   const {reedbank,forge,survey}=s.age.results;
-  const sponsors=projects.flatMap(p=>s.age.results[p.bell]?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
-  if(sponsors.length)stop(311,83,'The traveling bell','Names on the rim · '+sponsors.join(' · '));
-  if(reedbank)stop(283,158,'Lysa’s workshop',forge?(forge.masterwork?'Fen has stamped a little star into every masterwork. ':'Fen is running the furnace. ')+(forge.emblem==='handprint'?'A small palm print marks the clapper.':'A tiny wheel turns in the brass.'):'Lysa is sorting the metal by ear. Each piece rings at a different pitch.');
-  if(survey)stop(353,68,'Pip’s survey',survey.hamlet?'A tiny fern grows out of the corner of the chart. Lowfern has an address again.':survey.both?'Two ways through the valley, all the way to the signal watch.':'Pip hangs a dry chart by the fire and starts another.');
-  if(s.orin)stop(170,145,'The landing',reedbank?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):'Orin has saved half a loaf for the ride to the belfry.');
-  if(s.ending)stop(335,134,'The crossing',s.ending==='keeper'?'Pipkin counts each passenger twice, once with each claw.':'The gold lamp turns river mist into a path of light.');
+  const sponsors=projects.flatMap(p=>s.age.results[p.bell]?.summary?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
+  if(sponsors.length)stop('traveling',311,83,'The traveling bell','Names on the rim · '+sponsors.join(' · '));
+  if(reedbank)stop('workshop',283,158,'Lysa’s workshop',forge?(forge.masterwork?'Fen has stamped a little star into every masterwork. ':'Fen is running the furnace. ')+(forge.emblem==='handprint'?'A small palm print marks the clapper.':'A tiny wheel turns in the brass.'):'Lysa is sorting the metal by ear. Each piece rings at a different pitch.');
+  if(survey)stop('survey',353,68,'Pip’s survey',survey.hamlet?'A tiny fern grows out of the corner of the chart. Lowfern has an address again.':survey.both?'Two ways through the valley, all the way to the signal watch.':'Pip hangs a dry chart by the fire and starts another.');
+  if(s.orin)stop('landing',170,145,'The landing',reedbank?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):'Orin has saved half a loaf for the ride to the belfry.');
+  if(s.ending)stop('crossing',335,134,'The crossing',s.ending==='keeper'?'Pipkin counts each passenger twice, once with each claw.':'The gold lamp turns river mist into a path of light.');
   if(s.age.results.departure){
     const book=s.age.results.departure;
-    stop(218,105,'The timetable',book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):book.delivered.at(-1).line);
-    stop(244,32,'Nia’s drawing',({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[book.stamp]);
+    stop('timetable',218,105,'The timetable',book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):book.delivered.at(-1).line);
+    stop('drawing',244,32,'Nia’s drawing',({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[book.stamp]);
   }
   const r=s.age.results;
-  if(r.gear)stop(117,45,'The second drive',r.gear.drive==='speed'?'The light carts come in pairs now. Nobody runs to catch one anymore.':'A wagon of ore rolls up the bank. The oxen stand in the shade.');
-  if(r.yard)stop(225,153,'The cinder lots',r.yard.civic==='glass'?'There are tomatoes on the vines in winter. Sol breaks one open for you.':'A long row of work boots stands under the eaves of the evening baths.');
-  if(r.exchange?.local?.length)stop(103,144,'Local train',r.exchange.notes[r.exchange.local.at(-1)].at(-1));
-  if(r.convoy)stop(75,53,'The last watch',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
-  if(r.trial)stop(46,29,r.exchange?.office||'High station',stationLife[r.lineBell?.choice]||inheritance(s)[0]);
-  if(s.sign||s.third)stop(153,72,'The old line',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar()+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
+  if(r.gear)stop('drive',117,45,'The second drive',r.gear.drive==='speed'?'The light carts come in pairs now. Nobody runs to catch one anymore.':'A wagon of ore rolls up the bank. The oxen stand in the shade.');
+  if(r.yard)stop('yard',225,153,'The cinder lots',r.yard.civic==='glass'?'There are tomatoes on the vines in winter. Sol breaks one open for you.':'A long row of work boots stands under the eaves of the evening baths.');
+  if(r.exchange?.local?.length)stop('local',103,144,'Local train',r.exchange.notes[r.exchange.local.at(-1)].at(-1));
+  if(r.convoy)stop('watch',75,53,'The last watch',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
+  if(r.trial)stop('station',46,29,r.exchange?.office||'High station',stationLife[r.lineBell?.choice]||inheritance(s)[0]);
+  if(s.sign||s.third)stop('line',153,72,'The old line',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar()+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
+  stop('arch',146,108,'River arch',{
+    dawn:'The mist gathers beneath the arch. Nia draws the bridge by following the gaps in the white.',
+    morning:'Every swallow that dives through the arch seems to bring another one back.',
+    afternoon:'The current carries a line of leaves under the bridge. One turns back in the eddy.',
+    dusk:'The last sunlight comes all the way through the arch and touches the mill steps.',
+    night:'Nia finds a second moon under the arch. The river takes a bite out of it.'
+  }[light.phase]);
+  return map;
+}
+function markGlints(){
+  const {daily,weekly}=s.almanac;
+  $('visitGoals').textContent=pennantsReady(weekly)?'Choose pennant colors →':
+    'Daily '+daily.seen.length+'/2   ·   Weekly '+weekly.seen.length+'/'+weekly.goal+'   →';
+  for(const b of $('markers').querySelectorAll('[data-place]')){
+    const id=b.dataset.place;
+    const wanted=daily.targets.includes(id)&&!daily.seen.includes(id);
+    const seen=weekly.seen.includes(id)||weekly.hung&&daily.seen.includes(id);
+    b.classList.toggle('wanted',wanted);
+    b.classList.toggle('checked',!wanted&&seen);
+    b.setAttribute('aria-label',places[id].label+(wanted?' · Daily sketch':seen?' · Visited':''));
+  }
+}
+function visit(){
+  const a=s.almanac;
+  $('story').textContent=pennantsReady(a.weekly)?'Open the almanac to choose your pennants.':
+    a.daily.seen.length<2?'Tap the gold glints for Nia’s sketch. Every glint has a story.':
+    !a.weekly.hung?'Visit different places to raise the pennants · '+a.weekly.seen.length+' / '+a.weekly.goal:
+    'Tap a glint to visit a familiar place.';
+  for(const [id,{x,y,label}] of Object.entries(places)){
+    const b=pin(x,y,label,()=>{
+      const days=a.days;
+      if(observe(a,places,id)){
+        save();
+        tickClock();
+        draw(performance.now());
+      }
+      const news=days<a.days?'Nia adds a page to her field notes. ':pennantsReady(a.weekly)?'Choose pennants in the almanac. ':'';
+      $('story').textContent=news+places[id].line;
+    });
+    b.dataset.place=id;
+  }
+  markGlints();
+}
+function tickClock(){
+  const now=Date.now();
+  light=localLight(s,now);
+  places=waterfront();
+  bookView.update(s,places,light,now);
+  if(visiting)markGlints();
 }
 function start(id,extra){
   if(!available(s,id))return;
@@ -315,10 +368,12 @@ function showScene(){
 }
 function show(){
   const inside=!visiting&&investigating();
+  tickClock();
   $('stage').classList.toggle('visiting',visiting);
+  $('visitGoals').hidden=!visiting;
   $('visit').lastElementChild.textContent=visiting?'Return':current?'Town':'Visit';
   $('guild').classList.toggle('ready',needsTraining(s));
-  $('stage').classList.toggle('activity',!!current);
+  $('stage').classList.toggle('activity',!!current&&!visiting);
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
@@ -342,7 +397,7 @@ function act(id){
     }
     return;
   }
-  if(id==='visit'&&current){s.age.active=null;current=null;save();show();return}
+  if(id==='visit'&&current&&!visiting){s.age.active=null;current=null;save();show();return}
   if(id.startsWith('open-')){start(id.slice(5));return}
   if(id==='equipment'){locker(s,start,save);return}
   if(id==='legacyBook'){info('Age III · Connection',inheritance(s).join('\n\n')+'\n\n'+'Connection is planned. Your saved town stays open for visits, assignments and practice.',[]);return}
@@ -442,12 +497,12 @@ function journal(){
 }
 function draw(now){
   const t=still.matches?0:now/1000;
-  if(current){
+  if(current&&!visiting){
     const c=$('hall').getContext('2d');c.save();
     try{current.module.paint($('hall'),current.state,current.ctx,t)}finally{c.restore()}
   }else if(!visiting&&investigating()){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
-  }else town(visiting?{...s,visit:true}:s,t);
+  }else town(visiting?{...s,visit:true}:s,t,light);
 }
 function frame(now){
   if(!document.hidden&&!still.matches&&now-painted>=40){draw(now);painted=now}
@@ -468,7 +523,11 @@ window.addEventListener('storage',e=>{if(e.key===townKey&&e.newValue!==JSON.stri
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{
-  if(!document.hidden&&elapse(s)){save();show()}
+  if(document.hidden)return;
+  if(elapse(s)){save();show();return}
+  const before=light;
+  tickClock();
+  if(still.matches&&light.minutes!==before.minutes)draw(performance.now());
 },30000);
 save();show();
 requestAnimationFrame(frame);

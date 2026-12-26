@@ -1,3 +1,4 @@
+import {readAlmanac} from './almanac.js';
 import {storeProgress} from './checkpoint.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
@@ -39,7 +40,7 @@ const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
 
 export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
   return {
-    at:now,seed,age:age(),
+    at:now,seed,age:age(),almanac:readAlmanac(),
     flour:2,timber:4,ore:0,wheel:null,orin:false,ending:null,machine:null,
     worked:false,landing:null,taught:false,second:false,hauled:false,
     found:false,leader:null,step:null,roll:null,tunnel:false,sign:false,
@@ -181,6 +182,7 @@ function restore(data,now){
   if(!data||typeof data!=='object')return s;
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
+  if(data.almanac)s.almanac=readAlmanac(data.almanac);
   if(!['oak','patch'].includes(data.wheel))return s;
   s.wheel=data.wheel;
   s.orin=data.orin===true;

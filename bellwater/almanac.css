@@ -1,0 +1,88 @@
+/* This small clock is also the entrance to Nia’s book. */
+#timepiece {gap:7px;font-variant-numeric:tabular-nums;color:#ffe0a4;position:relative;min-height:40px;min-width:36px;padding-inline:5px;border-radius:8px}
+#timepiece:hover {background:#ffffff12}
+#timepiece[data-phase=night] {color:#d9ecff}
+#timepiece.ready:after {content:"";position:absolute;width:7px;height:7px;top:2px;right:1px;transform:rotate(45deg);background:#ffcf63;box-shadow:0 0 6px #ffca73}
+#timepiece svg {height:22px;width:22px}
+#stage.activity #timepiece {display:none}
+#timepiece b {font-weight:600}
+#timepiece span {color:#f5ecd5;font-weight:450}
+.visiting #legend {flex-direction:column;gap:14px}
+#visitGoals {border:1px solid #ffdb955e;color:#ffdc9c;border-radius:9px;padding:6px 18px;white-space:pre-wrap}
+#visitGoals:hover {background:#246052}
+@media (max-height:520px) {#visitGoals {display:none}}
+/* Center the hit box on the glint itself, including on a crowded late quay. */
+.visiting #arena #markers .glint {
+  top:calc(var(--y) - 8%);width:clamp(28px,8%,68px);height:auto;
+  aspect-ratio:1;min-height:0;min-width:0;
+}
+#stage.visiting .glint svg {top:0;fill:#e3fff9;stroke:#276363;filter:none}
+#stage.visiting .glint:after {
+  top:50%;width:clamp(21px,3vw,35px);background:#0e393fc9;
+  border:1px solid #c8eee6;box-shadow:0 2px 4px #14243a;z-index:-1
+}
+#stage.visiting .glint.wanted:after {width:clamp(25px,3.5vw,44px);border:2px solid #fff2ae;background:#dd8b22;box-shadow:0 0 0 2px #824922,0 0 15px 3px #ffc244cc}
+#stage.visiting .wanted svg {fill:#fff7bd;stroke:#7f410d}
+#stage.visiting .glint.checked:after {border:2px solid #baf1cb;background:#185049dc;box-shadow:0 0 7px #0b2529}
+#stage.visiting .glint.checked svg {visibility:hidden}
+#stage.visiting .glint.checked:before {content:"✓";position:absolute;top:50%;left:50%;translate:-50% -50%;z-index:1;font-size:17px;color:#efffda}
+#openBook {margin-top:8px;color:#226755;text-align:left}
+#almanac {width:min(920px,96%);padding:clamp(15px,2vw,26px)}
+#almanac h2 {margin:5px 0 15px;font-size:clamp(25px,3vw,34px)}
+#almanac h3 {font-size:20px;margin:3px 0 0}
+#almanac .eyebrow {color:#93532b}
+#almanac p {font-size:14px;margin:4px 0 0;line-height:1.42}
+.bookSpread {display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(16px,2vw,30px)}
+.bookSpread section {min-width:0}
+#panorama {border-radius:10px;box-shadow:0 0 0 1px #937244}
+#hours,#swatches,.zoneRow {display:flex;gap:5px;margin-top:10px}
+#hours button,#swatches button {flex:1;border-radius:8px;font-size:13px;border:1px solid #beab80;color:#244740;background:#fffaf0}
+#hours [aria-pressed=true] {color:#fff3cf;background:#18564b;border-color:#104033}
+#lightNote {display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px;color:#516258}
+#now {color:#18564b;padding-inline:12px}
+.rounds>div {padding-bottom:14px}
+.rounds>div+div {border-top:1px solid var(--rule);padding-top:14px}
+#walk {width:100%;padding:8px;margin:0;border-radius:9px}
+#swatches button {flex-direction:column;gap:3px;padding-block:5px}
+#swatches button:before {content:"";width:36px;height:10px;background:linear-gradient(100deg,var(--left) 50%,var(--right) 51%);border-radius:3px;border:1px solid #45392940}
+[data-color=ember] {--left:#e55539;--right:#f0b842}
+[data-color=tide] {--left:#1aa298;--right:#e8fafb}
+[data-color=iris] {--left:#7b5695;--right:#e193b4}
+#almanac details {border-top:1px solid var(--rule);font-size:14px;padding:0 3px;color:var(--ink)}
+#almanac details[open] {padding-bottom:12px}
+#almanac summary {cursor:pointer;min-height:44px;padding:12px 0;font-weight:650;color:#205c51;overflow-wrap:anywhere}
+#almanac label {display:block;margin-top:12px;font-weight:650}
+.zoneRow select {font:inherit;font-size:16px;color-scheme:light;border:1px solid #ac986c;border-radius:8px;background:#fffaf0;color:var(--ink);padding:4px;min-width:0;flex:1}
+.zoneRow .solid {margin:0;padding-inline:14px}
+@media (max-width:940px) {
+  #hours {gap:3px}
+  #hours button {font-size:12px}
+}
+@media (max-width:1120px) {#timepiece span {display:none}}
+@media (max-width:870px) {
+  #timepiece {flex-direction:column;gap:1px;font-size:11px;line-height:1.2}
+  .tools {gap:4px}
+  #almanac h3 {font-size:18px}
+  .bookSpread {padding-bottom:10px}
+}
+@media (max-width:670px) {
+  .bookSpread {grid-template-columns:1fr;gap:8px}
+  .rounds {padding-bottom:14px}
+  #almanac .eyebrow {font-size:10px}
+  #timepiece {padding-inline:2px}
+  #place h2 {font-size:18px}
+}
+@media (max-width:379px) {
+  #timepiece b {font-size:10px}
+  .visiting #place h2 {font-size:16px}
+}
+@media (max-height:465px) and (orientation:landscape) {
+  #almanac {padding:12px 18px}
+  #almanac h2 {margin:0 0 9px}
+  #almanac .bookSpread {grid-template-columns:1.1fr 1fr;gap:14px}
+  #almanac .rounds>div {padding-block:5px}
+  #almanac p {font-size:13px}
+  #almanac h3 {font-size:17px;margin:0}
+  #hours {flex-wrap:wrap}
+  #hours button {min-width:46px}
+}

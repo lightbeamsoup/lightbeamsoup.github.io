@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="age.css?v=6">
   <link rel="stylesheet" href="gate.css?v=2">
   <link rel="stylesheet" href="viewport.css?v=1">
+  <link rel="stylesheet" href="almanac.css">
   <script type="module" src="shell.js?v=2"></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
       <div id="battlefield">
         <div id="place">
           <div><div class="eyebrow">Age I · Rediscovery</div><h2>Bellwater</h2></div>
-          <div class="tools"><button id="clue" aria-haspopup="dialog" hidden>Hint</button><button id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12q11-15 22 0-11 15-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Visit</span></button></div>
+          <div class="tools"><button id="timepiece" aria-label="Open Nia’s almanac" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><b>Almanac</b><span></span></button><button id="clue" aria-haspopup="dialog" hidden>Hint</button><button id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12q11-15 22 0-11 15-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Visit</span></button></div>
         </div>
         <div id="arena">
           <div id="view">
@@ -37,7 +38,7 @@
             <div id="markers"></div>
           </div>
         </div>
-        <div id="legend"><p id="story" aria-live="polite"></p></div>
+        <div id="legend"><p id="story" aria-live="polite"></p><button id="visitGoals" aria-haspopup="dialog" hidden></button></div>
       </div>
       <section id="orders" aria-label="Bellwater">
         <div id="journey">
@@ -52,15 +53,55 @@
         </div>
       </section>
     </div>
-    <footer><span id="saved">Saves on this device</span><span id="tip">Daily job · First loaves</span></footer>
+    <footer><span id="saved">Saves on this device</span><span id="tip">First job · First loaves</span></footer>
   </main>
   <dialog id="journal" aria-labelledby="guide">
     <form method="dialog"><button aria-label="Close journal" autofocus>×</button></form>
     <div class="eyebrow">The Reclamation Guild</div>
     <h2 id="guide">The three bells</h2>
+    <button id="openBook" aria-haspopup="dialog">Nia’s almanac · Daily and weekly quests</button>
     <div id="log"></div>
     <p><a href="https://github.com/lightbeamsoup/lightbeamsoup.github.io/blob/main/bellwater/DESIGN.md" target="_blank" rel="noopener noreferrer">Read the game design and roadmap ↗</a></p>
     <form method="dialog"><button class="solid">Back to Bellwater</button></form>
+  </dialog>
+  <dialog id="almanac" aria-labelledby="bookTitle">
+    <form method="dialog"><button aria-label="Close almanac" autofocus>×</button></form>
+    <div class="eyebrow" id="localTime"></div>
+    <h2 id="bookTitle">Nia’s almanac</h2>
+    <div class="bookSpread">
+      <section>
+        <canvas width="384" height="180" id="panorama" role="img" aria-label="Bellwater waterfront"></canvas>
+        <div id="hours" role="group" aria-label="Preview the waterfront">
+          <button data-hour="dawn">Dawn</button><button data-hour="morning">Morning</button><button data-hour="afternoon">Noon</button><button data-hour="dusk">Dusk</button><button data-hour="night">Night</button>
+        </div>
+        <div id="lightNote"><span></span><button id="now" hidden>Live view</button></div>
+      </section>
+      <section class="rounds">
+        <div>
+          <div class="eyebrow" id="dayLabel"></div>
+          <h3 id="dailyTitle"></h3>
+          <p id="dailyNote"></p>
+        </div>
+        <div>
+          <div class="eyebrow" id="weekLabel"></div>
+          <h3>Raise the quay pennants</h3>
+          <p id="weekNote"></p>
+          <div id="swatches" hidden>
+            <button data-color="ember">Ember</button><button data-color="tide">Tide</button><button data-color="iris">Iris</button>
+          </div>
+        </div>
+        <button id="walk" class="solid">Visit the waterfront</button>
+      </section>
+    </div>
+    <details id="album"><summary></summary><div></div></details>
+    <details id="calendar">
+      <summary></summary>
+      <p id="homeNow"></p>
+      <p>The light follows your device. Seasons follow the story. Your home calendar offers a new sketch at midnight and new pennants on Mondays. Finish older quests whenever you like.</p>
+      <label for="homeZone">Home time zone for this town</label>
+      <div class="zoneRow"><select id="homeZone"></select><button class="solid" id="setHome">Set home</button></div>
+      <p id="zoneNote" role="status"></p>
+    </details>
   </dialog>
   <dialog id="folio" aria-labelledby="folioTitle">
     <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
@@ -69,6 +110,6 @@
     <div id="pages"></div>
     <form method="dialog"><button class="solid">Back to the game</button></form>
   </dialog>
-  <script type="module" src="account.js" data-entry="age"></script>
+  <script type="module" src="account.js?v=8" data-entry="age"></script>
 </body>
 </html>

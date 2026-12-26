@@ -9,17 +9,101 @@ const maple=['#42223a','#883445','#b95047','#e37539','#ffab49'];
 const tiles=['#6d2e43','#aa3d3d','#df5a32','#ffa853'];
 const slate=['#23354d','#184b62','#236c77','#62b79e'];
 
+// Light samples from the ridge down to the near bank. Mix in local clock
+// order across a minute boundary, with the same night colors on both sides
+// of midnight. All colors and window patterns are stable between frames.
+const night={
+  sky:['#091332','#162f60','#354e89','#4c95ab'],
+  hills:['#274b80','#20356a','#162449','#131e3c'],
+  river:['#256485','#1d4276','#142855','#0d1839'],
+  cloud:'#314a74',edge:'#74b7dc',snow:'#74adda',shade:'#456091',glow:'#55bbef',wake:'#7ae0ff'
+};
+const dawn={
+  sky:['#5958aa','#dc8aab','#ffd197','#ffcd90'],
+  hills:['#9b77a1','#7c6191','#5a5687','#424574'],
+  river:['#efa693','#926499','#414776','#232c59'],
+  cloud:'#ee97a9',edge:'#ffd69f',snow:'#ffd5bb',shade:'#d492ae',glow:'#ffb66f',wake:'#ffe0b0'
+};
+const morning={
+  sky:['#569fc8','#ade1d9','#ffe79c','#ffb36a'],
+  hills:['#81acc2','#568aa3','#3c717a','#215662'],
+  river:['#a0d4b0','#629c95','#316979','#123d54'],
+  cloud:'#fff7cc',edge:'#fffced',snow:'#fff0ba',shade:'#bfdddd',glow:'#ffdd8a',wake:'#ffed98'
+};
+const midday={
+  sky:['#367dc6','#5ec8e8','#b5f1e8','#ffe9be'],
+  hills:['#6faecd','#468fad','#26748b','#13516b'],
+  river:['#6ac7ca','#319ba8','#116580','#114567'],
+  cloud:'#e1fcfc',edge:'#ffffff',snow:'#f2ffff',shade:'#b1e5ef',glow:'#fffdd2',wake:'#c1fff4'
+};
+const lateSun={
+  sky:['#417ab8','#97b9da','#ffcb93','#ffa65b'],
+  hills:['#8e9dc2','#6a7da5','#505f83','#344666'],
+  river:['#e6c08e','#89a0a4','#546787','#173954'],
+  cloud:'#ffe2c7',edge:'#fff6cd',snow:'#ffd49e',shade:'#b5abc2',glow:'#ffbb65',wake:'#ffdd8e'
+};
+const dusk={
+  sky:['#353474','#995186','#f28167','#ffc26d'],
+  hills:['#aa6684','#884e73','#634263','#3e3855'],
+  river:['#e29673','#865678','#304162','#1a304d'],
+  cloud:'#ef777d',edge:'#ffb977',snow:'#fa997b',shade:'#bd7682',glow:'#ff9e55',wake:'#ffb468'
+};
+const keyframes=[[5,night],[6.35,dawn],[8,morning],[10,morning],[13,midday],[15,midday],[17,lateSun],[18.5,dusk],[20,night]];
+function mix(a,b,f){
+  if(f<=0||a===b)return a;
+  if(f>=1)return b;
+  let color='#';
+  for(let i=1;i<7;i+=2){
+    const u=parseInt(a.slice(i,i+2),16),v=parseInt(b.slice(i,i+2),16);
+    color+=round(u+(v-u)*f).toString(16).padStart(2,'0');
+  }
+  return color;
+}
+function sample(minutes){
+  const h=minutes/60;
+  const i=keyframes.findIndex(([at])=>h<at);
+  if(i<1)return night;
+  const [start,a]=keyframes[i-1],[end,b]=keyframes[i];
+  const f=(h-start)/(end-start);
+  const color={};
+  for(const key in a)color[key]=Array.isArray(a[key])?a[key].map((v,j)=>mix(v,b[key][j],f)):mix(a[key],b[key],f);
+  return color;
+}
+const trees={
+  spring:[pine,lime,['#512b4e','#9a4472','#d96689','#ff9d9b','#ffe1c6']],
+  summer:[pine,['#12424a','#135d56','#25874d','#64ae47','#b2d842'],lime],
+  autumn:[['#362337','#752f37','#be4626','#ee7a32','#ffc951'],maple,['#532530','#a94527','#d85f1d','#fbaa25','#fff089']],
+  winter:[['#163148','#286082','#5991ac','#b8e1ec','#fffaff'],['#284967','#437497','#77b5c6','#cef2ee','#fbfaff'],['#263652','#526993','#808ebe','#cae2f6','#ffffff']]
+};
+// Cool the unlit wood, stone and leaves independently of the sky and lamps.
+const shadows={
+  [ink]:'#080f29',[plum]:'#141533',[beam]:'#271936',[nut]:'#452749',[copper]:'#814057',
+  [corn]:'#ba7f81',[gold]:'#b25f67','#ffd187':'#796184','#bc6847':'#483c65','#ffd489':'#705579',
+  '#f2aa60':'#81485b','#7c5f5f':'#4e4666','#465264':'#0f1838','#dd965b':'#71516a'
+};
+
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
   const view=canvas.getContext('2d');
-  let c,seed,skyline;
+  let c,seed,skyline,minutes,season,colors,darkness,glimmer,winter;
+  let shade=false;
+  const tints=new Map();
+  // Only solid RGB paint catches the shadows. Luminous windows and
+  // glows use RGBA stops or gradients, so their light stays warm.
+  function shadow(k){
+    if(!tints.has(k)){
+      const cool=shadows[k]||mix(k,'#102152',.56);
+      tints.set(k,mix(k,cool,darkness));
+    }
+    return tints.get(k);
+  }
   const dice=n=>floor(n*(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const pick=list=>list[dice(list.length)];
   function box(x,y,w,h,k){
-    c.fillStyle=k;
+    c.fillStyle=shade&&darkness&&k.length===7?shadow(k):k;
     c.fillRect(round(x),round(y),round(w),round(h));
   }
   function line(x,y,u,v,k,width=1){
@@ -46,47 +130,75 @@ export function makeTown(canvas){
     box(x-r,y,r*2+1,1,k);box(x,y-r,1,2*r+1,k);
   }
   function bush(x,y,w,h,p=pine){
+    p=trees[season][p===pine?0:p===lime?1:2];
     disc(x,y,w,p[0],h);
     for(let i=0;i<w*h*.7;i++){
       const u=dice(2*w-1)-w+1;
       const v=round(h*sqrt(1-u*u/w/w)),d=dice(v+4);
       box(x+u,y-v+d,2+dice(3),1+dice(2),p[d<3?3+dice(2):1+dice(2)]);
-      if(d<3&&!dice(14))box(x+u,y-v+d,2,1,pick([gold,peach,'#fd7661']));
+      if(d<3&&!dice(14)){
+        const flecks=winter?[cream,'#ebffff','#bbe4ff']:season==='spring'?['#ffb4bd','#ffebd0','#ff95a1']:[gold,peach,'#fd7661'];
+        box(x+u,y-v+d,2,1,pick(flecks));
+      }
     }
   }
   function forest(x,y,w,h,p){
     for(let i=0;i<w/5;i++)bush(x+dice(w),y+dice(h),4+dice(7),3+dice(7),p);
   }
-  function sky(dusk){
-    if(dusk)wash(0,100,'#353474','#86538c','#dc7778','#ffa563','#ffbf62');
-    else wash(0,100,'#4b8fb6','#96d3d4','#ffe9a7','#ffc475','#ffac6a');
-    const sun=dusk?45:27;
-    glow(154,sun,91,dusk?'#ff843b':'#ffda75','d5');
+  function sky(){
+    const p=colors;
+    wash(0,100,...p.sky);
+    const moon=minutes<330||minutes>1170;
+    // A low arc stays between the two peaks and clears the bridge at noon.
+    const f=moon?((minutes+300)%1440)/600:(minutes-300)/900;
+    const x=132+45*f,y=43-(moon?17:25)*sin(PI*f);
+    const visible=min(1,abs(minutes-(minutes<720?330:1170))/55);
+    glimmer=155+(x-155)*visible;
+    if(darkness>0){
+      c.globalAlpha=darkness;
+      for(let j=0;j<108;j++){
+        const u=(j*67)%384,v=(j*j*29+j*17)%55;
+        if(j%9===0)star(u,v,1,'#b5f2ff');
+        else box(u,v,1,1,j%4?'#ffffff':'#ffdb95');
+      }
+      c.globalAlpha=1;
+    }
+    c.globalAlpha=visible;
+    glow(x,y,moon?42:91,p.glow,moon?'82':'d5');
+    c.globalAlpha=1;
     for(let j=0;j<17;j++){
-      const x=dice(380),y=dice(39)-6;
+      const u=dice(380),v=dice(39)-6;
       for(let i=0;i<9;i++){
-        const u=x+dice(40)-20,v=y+dice(6);
-        box(u,v,dice(21)+9,3,dusk?'#e3787a60':'#fff7cc88');
-        box(u-2,v+3,8+dice(16),1,dusk?'#fca57677':'#fff7cc96');
+        const a=u+dice(40)-20,b=v+dice(6);
+        box(a,b,dice(21)+9,3,p.cloud+'73');
+        box(a-2,b+3,8+dice(16),1,p.edge+'67');
       }
     }
-    disc(154,sun,13,'#fffbc1');glow(154,sun,27,'#fffdb9');
+    c.globalAlpha=visible;
+    if(moon){
+      disc(x,y,9,'#ceefff');
+      disc(x+3,y-2,2,'#96bfdc');disc(x-3,y+4,1,'#96bfdc');disc(x+2,y+2,1,'#aacfe5');
+      glow(x,y,23,'#b0f7ff');
+    }else{
+      disc(x,y,12,'#fffbc1');glow(x,y,25,'#fffdb9');
+    }
+    c.globalAlpha=1;
     for(let j=0;j<4;j++){
-      const p=dusk?['#aa6684','#884e73','#634263','#3e3855']:['#81acc2','#568aa3','#3c717a','#215662'];
       let jitter=0;
       for(let x=0;x<384;x++){
         const ridge=min(abs(x-91)*.8+17,abs(x-117)*1.06+33,abs(x-214)*.92+21,abs(x-358)*.76+16,61);
         jitter=jitter*.78+dice(3)-1;
         const y=round((!j?ridge:j===1?ridge*.6+35:52+j*7+sin(x*.082+j)*6+cos(x*.026+1)*4)+jitter);
-        box(x,y,1,95-y,p[j]);
+        box(x,y,1,95-y,p.hills[j]);
         if(!j&&y<41){
           const lit=x<154?x>91:x<214;
-          box(x,y,1,(41-y)*.37+dice(4),lit?dusk?'#fa997b':'#fff0ba':dusk?'#bd7682':'#bfdddd');
+          box(x,y,1,(41-y)*(winter ? .83 : .37)+dice(4),lit?p.snow:p.shade);
         }
-        if(j>1&&dice(3)===0)box(x,y-dice(5),1,6,p[j]);
+        if(j>1&&dice(3)===0)box(x,y-dice(5),1,6,p.hills[j]);
       }
     }
-    glow(154,64,64,dusk?'#ff9e55':'#ffdd8a','bd');
+    glow(154,64,64,p.glow,round(181-81*darkness).toString(16));
+    shade=true;
     forest(0,69,129,13,lime);forest(199,64,188,17,lime);
   }
   function coping(x,y,w,h){
@@ -161,17 +273,26 @@ export function makeTown(canvas){
       box(x-a,y-i,a+1,1,i%4?p[2]:p[1]);
       box(x-a,y-i,2,1,p[3]);
       if(a>3)box(x-a+dice(a),y-i,2,1,p[3]);
+      if(winter){
+        box(x-a,y-i,3,1,'#d8f7ff');
+        box(x+a-1,y-i,2,1,'#92bed9');
+        if(i>h*.5)box(x-a,y-i,2*a,1,'#e3fbfa');
+      }
     }
   }
   function house(x,y,w,h,lit,p){
     box(x-w,y-h,w*2+1,h,beam);
-    box(x-w+1,y-h,w,h,lit?'#a46053':'#ffd187');
-    box(x+1,y-h,w-1,h,lit?'#724059':'#bc6847');
+    box(x-w+1,y-h,w,h,'#ffd187');
+    box(x+1,y-h,w-1,h,'#bc6847');
     box(x,y-h,1,h,beam);
     for(let j=4;j<h-2;j+=7){
       for(const u of [x-w+2,x+2]){
-        box(u,y-h+j,4,5,beam);box(u+1,y-h+j,2,3,lit?corn:'#465264');
-        if(lit)glow(u+2,y-h+j+2,5,gold);
+        box(u,y-h+j,4,5,beam);box(u+1,y-h+j,2,3,'#465264');
+        // Candles in a few homes first. Power later reaches every window.
+        if((lit||((u*7+j*3)%11)<5)&&darkness>.08+((u+j*5)%13)*.04){
+          box(u+1,y-h+j,2,3,lit?'#fff1adff':'#ffc165ff');
+          glow(u+2,y-h+j+2,lit?6:4,gold);
+        }
       }
     }
     box(x-2,y-7,5,8,beam);box(x-1,y-6,3,6,nut);
@@ -220,15 +341,15 @@ export function makeTown(canvas){
     // Oak frame, a round loft window and the worn iron wheelshaft.
     const x=27;
     coping(0,100,84,13);
-    box(0,53,78,47,beam);box(0,56,51,43,s.power?'#b05d43':'#ffd489');
+    box(0,53,78,47,beam);box(0,56,51,43,'#ffd489');
     box(52,56,24,44,nut);
     for(let i=0;i<4;i++){
       const u=i*18-8;
       line(u,56,u+18,77,beam,2);line(u+16,56,u,77,beam,2);
       box(u+1,55,3,45,beam);box(u+4,56,1,44,copper);
-      box(u+5,61,11,14,beam);box(u+6,62,9,11,s.power?corn:'#ae6951');
+      box(u+5,61,11,14,beam);box(u+6,62,9,11,darkness>.24&&(s.power||i%2)?'#ffcf71ff':'#ae6951');
       box(u+10,62,1,11,beam);box(u+6,67,9,1,beam);
-      if(s.power)glow(u+10,68,10,gold);
+      if(darkness>.24&&(s.power||i%2))glow(u+10,68,10,gold);
     }
     box(0,78,77,4,beam);box(0,78,76,1,copper);
     box(17,82,18,20,ink);box(18,83,16,18,nut);
@@ -242,35 +363,42 @@ export function makeTown(canvas){
     for(let j=0;j<=32;j++){
       const u=x-j, v=x+j;
       box(u,21+j,38+j*2,1,j%4===3?tiles[0]:tiles[1]);
-      box(u,21+j,j*2,1,s.power?'#9f5347':'#f2aa60');
+      box(u,21+j,j*2,1,'#f2aa60');
       for(let i=0;i<5;i++)box(v+8*i+j%2,21+j,3+dice(4),1,j%4===1?tiles[2]:tiles[0]);
     }
     box(x-1,21,3,31,beam);box(0,45,47,3,beam);
     line(x,19,-4,52,beam,4);line(x,19,57,52,beam,4);
     line(x,19,-4,52,corn,2);line(x,20,57,52,gold,2);
-    disc(x,38,8,beam);disc(x,38,6,s.power?corn:'#7d5348');
+    if(winter){
+      line(x,19,-4,52,'#edffff',3);line(x,19,57,52,'#bcdfed',3);
+      line(x+1,19,x+35,19,'#daebfc',3);
+      box(53,11,14,3,'#f1ffff');
+    }
+    disc(x,38,8,beam);disc(x,38,6,darkness>.14?'#ffe18aff':'#7d5348');
     box(x-1,32,2,13,beam);box(x-6,38,13,1,beam);
-    if(s.power)glow(x,38,15,gold);
+    if(darkness>.14)glow(x,38,15,gold);
     box(0,53,84,5,ink);box(0,54,83,2,copper);
     line(61,107,85,86,ink,6);line(62,108,85,87,nut,3);
     box(58,86,30,10,ink);box(59,87,28,6,nut);box(59,87,28,2,copper);
     for(let i=0;i<6;i++)bush(dice(50),78,4+dice(4),2,pine);
     forest(0,107,55,4,pine);
   }
-  function waters(s){
+  function waters(){
     // Break the reflection into horizontal strips before layering piers over it.
     for(let i=0;i<65;i++){
       c.globalAlpha=.55-i*.007;
       c.drawImage(base,0,max(0,100-round(1.25*i)),384,1,dice(9)-4,106+i,384,1);
     }
     c.globalAlpha=1;
+    c.globalAlpha=1-darkness*.6;
     for(let i=0;i<940;i++){
       const x=dice(384),y=105+dice(76);
       box(x,y,2+dice(12),1,pick(['#1556746b','#71bcaa61','#0f314442','#ffce6c48']));
     }
+    c.globalAlpha=1;
     for(let i=0;i<104;i++){
       const y=91+dice(89),w=(y-70)*.23;
-      box(152+sin(y*4)*w+dice(20)-10,y,4+dice(12),1,s.power?'#ff95698d':'#ffed988d');
+      box(glimmer+sin(y*4)*w+dice(20)-10,y,4+dice(12),1,colors.wake+'8d');
     }
   }
   function wharf(x,y,w){
@@ -321,14 +449,12 @@ export function makeTown(canvas){
   }
   function backdrop(s){
     c=base.getContext('2d');seed=174;
-    sky(s.power);
-    if(s.power)wash(89,91,'#e29673','#865678','#304162','#1a304d');
-    else wash(89,91,'#a0d4b0','#629c95','#316979','#123d54');
+    sky();
+    wash(89,91,...colors.river);
     viaduct(s);
     seed=821;village(s);
     seed=102;mill(s);
-    seed=914;waters(s);
-    if(s.power)box(0,0,384,180,'#28165d19');
+    seed=914;waters();
     landings(s);
     seed=726;
     // Close shadetrees keep the eye on the strip of river.
@@ -348,6 +474,7 @@ export function makeTown(canvas){
         if(!dice(4))box(u,v,2,5,gold);
       }
     }
+    shade=false;
     c=view;
   }
   function bell(x,y,on,t){
@@ -624,6 +751,87 @@ export function makeTown(canvas){
       }
     }
   }
+  function pennants({weeks,colors},t){
+    // The guild hangs each new flag behind the right-hand quay. Leave the
+    // center clear for Pipkin or the keeper's lamp in either campaign.
+    const cloth=colors==='tide'?['#22c1b7','#d1ffff']:colors==='iris'?['#aa7cef','#ff9bb6']:['#ef5040',gold];
+    for(const x of [298,375]){
+      box(x-1,73,3,53,ink);box(x,73,1,51,copper);disc(x,72,2,ink);disc(x,72,1,gold);
+    }
+    const cord=x=>73+5*sin(PI*(x-298)/77);
+    for(let x=298;x<=375;x++){
+      box(x,cord(x),1,2,ink);box(x,cord(x),1,1,corn);
+    }
+    const count=2+min(weeks,3);
+    for(let i=0;i<count;i++){
+      const x=306+61*i/(count-1),y=cord(x);
+      for(let j=0;j<=8;j++){
+        const w=4-floor(j/2),u=x+sin(t*2+i+j*.35)*j*.25;
+        box(u-w-1,y+j+1,2*w+3,2,ink);
+        box(u-w,y+j+1,2*w+1,1,cloth[i%2]);
+        if(j<3)box(u-w,y+j+1,1,1,cream);
+      }
+    }
+  }
+  function riverLife(t){
+    // Mist thins out through the morning and stays below the viaduct.
+    const mist=max(0,1-abs(minutes-430)/200);
+    if(mist){
+      c.globalAlpha=mist;
+      for(let i=0;i<26;i++){
+        const x=126+((i*19)%96)+12*sin(t*.3+i),y=94+(i*17)%28;
+        const width=12+i%15;
+        disc(x,y,width,'#e9ffff13',3);
+        box(x-width,y-2,width*2,1,'#ffffe61b');
+      }
+      c.globalAlpha=1;
+    }
+    if(darkness<.5){
+      for(let j=0;j<4;j++){
+        const x=118+(j*9+t*5)%74,y=17+5*cos(j*5+t*.4),a=1.4+sin(t*3+j)*.95;
+        line(x-3,y-a,x,y,beam);line(x,y,x+3,y-a,beam);
+      }
+    }
+    if(darkness>.25){
+      // Lanterns come back on the night ferry, with broken reflections.
+      const x=152+20*sin(t*.29),y=107+round(1.3*sin(t*1.9));
+      c.globalAlpha=min(1,(darkness-.25)*2);
+      for(let j=0;j<13;j++){
+        box(x+8+sin(t*2+j*7)*(3+j*.36),y+3+j*2,2+j%5,1,'#ffb8599f');
+      }
+      disc(x,y+1,15,'#15163180',1);
+      disc(x-4,y-7,2,ink);box(x-6,y-5,5,4,ink);
+      line(x-4,y-6,x-11,y+2,ink);
+      box(x+8,y-12,1,12,ink);box(x+6,y-11,5,5,ink);
+      box(x+7,y-10,3,3,corn);
+      box(x-12,y-3,25,2,ink);box(x-10,y-1,21,2,ink);
+      box(x-10,y-3,21,1,copper);
+      glow(x+8,y-9,10+sin(t*2),gold,'b0');box(x+8,y-9,1,1,cream);
+      c.globalAlpha=1;
+    }
+  }
+  function breeze(t){
+    if(season==='summer'){
+      if(darkness<.3)return;
+      for(let i=0;i<18;i++){
+        const x=40+(i*137)%315+sin(t+i)*4,y=110+cos(t*.74+i*9)*33;
+        c.globalAlpha=darkness*(.54+.46*sin(t*1.7+i));
+        box(x,y,1,1,cream);glow(x,y,3,mint);
+      }
+      c.globalAlpha=1;
+      return;
+    }
+    // Snow, blossom and leaves drift in from the trees above the quay.
+    const autumn=season==='autumn';
+    for(let i=0;i<(winter?88:22);i++){
+      const f=(i*.617+t*(winter ? .064 : .083))%1;
+      const u=winter?i*151%384:i%2?355+i:4+i;
+      const x=u+sin(t+i)*5+f*(winter?27:i%2?-69:68);
+      const y=f*180;
+      box(x,y,winter?1+i%2:2,1,winter?'#deffffbe':autumn?'#ffab42':'#ffe4eb');
+      if(!winter&&i%3)box(x+cos(i+t)*2,y+1,1,1,autumn?'#df5b37':'#ff96ac');
+    }
+  }
   function railway(car,t,offset=0){
     // The rock face and a screen of trees mask both ends of the crossing.
     c.save();c.beginPath();c.rect(105,41,106,22);c.clip();
@@ -653,9 +861,16 @@ export function makeTown(canvas){
     }
     c.restore();
   }
-  return function draw(s,t=0){
-    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third].join('|');
-    if(key!==skyline){backdrop(s);skyline=key}
+  return function draw(s,t=0,light={minutes:540,season:'spring'}){
+    const minute=floor(light.minutes);
+    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season].join('|');
+    if(key!==skyline){
+      minutes=minute;season=light.season;winter=season==='winter';
+      colors=sample(minutes);
+      darkness=min(1,max(0,(450-minutes)/130,(minutes-1020)/160));
+      tints.clear();
+      backdrop(s);skyline=key;
+    }
     c.drawImage(base,0,0);
     for(let i=0;i<96;i++){
       const x=45+(i*37.9)%236,y=108+(i*15.7)%69;
@@ -663,10 +878,7 @@ export function makeTown(canvas){
       box(x+4*f,y,4+f*2,1,i%3?'#9be5d976':'#ffea9b96');
       if(f>.95)star(x+4*f,y,1,cream);
     }
-    for(let j=0;j<4;j++){
-      const x=118+(j*9+t*5)%74,y=17+5*cos(j*5+t*.4),a=1.4+sin(t*3+j)*.95;
-      line(x-3,y-a,x,y,beam);line(x,y,x+3,y-a,beam);
-    }
+    riverLife(t);
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
     if(s.third&&s.car){
       const double=!!s.age?.results?.trial;
@@ -682,6 +894,7 @@ export function makeTown(canvas){
     }
     wheel(s.wheel,t);family(s,t);
     if(s.orin)boat(t);
+    if(s.almanac?.weeks>0)pennants(s.almanac,t);
     if(s.ending==='keeper')keeper(c,335,134+round(sin(t*2)), 'calm');
     if(s.ending==='lamp')lamp(t);
     if(s.age?.results?.gear){
@@ -708,6 +921,7 @@ export function makeTown(canvas){
         glow(x,y-1,10+sin(t*2+x),gold);
       }
     }
+    breeze(t);
     if(s.visit||s.third){
       for(let i=0;i<29;i++){
         const f=(i/29+t*.068)%1;

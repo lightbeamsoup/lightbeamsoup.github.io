@@ -1,0 +1,114 @@
+// The almanac belongs to one town. Only its home calendar issues work.
+// Lighting, production time and the quest board never advance one another.
+import {deviceZone,homeCalendar,validZone} from './clock.js';
+
+export const colors={ember:'Ember',tide:'Tide',iris:'Iris'};
+
+// Each page pairs two places the player can already visit. Save their
+// stable IDs so that another bell, language or route cannot move the goal.
+export const pages=[
+  ['mill','family','The borrowed light','A curl of green ink runs from Mara’s hand to the wheel. Nia has drawn a fishing line over it.'],
+  ['arch','towers','Upside-down bells','Below the stone arch are three more towers. Nia turns the page upside down to show you.'],
+  ['landing','arch','The long oar','From the bridge, Orin’s wake looks like the feather on a very long pen.'],
+  ['crossing','towers','Across the water','The bell’s echo reaches the quay a little late. Nia leaves a beat of white space.'],
+  ['workshop','mill','Two kinds of music','Rings for the hammer strokes, long curves for the wheel. The last two marks touch.'],
+  ['survey','arch','A second map','Pip marks the old high water line. Nia draws the river the way it must have been.'],
+  ['line','towers','A line through the hills','Look carefully at the highest roof. A little thread of track slips behind it.'],
+  ['timetable','landing','Connections','The timetable has a new row in green pencil. It reads “Wait for Orin.”'],
+  ['drawing','family','A family resemblance','Mara holds the paper still. The hand in the drawing has the same patch of ink on its thumb.'],
+  ['drive','mill','Teeth and paddles','Nia traces the two wheels on thin paper. Fold the page and their teeth meet.'],
+  ['yard','workshop','Made here','Next to the plans for the new ward, Lysa presses a thumbprint in soot.'],
+  ['watch','crossing','On watch','Two small figures face the river. Both have their backs to the artist.'],
+  ['station','timetable','The next stop','A ticket stub sits in the fold. There is still a little room beyond the mountains.'],
+  ['traveling','towers','The fourth voice','A bright little bell in the margin. It has no tower because it travels.'],
+  ['family','arch','Skipping stones','Five rings on the water, one wider than the rest. Mara claims the fifth was hers.'],
+  ['mill','towers','The measure of a town','Nia measures the towers in waterwheels. She has to tape a strip of paper to the top.']
+];
+
+const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local'));
+const hasColor=name=>typeof name==='string'&&Object.hasOwn(colors,name);
+const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+const list=(items,allowed)=>Array.isArray(items)?[...new Set(items.filter(i=>allowed.has(i)))]:[];
+function dated(record){
+  const text=record?.since;
+  return typeof text==='string'&&/^\d{4}-\d\d-\d\d$/.test(text)&&Number.isFinite(Date.parse(text));
+}
+export function readAlmanac(raw){
+  const a={
+    zone:validZone(raw?.zone)?raw.zone:deviceZone(),
+    days:count(raw?.days),weeks:count(raw?.weeks),
+    colors:hasColor(raw?.colors)?raw.colors:'ember',
+    album:list(raw?.album,new Set(pages.map((_,i)=>i))),
+    daily:null,weekly:null
+  };
+  const d=raw?.daily,w=raw?.weekly;
+  if(dated(d)&&Array.isArray(d.targets)&&d.targets.length===2&&
+     pages.some(([x,y])=>x===d.targets[0]&&y===d.targets[1])){
+    a.daily={since:d.since,targets:d.targets.slice(),seen:list(d.seen,new Set(d.targets))};
+  }
+  if(dated(w)&&[4,5].includes(w.goal)){
+    const seen=list(w.seen,ids).slice(0,w.goal);
+    a.weekly={since:w.since,seen,goal:w.goal,hung:seen.length===w.goal&&w.hung===true};
+  }
+  return a;
+}
+
+export const pageIndex=d=>pages.findIndex(([x,y])=>x===d.targets[0]&&y===d.targets[1]);
+export const ready=w=>!w.hung&&w.seen.length===w.goal;
+
+// An unfinished page stays even after years away. Once finished it can
+// give way to the current period. There is no queue of missed work.
+export function refresh(a,places,now=Date.now()){
+  const {day,week}=homeCalendar(a.zone,now);
+  const {daily:d,weekly:w}=a;
+  if(!d||(d.seen.length===2&&day>d.since)||d.targets.some(id=>!places[id])){
+    const choices=pages.map((_,i)=>i).filter(i=>places[pages[i][0]]&&places[pages[i][1]]);
+    const fresh=choices.find(i=>!a.album.includes(i));
+    const last=d?pageIndex(d):-1;
+    const index=fresh??choices.find(i=>i>last)??choices[0];
+    a.daily={since:day,targets:pages[index].slice(0,2),seen:[]};
+  }
+  if(!w||w.hung&&week>w.since){
+    a.weekly={since:week,seen:[],goal:Math.min(5,Object.keys(places).length),hung:false};
+  }
+  return a.daily!==d||a.weekly!==w;
+}
+
+export function changeZone(a,zone,now=Date.now()){
+  if(!validZone(zone)||zone===a.zone)return false;
+  a.zone=zone;
+  // Changing settings cannot reroll either quest or pay out twice.
+  const {day,week}=homeCalendar(zone,now);
+  if(a.daily&&day>a.daily.since)a.daily.since=day;
+  if(a.weekly&&week>a.weekly.since)a.weekly.since=week;
+  return true;
+}
+
+export function observe(a,places,id,now=Date.now()){
+  let changed=refresh(a,places,now);
+  const {daily:d,weekly:w}=a;
+  if(Object.hasOwn(places,id)){
+    if(d.targets.includes(id)&&!d.seen.includes(id)){
+      changed=true;
+      d.seen.push(id);
+      if(d.seen.length===2){
+        a.days++;
+        const index=pageIndex(d);
+        if(!a.album.includes(index))a.album.push(index);
+      }
+    }
+    if(w.seen.length<w.goal&&!w.seen.includes(id)){
+      changed=true;
+      w.seen.push(id);
+    }
+  }
+  return changed;
+}
+
+export function hang(a,color){
+  if(!ready(a.weekly)||!hasColor(color))return false;
+  a.colors=color;
+  a.weeks++;
+  a.weekly.hung=true;
+  return true;
+}

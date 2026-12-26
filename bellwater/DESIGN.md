@@ -8,7 +8,7 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 **Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent dedications and an optional exchange carry choices across the ages. Landscape is the primary layout. The signed-in campaign has two separate town slots. Ages III–V below are design proposals.
 
-[Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
+[Time and quests](#time-travel-and-nias-almanac) · [Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
 
 ## How long should the first age take?
 
@@ -24,7 +24,7 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 These 120 minutes are a design budget. Automated playthroughs establish that the routes work. They cannot measure how long someone spends reading the world, solving a new problem or making a choice. A player taking direct routes, using hints and delegating will finish faster. The second survey route, all four personal assignments, every signal and a complete foundry order book are optional. There is no required repeat play.
 
-The three bells form one lasting project. Short jobs fill the role of daily quests. The journal suggests an available guild job, and Chapters shows the five milestones. The town never replaces unfinished work at midnight. The player can set down any chapter, do another job, and pick up at the same decision. No energy, daily reset, construction countdown or return bonus gates the next chapter.
+The three bells form one lasting project. Short guild jobs remain available alongside the daily and weekly waterfront quests. The journal suggests an available guild job, and Chapters shows the five milestones. The town never replaces unfinished work at midnight. The player can set down any chapter, do another job, and pick up at the same decision. No energy, daily reset, construction countdown or return bonus gates the next chapter.
 
 ## Decision record
 
@@ -37,6 +37,39 @@ The three bells form one lasting project. Short jobs fill the role of daily ques
 | Make every hour of unattended production optional. | A player can run a shift with Tess or take out the first ore boat immediately. Jobs and storms advance on orders. Combat can pause or be handed off. |
 | Let expertise remove familiar work. | Fen takes over a learned bench. A masterwork, a specialty and a signature item can all help without opening an inventory screen. |
 | Let the first train show the effects of rebuilding. | The ferry charter, district wiring and recovered map change the first service. Bookings determine who receives help. The journal preserves the trip for Industry. |
+
+## Time, travel and Nia’s almanac
+
+**Implemented in both ages** · Open **Almanac** beside **Visit**, or open it through the Journal during a project. Tap a time of day to see the same town in another light. **Live view** returns to the current scene. Previews leave the campaign clock and saved progress alone.
+
+| What changes | What sets the pace |
+|---|---|
+| Production | Elapsed real hours from the town’s saved UTC timestamp. Fractional hours carry over. A seven-hour flight gives a working mill seven hours, even across the date line. |
+| The waterfront | The device’s local clock. Light changes through dawn mist, daylight, sunset, moonlight and stars. Warm windows appear before power, and restored lamps mark the districts the player connected. |
+| New waterfront quests | Each town’s saved home time zone. A new daily sketch becomes available at local midnight there, and a weekly round on Monday at midnight. Daylight saving follows the home calendar. |
+| Seasons | Story milestones. A long trip can fill the stores while spring lasts as long as the player needs. |
+| Expeditions and combat | Story scenes keep their own lighting. No choice or clue requires visiting at a particular hour. Combat pauses when the tab is hidden. |
+
+The light changes gradually. The labels use dawn from 5 am, morning from 8 am, afternoon from noon, dusk from 5 pm and night from 8 pm. These are local artistic cues. The game never requests a location. It checks the clock while visible and on return. Reduced motion keeps the scene still between updates.
+
+**Travel and existing towns** · Each town takes its home zone from the device on first opening under this version. Players already traveling can select their usual zone under **Almanac → Home time**. The zone, field notes, pending quests and pennants travel with that town’s cloud save. Setting a different home preserves progress and cannot reopen a completed date. Changing time zones leaves the production timestamp alone. As before, production relies on the device clock, so manually advancing that clock can advance the mill. Moving it back gives no extra goods.
+
+### Two short walks
+
+- **Daily sketch** · Tap the two gold glints in Visit in either order. Nia adds the paired observation to her field notes. The first page pairs the mill with Mara and Nia. Sixteen notes are available across the campaign. The book favors unseen pairs at places already open, then revisits familiar ones.
+- **Weekly pennants** · Visit four distinct places on a new waterfront, or five once enough places have opened. The goal stays fixed for the round. Daily stops count toward it. Choose Ember, Tide or Iris in the almanac. Three pennants go up on the quay after the first round, then four, then five. Later rounds can change the colors. The whole round can be finished in one visit.
+- **Returning later** · An unfinished page or an unclaimed color choice stays open. Finishing it makes the current period available without a backlog. There are no streaks, missed-day penalties, or production advantages. These small rewards leave equipment and project costs unchanged.
+
+### Story seasons
+
+| Season | Rediscovery | Industry |
+|---|---|---|
+| Spring | The first visit | Dedicate the second drive project |
+| Summer | Resolve the Belfry | Dedicate the independent shift |
+| Autumn | Ring the second bell | Dedicate the high line |
+| Winter | Complete the first train journey | Sign the optional exchange agreement |
+
+The seasonal art changes foliage, drifting petals, fireflies, leaves and snow. The calendar and art run in the browser. The game uses its existing batched saves and adds no scheduled Cloudflare work. Existing saves keep their characters, decisions, supplies and active projects.
 
 ## Playing on a tablet or folding phone
 
@@ -268,7 +301,7 @@ These rules are **implemented**. Numbers are provisional.
 
 ### A campaign measured in accomplishments
 
-Aim for roughly 60% settlement decisions and 40% guild play. Test short visits of three to five minutes and longer sessions of twenty to thirty minutes. Daily jobs should answer real local needs and count toward lasting weekly projects. Count goods once even when a delivery satisfies both. Unfinished work carries forward without streaks or missed rewards.
+Aim for roughly 60% settlement decisions and 40% guild play. Test short visits of three to five minutes and longer sessions of twenty to thirty minutes. Beyond the current waterfront rounds, daily jobs could answer local needs and count toward lasting weekly projects. Count goods once even when a delivery satisfies both. Unfinished work carries forward without streaks or missed rewards.
 
 Budget 24 projects over about 48 active hours to the first Wonder. Weeks describe pace. Achievements unlock ages. The five chapters of Rediscovery together represent the first week’s project.
 
@@ -298,7 +331,7 @@ Players site landmarks and connections. Stewards handle ordinary buildings, with
 
 Give Larkspur, Ironfall, the Tide League and the Orchard Keepers their own projects, protected reserves and partners. If the railway carries Ironfall ore, the League might run a floating school for Larkspur. Show finite offers, promises and competing bids. New treaties and public rights require a decision.
 
-Story milestones change seasons. Lock each forecast at dispatch. Fog might favor a lens or a longer ridge route. Keep essential clues accessible in other seasons. Replay the Answering Bell festival from the atlas as the town grows.
+Seasonal art is live. A future weather system could lock each forecast at dispatch. Fog might favor a lens or a longer ridge route. Keep essential clues accessible in other seasons. Replay the Answering Bell festival from the atlas as the town grows.
 
 ### Campaign forks after Industry · Proposals
 
@@ -350,6 +383,8 @@ A later dedication should grant one new action, a standing right or a known duty
 ## Acceptance and next decisions
 
 **Verification** · Run `node --test --test-isolation=none *.test.js` in this folder on Node 24. The suite includes Age I exploration, both keeper outcomes, production, orders, replays, training and equipment. It also covers the nine Industry activities, both Hallow endings, both partners, the exchange, discounts and the actual chapter loader. The dispatch sweep checks 58,320 combinations of four dedications, eight patterns, three standard kits, ten assignments and three possible shipments from empty stores. All permit leaving without a shipment. Support caps hold.
+
+**Travel checks** · Simulated travel between New York, Tokyo and Honolulu with the same saved town. Verified local lighting, home midnight, Sunday carryover, a Monday rollover, daylight saving transitions and production across a fractional hour. Checked all five previews, field notes and pennant selection in Chromium and WebKit.
 
 **Release playthroughs** · Two scripted Chromium journeys from the mill through the exchange used different keeper, train, drive, civic, operator, convoy and partner choices. Both signed a shared office. A separate single-file browser run tested local service and a seasonal agreement. The tests reloaded activities in progress and checked the heights of landscape screens. Separate guided Industry simulations finished all 81 dedication combinations on each of two routes. One cleared stores before every assignment and took no shipment. The other took a shipment on every assignment and played the extra works challenges. They earned opposite specialist workshops. These checks establish reachability. They cannot establish equal difficulty, human playtime or player preference.
 
