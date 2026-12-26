@@ -1,0 +1,83 @@
+#soundButton {min-width:40px;color:#f6d397;border-radius:8px}
+#soundButton svg {width:22px;height:22px}
+#soundButton:hover {background:#fff2c212}
+#soundButton.soundMuted {color:#c3d6ce}
+#soundButton.soundMuted .soundWaves,#soundButton:not(.soundMuted) .soundCross {display:none}
+
+/* Reserve space for the touch targets, even with the safe-area insets. */
+@media(max-width:860px) {
+  header:has(#soundButton) {gap:5px}
+  header:has(#soundButton) #help {font-size:0;gap:0;padding:0;border:0;width:36px}
+}
+@media(max-width:730px) {
+  header:has(#soundButton) #board span {display:none}
+  header:has(#soundButton) .where {gap:9px;margin-right:0}
+}
+@media(max-width:550px),(orientation:landscape) and (max-width:635px) {
+  header:has(#soundButton) .crest h1 {display:none}
+  header:has(#soundButton) .crest img {display:block;width:25px;height:auto}
+  header:has(#soundButton) .where {gap:6px}
+}
+@media(max-width:390px) {
+  header:has(#soundButton) {gap:2px}
+  header:has(#soundButton) .where {gap:5px}
+  header:has(#soundButton) :is(#help,#soundButton,.bw-cloud,#screen) {min-width:31px;width:31px}
+}
+@media(max-width:360px) {
+  header:has(#soundButton) .crest {display:none}
+  header:has(#soundButton) .where {margin-right:auto}
+}
+
+#soundPanel {width:min(382px,calc(100% - 28px));padding:0}
+.soundInset {padding:13px 22px 14px}
+.soundTop,.soundSwitch,.soundLevel {display:flex;align-items:center;justify-content:space-between}
+#musicHeading {margin:0;font-size:28px}
+#soundClose {width:44px;margin-right:-10px;border-radius:8px}
+#soundClose svg {width:24px;height:24px}
+#soundClose:hover {background:#1b4e4710}
+.soundTrack {
+  display:flex;align-items:center;gap:12px;padding:13px 15px;margin:9px 0 6px;
+  background:linear-gradient(115deg,#20584e,#10373b);border:1px solid #123d38;
+  border-radius:10px;box-shadow:inset 0 -3px 0 #102e3355;color:#fff1c8;
+}
+.soundTrack svg {width:34px;height:34px;stroke:none;shape-rendering:crispEdges}
+#musicStatus {color:#abe5cd;font-size:10px}
+#musicTitle {display:block;line-height:1.25;font-size:16px;margin-top:2px;overflow-wrap:anywhere}
+.soundBars {display:flex;flex:none;align-items:flex-end;gap:3px;height:22px;margin-left:auto}
+.soundBars i {width:4px;height:4px;background:#fbc96f}
+.soundPlaying .soundBars i {height:12px}
+.soundPlaying .soundBars i:nth-child(even) {height:20px}
+.soundPlaying .soundBars i:last-child {height:8px}
+@media(prefers-reduced-motion:no-preference) {
+  .soundPlaying .soundBars i {animation:bwMeter .6s steps(4) infinite alternate;transform-origin:bottom}
+  .soundBars i:nth-child(2) {animation-delay:-.5s}
+  .soundBars i:nth-child(3) {animation-delay:-.7s}
+  .soundBars i:nth-child(4) {animation-delay:-.2s}
+  .soundBars i:nth-child(5) {animation-delay:-.8s}
+  @keyframes bwMeter {to{transform:scaleY(.25)}}
+}
+.soundSwitch,.soundLevel {font-size:16px;font-weight:650}
+.soundSwitch {min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)}
+.soundLevel {margin-top:12px}
+.soundSwitch span,#musicPercent {color:#1f5e51;font-size:14px}
+.soundSwitch span {margin-left:auto}
+#musicEnabled {
+  appearance:none;-webkit-appearance:none;background:#72776f;cursor:pointer;
+  width:48px;height:28px;border-radius:16px;padding:4px;margin:0 0 0 10px;
+}
+#musicEnabled:checked {background:#1c675a}
+#musicEnabled:before {content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fffcee}
+#musicEnabled:checked:before {transform:translateX(20px)}
+#musicVolume {accent-color:#1c675a;cursor:pointer;width:100%;margin:0;height:44px;display:block}
+#soundPanel :focus-visible {outline:3px solid #af7028;outline-offset:2px}
+#soundClose:focus-visible {outline-offset:-4px}
+@media(max-width:355px),(max-height:350px) {
+  .soundInset {padding:8px 16px}
+  .soundTrack {margin-block:4px;padding:11px 12px}
+  .soundSwitch {min-height:48px}
+  .soundLevel {margin-top:8px}
+}
+@media(forced-colors:active) {
+  #musicEnabled {appearance:auto}
+  #musicEnabled:before {display:none}
+}

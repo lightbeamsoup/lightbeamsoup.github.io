@@ -1,3 +1,5 @@
+import {music,chime} from './music.js';
+import {townMusic,memoryMusic} from './score.js';
 import {waterfrontLine} from './ambient.js';
 import {chapterChoice} from './decisions.js';
 import {recordChronicle} from './chronicle.js';
@@ -9,7 +11,7 @@ import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {observe,ready as pennantsReady} from './almanac.js?v=11';
 import {daybook} from './daybook.js?v=12';
-import {guildBoard} from './board-ui.js?v=13';
+import {guildBoard} from './board-ui.js?v=14';
 import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=13';
 import {titles,openEpisode,play,available} from './chapters.js?v=13';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
@@ -49,7 +51,7 @@ const actor=()=>scouts.find(p=>p.id===s.leader);
 const firstCar=()=>s.car==='people'?'Passenger coach':'Freight wagon';
 const save=()=>{
   const memory=recordChronicle(s);
-  if(memory)celebrate(memory);
+  if(memory){celebrate(memory);chime(memoryMusic(memory))}
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
 function promenade(lanterns=false){
@@ -362,6 +364,7 @@ function visit(){
 function tickClock(){
   const now=Date.now();
   light={...localLight(s,now),weather:forecast(s,now)};
+  music(townMusic({car:s.car,phase:light.phase,weather:light.weather,festival,visiting,tunnel:investigating(),current}));
   places=waterfront();
   bookView.update(s,places,light,now);
   desk.update(now);

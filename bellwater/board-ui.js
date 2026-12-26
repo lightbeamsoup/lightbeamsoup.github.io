@@ -1,3 +1,5 @@
+import {boardScore,chime} from './music.js';
+import {boardMusic} from './score.js';
 import {decision} from './decisions.js';
 import {chroniclePages} from './chronicle-ui.js';
 import {reportPages} from './report-ui.js?v=13';
@@ -211,6 +213,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(next==='brief'&&!free.includes(hero))hero=free[0];
     if((next==='run'||next==='quit')&&!b.run||next==='sent'&&!b.away||next==='brief'&&follow&&(!site(b)||b.run?.follow||b.away?.follow))next='report';
     page=next;
+    if(desk.open)boardScore(boardMusic(page,b.run));
     const tab=Object.keys(extras).find(k=>Object.hasOwn(extras[k].views,page));
     const active=tab==='chronicle'?'report':Object.hasOwn(town.views,page)||tab==='borough'?'life':['run','brief','quit','routes'].includes(page)?'wisp':tab||page;
     const simple=!s.ending&&!s.car&&!expanded&&!s.hideGuide;
@@ -334,7 +337,10 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(id==='return'){
       const job=b.away;
       receipt=report(s);
-      if(receipt){fieldStats(s,job,'orders',receipt.stored,receipt.found);takeStock(s,'guild')}
+      if(receipt){
+        if(receipt.found)chime('discovery');
+        fieldStats(s,job,'orders',receipt.stored,receipt.found);takeStock(s,'guild');
+      }
       return change(receipt?'result':'report');
     }
     if(id==='resume')return render('run');
@@ -344,6 +350,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       const trip=b.run,res=step(s,id.slice(5));
       if(!res)return;
       if(res===true){save();return render('run')}
+      if(res.found)chime('discovery');
       fieldStats(s,trip,'trails',res.stored,res.found);
       takeStock(s,'trail');
       receipt=res;return change('result');
@@ -369,7 +376,9 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     else if(button.dataset.tab)open(button.dataset.tab);
     else if(button.dataset.do)go(button.dataset.do);
   };
-  desk.addEventListener('close',()=>cancelAnimationFrame(frame));
+  desk.addEventListener('close',()=>{
+    if(!desk.open){cancelAnimationFrame(frame);boardScore(null)}
+  });
   opener.onclick=()=>open('report');
   for(const tab of ['kit','company','research'])opener.addEventListener(tab,()=>open(tab));
   for(const [button,target] of [['openBoard','report'],['openChronicle','chronicle'],['openStats','stats']]){

@@ -289,6 +289,28 @@ The browser generates routes, draws art and computes all timers and receipts loc
 
 The seasonal art changes foliage, drifting petals, fireflies, leaves and snow. The calendar and art run in the browser. The game uses its existing batched saves and adds no scheduled Cloudflare work. Existing saves keep their characters, decisions, supplies and active projects.
 
+## Music in Bellwater
+
+**Player controls** · Tap the speaker beside **Cloud** in town, the Drowned Belfry or the generator. The panel shows the current track, a **Soundtrack** switch and a **Volume** slider from 0 to 100%. Opening it pauses a real-time fight. Resume the fight when ready. Turning the soundtrack off silences every cue and remembers the volume for next time.
+
+**Implemented** · Seven original 8-bit loops and two short cues follow the scene. Sound generated the instrumentals. We cut the loops to musical bars, balanced their levels and exported mono MP3s. The day theme changes when the first train runs. Rain takes precedence over evening light in town. Expeditions, danger and special occasions have their own music. A brief visit to the Atlas or a Wisp outing can interrupt a chapter and return to its theme.
+
+| When | Track |
+|---|---|
+| Age I daylight | The Mill Turns |
+| Age II daylight, first train and workshop scenes | Brass on the Breeze |
+| Dusk, night and successful homecomings | Lanterns in the Mist |
+| Rain on the waterfront | Rain on the Locks |
+| Atlas, Wisp and expeditions | Wisp on the Water |
+| Combat, threats and the cellar flood | Hold the Line |
+| Lantern visits and Industry dedications | The Answering Bell |
+| Discoveries and notable firsts | Mark It on the Map |
+| Victories, bells and major milestones | A Bell Restored |
+
+Loops fade into each other and remember their position on the current page. Short cues lower the background music while they play. Ordinary saves stay quiet. Important events still have visual feedback. Music waits for an interaction on each game page and pauses when the tab is hidden or the cloud menu is open. A browser that blocks playback may need another tap.
+
+**Settings and cost** · The provisional default is on at 25%. The switch and volume stay in this browser across towns, reloads and sign-out. Existing saves, recovery copies, backups and cloud revisions are unchanged. GitHub Pages serves about 3.5 MiB of music in total. Each track loads on demand, so the first transition can take longer on a slow connection. The player caches at most three decoded tracks for reuse. Starting with music off or at zero skips audio downloads. No Cloudflare Worker calls are needed for music.
+
 ## Playing on a tablet or folding phone
 
 Both ages use the available browser space, including when the device folds, rotates or enters full screen. Landscape remains the primary view. On a large tablet or an open phone, read the scene across the top and issue orders below. In a fight, the two heroes sit side by side. The keeper’s gold command and **Let Mara finish** stay separate. A very wide window puts orders beside the scene.
@@ -631,6 +653,8 @@ Starting from empty stores with no spending, 100 mixed Wisp outings left 1 flour
 **Save manager checks** · Test both slot orders, new and named towns, a canceled deletion, a restart, an occupied recovery, invalid names, interrupted writes and a device running out of space. Chromium and WebKit tests covered eight simulated screen sizes, two devices with a conflicting save, both combat pages, recovery downloads and sign-out. In each case recovery left the other town’s newer work intact.
 
 **Next playtest decisions**
+
+Listen through a longer evening on the iPad and an interrupted visit on the phone. Check whether 25% leaves room to read, how often short Wisp outings repeat the same phrase and whether the victory cue feels earned after handing off a fight.
 
 Check whether players can distinguish the cloud save from a recovery copy kept on one device. Try opening a named town on a second device, then returning to the original device to recover a deleted town. Check the confirmation with both slots occupied.
 

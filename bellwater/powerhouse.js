@@ -1,3 +1,5 @@
+import {music,chime} from './music.js';
+import {fightMusic} from './score.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect,kitText} from './guild.js?v=9';
 import {loadTown,saveTown,move,slotKey} from './campaign.js?v=13';
@@ -170,6 +172,7 @@ function renderReport(){
   if(!captained&&!(on&&mission))button('retry','Retry the same wave',()=>newGame(s.gear,false,s.seed));
 }
 function show(){
+  music(fightMusic(mode,mode==='report'&&s.end==='power'));
   $('stage').dataset.mode=mode;
   for(const name of ['kit','fight','report'])$(name).hidden=mode!==name;
   const battling=mode==='fight';
@@ -218,6 +221,7 @@ function order(code){
   else {save();update()}
 }
 function finish(){
+  if(s.end==='power')chime('victory');
   paused=true;mode='report';save();show();
 }
 function handoff(){

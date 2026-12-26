@@ -1,3 +1,5 @@
+import {installMusic} from './music.js';
+import {mountSound} from './sound-panel.js';
 import {gate} from './gate.js?v=13';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
 import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=13';
@@ -199,20 +201,22 @@ async function welcome(cloud){
       sync.start(cloud,source);
       window.addEventListener('bellwater:change',sync.changed);
       view.status(sync.meta.dirty?'Saved here · Cloud pending':message,openMenu);
+      const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=13');
+      if(entry==='age')await import('./age.js?v=14');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
         const {townKey,loadTown}=await import('./campaign.js?v=13');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=13');
+        await import('./app.js?v=14');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=13');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=14');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();
+      mountSound(player);
       document.addEventListener('visibilitychange',()=>{
         if(!active||paused)return;
         if(document.hidden)sync.flush(true);

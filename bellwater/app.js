@@ -1,3 +1,5 @@
+import {music,chime} from './music.js';
+import {fightMusic} from './score.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect} from './guild.js?v=9';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
@@ -104,6 +106,7 @@ function travel(cmd){
     return;
   }
   if(!embark(trip,book,cmd))return;
+  if(sites[cmd])chime('discovery');
   sailing=!!sites[cmd]&&!still.matches;
   save();show();
   if(sailing){
@@ -268,6 +271,7 @@ function draw(now){
   else hall.draw(s,now,mode==='fight');
 }
 function show(){
+  music(fightMusic(mode,outcome));
   $('stage').dataset.mode=mode;
   for(const name of ['journey','fight','choice','report'])$(name).hidden=mode!==name;
   const battling=mode==='fight';
@@ -317,6 +321,7 @@ function order(code){
 }
 function finish(){
   paused=true;mode=s.end==='choice'?'choice':'report';
+  if(mode==='choice')chime('victory');
   save();show();
   $(mode).querySelector('h2').focus({preventScroll:true});
 }
