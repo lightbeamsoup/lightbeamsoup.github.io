@@ -1,4 +1,4 @@
-import {stats} from './guild.js';
+import {stats} from './guild.js?v=6';
 // A tenth of a second is one tick. Replaying the seed plus the orders fully
 // reconstructs combat, including cooldowns, reinforcement times and gear procs.
 export const FULL=28, REPAIR=420, RECOVERY=72;

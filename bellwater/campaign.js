@@ -1,6 +1,7 @@
-// One town record owns the Age I receipts. Expedition and combat saves may
+// One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-import {signBonus} from './guild.js';
+import {readGear} from './equipment.js';
+import {signBonus} from './guild.js?v=6';
 export const profileKey='bellwater.profile';
 export function profile(){
   try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}
@@ -18,7 +19,7 @@ export function switchTown(){
 }
 function age(data,legacy=false){
   const record=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
-  return {results:record(data?.results),skills:record(data?.skills),files:record(data?.files),
+  return {gear:readGear(data?.gear),results:record(data?.results),skills:record(data?.skills),files:record(data?.files),
     active:typeof data?.active==='string'?data.active:null, legacy:data?!!data.legacy:legacy,
     notice:typeof data?.notice==='string'?data.notice:null};
 }
@@ -58,9 +59,12 @@ function hour(s){
   const charter=s.age.results.reedbank?.charter;
   if(charter==='orchard')s.flour++;
   if(charter==='freight')s.timber++;
-  if(s.machine==='saw')s.timber+=2;
-  const keep=s.landing?0:KIT_FLOUR;
-  if(s.machine==='winch'&&s.flour>=keep+2&&s.timber<=TIMBER-4){
+  const paired=!!s.age.results.gear;
+  if(paired||s.machine==='saw')s.timber+=2;
+  // Once both drives run, reserve flour for a full relief crew. Switching
+  // from a saw alone must never take away the last affordable shipment.
+  const keep=!s.landing?KIT_FLOUR:paired?3:0;
+  if((paired||s.machine==='winch')&&s.flour>=keep+2&&s.timber<=TIMBER-4){
     s.flour-=2;
     s.timber+=4;
   }

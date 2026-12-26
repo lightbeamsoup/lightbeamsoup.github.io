@@ -1,0 +1,183 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {episodes} from './highrail.js';
+import {forecast,open,incoming} from './highrail-convoy.js';
+import {issue,grades,predict,supply} from './highrail-trial.js';
+
+const profile=(full=false)=>({
+  town:{car:full?'freight':'people'},
+  kit:full?{standard:'rigging',gauge:true,hook:true,lantern:true,reed:true}:{},
+  results:{gear:{drive:full?'torque':'speed'},yard:{civic:full?'glass':'baths'},shift:{operator:full?'fen':'ivo'}},
+  support:full?{scouts:2,guards:2,parts:2}:{}
+});
+const {pass,convoy,trial}=episodes;
+const clone=s=>JSON.parse(JSON.stringify(s));
+function valid(v){
+  const n=v.actions.length;
+  assert.ok(n>0&&n<=4&&v.actions.some(x=>!x.disabled));
+  for(const [key,max] of Object.entries({title:26,place:22,kicker:32,body:n===4?92:n===3?90:125,quote:106})){
+    assert.ok(v[key].length<=max,v[key]);
+    assert.doesNotMatch(v[key],/undefined|NaN/);
+  }
+  for(const b of v.actions){
+    assert.ok(b.label.length<=28,b.label);
+    assert.ok(b.detail.length<=(n===4?0:n===3?34:48),b.detail);
+  }
+}
+function move(e,s,c,id){
+  const v=e.view(s,c);valid(v);
+  assert.ok([...v.actions,...v.spots||[]].some(b=>b.id===id&&!b.disabled),s.phase+' → '+id);
+  e.act(s,id,c);assert.deepEqual(s,clone(s));
+}
+function play(e,c,order,s=e.initial(c)){
+  for(const cmd of order.split(' '))move(e,s,c,cmd);
+  return s;
+}
+const trail='plan tea 0 1 1 1 1 0 brake slip back 1 1 2 2 3 3 2 3 3 1 0 1 1 1 advance 0 0 1 inner inner outer outer back 2 1 2 0 1 0 0 3 1 1 1 1 advance 0 0 0 stamp-0 stamp-1 stamp-2 back 1 1 2 1 1 0 1 1 advance'.split(' ').map(x=>x.length===1?'walk-'+x:x).join(' ');
+test('Three hikes save alongside the crew. The cub, lens, name and route change the convoy',()=>{
+  for(const full of [false,true])for(const road of ['gallery','shelf']){
+    const ctx=profile(full),snapshot=clone(ctx);
+    const s=play(pass,ctx,trail+' '+road+' file');
+    assert.deepEqual(ctx,snapshot);assert.ok(s.done);
+    assert.deepEqual(s.result.discoveries,[0,1,2]);
+    const again=play(pass,ctx,trail+' '+road+' file');
+    assert.deepEqual(again,s);
+    const plain=play(convoy,ctx,'begin');
+    ctx.results.pass=s.result;
+    const escorted=play(convoy,ctx,'review begin');
+    assert.equal(escorted.foes[1],0);
+    assert.equal(escorted.foes[2],plain.foes[2]-3);
+    assert.equal(escorted.name,2);
+    if(road==='shelf')assert.equal(escorted.steam,plain.steam+2);
+  }
+});
+test('The pass respects blocked moves, reveals tracks and keeps survey marks after rescue',()=>{
+  const ctx=profile(false),s=play(pass,ctx,'plan scope walk-0 walk-0 walk-1');
+  assert.equal(s.fixes.length,1);
+  const before=clone(s);
+  for(const id of ['file','walk-0','walk-2.5','__proto__'])pass.act(s,id,ctx);
+  assert.deepEqual(s,before);
+  s.hp=1;
+  play(pass,ctx,'walk-2 warm',s);
+  assert.equal(s.fixes.length,1);
+  assert.equal(s.retries,1);assert.equal(s.hp,s.max);
+  assert.ok(s.cleared.length);
+  const fully=play(pass,profile(true),'plan tea');
+  assert.ok(fully.seen.includes(4));
+});
+test('Hero orders, telegraphs and attacks obey turn boundaries and item effects',()=>{
+  const ctx=profile(true),s=play(convoy,ctx,'begin hero-1 sweep');
+  assert.deepEqual(incoming(s),[0,0,0]);
+  const before=clone(s);
+  for(const id of ['on-0','hero-1','call','report'])convoy.act(s,id,ctx);
+  assert.deepEqual(before,s);
+  play(convoy,ctx,'hero-3 paint on-0',s);
+  assert.equal(s.round,2);
+  assert.equal(s.mark[0],2);
+  assert.equal(forecast(s,0).power,3);
+  assert.deepEqual(s.hull,[s.max,s.max,s.max]);
+  play(convoy,ctx,'hero-0 arc on-0',s);
+  assert.equal(s.foes[0],0);
+});
+function fight(c,free){
+  const s=convoy.initial(c),orders=[];
+  while(!s.done&&orders.length<220){
+    const cmd={brief:'begin',rest:['armor','rescue','read'][s.leg],lost:'reinforce',end:'report'}[s.phase]||
+      (s.phase==='orders'?s.leg===3&&free&&(!s.crew.includes(3))&&(open(s)||s.name<2)?'hero-3':
+        !s.crew.includes(2)?'hero-2':s.leg===2?'hero-3':'hero-0':
+        ['storm','pull','crank',s.leg===2?'blind':s.name<2?'learn':'call'][s.actor]);
+    move(convoy,s,c,cmd);orders.push(cmd);
+  }
+  assert.ok(s.done);
+  assert.equal(s.result.freed,free);
+  assert.deepEqual(s,play(convoy,c,orders.join(' ')));
+  return s;
+}
+test('All four escort encounters work with and without clues, rescue or a disabled core',()=>{
+  for(const full of [false,true])for(const found of [false,true])for(const free of [false,true]){
+    const ctx=profile(full);
+    if(found)ctx.results.pass={discoveries:[0,1,2],road:'shelf',bearings:8};
+    fight(ctx,free);
+  }
+});
+test('Retry rewinds a failed escort to the supplies and name at the siding',()=>{
+  const ctx=profile(false),s=play(convoy,ctx,'begin hero-2 patch');
+  assert.equal(s.parts,0);
+  for(let i=0;i<16&&s.phase!=='lost';i++){
+    if(!s.crew.length)play(convoy,ctx,'hero-1 wall on-0',s);
+    if(s.phase!=='lost')play(convoy,ctx,'hero-0 mend on-0',s);
+  }
+  assert.equal(s.phase,'lost');
+  play(convoy,ctx,'reinforce',s);
+  assert.equal(s.parts,1);assert.equal(s.safety,1);assert.equal(s.round,1);
+});
+test('The cabinet handles both civic demands and all three manifests run in either order',()=>{
+  for(const full of [false,true])for(const link of ['ironfall','larkspur'])for(const road of ['shelf','gallery']){
+    const ctx=profile(full);
+    ctx.results.pass={road};ctx.results.convoy={freed:full,treaty:full};
+    const s=trial.initial(ctx),snapshot=clone(ctx);
+    for(let j=0;j<3;j++){
+      play(trial,ctx,'board pick-0 pick-1 pick-2 pick-3',s);
+      assert.equal(issue(s),'');
+      play(trial,ctx,'run',s);
+      assert.ok(grades(s).length>=7);
+      while(s.phase!=='arrived'){
+        if(s.phase==='fork')move(trial,s,ctx,j?'spur':'fast');
+        else if(s.phase==='stop')move(trial,s,ctx,'fix');
+        else{
+          const a=trial.view(s,ctx).actions.find(a=>!a.disabled&&predict(s,a.id).safe);
+          move(trial,s,ctx,a?.id||'coast');
+        }
+      }
+      move(trial,s,ctx,'record');
+    }
+    assert.ok(!supply(s).safe);
+    const v=clone(s);trial.act(s,'adopt',ctx);assert.deepEqual(s,v);
+    play(trial,ctx,'batch trigger trigger',s);
+    assert.ok(supply(s).safe);
+    play(trial,ctx,'adopt ironfall rethink '+link+' sign',s);
+    assert.equal(s.result.link,link);assert.equal(s.result.siding,2);
+    assert.deepEqual(ctx,snapshot);
+  }
+});
+test('Alternate passenger and cargo tickets earn different support before departure',()=>{
+  const ctx=profile(false);
+  const base=play(trial,ctx,'board pick-0 pick-1 pick-2 pick-3 run');
+  const light=play(trial,ctx,'board pick-0 pick-2 pick-3 pick-4 run');
+  const heavy=play(trial,ctx,'board pick-1 pick-2 pick-3 pick-5 run');
+  assert.equal(light.steam,base.steam+1);
+  assert.equal(light.spares,base.spares+1);
+  assert.equal(heavy.sight,base.sight+1);
+  assert.equal(heavy.buffer,base.buffer+1);
+});
+test('The drive supplies steam every turn but has to cool between attacks',()=>{
+  const ctx=profile(false);
+  const s=play(convoy,ctx,'begin hero-2 crank hero-3 blind');
+  const hit=s.foes.slice(),steam=s.steam;
+  play(convoy,ctx,'hero-2 crank',s);
+  assert.equal(s.steam,Math.min(8,steam+3));
+  assert.deepEqual(s.foes,hit);
+  play(convoy,ctx,'hero-3 blind hero-1 sweep hero-3 blind hero-2 crank',s);
+  assert.deepEqual(s.foes,hit.map(n=>n-2));
+});
+test('Both sets of Age I specialties still change the pass and convoy',()=>{
+  const first=profile(false),second=profile(false);
+  first.crew={mara:{skill:'arc'},orin:{skill:'hook'},tess:{skill:'start'},pip:{skill:'track'}};
+  second.crew={mara:{skill:'mend'},orin:{skill:'guard'},tess:{skill:'insulate'},pip:{skill:'dispatch'}};
+  assert.equal(pass.initial(first).sight,pass.initial(second).sight+1);
+  assert.equal(convoy.initial(second).max,convoy.initial(first).max+1);
+  const a=play(convoy,first,'begin'),b=play(convoy,second,'begin');
+  assert.match(convoy.view(b,second).hint,/Turn 2 ·/);
+  assert.doesNotMatch(convoy.view(a,first).hint,/Turn 2 ·/);
+  play(convoy,first,'hero-0 arc on-0 hero-1 pull on-1',a);
+  play(convoy,second,'hero-0 arc on-0 hero-1 pull on-1',b);
+  assert.deepEqual(a.foes,b.foes.map((n,i)=>i<2?n-1:n));
+  const wall=play(convoy,second,'begin hero-1 wall on-1');
+  assert.deepEqual(wall.guard,[2,8,2]);
+  const medic=play(convoy,second,'begin');
+  medic.hull[1]=1;
+  play(convoy,second,'hero-0 mend on-1',medic);
+  assert.equal(medic.hull[1],8);
+  a.hull=[2,2,2];play(convoy,first,'hero-2 patch',a);
+  assert.deepEqual(a.hull,[7,7,7]);
+});

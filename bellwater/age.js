@@ -1,8 +1,10 @@
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=5';
-import {titles,openEpisode,play,available} from './chapters.js';
-import {needsTraining,info,guild,chapters} from './folio.js';
-import {jobs} from './assignments.js';
-import {makeTown} from './town.js?v=5';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=6';
+import {titles,openEpisode,play,available} from './chapters.js?v=6';
+import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
+import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=6';
+import {jobs} from './assignments.js?v=6';
+import {makeTown} from './town.js?v=6';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -61,9 +63,11 @@ function pin(x,y,title,action){
   b.onclick=action;$('markers').append(b);
 }
 function stores(){
-  $('stores').innerHTML=[['flour',s.flour,'Flour'],['timber',s.timber,'Timber'],['ore',s.ore,'Ore'],['bell',bells()+'/3','']]
+  const pledges=projects.filter(p=>s.age.results[p.bell]).length;
+  const tally=pledges?pledges+'/4':bells()+'/3';
+  $('stores').innerHTML=[['flour',s.flour,'Flour'],['timber',s.timber,'Timber'],['ore',s.ore,'Ore'],['bell',tally,'']]
     .map(([k,n,label])=>'<span class="'+(k==='bell'?'bells':'')+'">'+svg(k)+n+'<small>'+label+'</small></span>').join('');
-  $('stores').setAttribute('aria-label','Stores and orders. '+s.flour+' flour, '+s.timber+' timber, '+s.ore+' ore, '+bells()+' bells.');
+  $('stores').setAttribute('aria-label','Stores and orders. '+s.flour+' flour, '+s.timber+' timber, '+s.ore+' ore, '+(pledges?pledges+' dedications.':bells()+' bells.'));
 }
 function supplyTime(){
   const copy=structuredClone(s);
@@ -88,7 +92,17 @@ function project(){
     if(!otherTown())button('fresh','Start the expanded story','Keep this town in slot '+slot+'.','ferry');
     button('stay','Continue this town','Play the new chapters from the chapter list.','eye','pick');
   }else if(s.age.notice){
-    const id=s.age.notice,report=r[id],job=jobs[id];
+    const id=s.age.notice,report=r[id],job=jobs[id],gift=newlyFound(id);
+    if(report&&(isBell(id)||isAssignment(id)||gift)){
+      const item=relics[gift];
+      const found=gift?(outfit(s)[gift]?'Equipped':'Stored')+' · '+item[1]:'';
+      const reward=[found,report.delivery].filter(Boolean).join('  ·  ');
+      describe(isBell(id)?'Dedication · Permanent':isAssignment(id)?'Industry · Report':'Guild · Equipment',
+        titles[id],report.summary, reward||(id==='lineBell'?'The two towns will share the work. Nobody has to leave home.':'Nia draws one more mark on the traveling bell.'));
+      button('continue',id==='lineBell'?'Finish Industry':'Back to town');
+      if(item)button('equipment','Inspect '+item[1],item[5]+' · '+supplies[item[6]].name,'glint','pick');
+      return;
+    }
     const pays={mill:'The wheel turns on its own. Mara can now travel with Orin.',order:'Extra orders add 1 flour and 1 timber each.',
       reedbank:'Lysa steps onto the dock. Nia rings the little ferry bell. One light answers across the water.',
       forge:'The new clapper is ready. Fen can tend the forge alone.',
@@ -210,13 +224,35 @@ function project(){
       'Nia has made the very first ticket. She’s folded it exactly in half, so that she and Mara can share.');
     launch('departure','Ride the first train','Plan the first service and meet the valley.','train');
   }else{
-    describe('Age I complete · Rediscovery','The first departure',
-      (s.car==='people'?'The passenger service is running.':'The freight service is running.')+' The next age is Industry. Your town, crew and routes stay here.',
-      'Mara and Nia sit on the dock. Behind them the mill turns, quite happily, on its own.');
-    button('visit','Visit Bellwater','Follow the train and check in on the crew.','eye');
-    button('book','Chapters and guild work','Return for the people and places you missed.','guild','pick');
+    const order=nextOrder(s);
+    if(order==='firstBell'){
+      describe('Age I complete · Rediscovery','The first departure',opening(s),
+        'The mill turns on its own. A small bell has arrived with the return train. Its rim is still blank.');
+      launch(order,'Begin Age II · Industry','Choose a dedication and keep your town.','bell');
+      button('equipment','Review equipment','','forge','pick');
+    }else if(ageComplete(s)){
+      const partner=r.trial.link==='ironfall'?'Ironfall':'Larkspur';
+      describe('Age II complete · Industry','The high line opens',
+        partner+' is your first partner. '+(r.exchange?r.exchange.office+' will serve the valley.':'Try the first exchange before the next age.'),
+        'The station clock is running. From up here, the river threads every drawing in Nia’s atlas.');
+      if(!r.exchange)launch('exchange','Run the first exchange','Optional · Balance four requests from each town.','train');
+      else button('visit','Visit the new works','See the town your guild built.','eye');
+      button('legacyBook','What carries into Age III','Review the line and your promises.','bell','pick');
+    }else if(isBell(order)){
+      const m=melodies[order];
+      describe('Industry · Project complete',m[1],m[3],
+        'The traveling bell is back. A dedication leaves a permanent gift. The town keeps everything it has made.');
+      launch(order,'Dedicate the bell','Read the three petitions before deciding.','bell');
+      button('visit','Visit Bellwater','','eye','pick');
+    }else{
+      const [title,body,line]=commissions[order];
+      describe('Industry · '+stageTitle(order),title,body,line);
+      launch(order,verbs[order],s.age.files[order]?'Continue with the equipment you brought.':'Choose support and send the crew.',order==='convoy'?'train':order==='gear'||order==='shift'?'forge':'next');
+      button('equipment','Quartermaster',standards[outfit(s).standard].name+' · Review crew equipment','guild','pick');
+    }
   }
 }
+
 
 function visit(){
   $('story').textContent='Tap a glint to visit a familiar place.';
@@ -225,6 +261,8 @@ function visit(){
   stop(35,125,'Mara and Nia',s.wheel?'Nia swears the fish under the wheel is the same one that stole their bait last summer.':'Nia has brought two fishing rods. She waits beside her mother.');
   stop(276,42,'Bell towers',['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bells()]);
   const {reedbank,forge,survey}=s.age.results;
+  const sponsors=projects.flatMap(p=>s.age.results[p.bell]?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
+  if(sponsors.length)stop(311,83,'The traveling bell','Names on the rim · '+sponsors.join(' · '));
   if(reedbank)stop(283,158,'Lysa’s workshop',forge?(forge.masterwork?'Fen has stamped a little star into every masterwork. ':'Fen is running the furnace. ')+(forge.emblem==='handprint'?'A small palm print marks the clapper.':'A tiny wheel turns in the brass.'):'Lysa is sorting the metal by ear. Each piece rings at a different pitch.');
   if(survey)stop(353,68,'Pip’s survey',survey.hamlet?'A tiny fern grows out of the corner of the chart. Lowfern has an address again.':survey.both?'Two ways through the valley, all the way to the signal watch.':'Pip hangs a dry chart by the fire and starts another.');
   if(s.orin)stop(170,145,'The landing',reedbank?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):'Orin has saved half a loaf for the ride to the belfry.');
@@ -234,10 +272,20 @@ function visit(){
     stop(218,105,'The timetable',book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):book.delivered.at(-1).line);
     stop(244,32,'Nia’s drawing',({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[book.stamp]);
   }
+  const r=s.age.results;
+  if(r.gear)stop(117,45,'The second drive',r.gear.drive==='speed'?'The light carts come in pairs now. Nobody runs to catch one anymore.':'A wagon of ore rolls up the bank. The oxen stand in the shade.');
+  if(r.yard)stop(225,153,'The cinder lots',r.yard.civic==='glass'?'There are tomatoes on the vines in winter. Sol breaks one open for you.':'A long row of work boots stands under the eaves of the evening baths.');
+  if(r.exchange?.local?.length)stop(103,144,'Local train',r.exchange.notes[r.exchange.local.at(-1)].at(-1));
+  if(r.convoy)stop(75,53,'The last watch',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
+  if(r.trial)stop(46,29,r.exchange?.office||'High station',stationLife[r.lineBell?.choice]||inheritance(s)[0]);
   if(s.sign||s.third)stop(153,72,'The old line',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar()+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
 }
-function start(id){
-  const next=openEpisode(s,id);
+function start(id,extra){
+  if(!available(s,id))return;
+  if(isAssignment(id)&&!s.age.files[id]&&extra===undefined){
+    dispatch(s,id,start,save);return;
+  }
+  const next=openEpisode(s,id,extra);
   if(!next)return;
   current=next;visiting=picking=false;s.age.notice=null;
   save();show();
@@ -274,8 +322,8 @@ function show(){
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
-  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?'Bellwater Quay':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
-  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · The riverfront':s.car?'Age I complete':'Age I · Rediscovery';
+  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?'Bellwater Quay':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
+  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · The riverfront':ageComplete(s)?'Age II complete':s.age.results.firstBell?'Age II · Industry':s.car?'Age I complete':'Age I · Rediscovery';
   $('hall').setAttribute('aria-label',inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bells()+' of three bells restored.');
   $('markers').replaceChildren();$('actions').replaceChildren();
   stores();
@@ -296,6 +344,8 @@ function act(id){
   }
   if(id==='visit'&&current){s.age.active=null;current=null;save();show();return}
   if(id.startsWith('open-')){start(id.slice(5));return}
+  if(id==='equipment'){locker(s,start,save);return}
+  if(id==='legacyBook'){info('Age III · Connection',inheritance(s).join('\n\n')+'\n\n'+'Connection is planned. Your saved town stays open for visits, assignments and practice.',[]);return}
   if(id==='training'){guild(s,start,save);return}
   if(id==='book'){chapters(s,start);return}
   if(id==='fresh'){switchTown();return}
@@ -327,7 +377,7 @@ function journal(){
     return '<section><h3>'+title+'</h3>'+p.outerHTML+'</section>';
   };
   const wheel=s.wheel?(s.wheel==='oak'?4:2)+' flour each hour. One feeds the village.':'The mill needs a repair.';
-  const machine=s.machine==='saw'?'The saw adds 2 timber each hour.':s.machine==='winch'?'The winch trades 2 surplus flour for 4 timber once each hour.':'';
+  const machine=s.age.results.gear?'Both machines run. The saw cuts 2 timber an hour. The winch keeps 3 flour in reserve and trades 2 extra for 4 timber.':s.machine==='saw'?'The saw adds 2 timber each hour.':s.machine==='winch'?'The winch trades 2 surplus flour for 4 timber once each hour.':'';
   const ferry=s.landing?'The ferry brings '+(s.landing==='mill'?'2 ore and 1 timber':'3 ore')+' each hour.':s.machine?'The crew protects 4 flour and 8 timber for the crossing.':'';
   const stage1=s.ending?(s.ending==='keeper'?'Pipkin joined the ferry crew.':'The keeper’s ring lights the quay.'):'Free the keeper and recover a pair of gears.';
   const stage2=s.second?'A guild apprentice keeps the forge running.':s.landing?s.age.results.reedbank?'Lysa is home. Train Fen at the foundry.':'Visit Reedbank and bring Lysa home.':'Reopen Reedbank and bring the founder home.';
@@ -338,15 +388,18 @@ function journal(){
   const charter=s.age.results.reedbank?.charter;
   const treaty=charter==='school'?'School route · 1 extra XP per crew member.':charter==='orchard'?'Garden route · 1 extra flour per hour.':charter==='freight'?'Market freight · 1 extra timber per hour.':'';
   const quick=Object.keys(jobs).find(id=>!s.age.results[id]&&available(s,id));
+  const kit=outfit(s);
   const brief=quick?'Short guild job · '+jobs[quick].job+' · '+jobs[quick].prize:
     !s.orin?'First job · Repair the mill and bake two loaves':
-    s.car?'Guild jobs complete · Visit the new railway.':'Every move saves. Return to any open project in Chapters.';
+    s.car?(nextOrder(s)?'Next · '+industryTitle(nextOrder(s)):'The high line is open.'):'Every move saves. Return to any open project in Chapters.';
   $('log').innerHTML='<p class="nextjob">'+brief+'</p>'+
     entry('The restoration · '+bells()+' / 3 bells','1 · '+stage1+'\n2 · '+stage2+'\n3 · '+stage3)+
     entry('Stores and standing orders',s.flour+' / 24 flour · '+s.timber+' / 48 timber · '+s.ore+' / 24 ore\n'+[wheel,machine,ferry,treaty].filter(Boolean).join(' '))+
     entry('Field equipment',[
       s.age.results.forge?.summary,
-      ...Object.keys(jobs).filter(id=>s.age.results[id]).map(id=>jobs[id].prize+' · '+jobs[id].perk)
+      s.orin?standards[outfit(s).standard].name:'',
+      kit.pattern?'Workshop · '+relics[kit.pattern][5]+' · +1 '+relics[kit.pattern][6]:'',
+      ...Object.entries(relics).filter(([id])=>kit[id]).map(([,item])=>item[1]+' · '+item[4])
     ].filter(Boolean).join('\n')||'Take a guild job to earn your first keepsake.')+
     entry('The guild',tunnelLine+'\nScouts have a 14% base chance plus 10 points per skill and 6 per luck. Equipment can improve those odds. A lower roll is better.')+
     entry('When you’re away','Supplies accumulate to their limits. Choices wait, fights pause and unfinished work carries over. Progress saves in this browser on this device.');
@@ -361,6 +414,21 @@ function journal(){
     b.className='solid';b.textContent=(s.age.files[quick]?'Resume · ':'Start · ')+jobs[quick].job;
     b.onclick=()=>{$('journal').close();start(quick)};
     $('log').firstElementChild.after(b);
+  }
+  if(s.car){
+    const r=s.age.results;
+    note('Industry · Standing orders',[
+      opening(s),'First dispatch of each project · Free shipment from the traveling bell.',
+      'Parts · '+(r.gear?'2 ore with a repeat casting':'3 ore'),
+      'Guards · '+(r.shift?'2 flour with the night crew':'3 flour'),
+      'Scouts · '+(r.trial?'2 timber with standard spares':'3 timber')
+    ].join('\n'));
+    for(const p of projects){
+      const history=[p.bell,...p.ids].filter(id=>r[id]).map(id=>industryTitle(id)+' · '+r[id].summary);
+      if(history.length)note(p.name,history.join('\n'));
+    }
+    if(ageComplete(s))note('To Connection',inheritance(s).join('\n'));
+    if(r.exchange)note('The partner letters',r.exchange.notes.flat().join('\n'));
   }
   if(signal)note('The signal house',signal.summary);
   if(departure){
@@ -391,6 +459,7 @@ function sync(){
   picking=false;show();
 }
 $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],cmd=>act('step-'+cmd));
+$('gear').onclick=()=>locker(s,start,save);
 $('guild').onclick=()=>guild(s,start,save);
 $('chapters').onclick=()=>chapters(s,start);
 $('help').onclick=$('stores').onclick=journal;

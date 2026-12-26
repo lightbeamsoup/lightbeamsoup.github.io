@@ -15,9 +15,9 @@ const bundles={
 };
 const times=['Low','High'];
 export const bundleName=k=>bundles[k]?.[0]||'';
-export function newRiver({town,crew}){
+export function newRiver({town,crew,kit}){
   const max=2+Number(town.machine==='saw')+Number(town.landing==='mill');
-  const trims=1+Number(town.machine==='winch')+Number(crew?.orin?.level>=2);
+  const trims=1+Number(kit?.standard==='field')+Number(town.machine==='winch')+Number(crew?.orin?.level>=2);
   const capacity=1+Number(town.landing==='quay');
   return {index:0,col:0,row:1,trail:[1],high:false,trims,left:trims,capacity,
     mail:[],cargo:[],shield:town.ending==='keeper',flare:town.ending==='lamp',
@@ -49,7 +49,7 @@ export function riverView(s,ctx){
   const a=(id,label,detail='',primary=false)=>({id,label,detail,primary});
   const hint='Move one column to the right per stroke. You can hold your lane or move one lane up or down. The next landings have gold outlines. Plan ahead. Red X marks damage at the predicted tide.\n\n'+
     'High water covers shoals but closes arches. The water rises or falls after every move. From the second reach, an oar turn in an eddy flips the forecast without moving. You have '+r.trims+' per reach.\n\n'+
-    'The saw and mill dock each add hull. A winch or practiced Orin adds steering. A quay gives a larger hold. '+
+    'The saw and mill dock each add hull. The survey satchel, winch and practiced Orin each add steering. A quay gives a larger hold. '+
     (ctx.town.ending==='keeper'?'Pipkin fends off one impact.':'The beacon warns you off one obstacle.')+
     ' At zero hull Orin patches the skiff with the last bundle in your hold or a piece of his own sail. No one is left behind.\n\n'+
     'Blue twine helps the fish market, orange wax helps the gardens, and a pink satchel helps the school. Two letters reveal a keepsake.\n'+inventory(r);

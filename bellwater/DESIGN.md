@@ -2,11 +2,13 @@
 
 A fantasy town rediscovers technology. Every invention should change a familiar place, free someone to do something new and give the player another decision. After Mara lets go of the spell that turns the wheel, can she leave with Orin while the village keeps making bread?
 
-**Age I · Rediscovery · The three bells**
+**Age I · Rediscovery** and **Age II · Industry**
 
 [Play Bellwater](https://www.joshcodes.ai/bellwater/) · [Revision history](https://github.com/lightbeamsoup/lightbeamsoup.github.io/commits/main/bellwater/DESIGN.md)
 
-**Current scope.** Five playable chapters take a new town from a broken waterwheel to the first train arriving in Reedbank. Four additional guild assignments can be played alongside them. The earlier release connected the three bells in a short demonstration. This expansion replaces its instant crossing, apprenticeship and departure with playable events. Industry and the later ages remain proposals.
+**Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent dedications and an optional exchange carry choices across the ages. Landscape is the primary layout. Each browser stores two separate towns. Ages III–V below are design proposals.
+
+[Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
 
 ## How long should the first age take?
 
@@ -36,7 +38,7 @@ The three bells form one lasting project. Short jobs fill the role of daily ques
 | Let expertise remove familiar work. | Fen takes over a learned bench. A masterwork, a specialty and a signature item can all help without opening an inventory screen. |
 | Let the first train show the effects of rebuilding. | The ferry charter, district wiring and recovered map change the first service. Bookings determine who receives help. The journal preserves the trip for Industry. |
 
-## Playable now · The three bells
+## Playable now · Age I, the three bells
 
 Begin in [Town](https://www.joshcodes.ai/bellwater/). [The Drowned Belfry](https://www.joshcodes.ai/bellwater/belfry.html) and [Generator](https://www.joshcodes.ai/bellwater/generator.html) also open directly. The game favors landscape, with a fallback for portrait screens. **Visit** puts away the orders panel to show the waterfront. The wheel, crew, restored bells, landing, lights and rail traffic reflect this town’s history. The journal tracks the current project.
 
@@ -117,11 +119,11 @@ At the riverworks, protect Tess for 42 seconds of repair work. The hound hits ha
 
 Choose passengers or freight and board the train. Four spaces must serve four stops. Compare destinations, accept or undo bookings, then depart. A short trip frees room at the next stop. The charter saves room for the people or goods it serves. Each leg has an incident with an additional option if the crew has the right equipment, discovery or ally. The throwing line, the mirror, Pipkin, the mooring ring and the station sign can all help. If Ina’s mail came aboard, the player gets to tell her what she could do with her first free morning.
 
-**Age I ends in Reedbank** when the player picks Nia’s drawing for the timetable. The first car starts running across the viaduct. Visit shows the drawing and the town’s new life. The journal keeps the district list, the four stories and the effect of each delivery. Industry will inherit this service.
+**Age I ends in Reedbank** when the player picks Nia’s drawing for the timetable. The first car starts running across the viaduct. Visit shows the drawing and the town’s new life. The journal keeps the district list, the four stories and the effect of each delivery. Industry inherits this service immediately. The next order is a dedication.
 
 ### Guild training and optional work
 
-The Guild shows how each person earned their experience. Five ranks begin at 0, 2, 5, 9 and 14 XP. The second unlocks a specialty. Training is free to change for the next assignment. Later ranks currently show experience. Further abilities are a decision for Industry. Distinct milestones and personal jobs award experience once per town. People take their signature equipment with them automatically.
+The Guild shows how each person earned experience. Eight ranks begin at 0, 2, 5, 9, 14, 24, 31 and 38 XP. The second unlocks a specialty. Training is free to change for the next assignment. Level six lets a hero teach a pattern in one step. Other ranks track growth and can affect individual field checks. Distinct milestones and personal jobs award experience once per town.
 
 | Member | Training choices | Personal assignment and equipment |
 |---|---|---|
@@ -130,19 +132,123 @@ The Guild shows how each person earned their experience. Five ranks begin at 0, 
 | Tess | Start repairs 3 seconds ahead or take one less damage from each shock. | Rewind the clockwork ducklings. Copper lining blocks the first stall. |
 | Pip | Add 8 percentage points to Pip’s sign check or set one switch per circuit with the assist command. | Deliver returned letters. The courier seal adds 6 points to every scout’s chance. |
 
-Every assignment has two banks, moving wardens, a hero-specific skill and a camp. Scout ahead to remove a warden or reinforce the boat for three more hearts. Reach the flags with every objective to earn the equipment and three XP. Defeat lets the crew retry the current bank. The path hint is available after the wardens clear.
+Each of these four personal assignments has two banks, moving wardens, a hero-specific skill and a camp. Scout ahead to remove a warden or reinforce the boat for three more hearts. Reach the flags with every objective to earn the equipment and three XP. Defeat lets the crew retry the current bank. The path hint is available after the wardens clear.
 
 ### Combat, saves and replay
 
-The Belfry and riverworks fights run in real time. The signal watch and guild assignments advance on commands. The crew attacks automatically. Focus a target, then time Mara’s Arc or Mend and Orin’s Harpoon or Guard. Either skill starts its owner’s 7.2-second recovery. Pause to give orders. **Let Mara finish** uses the current health, timing and equipment. The player can undo the handoff or retry a retreat.
+The Belfry and riverworks fights run in real time. The signal watch, personal jobs and Industry encounters advance on commands. In real-time fights the crew attacks automatically. Focus a target, then time Mara’s Arc or Mend and Orin’s Harpoon or Guard. Either skill starts its owner’s 7.2-second recovery. Pause to give orders. **Let Mara finish** uses the current health, timing and equipment. The player can undo the handoff or retry a retreat.
 
-**Existing towns.** The first save slot keeps earlier towns, expeditions, choices and combat logs. On the first return with an existing mill, choose **Start the expanded story** to begin in the empty second slot or **Continue this town** to keep going. Switch towns at the bottom of Chapters. A completed legacy town stays complete and can visit the added chapters. Its original wheel, keeper decision and train stay in place. Start fresh for the whole sequence of consequences.
+**Save policy** · Start a new town for the full sequence. The same save continues through both ages. The existing two slots and invitation to continue a legacy town remain. A completed first car can enter Industry. A missing equipment list defaults to the survey satchel and earned signatures. The current pass prioritizes fresh campaigns. Old prototype orders were not exhaustively migrated. A file that cannot replay is discarded for that activity, leaving the town and other reports in place.
 
 **Resuming work.** Each open activity records its starting crew, equipment, relevant town conditions and orders. Town stock can change while the activity is open. Returning reconstructs the same challenge. **Town** puts the job down. **Chapters** resumes it, including when another job is open. Replaying a completed activity lets the player try a different approach while the first report, choices, goods and experience stay put.
 
 Progress lives in this browser on this device. Town records permanent decisions and stock. Expedition records preserve discoveries and route choices. Combat saves reconstruct the fight from its starting conditions and timed orders, resuming paused. Generator practice before the tunnel has its own save. Replays cannot grant another gear pair or spend the landing order twice.
 
 Complete hours of unattended work count once. Partial hours carry forward. Storage holds 24 flour, 48 timber and 24 ore. Long absences require at most a week of hourly calculations. New discoveries wait for the player. Clearing browser data can erase progress.
+
+## Playable now · Equipment across both ages
+
+**Design decision** · Keep the named object and share its useful idea. There is one shared standard, one active workshop pattern and one personal signature per named hero. No stacks of duplicate swords, durability bars, salvage chores or equipment checks on unnamed workers. The quartermaster opens with Orin. Crew gear changes freely between assignments. A new signature fills an empty slot. If the hero already has a favorite, the find goes into storage. Both remain available.
+
+| Standard | Early use | Later use |
+|---|---|---|
+| Survey satchel | Orin gets another steering turn on each reach. | Listen through rock, read maps and see farther on the pass. |
+| Rigger’s tools | Bring a spare timber to the foundry. | Improve repairs, provide a part and help Tess crank the lift. |
+| Watch coat | Guard lasts another half second at the Belfry and riverworks. | Protect against hazards and add two hull per car on the convoy. |
+
+**Training also carries forward.** Mara’s original specialty adds one to convoy Arc or Mend. Orin adds one to wall protection or hook damage. Tess adds one to repair strength or hull per car. Pip can see another square through mountain fog or preview an additional enemy turn. These add to the gear the crew brought. Retraining takes effect at the next dispatch.
+
+Each guild assignment supplies one item. The story in Industry supplies an alternative for each owner. Equipment can change outcomes on a replay, while Bellwater keeps its original history.
+
+| Hero | Rediscovery signature | Industry signature | What Fen can make |
+|---|---|---|---|
+| Mara | Reed charm improves Mend. | Dawn Reed improves Arc and Gale. Jo’s lessons unlock it. | Woven dressings give guards. Spark pins give parts. |
+| Orin | Dock ring improves hook damage. | Tidehook from the kiln extends Harpoon delay and lets Sweep stop three foes. | Tow rings give parts. Rescue clips give guards. |
+| Tess | Copper lining blocks the first stall and reinforces the train. | The gauge from the cinder lots advances repairs by two seconds and improves lift and repair orders. | Insulated cuffs give guards. Pressure dials give parts. |
+| Pip | Courier seal improves the sign check and buys a patch at the kiln. | Last Lantern from the galleries reveals mountain side paths and extends attack forecasts. | Pass books and field lenses each give scouts. |
+
+Once Fen has a bench, take any recovered signature to **Gear**. Combine material, shape and finish to match strength and flexibility. Ask Fen for a clue, or let a level-six owner demonstrate. The guild keeps every recipe. Only the issued pattern gives a support point, even if several recipes produce the same benefit. The hero can change signatures without losing the copy. The first copy goes straight into service. For example, Pip can wear the seal while a crew uses field lenses. The foundry’s lens or brace, expedition tools and the generator’s one-fight gear remain separate decisions.
+
+## Playable now · Age II, Industry
+
+**Entry and exit** · Bring the first train home and choose Begin Age II. Hear the petitions and ring the traveling bell to dedicate Rediscovery. Three projects follow. Each has a discovery, a proving run and a handoff, then a dedication. The fourth dedication completes Industry. A four-service exchange after that is optional. The handover page shows what will carry into Connection. Connection itself is planned.
+
+**Pace to test** · Three projects at roughly two active hours each would give Industry about six hours over three weeks. This is the original campaign budget. Current guided paths can be considerably shorter. No duration has been measured with first-time players. A single rubbing, household visit or train segment should fit a morning. A whole rescue, work shift or mountain crossing suits an evening. Saving between orders matters more than finishing a chapter in one sitting.
+
+| What you inherit | Where it changes the next age |
+|---|---|
+| Pipkin or the beacon | Pipkin carries oil and helps pull boats. The beacon helps soundings and gives an extra flash. |
+| Saw or winch, ferry charter | The saw reinforces the skiff. The winch helps with braces and pulls. Freight brings a brace, school a sounding, orchard oil. Both original machines run once the second gear is in place. |
+| Fen’s training | A known trade gives a demonstration in Jo’s lessons. Doing all three original commissions teaches both trades. |
+| First passenger coach or freight wagon | A first report returns one flour or one ore. Passenger service asks the night crew for more ward help. Freight asks for another rail kit and brings a part to the pass. The familiar car makes the first trial run. |
+| Ina’s mail spur | A lit postal line lends a scout for the first exchange. Missing the mail does not close a destination. |
+| Crew, gear, specialties and goods | No reset. Gear affects the next outing. A hero who gains a rank during another assignment keeps the recorded starting rank on the earlier one. |
+
+### I · The second drive
+
+**The Last Lantern.** Follow Ironfall artisan Ivo into three galleries. Choose the salt bed first for extra soundings on later digs or the iron orchard for extra braces. The open tunnels form a network. Each cut reveals neighboring stone. Listen through the rock for crystals, buried journals, oil jars and gas that can take oil if a brace fails. Match rows and columns of mineral bands on two rubbings. Candles let a crew with no oil keep going. Bring oil out of two galleries for a patch in each kiln fight, or recover all three journals for Ivo’s family story. Pip takes the Last Lantern home. The lower vein leaves room for a cistern worth four hull. The upper vein supplies two extra flux for casting. The report records vein (spring or yield), oil and pages.
+
+**The breathing kiln.** Pull four boats clear, flood the valves through the kitchen or the yard, close the draft wheels and bring down an iron heart behind moving pincers. Spend a beat on a shot, a pull, a reflected volley, an arc or a patch. A flash delays every enemy without advancing their attacks. Orin can reinforce the counterstrike or rig a stronger pull. Oil, the cistern, a clean flush and discoveries at each landing improve later defenses. Rewind an order, refit a sunken skiff for extra hull, or call the dockhands. Orin brings home the Tidehook. Ask Ivo for wax to set the first stamp on each mold, or flux for two more corrections. The report records salvage (wax or flux), sluice and helped.
+
+**The second gear.** Fit reusable rotating stamps into the hub and rim molds. On the furnace floor, choose one bar from each trolley in any order, keeping heat safe while matching final heat and carbon. Undo a pour for free or spend flux per point off. Cast optional pinions for two more hoist turns. Align three linked assemblies, ending with a one-way clutch. The crew learns to repeat known recipes. Set a permanent drive for the works and railway. High torque favors heavy loads. High speed favors frequent light loads. The report records drive (torque or speed) and spares.
+
+The opening help sheets list actual dispatch effects. Parts grant braces, patches or flux. Scouts grant soundings and rubbing marks, flashes and valve turns, or bench guidance. Guards grant oil, hull or heat tolerance. Standard gear adds one matching support. Inherited tools and signatures can help but are never required. Pipkin carries oil and helps Orin pull. The beacon adds a sounding and a flash. The saw provides hull, while the winch helps carry braces, pull boats and turn the hoist. Reedbank’s freight, school and orchard charters supply a brace, a sounding or oil on each descent. Every action can be resumed through the existing chapter log. There are no clock gates. First-play pacing remains an estimate until timed with players.
+
+### II · An independent shift
+
+**The cinder lots** sends Fen through the ruined pottery to hear three of five households. Coast through the incoming tide with pumps, cover, Mara’s spell or Orin’s ropes. The optional East Annex holds a potter’s stamp. Build an intake, boiler, press, rail lift and public hall on fifteen lots. Swap buildings freely, copy Tess’s plan or fit a garden, light and screen around the neighbors’ requests. Meet three requests for a part on the night shift. Choose winter glasshouses for easier food deliveries and another part or evening baths for easier washing and more cover. Serve at least three of five heat requests before adopting the plan. Tess takes her gauge.
+
+**Three sets of hands** gives Fen an apprentice named Jo. Demonstrate ordered pickups on a shuttle, let Jo run the recorded route, then help her get around a broken track. Use coupled controls to tune steam, pace and draw. Fen can demonstrate a setting once per trade learned in Age I. Four pattern cards supply a part. An optional mail spur improves the forecast. Pass the final calibration to certify Fen, free Jo to cover a bench and recover Mara’s Dawn Reed.
+
+**The night crew** gives Fen or Ivo the keys. Fen protects equipment, Ivo supplies parts. Jo’s lesson improves service or recovers the last part. Coach two shifts, then leave a third entirely to the crew. Allocate three workers to four jobs, review projected rail orders, ward favors and wear, rehearse emergencies, and choose extra promises for service marks. The crew uses the same simulation and records each bell. Retry a missed benchmark or enlist relief and keep the original log. A fourth lantern market shift is optional. The lead and maintenance handoff carry forward.
+
+All three episodes use parts, cover and maps from the equipped items, crew kit and preparations. The earlier drive affects pumping, instruction and maintenance. No wait is required. Local supplies and emergency drills do not debit town stores.
+
+### III · The high line
+
+**Nia’s high pass** sends the crew up on foot. Explore Cinder Steps, Mirror Tarn and the last mile as fog lifts around Nia. Scan the flags for two bearings per slope. A third supplies an extra convoy spare. Ice costs warmth, gaps take a part or warmth, and steam vents pulse on every step. Cold returns everyone to a warm camp with bearings and cleared crossings intact. Pack tea, a line for ice crossings or a field glass. Freight adds a part. Guards, a charm, a ward or the bathhouse add warmth. Scouts and field kits extend sight. The Last Lantern marks side paths, Orin’s equipment saves an ice crossing and rigging supplies a part.
+
+Follow optional tracks to free a snow hound, focus a lens under the ice and stamp the name HALLOW. The cub takes a hound out of the first fight, the lens reduces every wisp’s starting health by 3, and the inscription unlocks Pip’s name command. Choosing the gallery grants 2 hull per car with a steep trial ascent. The shelf gives 2 steam per battle with a steep descent.
+
+**The frost convoy** puts two different heroes on duty before every returning blow. Protect three railcars across a hound pack, a linked flame that grows stronger as wisps fall, a lift under attack and a station guardian. Each enemy announces its target and damage. Every third blow is heavier. Stop a hit with Orin, power Mara’s attacks with steam from Tess, heal or patch a car, mark threats for extra damage, or screen every car with Pip. Scouts and the lantern extend forecasts. The ward, guards and lining add hull. Parts fund repairs. The foundry’s torque drive improves hauling and hook damage. Speed gives opening steam. Tess can crank on every turn. Outside the lift, a cold crank also hits all enemies for two. The drive cools after one turn of other orders. Fen raises starting steam and Ivo raises Arc damage. The signature equipment changes attack, block, lift, healing and name reading.
+
+The family at the siding can ride in the cab to stoke the boiler or take a sled while the crew fit more armor. At Hallow, break both clamps. Pip can recover any missing letters during combat, then call the watch home. Disabling the core instead recovers brake shoes. A broken car sends everyone to the last siding with the option to fit extra struts.
+
+**Two kinds of cargo** proves the first service, then its counterpart, then a mixed service carrying gears. Seat travelers and consign freight on matching axles of 3–5 each. A light train starts with more steam, heavy axles get another brake stop, and alternate tickets can add spares, steam, safety or sight. Drive uphill and downhill by coasting, feeding steam and braking. Decide whether to serve a siding or take the main line. Scouts and Hallow preview track. Guards and brake shoes correct missed limits. Parts help when the guards run out. Walking alongside keeps the train moving without steam recovery. Tune the refill trigger and batch size on a six-part cabinet against six shifts of demand from the chosen civic project. Hand normal deliveries to Fen or Ivo.
+
+Give the first partner berth to Ironfall’s repair crew or Larkspur’s surveyors. This records the pledge and link for the final exchange. It does not launch Age III.
+
+### Prestige and the first exchange
+
+**Permanent promises, bounded effects** · Before ringing, read each petition and go back freely. Ringing records the community on the bell. A petition previews a specific upcoming benefit. Hint lists every affected assignment. Only one dedication applies to any given assignment. Its beneficiary gives one matching support point every time that kind of work comes up, including later practice. Thus a parts-focused town can deepen a specialty across several phases without gaining four parts on the same job. Visit the bell to read the names.
+
+| Earned by | Applies to | Parts | Scouts | Guards |
+|---|---|---|---|---|
+| Rediscovery’s first departure | Discovery | Millwrights | River pilots | Ferry school |
+| The second drive | Proving runs | Foundry | Inspectors | Kiln watch |
+| The independent shift | Handoffs | Repair school | Night desk | Relief crew |
+| The carriage trial | Partner exchanges | Shared depots | Open charts | Safe passage |
+
+**Example** · River pilots help on the seam, cinder lots and mountain pass. Choose the foundry next and it helps with Jo’s training and the convoy. Promises start when the bell rings. They never rewrite a run you already led. The final gift puts a parts depot, chart room or relief hut at High Station. Visit also remembers how the last watch ended.
+
+**Two towns, one train** · After the last dedication, each service has an Ironfall bid and a Larkspur bid. Compare both letters. The first partner covers its first trip. Local reserves start at one of each supply, plus the dispatch package, standard, civic contribution and any mail help. Glasshouses supply a part, baths a guard. Each accepted bid uses one matching supply unless the partner pays. The other town follows its own plan. The player can also choose the school run, bring tools to the foundry, take the night crew home or run a free market train. Local trips cost no supplies and earn no foreign promise. The last local trip is visible in Visit. Record both replies. Try another timetable before signing.
+
+Three or more promises give that town a workshop. Two each give a shared dispatch office. If neither threshold is met, the local timetable keeps a seasonal agreement. The partner and the office are separate decisions. Ironfall can get the first berth while Larkspur earns the workshop. The first signed agreement stays in the journal. Its effects beyond Industry are proposed below.
+
+### Economy and feedback loops
+
+These rules are **implemented**. Numbers are provisional.
+
+| Loop | Reward and limit | What the limit protects |
+|---|---|---|
+| Landings → stores → expedition | A crew can always leave with its own equipment. Buy at most one optional shipment. Parts use 3 ore, scouts 3 timber, guards 3 flour. The traveling bell covers one shipment on each project’s discovery. | An evening of continuous play works from empty stores. A long absence never buys an automatic win. |
+| Teaching → lower costs | The gear lowers parts to 2 ore. The independent shift lowers guards to 2 flour. The trial lowers scouts to 2 timber. No further discount for repeating a chapter. | A trip returns at most one unit. A paid order cannot pay for itself. |
+| Gear → preparation | Add one issued pattern and the applicable dedication, then the shipment. Maximum two per category, three total before personal equipment and standard kit. Dispatch shows the specific effect and declines a full category. | Copying every design expands the menu without compounding damage. A duplicate pattern is an alternate route to the same effect. |
+| Drive → output | The second gear puts the saw and winch on the same wheel. After household food and sawing, the winch trades only if four timber fit and three flour will remain. Caps stay 24 flour, 48 timber, 24 ore. | Protect enough flour for a full guard shipment. No overflow income. Unattended work stops at stores and never resolves an expedition. |
+| Town → training → trial | Torque saves press wear on odd bells. Speed gives a part on bell two and every third bell after. Fen provides cover and removes wear every third bell. Ivo adds a part and raises stores output. The civic hall changes both support and the demands on the parts cabinet. | Extra parts still need workers at the press. Less wear leaves the stores job to someone else. A failed demonstration can call relief, with the first log preserved. |
+| First reports → growth | One supply delivery and 2 XP per hero on each new Industry assignment, including the optional exchange. No repeated rewards on practice or dedications. Shipment cost is paid once at launch. Practice shipments are free. | Replays teach the player and preserve original civic decisions. A reload cannot double-charge or grant another delivery. |
+
+**Remaining balance risk** · A full warehouse can cover most paid orders. Price is a convenience choice, with the one-shipment limit doing most of the balancing. Several correct tools can overlap. For instance, the Last Lantern supplies bench guidance that reduces the value of extra scouts. A player can change the pattern or standard for that outing. Watch whether a particular kit stays equipped through every challenge, whether players ever use manual protection instead of repeating attacks, and whether relief makes shift policy irrelevant. Tune the affected encounter first. Keep the free start and avoid timers.
 
 ## Design targets beyond the current build
 
@@ -156,7 +262,7 @@ Budget 24 projects over about 48 active hours to the first Wonder. Weeks describ
 |---|---|---|---|
 | I · Rediscovery | 1 week | Three bells ring and the first car runs. | Milling, timber supply and familiar crossings |
 | II · Industry | 3 weeks | Cast a second gear, train an operator and complete a carriage trial. | Known recipes, maintenance and spare parts |
-| III · Connection | 5 weeks | Connect towns, qualify a local chapter and open the high station. | Dispatch, safe detours and resupply |
+| III · Connection | 5 weeks | Connect towns, qualify a local chapter and run regular high station service. | Dispatch, safe detours and resupply |
 | IV · Ascension | 7 weeks | Chart flight lanes and prove the weather engine in a rain garden. | Provisioning, fleet rotation and routine flights |
 | V · Wonders | 8 weeks, then open | Test a flood, agree water shares and restore the watershed. | Approved construction, regional coordination and upkeep |
 
@@ -168,31 +274,78 @@ An old counterweight beneath the belfry can turn out to be a river gate. Try wet
 
 ### People, equipment and succession
 
-Even at 120 members, keep one regional priority, a few pinned favorites and up to four expedition seats. Captains handle familiar tasks within budgets. One person holds one assignment. Teach Fen a repair, supervise a trial and arrange cover before transferring an office. The quartermaster issues standard role kits. Each member may carry one signature item. The Last Lantern could give Pip a scouting echo and teach the workshop to make ordinary lenses.
+Even at 120 members, keep one regional priority, a few pinned favorites and up to four expedition seats. Captains handle familiar tasks within budgets. One person holds one assignment. Teach a repair, supervise a trial and arrange cover before transferring an office. Use the current quartermaster model for captains and their crews.
 
 Bonds grow through shared experiences. Families develop over story time. Players influence opportunities through mentors, apprenticeships and expeditions. Retirement is voluntary and reversible. Mara can accompany the final descent and walk to the sea with Nia. After the Wonder, an optional ten-year jump could let grown Nia join as a surveyor. Preserve a separate playable save before the jump.
 
 ### Town life, neighbors and seasons
 
-Players site landmarks and connections. Stewards handle ordinary buildings, with detailed street planning available by choice. Growth needs homes, food, livelihoods and a reason to move. Show strain through specific households. A council deciding between glasshouses and evening baths can ask who gets the hours saved by the foundry. Visit could eventually follow a resident or ride the ferry.
+Players site landmarks and connections. Stewards handle ordinary buildings, with detailed street planning available by choice. Growth needs homes, food, livelihoods and a reason to move. Show strain through specific households. Revisit the original vote on glasshouses or evening baths when the council allocates heat. Visit could eventually follow a resident or ride the ferry.
 
 Give Larkspur, Ironfall, the Tide League and the Orchard Keepers their own projects, protected reserves and partners. If the railway carries Ironfall ore, the League might run a floating school for Larkspur. Show finite offers, promises and competing bids. New treaties and public rights require a decision.
 
 Story milestones change seasons. Lock each forecast at dispatch. Fog might favor a lens or a longer ridge route. Keep essential clues accessible in other seasons. Replay the Answering Bell festival from the atlas as the town grows.
 
-### Prestige without a reset
+### Campaign forks after Industry · Proposals
 
-Discover a technique, prove it and teach it to complete a melody. Dedicate the traveling bell’s temporary boost to a community for a permanent improvement and stronger future forecasts. Preserve people, places, supplies and learned methods. Each project earns one dedication. Executing the plan still takes crews and materials.
+**Boundary rule** · Give every major choice a visible change now, a different problem later and a way to reach the common milestone. A fork changes who helps, which costs are easier and what the town remembers. Never require a specific founding choice, a particular family or an old optional clue. Rejoining the same objective preserves the separate stories. New work should reuse a known setting, mechanic or character before adding another management screen.
+
+#### III · Connection
+
+**Five projects** · Establish the exchange, carry both kinds of cargo, reopen the mail road, train a chapter away from home and commission regular high station service. Honor the signed exchange in the first project. If it was skipped, start with the letters and let the player sign then. Never ask anyone to redo a signed timetable.
+
+| Inherited choice | First advantage | New decision |
+|---|---|---|
+| Ironfall berth | A repair crew can recover a heavy freight car. | Ore needs both axles. Split a load for the school crossing or send the class by ferry. |
+| Larkspur berth | A guide can reveal a safe high pass. | Seedlings need warmth. Share boiler capacity with the night crew or make an extra stop. |
+| Specialist workshop | The supporting town can prepare its own routine cargo. | A new request from the other town still needs a leader or a skilled scout. |
+| Shared dispatch office | Transfer a booking between lines once per timetable. | Both partners ask for seats on the same service. A transfer uses the spare berth. |
+| Seasonal agreement | Bellwater retains its local train. Both partners keep fallback plans. | Choose which town to train first. Neither requires compensation for a bid it handled itself. |
+
+On the first difficult dispatch, shared depots can lend the missing coupling, open charts can expose a detour or safe passage can move a stranded party. Each uses the original support point. Let a field copy or a manual trip solve the same problem. Recover any missed postal route with Pip. Qualify the chapter by serving both towns and showing that it handles an ordinary disruption without the player. A new tunnel still waits. Dedicate the station to **public passage** for one protected passenger berth or **common freight** for one shared cargo transfer. Either can carry emergency supplies in the next age.
+
+#### IV · Ascension
+
+**Seven projects** · Refit the cable lift, build the first airship, chart a corridor, organize relief flights, teach a second crew, restore the weather engine and test it in a rain garden. Nia’s old bearings set the first survey. If a flight lacks a bearing, launch a short observation walk. A rescued Hallow can guide the approach. Recovered brake shoes help arrest the landing. Both crews can land manually.
+
+The **ridge express** takes one crew and crosses exposed weather. The **river circuit** uses sheltered stops and an extra handoff. Public passage can carry that second crew. Common freight can move storm equipment between stops. Retain the railway as a reliable return route. Airships take urgent loads, leaving bulk work on the rails. A forecast locks on dispatch and advances on orders. Change the route, pack a field lens or accept a safe detour.
+
+Test the engine against an actual neighborhood. Glasshouses want heat through the frost. Evening baths need water at the end of the shift. Route surplus heat to the chosen hall and prove that the other neighborhood can still get shelter or food. Both flight paths must serve the rain garden in a storm. Dedicate its engine to **stored water** for a dry-season reserve or **early warnings** for an extra forecast before flood decisions. Neither permanently removes weather.
+
+#### V · Wonders
+
+**Eight projects** · Return to the Belfry, survey the buried river gate, hear upstream claims, trial wetlands, trial terraces, test a flood, sign water shares and finish the watershed. Pipkin remembers the gate signal. A beacon town can read the same markings by reflected light. Both routes expose the same old counterweight.
+
+Compare both small trials before approving the permanent course. **Wetlands** absorb surges and restore habitat, but displace a low freight path. **Terraces** protect food and the rail bed, but need maintained spillways. Stored water covers a dry test. Early warnings let crews reposition before a surge. The player can instead dispatch a relief crew. The council requires safe homes, downstream flow and a working crossing on either path. Inspect the changed bend from the original mill.
+
+Dedicate the first Wonder to a **living archive** that lets apprentices revisit an expedition with its original crew or a **traveling school** that passes a technique to a new chapter. Both keep the completed valley playable. Preserve Mara’s place in the campaign. A family time jump is a separate, voluntary choice after the Wonder.
+
+### How the quartermaster grows
+
+Keep one standard and one pattern per active expedition, even when chapters can work independently. Captains inherit a default, with an override at dispatch. Never ask the player to equip all 120 members. A unique signature can travel with only one hero. A pattern is a shared recipe and can travel with a second crew. Review exceptions together in the Guild.
+
+| Age | New equipment decision to test | Work removed |
+|---|---|---|
+| Connection | Lend a field lens pattern to a new chapter or have Pip map its first detour himself. | Captains repeat known trips with their default kit. |
+| Ascension | Adapt the lens for fog or the copper lining for a storm flight. Use the same pattern slot. | The fleet provisions standard flights from the chapter’s instructions. |
+| Wonders | Put the original on display, lend it to a successor or carry it to the last gate. | Teaching survives retirement. The original can return to its owner. |
+
+A later dedication should grant one new action, a standing right or a known duty that a crew can take over. Keep the four founding promises and their caps. Do not stack a new percentage multiplier every project. Before adding an action, test it against the opposite opening, a town with empty stores and an absent mentor. Every new permanent choice needs a preview, a consequence in Visit or the atlas and a first report that survives practice.
+
 
 ## Acceptance and next decisions
 
-**Verified for this release.** Browser playthroughs covered both Belfry endings, manual and unattended supplies, both survey routes, leading and delegating at the tunnel, all district circuits, both train services, reloading activities and switching towns. The automated tests exercise all four production plans, guild jobs with both camp choices, first-report protection, combat replay, charter effects, missed signs and rail switch solutions. Run `node --test *.test.js` in this folder.
+**Verification** · Run `node --test --test-isolation=none *.test.js` in this folder on Node 24. The suite includes Age I exploration, both keeper outcomes, production, orders, replays, training and equipment. It also covers the nine Industry activities, both Hallow endings, both partners, the exchange, discounts and the actual chapter loader. The dispatch sweep checks 58,320 combinations of four dedications, eight patterns, three standard kits, ten assignments and three possible shipments from empty stores. All permit leaving without a shipment. Support caps hold.
+
+**Release playthroughs** · Two scripted Chromium journeys from the mill through the exchange used different keeper, train, drive, civic, operator, convoy and partner choices. Both signed a shared office. A separate single-file browser run tested local service and a seasonal agreement. The tests reloaded activities in progress and checked the heights of landscape screens. Separate guided Industry simulations finished all 81 dedication combinations on each of two routes. One cleared stores before every assignment and took no shipment. The other took a shipment on every assignment and played the extra works challenges. They earned opposite specialist workshops. These checks establish reachability. They cannot establish equal difficulty, human playtime or player preference.
 
 **Next playtest decisions**
 
 1. Time first-time players through each chapter. Separate active minutes from absences. Record the moments people choose to stop, ask for a hint, hand over a job or explore a second route. If a chapter is short, deepen the decisions with the weakest payoffs. If a bench drags, let Fen take over sooner.
 2. Try mornings of three to five minutes and evenings of twenty to thirty. After an absence, check whether the next useful action and the last unfinished job are easy to find. Verify the rough 60% town and 40% guild balance against play.
 3. Ask what changed in Bellwater because of a player’s decisions. Pay particular attention to the name command, the cost of a detour, the ferry charter and who rode the train.
-4. Before adding another map, decide how the first service affects Industry. Prototype a second gear, one independent apprentice shift and a reason to revisit a familiar district.
+4. Compare which standards, signatures and patterns people actually change. Track the share of trips leaving with a paid order, free support or the kit alone. Look for a universal choice after adding the second drive. Compare both operators against the same shift demands.
+5. Test whether the fourth dedication makes sense before the bidding begins. Ask players to predict what the promise changes, where their new institution is and how the agreement differs from the first partner. Verify the answer during Visit and in the journal.
+6. Before building Connection, play the same blocked service with a specialist and a shared office. Check that the original train, route and sponsor each change a choice. Keep all later features provisional until that works.
 
 Update this record alongside each change to a player decision, save rule or milestone. Move tested features into the playable section, record revised costs and carry open questions into the next playtest. For each proposed addition, identify the decision it improves and the work it displaces.

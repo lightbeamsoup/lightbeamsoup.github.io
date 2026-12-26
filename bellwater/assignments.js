@@ -1,7 +1,7 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
 // A courier can always drive the wardens away or spend a turn taking cover.
 import {brushes,ink,ivory,gold,mint,wood,shadow} from './craft-art.js';
-import {members} from './guild.js';
+import {members} from './guild.js?v=6';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',

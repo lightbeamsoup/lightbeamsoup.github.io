@@ -1,8 +1,8 @@
-import {fieldKit,effect,kitText} from './guild.js';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=5';
+import {fieldKit,effect,kitText} from './guild.js?v=6';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=6';
 import {makeHall} from './clash.js';
 import {portrait,paintRelic} from './relics.js';
-import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=5';
+import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=6';
 
 const $=id=>document.getElementById(id);
 const mission=loadTown().tunnel,kit=fieldKit(loadTown());

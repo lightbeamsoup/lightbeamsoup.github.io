@@ -524,10 +524,110 @@ export function makeTown(canvas){
       for(let i=0;i<6;i++)line(280,117,280+7*cos(t+i*PI/3),117+7*sin(t+i*PI/3),gold,2);
     }
   }
-  function railway(car,t){
+  function works(s,t){
+    const r=s.age?.results;
+    if(!r?.firstBell)return;
+    // A cluster of flags grows on the bridge. Each color marks a patron.
+    for(const [j,id] of ['firstBell','ironBell','crewBell','lineBell'].entries()){
+      if(!r[id])continue;
+      const x=114+j*26,a=r[id].choice;
+      const color=a==='parts'?gold:a==='guards'?mint:'#75bdff';
+      for(let i=0;i<11;i++){
+        const h=5-Math.floor(i*.5);
+        box(x-h-1,65+i,3+h*2,1,ink);
+        box(x-h,65+i,1+h*2,1,color);
+      }
+      disc(x,65,1,cream);
+    }
+    if(r.gear){
+      // Both machines now have power. A short belt runs on the mill roof.
+      line(90,45,107,55,ink,4);line(90,45,107,55,gold);
+      for(const [x,y,rad,v] of [[91,44,9,1],[106,53,7,-1]]){
+        const spin=t*v*(r.gear.drive==='torque'?1.2:2.1);
+        for(let j=0;j<10;j++){
+          const a=j*PI/5+spin,u=x+cos(a)*rad,w=y+sin(a)*rad;
+          box(u-2,w-2,5,5,ink);box(u-1,w-1,3,3,copper);
+        }
+        disc(x,y,rad,ink);disc(x,y,rad-1,gold);disc(x,y,rad-3,nut);
+        for(let j=0;j<4;j++)line(x,y,x+cos(j*PI/2+spin)*(rad-3),y+sin(j*PI/2+spin)*(rad-3),corn);
+        disc(x,y,2,ink);disc(x,y,1,mint);
+      }
+    }
+    if(r.yard){
+      const glass=r.yard.civic==='glass';
+      // A waterfront terrace on pilings. Heat the growing beds or the baths.
+      for(const u of [194,204,229,250]){
+        box(u,145,5,29,ink);box(u+1,145,2,25,nut);
+        box(u,171,6,2,gold);glow(u,165,12,glass?'#5ad397':'#ed8763','70');
+      }
+      box(187,150,75,12,ink);box(189,152,71,6,copper);
+      box(190,156,70,3,beam);box(190,153,69,1,corn);
+      for(let j=0;j<2;j++){
+        const x=207+j*32;
+        box(x-16,131,33,21,ink);
+        box(x-14,132,29,18,glass?'#33807c':'#b65437');
+        for(let h=0;h<13;h++){
+          const w=1+Math.floor(h*1.36);
+          box(x-w-1,118+h,w*2+3,2,ink);
+          box(x-w,118+h,w*2+1,1,glass?h%4?'#83cbba':'#2a767c':h%4?tiles[1]:tiles[3]);
+          box(x-w,118+h,2,1,glass?cream:gold);
+        }
+        for(let i=-1;i<=1;i++){
+          const u=x+i*9;
+          box(u-4,134,8,15,beam);box(u-3,135,6,12,glass?'#94d99e':corn);
+          if(glass){
+            line(u,148,u,138,pine[2]);
+            box(u-3,141,3,2,pine[1]);box(u+1,138,2,2,pine[2]);disc(u+2,143,1,tiles[2]);
+          }else{
+            box(u-3,139,6,1,copper);box(u-1,135,1,12,nut);
+          }
+        }
+        if(!glass){
+          box(x+9,115,5,12,beam);box(x+8,114,7,3,copper);
+          for(let n=0;n<5;n++){
+            const f=(t*.54+j*.5+n/5)%1;
+            disc(x+11+3*sin(t+n)+f*8,112-f*20,2+Math.round(f*4),'#fff4e259');
+          }
+        }else box(x,118,1,13,beam);
+      }
+      for(let j=0;j<7;j++)box(193+j*10,152,1,3,gold);
+      if(r.shift)glow(224,140,23,gold,'65');
+    }
+    if(r.trial){
+      const partner=r.trial.link==='ironfall',color=partner?'#f28e58':'#76e6bc';
+      for(let x=0;x<202;x++)box(x,11+6*sin(x/70),1,2,ink);
+      if(r.lineBell){
+        const gift=r.lineBell.choice;
+        const roof=gift==='parts'?copper:gift==='guards'?'#c94a45':'#54bdaf';
+        box(30,29,31,14,ink);box(32,30,27,12,beam);
+        for(let i=0;i<6;i++)box(28+i,29-i,35-i*2,1,roof);
+        for(let i=0;i<3;i++)box(34+i*9,33,5,5,corn);
+        if(gift==='parts'){
+          for(let j=0;j<3;j++){box(34+j*7,37,7,7,ink);box(35+j*7,38,5,5,copper)}
+        }else if(gift==='guards'){
+          box(42,26,7,7,cream);box(45,27,1,5,roof);box(43,29,5,1,roof);
+          glow(54,35,12,gold,'77');
+        }else{
+          box(53,15,2,11,ink);box(54,15,8,5,roof);box(56,16,4,1,cream);
+        }
+      }
+      const x=87+68*sin(t*.27);
+      const y=10+6*sin(x/70);
+      box(x-5,y,10,3,ink);box(x,y,1,7,ink);
+      box(x-10,y+6,21,14,ink);box(x-9,y+7,19,11,color);
+      for(const i of [-1,0,1]){box(x-2+6*i,y+8,5,6,beam);box(x-1+6*i,y+9,3,3,corn)}
+      box(x-11,y+5,23,2,beam);box(x-10,y+5,21,1,gold);
+      for(const u of [27,190]){
+        box(u,9,3,30,ink);box(u,9,1,30,copper);
+        box(u-4,9,12,4,ink);box(u-3,9,10,2,gold);
+        box(u+3,13,5,9,color);
+      }
+    }
+  }
+  function railway(car,t,offset=0){
     // The rock face and a screen of trees mask both ends of the crossing.
     c.save();c.beginPath();c.rect(105,41,106,22);c.clip();
-    const x=t===0?155:157+59*sin(t*.32);
+    const x=(t===0?155:157+(offset?76:59)*sin(t*.32))+offset;
     box(x-18,55,37,5,ink);
     for(const u of [-12,11]){
       disc(x+u,59,3,ink);disc(x+u,59,2,copper);disc(x+u,59,1,beam);
@@ -568,7 +668,11 @@ export function makeTown(canvas){
       line(x-3,y-a,x,y,beam);line(x,y,x+3,y-a,beam);
     }
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
-    if(s.third&&s.car)railway(s.car,t);
+    if(s.third&&s.car){
+      const double=!!s.age?.results?.trial;
+      railway(s.car,t,double?-18:0);
+      if(double)railway(s.car==='people'?'freight':'people',t,21);
+    }
     if(s.sign)stationSign();
     if(s.wheel){
       for(let i=0;i<6;i++){
@@ -580,7 +684,10 @@ export function makeTown(canvas){
     if(s.orin)boat(t);
     if(s.ending==='keeper')keeper(c,335,134+round(sin(t*2)), 'calm');
     if(s.ending==='lamp')lamp(t);
-    equipment(s.machine,t);
+    if(s.age?.results?.gear){
+      equipment('saw',t);equipment('winch',t);
+    }else equipment(s.machine,t);
+    works(s,t);
     if(s.landing){
       const mill=s.landing==='mill';
       if(s.age?.results?.reedbank||s.taught)person(mill?75:280,mill?164:156,'founder');

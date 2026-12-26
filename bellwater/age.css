@@ -152,3 +152,39 @@
   #stage.activity #visit svg {display:none}
   #stage.activity #place h2 {font-size:17px;letter-spacing:-.03em}
 }
+
+/* A two-column quartermaster's book also works at pocket landscape sizes. */
+#pages .standardRack {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#pages .training {grid-template-columns:repeat(2,minmax(0,1fr))}
+#pages .badgeArt {width:44px;height:44px;image-rendering:pixelated;background:radial-gradient(#285962,#142f3c);box-shadow:0 0 0 1px #c89b63;border-radius:7px;flex:none}
+#pages .gearChoice {justify-content:start;align-items:flex-start;gap:9px;padding:9px;line-height:1.24}
+#pages .training .gearChoice,.manifest {display:flex;flex-direction:row;align-items:center}
+.gearWords {display:flex;flex-direction:column;gap:4px;text-align:left;overflow-wrap:anywhere}
+#pages .gearWords small,.lockedGear small {font-size:12px;font-weight:480}
+#pages .gearWords b {font-size:14px}
+#pages .lockedGear {display:flex;flex-direction:column;padding:12px;gap:5px;font-size:14px;border:1px dashed #b99d70;border-radius:8px;color:#705c44}
+#pages .training .sheetRow {margin:0}
+.manifest {background:#1c4842;border:1px solid #142f3c;border-radius:8px;color:#faf2cf;gap:12px;padding:10px 12px}
+.repack {margin-left:auto;border:1px solid #f6e8b57a;border-radius:6px;padding-inline:10px;color:#ffdf95}
+#pages .packList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#pages .packList .sheetRow {margin:0;padding-block:8px}
+#pages .packList .achieved {background:#154f46;color:#fff5d8;border-color:#103d37}
+#pages .packList .achieved span {color:#cceae0}
+#pages .packList .achieved:hover {background:#196457}
+@media(max-width:540px){
+  #pages .standardRack,#pages .packList {grid-template-columns:1fr}
+  #pages .standardRack .gearChoice {flex-direction:row;align-items:center}
+  #pages .training .gearChoice {flex-direction:column;align-items:start}
+  header:has(#gear) .where {gap:6px}
+  #gear {display:none}
+}
+@media(orientation:landscape) and (max-height:450px) {
+  #folio {padding:14px 18px;max-height:95svh;width:min(680px,96%)}
+  #folio h2 {margin:3px 24px 8px 0;font-size:22px}
+  #pages p {font-size:13px;line-height:1.25;margin-top:6px}
+  #pages .standardRack .gearChoice {flex-direction:row}
+  #pages .standardRack .badgeArt {width:32px;height:32px}
+  #pages .packList .sheetRow {padding:5px 9px}
+  #pages .packList .sheetRow span {font-size:12px}
+  .manifest {padding:5px 8px}
+}

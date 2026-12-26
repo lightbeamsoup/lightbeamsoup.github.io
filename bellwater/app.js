@@ -1,12 +1,12 @@
-import {fieldKit,effect} from './guild.js';
+import {fieldKit,effect} from './guild.js?v=6';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
-import {makeJourney} from './journey.js?v=5';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=5';
+import {makeJourney} from './journey.js?v=6';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=6';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
 import {replay as oldBelfry} from './rules.js';
-import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=5';
+import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=6';
 
 const $=id=>document.getElementById(id);
 const key=slotKey('bellwater.belfry.4');

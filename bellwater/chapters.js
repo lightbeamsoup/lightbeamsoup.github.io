@@ -1,19 +1,31 @@
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
-import {episode as reedbank} from './reedbank.js';
-import {episode as forge} from './forge.js';
+import {episode as reedbank} from './reedbank.js?v=6';
+import {episode as forge} from './forge.js?v=6';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
-import {assignment,jobs} from './assignments.js';
-import {roster} from './guild.js';
-import {move} from './campaign.js?v=5';
+import {assignment,jobs} from './assignments.js?v=6';
+import {roster} from './guild.js?v=6';
+import {move} from './campaign.js?v=6';
 
-export const episodes={mill,order,reedbank,forge,survey,signal,departure};
+import {blueprint,issued,receive,relics} from './equipment.js';
+import {lessonsById} from './keepsakes.js';
+import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js';
+import {dedications} from './bells.js';
+import {episodes as iron} from './iron.js';
+import {episodes as works} from './works.js';
+import {episodes as highrail} from './highrail.js';
+import {episode as exchange} from './exchange.js';
+
+export const episodes={mill,order,reedbank,forge,survey,signal,departure,
+  ...lessonsById,...dedications,...iron,...works,...highrail,exchange};
 for(const id of Object.keys(jobs))episodes[id]=assignment(id);
 export const titles={
   mill:'The millrace',order:'The landing order',reedbank:'Across to Reedbank',
   forge:'The apprentice',survey:'The missing road',signal:'The signal house',departure:'The first train',
+  ...Object.fromEntries(route.map(k=>[k,industryTitle(k)])),
+  ...Object.fromEntries(Object.entries(relics).map(([k,r])=>[blueprint(k),r[5]])),
   ...Object.fromEntries(Object.entries(jobs).map(([id,j])=>[id,j.job]))
 };
 export function available(s,id){
@@ -26,22 +38,31 @@ export function available(s,id){
     case 'survey':case 'jobPip':return s.second;
     case 'signal':return s.power;
     case 'departure':return s.third;
-    default:return false;
+    default:{
+      const item=Object.keys(relics).find(k=>id===blueprint(k));
+      if(item)return !!s.taught&&issued(s,item);
+      return chapterReady(s,id);
+    }
   }
 }
-function context(s){
+function context(s,plan){
   const {age,...town}=s;
-  return {town,crew:roster(s),results:structuredClone(age.results)};
+  return {town,crew:roster(s),results:structuredClone(age.results),
+    kit:plan.kit,support:plan.support,order:plan.extra,cost:plan.cost};
 }
 function legal(scene,id){
   return [...scene.actions,...(scene.spots||[])].some(a=>a.id===id&&!a.disabled);
 }
 // The starting conditions and actions are immutable within a trip. Resuming
 // after a week of production cannot change the number of baskets on a ferry.
-export function openEpisode(s,id){
+export function openEpisode(s,id,extra=null){
   if(!Object.hasOwn(episodes,id)||!available(s,id))return null;
   const module=episodes[id];
-  const file=s.age.files[id]||{ctx:context(s),orders:[]};
+  const prior=s.age.files[id];
+  if(!prior&&extra&&!isAssignment(id))return null;
+  const plan=preview(s,id,prior?null:extra);
+  if(!plan.ok)return null;
+  const file=prior||{ctx:context(s,plan),orders:[]};
   const ctx=file.ctx;
   let state;
   try{
@@ -51,6 +72,7 @@ export function openEpisode(s,id){
       module.act(state,cmd,ctx);
     }
     if(state.done)throw Error('Completed file');
+    if(!prior&&plan.cost)s[plan.stock]-=plan.cost;
     s.age.files[id]=file;
     s.age.active=id;
   }catch{
@@ -61,7 +83,7 @@ export function openEpisode(s,id){
   return {id,ctx,state,module};
 }
 export function play(s,current,cmd){
-  if(!current||s.age.active!==current.id)return false;
+  if(!current||s.age.active!==current.id||s.age.files[current.id]?.ctx!==current.ctx)return false;
   const {id,ctx,state,module}=current;
   if(!legal(module.view(state,ctx),cmd))return false;
   module.act(state,cmd,ctx);
@@ -70,7 +92,12 @@ export function play(s,current,cmd){
   s.age.active=null;
   if(!s.age.results[id]){
     const r=state.result;
+    if(isAssignment(id)){
+      r.dispatch={support:ctx.support,kit:ctx.kit,order:ctx.order,cost:ctx.cost};
+      r.delivery=delivery(s,id);
+    }
     s.age.results[id]=r;
+    receive(s,id);
     if(id==='mill'&&!s.wheel)move(s,r.wheel);
     if(id==='order'){
       if(!s.landing)move(s,'work');

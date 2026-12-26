@@ -1,4 +1,4 @@
-import {newRiver,riverView,riverAct} from './reedbank-river.js';
+import {newRiver,riverView,riverAct} from './reedbank-river.js?v=6';
 import {newWork,favorView,favorAct,places,people,promises,command as a} from './reedbank-jobs.js';
 import {distress,rescueView,rescueAct} from './reedbank-rescue.js';
 import {paint} from './reedbank-art.js';

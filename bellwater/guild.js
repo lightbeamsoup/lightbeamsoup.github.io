@@ -1,15 +1,17 @@
+import {commissions} from './industry.js';
+import {outfit} from './equipment.js';
 // Distinct experiences, rather than repeated orders, grant the crew experience.
 export const members={
   mara:{name:'Mara',role:'Mill mage',wish:'Trace the water all the way to the sea with Nia.',
-    paths:[['arc','Stormcaller','Arc deals 5 to each target.'],['mend','Lifebinder','Mend restores up to 10 health.']]},
+    paths:[['arc','Stormcaller','Arc deals 5 to each target. Convoy Arc +1.'],['mend','Lifebinder','Mend restores up to 10 health. Convoy Mend +1.']]},
   orin:{name:'Orin',role:'Ferryman',wish:'Get the children across the river in every season.',
-    paths:[['guard','River wall','Guard lasts 4 seconds.'],['hook','Line master','Harpoon delays an attack by 3.5 seconds.']]},
+    paths:[['guard','River wall','Guard lasts 4 seconds. Convoy wall +1.'],['hook','Line master','Harpoon delays a hit by 3.5 seconds. Convoy hook +1.']]},
   tess:{name:'Tess',role:'Millwright',wish:'Build a machine anyone in the valley can repair.',
-    paths:[['start','Quick fit','Start 3 seconds ahead on the generator.'],['insulate','Insulation','Wisp shocks deal 1 less damage to Tess.']]},
+    paths:[['start','Quick fit','Generator starts 3 seconds ahead. Convoy repairs +1.'],['insulate','Insulation','Wisp shock damage −1. Convoy hull +1 per car.']]},
   pip:{name:'Pip',role:'Guild surveyor',wish:'Bring a forgotten village back onto the map.',
-    paths:[['track','Trail reader','Pip gets +8 points to find the railway sign.'],['dispatch','Signal runner','Reveal a switch route on each railway trial.']]}
+    paths:[['track','Trail reader','Sign chance +8 points. Mountain sight +1.'],['dispatch','Signal runner','Reveal a signal route. Forecast one more convoy turn.']]}
 };
-export const thresholds=[0,2,5,9,14];
+export const thresholds=[0,2,5,9,14,24,31,38];
 export function roster(s){
   const r=s.age?.results||{}, crew={};
   for(const [id,member] of Object.entries(members)){
@@ -33,6 +35,7 @@ export function roster(s){
     add(s.power,'Riverworks',2);
     add(s.car,'First departure',2);
     for(const [key,record] of Object.entries(r))if(key.startsWith('job')&&record.hero===id)add(true,record.job,3);
+    for(const [key,[name]] of Object.entries(commissions))add(r[key],name,2);
     const xp=work.reduce((n,c)=>n+c.xp,0);
     const level=thresholds.filter(n=>xp>=n).length;
     const skill=level>=2?member.paths.find(p=>p[0]===s.age?.skills?.[id])?.[0]||null:null;
@@ -41,16 +44,16 @@ export function roster(s){
   return crew;
 }
 export function fieldKit(s){
-  const crew=roster(s), r=s.age?.results||{};
+  const crew=roster(s), r=s.age?.results||{}, kit=outfit(s);
   return {
     mara:crew.mara.skill,orin:crew.orin.skill,tess:crew.tess.skill,
     brace:r.forge?.tool==='brace'?(r.forge.masterwork?6:4):0,
-    charm:!!r.jobMara,anchor:!!r.jobOrin,lining:!!r.jobTess
+    ...kit
   };
 }
 export function signBonus(s,id){
   const f=s.age?.results?.forge;
-  return (s.age?.results?.jobPip?6:0)+(f?.tool==='lens'?(f.masterwork?16:12):0)+(id==='pip'&&roster(s).pip.skill==='track'?8:0);
+  return (outfit(s).seal?6:0)+(f?.tool==='lens'?(f.masterwork?16:12):0)+(id==='pip'&&roster(s).pip.skill==='track'?8:0);
 }
 export function kitText(kit,generator=false){
   const pieces=[];
@@ -62,14 +65,18 @@ export function kitText(kit,generator=false){
   if(kit?.charm)pieces.push('Reed charm');
   if(kit?.anchor)pieces.push('Dock ring');
   if(generator&&kit?.lining)pieces.push('Copper lining');
+  if(kit?.reed)pieces.push('Dawn Reed');
+  if(kit?.hook)pieces.push('Tidehook');
+  if(generator&&kit?.gauge)pieces.push('Gauge +2s');
+  if(kit?.standard==='ward')pieces.push('Watch coat');
   return pieces.join(' · ');
 }
 
 // Values are stored in each battle snapshot so retraining cannot rewrite a fight.
 export function stats(k={}){
-  return {arc:k.mara==='arc'?5:4,mend:(k.mara==='mend'?10:7)+(k.charm===true?1:0),
-    hook:k.anchor===true?6:5,delay:k.orin==='hook'?35:20,guard:k.orin==='guard'?40:30,
-    work:(k.tess==='start'?30:0)+([4,6].includes(k.brace)?10*k.brace:0),shock:k.tess==='insulate'?1:0};
+  return {arc:(k.mara==='arc'?5:4)+(k.reed===true?1:0),mend:(k.mara==='mend'?10:7)+(k.charm===true?1:0),
+    hook:k.anchor===true?6:5,delay:(k.orin==='hook'?35:20)+(k.hook===true?5:0),guard:(k.orin==='guard'?40:30)+(k.standard==='ward'?5:0),
+    work:(k.gauge===true?20:0)+(k.tess==='start'?30:0)+([4,6].includes(k.brace)?10*k.brace:0),shock:k.tess==='insulate'?1:0};
 }
 export function effect(s,id){
   const a=s.stats;

@@ -50,7 +50,7 @@ function initial(ctx){
   const t=ctx.town;
   // Offcuts come from the machine and the landing. These restricted stores
   // can buy a shortcut, but are never required to finish a contract.
-  return {phase:'entry',wood:1+Number(t.machine==='saw')+Number(t.landing==='mill'),
+  return {phase:'entry',wood:1+Number(ctx.kit?.standard==='rigging')+Number(t.machine==='saw')+Number(t.landing==='mill'),
     metal:1+Number(t.machine==='winch')+Number(t.landing==='quay'),
     job:'hearth',part:0,work:null,tip:'',trade:null,tool:null,pump:false,
     rescue:null,emblem:null,spares:0,commissions:[],learned:[],automatic:[],done:false};
