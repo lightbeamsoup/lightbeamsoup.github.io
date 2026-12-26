@@ -1,0 +1,199 @@
+// Run with Node 24: node --test emberbell/tests/backend.mjs
+import test from "node:test";
+import { DatabaseSync } from "node:sqlite";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import worker from "../worker.js";
+
+function fixture() {
+  const sql = new DatabaseSync(":memory:");
+  const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
+  sql.exec(schema);
+  sql.exec(schema);
+  // D1 subset using SQLite, including atomic batches and row change counts.
+  const DB = {
+    prepare(statement) {
+      const query = sql.prepare(statement);
+      return {
+        bind: (...args) => ({
+          first: () => query.get(...args),
+          run: () => ({meta:{changes:query.run(...args).changes}}),
+        }),
+      };
+    },
+    batch(ops) {
+      sql.exec("BEGIN");
+      try {
+        const result = ops.map(op => op.run());
+        sql.exec("COMMIT");
+        return result;
+      } catch (e) {
+        sql.exec("ROLLBACK");
+        throw e;
+      }
+    }
+  };
+
+  async function call(path, body = {}, token, headers = {}) {
+    const req = new Request("https://example.test/" + path, {
+      method:"POST", body:JSON.stringify(body), headers:{
+        Origin:"https://www.joshcodes.ai", "Content-Type":"application/json",
+        ...(token && {Authorization:"Bearer " + token}), ...headers,
+      },
+    });
+    const response = await worker.fetch(req, {DB});
+    assert.equal(response.headers.get("Cache-Control"),"no-store");
+    return {status:response.status, ...await response.json()};
+  }
+  return {DB, sql, call};
+}
+
+const login = {name:"Moon-Bell_17", password:"Strawberry scones"};
+const buy = revision => ({revision, requestId:crypto.randomUUID(), action:{type:"buy",mat:"iron"}});
+
+test("origin, preflight, bounded requests, missing and bogus sessions", async () => {
+  const {DB, call} = fixture();
+  const origin = "https://www.joshcodes.ai";
+  const res = await worker.fetch(new Request("https://example.test/state", {
+    method:"OPTIONS", headers:{origin}
+  }), {DB});
+  assert.equal(res.status,204);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"),origin);
+  assert.match(res.headers.get("Access-Control-Allow-Headers"), /Authorization/);
+  assert.equal((await call("guest",{},null,{Origin:"https://other.test"})).status,403);
+  assert.equal((await call("guest",{},null,{"Content-Type":"text/plain"})).status,415);
+  assert.equal((await call("guest",{foo:"a".repeat(9000)})).status,413);
+  assert.equal((await call("state")).status,401);
+  assert.equal((await call("state",{},"a".repeat(44))).status,401);
+});
+
+test("guests are isolated, upgrade retains progress, multi-device login, names unique, passwords private", async () => {
+  const {call, sql} = fixture();
+  const a = await call("guest");
+  const b = await call("guest");
+  assert.equal(a.name,null);
+  assert.notEqual(a.token,b.token);
+  const advanced = await call("act",buy(0),a.token);
+  assert.equal(advanced.status,200);
+  assert.equal(advanced.state.mats.iron,a.state.mats.iron+1);
+  assert.equal((await call("state",{player:a.token},b.token)).state.mats.iron,b.state.mats.iron);
+  const account = await call("register",login,a.token);
+  assert.equal(account.status,200);
+  assert.deepEqual(account.state, advanced.state);
+  assert.equal(account.name,login.name);
+  assert.notEqual(account.token,a.token);
+  assert.equal((await call("state",{},a.token)).status,401);
+  assert.equal((await call("register",login,b.token)).status,409);
+  assert.equal((await call("state",{},b.token)).name,null);
+  assert.equal((await call("login",{...login,password:"wrong password"})).status,401);
+  const otherDevice = await call("login",{...login,name:login.name.toUpperCase()});
+  assert.equal(otherDevice.status,200);
+  assert.equal(otherDevice.name,account.name);
+  assert.notEqual(otherDevice.token,account.token);
+  assert.deepEqual(otherDevice.state,advanced.state);
+  assert(!JSON.stringify(sql.prepare("SELECT * FROM players").all()).includes(login.password));
+  assert(!JSON.stringify(sql.prepare("SELECT * FROM sessions").all()).includes(otherDevice.token));
+  assert.deepEqual(Object.keys(otherDevice).sort(),["name","state","token","revision","status","now","message"].sort());
+  await call("logout",{},account.token);
+  assert.equal((await call("state",{},account.token)).status,401);
+  assert.equal((await call("state",{},otherDevice.token)).status,200);
+  sql.exec("UPDATE sessions SET expires=0");
+  assert.equal((await call("state",{},otherDevice.token)).status,401);
+});
+
+test("stale tabs, repeat requests and rejected actions cannot duplicate or corrupt a save", async () => {
+  const {call,sql}=fixture();
+  const a=await call("guest");
+  const body=buy(0);
+  const one=await call("act",body,a.token);
+  const retry=await call("act",body,a.token);
+  assert.deepEqual(retry.state,one.state);
+  assert.equal(retry.revision,1);
+  assert.equal((await call("act",buy(0),a.token)).status,409);
+  assert.equal((await call("act",{...buy(1),action:{type:"nope"}},a.token)).status,400);
+  const races=await Promise.all([call("act",buy(1),a.token),call("act",buy(1),a.token)]);
+  assert.deepEqual(races.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await call("state",{},a.token)).state.mats.iron, a.state.mats.iron+2);
+  assert.deepEqual(JSON.parse(sql.prepare("SELECT previous_save FROM players").get().previous_save),one.state);
+});
+
+test("settle a missed dawn exactly once, retain backup and reject stale action", async t => {
+  const {call,sql}=fixture();
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,1)});
+  const a=await call("guest");
+  const rest=await call("act",{...buy(0),action:{type:"close",trips:[]}},a.token);
+  assert.equal(rest.status,200);
+  assert.equal(rest.state.closed,true);
+  t.mock.timers.tick(7*86400000);
+  assert.equal((await call("act",buy(1),a.token)).status,409);
+  const after=await call("state",{},a.token);
+  assert.equal(after.state.closed,false);
+  assert.equal(after.state.day,2);
+  assert.equal(after.revision,2);
+  assert.deepEqual((await call("state",{},a.token)).state,after.state);
+  assert.deepEqual(JSON.parse(sql.prepare("SELECT last_dawn_save FROM players").get().last_dawn_save),rest.state);
+});
+
+test("credential and guest rate limits", async () => {
+  const {call,sql}=fixture();
+  for (let i=0;i<18;i++) assert.equal((await call("guest")).status,200);
+  assert.equal((await call("guest")).status,429);
+  for (let i=0;i<12;i++) assert.equal((await call("login",login)).status,401);
+  assert.equal((await call("login",login,null,{"CF-Connecting-IP":"127.0.0.2"})).status,429);
+  sql.exec("UPDATE limits SET expires=0");
+  assert.equal((await call("guest")).status,200);
+});
+
+test("large item chronicles survive compression and restore", async () => {
+  const {call,sql}=fixture();
+  const a=await call("guest");
+  const save={...a.state,archive:Array.from({length:1200},(_,i) => ({
+    id:i+1, name:crypto.randomUUID(), history:["鍛冶屋 · A blade from the orchard", "Reforged at dawn"]
+  }))};
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(save));
+  const before=await call("act",buy(0),a.token);
+  assert.equal(before.status,200);
+  assert.match(sql.prepare("SELECT save FROM players").get().save,/^gzip:/);
+  const after=await call("state",{},a.token);
+  assert.deepEqual(after.state,before.state);
+});
+
+test("a guest's named weapon survives the bridge, account upgrade, reforging and dismantling", async t => {
+  const {call}=fixture();
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,1)});
+  let player=await call("guest");
+  async function send(action) {
+    const result=await call("act",{action,revision:player.revision,requestId:crypto.randomUUID()},player.token);
+    assert.equal(result.status,200,result.error);
+    player={...player,...result};
+  }
+  await send({type:"craft",rid:0,careful:true});
+  const {id,q}=player.state.items[0];
+  await send({type:"name",id,name:"June's Promise"});
+  await send({type:"equip",hero:0,id});
+  await send({type:"tutorial"});
+  await send({type:"craft",rid:1});
+  await send({type:"equip",hero:1,id:player.state.items[1].id});
+  await send({type:"close",trips:[{route:1,heroes:[0,1]}]});
+  const account=await call("register",login,player.token);
+  assert.equal(account.status,200);
+  t.mock.timers.tick(24*3600000);
+  player=await call("login",login);
+  assert.equal(player.state.day,2);
+  assert.equal(player.state.cleared,2);
+  await send({type:"craft",rid:8,from:id});
+  const saber=player.state.items.find(i=>i.id===id);
+  assert.equal(saber.name,"June's Promise");
+  assert(saber.q>=q);
+  assert.equal(saber.rid,8);
+  assert.equal(saber.wins,2);
+  assert.equal(saber.firstWearer,"Asa");
+  await send({type:"unequip",hero:0,slot:"weapon"});
+  await send({type:"dismantle",id});
+  const {state}=await call("state",{},account.token);
+  assert.equal(state.skills.Dismantling,1);
+  assert(!state.items.some(i=>i.id===id));
+  const story=state.archive.find(i=>i.id===id);
+  assert.equal(story.name,saber.name);
+  assert.match(story.history.join(" "),/Orchard Lane.*Toll Bridge.*Reforged.*Dismantled/);
+});

@@ -1,0 +1,292 @@
+// node --test emberbell/tests/engine.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  act,branches,chances,create,grade,level,nextDawn,power,preview,price,quote,
+  rank,recipes,routes,salvage,settle,tomorrow
+} from '../game.js'
+
+const start=Date.UTC(2026,0,1,4,59)
+const make = (s,rid,options={}) => {
+  act(s,{type:'craft',rid,...options})
+  return options.from ? s.items.find(i=>i.id===options.from) : s.items.at(-1)
+}
+function equip(s,item,hero=0) {
+  act(s,{type:'equip',id:item.id,hero})
+  return item
+}
+function endDay(s,trips=[],now=start+86400000*(s.day-1)) {
+  act(s,{type:'close',trips},now)
+  assert.equal(settle(s,s.dawn),true)
+}
+function mockRoll(n,cb) {
+  const original=Math.random
+  try {
+    Math.random=()=>n
+    cb()
+  } finally {
+    Math.random=original
+  }
+}
+function invalid(s,actions) {
+  const before=structuredClone(s)
+  for(const action of actions) {
+    assert.throws(()=>act(s,action))
+    assert.deepEqual(s,before)
+  }
+}
+function party() {
+  const s=create(start)
+  act(s,{type:'tutorial'})
+  return s
+}
+function unlocked() {
+  const s=party()
+  s.cleared=5
+  for(const k in s.mats) s.mats[k]=120
+  return s
+}
+const together=route=>({heroes:[0,1],route})
+test('both tiers playable with guaranteed clears, no luck or purchases',()=>mockRoll(.999,()=>{
+  const s=create(start)
+  assert.equal(s.cleared,0)
+  const blade=equip(s,make(s,0))
+  act(s,{type:'name',id:blade.id,name:'Asa’s Promise'})
+  act(s,{type:'tutorial',pick:'linen'})
+  assert.equal(s.heroes.length,2)
+  assert.equal(s.heroes[0].xp,2)
+  assert.equal(s.cleared,1)
+  const apron=make(s,3)
+  assert.equal(price(s,apron,140),21)
+  act(s,{type:'sell',id:apron.id,order:0})
+  assert.equal(s.gold,51)
+  const bow=equip(s,make(s,1),1)
+  equip(s,make(s,7))
+  assert.equal(preview(s,together(1)).power,10)
+  invalid(s,[{type:'tutorial'},{type:'craft',rid:7}])
+  endDay(s,[together(1)])
+  assert.equal(s.cleared,2)
+  assert.equal(s.mats.cinder,2)
+  assert.equal(s.mats.silk,1)
+  assert.equal(s.heroes[0].xp,4)
+  assert.equal(s.heroes[0].gear.supply,4)
+  assert.equal(blade.wins,2)
+  const plan=quote(s,8,{from:blade.id})
+  assert.equal(plan.q,49)
+  assert.deepEqual(plan.cost,{cinder:2})
+  const saber=make(s,8,{from:blade.id})
+  assert.equal(blade,saber)
+  assert.equal(saber.name,'Asa’s Promise')
+  assert.ok(saber.history.some(line=>line.includes('Reforged Applewood Blade into Coalheart Saber')))
+  equip(s,make(s,2),1)
+  assert.equal(preview(s,together(2)).power,13)
+  endDay(s,[together(2)])
+  assert.equal(s.cleared,3)
+  assert.equal(s.mats.dew,1)
+  const firefly=equip(s,make(s,9,{from:bow.id}),1)
+  assert.equal(s.mats.cinder,0)
+  equip(s,make(s,3))
+  equip(s,make(s,5))
+  assert.equal(preview(s,together(3)).power,17)
+  endDay(s,[together(3)])
+  assert.equal(s.cleared,4)
+  equip(s,make(s,11))
+  equip(s,make(s,4),1)
+  assert.equal(preview(s,together(4)).power,21)
+  assert.equal(preview(s,together(4)).chance,100)
+  assert.equal(firefly.wins,2)
+  endDay(s,[together(4)])
+  assert.equal(s.day,5)
+  assert.equal(s.cleared,5)
+  assert.equal(s.mats.stormglass,1)
+  assert.equal(saber.runs,5)
+  assert.equal(saber.wins,5)
+  assert.equal(saber.firstWearer,'Asa')
+  assert.ok(s.report.some(r=>r.includes('Stormglass Coast')))
+  assert.equal(preview(s,together(4)).error,'')
+}))
+test('daily reset at 05:00 UTC processes just one dawn even after missed days',()=>{
+  const s=party()
+  const dawn=Date.UTC(2026,0,1,5)
+  assert.equal(nextDawn(start),dawn)
+  assert.equal(nextDawn(dawn),dawn+86400000)
+  assert.equal(settle(s,dawn),false)
+  const it=make(s,0)
+  act(s,{type:'shelf',id:it.id,rate:85})
+  act(s,{type:'close',trips:[]},start)
+  assert.equal(s.dawn,dawn)
+  assert.equal(settle(s,dawn-1),false)
+  invalid(s,[{type:'craft',rid:7},{type:'close',trips:[]},{type:'name',id:it.id,name:'hello'}])
+  const saved=JSON.parse(JSON.stringify(s))
+  assert.equal(settle(saved,dawn+9*86400000),true)
+  assert.equal(settle(saved,dawn+10*86400000),false)
+  assert.equal(saved.day,2)
+  assert.equal(saved.work,4)
+  assert.equal(saved.gold,44)
+  assert.equal(saved.archive[0].id,it.id)
+})
+test('all 16 recipes preview costs, power, slot, quote, sales and grades',()=>{
+  assert.equal(recipes.length,16)
+  assert.equal(routes.length,5)
+  assert.equal(branches.flat().length,4)
+  assert.deepEqual([39,40,60,80,95].map(grade),['Rough','Standard','Fine','Exceptional','Masterwork'])
+  for(const [rid,r] of recipes.entries()) {
+    const s=unlocked()
+    const q=quote(s,rid,{refine:true,careful:true})
+    assert.equal(q.error,'')
+    const it=make(s,rid,{refine:true,careful:true})
+    assert.equal(it.q,60)
+    assert.equal(s.work,2)
+    assert.equal(s.gold,22)
+    assert.equal(s.skills[r.skill],1)
+    for(const [k,n] of Object.entries(q.cost)) assert.equal(s.mats[k],120-n)
+    assert.equal(power(it),r.slot==='supply'?0:r.power+1)
+    assert.equal(price(s,it),Math.round(r.value*1.3))
+    equip(s,it)
+    assert.equal(s.heroes[0].gear[r.slot],it.id)
+  }
+})
+test('each eligible family reforges once, retains grade and first wearer',()=>{
+  for(let rid=0;rid<7;rid++) {
+    const s=unlocked()
+    const it=equip(s,make(s,rid,{refine:true,careful:true}))
+    it.wins=6
+    it.q=95
+    const q=quote(s,rid+8,{from:it.id})
+    assert.equal(q.q,100)
+    assert.equal(Object.values(q.cost).reduce((a,b)=>a+b,0),Object.values(recipes[rid+8].cost).reduce((a,b)=>a+b,0)-1)
+    make(s,rid+8,{from:it.id})
+    assert.equal(s.items.length,1)
+    assert.equal(it.q,100)
+    assert.equal(it.firstWearer,'Asa')
+    invalid(s,[{type:'craft',rid:rid+8,from:it.id}])
+  }
+})
+test('salvage rolls per unit, archives history after all loss or full recovery',()=>{
+  const s=unlocked()
+  const first=make(s,0)
+  const before={...s.mats}
+  assert.equal(salvage(s,first).chance,45)
+  mockRoll(.99,()=>act(s,{type:'dismantle',id:first.id}))
+  assert.deepEqual(s.mats,before)
+  assert.equal(s.archive.length,1)
+  assert.match(s.archive[0].history.at(-1),/lost/)
+  const second=make(s,0)
+  mockRoll(.01,()=>act(s,{type:'dismantle',id:second.id}))
+  assert.deepEqual(s.mats,before)
+  assert.equal(s.skills.Dismantling,2)
+  assert.equal(salvage(s,first).chance,53)
+  s.skills.Dismantling=24
+  assert.equal(salvage(s,{...first,q:95}).chance,100)
+})
+test('setbacks, split parties and preparations use dispatch snapshots',()=>{
+  const s=party()
+  const trips=[{route:1,heroes:[0],fallback:'silk'},{route:1,heroes:[1]}]
+  assert.equal(preview(s,trips[0]).chance,10)
+  mockRoll(.2,()=>endDay(s,trips))
+  assert.equal(s.prep[1],4)
+  assert.equal(s.mats.silk,1)
+  assert.equal(s.mats.cinder,1)
+  assert.equal(s.heroes[0].xp,3)
+  assert.equal(s.heroes[1].xp,1)
+  assert.equal(preview(s,together(1)).chance,85)
+  mockRoll(.1,()=>endDay(s,[together(1)]))
+  assert.equal(s.prep[1],0)
+  assert.equal(s.cleared,2)
+})
+test('only useful potions trigger, including exactly one tea reroll or tonic',()=>{
+  const s=unlocked()
+  equip(s,make(s,0))
+  for(let h=0;h<2;h++) equip(s,make(s,7),h)
+  assert.equal(preview(s,together(1)).power,9)
+  endDay(s,[together(1)])
+  assert.equal(s.archive.length,1)
+  for(let h=0;h<2;h++) equip(s,make(s,15),h)
+  const p=preview(s,together(2))
+  assert.equal(p.base,25)
+  assert.equal(p.retry,70)
+  assert.equal(p.chance,77.5)
+  mockRoll(.5,()=>endDay(s,[together(2)]))
+  assert.equal(s.archive.length,2)
+  assert.equal(s.prep[2],0)
+})
+test('locked, malformed and impossible actions leave state intact',()=>{
+  const s=party()
+  const {id}=equip(s,make(s,3))
+  invalid(s,[null,{}, {type:'craft',rid:8},{type:'craft',rid:'0'},{type:'name',id,name:'<p>'},
+    {type:'craft',rid:0,refine:true},{type:'craft',rid:1,from:id},{type:'sell',id,order:0},
+    {type:'train',hero:0,points:[1,0]},{type:'train',hero:0,points:[1,-1]},
+    {type:'equip',id,hero:-1},{type:'unequip',hero:0,slot:'constructor'},
+    {type:'dismantle',id},{type:'shelf',id,rate:125},{type:'buy',mat:'dew'},
+    {type:'buy',mat:'iron',qty:-1},{type:'buy',mat:'__proto__'},
+    {type:'close',trips:[together(3)]},{type:'close',trips:[{heroes:[1,1],route:1}]},
+    {type:'close',trips:[together(1),{heroes:[0],route:0}]},
+    {type:'close',trips:[{...together(1),fallback:'stormglass'}]}])
+  act(s,{type:'equip',hero:1,id})
+  assert.equal(s.heroes[0].gear.coat,null)
+  act(s,{type:'unequip',hero:1,slot:'coat'})
+  act(s,{type:'shelf',id,rate:125})
+  invalid(s,[{type:'sell',id,order:0},{type:'equip',id,hero:0},{type:'dismantle',id},{type:'shelf',id,rate:10}])
+  mockRoll(.6,()=>endDay(s))
+  assert.equal(s.items[0].id,id)
+  assert.equal(s.shelf.length,0)
+  assert.equal(chances[125],40)
+})
+test('ranked shopkeeper unlocks specialties, commerce perks and grade improvements',()=>{
+  const s=unlocked()
+  assert.equal(tomorrow(s),null)
+  s.skills.Commerce=15
+  const tomorrowPremium=tomorrow(s)
+  const rid=s.orders[0].rid
+  act(s,{type:'refresh',order:0})
+  assert.notEqual(rid,s.orders[0].rid)
+  invalid(s,[{type:'refresh',order:0}])
+  s.skills.Smithing=5
+  assert.equal(rank(s.skills.Smithing),2)
+  act(s,{type:'specialty',skill:'Smithing',choice:'quality'})
+  assert.equal(make(s,0).q,55)
+  invalid(s,[{type:'specialty',skill:'Smithing',choice:'refund'}])
+  endDay(s)
+  assert.deepEqual(s.orders[2],tomorrowPremium)
+  act(s,{type:'specialty',skill:'Smithing',choice:'refund'})
+  const before=s.mats.iron
+  make(s,0,{careful:true})
+  assert.equal(s.mats.iron,before-1)
+  make(s,0,{careful:true})
+  assert.equal(s.mats.iron,before-3)
+})
+test('party skill choices and synergies can overcome the darkness',()=>{
+  const s=unlocked()
+  s.heroes.forEach(h=>h.xp=18)
+  assert.equal(level(18),3)
+  assert.equal(preview(s,together(4)).power,0)
+  equip(s,make(s,11))
+  equip(s,make(s,9),1)
+  equip(s,make(s,8))
+  equip(s,make(s,6),1)
+  assert.equal(preview(s,together(4)).power,15)
+  act(s,{type:'train',hero:0,points:[3,0]})
+  act(s,{type:'train',hero:1,points:[3,0]})
+  const p=preview(s,{...together(4),pick:'herb'})
+  assert.equal(p.power,23)
+  assert.equal(p.reward.herb,1)
+  assert.equal(p.reward.stormglass,3)
+  act(s,{type:'train',hero:1,points:[0,3]})
+  assert.equal(preview(s,together(4)).power,25)
+})
+test('bounded history preserves first forge, reforge and tower victories',()=>{
+  const s=unlocked()
+  const it=equip(s,make(s,0))
+  make(s,8,{from:it.id})
+  mockRoll(0,()=>{
+    endDay(s,[together(4)])
+    for(let d=0;d<25;d++) endDay(s,[together(0)])
+  })
+  assert.equal(it.runs,26)
+  assert.equal(it.wins,26)
+  assert.equal(it.history.length,12)
+  assert.match(it.history[0],/Forged Applewood/)
+  assert.match(it.history[1],/First carried/)
+  assert.match(it.history[2],/Reforged/)
+  assert.match(it.history[3],/Bell Tower/)
+})
