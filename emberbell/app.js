@@ -1,4 +1,4 @@
-import * as G from "./game.js";
+import * as G from "./game.js?v=2";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -51,6 +51,7 @@ const when = (ms) =>
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZoneName: "short",
   });
 const materials = (obj) =>
   Object.entries(obj)
@@ -281,7 +282,7 @@ function banner() {
       ? "The valley is free"
       : "The Last Free Shop";
   let text = s.closed
-    ? "Your next day begins " + when(s.dawn) + "."
+    ? "Dawn is at 00:00 UTC. Next opening · " + when(s.dawn) + "."
     : [
         "The king has seized every forge but yours. Equip a hero and take back the valley.",
         "Neri has joined Asa. Break the king’s toll to unlock Cinderweave recipes.",
@@ -343,12 +344,12 @@ function orderCard(o, i) {
     available = s.items.filter((it) => matches(it, o)),
     sample = available[0] || {
       rid: o.rid,
-      q: Math.max(o.min, G.quote(s, o.rid).q),
+      q: o.min,
     };
   return `<article class="order paper ${o.done ? "complete" : ""}">
   <div class="customer">${sprite(portrait[o.rid % 8], true)}<div><h3>${o.buyer}</h3><small>${jobs[o.rid % 8]}</small></div>${!s.closed && !o.done && !s.refreshed && rank(s.skills.Commerce) >= 2 ? btn(icon("RefreshCw", 16), () => action({ type: "refresh", order: i }), "circle", false, "Replace this order") : ""}</div>
   <p class="quote">“${o.request}”</p>
-  <div class="goods">${sprite(o.rid)}<div><strong>${r.name}</strong><small>Quality ${o.min}+</small></div>${o.done ? icon("CircleCheck") : coin(price(s, sample, 140))}</div>
+  <div class="goods">${sprite(o.rid)}<div><strong>${r.name}</strong><small>Quality ${o.min}+</small></div>${o.done ? icon("CircleCheck") : coin(price(s, sample, 140) + (available.length ? "" : "+"))}</div>
   ${btn(o.done ? "Order filled" : available.length ? icon("HandCoins") + "Sell item" : icon("Hammer", 17) + "Craft item", () => (available.length ? chooseSale(i) : craft(o.rid, {}, i)), "wide", s.closed || o.done)}</article>`;
 }
 function chooseSale(i) {
@@ -487,10 +488,43 @@ function forge() {
     "</div>"
   );
 }
+const span = (lo, hi) => lo === hi ? String(lo) : lo + "–" + hi;
+function forecast(rid, plan) {
+  const r = R[rid];
+  const lo = { rid, q: plan.min }, hi = { rid, q: plan.max };
+  const range = span(plan.min, plan.max);
+  return `<div class="intro">${sprite(rid)}<div><h3>${r.name}</h3>
+    <small>${r.slot} · Base Q${plan.q}</small>
+    <div class="tags">${power(hi) ? tag("+" + span(power(lo), power(hi)) + " power") : ""}${coin(span(price(s, lo), price(s, hi)))}</div></div></div>
+    ${note(r.effect)}
+    <details class="odds"><summary>
+      <span>Quality ${range}</span> · Luck ${plan.luck}
+      <small>${plan.crit}% critical success · ${plan.fail}% critical failure</small>
+    </summary>
+    <div class="oddsbar" aria-hidden="true"><i style="width:${plan.fail}%"></i><i style="width:${plan.crit}%"></i></div>
+    ${note("Normal " + (100-plan.crit-plan.fail) + "% · −4 to +6. Critical success adds 20. Critical failure subtracts 15. Careful work prevents critical failures.")}
+    ${note("Each freed route and each order filled today adds 1 luck. Each point adds 2% to critical success and reduces failure by 1 percentage point.")}
+    ${plan.floor > 1 ? note("Protected heirloom · Minimum Q" + plan.floor) : ""}
+    </details>`;
+}
+function orderOdds(o, plan) {
+  const chance = G.qualityOdds(plan, o.min);
+  if (!chance) return note("This craft cannot reach " + o.buyer + "’s Q" + o.min + " minimum.");
+  const payout = q => price(s, {rid:o.rid, q}, 140);
+  const reward = span(payout(Math.max(o.min, plan.min)), payout(plan.max));
+  return note("<strong>" + chance + "%</strong> chance to meet " + o.buyer + "’s Q" + o.min + " minimum · " + reward + " gold");
+}
+function forgeResult(it) {
+  if (!it.roll) return "";
+  const {outcome, delta, base, luck} = it.roll;
+  const adjustment = (delta < 0 ? "−" : "+") + Math.abs(delta);
+  const limit = it.q === base + delta ? "" : it.q > base + delta ? " · Heirloom protected" : " · Capped";
+  return `<div class="odds"><strong class="${delta < 0 ? "red" : "learned"}">${outcome} ${adjustment}</strong> · Luck ${luck}
+    <small>Base Q${base} → Q${it.q}${limit}</small></div>`;
+}
 function craft(rid, opts = {}, order = null, hero = null) {
   const r = R[rid],
     q = G.quote(s, rid, opts),
-    sample = { rid, q: q.q },
     from = opts.from && item(opts.from);
   const update = (change) => craft(rid, { ...opts, ...change }, order, hero);
   const candidates =
@@ -500,7 +534,7 @@ function craft(rid, opts = {}, order = null, hero = null) {
   show(
     from ? "Reforge" : "Craft item",
     () =>
-      itemIntro(sample) +
+      forecast(rid, q) +
       row(
         tag("Tier " + r.tier),
         tag(r.skill + " " + rank(s.skills[r.skill])),
@@ -535,17 +569,7 @@ function craft(rid, opts = {}, order = null, hero = null) {
           )
         : "") +
       (q.refund ? note("Specialty returns 1 " + M[q.refund]) : "") +
-      (order !== null
-        ? note(
-            s.orders[order].buyer +
-              " needs Q" +
-              s.orders[order].min +
-              " or higher. " +
-              (q.q >= s.orders[order].min
-                ? "Offer · " + price(s, sample, 140) + " gold."
-                : "Raise quality before selling."),
-          )
-        : "") +
+      (order !== null ? orderOdds(s.orders[order], q) : "") +
       (q.error ? note(q.error) : "") +
       btn(
         (from ? "Reforge" : "Craft") +
@@ -586,6 +610,7 @@ function detail(it, hero = null) {
     item(id) ? "Item story" : "Archive",
     () =>
       itemIntro(it) +
+      forgeResult(it) +
       (active
         ? `<div class="stack">
     ${s.orders.map((o, i) => (!o.done && matches(it, o) ? btn("Sell to " + o.buyer + " " + coin(price(s, it, 140)), () => sell(it, i)) : "")).join("")}
@@ -979,7 +1004,7 @@ function closeDay(trips) {
       note(
         "You have " +
           s.work +
-          " work left. Closing ends all actions until " +
+          " work left. Closing ends all actions until 00:00 UTC · " +
           when(G.nextDawn(Date.now() + offset)) +
           ". Unused work expires.",
       ) +
@@ -996,7 +1021,7 @@ function dispatch() {
   show(
     "Shop closed",
     () =>
-      note("Return after " + when(s.dawn) + " for your deliveries.") +
+      note("Deliveries arrive at 00:00 UTC · " + when(s.dawn) + ".") +
       (!name
         ? btn(
             icon("Cloud") + " Save this shop across devices",
@@ -1018,9 +1043,12 @@ function guide() {
   ${note("The king has claimed every forge but Emberbell. Rescue Neri, break the toll and arm your party to defeat the Bell Tower Warden. The first two tiers end at the coast.")}
   <h4>One day at a time</h4>
   ${note("Start with the free Orchard Lane rescue. Spend four work on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
-  ${note("Dawn is 05:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
+  ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
   <h4>Quality & skills</h4>
   ${note("Crafting starts at Q40. Add 5 per skill rank and 5 per previous make up to 15. Careful work and refinement add 10 each. Fine (60), Exceptional (80) and Masterwork (95) add 1, 2 and 3 power. Supplies instead gain strength.")}
+  <h4>Luck at the forge</h4>
+  ${note("Every craft rolls once. Normal rolls change quality by −4 to +6. A critical success adds 20 and a critical failure subtracts 15. You always keep the item. Careful work prevents critical failures. Reforging protects the old quality plus the victory bonus, up to Q100.")}
+  ${note("Gain 1 luck per freed route and 1 per order filled today. Each point raises critical success by 2 percentage points from 6%. Each luck point and craft rank reduces critical failure by 1 point from 6%, down to 1%. Tap the quality range to see your odds.")}
   <h4>Gear with a past</h4>
   ${note("Name gear in Inventory. After Toll Bridge, reforge a piece at a discount with +2 quality per victory up to +10. Dismantling destroys it. Each component returns with a chance of 15% plus 75% of quality rounded down, plus 8% per skill rank, capped at 100%.")}
   <h4>Teamwork</h4>

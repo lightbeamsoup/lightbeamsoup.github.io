@@ -2,13 +2,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  act,branches,chances,create,grade,level,nextDawn,power,preview,price,quote,
+  act,branches,chances,create,grade,level,nextDawn,power,preview,price,quote,qualityOdds,
   rank,recipes,routes,salvage,settle,tomorrow
 } from '../game.js'
 
-const start=Date.UTC(2026,0,1,4,59)
-const make = (s,rid,options={}) => {
-  act(s,{type:'craft',rid,...options})
+const start=Date.UTC(2026,0,1,23,59)
+// Existing balance tests exercise the nominal craft roll. The first roll
+// skips both critical outcomes, the second selects the zero modifier.
+const make = (s,rid,options={},rolls=[.999,4.5/11]) => {
+  let i=0
+  mockRoll(()=>{
+    assert.ok(i<rolls.length,'unexpected extra crafting roll')
+    return rolls[i++]
+  },()=>act(s,{type:'craft',rid,...options}))
   return options.from ? s.items.find(i=>i.id===options.from) : s.items.at(-1)
 }
 function equip(s,item,hero=0) {
@@ -22,7 +28,7 @@ function endDay(s,trips=[],now=start+86400000*(s.day-1)) {
 function mockRoll(n,cb) {
   const original=Math.random
   try {
-    Math.random=()=>n
+    Math.random=typeof n==='function'?n:()=>n
     cb()
   } finally {
     Math.random=original
@@ -105,10 +111,12 @@ test('both tiers playable with guaranteed clears, no luck or purchases',()=>mock
   assert.ok(s.report.some(r=>r.includes('Stormglass Coast')))
   assert.equal(preview(s,together(4)).error,'')
 }))
-test('daily reset at 05:00 UTC processes just one dawn even after missed days',()=>{
+test('daily reset at midnight UTC processes just one dawn even after missed days',()=>{
   const s=party()
-  const dawn=Date.UTC(2026,0,1,5)
+  const dawn=Date.UTC(2026,0,2)
   assert.equal(nextDawn(start),dawn)
+  assert.equal(nextDawn(dawn-1),dawn)
+  assert.equal(nextDawn(Date.UTC(2026,11,31,1)),Date.UTC(2027,0,1))
   assert.equal(nextDawn(dawn),dawn+86400000)
   assert.equal(settle(s,dawn),false)
   const it=make(s,0)
@@ -124,6 +132,98 @@ test('daily reset at 05:00 UTC processes just one dawn even after missed days',(
   assert.equal(saved.work,4)
   assert.equal(saved.gold,44)
   assert.equal(saved.archive[0].id,it.id)
+})
+test('legacy 05:00 saves convert to midnight without early or duplicate rewards',()=>{
+  const old=party()
+  const midnight=Date.UTC(2026,0,2)
+  act(old,{type:'close',trips:[]},start)
+  old.dawn=midnight+5*3600000
+  const saved=structuredClone(old)
+  settle(saved,midnight-1)
+  assert.equal(saved.closed,true)
+  assert.equal(saved.day,1)
+  assert.deepEqual(saved.mats,old.mats)
+  assert.equal(saved.dawn,midnight)
+  assert.equal(settle(saved,midnight),true)
+  assert.equal(saved.day,2)
+  assert.equal(settle(saved,midnight+5*3600000),false)
+  // Reloading a pre-migration save after 00:00 but before 05:00 is also due.
+  assert.equal(settle(old,midnight+1),true)
+  assert.deepEqual(old,saved)
+})
+test('critical, ordinary and careful crafting match the quoted quality range',()=>{
+  const plan=quote(create(start),0)
+  assert.equal(plan.q,40)
+  assert.equal(plan.min,25)
+  assert.equal(plan.max,60)
+  assert.equal(plan.fail,6)
+  assert.equal(plan.crit,6)
+  assert.equal(plan.luck,0)
+  const critical=(plan.fail+plan.crit/2)/100
+  const failure=make(create(start),0,{},[0])
+  assert.equal(failure.q,25)
+  assert.deepEqual(failure.roll,{outcome:'Critical failure',base:40,delta:-15,luck:0})
+  const triumph=make(create(start),0,{},[critical])
+  assert.equal(triumph.q,60)
+  assert.deepEqual(triumph.roll,{outcome:'Critical success',base:40,delta:20,luck:0})
+  for(let i=0;i<11;i++) {
+    const item=make(create(start),0,{},[.999,(i+.5)/11])
+    assert.equal(item.q,36+i)
+    assert.deepEqual(item.roll,{outcome:'Normal',base:40,delta:i-4,luck:0})
+  }
+  const careful=quote(create(start),0,{careful:true})
+  assert.equal(careful.fail,0)
+  assert.equal(careful.q,50)
+  assert.equal(careful.min,46)
+  assert.equal(careful.max,70)
+  assert.equal(make(create(start),0,{careful:true},[0]).q,70)
+})
+test('clears and orders add luck, only the daily order bonus expires at dawn',()=>{
+  const s=party()
+  const before=quote(s,0)
+  assert.equal(before.luck,1)
+  assert.equal(before.crit,8)
+  assert.equal(before.fail,5)
+  const apron=make(s,3)
+  act(s,{type:'sell',id:apron.id,order:0})
+  s.skills.Smithing=2
+  const after=quote(s,0)
+  assert.equal(after.luck,2)
+  assert.equal(after.crit,10)
+  assert.equal(after.fail,3)
+  assert.equal(make(s,0).roll.luck,2)
+  endDay(s)
+  assert.equal(quote(s,0).luck,1)
+  s.cleared=5
+  s.skills.Smithing=24
+  assert.equal(quote(s,0).fail,1)
+  assert.equal(quote(s,0,{careful:true}).fail,0)
+})
+test('commission odds count both critical outcomes and each ordinary quality roll',()=>{
+  for(const careful of [false,true]) {
+    const q=quote(create(start),0,{careful})
+    const ordinary=(100-q.crit-q.fail)/11
+    for(let min=1;min<=100;min++) {
+      const matches=Array.from({length:11},(_,i)=>q.q-4+i).filter(v=>v>=min).length
+      const expected=ordinary*matches+(q.q-15>=min?q.fail:0)+(q.q+20>=min?q.crit:0)
+      assert.equal(qualityOdds(q,min), Math.round(expected*10)/10,'minimum quality '+min)
+    }
+  }
+})
+test('a poor reforge roll cannot erase a weapon’s quality or earned victories',()=>{
+  const s=unlocked()
+  const blade=equip(s,make(s,0))
+  blade.q=73
+  blade.wins=3
+  const options={from:blade.id}
+  const plan=quote(s,8,options)
+  assert.equal(plan.min,79)
+  assert.equal(qualityOdds(plan,79),100)
+  const saber=make(s,8,options,[0,0])
+  assert.equal(saber.q,79)
+  assert.equal(saber.roll.delta,-15)
+  assert.equal(saber.wins,3)
+  assert.equal(saber.id,blade.id)
 })
 test('all 16 recipes preview costs, power, slot, quote, sales and grades',()=>{
   assert.equal(recipes.length,16)
@@ -154,6 +254,9 @@ test('each eligible family reforges once, retains grade and first wearer',()=>{
     it.q=95
     const q=quote(s,rid+8,{from:it.id})
     assert.equal(q.q,100)
+    assert.equal(q.min,100)
+    assert.equal(q.max,100)
+    assert.equal(qualityOdds(q,100),100)
     assert.equal(Object.values(q.cost).reduce((a,b)=>a+b,0),Object.values(recipes[rid+8].cost).reduce((a,b)=>a+b,0)-1)
     make(s,rid+8,{from:it.id})
     assert.equal(s.items.length,1)

@@ -12,6 +12,12 @@ With Node 24, run `node emberbell/tests/engine.mjs` and `node emberbell/tests/ba
 
 GitHub Pages serves this directory. Deploy worker.js as the main ES module with game.js as a second ES module to the emberbell Worker under joshcodes-ai.workers.dev. Bind the dedicated emberbell D1 database as DB. The initial tables and indexes are in schema.sql. Deploy future changes to the shared game rules to both the Worker and Pages. Do not reorder recipe, skill branch or route IDs in existing saves.
 
-The Worker stores a revisioned shop snapshot with the preceding action and pre-dawn snapshots for recovery. Guest play uses a device token. Registering rotates that token. Login is independent of Starhaul. Server time controls dawn at 05:00 UTC. A closed shop settles only once upon return. No scheduled job needed.
+The Worker stores a revisioned shop snapshot with the preceding action and pre-dawn snapshots for recovery. Guest play uses a device token. Registering rotates that token. Login is independent of Starhaul. Server time controls dawn at 00:00 UTC. A closed shop settles only once upon return. No scheduled job needed.
 
 Illustrations and sprite sheets are original generated game art. Interface icons are from Lucide, see assets/lucide-license.txt. The browser loads Lora and Nunito Sans via Google Fonts with system fallbacks.
+
+## Midnight and forge rolls
+
+Existing closed shops due at 05:00 UTC use midnight of the same UTC date on their next read. The usual revision check guards settlement. Open days wait for the keeper. No inventory reroll or database migration is needed.
+
+The Worker rolls quality once after validating the craft. Normal variation is uniform across −4 through +6, with a separate chance of +20 or −15. Each liberated route and order filled today adds 1 luck. Critical success starts at 6% and increases by 2 percentage points per luck. Failure starts at 6% and falls by 1 point per luck and craft rank to a 1% minimum. Careful work eliminates critical failures. Reforging protects the previous quality plus the victory bonus, capped at 100. The browser computes odds from the same quote without rolling.

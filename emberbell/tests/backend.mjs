@@ -119,11 +119,12 @@ test("stale tabs, repeat requests and rejected actions cannot duplicate or corru
 
 test("settle a missed dawn exactly once, retain backup and reject stale action", async t => {
   const {call,sql}=fixture();
-  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,1)});
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,23,59)});
   const a=await call("guest");
   const rest=await call("act",{...buy(0),action:{type:"close",trips:[]}},a.token);
   assert.equal(rest.status,200);
   assert.equal(rest.state.closed,true);
+  assert.equal(rest.state.dawn,Date.UTC(2026,4,7));
   t.mock.timers.tick(7*86400000);
   assert.equal((await call("act",buy(1),a.token)).status,409);
   const after=await call("state",{},a.token);
@@ -160,7 +161,8 @@ test("large item chronicles survive compression and restore", async () => {
 
 test("a guest's named weapon survives the bridge, account upgrade, reforging and dismantling", async t => {
   const {call}=fixture();
-  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,1)});
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,23,59)});
+  t.mock.method(Math,"random",()=>.4);
   let player=await call("guest");
   async function send(action) {
     const result=await call("act",{action,revision:player.revision,requestId:crypto.randomUUID()},player.token);
@@ -177,14 +179,16 @@ test("a guest's named weapon survives the bridge, account upgrade, reforging and
   await send({type:"close",trips:[{route:1,heroes:[0,1]}]});
   const account=await call("register",login,player.token);
   assert.equal(account.status,200);
-  t.mock.timers.tick(24*3600000);
+  t.mock.timers.tick(59999);
+  assert.equal((await call("state",{},account.token)).state.day,1);
+  t.mock.timers.tick(1);
   player=await call("login",login);
   assert.equal(player.state.day,2);
   assert.equal(player.state.cleared,2);
   await send({type:"craft",rid:8,from:id});
   const saber=player.state.items.find(i=>i.id===id);
   assert.equal(saber.name,"June's Promise");
-  assert(saber.q>=q);
+  assert(saber.q>=q+4);
   assert.equal(saber.rid,8);
   assert.equal(saber.wins,2);
   assert.equal(saber.firstWearer,"Asa");
@@ -196,4 +200,43 @@ test("a guest's named weapon survives the bridge, account upgrade, reforging and
   const story=state.archive.find(i=>i.id===id);
   assert.equal(story.name,saber.name);
   assert.match(story.history.join(" "),/Orchard Lane.*Toll Bridge.*Reforged.*Dismantled/);
+});
+
+test("legacy closed shops settle on the new UTC boundary once across visits", async t => {
+  const {call,sql}=fixture();
+  const midnight=Date.UTC(2026,4,7);
+  t.mock.timers.enable({apis:["Date"],now:midnight-1});
+  const a=await call("guest");
+  const rest=await call("act",{...buy(0),action:{type:"close",trips:[]}},a.token);
+  const old={...rest.state,dawn:midnight+5*3600000};
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(old));
+  const before=await call("state",{},a.token);
+  assert.equal(before.state.day,1);
+  assert.equal(before.state.dawn,midnight);
+  assert.equal(before.state.closed,true);
+  assert.deepEqual(before.state.mats,old.mats);
+  t.mock.timers.tick(1);
+  const after=await call("state",{},a.token);
+  assert.equal(after.state.day,2);
+  assert.equal(after.state.closed,false);
+  assert.equal(after.state.mats.iron,old.mats.iron+2);
+  t.mock.timers.tick(5*3600000);
+  const later=await call("state",{},a.token);
+  assert.equal(later.revision,after.revision);
+  assert.deepEqual(later.state,after.state);
+});
+
+test("a retry preserves the server's exact quality roll even when the client requests a reroll", async t => {
+  const {call}=fixture();
+  const guest=await call("guest");
+  const request={...buy(0),action:{type:"craft",rid:0,q:100,crit:100,luck:999}};
+  const rng=t.mock.method(Math,"random",()=>0);
+  const first=await call("act",request,guest.token);
+  assert.equal(first.status,200);
+  assert.equal(first.state.items[0].q,25);
+  rng.mock.mockImplementation(()=>.999);
+  const retry=await call("act",request,guest.token);
+  assert.equal(retry.revision,first.revision);
+  assert.deepEqual(retry.state,first.state);
+  assert.deepEqual((await call("state",{},guest.token)).state,first.state);
 });

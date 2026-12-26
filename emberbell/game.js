@@ -143,14 +143,16 @@ export function quote(s,rid,options={}) {
   const gift = !s.used[skill] && s.specialty[skill]==='quality'
   const refund = careful && s.specialty[skill]==='refund' && s.used[skill]!=='careful' ? staple||null : null
   let q = 40+rank(s.skills[skill])*5+Math.min(s.mastery[rid]||0,3)*5+(careful?10:0)+(refine?10:0)+(gift?5:0)
-  let error = ''
+  let error = '', floor = 1
   if(from!=null) {
     if(!base || base.rid>=7 || base.rid+8!==rid) error='Choose the matching village gear.'
     else {
       // Reuse the original fittings, or one rare ingredient for charms.
       const mat = staple || Object.keys(cost)[0]
       if(!--cost[mat]) delete cost[mat]
-      q=Math.max(q,base.q)+Math.min(10,base.wins*2)
+      const victories=Math.min(10,base.wins*2)
+      floor=Math.min(100,base.q+victories)
+      q=Math.max(q,base.q)+victories
       if(onShelf(s,base.id)) error='Remove this item from the shelf first.'
     }
   }
@@ -160,13 +162,42 @@ export function quote(s,rid,options={}) {
   else if(work>s.work) error='Not enough work points.'
   else if(gold>s.gold) error='Not enough gold.'
   else if(Object.keys(cost).some(k=>cost[k]>s.mats[k])) error='Missing materials.'
-  return {q:Math.min(100,q),work,gold,cost,error,refund:refund && cost[refund]?refund:null}
+  // No random draws in previews. Luck comes entirely from the saved shop.
+  const luck=s.cleared+s.orders.filter(order=>order.done).length
+  const crit=6+2*luck
+  const fail=careful?0:Math.max(1,6-luck-rank(s.skills[skill]))
+  const plan={q:Math.min(100,q),floor,luck,crit,fail,work,gold,cost,error,refund:refund && cost[refund]?refund:null}
+  return {...plan,min:quality(plan,fail?lowRoll:normalMin),max:quality(plan,highRoll)}
+}
+
+const lowRoll=-15, highRoll=20, normalMin=-4, normalCount=11
+const quality=(plan,delta)=>Math.max(plan.floor,Math.min(100,plan.q+delta))
+export function qualityOdds(plan,minimum) {
+  if(minimum<=plan.min) return 100
+  if(minimum>plan.max) return 0
+  let normalHits=0
+  for(let i=0;i<normalCount;i++)
+    if(quality(plan,normalMin+i)>=minimum) normalHits++
+  return Math.round((plan.crit+(100-plan.crit-plan.fail)*normalHits/normalCount)*10)/10
+}
+
+function forgeRoll(plan) {
+  const draw=Math.random()*100
+  const [outcome,delta]=draw<plan.fail ? ['Critical failure',lowRoll] :
+    draw<plan.fail+plan.crit ? ['Critical success',highRoll] :
+      ['Normal',normalMin+Math.floor(Math.random()*normalCount)]
+  const q=quality(plan,delta)
+  const roll={outcome,delta,base:plan.q,luck:plan.luck}
+  const result=outcome+' '+(delta>=0?'+':'')+delta+' · Q'+q
+  return {q,roll,result}
 }
 
 function craft(s,a) {
   const {rid,from} = a
-  const {q,cost,gold,work,error,refund}=quote(s,rid,a)
+  const plan=quote(s,rid,a)
+  const {cost,gold,work,error,refund}=plan
   check(!error,error)
+  const {q,roll,result}=forgeRoll(plan)
   const {skill,name}=recipes[rid]
   add(s.mats,cost,-1)
   if(refund) s.mats[refund]++
@@ -177,15 +208,16 @@ function craft(s,a) {
   if(a.careful || !s.used[skill]) s.used[skill]=a.careful?'careful':'made'
   if(from!=null) {
     const it=find(s,from)
-    record(s,it,'Reforged '+recipes[it.rid].name+' into '+name+' · Q'+q)
+    record(s,it,'Reforged '+recipes[it.rid].name+' into '+name+' · '+result)
     it.rid=rid
     it.q=q
+    it.roll=roll
   } else {
-    const it={id:s.nextId++,name:'',rid,q,runs:0,wins:0,history:[]}
-    record(s,it,'Forged '+name+' at Emberbell · Q'+q)
+    const it={id:s.nextId++,name:'',rid,q,roll,runs:0,wins:0,history:[]}
+    record(s,it,'Forged '+name+' at Emberbell · '+result)
     s.items.push(it)
   }
-  return (from!=null?'Reforged ':'Crafted ')+name+' · '+grade(q)+' '+q
+  return (from!=null?'Reforged ':'Crafted ')+name+' · '+result
 }
 
 export function salvage(s,item) {
@@ -347,8 +379,7 @@ function resolve(s,trip,prediction=preview(s,trip)) {
 
 const dayMs=86400000
 export function nextDawn(now=Date.now()) {
-  const boundary=5*3600000
-  return (Math.floor((now-boundary)/dayMs)+1)*dayMs+boundary
+  return (Math.floor(now/dayMs)+1)*dayMs
 }
 function close(s,trips,now) {
   check(Array.isArray(trips) && trips.length<=s.heroes.length,'Choose up to one trip per adventurer.')
@@ -366,7 +397,11 @@ function close(s,trips,now) {
   return 'Shop closed. Come back after dawn.'
 }
 export function settle(s,now=Date.now()) {
-  if(!s.closed || now<s.dawn) return false
+  if(!s.closed) return false
+  // Existing dispatches were due at 05:00 UTC. Move those to that date's
+  // midnight, even when a player returns after several missed days.
+  if(s.dawn%dayMs===5*3600000) s.dawn-=5*3600000
+  if(now<s.dawn) return false
   s.report=[]
   for(const {id,rate} of s.shelf) {
     const it=find(s,id)
