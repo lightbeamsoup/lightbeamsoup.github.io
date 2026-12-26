@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bellwater · The Drowned Belfry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10282b">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="bell.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
+      <div class="rule"></div>
+      <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Field guide</button>
+    </header>
+    <div id="stage">
+      <div id="picture">
+        <canvas width="384" height="180" role="img" aria-label="Sunlight on a flooded belfry"></canvas>
+        <div id="mark" hidden><span></span></div>
+      </div>
+      <div id="lanes" hidden></div>
+      <section id="paper">
+        <div id="news" aria-live="polite" aria-atomic="true">
+          <div id="strip"><div id="kicker"></div><div id="tide"></div></div>
+          <h2 id="title" tabindex="-1">The Drowned Belfry</h2>
+          <p id="text">Fetching the skiff…</p>
+        </div>
+        <div id="choices"></div>
+        <div id="notes"></div>
+        <nav aria-label="Expedition controls"></nav>
+      </section>
+    </div>
+    <footer><span id="saved"></span><span>Combat playtest · 02</span></footer>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog"><button aria-label="Close field guide" autofocus>×</button></form>
+    <div class="eyebrow">Mara’s field guide</div>
+    <h2 id="guide">The keeper hunts by sound</h2>
+    <p>Free the paired gears before the tide rises. You have six moves and all the time you like to make them.</p>
+    <h3>Read the water</h3>
+    <p><strong>First you act.</strong> Each order takes one move. Working on the sign or clamp keeps the skiff in place. Then the keeper dives at the red mark. A hit forces a retreat. Orin can shield you with the sign at the arch. It breaks, but you learn the name. Undo is free.</p>
+    <p><strong>Sound sets the next mark.</strong> On the steps route, the skiff makes noise where it lands. Once, Mara can ring the steps instead while Orin rows. On the arch route, the trailing chain rings where you started each move. The current carries you straight from the arch to the steps.</p>
+    <h3>Two ways to free the gears</h3>
+    <p><strong>Bring the keeper home.</strong> Read the old sign at the arch to learn its name. Be under the bell when the keeper strikes the steps. Mara sings automatically as you row in, or you can hold the note if you’re already there.</p>
+    <p><strong>Salvage the ring.</strong> Hook the clamp under the bell. This commits you to salvage. Draw the keeper’s next blow onto the bell as you row away. The ring will frame the quay lamp.</p>
+    <p>Both endings power the saw. Mara can take over from any safe position. Replaying lets you see the other outcome.</p>
+    <form method="dialog"><button class="solid">Back to the river</button></form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
