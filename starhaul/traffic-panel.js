@@ -1,5 +1,5 @@
-import { profitLine } from "./ledger-panel.js?v=11";
-import { saleFigures } from "./ledger.js?v=11";
+import { profitLine } from "./ledger-panel.js?v=12";
+import { saleFigures } from "./ledger.js?v=12";
 import { isLive } from "./intel.js?v=10";
 import { icon } from "./icons.js";
 import { button, img, money } from "./ui.js";

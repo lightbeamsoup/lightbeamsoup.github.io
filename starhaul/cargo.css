@@ -1,0 +1,326 @@
+.cargo-0 {
+  --cargo-color: #ffb777;
+}
+.cargo-1 {
+  --cargo-color: #79e6ad;
+}
+.cargo-2 {
+  --cargo-color: #65d4ff;
+}
+.cargo-3 {
+  --cargo-color: #c5a0ff;
+}
+
+.trade-item .market-good svg {
+  color: var(--cargo-color);
+}
+.trade-item .market-good > span {
+  color: inherit;
+}
+.market-good small {
+  display: block;
+  margin-top: 2px;
+  font: 11px var(--mono);
+  color: #c3cce3;
+}
+.trade-item:has(.market-good small) {
+  padding-block: 6px;
+}
+.open-hold {
+  color: var(--cyan);
+  font: inherit;
+  gap: 4px;
+  margin: -10px -5px;
+  padding: 10px 5px;
+}
+.hold-meter {
+  background: #192139;
+  border-radius: 9px;
+  padding: 13px 14px;
+  font: 14px var(--mono);
+}
+.hold-meter .row span,
+.cargo-cost,
+.cargo-caption {
+  color: var(--sub);
+  font-size: 13px;
+}
+.hold-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 3px;
+  background: #090f21;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.hold-bar span {
+  background: var(--cargo-color);
+  box-shadow: inset -1px 0 #0b1021;
+}
+.cargo-line {
+  display: grid;
+  grid-template-columns: 1fr 23% 25%;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 7px;
+  font: 13px var(--mono);
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.cargo-line > span:first-child {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    14px Space,
+    sans-serif;
+}
+.cargo-line b {
+  white-space: nowrap;
+}
+.cargo-line :is(svg, b),
+.hold-link svg {
+  color: var(--cargo-color, var(--cyan));
+}
+.cargo-labels,
+.cargo-labels > span:first-child {
+  color: var(--sub);
+  text-transform: uppercase;
+  font: 11px var(--mono);
+  letter-spacing: 0.06em;
+}
+.cargo-labels {
+  padding-block: 14px 6px;
+}
+button.cargo-line:hover,
+button.cargo-line[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cargo-color) 10%, transparent);
+}
+button.cargo-line[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--cargo-color);
+}
+.cargo-cost {
+  padding: 6px 7px 0;
+}
+.cargo-cost .link {
+  color: var(--cyan);
+  font-size: 13px;
+  padding: 3px 0;
+}
+.cargo-cost span {
+  margin-left: auto;
+  font: 13px var(--mono);
+  color: #ffda85;
+}
+.cargo-heading {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cargo-heading h3 {
+  margin: 0;
+}
+.cargo-heading button {
+  color: var(--sub);
+  padding: 6px 9px;
+  background: #1b2138;
+  font-size: 13px;
+  gap: 4px;
+  border: 1px solid #394059;
+}
+.cargo-heading button[aria-pressed="true"] {
+  background: #132e32;
+  color: var(--mint);
+  border-color: #27665c;
+}
+.cargo-caption {
+  display: block;
+  margin: 2px 0 10px;
+}
+.cargo-option,
+.hold-link,
+.cargo-estimate,
+.local-sales {
+  border: 1px solid #303958;
+  background: #161d32;
+  padding: 11px;
+  text-align: left;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.cargo-option:hover,
+.hold-link:hover,
+.cargo-estimate:hover {
+  background: #1d2840;
+  border-color: var(--cyan);
+}
+.cargo-option {
+  align-items: flex-start;
+  gap: 10px;
+}
+.cargo-option > svg {
+  color: var(--sub);
+  margin-block: auto;
+}
+.cargo-destination {
+  flex: 1;
+  min-width: 0;
+  color: #c9d3ec;
+}
+.cargo-destination > span {
+  display: block;
+}
+.cargo-destination > span:first-child,
+.cargo-estimate > span {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  font-size: 15px;
+  color: var(--white);
+  align-items: baseline;
+}
+.cargo-destination strong,
+.local-sales b + span,
+.local-sales button b {
+  font: 13px var(--mono);
+  color: var(--mint);
+}
+.cargo-destination .stamp {
+  margin: 5px 0 0;
+  font-size: 11px;
+}
+.local-sales {
+  margin-top: 12px;
+  padding: 12px 12px 4px;
+  background: #12272e;
+  border-color: #26555a;
+}
+.local-sales .row {
+  margin-bottom: 7px;
+}
+.local-sales button {
+  min-height: 36px;
+  border-top: 1px solid #254451;
+  border-radius: 0;
+}
+.local-sales button + button {
+  margin: 0;
+}
+.local-sales button b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.hold-link,
+.cargo-estimate {
+  display: block;
+  margin: 10px 0;
+}
+.hold-link > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hold-link > span:first-child {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 14px;
+}
+.hold-link > span + span {
+  margin-top: 6px;
+}
+.hold-link small,
+.hold-link > span:first-child svg:last-child {
+  margin-left: auto;
+}
+.hold-link small {
+  font: 12px var(--mono);
+}
+.cargo-estimate {
+  color: var(--mint);
+}
+.cargo-estimate > span {
+  font: 12px var(--mono);
+  color: inherit;
+}
+.cargo-estimate small {
+  font-size: 12px;
+  color: #c9d3ec;
+}
+.cargo-rank,
+.port-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font:
+    700 13px Space,
+    sans-serif;
+  border-radius: 6px;
+  color: #07251f;
+  background: var(--mint);
+}
+.node.cargo-port {
+  outline: 1.5px solid var(--mint);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px #45e6bc54;
+}
+.node .port-rank {
+  position: absolute;
+  bottom: calc(50% - var(--edge) - 3px);
+  box-shadow: 0 0 0 2px #0e2332;
+}
+.compact .port-rank {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.distant .port-rank {
+  bottom: auto;
+  left: calc(50% + var(--edge));
+}
+.distant .node.cargo-port {
+  z-index: 2;
+}
+.node.cargo-port:focus-visible {
+  outline: 3px solid white;
+}
+@media (max-width: 450px) {
+  .cargo-line {
+    padding-inline: 4px;
+    font-size: 12px;
+    grid-template-columns: 1fr 22% 23%;
+  }
+  .cargo-line > span:first-child {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .cargo-line svg {
+    width: 14px;
+  }
+  .cargo-labels,
+  .cargo-labels > span:first-child {
+    font-size: 10px;
+  }
+  .cargo-option {
+    padding: 9px 8px;
+    gap: 6px;
+  }
+  .cargo-destination > span:first-child {
+    font-size: 14px;
+  }
+  .cargo-destination strong,
+  .cargo-cost span {
+    font-size: 12px;
+  }
+  .cargo-cost {
+    flex-wrap: wrap;
+  }
+}

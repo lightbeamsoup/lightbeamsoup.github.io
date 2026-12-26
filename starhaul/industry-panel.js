@@ -1,4 +1,4 @@
-import { fighterWork, output, citadelRepair } from "./colonies.js?v=11";
+import { fighterWork, output, citadelRepair } from "./colonies.js?v=12";
 import {
   bombTurns,
   bombShieldHours,
@@ -7,7 +7,7 @@ import {
   defenses,
   fighterSlots,
 } from "./defenses.js?v=10";
-import { ships } from "./game.js?v=11";
+import { ships } from "./game.js?v=12";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 

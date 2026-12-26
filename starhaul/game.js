@@ -1,16 +1,16 @@
-import { buyCargo, loadCargo, sellCargo } from "./ledger.js?v=11";
+import { buyCargo, loadCargo, sellCargo } from "./ledger.js?v=12";
 import { coverageFor, switchRelay } from "./relays.js";
 import { escortPreview, resolveEscort, fighterCap, fitBay, orderWing } from "./escorts.js?v=10";
 import { configureRegions, hasRaider, region, wormhole } from "./regions.js";
-import { fastestCourse } from "./courses.js";
+import { fastestCourse } from "./courses.js?v=12";
 import { shipLoss, reclaimShip } from "./recovery-yard.js?v=11";
 import { demand, exportsAt, targetStock } from "./commerce.js?v=10";
 import { configurePorts, checkService, deepDock } from "./ports.js?v=10";
 import { planetKey } from "./planets.js?v=7";
 import { observe, sensorView } from "./intel.js?v=10";
 import { friendly, socialView, socialAction, updateChart } from "./social.js?v=10";
-import { outpostAction, outpostView } from "./outposts.js?v=11";
-import { contact, trafficView } from "./traffic.js?v=11";
+import { outpostAction, outpostView } from "./outposts.js?v=12";
+import { contact, trafficView } from "./traffic.js?v=12";
 import { career, wanted, canFly, patrolWin, raid, hunt, convoyWait, convoyBounty, recordPiracy } from "./careers.js?v=10";
 import {
   equipment,
@@ -22,7 +22,7 @@ import {
   bombTurns,
   bombCost,
 } from "./defenses.js?v=10";
-import { planetAction, planetView, settle } from "./colonies.js?v=11";
+import { planetAction, planetView, settle } from "./colonies.js?v=12";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -254,7 +254,8 @@ function marketQuote(stock, i, id) {
   if (!exportsAt(sectors[id]).includes(i)) item.buy = null;
   return item;
 }
-function unitPrices(item, i, qty, buy) {
+export const portCapacity = 210;
+export function unitPrices(item, i, qty, buy) {
   return Array.from({ length: qty }, (_, j) => {
     const q = quote(item.stock + (buy ? -j : j), i);
     return buy ? q.buy : q.sell;
@@ -794,7 +795,7 @@ function runCommand(p, w, a, now, pilot, directory) {
         buyCargo(p, now, "Port", i, prices);
       } else {
         requireRule(p.cargo[i] >= qty, "Not enough cargo to sell.");
-        requireRule(item.stock + qty <= 210, "Port storage is full.");
+        requireRule(item.stock + qty <= portCapacity, "Port storage is full.");
         p.credits += cost;
         result = sellCargo(p, now, "Port", i, qty, cost);
       }

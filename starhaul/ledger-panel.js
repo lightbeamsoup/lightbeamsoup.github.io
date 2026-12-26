@@ -1,6 +1,6 @@
-import { goods, sectors } from "./game.js?v=11";
-import { resultLabel, saleFigures, tradeLimit } from "./ledger.js?v=11";
-import { receiptLimit } from "./traffic.js?v=11";
+import { goods, sectors } from "./game.js?v=12";
+import { resultLabel, saleFigures, tradeLimit } from "./ledger.js?v=12";
+import { receiptLimit } from "./traffic.js?v=12";
 import { icon } from "./icons.js";
 import { button, money } from "./ui.js";
 

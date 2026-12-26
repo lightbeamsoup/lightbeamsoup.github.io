@@ -1,8 +1,8 @@
-import { topics } from "./manual-topics.js?v=11";
-import { serviceDestination } from "./services.js?v=11";
+import { topics } from "./manual-topics.js?v=12";
+import { serviceDestination } from "./services.js?v=12";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
-import { ships } from "./game.js?v=11";
+import { ships } from "./game.js?v=12";
 import { fighterCap } from "./escorts.js?v=10";
 import { worldClasses } from "./worlds.js";
 import { planetIcon } from "./creation.js";
@@ -39,7 +39,8 @@ const guides = {
   ],
   trade: [
     "cargo",
-    "sell buy market prices cargo contracts money mining trade post",
+    "sell buy market prices cargo hold contracts money mining trade post average profit per turn",
+    ["cargo", "Cargo hold"],
     ["trade", "Open Trade"],
     ["contract", "Local contract"],
   ],

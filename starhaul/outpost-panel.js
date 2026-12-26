@@ -1,9 +1,9 @@
-import { profitLine } from "./ledger-panel.js?v=11";
+import { profitLine } from "./ledger-panel.js?v=12";
 import { isLive } from "./intel.js?v=10";
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=11";
-import { buildPrices, maxAskingPrice, oreHours, siteLimits, siteType, storage } from "./outposts.js?v=11";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=12";
+import { buildPrices, maxAskingPrice, oreHours, siteLimits, siteType, storage } from "./outposts.js?v=12";
 import { button, go, img, money } from "./ui.js";
-import { buyerHours, receiptLimit, localBids } from "./traffic.js?v=11";
+import { buyerHours, receiptLimit, localBids } from "./traffic.js?v=12";
 
 function priceEditor(site) {
   return `<details id="post-editor">

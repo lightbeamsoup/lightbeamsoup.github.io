@@ -158,6 +158,14 @@ export const topics = [
         "Each port sells two goods. A dash under Buy means the port only accepts deliveries of that item. Select it in Trade to see known suppliers. Prices change with each unit, so check the total before buying.",
       ],
       [
+        "Find the best port",
+        "Open Cargo in the dashboard to see the average price paid for each item still aboard. Select a row to rank ports for that item. The top three destinations get numbered map pins. Select a port to preview the route without spending turns.",
+      ],
+      [
+        "Compare profit per turn",
+        "Estimates use your latest public port reports. Each port shows the most profitable quantity of each item it can store. Profit uses exact oldest-first costs and changing unit prices, divided by one-way travel turns including wormholes. Sales here take no travel turns. Prices, threats and storage can change.",
+      ],
+      [
         "Check your profit",
         "Select Sell and change the quantity to preview your profit or loss. Open Trade history from Trade or Log for your recent purchases and sales. Each sale uses the oldest units first, at their actual purchase prices. Mined and harvested cargo costs zero. Unpriced cargo from earlier saves stays out of profit totals.",
       ],

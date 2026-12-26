@@ -1,6 +1,7 @@
+import { rate, loadList } from "./cargo-panel.js?v=12";
 import { defensesAt } from "./defenses.js?v=10";
-import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=11";
-import { planetKeys } from "./colonies.js?v=11";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=12";
+import { planetKeys } from "./colonies.js?v=12";
 import { port } from "./ports.js?v=10";
 import { region, wormhole } from "./regions.js";
 import { observationLabel } from "./intel.js?v=10";
@@ -225,6 +226,9 @@ function chartNode(id, f, scale, chartData) {
     target = id === selected;
   const info = sectorDetails(id, known, here, chartData);
   const { name, lines, type, survey, risk, exit } = info;
+  const rank = known ? state.cargoPins?.findIndex((offer) => offer.id === id) ?? -1 : -1;
+  const offer = rank >= 0 && state.cargoPins[rank];
+  if (offer) lines.splice(1, 0, "Cargo #" + (rank + 1) + " · Est. " + rate(offer), loadList(offer));
   const base = !known ? 42 : info.colonies ? 68 : sectorSize[type || s.kind];
   const radius = here ? 52 : Math.min(base / 2, 38);
   const detailed = here || target,
@@ -241,6 +245,7 @@ function chartNode(id, f, scale, chartData) {
     here && "here",
     target && "target",
     overview && "overview",
+    offer && "cargo-port",
   ];
   const service = type || (s.kind === "belt" ? "mine" : "empty");
   const gateLabel = exit && f >= 0.85 ? `<b>${info.inbound ? "←" : "→"} ${number(exit)}</b>` : "";
@@ -264,6 +269,7 @@ function chartNode(id, f, scale, chartData) {
     ${known && !overview ? markers(info, here, detailed, f < 0.62) : ""}
     ${exit ? `<span class="wormhole-mark">${vortex}${gateLabel}</span>` : ""}
     ${label}
+    ${offer ? `<span class="port-rank" aria-hidden="true">${rank + 1}</span>` : ""}
     </button>`;
 }
 
@@ -280,6 +286,8 @@ function legendKey() {
       .join("")}
     ${row('<img src="assets/waypoint.svg" alt="">', "Open space")}
     ${row(badge("class-temperate"), "Settled planet")}
+    ${row('<b class="port-rank">1</b>', "Cargo buyer")}
+    <p>Mint pins rank your top three ports by estimated cargo profit per turn. Open Cargo to filter or hide them.</p>
     ${row(icon("pickaxe", 16), "Mining belt")}${row(badge("rig-badge"), "Asteroid mine")}
     ${row(badge("post-badge"), "Trading post")}${row(icon("orbit", 16) + "3", "Colony count")}
     ${row(badge("defense-badge"), "Fortified colony")}

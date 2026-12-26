@@ -2,7 +2,7 @@
 // bounded. A missing price in an older save is unknown, never a free unit.
 export const tradeLimit = 60;
 const inventory = (holder) => holder.cargo ?? holder.stock;
-function costs(holder, good) {
+export function costs(holder, good) {
   const qty = inventory(holder)[good];
   const prices = holder.cargoCosts?.[good];
   return prices?.length === qty ? prices : Array(qty).fill(null);

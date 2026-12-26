@@ -1,9 +1,11 @@
-import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=11";
+import { saleRoutes } from "./cargo.js?v=12";
+import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=12";
+import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=12";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=11";
-import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=11";
-import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=11";
-import { createManual } from "./manual.js?v=11";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=12";
+import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=12";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=12";
+import { createManual } from "./manual.js?v=12";
 import {
   combatPanel,
   regionLine,
@@ -12,7 +14,7 @@ import {
   sources,
   escortPanel,
   riskPanel,
-} from "./flight-panel.js?v=11";
+} from "./flight-panel.js?v=12";
 import { escortPreview } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
 import { port, setChartDock } from "./ports.js?v=10";
@@ -24,7 +26,7 @@ import {
   pilotLocation,
   sightings,
   seedButton,
-} from "./services.js?v=11";
+} from "./services.js?v=12";
 import {
   apply,
   newPlayer,
@@ -38,16 +40,17 @@ import {
   capacity,
   cargoCount,
   totalPrice,
+  portCapacity,
   hasPort,
-} from "./game.js?v=11";
-import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=11";
-import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=11";
+} from "./game.js?v=12";
+import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=12";
+import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=12";
 import { button, img, money, num, go } from "./ui.js";
 import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=10";
-import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=11";
-import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=11";
-import { trafficPanel } from "./traffic-panel.js?v=11";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=11";
+import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=12";
+import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=12";
+import { trafficPanel } from "./traffic-panel.js?v=12";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=12";
 import { icon } from "./icons.js";
 
 import {
@@ -158,6 +161,7 @@ const helpTopics = {
   coverage: "coverage",
   trade: "trade",
   ledger: "trade",
+  cargo: "trade",
   source: "trade",
   contract: "trade",
   outpost: "trade",
@@ -185,7 +189,9 @@ function help(topic) {
   openGuide(topic, readingOnly ? null : state);
 }
 
-const cargoIcons = ["box", "package", "activity", "gem"];
+let cargoFilter = null;
+let showPins = read("starhaul.cargoPins") !== false;
+let sales;
 const nav = [
   ["map", "orbit", "Map"],
   ["trade", "arrow-left-right", "Trade"],
@@ -253,8 +259,15 @@ function markActive() {
             : screen || "map"),
     );
 }
+function drawChart(focus) {
+  const cargoPins = showPins ? sales.routes.slice(0, pinLimit) : [];
+  setChart({ ...state, cargoPins }, chosen, focus);
+  details();
+}
 function draw(focus = false) {
   const p = state.player;
+  if (cargoFilter !== null && (!p.cargo[cargoFilter] || p.cargo.filter(Boolean).length < 2)) cargoFilter = null;
+  sales = saleRoutes(state, cargoFilter);
   setChartDock(state.deepDock);
   $("#stats").innerHTML = instruments(state);
   $("#ticker").innerHTML = ticker(p);
@@ -265,8 +278,7 @@ function draw(focus = false) {
       "profile",
     ) + (token ? "" : button("login", "Log in", "login"));
   reportBadge();
-  setChart(state, chosen, focus);
-  details();
+  drawChart(focus);
 }
 function outpostLink(id) {
   const site = state.outposts?.[id];
@@ -360,6 +372,7 @@ function details() {
       ${known ? regionLine(id) : ""}
       ${known && !here ? reportStamp(state, id) : ""}
       ${here ? primary : travel}
+      ${here ? (state.hostile ? "" : cargoEstimate(sales.here)) : cargoEstimate(sales.routes.find((offer) => offer.id === id))}
       ${here ? serviceShortcuts(id) : ""}
       ${!here && report?.enemy ? '<p class="danger">' + (live ? "Raider present" : "Raider sighted") + " · " + report.enemy + "</p>" : ""}
       ${known ? gatePanel(state, id) : ""}
@@ -405,8 +418,7 @@ function select(id, focus = false) {
   if (screen) close();
   chosen = id;
   orbit = null;
-  setChart(state, id, focus);
-  details();
+  drawChart(focus);
 }
 async function api(path, body, session = token) {
   const res = await fetch(apiHost + "/" + path + "?release=2", {
@@ -437,6 +449,7 @@ function enter(next, deferBrief = false) {
   // A stale tab may see a 401 after another tab has already logged back in.
   if (token || previous === read(sessionKey)) save(sessionKey, token);
   state = next || offline();
+  cargoFilter = null;
   landing(!next);
   chosen = state.player.sector;
   close();
@@ -539,7 +552,7 @@ async function refresh(requested = false) {
       return;
     }
     if (
-      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "defense", "outpost"].includes(
+      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "cargo", "defense", "outpost"].includes(
         screen,
       ) &&
       (!$("dialog form") || (screen === "outpost" && !$("#post-editor[open]")))
@@ -613,16 +626,17 @@ let good = 0,
 function trade() {
   const p = state.player;
   if (!hasPort(p.sector))
-    return tradeLink(p) + (sectors[p.sector].kind === "empty"
+    return button("cargo", icon("boxes", 16) + "Cargo hold", "secondary wide") + tradeLink(p) + (sectors[p.sector].kind === "empty"
       ? `<p>Open space. No public port here.</p>${outpostLink(p.sector)}${button("ship-sensors", "Check nearby sectors", "secondary wide")}`
       : `<p>There's no port at this mining belt. Visit a trade port to buy or sell.</p>${button("mine", "Mine asteroids", "primary wide", !!state.mines[p.sector])}`);
   const items = state.markets[p.sector];
+  const names = marketNames(p);
   const item = items[good];
   if (item.buy === null) side = "sell";
   const buy = side === "buy";
   const limit = buy
     ? Math.min(item.stock, capacity(p) - cargoCount(p))
-    : Math.min(p.cargo[good], 210 - item.stock);
+    : Math.min(p.cargo[good], portCapacity - item.stock);
   let max = limit;
   while (buy && max > 0 && totalPrice(item, good, max, true) > p.credits) max--;
   qty = Math.min(qty, Math.max(1, max));
@@ -631,10 +645,10 @@ function trade() {
   const links = sectors[p.sector].links.filter((id) => state.markets[id]);
   const best = links.sort((a, b) => state.markets[b][good].sell - state.markets[a][good].sell)[0];
   return `
-    <div class="row balance">${money(p.credits)} <span>${cargoCount(p)} / ${capacity(p)} cargo</span></div>
+    <div class="row balance">${money(p.credits)} ${button("cargo", "Cargo " + cargoCount(p) + " / " + capacity(p) + icon("chevron-right", 15), "open-hold")}</div>
     ${exportLine(p.sector)}
     <div class="table-head"><span>Goods</span><span>Port</span><span>Buy</span><span>Sell</span><span>Hold</span></div>
-    ${items.map((q, i) => button("good-" + i, `<span>${icon(cargoIcons[i], 17)}${goods[i]}</span><span>${q.stock}</span><span>${q.buy ?? "—"}</span><span>${q.sell}</span><span>${p.cargo[i]}</span>`, "trade-item " + (i === good ? "picked" : ""))).join("")}
+    ${items.map((q, i) => button("good-" + i, `${names[i]}<span>${q.stock}</span><span>${q.buy ?? "—"}</span><span>${q.sell}</span><span>${p.cargo[i]}</span>`, "trade-item " + (i === good ? "picked" : ""))).join("")}
     <div class="switches">${button("buy", item.buy === null ? "Import only" : "Buy", buy ? "picked" : "", item.buy === null)}${button("sell", "Sell", !buy ? "picked" : "")}</div>
     <div class="order">
       ${button("less", icon("minus", 17), "secondary", qty === 1)}
@@ -883,6 +897,8 @@ function content() {
       return login(screen === "register");
     case "trade":
       return trade();
+    case "cargo":
+      return cargoPanel(state, sales, cargoFilter, showPins);
     case "ledger":
       return tradeHistory(state);
     case "ship":
@@ -957,6 +973,7 @@ function show(next) {
     ranks: "Ranks & bounties",
     log: "Flight log",
     ledger: "Trade history",
+    cargo: "Cargo hold",
     history: "Season history",
     defense: "Planet defenses",
     review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
@@ -1014,6 +1031,30 @@ async function handle(command) {
   }
   if (command === "help") return help();
   if (op === "guide") return help(value);
+  if (command === "cargo") return show("cargo");
+  if (op === "focuscargo" || command === "cargopins") {
+    if (op === "focuscargo") {
+      cargoFilter = value === "all" || cargoFilter === +value ? null : +value;
+      sales = saleRoutes(state, cargoFilter);
+    } else {
+      showPins = !showPins;
+      save("starhaul.cargoPins", showPins);
+    }
+    drawChart(false);
+    show("cargo");
+    const focus = value === "all" ? '[data-do^="focuscargo-"]' : '[data-do="' + command + '"]';
+    modal.querySelector(focus)?.focus({ preventScroll: true });
+    return;
+  }
+  if (op === "reviewcargo") {
+    const item = sales.here?.items.find((row) => row.good === +value);
+    if (!item || state.hostile) return show("cargo");
+    if (chosen !== p.sector) select(p.sector);
+    good = item.good;
+    side = "sell";
+    qty = item.qty;
+    return show("trade");
+  }
   if (op === "ship") {
     const section = value || "overview";
     if (!Object.hasOwn(shipSections, section)) return;

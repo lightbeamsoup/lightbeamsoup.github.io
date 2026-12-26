@@ -1,8 +1,8 @@
 import { fighterCap } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
-import { supplies, sectors, plotFlight, probePath, rangeFor, ships, repairCost } from "./game.js?v=11";
+import { supplies, sectors, plotFlight, probePath, rangeFor, ships, repairCost } from "./game.js?v=12";
 import { port } from "./ports.js?v=10";
-import { torpedoPrice } from "./colonies.js?v=11";
+import { torpedoPrice } from "./colonies.js?v=12";
 import { button, img, money, go } from "./ui.js";
 import { icon } from "./icons.js";
 import { isLive, observationLabel } from "./intel.js?v=10";

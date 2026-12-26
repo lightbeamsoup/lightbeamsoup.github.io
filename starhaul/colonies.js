@@ -1,4 +1,4 @@
-import { loadCargo, unloadCargo } from "./ledger.js?v=11";
+import { loadCargo, unloadCargo } from "./ledger.js?v=12";
 import { withdrawal } from "./treasury.js?v=10";
 import { rollClass, growFood } from "./worlds.js?v=7";
 import { friendly } from "./social.js?v=10";

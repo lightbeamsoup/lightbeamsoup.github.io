@@ -1,4 +1,4 @@
-import { saleFigures, sellCargo, unloadCargo } from "./ledger.js?v=11";
+import { saleFigures, sellCargo, unloadCargo } from "./ledger.js?v=12";
 import { demand } from "./commerce.js?v=10";
 // Five local shuttles, seventeen frontier crews and sixty-two deep-space ships.
 // Each ship advances one actual jump every three minutes, even between visits.

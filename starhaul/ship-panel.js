@@ -1,21 +1,20 @@
-import { relayLink } from "./relay-panel.js?v=11";
+import { cargoSummary } from "./cargo-panel.js?v=12";
+import { relayLink } from "./relay-panel.js?v=12";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 import {
   armor,
   capacity,
-  cargoCount,
   daily,
   rangeFor,
-  goods,
   scannerPrice,
   ships,
   upgrades,
   upgradeCost,
-} from "./game.js?v=11";
+} from "./game.js?v=12";
 import { fighterCap, fighterRating } from "./escorts.js?v=10";
 import { port } from "./ports.js?v=10";
-import { escortPanel, gates, shipButton } from "./flight-panel.js?v=11";
+import { escortPanel, gates, shipButton } from "./flight-panel.js?v=12";
 import {
   repairPanel,
   isBase,
@@ -24,7 +23,7 @@ import {
   routeLink,
   stockPanel,
   surveyPanel,
-} from "./services.js?v=11";
+} from "./services.js?v=12";
 
 export const shipSections = {
   overview: ["Overview", "rocket", "fuel"],
@@ -114,14 +113,13 @@ function fleet(state) {
 
 function overview(state, ferry) {
   const p = state.player;
-  return `${repairPanel(state)}
+  return `${cargoSummary(p)}
+    ${repairPanel(state)}
     <p class="muted">${state.turns} of ${daily} turns left. ${ships[p.ship].turns} per jump. Wormholes cost 1 extra turn. Resets at midnight UTC.</p>
     ${escortPanel(p, isYard(p.sector))}
     <div class="ship-more">${button("guide-supply", "How escorts work", "link")}${button("ship-supplies", "Get fighters", "link")}</div>
     ${gates(state)}
     ${ferry()}
-    <h3>Cargo · ${cargoCount(p)} / ${capacity(p)}</h3>
-    ${goods.map((item, i) => `<p class="row">${item}<b>${p.cargo[i]}</b></p>`).join("")}
     ${port(p.sector) ? button("trade", "Trade cargo", "secondary wide") : ""}`;
 }
 

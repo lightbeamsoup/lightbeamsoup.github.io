@@ -2,9 +2,9 @@ import { planetIcon } from "./creation.js";
 import { planetKeys } from "./planets.js?v=7";
 import { icon } from "./icons.js";
 import { button, go, img, money } from "./ui.js";
-import { goods, sectors } from "./game.js?v=11";
+import { goods, sectors } from "./game.js?v=12";
 import { observationLabel, sourceLabel } from "./intel.js?v=10";
-import { siteLimits } from "./outposts.js?v=11";
+import { siteLimits } from "./outposts.js?v=12";
 
 function canSwitch(state) {
   const { active, sites, limit } = state.coverage;

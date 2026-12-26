@@ -1,5 +1,5 @@
-import { buyCargo, loadCargo, unloadCargo } from "./ledger.js?v=11";
-import { priceGuide, projectPost, localBids, recordSale } from "./traffic.js?v=11";
+import { buyCargo, loadCargo, unloadCargo } from "./ledger.js?v=12";
+import { priceGuide, projectPost, localBids, recordSale } from "./traffic.js?v=12";
 
 export const siteLimits = { mine: 3, post: 3 };
 export const buildPrices = { mine: 3000, post: 2000 };

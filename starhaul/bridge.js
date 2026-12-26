@@ -1,6 +1,6 @@
 import { img, button, num, money } from "./ui.js";
 import { icon } from "./icons.js";
-import { cargoCount, capacity, daily, ships } from "./game.js?v=11";
+import { cargoCount, capacity, daily, ships } from "./game.js?v=12";
 import { fighterCap } from "./escorts.js?v=10";
 import { unitCap } from "./defenses.js?v=10";
 
@@ -22,7 +22,7 @@ export function instruments(state) {
     ["turns", "Turns", state.turns, daily, "log"],
     [ships[p.ship].asset, "Hull", p.hull + "%", null, "ship", p.hull <= 35],
     ["fighters", "Fighters", p.fighters, fighterCap(p.ship), "ship-supplies", !p.fighters],
-    ["cargo", "Cargo", cargoCount(p), capacity(p), "trade"],
+    ["cargo", "Cargo", cargoCount(p), capacity(p), "cargo"],
     ["defense-badge", "Mines", p.mines, unitCap, "ship-supplies"],
   ];
   return items

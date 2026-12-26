@@ -2,7 +2,7 @@ import { wormhole } from "./regions.js";
 
 // Integer turn costs let us process a small queue for each arrival time.
 // Only an explicit crossing from a local gate can survey an unknown exit.
-export function fastestCourse(sectors, origin, target, chart, jumpTurns) {
+export function courseTree(sectors, origin, chart, jumpTurns, target) {
   const known = new Set(chart);
   const previous = new Map(),
     times = new Map([[origin, 0]]);
@@ -10,11 +10,7 @@ export function fastestCourse(sectors, origin, target, chart, jumpTurns) {
   for (let t = 0; t < queues.length; t++) {
     for (const id of queues[t] ?? []) {
       if (times.get(id) !== t) continue;
-      if (id === target) {
-        const path = [id];
-        while (path[0] !== origin) path.unshift(previous.get(path[0]));
-        return { path, turns: t, crossings: t - (path.length - 1) * jumpTurns };
-      }
+      if (id === target) return { times, previous };
       const visit = (to, extra) => {
         const arrival = t + jumpTurns + extra;
         if (arrival >= (times.get(to) ?? Infinity)) return;
@@ -27,5 +23,14 @@ export function fastestCourse(sectors, origin, target, chart, jumpTurns) {
       if (exit && known.has(exit)) visit(exit, 1);
     }
   }
-  return { path: [], turns: 0, crossings: 0 };
+  return { times, previous };
+}
+
+export function fastestCourse(sectors, origin, target, chart, jumpTurns) {
+  const { times, previous } = courseTree(sectors, origin, chart, jumpTurns, target);
+  if (!times.has(target)) return { path: [], turns: 0, crossings: 0 };
+  const turns = times.get(target);
+  const path = [target];
+  while (path[0] !== origin) path.unshift(previous.get(path[0]));
+  return { path, turns, crossings: turns - (path.length - 1) * jumpTurns };
 }
