@@ -7,7 +7,8 @@ import {readResearch} from './research.js?v=12';
 import {readLife,standingOrder} from './settlement.js?v=11';
 import {readBoard,packBoard,production,deed} from './board.js?v=12';
 import {readAlmanac} from './almanac.js?v=11';
-import {storeProgress} from './checkpoint.js?v=12';
+import {storeProgress} from './checkpoint.js?v=13';
+import {townName} from './towns.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
 import {readGear} from './equipment.js';
@@ -203,6 +204,8 @@ function restore(data,now){
   const seed=data?.seed;
   const s=fresh(now,Number.isInteger(seed)&&seed>=0&&seed<SEEDS?seed:undefined);
   if(!data||typeof data!=='object')return s;
+  const name=townName(data.name);
+  if(name)s.name=name;
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
   s.hideGuide=data.hideGuide===true;

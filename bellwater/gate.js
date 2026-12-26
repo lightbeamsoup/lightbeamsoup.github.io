@@ -45,6 +45,7 @@ export function gate(){
     content.replaceChildren(heading);
     content.parentElement.scrollTop=0;
     heading.focus({preventScroll:true});
+    return content;
   }
 
   function login(message,submit){
@@ -104,9 +105,10 @@ export function gate(){
     const choices=document.createElement('div');
     choices.className='bw-choices';
     content.append(note,choices);
-    for(const [i,{label,run,file}] of actions.entries()){
+    for(const [i,{label,run,file,danger}] of actions.entries()){
       const button=document.createElement('button');
       button.className=i?'bw-secondary':'solid';
+      if(danger)button.classList.add('bw-danger');
       button.textContent=label;
       const invoke=async value=>{
         const buttons=content.querySelectorAll('button');
@@ -149,10 +151,10 @@ export function gate(){
       game.querySelector('#screen').before(cloud);
     }
     cloud.classList.toggle('bw-issue',/off|error|conflict|failed|pending|paused/i.test(label));
-    cloud.title=label+' · Cloud saves, backups and sign out';
+    cloud.title=label+' · Cloud saves, manage saves, backups and sign out';
     cloud.setAttribute('aria-label',cloud.title);
     cloud.onclick=()=>open();
   }
 
-  return {login,busy,problem,reveal,status};
+  return {login,busy,problem,reveal,status,panel:show};
 }

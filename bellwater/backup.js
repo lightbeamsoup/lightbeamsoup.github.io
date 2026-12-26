@@ -1,14 +1,13 @@
 // Portable campaign archive. It includes only records in checkpoint.keys.
 // A digest catches accidental damage. Validate the contents independently.
-import {keys} from './checkpoint.js?v=12';
+import {keys} from './checkpoint.js?v=13';
+import {slots,townName,towns} from './towns.js';
 
 export const archiveLimit=1536*1024;
 const format='bellwater-campaign',version=1;
 const encoder=new TextEncoder();
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-const townKey='bellwater.age1.1';
-const slots=['','.second'];
 const size=s=>encoder.encode(s).byteLength;
 const date=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 function check(ok){
@@ -20,35 +19,24 @@ async function digest(payload){
 }
 
 export function summary(data){
-  return slots.map((suffix,index)=>{
-    const selected=(data['bellwater.profile']==='2'?1:0)===index;
-    const label='Town '+(index+1)+(selected?' ★':'')+' · ';
-    if(!data[townKey+suffix])return label+'Empty';
-    try{
-      const s=JSON.parse(data[townKey+suffix]),reports=s.age.results;
-      const stage=reports.lineBell?'Industry complete':s.car?'Industry':s.wheel?'Rediscovery':'New town';
-      const steps=s.age.files?.[s.age.active]?.orders?.length||0;
-      const active=s.board?.run?'Wisp on trail':s.board?.away?'Crew out':s.age.active?'Chapter · '+steps+' moves':'';
-      const battles=['belfry.4','powerhouse.1','powerhouse.story.1']
-        .filter(id=>JSON.parse(data['bellwater.'+id+suffix]||'null')?.mode==='fight').length;
-      return label+[stage,Object.keys(reports).length+' reports',active,
-        battles?battles+(battles===1?' paused fight':' paused fights'):''].filter(Boolean).join(' · ');
-    }catch{return label+'Could not read this town'}
+  return towns(data).map(({slot,active,name,detail})=>{
+    const label='Town '+slot;
+    return [label+(active?' ★':''),name===label?'':name,detail].filter(Boolean).join(' · ');
   }).join('\n');
 }
 
 export async function archive(data,createdAt=Date.now()){
   const copy={};
   for(const key of keys)if(typeof data[key]==='string')copy[key]=data[key];
-  check(slots.some(s=>copy[townKey+s]));
+  check(slots.some(({key})=>copy[key]));
   const payload={format,version,createdAt,data:copy};
   const text=JSON.stringify({...payload,sha256:await digest(payload)});
   check(size(text)<=archiveLimit);
   return text;
 }
 
-// Names, prose and maps are authored in-game. Reject markup, special object
-// properties and unbounded data even when a file has a matching checksum.
+// Reject markup, special object properties and unbounded data even when
+// a file has a matching checksum.
 function inspect(value,depth=0){
   check(depth<28);
   if(typeof value==='string')check(value.length<=16384&&!/[<>\u0000]/.test(value));
@@ -63,10 +51,11 @@ function inspect(value,depth=0){
 
 async function checkTown(t){
   check(uint(t.seed)&&date(t.at)&&object(t.age)&&object(t.age.results)&&object(t.age.files));
+  if(Object.hasOwn(t,'name'))check(townName(t.name));
   check(['timber','flour','ore'].every(k=>uint(t[k])));
   check(t.wheel==null||['patch','oak'].includes(t.wheel));
   check(t.car==null||['people','freight'].includes(t.car));
-  const {episodes,openEpisode}=await import('./chapters.js?v=12');
+  const {episodes,openEpisode}=await import('./chapters.js?v=13');
   for(const [id,result] of Object.entries(t.age.results)){
     check(Object.hasOwn(episodes,id)&&object(result));
   }
@@ -108,7 +97,7 @@ export async function readArchive(text){
   const file=JSON.parse(text);
   check(object(file)&&file.format===format&&file.version===version&&date(file.createdAt));
   const {createdAt,data,sha256}=file;
-  check(object(data)&&slots.some(s=>data[townKey+s]));
+  check(object(data)&&slots.some(({key})=>data[key]));
   check(typeof sha256==='string'&&await digest({format,version,createdAt,data})===sha256);
   for(const [key,record] of Object.entries(data)){
     check(keys.includes(key)&&typeof record==='string');
@@ -116,7 +105,7 @@ export async function readArchive(text){
     const value=JSON.parse(record);
     check(object(value));
     inspect(value);
-    if(key.startsWith(townKey))await checkTown(value);
+    if(slots.some(s=>s.key===key))await checkTown(value);
     else await checkBattle(key,value);
   }
   // Always return the original strings. Validation can replay orders on its

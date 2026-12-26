@@ -3,6 +3,9 @@ const records=['age1.1','belfry.4','powerhouse.1','powerhouse.story.1'];
 export const keys=['bellwater.profile',...records.flatMap(name=>['bellwater.'+name,'bellwater.'+name+'.second'])];
 const metaKey='bellwater.checkpoint.1';
 const undoKey='bellwater.undo.1',applyingKey='bellwater.applying.1';
+const deletedKey=slot=>'bellwater.deleted.'+slot;
+const legacyKeys=slot=>['bellwater.belfry.2','bellwater.belfry.3'].map(k=>slot===2?k+'.second':k);
+export const deletedCopy=(store,slot)=>store.getItem(deletedKey(slot));
 const interval=45000;
 let retired=false;
 
@@ -41,9 +44,18 @@ function setMeta(store,meta){
   else store.removeItem(metaKey);
 }
 function recoverInterrupted(store){
-  if(!store.getItem(applyingKey))return;
-  const undo=previousCopy(store);
+  const marker=store.getItem(applyingKey);
+  if(!marker)return;
+  // A slot edit does not consume the full-campaign restore/undo pair.
+  // Also accept the original marker used for a file restore.
+  const undo=marker==='1'?previousCopy(store):JSON.parse(marker);
   if(!undo?.data)throw Error('Incomplete save');
+  if(undo.slot===1||undo.slot===2){
+    const key=deletedKey(undo.slot);
+    if(undo.deleted===null)store.removeItem(key);
+    else if(undo.deleted!==undefined)store.setItem(key,undo.deleted);
+    for(const k of legacyKeys(undo.slot))if(undo.legacy?.[k])store.setItem(k,undo.legacy[k]);
+  }
   replace(store,undo.data);
   setMeta(store,undo.meta);
   store.removeItem(applyingKey);
@@ -55,9 +67,9 @@ export function retire(){
 }
 export function clearProgress(store){
   replace(store,{});
-  for(const key of ['bellwater.belfry.2','bellwater.belfry.3']){
-    store.removeItem(key);
-    store.removeItem(key+'.second');
+  for(const slot of [1,2]){
+    for(const k of legacyKeys(slot))store.removeItem(k);
+    store.removeItem(deletedKey(slot));
   }
   store.removeItem(metaKey);
   store.removeItem(applyingKey);
@@ -115,6 +127,30 @@ export function checkpoints(store,write,status,read){
     meta=next;stopped=true;cancel();
     return true;
   }
+  function changeTown({before,after,slot,backup,reset}){
+    if(stopped||inFlight||meta.dirty||![1,2].includes(slot))return false;
+    const current=snapshot(store);
+    if(keys.some(k=>current[k]!==before[k]))return false;
+    const journal={slot,data:current,meta};
+    if(backup!==undefined)journal.deleted=deletedCopy(store,slot);
+    if(reset)journal.legacy=Object.fromEntries(legacyKeys(slot).map(k=>[k,store.getItem(k)]));
+    const next={...meta,dirty:true,flight:''};
+    store.setItem(applyingKey,JSON.stringify(journal));
+    try{
+      // The verified copy must fit on the device before any town is removed.
+      if(backup===null)store.removeItem(deletedKey(slot));
+      else if(backup)store.setItem(deletedKey(slot),backup);
+      replace(store,after);
+      setMeta(store,next);
+      if(reset)for(const k of legacyKeys(slot))store.removeItem(k);
+      store.removeItem(applyingKey);
+    }catch(error){
+      recoverInterrupted(store);
+      throw error;
+    }
+    meta=next;version++;cancel();
+    return true;
+  }
   function changed(){
     if(stopped)return;
     version++;
@@ -153,5 +189,5 @@ export function checkpoints(store,write,status,read){
     }).finally(()=>{inFlight=null});
     return inFlight;
   }
-  return {start,changed,flush,restore,get meta(){return meta},stop(){stopped=true;cancel()}};
+  return {start,changed,flush,restore,changeTown,get meta(){return meta},stop(){stopped=true;cancel()}};
 }

@@ -3,8 +3,9 @@ import {itemArt} from './keepsakes.js';
 import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
 import {members,thresholds,roster} from './guild.js?v=9';
 import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=12';
-import {slot,otherTown,switchTown} from './campaign.js?v=12';
+import {available,titles} from './chapters.js?v=13';
+import {slot,otherTown,switchTown} from './campaign.js?v=13';
+import {townName} from './towns.js';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -150,9 +151,10 @@ export function chapters(s,start){
     add(el,'h3','group','Pattern book');
     for(const k of Object.keys(relics))if(issued(s,k))entry(blueprint(k),'Copy '+relics[k][1]+' with Fen.');
   }
-  add(el,'h3','group','Saved towns · Slot '+slot);
-  const other=otherTown();
-  row(el,other?'Open town '+(3-slot):'Start a second town',other?'Keep this save and switch to the other town.':'Keep this town and play from the beginning in a separate slot.',switchTown);
+  add(el,'h3','group','Saved towns · Slot '+slot+(s.name?' · '+s.name:''));
+  const other=otherTown(),name=townName(other?.name);
+  const title='Open town '+(3-slot)+(name?' · '+name:'');
+  row(el,other?title:'Start a second town',other?'Keep this save and switch to the other town.':'Keep this town and play from the beginning in a separate slot.',switchTown);
 }
 
 function thumbnail(el,k){

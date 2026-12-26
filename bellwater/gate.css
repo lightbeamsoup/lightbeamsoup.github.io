@@ -147,3 +147,85 @@ header .bw-cloud:hover {background:#fff2c212}
   header:has(.bw-cloud) .crest h1 {display:none}
   header:has(.bw-cloud) .crest img {display:block}
 }
+
+/* Saved towns. Show the two real waterfronts side by side in landscape. */
+.bw-content .bw-danger {color:#913f26;border-color:#c19473;background:#fcf1de}
+.bw-gate:has(.bw-manager) {
+  grid-template-columns:minmax(0,1fr) minmax(562px,1.45fr);
+  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.bw-gate:has(.bw-manager) .bw-paper {
+  align-items:flex-start;
+  padding:clamp(15px,2.7vw,36px);
+  overflow:auto;overscroll-behavior:contain;
+}
+.bw-content:has(.bw-manager) {margin-block:auto;width:min(100%,760px)}
+.bw-content:has(.bw-naming) {width:min(100%,440px)}
+.bw-slots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bw-slot {
+  display:flex;flex-direction:column;min-width:0;
+  background:#fffcf2;border-radius:14px;overflow:hidden;
+  border:1px solid #c6ae82;box-shadow:0 2px 3px #45321714;
+}
+.bw-slot.current {border-color:#2b7762;box-shadow:0 0 0 1px #2b7762}
+.bw-slot .bw-place {width:100%;aspect-ratio:32/15;object-fit:cover}
+.bw-slot.vacant {background:#f4ebd6;border-style:dashed}
+.bw-slot.vacant canvas {opacity:.88}
+.bw-slotBody {display:flex;flex-direction:column;flex:1;padding:14px}
+.bw-slotTag {
+  font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.11em;color:#88562c;
+}
+.current .bw-slotTag {color:#1b6a55}
+.bw-slot h3 {margin:4px 0 5px;font-size:clamp(21px,2vw,27px);line-height:1.13}
+.bw-slot p {font-size:14px;line-height:1.36;margin-bottom:12px}
+.bw-slotActions,.bw-managerFoot {display:flex;align-items:center;gap:6px}
+.bw-slotActions {margin-top:auto;flex-wrap:wrap}
+.bw-slotActions button:is(.solid,.bw-secondary) {flex:1;width:auto;margin:0;min-height:44px;padding:7px;font-size:14px}
+.bw-slot .bw-recover {color:#225e52;border-top:1px solid #d7c7a9;margin-top:10px;min-height:38px}
+.bw-managerFoot {margin-top:16px;justify-content:space-between}
+.bw-managerFoot button {margin:0!important;flex:1;line-height:1.25}
+.bw-managerFoot button:first-child {color:#215447}
+.bw-content .bw-naming form {display:block;margin-top:20px}
+.bw-nameForm label {display:block;font-weight:650;margin-bottom:6px}
+.bw-nameForm input {
+  border:1px solid #b59c6d;outline-color:#267865;border-radius:8px;
+  width:100%;background:#fffdf6;padding:12px;color:var(--ink);font:inherit;font-size:17px;
+}
+.bw-nameForm .bw-nameNote {font-size:14px;margin-top:6px}
+.bw-nameForm input[aria-invalid=true]+p {color:var(--rust)}
+@media(max-width:960px),(max-height:470px){
+  .bw-gate:has(.bw-manager) {grid-template-columns:minmax(0,1fr);width:min(100%,850px)}
+  .bw-gate:has(.bw-manager) .bw-river {display:none}
+}
+@media(max-height:545px) and (orientation:landscape){
+  .bw-gate:has(.bw-manager) {margin:4px auto;max-height:calc(100dvh - 10px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .bw-gate:has(.bw-manager) .bw-paper {padding:10px 14px}
+  .bw-content:has(.bw-manager) h2 {margin-bottom:6px;font-size:24px}
+  .bw-slot .bw-place {height:clamp(38px,15vh,80px);object-position:50% 62%}
+  .bw-slotBody {padding:8px 10px}
+  .bw-slot h3 {font-size:19px;margin-block:2px}
+  .bw-slot p {margin-bottom:6px;font-size:13px}
+  .bw-slot .bw-recover {min-height:36px;margin-top:4px}
+  .bw-managerFoot {margin-top:6px}
+  .bw-content .bw-naming form {margin-top:8px}
+}
+@media(max-width:520px){
+  .bw-slots {grid-template-columns:1fr;gap:11px}
+  .bw-slot .bw-place {height:clamp(52px,11vh,95px);object-position:50% 58%}
+  .bw-slotBody {padding:10px}
+  .bw-managerFoot {margin-top:10px}
+  .bw-slot h3 {margin-block:3px}
+  .bw-slot p {margin-bottom:8px}
+}
+@media(min-width:521px) and (max-height:360px){
+  .bw-content:has(.bw-slots) {
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+    gap:6px 12px;
+  }
+  .bw-content:has(.bw-slots) h2 {margin:0}
+  .bw-manager:has(.bw-slots) {display:contents}
+  .bw-slots {grid-area:2/1/3/3}
+  .bw-slots .bw-place {height:36px}
+  .bw-slots+.bw-managerFoot {margin:0}
+  .bw-slots+.bw-managerFoot button {font-size:13px;padding:5px}
+}

@@ -1,6 +1,8 @@
-import {gate} from './gate.js?v=12';
-import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=12';
-import {archive,archiveLimit,download,readArchive,summary} from './backup.js';
+import {gate} from './gate.js?v=13';
+import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=13';
+import {manageSaves} from './save-ui.js';
+import {planEdit} from './recovery.js';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -35,9 +37,11 @@ function openMenu(){
   pause();
   const {savedAt,dirty}=sync.meta;
   const last=savedAt?'Last cloud save · '+new Date(savedAt).toLocaleString():'No cloud save yet.';
-  const details=dirty?'Recent orders are on this device. Save before switching devices.':'All local changes have synced. Signing out clears both towns and the undo copy from this device.';
+  const details=(dirty?'Recent orders are on this device. Save before switching devices.':'All local changes have synced.')+
+    ' Signing out clears local towns, undo and recovery copies from this device.';
   view.problem('Cloud saves',last+'\n'+details,[
     action('Return to the game',()=>view.reveal()),
+    action('Manage saves',manager),
     action('Save now',async()=>{
       if(await verifyCurrent())openMenu();
       else if(!paused)view.problem('Saved on this device','The cloud save did not finish. Check your connection before switching devices.',[action('Return to the game',()=>view.reveal()),action('Try again',openMenu)]);
@@ -45,6 +49,42 @@ function openMenu(){
     action('Back up or restore',backups),
     action('Save and sign out',signOut)
   ]);
+}
+
+function manager(){
+  manageSaves(view,openMenu,commitTown,()=>paused);
+}
+
+async function commitTown(job){
+  if(paused||!active)return;
+  view.busy('Checking the cloud save…');
+  if(!await verifyCurrent()){
+    if(!paused)view.problem('Could not check the cloud','Check your connection, then try again. Both towns are unchanged.',
+      [action('Back to saves',manager)]);
+    return;
+  }
+  try{
+    const {fresh}=await import('./campaign.js?v=13');
+    const plan=await planEdit(snapshot(localStorage),job,fresh);
+    if(paused||!active)return;
+    if(!sync.changeTown(plan))throw Error('Save changed');
+  }catch{
+    if(!paused)view.problem('Town unchanged','Check the town name and available device storage. If a backup cannot be verified and stored, the town stays in place.',
+      [action('Back to saves',manager),action('Back up or restore',backups)]);
+    return;
+  }
+  // The current page is bound to its original slot. Fence out any late
+  // timer or combat saves while committing the new revision and navigating.
+  active=false;
+  retire();
+  view.busy('Saving to the cloud…');
+  const uploaded=await sync.flush();
+  if(paused)return;
+  sync.stop();
+  const launch=()=>location.replace('./');
+  if(uploaded)launch();
+  else view.problem('Saved on this device','The cloud update is still pending. Reconnect here before playing on another device.',
+    [action('Reopen Bellwater',launch)]);
 }
 
 // Check the revision even on a quiet device when the player explicitly
@@ -161,15 +201,15 @@ async function welcome(cloud){
       view.status(sync.meta.dirty?'Saved here · Cloud pending':message,openMenu);
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=12');
+      if(entry==='age')await import('./age.js?v=13');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
-        const {townKey,loadTown}=await import('./campaign.js?v=12');
+        const {townKey,loadTown}=await import('./campaign.js?v=13');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=12');
+        await import('./app.js?v=13');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=12');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=13');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();
