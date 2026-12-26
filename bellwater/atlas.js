@@ -1,3 +1,5 @@
+import {readFactors,searchInsights} from './field-summary.js';
+
 // Map coordinates and search rolls have their own stream. Never advance the
 // campaign or Wisp RNG when opening a map or inspecting a point of interest.
 const terrains=[
@@ -182,6 +184,8 @@ export const pages={
 const index=new Map(routes.flatMap(r=>[[r.id,r],[r.again,r]]));
 const binary=i=>i===0||i===1;
 const kinds=routes.map(r=>r.kind);
+const helpers={survey:'Prism lamp',rescue:'Buckler',flour:'Buckler',timber:'Hauling line',ore:'Hauling line',repair:'Prism lamp'};
+const approaches=['Wisp’s shortcut','Field tool','Patrol pattern','Known route','Open path','rain','snow'];
 export function readAtlas(raw){
   const notes=kinds.filter(k=>Array.isArray(raw?.notes)&&raw.notes.includes(k));
   const log={};
@@ -192,11 +196,14 @@ export function readAtlas(raw){
     if(typeof a.scout==='string'&&/^[a-zA-Z0-9_]{1,50}$/.test(a.scout)&&Number.isInteger(a.roll)&&a.roll>=1&&a.roll<=100&&Number.isInteger(a.odds)&&a.odds>=0&&a.odds<=100){
       e.scout=a.scout;e.roll=a.roll;e.odds=a.odds;
       if(typeof a.name==='string')e.name=a.name.slice(0,64);
+      const factors=readFactors(a.factors);
+      if(factors)e.factors=factors;
     }
     if(binary(a.way)){
       e.way=a.way;
       e.open=!!a.open;
       e.both=e.open&&!!a.both;
+      if(e.open&&approaches.includes(a.via))e.via=a.via;
       if(e.open&&binary(a.choice)&&(e.both||a.choice===e.way))e.choice=a.choice;
     }
     if(e.scout||binary(e.way))log[id]=e;
@@ -259,6 +266,8 @@ export function inspect(s,id,way){
 export function trace(s,id,weather){
   const v=visit(s,id,weather);
   if(!v||v.r.done||v.record.open||!v.ways[v.record.way]?.via)return false;
+  const via=v.ways[v.record.way].via;
+  v.record.via=via==='Open path'&&['rain','snow'].includes(weather)?weather:via;
   v.record.open=true;
   return true;
 }
@@ -272,6 +281,8 @@ export function sendAtlas(s,id,scout){
   const roll=1+((z^(z>>>15))>>>0)%100;
   const log=(s.atlas??=readAtlas()).log;
   log[id]={scout:scout.id,name:scout.name,odds,roll};
+  const factors=readFactors(scout.factors);
+  if(factors)log[id].factors=factors;
   if(roll<=odds)Object.assign(log[id],{way:roll%2,open:true,both:true});
   return true;
 }
@@ -283,4 +294,24 @@ export function settleAtlas(s,id,choice,field){
   const led=a.scout&&a.roll<=a.odds?a.scout:null;
   field?.(s,led,v.kind,true);
   return true;
+}
+
+export function atlasInsights(s,id){
+  const record=s.atlas?.log?.[id],site=index.get(id);
+  if(!record||!site)return [];
+  const lines=record.scout?searchInsights(record):[];
+  if(record.scout){
+    const won=record.roll<=record.odds;
+    const recovery=record.open?' You found another way.':' You can still investigate in person.';
+    lines.unshift((record.name||'Scout')+(won?' secured both approaches.':' lost the trail.'+recovery));
+    if(won)return lines;
+  }
+  if(record.via){
+    const path=record.via==='Field tool'?helpers[site.kind]:record.via==='Patrol pattern'?helpers[site.kind]+' pattern':record.via;
+    if(path==='rain'||path==='snow')lines.push('High water from '+path+' opened the opposite bank.');
+    else if(path==='Open path')lines.push('The open bank gave a direct approach.');
+    else lines.push(path+' let you reach the '+pages[id].object.toLowerCase()+' using one clue.');
+  }
+  if(record.both)lines.push('Comparing both clues revealed both choices.');
+  return lines;
 }

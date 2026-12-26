@@ -1,0 +1,109 @@
+import {memories,dispatchNotes} from './chronicle.js';
+import {paintCompany} from './company-art.js';
+import {paintSite} from './atlas-art.js?v=12';
+import {routes} from './atlas.js?v=12';
+import {paintFamily} from './family-art.js?v=12';
+import {paintPlan} from './borough-art.js';
+import {paintKeepsake,seal} from './chronicle-art.js';
+
+const sections=['All','People','Town','Valley'];
+const count=5;
+function dated(entry){
+  if(!entry.day)return 'Before dated records';
+  const n=new Date(entry.day+'T00:00:00Z');
+  return 'Age '+(entry.age===1?'I':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+}
+function picture(canvas,s,art,light){
+  if(Array.isArray(art)){
+    canvas.width=240;canvas.height=84;
+    canvas.dataset.company=art.join(',');
+    paintCompany(canvas);
+  }else if(art.startsWith('family-'))paintFamily(canvas,art.slice(7),s,light);
+  else if(art.startsWith('atlas-')){
+    const id=art.slice(6),r=routes.find(r=>r.id===id||r.again===id);
+    paintSite(canvas,s,r,id,light);
+  }else if(art==='district')paintPlan(canvas,{...s,borough:{...s.borough,draft:null}},light);
+  else paintKeepsake(canvas,art,s);
+}
+
+export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
+  let filter='All',shown='',start=0,art;
+  const filtered=s=>memories(s).filter(p=>filter==='All'||p.kind===filter);
+  function chronicle(s){
+    const all=memories(s),pages=filter==='All'?all:all.filter(p=>p.kind===filter);
+    const entry=pages.find(p=>p.id===shown)||pages[0];
+    start=entry?Math.floor(pages.indexOf(entry)/count)*count:0;
+    art=entry?.art||'family-bank';
+    const caption=entry?entry.title:'Bellwater · Morning at the mill';
+    const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
+    const home=btn('report','Back to the report','','plain');
+    if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,
+      para('Nia folds a sheet of brown paper and writes “Bellwater” across the front. There’s a smudge where her thumb brushed the ink.')+
+      small('The first trail, the mill wheel or a new guild member will start your story. New pages are dated by your home calendar.')+
+      btn('company','Visit the guild')+btn('wisp','Follow Wisp','Take a first outing.')+home);
+    const notes=entry?dispatchNotes(s,entry.id):[];
+    const manifest=notes.length?'<details><summary>Departure & return</summary>'+notes.map(small).join('')+'</details>':'';
+    const tabs=sections.map(k=>'<button aria-pressed="'+(filter===k)+'" data-do="ch-kind-'+k+'">'+k+'</button>').join('');
+    const list=pages.slice(start,start+count).map(p=>btn('ch-page-'+p.id,p.title,dated(p),p===entry?'prime':'')).join('');
+    const navigation=pages.length>count?'<div class="chPaginator">'+btn('ch-newer','Newer','','',!start)+
+      small((1+start/count)+' / '+Math.ceil(pages.length/count))+btn('ch-older','Older','','',start+count>=pages.length)+'</div>':'';
+    return cols(
+      (entry?heading('Chronicle · '+entry.kind,entry.title)+scene+small(dated(entry))+para(entry.story)+manifest:
+        heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+home,
+      tag('Bellwater · '+all.length+(all.length===1?' memory':' memories'))+'<div class="chTabs">'+tabs+'</div>'+
+      '<div class="chIndex">'+list+'</div>'+navigation+
+      small('Dates follow your home calendar. Each first is recorded once.'));
+  }
+  function select(s,id){
+    if(id==='chronicle'){shown='';filter='All';start=0;return 'chronicle'}
+    if(!id.startsWith('ch-'))return null;
+    if(id.startsWith('ch-kind-')&&sections.includes(id.slice(8))){filter=id.slice(8);shown=''}
+    else if(id.startsWith('ch-page-'))shown=id.slice(8);
+    else if(id==='ch-older'||id==='ch-newer'){
+      const index=start+(id==='ch-older'?count:-count);
+      shown=filtered(s)[index]?.id||shown;
+    }
+    return 'chronicle';
+  }
+  function paint(s,body){
+    const canvas=body.querySelector('[data-chronicle]');
+    if(canvas)picture(canvas,s,art,light());
+  }
+  return {views:{chronicle},select,paint};
+}
+
+// This never takes focus or consumes a tap. The complete story is always
+// available in the chronicle, including for people using reduced motion.
+let clear;
+export function celebrate(entry){
+  if(!entry||typeof document==='undefined')return;
+  clear?.();
+  const toast=document.createElement('div');
+  toast.className='chronicleToast';
+  toast.setAttribute('role','status');
+  const icon=document.createElement('canvas');
+  icon.setAttribute('aria-hidden','true');
+  icon.width=42;icon.height=42;
+  if(Array.isArray(entry.art)){
+    icon.dataset.company=entry.art[0];
+    paintCompany(icon);
+  }else seal(icon,entry.art);
+  const text=document.createElement('div');
+  const badge=document.createElement('span');
+  badge.textContent=entry.id==='train'?'A new age begins':'New in the chronicle · '+entry.kind;
+  const title=document.createElement('strong');
+  title.textContent=entry.title;
+  text.append(badge,title);
+  toast.append(icon,text);
+  const close=()=>{
+    clearTimeout(timer);
+    document.removeEventListener('pointerdown',close,true);
+    document.removeEventListener('keydown',close,true);
+    toast.remove();clear=null;
+  };
+  clear=close;
+  const timer=setTimeout(close,3400);
+  document.addEventListener('pointerdown',close,true);
+  document.addEventListener('keydown',close,true);
+  (document.querySelector('dialog[open]')||document.body).append(toast);
+}

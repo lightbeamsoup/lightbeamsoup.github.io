@@ -1,8 +1,8 @@
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=11';
+import {prepareBoard} from './board.js?v=12';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js?v=11';
-import {makeTown} from './town.js?v=11';
+import {makeTown} from './town.js?v=12';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);

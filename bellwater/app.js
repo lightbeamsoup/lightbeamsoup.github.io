@@ -1,8 +1,8 @@
-import {storeProgress} from './checkpoint.js';
+import {storeProgress} from './checkpoint.js?v=12';
 import {fieldKit,effect} from './guild.js?v=9';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
-import {makeJourney} from './journey.js?v=11';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=11';
+import {makeJourney} from './journey.js?v=12';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=12';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
@@ -215,7 +215,7 @@ function choose(){
   $('story').textContent=missed?'The tide falls past the sign. “Pipkin, keeper of the crossing.”':
     s.called?'Pipkin taps the side of the skiff, matching the rhythm of your call.':'The sign reads “Pipkin, keeper of the crossing.” He’s listening.';
   const town=loadTown();
-  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Both choices recover Tess’s gears. This first crossing shapes Bellwater.':'Pipkin offers you the brass ring. Orin eyes the waterline. “We can carry him or the ring. Your call.”';
+  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Permanent · Both recover the gears. Pipkin can help on the first train.':'Pipkin offers you the brass ring. Orin eyes the waterline. “We can carry him or the ring. Your call.”';
   $('home').querySelector('b').textContent=s.called?'Bring Pipkin home':'Call Pipkin';
   $('home').querySelector('small').textContent=s.called?'Reopen the ferry crossing at Bellwater':'Bring the keeper home to Bellwater';
   $('takeBack').hidden=!beforeCaptain;

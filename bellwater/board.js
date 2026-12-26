@@ -1,6 +1,7 @@
-import {deviceTools} from './research.js';
-import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan} from './company.js';
-import {atlasBonus,exploreCredit} from './atlas.js';
+import {searchOdds,searchInsights,readFactors} from './field-summary.js';
+import {deviceTools} from './research.js?v=12';
+import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=12';
+import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
 import {deposit,lunchCost} from './settlement.js?v=11';
 import {familyLesson} from './family.js';
@@ -8,10 +9,10 @@ import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
-import {outfit} from './equipment.js';
+import {outfit,standards} from './equipment.js';
 import {roster,members} from './guild.js?v=9';
 import {projects} from './projects.js';
-import {createRun,act,validRun,summary} from './wisp.js?v=11';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=12';
 
 export const work={
   timber:['Gather logs','timber','rigging','line'],
@@ -62,17 +63,43 @@ const delta=n=>Number.isInteger(n)?Math.max(-99999,Math.min(99999,n)):0;
 const tally=t=>({hours:int(t?.hours),flour:delta(t?.flour),timber:delta(t?.timber),ore:delta(t?.ore)});
 
 // Version only the replay contract. Never persist generated maps, art or prose.
-export function packBoard(b){
-  const {seed,kind,kit,orders,hero,follow}=b.run;
-  return {...b,run:{version:1,seed,kind,kit,orders,hero,follow}};
+function packRun({seed,kind,kit,orders,hero,follow}){
+  return {version:1,seed,kind,kit,orders,hero,follow};
 }
-function resume(r){
+export function packBoard(b){
+  return {...b,run:packRun(b.run)};
+}
+function resume(r,finished=false){
   if(!r||r.version!==1||!kinds.includes(r.kind)||!r.kit||!Number.isInteger(r.seed)||
     !Array.isArray(r.orders)||r.orders.length>21)return null;
   const run=createRun(r.seed,r.kind,r.kit);
   if(!validRun(run))return null;
   for(const id of r.orders)if(typeof id!=='string'||!act(run,id))return null;
-  return run.done?null:run;
+  return run.done===finished?run:null;
+}
+const validLeader=h=>isCrew(h)||Object.hasOwn(specialties,h);
+const names=Object.keys(people);
+const party=(s,h)=>isCrew(h)?seats(s,h):h==='patrol'?[]:[h];
+function readParty(r){
+  if(!r||!validLeader(r.hero)||!kinds.includes(r.kind))return null;
+  return {hero:r.hero,kind:r.kind,members:list(r.members,names).slice(0,4)};
+}
+function readOrder(a){
+  if(!a||!validLeader(a.hero)||!kinds.includes(a.kind)||!int(a.roll,100)||!int(a.odds,100))return null;
+  const order={hero:a.hero,kind:a.kind,roll:int(a.roll,100),odds:int(a.odds,100),follow:!!a.follow};
+  if(order.follow&&int(a.retry,100))order.retry=int(a.retry,100);
+  const factors=readFactors(a.factors);
+  if(factors)order.factors=factors;
+  return order;
+}
+function readReview(raw){
+  const team=readParty(raw);
+  if(!team||!['flour','timber','ore'].includes(raw.stock))return null;
+  const task=raw.version===1?resume(raw,true):readOrder(raw);
+  if(!task)return null;
+  const visit=raw.version===1?packRun({...task,hero:team.hero,follow:!!raw.follow}):task;
+  return {...visit,...team,stock:raw.stock,stored:int(raw.stored,3),
+    site:Number.isInteger(raw.site)&&sites[raw.site]?raw.site:null};
 }
 const note=(b,line)=>{b.log=[line,...b.log].slice(0,5)};
 export function readBoard(x={}){
@@ -81,6 +108,12 @@ export function readBoard(x={}){
     lead:Number.isInteger(x.lead)&&sites[x.lead]?x.lead:null,away:null,run:null,
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
+  b.review=readReview(x.review);
+  b.firstRun={};
+  for(const age of [1,2]){
+    const first=readParty(x.firstRun?.[age]);
+    if(first)b.firstRun[age]=first;
+  }
   b.best={};
   for(const age of [1,2])for(const k of kinds){
     const key=age+'-'+k,n=int(x.best?.[key],7);
@@ -102,9 +135,8 @@ export function readBoard(x={}){
   const a=x.away,r=x.run;
   const order=x.routine;
   b.routine=isCrew(order?.hero)&&kinds.includes(order.kind)?{hero:order.hero,kind:order.kind}:null;
-  if(a&&(isCrew(a.hero)||Object.hasOwn(specialties,a.hero))&&kinds.includes(a.kind)&&int(a.roll,100)&&int(a.odds,100))
-    b.away={hero:a.hero,kind:a.kind,roll:int(a.roll,100),odds:int(a.odds,100),follow:!!a.follow&&site(b)?.[0]===a.kind};
-  if(b.away?.follow&&int(a.retry,100))b.away.retry=int(a.retry,100);
+  b.away=readOrder(a);
+  if(b.away?.follow&&site(b)?.[0]!==a.kind){b.away.follow=false;delete b.away.retry}
   const run=resume(r);
   if(run&&(Object.hasOwn(specialties,r.hero)||isCrew(r.hero)))
     b.run={...run,hero:r.hero,follow:!!r.follow&&!b.away?.follow&&site(b)?.[0]===r.kind};
@@ -287,21 +319,31 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const trained=team?.specialty||hero?.skill||null,bonus=improved(b,k),field=gear.standard===work[k][2];
   const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
   if(s.research?.active==='optics')kit.optics=true;
+  if(team?.guide)kit.guide=team.guide;
+  if(tool&&!b.tool)kit.loan=true;
+  const matching=work[k][3],pattern=b.patterns.includes(matching);
+  const aid=tool===matching?(b.tool?'':'Borrowed ')+tools[tool][0]:pattern?tools[matching][0]+' pattern':'';
+  const training=members[h]?.paths.find(p=>p[0]===trained)?.[1];
   const role=team?[['Crew',team.odds]]:[
     ['Local knowledge',25],['Role',specialties[h]?.includes(k)?20:0],
     ['Luck',({mara:6,orin:9,tess:6,pip:12,patrol:4})[h]],
     ['Experience',hero?Math.min(12,hero.level*2):b.xp.patrol.length*8],
-    ['Training',trained?6:0],['Path',career.odds]
+    [training||'Training',trained?6:0],[career.detail||'Path',career.odds]
   ];
-  const factors=[...role,[place,place?5:0],['Standard',field?10:0],
-    ['Tool',tool===work[k][3]||b.patterns.includes(work[k][3])?10:0],
+  const factors=[...role,[place,place?5:0],[standards[gear.standard].name,field?10:0],
+    [aid,aid?10:0],
     ['Civic project',bonus?10:0],['Nia’s lesson',familyLesson(s)===k?5:0],
     [follow&&b.hint?'Second clue':'Neighborhood tip',!atlas&&(follow&&b.hint||b.tip)?10:0]
   ].filter(([,v])=>v);
-  return {kit,factors,odds:Math.min(95,factors.reduce((v,[,n])=>v+n,0))};
+  const points=factors.reduce((v,[,n])=>v+n,0);
+  const evidence=team?[...team.factors,...factors.slice(1)]:factors;
+  return {kit,factors,evidence,points,odds:searchOdds(points)};
 }
 export function scouts(s,kind){
-  return leaders(s).map(id=>({id,name:nameOf(id),odds:plan(s,kind,id,false,Date.now(),true).odds}));
+  return leaders(s).map(id=>{
+    const {odds,evidence}=plan(s,kind,id,false,Date.now(),true);
+    return {id,name:nameOf(id),odds,factors:evidence};
+  });
 }
 function recordField(s,h,k,found){
   const b=s.board;
@@ -349,6 +391,7 @@ function settle(s,task,count,found,now){
   const receipts=credit(s,k,now);
   const result=[nameOf(h)+' · '+delivery+receipts];
   if(task.kit){
+    b.firstRun[task.kit.age]??={kind:k,hero:h,members:party(s,h)};
     const key=task.kit.age+'-'+k;
     // Follow-up sites guarantee a prize. Only a clue actually sought on
     // the trail counts as a find for the personal record.
@@ -390,10 +433,10 @@ function legal(s,k,h,follow,send){
 export function dispatch(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,true))return false;
-  const odds=plan(s,k,h,follow,now).odds;
+  const {odds,evidence}=plan(s,k,h,follow,now);
   if(follow&&s.board.hint)s.board.hint=false;
   else s.board.tip=false;
-  s.board.away={kind:k,hero:h,follow,odds,roll:1+Math.floor(seed(s)*100/4294967296)};
+  s.board.away={kind:k,hero:h,follow,odds,factors:evidence,roll:1+Math.floor(seed(s)*100/4294967296)};
   if(follow&&s.research?.active==='relay')s.board.away.retry=1+Math.floor(seed(s)*100/4294967296);
   return true;
 }
@@ -405,10 +448,12 @@ export function report(s,now=Date.now()){
   const retry=a.roll>a.odds&&a.retry;
   const found=a.roll<=a.odds||!!retry&&retry<=a.odds;
   const missed=a.follow&&!found;
+  const stock=resource(s,a.kind),before=s[stock],mark=b.lead;
   const text=missed?'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.':settle(s,a,1,found,now);
   if(missed)note(b,nameOf(a.hero)+' · '+text);
   const outcome=found?'Found the trail.':missed?'The crew turned back.':'The main job is safe. The search came up short.';
-  return {title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,kind:a.kind};
+  const details=review(s,a,stock,s[stock]-before,mark,found);
+  return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,kind:a.kind};
 }
 export function leave(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
@@ -426,5 +471,39 @@ export function step(s,id,now=Date.now()){
   prepareBoard(s,now);
   b.run=null;
   const {title,body}=summary(r);
-  return {title,body,text:settle(s,r,r.yield,r.follow||r.find,now),kind:r.kind};
+  const stock=resource(s,r.kind),before=s[stock],mark=b.lead,found=r.follow||r.find;
+  const text=settle(s,r,r.yield,found,now);
+  return {...review(s,r,stock,s[stock]-before,mark,found),title,body,text,kind:r.kind};
+}
+
+// One immutable field receipt. Store the inputs, not a second generated map
+// or a growing transcript. Only settle() can grant the reward.
+function review(s,task,stock,stored,mark,found){
+  const {hero,follow}=task,members=party(s,hero);
+  const visit=task.kit?packRun(task):task;
+  s.board.review={...visit,members,stock,stored,site:follow?mark:found?s.board.lead:null};
+  const {insights}=lastField(s);
+  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights};
+}
+export function lastField(s){
+  const a=s.board?.review;
+  if(!a)return null;
+  const run=a.version===1?resume(a,true):null;
+  const title=work[a.kind][0]+' · '+nameOf(a.hero);
+  const found=run?run.find||a.follow:a.roll<=a.odds||a.retry&&a.retry<=a.odds;
+  const count=run?run.yield:a.follow&&!found?0:1;
+  const place=sites[a.site]?.[1];
+  const result=place?(a.follow?(found?'Recovered · ':'Still marked · '):'Clue · ')+place:
+    !run?'No discovery':'';
+  const kept=a.stored?'+'+a.stored+' '+a.stock+' in store':'';
+  const delivered=count-a.stored>0?count-a.stored+' '+a.stock+' for neighbors':'';
+  const name=a.members.map(h=>people[h].name).join(', ');
+  const lines=run?trailInsights(run,people[run.kit.guide]?.name||members[a.hero]?.name):searchInsights(a);
+  const support=run?[run.kit.loan?'Borrowed '+tools[run.kit.tool][0]:tools[run.kit.tool]?.[0],
+    standards[run.kit.standard].name,run.kit.weather].filter(Boolean).join(' · '):'';
+  if(run&&run.load===0)lines.push('The shore crew supplied one '+a.stock+' at the quay.');
+  if(run&&a.follow&&!run.find)lines.unshift('Leading the marked route secured the find without a second clue.');
+  const take=[result,kept,delivered].filter(Boolean).join(' · ');
+  const party=[isCrew(a.hero)?name:'',support].filter(Boolean).join(' · ');
+  return {title,insights:[...lines,take,party].filter(Boolean)};
 }

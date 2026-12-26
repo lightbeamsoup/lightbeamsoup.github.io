@@ -13,12 +13,14 @@
   <link rel="stylesheet" href="powerhouse.css">
   <link rel="stylesheet" href="belfry.css?v=4">
   <link rel="stylesheet" href="age.css?v=6">
-  <link rel="stylesheet" href="gate.css?v=2">
+  <link rel="stylesheet" href="gate.css?v=12">
   <link rel="stylesheet" href="viewport.css?v=1">
   <link rel="stylesheet" href="almanac.css">
   <link rel="stylesheet" href="board.css?v=11">
   <link rel="stylesheet" href="company.css">
   <link rel="stylesheet" href="research.css">
+  <link rel="stylesheet" href="report.css">
+  <link rel="stylesheet" href="chronicle.css">
   <script type="module" src="shell.js?v=2"></script>
 </head>
 <body>
@@ -69,6 +71,7 @@
       <button data-tab="weekly">Weekly</button>
       <button data-tab="wisp">Wisp</button>
       <button data-tab="kit">Kit</button>
+      <button id="moreDesk" aria-expanded="false" hidden>More</button>
       <button id="closeDesk" aria-label="Back to Bellwater" autofocus>×</button>
     </div>
     <div id="deskBody"></div>
@@ -78,6 +81,7 @@
     <div class="eyebrow">The Reclamation Guild</div>
     <h2 id="guide">The three bells</h2>
     <button id="openBoard">Guild board · Daily &amp; weekly quests · Wisp</button>
+    <div class="bwPair"><button id="openChronicle">Town chronicle</button><button id="openStats">Play statistics</button></div>
     <button id="openBook" aria-haspopup="dialog">Nia’s almanac · Optional sketches and pennants</button>
     <div id="log"></div>
     <p><a href="https://github.com/lightbeamsoup/lightbeamsoup.github.io/blob/main/bellwater/DESIGN.md" target="_blank" rel="noopener noreferrer">Read the game design and roadmap ↗</a></p>
@@ -131,6 +135,6 @@
     <div id="pages"></div>
     <form method="dialog"><button class="solid">Back to the game</button></form>
   </dialog>
-  <script type="module" src="account.js?v=11" data-entry="age"></script>
+  <script type="module" src="account.js?v=12" data-entry="age"></script>
 </body>
 </html>

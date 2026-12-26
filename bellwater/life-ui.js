@@ -1,7 +1,7 @@
 import {familyView,chooseFamily} from './family.js';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=11';
 import {forecast,skies} from './weather.js';
-import {elapse} from './campaign.js?v=11';
+import {elapse} from './campaign.js?v=12';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';

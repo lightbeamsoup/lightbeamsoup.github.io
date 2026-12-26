@@ -273,17 +273,28 @@ export function crewPlan(s,id,kind){
   if(!isCrew(id)||!validJob(kind)||!canWork(s,id))return null;
   const team=seats(s,id),c=data(s),trained=roster(s);
   const sign=c.pupil?.stage==='signed'&&team.includes('fen');
-  const specialty=team.map(h=>sign&&h==='fen'?(c.pupil.mentor==='mara'?'track':'start'):
-    people[h].skill||trained[h]?.skill).find(Boolean)||null;
+  const skills=team.map(h=>sign&&h==='fen'?(c.pupil.mentor==='mara'?'track':'start'):
+    people[h].skill||trained[h]?.skill);
+  const specialty=skills.find(Boolean)||null;
+  const guide=specialty?team[skills.indexOf(specialty)]:null;
   const matches=team.filter(h=>people[h].kind===kind).length;
   const paired=Object.entries(pairs).find(([key,p])=>c.pairing[key]===kind&&p.ids.every(h=>team.includes(h)))?.[1];
   const practice=recorded(team.reduce((n,h)=>n|c.fields[h],0)).length;
-  const method=Math.max(...team.map(h=>heroPlan(s,h,kind).odds));
+  const craft=team.map(h=>heroPlan(s,h,kind)).reduce((a,b)=>b.odds>a.odds?b:a);
+  const method=craft.odds;
   const fit=matches?(matches>1?15:12)+(people[team[0]].kind===kind?4:0):0;
   const extra=sign&&kind==='repair'?8:0;
-  const odds=Math.min(90,28+team.length*2+fit+practice*2+method+(paired?8:0)+extra);
+  const factors=[[person(team[0])+' leads',28+team.length*2],['Role',fit],['Practice',practice*2],
+    [craft.detail,method],[paired?.name,paired?8:0],['Fen’s lesson',extra]].filter(([,v])=>v);
+  const total=factors.reduce((n,[,v])=>n+v,0);
+  const odds=Math.min(90,total);
+  // The last increment can contribute only the headroom left in the crew subtotal.
+  if(total>odds){
+    factors.at(-1)[1]-=total-odds;
+    factors.at(-1)[0]+=' at crew limit';
+  }
   const detail=[person(team[0])+' leads · '+(28+team.length*2)+' base',fit?'role +'+fit:'no matching role',
     practice?'practice +'+practice*2:'',method?'craft +'+method:'',
-    paired?paired.name+' +8':'',extra?'Fen +8':''].filter(Boolean).join(' · ');
-  return {odds,specialty,detail};
+    paired?paired.name+' +8':'',extra?'Fen +8':'',total>odds?'90 point crew limit':''].filter(Boolean).join(' · ');
+  return {odds,specialty,detail,guide,factors};
 }

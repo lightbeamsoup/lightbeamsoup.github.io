@@ -3,8 +3,8 @@ import {itemArt} from './keepsakes.js';
 import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
 import {members,thresholds,roster} from './guild.js?v=9';
 import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=11';
-import {slot,otherTown,switchTown} from './campaign.js?v=11';
+import {available,titles} from './chapters.js?v=12';
+import {slot,otherTown,switchTown} from './campaign.js?v=12';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);

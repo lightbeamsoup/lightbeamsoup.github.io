@@ -1,5 +1,6 @@
-import {gate} from './gate.js?v=11';
-import {checkpoints,clearProgress,decide,snapshot} from './checkpoint.js';
+import {gate} from './gate.js?v=12';
+import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=12';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -34,15 +35,86 @@ function openMenu(){
   pause();
   const {savedAt,dirty}=sync.meta;
   const last=savedAt?'Last cloud save · '+new Date(savedAt).toLocaleString():'No cloud save yet.';
-  const details=dirty?'Recent orders are on this device. Save before switching devices.':'Both towns are up to date. Signing out clears their copies on this device.';
+  const details=dirty?'Recent orders are on this device. Save before switching devices.':'All local changes have synced. Signing out clears both towns and the undo copy from this device.';
   view.problem('Cloud saves',last+'\n'+details,[
     action('Return to the game',()=>view.reveal()),
     action('Save now',async()=>{
-      if(await sync.flush())openMenu();
+      if(await verifyCurrent())openMenu();
       else if(!paused)view.problem('Saved on this device','The cloud save did not finish. Check your connection before switching devices.',[action('Return to the game',()=>view.reveal()),action('Try again',openMenu)]);
     }),
+    action('Back up or restore',backups),
     action('Save and sign out',signOut)
   ]);
+}
+
+// Check the revision even on a quiet device when the player explicitly
+// checks a handoff. Autosave still makes no requests while idle.
+async function verifyCurrent(){
+  if(paused)return false;
+  if(sync.meta.dirty)return sync.flush();
+  let cloud;
+  try{cloud=await request('save')}
+  catch(error){
+    if(error.status===401)displayStatus('Session expired',401);
+    return false;
+  }
+  if(cloud.revision!==sync.meta.revision){
+    displayStatus('Save conflict',409);
+    return false;
+  }
+  return !paused&&!sync.meta.dirty;
+}
+
+async function backups(){
+  const old=previousCopy(localStorage);
+  const copy=snapshot(localStorage);
+  let text;
+  // Prepare before the tap so mobile browsers can save from a user gesture.
+  try{text=await archive(copy)}catch{}
+  if(paused)return;
+  view.problem('Campaign backups',
+    summary(copy)+'\n'+(text?'★ Active town. Save the JSON file in Files. It includes both towns and their battles, without sign-in details.':'Play from the waterfront once to create a town before downloading.'),
+    [
+      ...(text?[action('Download backup',()=>download(text))]:[]),
+      {...action('Restore from file',file=>review(file)),file:true},
+      ...(old?[action('Undo last restore',()=>review(null,old))]:[]),
+      action('Back to cloud saves',openMenu)
+    ]);
+}
+async function review(file,old){
+  let copy;
+  try{
+    if(file&&file.size>archiveLimit)throw Error('Too large');
+    copy=await readArchive(old?await archive(old.data,old.createdAt):await file.text());
+  }catch{
+    if(!paused)view.problem('Backup unavailable',
+      'Choose an intact Bellwater JSON file up to 1.5 MB. No towns were changed.',
+      [action('Back to backups',backups)]);
+    return;
+  }
+  if(paused)return;
+  const from=new Date(copy.createdAt).toLocaleString();
+  view.problem(old?'Undo the restore?':'Restore this backup?',
+    'From '+from+'\n'+summary(copy.data)+'\n\nCurrent device\n'+summary(snapshot(localStorage))+
+    '\n\nBoth towns and battles will sync to the cloud. Empty slots replace towns too. Undo is available here until another restore or sign-out.',
+    [action('Cancel',backups),action('Replace both towns',()=>restore(copy.data))]);
+}
+async function restore(data){
+  view.busy('Checking both towns…');
+  if(!await verifyCurrent()){
+    if(!paused)view.problem('Restore paused','Save your latest orders and check your connection. No towns were replaced.',
+      [action('Back to cloud saves',openMenu)]);
+    return;
+  }
+  try{if(!sync.restore(data))throw Error('Save in progress')}
+  catch{
+    view.problem('Could not restore','Allow space for an undo copy and try again. Your earlier progress is still saved.',
+      [action('Back to cloud saves',openMenu)]);
+    return;
+  }
+  active=false;
+  retire();
+  location.replace('./');
 }
 
 async function signOut(){
@@ -58,6 +130,7 @@ async function signOut(){
   }
   active=false;
   sync.stop();
+  retire();
   sessionStorage.removeItem(tabKey);
   clearProgress(localStorage);
   location.replace('./');
@@ -77,17 +150,6 @@ function displayStatus(label,code){
   }
 }
 
-function summary(data){
-  const slot=data['bellwater.profile']==='2'?'.second':'';
-  const state=JSON.parse(data['bellwater.age1.1'+slot]||'{}');
-  const reports=state.age?.results||{};
-  const stage=reports.lineBell?'Industry complete':state.car?'Industry':state.wheel?'Rediscovery':'New town';
-  const b=state.board;
-  const work=b?(b.run?' · Wisp on trail':b.away?' · Crew out':b.lead!=null?' · New site':'')+
-    ' · '+Object.keys(b.built||{}).length+' civic projects':'';
-  return stage+' · '+Object.keys(reports).length+' reports'+work;
-}
-
 async function welcome(cloud){
   const local=snapshot(localStorage);
   const choice=decide(local,sync.meta,cloud);
@@ -99,9 +161,15 @@ async function welcome(cloud){
       view.status(sync.meta.dirty?'Saved here · Cloud pending':message,openMenu);
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=11');
-      else if(entry==='app')await import('./app.js?v=11');
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=11');
+      if(entry==='age')await import('./age.js?v=12');
+      else if(entry==='app'){
+        // A first visit straight to the Belfry can issue river orders before
+        // starting a fight. Every checkpoint must contain its parent town.
+        const {townKey,loadTown}=await import('./campaign.js?v=12');
+        if(!localStorage.getItem(townKey))loadTown();
+        await import('./app.js?v=12');
+      }
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=12');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();
@@ -115,9 +183,12 @@ async function welcome(cloud){
     }
   };
   if(choice!=='conflict')return launch(choice);
+  const [deviceFile,cloudFile]=await Promise.all([local,cloud.data].map(data=>archive(data).catch(()=>null)));
   const compare=()=>view.problem('Choose your save',
-    'Cloud · '+summary(cloud.data)+'\nDevice · '+summary(local)+'\nEach copy holds both towns.',[
-      action('Review cloud save',()=>confirm('cloud')),action('Review device save',()=>confirm('device'))
+    'Cloud · '+new Date(cloud.savedAt).toLocaleString()+'\n'+summary(cloud.data)+'\n\nDevice\n'+summary(local)+'\n★ Active town. Download either copy before deciding.',[
+      action('Review cloud save',()=>confirm('cloud')),action('Review device save',()=>confirm('device')),
+      ...(deviceFile?[action('Download device copy',()=>download(deviceFile))]:[]),
+      ...(cloudFile?[action('Download cloud copy',()=>download(cloudFile))]:[])
     ]);
   const confirm=source=>{
     const remote=source==='cloud';
@@ -145,7 +216,7 @@ function signIn(note=''){
 async function open(){
   view.busy('Opening the guild…');
   try{
-    sync=checkpoints(localStorage,(body,leaving)=>request('save',body,leaving),displayStatus);
+    sync=checkpoints(localStorage,(body,leaving)=>request('save',body,leaving),displayStatus,()=>request('save'));
     await welcome(await request('save'));
   }catch(error){
     if(error.status===401)return signIn();
@@ -157,6 +228,9 @@ async function open(){
 // lock before the new document reads the save. Never restore a signed-out tab.
 window.addEventListener('pagehide',()=>{
   if(active&&!paused){pause();sync.flush(true)}
+  // A late response from this page cannot overwrite the new page's cursor.
+  sync?.stop();
+  retire();
   active=false;
   home.hidden=true;
   release?.();

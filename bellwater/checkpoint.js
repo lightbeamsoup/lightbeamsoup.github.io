@@ -2,9 +2,12 @@
 const records=['age1.1','belfry.4','powerhouse.1','powerhouse.story.1'];
 export const keys=['bellwater.profile',...records.flatMap(name=>['bellwater.'+name,'bellwater.'+name+'.second'])];
 const metaKey='bellwater.checkpoint.1';
+const undoKey='bellwater.undo.1',applyingKey='bellwater.applying.1';
 const interval=45000;
+let retired=false;
 
 export function storeProgress(key,text){
+  if(retired)return;
   if(localStorage.getItem(key)===text)return;
   localStorage.setItem(key,text);
   if(typeof window!=='undefined')window.dispatchEvent(new Event('bellwater:change'));
@@ -27,6 +30,29 @@ export function replace(store,data){
   }
   try{apply(data)}catch(error){apply(old);throw error}
 }
+// A full archive stays on this device until another restore or sign-out. It
+// is never a checkpoint key. The marker covers a crash between slot writes.
+export function previousCopy(store){
+  const raw=store.getItem(undoKey);
+  return raw&&JSON.parse(raw);
+}
+function setMeta(store,meta){
+  if(meta)store.setItem(metaKey,JSON.stringify(meta));
+  else store.removeItem(metaKey);
+}
+function recoverInterrupted(store){
+  if(!store.getItem(applyingKey))return;
+  const undo=previousCopy(store);
+  if(!undo?.data)throw Error('Incomplete save');
+  replace(store,undo.data);
+  setMeta(store,undo.meta);
+  store.removeItem(applyingKey);
+}
+export function retire(){
+  // No timers or pagehide callbacks from the old campaign may write after
+  // sign-out or an explicit replacement while the next page loads.
+  retired=true;
+}
 export function clearProgress(store){
   replace(store,{});
   for(const key of ['bellwater.belfry.2','bellwater.belfry.3']){
@@ -34,6 +60,8 @@ export function clearProgress(store){
     store.removeItem(key+'.second');
   }
   store.removeItem(metaKey);
+  store.removeItem(applyingKey);
+  store.removeItem(undoKey);
 }
 export function decide(local,meta,cloud){
   if(!Object.keys(local).length)return 'cloud';
@@ -47,8 +75,11 @@ export function decide(local,meta,cloud){
   }
   return cloud.revision>=meta.revision?'cloud':'conflict';
 }
-export function checkpoints(store,write,status){
-  let meta=JSON.parse(store.getItem(metaKey)||'null');
+export function checkpoints(store,write,status,read){
+  recoverInterrupted(store);
+  let meta;
+  try{meta=JSON.parse(store.getItem(metaKey))}catch{}
+  if(!Number.isSafeInteger(meta?.revision)||meta.revision<0||typeof meta.dirty!=='boolean')meta=null;
   let version=0,timer=null,inFlight=null,stopped=false;
   const persist=()=>store.setItem(metaKey,JSON.stringify(meta));
   const cancel=()=>{clearTimeout(timer);timer=null};
@@ -57,9 +88,32 @@ export function checkpoints(store,write,status){
   };
   function start(cloud,source){
     if(source==='cloud'&&cloud.data)replace(store,cloud.data);
-    meta={revision:cloud.revision,dirty:source==='device',savedAt:cloud.savedAt,flight:''};
+    const flight=source==='device'&&meta?.revision===cloud.revision&&meta.flight||'';
+    meta={revision:cloud.revision,dirty:source==='device',savedAt:cloud.savedAt,flight};
     persist();
     if(meta.dirty)schedule(1500);
+  }
+  function restore(data){
+    if(stopped||inFlight||meta.dirty)return false;
+    const old=store.getItem(undoKey);
+    const before={createdAt:Date.now(),data:snapshot(store),meta};
+    const next={...meta,dirty:true,flight:''};
+    try{
+      store.setItem(undoKey,JSON.stringify(before));
+      store.setItem(applyingKey,'1');
+      replace(store,data);
+      setMeta(store,next);
+      store.removeItem(applyingKey);
+    }catch(error){
+      recoverInterrupted(store);
+      if(old)store.setItem(undoKey,old);
+      else store.removeItem(undoKey);
+      throw error;
+    }
+    // The fresh page negotiates the same revision as any pending edit.
+    // A newer cloud copy still requires an explicit conflict decision.
+    meta=next;stopped=true;cancel();
+    return true;
   }
   function changed(){
     if(stopped)return;
@@ -71,12 +125,22 @@ export function checkpoints(store,write,status){
     cancel();
     if(inFlight)return inFlight;
     if(stopped||!meta.dirty)return Promise.resolve(!meta.dirty);
-    const stamp=crypto.randomUUID(),sent=version;
+    const prior=meta.flight,stamp=crypto.randomUUID(),sent=version;
     const payload={revision:meta.revision,stamp,data:snapshot(store)};
     meta.flight=stamp;
     persist();
     status('Saving to cloud');
-    inFlight=write(payload,leaving).then(reply=>{
+    inFlight=write(payload,leaving).catch(async error=>{
+      // A pagehide request may land *after* the next page opens. On a
+      // conflict, retry once only if that precise previous write won.
+      if(!prior||!read||leaving||stopped||error.status!==409)throw error;
+      const cloud=await read();
+      if(stopped||cloud.stamp!==prior||cloud.revision!==payload.revision+1)throw error;
+      meta.revision=cloud.revision;
+      meta.savedAt=cloud.savedAt;
+      persist();
+      return write({...payload,revision:cloud.revision},false);
+    }).then(reply=>{
       if(stopped)return false;
       meta={revision:reply.revision,savedAt:reply.savedAt,dirty:sent!==version,flight:''};
       persist();
@@ -89,5 +153,5 @@ export function checkpoints(store,write,status){
     }).finally(()=>{inFlight=null});
     return inFlight;
   }
-  return {start,changed,flush,get meta(){return meta},stop(){stopped=true;cancel()}};
+  return {start,changed,flush,restore,get meta(){return meta},stop(){stopped=true;cancel()}};
 }

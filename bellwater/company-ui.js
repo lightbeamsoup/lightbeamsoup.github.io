@@ -1,7 +1,7 @@
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,choosePair,lesson
-} from './company.js';
+} from './company.js?v=12';
 import {roster} from './guild.js?v=9';
 import {paintCompany} from './company-art.js';
 
@@ -117,8 +117,8 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const open=register(s).filter(h=>!assignment(s,h));
     const ready=group.length>=2,add=ready?[]:suggestions(s,team);
     const example=crewPlan(s,team,'survey');
-    const odds=example?'<div class="coOdds">'+jobs.map(k=>'<div>'+esc(jobsText[k])+' <b>'+crewPlan(s,team,k).odds+'%</b></div>').join('')+'</div>'+
-      small('Base search chances before tools, standards and town help. The first trained member supplies the Wisp skill.'):'';
+    const odds=example?'<div class="coOdds">'+jobs.map(k=>'<div>'+esc(jobsText[k])+' <b>'+crewPlan(s,team,k).odds+'</b></div>').join('')+'</div>'+
+      small('Search points before tools, standards and town help. Above 70, each two points adds 1%. The first trained member supplies the Wisp skill.'):'';
     const recommended=!held&&add.length+group.length===2&&add.length?btn('co-form-'+team,'Seat '+join(add),
       'Suggested · '+join([...group,...add])+' can set out together.','prime'):'';
     const seated=group.map((h,i)=>'<div class="coSeat">'+member(h,(i?'':'Captain · ')+person(h),bio(h))+
@@ -163,7 +163,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (applicants(s).includes('fen')?btn('co-hire-fen-teach','Welcome Fen','Apprentice smith · Free','prime'):'')+
       btn('co-list','Members & recruitment');
     else if(busy(s,'fen'))work=para('Fen is in the field. Finish that job to continue.')+btn('wisp','Check fieldwork');
-    else if(!pupil)work=tag('Choose a mentor')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
+    else if(!pupil)work=tag('Permanent · Choose a mentor')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
       member('mara','Mara · Listen','Fen learns to read a vibration. Easier caches instead of impact protection.','co-lesson-mara','',busy(s,'mara'))+
       member('tess','Tess · Mark the shaft','Fen learns quick fitting. Cheaper hauling instead of impact protection.','co-lesson-tess','',busy(s,'tess'));
     else if(stage==='try'){

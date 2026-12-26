@@ -189,3 +189,12 @@ export function paintFamily(canvas,scene,s,light={}){
   }
   glow(193,135,81,'#ffe88d2e');
 }
+
+export function paintNia(canvas){
+  const b=brushes(canvas);
+  b.wash(0,0,42,42,'#194644','#347e69');
+  b.c.save();
+  b.c.scale(1/3,1/3);
+  portrait(b,'nia',65,62,true);
+  b.c.restore();
+}

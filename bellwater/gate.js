@@ -1,7 +1,7 @@
 // The title screen illustrates an unsaved town in local light. Never read a town or
 // import the campaign until the signed-in player can open a save.
 import {localLight} from './clock.js';
-import {makeTown} from './town.js?v=11';
+import {makeTown} from './town.js?v=12';
 
 export function gate(){
   const game=document.querySelector('main');
@@ -43,6 +43,7 @@ export function gate(){
     heading.textContent=title;
     heading.tabIndex=-1;
     content.replaceChildren(heading);
+    content.parentElement.scrollTop=0;
     heading.focus({preventScroll:true});
   }
 
@@ -100,19 +101,30 @@ export function gate(){
     const note=document.createElement('p');
     note.setAttribute('role','alert');
     note.textContent=message;
-    content.append(note);
-    for(const [i,{label,run}] of actions.entries()){
+    const choices=document.createElement('div');
+    choices.className='bw-choices';
+    content.append(note,choices);
+    for(const [i,{label,run,file}] of actions.entries()){
       const button=document.createElement('button');
       button.className=i?'bw-secondary':'solid';
       button.textContent=label;
-      button.onclick=async()=>{
+      const invoke=async value=>{
         const buttons=content.querySelectorAll('button');
         for(const b of buttons)b.disabled=true;
-        try{await run()}
+        try{await run(value)}
         catch{note.textContent='Could not finish that request. Please try again.'}
         finally{for(const b of buttons)b.disabled=false}
       };
-      content.append(button);
+      if(file){
+        const input=document.createElement('input');
+        input.type='file';
+        input.accept='.json,application/json';
+        input.hidden=true;
+        input.onchange=()=>{if(input.files[0])invoke(input.files[0])};
+        choices.append(input);
+        button.onclick=()=>{input.value='';input.click()};
+      }else button.onclick=()=>invoke();
+      choices.append(button);
     }
   }
 
@@ -137,7 +149,7 @@ export function gate(){
       game.querySelector('#screen').before(cloud);
     }
     cloud.classList.toggle('bw-issue',/off|error|conflict|failed|pending|paused/i.test(label));
-    cloud.title=label+' · Cloud saves and sign out';
+    cloud.title=label+' · Cloud saves, backups and sign out';
     cloud.setAttribute('aria-label',cloud.title);
     cloud.onclick=()=>open();
   }

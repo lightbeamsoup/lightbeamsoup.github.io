@@ -1,0 +1,39 @@
+/* Report, dispatch notes and the private ledger share the board's paper. */
+#desk [hidden] {display:none!important}
+#desk.compactDesk .deskBar {display:flex;gap:2px}
+#desk.compactDesk .deskBar #moreDesk {flex:1 1 auto;min-height:41px;color:#ffe4a4;padding:0 3px}
+#desk.compactDesk .deskBar #closeDesk {width:38px}
+#desk .bwPair,#journal .bwPair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#journal .bwPair button {margin-top:9px;padding:10px 4px;background:#ead9ac;color:#244a43;border:1px solid #b99d63;border-radius:9px;font-size:15px}
+#desk .bwTimes {display:flex;gap:2px;padding:4px;border-radius:12px;margin:7px 0 12px;background:#e7dcc0}
+#desk .bwTimes button {flex:1;min-height:38px;font-weight:650;font-size:14px;color:#365248;border-radius:8px}
+#desk .bwTimes [aria-pressed=true] {color:#ffefbf;background:#205750;box-shadow:0 2px 3px #412c281c}
+#desk .bwVoice {display:flex;align-items:flex-start;text-align:left;padding:12px;gap:11px;background:#deeadb;
+ color:#174b44;border-radius:12px;border:1px solid #97b099;width:100%;font-size:15px;margin-top:8px}
+.bwVoice canvas {border:2px solid #ad8645;border-radius:50%;width:48px;height:48px;image-rendering:pixelated;flex:none}
+#desk .bwVoice small {margin-bottom:0;font:italic 16px/1.32 Georgia;color:#1d4a40}
+#desk .bwPair .sheetAction {padding:10px;line-height:1.18}
+#desk .bwReport .sheetAction {margin:6px 0}
+#desk .bwMore {border-block:1px solid #b9b59c;margin-top:8px}
+#desk .bwReason {padding:11px 14px;border-radius:10px;color:#163b3c;background:#ece4c7;border-left:4px solid #b0783f}
+#desk .bwReason p {margin-bottom:0}
+.bwStock {width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;color:#1a4240;table-layout:fixed}
+.bwStock th,.bwStock td {padding:8px 2px;text-align:right;overflow-wrap:anywhere}
+.bwStock th:first-child {text-align:left;width:40%}
+.bwStock tr {border-bottom:1px solid #cabf99}
+.bwStock thead,.bwStock tbody tr:last-child {color:#7c4523}
+.bwLeader {display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:7px;margin:11px 0;color:#1f4940;font-size:14px}
+.bwLeader meter {width:100%;accent-color:#278778}
+#desk .bwSeal {display:block;letter-spacing:.08em;font-size:10.5px;font-weight:750;text-transform:uppercase;color:#8e4e11;margin-bottom:3px}
+#desk .prime .bwSeal {color:#ffdf8d}
+#desk .bwSeal.free {color:#1c7162}
+#desk .prime .bwSeal.free {color:#b6ffec}
+@media(max-width:539px),(max-width:600px) and (min-height:571px){
+  #desk .bwReport .deskCols {display:flex;flex-direction:column;gap:6px}
+  #desk .bwReport .deskCols>section:first-child {display:contents}
+  #desk .bwReport .deskCols>section:nth-child(2) {order:-1}
+  #desk .bwReport .deskCols>section:first-child>:is(.eyebrow,h2) {order:-2}
+  #desk .bwVoice {padding:9px}
+  #desk .bwStock {font-size:13px}
+  #desk.compactDesk .deskBar #closeDesk {width:30px}
+}

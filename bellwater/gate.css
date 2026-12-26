@@ -97,6 +97,42 @@ header .bw-cloud {color:#a7e1cb;min-width:40px;border-radius:8px}
 header .bw-cloud svg {width:23px;height:23px}
 header .bw-cloud.bw-issue {color:#ffd08d}
 .bw-cloud .bw-warn,.bw-cloud.bw-issue .bw-check {display:none}
+/* A review lists both pairs of towns. Keep the title and confirmation
+   reachable even when the device has only 320 pixels of height. */
+.bw-gate:has([role=alert]) .bw-paper {
+  max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;
+  align-items:flex-start;
+  overscroll-behavior:contain;
+}
+.bw-content:has([role=alert]) {margin-block:auto}
+.bw-content:has([role=alert]) .bw-secondary {margin-top:9px}
+@media (orientation:portrait),(max-width:520px) {
+  .bw-gate:has([role=alert]) .bw-river canvas {display:none}
+  .bw-gate:has([role=alert]) .bw-brand {padding-block:12px}
+  .bw-gate:has([role=alert]) h1 {font-size:32px}
+  .bw-gate:has([role=alert]) .bw-brand img {width:40px}
+  .bw-gate:has([role=alert]) .bw-paper {max-height:calc(100dvh - 102px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (min-width:521px) {
+  .bw-gate:has([role=alert]) {grid-template-columns:minmax(0,1fr) minmax(300px,1.2fr)}
+}
+@media (orientation:landscape) and (max-height:465px) {
+  .bw-gate:has([role=alert]) {grid-template-columns:minmax(0,1fr);max-width:820px}
+  .bw-gate:has([role=alert]) .bw-river {display:none}
+  .bw-gate:has([role=alert]) .bw-paper {
+    max-height:calc(100dvh - 10px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-block:11px;
+  }
+  .bw-content:has([role=alert]) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,33%);
+    gap:0 16px;width:100%;
+  }
+  .bw-content:has([role=alert]) h2 {align-self:end}
+  .bw-content:has([role=alert]) p {line-height:1.35}
+  .bw-choices {grid-area:1/2/3/3;align-self:center;position:sticky;top:0}
+  .bw-content:has([role=alert]) .bw-choices button {font-size:14px;margin-top:6px}
+}
 .bw-cloud.bw-issue .bw-warn {display:block;stroke-width:2}
 header .bw-cloud:hover {background:#fff2c212}
 @media(max-width:730px) {

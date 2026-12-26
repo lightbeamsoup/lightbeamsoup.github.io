@@ -1,25 +1,27 @@
-import {companyPages} from './company-ui.js';
-import {atlasPages} from './atlas-ui.js';
+import {decision} from './decisions.js';
+import {chroniclePages} from './chronicle-ui.js';
+import {reportPages} from './report-ui.js';
+import {fieldStats,takeStock,tally} from './playtime.js';
+import {companyPages} from './company-ui.js?v=12';
+import {atlasPages} from './atlas-ui.js?v=12';
 import {boroughPages} from './borough-ui.js';
-import {researchPages} from './research-ui.js';
-import {crewOptions,crewPlan,crewName} from './company.js';
-import {studies} from './research.js';
-import {townPages} from './life-ui.js?v=11';
-import {paintFamily} from './family-art.js';
-import {familyView} from './family.js';
+import {researchPages} from './research-ui.js?v=12';
+import {crewOptions,crewPlan,crewName} from './company.js?v=12';
+import {townPages} from './life-ui.js?v=12';
+import {paintFamily} from './family-art.js?v=12';
 import {skies} from './weather.js';
 import {room,lunchCost} from './settlement.js?v=11';
-import {elapse} from './campaign.js?v=11';
+import {elapse} from './campaign.js?v=12';
 import {homeCalendar} from './clock.js';
 import {standards,outfit} from './equipment.js';
 import {members,roster} from './guild.js?v=9';
-import {makeTown} from './town.js?v=11';
-import {actions,summary} from './wisp.js?v=11';
+import {makeTown} from './town.js?v=12';
+import {actions,summary} from './wisp.js?v=12';
 import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,activeProject,institutions,improved,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=11';
+} from './board.js?v=12';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -28,7 +30,11 @@ const heading=(k,t)=>tag(k)+'<h2 tabindex="-1">'+esc(t)+'</h2>';
 const para=t=>'<p>'+esc(t)+'</p>';
 const small=t=>'<small>'+esc(t)+'</small>';
 const row=(t,u='')=>'<b>'+esc(t)+'</b>'+(u?small(u):'');
-const btn=(id,t,u='',c='',disabled=false)=>'<button class="sheetAction '+c+'" data-do="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+row(t,u)+'</button>';
+const btn=(id,t,u='',c='',disabled=false)=>{
+  const seal=decision(id);
+  const stamp=seal?'<span class="bwSeal'+(seal==='Change anytime'?' free':'')+'">'+seal+'</span>':'';
+  return '<button class="sheetAction '+c+'" data-do="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+stamp+row(t,u)+'</button>';
+};
 const cols=(a,b)=>'<div class="deskCols"><section>'+a+'</section><section>'+b+'</section></div>';
 const done=(title,detail='')=>'<div class="sheetAction checked">'+row('✓ '+title,detail)+'</div>';
 const landscape='<canvas id="boardQuay" width="384" height="180" role="img" aria-label="Bellwater today"></canvas>';
@@ -56,39 +62,19 @@ const log=b=>b.log.length?'<details><summary>Recent work · '+b.log.length+'</su
 const crewTips={arc:'Stronger strikes',mend:'Restore more at camp',hook:'Free hauling',guard:'Block 1 damage',start:'Cheaper hauling',insulate:'Soften heavy blows',track:'Easier caches and shortcuts',dispatch:'Start with a key'};
 const standardTips={field:'Cheaper caches and safer shortcuts',ward:'Block 1 damage',rigging:'Cheaper hauling'};
 
-export function guildBoard({get,save,redraw,light,training,train,promenade}){
+export function guildBoard({get,save,redraw,light,training,train,promenade,start,returnStory}){
   const desk=$('desk'),body=$('deskBody'),opener=$('board');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   let page='report',kind='timber',hero='mara',follow=false,receipt,frame,lastTown,lastStock;
   wispBadge(opener.querySelector('canvas'));
 
-  const ui={btn,cols,heading,tag,para,small,stash,done,landscape,esc,light,scouts,training,field:atlasField,scouted:atlasSearch};
+  let expanded=false;
+  const ui={btn,cols,heading,tag,para,small,stash,done,landscape,esc,light,scouts,training,scouted:atlasSearch,
+    field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
-  const extras={company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui)};
+  const extras={report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}),
+    chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui)};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
-  function morning(s,b){
-    const newStory=familyView(s).scenes.find(c=>!c.selected);
-    const {phase}=light(),t=b.last;
-    const current=phase==='dawn'||phase==='morning'?'Morning':phase==='afternoon'?'Afternoon':'Evening';
-    const sign=n=>n<0?'−'+Math.abs(n):'+'+n;
-    const shift=t.hours?'Last '+t.hours+'h · '+sign(t.flour)+' flour · '+sign(t.timber)+' timber · '+sign(t.ore)+' ore':
-      s.wheel?'The mill is turning. Its first shift is underway.':'Repair the wheel to begin hourly production.';
-    const urgent=s.found&&!s.leader?btn('town','New tunnel · Choose a scout','The crews stopped at the entrance.','glow'):
-      training(s)?btn('guild','Choose a specialty','A guild member is ready to train.'):
-      s.age.active?btn('town','Resume your chapter','The expedition is waiting for you.'):'';
-    return cols(heading(age(s),current+' report')+landscape+
-      small(skies[light().weather].name+' · '+skies[light().weather].detail)+
-      '<div class="shift">'+row(shift,stash(s))+'</div>'+
-      btn('life','Town life',newStory?'Family · '+newStory.title:'Family, trade and automation','glow')+
-      (s.landing?btn('borough','Plan Bellwater','Homes, council and neighbors'):'')+
-      (s.research.pinned?btn('rs-study-'+s.research.pinned,'On the bench · '+studies[s.research.pinned].name,'Continue your prototype'):'')+log(b)+
-      btn('quiet',b.quiet?'Show report on return':'Show only when tapped',b.quiet?'Automatic reports are off.':'First return after a shift each home day.','plain'),
-      tag('At the guild hall')+waiting(b)+discovery(b)+urgent+
-      (!b.run?btn('logs','Gather logs with Wisp',haulLabel(s,'timber'),'prime'):'')+
-      btn('daily',dailyLabel(b),b.day.offers.map(k=>(b.day.done.includes(k)?'✓ ':'')+work[k][0]).join(' · '))+
-      btn('weekly','Weekly · '+projectLabel(b),b.week.closed?'See the waterfront':b.week.done.length===3?'Choose the future of this project':'Contribute in any order')+
-      btn('town','Back to Bellwater','','plain'));
-  }
   function daily(s,b){
     const d=b.day,carried=d.since<homeCalendar(s.almanac.zone).day;
     const names=['Guild','Expedition','Town'];
@@ -174,7 +160,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
       '<label for="leader">Field leader</label><select id="leader">'+choices+'</select>'+
       small((team?team.detail:role+' · Fieldwork '+b.xp[hero].length+'/3')+' · '+(skill?crewTips[skill]:'No specialty'))+
       small(standards[kit.standard].name+' · '+(kit.tool&&!b.tool?'Loan · '+tools[kit.tool][0]:toolLabel(b))+(kit.optics?' · Split light':'')+(kit.bonus?' · Civic +1':'')+(kit.lunch?' · Lunch +1'+(lunchCost(s)?' ('+lunchCost(s)+' flour)':''):'')+' · '+(2+Number(kit.bonus)+Number(kit.lunch))+'/4 stamina')+
-      '<details><summary>How the guild searches · '+odds+'%</summary>'+para(factors.map(([t,v])=>t+' +'+v).join(' · ')+'. Maximum 95%.')+'</details>',
+      '<details><summary>How the guild searches · '+odds+'%</summary>'+para(factors.map(([t,v])=>t+' +'+v).join(' · ')+'. Above 70 points, each additional pair adds 1%. Maximum 95%.')+'</details>',
       tag(sky.name)+para(sky.detail)+small('Weather stays with the trail. Extra cargo goes to neighbors.')+
       (b.run?btn('resume','Resume · '+work[b.run.kind][0],'Finish or leave the open trail first.','prime'):
         btn('lead','Lead with '+nameOf(hero),(lunchCost(s)?'Spend '+lunchCost(s)+' flour · ':'')+haulLabel(s,k)+(follow?' · Guaranteed recovery':' · Choose each stop'),'prime'))+
@@ -200,7 +186,10 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
       '<div class="deskFoot">'+btn('town','Save & close','','plain')+btn('quit','Leave trail','','plain')+'</div>');
   }
   function result(s,b){
-    return cols(heading(age(s),receipt.title)+landscape+para(receipt.body),
+    const insight=receipt.insights;
+    return cols(heading(age(s),receipt.title)+landscape+para(receipt.body)+
+      (insight?.length?'<section class="bwReason">'+tag('What made the difference')+para(insight[0])+
+        (insight.length>1?'<details><summary>How it played out</summary>'+insight.slice(1).map(para).join('')+'</details>':'')+'</section>':''),
       tag('Field report')+para(receipt.text)+small(stash(s))+
       discovery(b)+waiting(b)+
       (!b.week.closed&&b.week.done.length===3?btn('weekly','Finish '+activeProject(b).name,'All three contributions received.','prime'):'')+
@@ -223,10 +212,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
     if((next==='run'||next==='quit')&&!b.run||next==='sent'&&!b.away||next==='brief'&&follow&&(!site(b)||b.run?.follow||b.away?.follow))next='report';
     page=next;
     const tab=Object.keys(extras).find(k=>Object.hasOwn(extras[k].views,page));
-    const active=Object.hasOwn(town.views,page)||tab==='borough'?'life':['run','brief','quit','routes'].includes(page)?'wisp':tab||page;
-    for(const el of desk.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',String(el.dataset.tab===active));
+    const active=tab==='chronicle'?'report':Object.hasOwn(town.views,page)||tab==='borough'?'life':['run','brief','quit','routes'].includes(page)?'wisp':tab||page;
+    const simple=!s.ending&&!s.car&&!expanded&&!s.hideGuide;
+    for(const el of desk.querySelectorAll('[data-tab]')){
+      el.hidden=simple&&!['report','company','wisp','atlas'].includes(el.dataset.tab);
+      el.setAttribute('aria-pressed',String(el.dataset.tab===active));
+    }
+    $('moreDesk').hidden=!simple;
+    desk.classList.toggle('compactDesk',simple);
     desk.classList.toggle('onTrail',page==='run');
-    const view={...town.views,...views,routes,report:morning,daily,weekly,wisp:outings,kit,brief:briefing,run:route,result,sent,
+    const view={...town.views,...views,routes,daily,weekly,wisp:outings,kit,brief:briefing,run:route,result,sent,
       quit:()=>heading('Leave without cargo?','The crew can turn back')+para('This trail and its cargo will be lost. Your chapter, marked sites and town will be safe.')+btn('resume','Stay on the trail','','prime')+btn('abandon','Leave without cargo')};
     body.innerHTML=view[page](s,b);
     if(tab)extras[tab].paint?.(s,body);
@@ -286,6 +281,8 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
   }
   function go(id){
     const s=get(),b=s.board;
+    if(id.startsWith('episode-')){desk.close();start(id.slice(8));return}
+    if(id==='back-story'){desk.close();returnStory();return}
     if(id==='walk'||id==='celebrate'){desk.close();promenade(id==='celebrate');return}
     if(id.startsWith('priority-')||id.startsWith('trade-')||id==='provision')elapse(s);
     if(id==='routes')return render('routes');
@@ -299,12 +296,15 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
+        if(id==='guide-toggle'||id==='count-toggle'||id==='count-erase')return change(to);
+        if(/^bo-(aid-)?(gear|freight|ship)-/.test(id))takeStock(s,'trade');
         if(/^(co-(hire|pin|add|drop|captain|form|path|pair|lesson)|at-(send|look|trace|set)|bo-(draft|aid|build|clear|vote|gear|freight|ship)|rs-(turn|prove|use|craft|pin))-/.test(id))return change(to);
         return render(to);
       }
     }
     const dest=town.select(s,id);
     if(dest){
+      if(id.startsWith('trade-'))takeStock(s,'trade');
       if(id==='provision'||/^(chooseFamily|priority|trade|vote)-/.test(id))return change(dest);
       return render(dest);
     }
@@ -327,19 +327,25 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
       return render('brief');
     }
     if(id==='again'){follow=false;kind=receipt.kind;id='lead'}
-    if(id==='lead'&&leave(s,kind,hero,follow))return change('run');
+    if(id==='lead'&&leave(s,kind,hero,follow)){
+      takeStock(s,'trail');return change('run');
+    }
     if(id==='send'&&dispatch(s,kind,hero,follow))return change('sent');
     if(id==='return'){
+      const job=b.away;
       receipt=report(s);
+      if(receipt){fieldStats(s,job,'orders',receipt.stored,receipt.found);takeStock(s,'guild')}
       return change(receipt?'result':'report');
     }
     if(id==='resume')return render('run');
     if(id==='quit')return render('quit');
     if(id==='abandon'){b.run=null;return change('wisp')}
     if(id.startsWith('step-')){
-      const res=step(s,id.slice(5));
+      const trip=b.run,res=step(s,id.slice(5));
       if(!res)return;
       if(res===true){save();return render('run')}
+      fieldStats(s,trip,'trails',res.stored,res.found);
+      takeStock(s,'trail');
       receipt=res;return change('result');
     }
     if(id.startsWith('tool-')&&b.tools.includes(id.slice(5))){
@@ -359,12 +365,15 @@ export function guildBoard({get,save,redraw,light,training,train,promenade}){
     const button=e.target.closest('button');
     if(!button)return;
     if(button.id==='closeDesk')desk.close();
+    else if(button.id==='moreDesk'){expanded=true;render();$('desk').querySelector('[data-tab=research]').focus()}
     else if(button.dataset.tab)open(button.dataset.tab);
     else if(button.dataset.do)go(button.dataset.do);
   };
   desk.addEventListener('close',()=>cancelAnimationFrame(frame));
   opener.onclick=()=>open('report');
   for(const tab of ['kit','company','research'])opener.addEventListener(tab,()=>open(tab));
-  $('openBoard').onclick=()=>{$('journal').close();open('report')};
-  return {update,arrive};
+  for(const [button,target] of [['openBoard','report'],['openChronicle','chronicle'],['openStats','stats']]){
+    $(button).onclick=()=>{$('journal').close();open(target)};
+  }
+  return {update,arrive,open};
 }

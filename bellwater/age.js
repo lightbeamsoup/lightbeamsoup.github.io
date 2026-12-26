@@ -1,18 +1,22 @@
+import {waterfrontLine} from './ambient.js';
+import {chapterChoice} from './decisions.js';
+import {recordChronicle} from './chronicle.js';
+import {celebrate} from './chronicle-ui.js';
 import {residents} from './borough.js';
 import {familyView} from './family.js';
 import {festivalLine,neighbors} from './settlement.js?v=11';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {observe,ready as pennantsReady} from './almanac.js?v=11';
-import {daybook} from './daybook.js?v=11';
-import {guildBoard} from './board-ui.js?v=11';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=11';
-import {titles,openEpisode,play,available} from './chapters.js?v=11';
+import {daybook} from './daybook.js?v=12';
+import {guildBoard} from './board-ui.js?v=12';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=12';
+import {titles,openEpisode,play,available} from './chapters.js?v=12';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=11';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=12';
 import {jobs} from './assignments.js?v=6';
-import {makeTown} from './town.js?v=11';
+import {makeTown} from './town.js?v=12';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -44,6 +48,8 @@ const investigating=()=>s.leader==='self'&&!s.tunnel;
 const actor=()=>scouts.find(p=>p.id===s.leader);
 const firstCar=()=>s.car==='people'?'Passenger coach':'Freight wagon';
 const save=()=>{
+  const memory=recordChronicle(s);
+  if(memory)celebrate(memory);
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
 function promenade(lanterns=false){
@@ -51,7 +57,8 @@ function promenade(lanterns=false){
   visiting=true;
   show();
 }
-const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:()=>guild(s,start,save),promenade});
+const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:()=>guild(s,start,save),promenade,start,
+  returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
 const bookView=daybook({save,walk:promenade,redraw:show});
 function describe(kicker,title,text,quote){
   $('passage').textContent=kicker;
@@ -127,6 +134,15 @@ function project(){
       report?.summary||'Your first outcome and all permanent choices are unchanged.',
       job?job.prize+' · '+job.perk:pays[id]||'The crew takes a well-earned rest.');
     button('continue','Back to town');
+    if(!s.hideGuide&&['mill','reedbank','departure'].includes(id)){
+      const [who,title,place]={
+        mill:['Nia','Can we go to the river?','family'],
+        reedbank:['Tess','Come see the workshop','research'],
+        departure:['Mara','Let’s take another look at the valley','atlas']
+      }[id];
+      const b=button('invitation',who+' · '+title,'Optional · Come back anytime','eye','pick');
+      b.onclick=()=>desk.open(place);
+    }
     if(needsTraining(s))button('training','Choose specialties','New training is available.','guild','pick');
   }else if(!s.wheel){
     describe('Age I · The three bells','A wheel of its own',
@@ -146,7 +162,7 @@ function project(){
     if(!r.jobMara)launch('jobMara','Nia’s lost floats','Optional · Earn a healing charm.','eye','pick');
     if(needsTraining(s))button('training','Train the crew','','guild','secondary');
   }else if(!s.machine){
-    describe('First bell restored · One gear pair','Where should Tess fit it?',
+    describe('Permanent · First drive','Where should Tess fit it?',
       'The ferry needs 4 flour and 8 timber. Households eat first. The rest goes to the landing order.',
       s.ending==='keeper'?'Pipkin waves a claw as Tess opens the crate. Both brass gears are intact.':'The quay lamp burns gold. Under the ring, Tess finds a matched pair of gears.');
     button('saw','Drive the saw','Cut 2 timber every hour.','timber');
@@ -158,7 +174,7 @@ function project(){
     launch('order','Work with Tess','Plan shifts and finish the order now.','forge');
     if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Escort the school boat.','ferry','pick');
   }else if(!s.landing){
-    describe('Reedbank · Order ready','Choose the landing',
+    describe('Permanent · Reedbank','Choose the landing',
       'Spend 4 flour and 8 timber to reopen the crossing. The bell founder is waiting on the far bank.',
       'Nia ties a ribbon to the first post. Across the river someone waves a hat.');
     button('mill','Beside the mill','Bring in 1 extra timber each hour.','wheel');
@@ -273,7 +289,7 @@ function waterfront(){
   const map={};
   const stop=(id,x,y,label,line)=>{map[id]={x,y,label,line}};
   stop('mill',86,91,'The mill',s.wheel?'The '+(s.wheel==='oak'?'oak':'patched')+' paddles turn. Each hour the mill sets one sack of flour aside for the village.':'Mara’s palms are green with light. The minute she looks away, the paddles stop.');
-  stop('family',35,125,'Mara and Nia',familyView(s).visit);
+  stop('family',35,125,'Mara and Nia',waterfrontLine(s,light,familyView(s).visit));
   if(s.life.home){
     const row=s.life.home==='row';
     stop('home',row?19:323,row?68:157,'The boatbuilders',neighbors(s).find(([name])=>name.includes('Nell'))[1]);
@@ -363,7 +379,7 @@ function start(id,extra){
 }
 function showScene(){
   const {id,module,state,ctx}=current;
-  const v=scene=module.view(state,ctx);
+  const v=scene=chapterChoice(id,module.view(state,ctx),!!s.age.results[id]);
   describe(v.kicker||titles[id],v.title,v.body,v.quote);
   $('place').querySelector('h2').textContent=v.place;
   $('place').querySelector('.eyebrow').textContent=titles[id];

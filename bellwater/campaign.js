@@ -1,11 +1,13 @@
+import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js';
+import {readChronicle,recordChronicle} from './chronicle.js';
 import {readBorough,onMilestone} from './borough.js';
-import {readCompany} from './company.js';
-import {readAtlas} from './atlas.js';
-import {readResearch} from './research.js';
+import {readCompany} from './company.js?v=12';
+import {readAtlas} from './atlas.js?v=12';
+import {readResearch} from './research.js?v=12';
 import {readLife,standingOrder} from './settlement.js?v=11';
-import {readBoard,packBoard,production,deed} from './board.js?v=11';
+import {readBoard,packBoard,production,deed} from './board.js?v=12';
 import {readAlmanac} from './almanac.js?v=11';
-import {storeProgress} from './checkpoint.js';
+import {storeProgress} from './checkpoint.js?v=12';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
 import {readGear} from './equipment.js';
@@ -46,7 +48,7 @@ const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
 
 export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
   return {
-    at:now,seed,age:age(),board:null,company:readCompany(),atlas:readAtlas(),research:readResearch(),borough:readBorough(),
+    at:now,seed,age:age(),chronicle:[],hideGuide:false,stats:readStats(),board:null,company:readCompany(),atlas:readAtlas(),research:readResearch(),borough:readBorough(),
     life:readLife(),almanac:readAlmanac(),
     flour:2,timber:4,ore:0,wheel:null,orin:false,ending:null,machine:null,
     worked:false,landing:null,taught:false,second:false,hauled:false,
@@ -92,7 +94,11 @@ export function elapse(s,now=Date.now()){
   s.at+=hours*HOUR;
   if(s.wheel&&hours){
     const before={flour:s.flour,timber:s.timber,ore:s.ore};
-    for(let i=0;i<Math.min(168,hours);i++)hour(s);
+    for(let i=0;i<Math.min(168,hours);i++){
+      const opening=[s.flour,s.timber,s.ore];
+      hour(s);
+      shiftStats(s,opening);
+    }
     if(s.board)production(s.board,before,s,hours);
   }
   return hours;
@@ -185,6 +191,9 @@ export function move(s,cmd,now=Date.now()){
   }
   // The landing named "mill" and the playable mill chapter are different.
   if(cmd!=='mill')deed(s,cmd,now);
+  // The two standalone battles can finish on a different home day from
+  // the next visit to town. Stamp the victory before leaving its page.
+  if(cmd==='keeper'||cmd==='lamp'||cmd==='power')recordChronicle(s,now);
   return true;
 }
 
@@ -196,6 +205,8 @@ function restore(data,now){
   if(!data||typeof data!=='object')return s;
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
+  s.hideGuide=data.hideGuide===true;
+  s.stats=readStats(data.stats);
   s.company=readCompany(data.company);
   s.atlas=readAtlas(data.atlas);
   s.research=readResearch(data.research);
@@ -252,6 +263,8 @@ function restore(data,now){
 
 export function saveTown(s){
   try{
+    collectTime(s);
+    takeStock(s);
     storeProgress(townKey,JSON.stringify(s.board?.run?{...s,board:packBoard(s.board)}:s));
     return true;
   }catch{return false}
@@ -261,6 +274,8 @@ export function loadTown(now=Date.now()){
   try{data=JSON.parse(localStorage.getItem(townKey))}catch{ /* private browsing or damaged JSON */ }
   const s=restore(data,now);
   if(data&&!data.borough)onMilestone(s,'restore');
+  s.chronicle=readChronicle(data?.chronicle,s);
+  baseline(s);
   elapse(s,now);
   saveTown(s);
   return s;

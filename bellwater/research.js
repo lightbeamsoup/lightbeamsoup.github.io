@@ -1,6 +1,6 @@
 // Evidence is read from existing receipts, not a second currency. One working
 // model can be installed in town. The workshop keeps every proven design.
-import {atlasFinds} from './atlas.js';
+import {atlasFinds} from './atlas.js?v=12';
 
 export const studies={
   sluice:{name:'Counterflow',age:1,color:'#64ece1',question:'Can a mill use the same water twice?',

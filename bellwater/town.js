@@ -1,3 +1,4 @@
+import {ambientArt,waterfrontLife} from './ambient.js';
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js';
 import {weatherAir,weatherSky} from './weather-art.js';
@@ -570,8 +571,8 @@ export function makeTown(canvas){
   }
   function person(x,y,id){
     const child=id==='nia'||id==='student',orin=id==='orin',mara=id==='mara';
-    const coat=orin?'#5177ae':child?'#188979':mara?'#226e66':'#bb503e';
-    const hair=orin||id==='student'?nut:child?gold:mara?corn:'#dfbdaa';
+    const coat=orin?'#5177ae':id==='pip'?'#6578c1':id==='jo'?'#db7631':child?'#188979':mara?'#226e66':'#bb503e';
+    const hair=orin||id==='jo'?nut:id==='tess'?'#a03a35':id==='pip'||id==='student'?'#323451':child?gold:mara?corn:'#dfbdaa';
     const h=child?9:14;
     disc(x,y,8,'#0f243977',2);
     box(x-4,y-6,3,6,ink);box(x+2,y-6,3,6,ink);
@@ -590,11 +591,22 @@ export function makeTown(canvas){
       box(x-7,v-15,11,2,cream);box(x-7,v-10,2,3,mint);
       if(mara)for(let j=0;j<4;j++)disc(x-7-j%2,v-7+4*j,2,j===3?copper:corn);
     }
+    if(id==='tess'){
+      box(x-6,v-14,12,2,nut);
+      for(const u of [-1,4]){disc(x+u,v-14,3,ink);disc(x+u,v-14,2,gold);box(x+u-1,v-15,2,2,slate[2])}
+    }else if(id==='pip'||id==='jo'){
+      box(x-6,v-3,13,3,mint);line(x-7,v-3,x-11,v+2,mint,2);
+    }else if(id==='student'){
+      box(x-6,v-16,14,4,'#488fa9');box(x-6,v-13,17,2,ink);box(x+4,v-15,2,2,gold);
+    }
     box(x-4,v+1,4,6,coat);box(x-4,v+5,4,3,peach);
   }
-  function family(s,t){
-    person(15,121,'nia');person(34,121,'mara');
-    if(!s.wheel){
+  const details=ambientArt({box,line,disc,glow});
+  function family(life,t){
+    person(15,121,'nia');
+    if(life.mara)person(34,121,'mara');
+    if(life.activity==='lesson'||life.activity==='steel')person(life.mara?53:37,121,'tess');
+    if(life.activity==='spell'){
       // Held in place by Mara's light until the missing paddles go in.
       line(42,119,47,85,ink,3);line(43,119,48,85,gold);
       box(40,109,5,4,peach);
@@ -608,25 +620,27 @@ export function makeTown(canvas){
         if(j%3===0)box(49+j,y-cos(f*4+t*3)*7,1,2,cream);
       }
       star(86,91,4,mint);
-    }else if(s.machine==='saw'||s.landing==='mill'){
-      // A warm loaf to split when the new landing covers their fishing hole.
+    }else if(life.activity==='bread'){
       disc(43,110,7,beam,4);disc(43,109,6,copper,3);
       for(let i=0;i<3;i++)line(39+3*i,107,40+3*i,109,corn);
       box(39,111,4,2,peach);
-    }else{
+    }else if(life.activity==='fishing'){
       line(36,115,54,105,beam,2);line(36,115,54,105,corn);
       line(54,105,69,143,'#f8e9acbc');
       box(39,110,4,3,peach);
       disc(69,143+sin(t*3),3,ink,2);box(67,141+sin(t*3),4,2,'#f45228');
       box(64,144+sin(t*3),10,1,'#b4ead5');
     }
+    details.home(life,t);
   }
-  function boat(t){
+  function boat(t,life){
     const x=171+sin(t*.75)*3,y=148+sin(t*2.1);
     disc(x,y,36,'#0f213ba0',3);
     box(x-22,y-17,12,7,nut);box(x-23,y-18,14,2,gold);
     line(x-21,y-18,x-12,y-12,copper,2);
-    person(x-2,y-7,'orin');
+    if(life.ferryman)person(x-2,y-7,'orin');
+    if(life.pip)person(x+(life.ferryman?-17:-2),y-7,'pip');
+    if(life.late||life.mist)details.lantern(x-24,y-23,t);
     for(let j=0;j<11;j++){
       const w=33-round(j*.83);
       box(x-w,y-11+j,w*2+1,1,ink);
@@ -635,8 +649,10 @@ export function makeTown(canvas){
     for(let j=-2;j<=2;j++)box(x+j*11,y-10,2,8,copper);
     line(x+24,y-10,x+33,y-17,ink,4);line(x+25,y-10,x+34,y-17,gold,2);
     disc(x+34,y-16,3,gold);disc(x+34,y-16,2,beam);
-    line(x+3,y-20,x+18,y+3,ink,3);line(x+4,y-20,x+19,y+3,gold);
-    box(x+5,y-20,4,4,peach);
+    if(life.ferryman||life.pip){
+      line(x+3,y-20,x+18,y+3,ink,3);line(x+4,y-20,x+19,y+3,gold);
+      box(x+5,y-20,4,4,peach);
+    }else line(x,y-11,x+22,y-12,gold,2);
     box(x-26,y,14,1,mint);box(x+23,y+1,9,1,mint);
   }
   function lamp(t){
@@ -970,8 +986,9 @@ export function makeTown(canvas){
         disc(60+f*10,13-17*f,1+round(f*3),'#fff2ca66');
       }
     }
-    wheel(s.wheel,t);family(s,t);
-    if(s.orin)boat(t);
+    const life=waterfrontLife(s,light);
+    wheel(s.wheel,t);family(life,t);
+    if(s.orin)boat(t,life);
     if(s.almanac?.weeks>0)pennants(s.almanac,t);
     if(s.ending==='keeper')keeper(c,335,134+round(sin(t*2)), 'calm');
     if(s.ending==='lamp')lamp(t);
@@ -980,9 +997,10 @@ export function makeTown(canvas){
     }else equipment(s.machine,t);
     works(s,t);
     if(s.landing){
-      const mill=s.landing==='mill';
-      if(s.age?.results?.reedbank||s.taught)person(mill?75:280,mill?164:156,'founder');
-      if(s.taught)person(mill?94:300,mill?164:156,'student');
+      const mill=s.landing==='mill',x=mill?75:280,y=mill?164:156;
+      if(life.teacher)person(x,y,life.teacher);
+      if(life.fen)person(x+20,y,'student');
+      if(life.teacher||life.fen)details.shop(life,x,y,t);
     }
     if(s.power){
       for(const [x,y] of [[33,57],[204,93],[308,110],[364,106]]){

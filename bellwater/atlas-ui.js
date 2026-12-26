@@ -1,5 +1,5 @@
-import {routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js';
-import {paintAtlas,paintSite,points} from './atlas-art.js';
+import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
+import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
 
 const names={timber:'Timber',ore:'Ore',flour:'Grain',survey:'Survey',repair:'Repair',rescue:'Rescue'};
 const rewards={
@@ -46,6 +46,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     return cols(heading(r.place,pages[id].title)+art(r.place,'')+para(line),
       done(name,benefit+' · '+names[kind]+' approach learned')+
       (report?para(report):'')+
+      atlasInsights(s,id).map(small).join('')+
       (next?btn('at-site-'+r.again,'Return in Industry',pages[r.again].lead,'prime'):
         !s.car?small('The first train will bring a reason to return.'):
         id===r.again?btn('at-read-'+r.id,'Read the first visit',pages[r.id].title):'')+
@@ -60,8 +61,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       btn('ask-'+r.kind,'Follow Wisp · '+names[r.kind],'Bring a shortcut back to the atlas.','prime')+chart());
     if(r.done)return memory(s,focus);
     const v=visit(s,focus,weather()),{page,record:a,ways,kind,prior}=v;
-    const start=a.way===undefined,crew=a.scout&&a.roll<=a.odds;
-    const scout=a.scout?small((a.name||'Scout')+' · '+a.roll+' against '+a.odds+'% · '+(crew?'Both approaches secured. Choose the outcome.':'Lost the trail. Take over at either marker.')):'';
+    const start=a.way===undefined;
     const choiceKind=i=>r.returning?kind:i?r.next:r.kind;
     const path=i=>'at-look-'+i;
     const pathDetail=i=>ways[i].route+' · '+(ways[i].via||'Needs both clues');
@@ -70,7 +70,8 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const pins=ways.map((w,i)=>unseen(i)?pin(points[i],'look-'+i,w.label):'').join('')+
       (canTrace?pin(points[2],'trace-'+focus,page.object):'');
     const previous=r.returning?small('First visit · '+pages[r.id].choices[prior][2]):'';
-    const left=heading((r.returning?'Return · ':'')+r.place,page.title)+art(r.place,pins)+scout+
+    const left=heading((r.returning?'Return · ':'')+r.place,page.title)+art(r.place,pins)+
+      (a.scout?atlasInsights(s,focus).map(small).join(''):'')+
       (start?para(page.lead)+previous:ways.map((w,i)=>unseen(i)?'':done(w.label,w.text)).join(''));
     if(sending&&start&&!a.scout){
       const group=scouts(s,kind);

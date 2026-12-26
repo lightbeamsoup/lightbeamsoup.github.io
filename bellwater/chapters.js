@@ -1,4 +1,4 @@
-import {deed} from './board.js?v=11';
+import {deed} from './board.js?v=12';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
 import {episode as reedbank} from './reedbank.js?v=6';
@@ -8,7 +8,7 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
 import {assignment,jobs} from './assignments.js?v=6';
 import {roster} from './guild.js?v=9';
-import {move} from './campaign.js?v=11';
+import {move} from './campaign.js?v=12';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js';
@@ -56,7 +56,7 @@ const inputs={
 };
 function context(s,plan){
   const {wheel,flour,timber,ore,ending,machine,car}=s;
-  const town={wheel,flour,timber,ore,ending,machine,car},results={},crew={};
+  const town={wheel,flour,timber,ore,ending,machine,car,sign:!!s.sign},results={},crew={};
   for(const [id,{level,skill}] of Object.entries(roster(s)))crew[id]={level,skill};
   for(const id of route.concat('reedbank','forge','survey','signal')){
     const record=s.age.results[id];

@@ -1,4 +1,4 @@
-import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js';
+import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=12';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');

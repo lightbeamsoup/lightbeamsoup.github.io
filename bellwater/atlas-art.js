@@ -1,7 +1,7 @@
 // The river and all landmarks share the same coordinates as the tap targets.
 // The overview is Nia’s ink chart. Going ashore returns to the local light.
 import {brushes,ink,ivory,wood,timber,gold,mint,sea} from './craft-art.js';
-import {valley,locations,visit} from './atlas.js';
+import {valley,locations,visit} from './atlas.js?v=12';
 import {weatherAir,weatherSky} from './weather-art.js';
 
 const {abs,round,floor,cos,sin,PI}=Math;

@@ -138,6 +138,8 @@ export function createRun(seed,kind,kit={}){
   const equipment={age,standard,tool,specialty,bonus,lunch};
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
+  if(kit.loan===true&&tool)equipment.loan=true;
+  if(specialty&&typeof kit.guide==='string'&&/^[a-z]{1,16}$/.test(kit.guide))equipment.guide=kit.guide;
   if(kit.weather!==undefined)equipment.weather=kit.weather;
   return {seed,kind,kit:equipment,nodes:course(seed,kind,age,tool==='sail'),
     pos:0,trail:[0],phase:'travel',orders:[],stamina:2+Number(bonus)+Number(lunch),load:0,
@@ -368,6 +370,94 @@ export function summary(s){
     case 'done':return {title:'Back at the quay',body:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
       quote:units(s,s.yield)+(s.find||s.follow?' · Discovery secured':' · Delivered')};
   }
+}
+
+// Replay up to 21 orders against the original kit. Explain effects when
+// they actually happen. A shield left unused earns no credit for a block.
+export function trailInsights(run,guide){
+  const s=createRun(run.seed,run.kind,run.kit);
+  const {tool,specialty,standard,weather,bonus,lunch,loan,optics}=s.kit;
+  const skill=(guide?guide+'’s ':'');
+  const lines=[];
+  let safe=0,skip=0,focus=-1;
+  if(bonus||lunch)lines.push('Started with '+s.stamina+'/4 stamina · '+
+    [bonus?'civic project +1':'',lunch?'lunch +1':''].filter(Boolean).join(' · '));
+  let key=specialty==='dispatch'?skill+'courier key':'camp key';
+  let shield=tool==='cell'?'Thunder jar':loan?'Borrowed buckler':'Buckler';
+  for(const id of run.orders){
+    const n=s.nodes[s.pos],bend='Bend '+n.col+' · ';
+    const detail=[];
+    if(s.phase==='travel'){
+      const next=s.nodes[Number(id.slice(2))];
+      if(tool==='sail'&&Math.abs(next.row-n.row)>1){
+        if(focus<0)focus=lines.length;
+        lines.push('Bend '+next.col+' · Folding catwalk crossed two lanes.');
+      }
+    }else if(id==='open'||id==='haul'){
+      const cache=id==='open',full=cache?2:n.variant+1;
+      const saved=full-cost(s,n);
+      if(saved){
+        const aids=[];
+        if(cache&&(s.clue||tool==='lamp'))aids.push(s.clue?key:loan?'borrowed lamp':'prism lamp');
+        else if(!cache&&(tool==='line'||specialty==='hook'))
+          aids.push(tool==='line'?(loan?'borrowed line':'hauling line'):skill+'line work');
+        else{
+          if(cache?standard==='field':standard==='rigging')aids.push(cache?'survey satchel':'rigging');
+          if(cache?specialty==='track':specialty==='start')aids.push(skill+(cache?'tracking':'quick fit'));
+          if(cache?weather==='rain':weather==='snow')aids.push(weather);
+        }
+        detail.push(aids.slice(0,saved).join(' + ')+' saved '+saved+' stamina');
+      }
+      if(cache){
+        detail.push('cache clue');
+        if(tool==='probe'&&s.load<3)detail.push('furnace probe +1 cargo');
+      }
+    }else if(id==='try'||id==='risk'){
+      const die=1+roll(s.seed,500+s.pos)%100,odds=chance(s,n);
+      const aids=[];
+      if(standard==='field')aids.push('satchel +10');
+      if(specialty==='track')aids.push(skill+'tracking +20');
+      if(tool==='lamp')aids.push('lamp +15');
+      if(weather==='sun')aids.push('sun +10');
+      detail.push((optics?'Split light preview · ':'')+die+' against '+odds+'%'+
+        (die>odds?' missed':id==='try'?' copied the clue':' won 2 cargo'));
+      if(aids.length)detail.push(aids.join(' · '));
+    }else if(id==='hit'){
+      const {loss,mist,strike,haul}=clash(s);
+      const damage=Math.min(s.foe,strike)-Math.min(s.foe,strike-1);
+      if(specialty==='arc'&&damage)detail.push(skill+'Arc +1 damage');
+      if(s.foe>strike&&s.intent!=='wind'){
+        const defense=[];
+        if(standard==='ward')defense.push('watch coat');
+        if(specialty==='guard'||specialty==='insulate'&&s.intent==='slam')
+          defense.push(skill+(specialty==='guard'?'guard':'insulation'));
+        if(mist)defense.push('mist');
+        if(loss&&s.shield)detail.push(shield+' caught the hit'+(tool==='cell'&&s.stamina<4?' and restored 1 stamina':''));
+        else if(defense.length){
+          const used=defense.slice(0,s.intent==='slam'?2:1);
+          detail.push(used.join(' + ')+' blocked '+used.length+' damage');
+        }
+      }
+      if(s.foe<=strike&&s.parried&&tool==='grip'&&haul===2)detail.push('ratchet hook kept both salvage units after parrying');
+    }else if(id==='take')safe++;
+    else if(id==='pass'&&s.stamina<4)skip++;
+    else if(id==='rest'&&recover(s)>2)detail.push(skill+'Mend restored 1 extra stamina');
+    else if(id==='core'){
+      const aid=tool==='lamp'?(loan?'borrowed lamp':'prism lamp'):s.clue?key:'';
+      detail.push((aid&&s.foe>2&&s.intent!=='wind'?aid+' exposed a sentry core':'took the sentry core')+' for a clue');
+    }else if(id==='barter')detail.push('traded 1 cargo for the cache clue');
+    else if(id==='charge')shield='Camp shield';
+    else if(id==='key')key='camp key';
+    if(detail.length){
+      if(focus<0&&(id!=='open'||detail.length>1))focus=lines.length;
+      lines.push(bend+detail.join(' · ')+'.');
+    }
+    if(!act(s,id))return [];
+  }
+  if(focus>0)lines.unshift(...lines.splice(focus,1));
+  if(safe)lines.push('Taking single loads secured '+safe+' cargo without spending stamina.');
+  if(skip)lines.push('Taking the long way restored '+skip+' stamina.');
+  return lines;
 }
 
 // Check the small, bounded command log against a fresh simulation instead of
