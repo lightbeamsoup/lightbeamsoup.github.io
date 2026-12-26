@@ -1,0 +1,256 @@
+:root {--dark:#112f32;--bone:#fff4dc;--warm:#ffdb98;--bright:#8ce4bf;--faded:#bad0c9}
+body {font-variant-numeric:tabular-nums}
+#stage {display:grid;grid-template-columns:minmax(0,1.51fr) minmax(0,1fr);background:var(--dark)}
+#battlefield {display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(160deg,#1d4745,#102c34)}
+#meters,#legend {padding:15px 22px;flex:1;display:flex;align-items:center;justify-content:center}
+#meters {gap:clamp(14px,2.5vw,38px);border-bottom:1px solid #dbc79373}
+.meter {flex:1;min-width:0}
+.meter div {display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.meter strong {margin-left:auto;font-size:15px;font-weight:600}
+.meter svg {color:#ff9381;width:16px;height:16px}
+.meter+.meter svg {color:#ffcc75}
+progress {appearance:none;-webkit-appearance:none;width:100%;display:block;overflow:hidden;border:none;background:#092125;height:8px;border-radius:5px;margin-top:8px;}
+progress::-webkit-progress-bar {background:transparent}
+progress::-webkit-progress-value {background:var(--value);border-radius:3px}
+progress::-moz-progress-bar {background:var(--value);border-radius:3px}
+#life {--value:#f48e76}
+#work {--value:#86e6bf}
+#pause {min-width:94px;padding:0 12px;border:1px solid #c1d2ad80;border-radius:8px;font-size:14px;display:flex;gap:6px;color:var(--bone)}
+#pause span {font-size:12px}
+#pause.stopped {background:var(--warm);color:#203a36}
+#arena {isolation:isolate;position:relative;background:#14323b}
+#arena canvas {width:100%;display:block}
+#arena button {position:absolute;top:32%;width:23%;height:48%;left:50%;border:0;border-radius:50%;opacity:1}
+#arena button+button {left:72%;top:44%}
+#arena button:focus-visible {outline-color:var(--gold)}
+#notice {pointer-events:none;position:absolute;max-width:97%;width:max-content;top:5%;left:50%;transform:translateX(-50%);background:#0b242be8;border:1px solid #f4ca7e93;border-radius:6px;padding:5px 11px;font-size:14px;text-align:center;color:var(--bone);font-weight:600}
+#legend {border-top:1px solid #dbc79373}
+#objective {flex:1;display:flex;flex-direction:column;gap:6px}
+#objective h2 {color:#fff0c9}
+#objective .eyebrow {color:#deb77d}
+#opponents {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.foe {display:flex;flex-direction:column;align-items:stretch;gap:5px;position:relative;border:1px solid #779e9557;border-radius:8px;text-align:left;padding:10px 14px;background:#102c30;color:#fff2d4}
+.foe[aria-pressed="true"] {background:#2e4840;border-color:#f2c878;box-shadow:0 0 0 1px #f2c878 inset}
+.foe b,.foe small {display:flex;align-items:center;gap:6px;font-size:15px;line-height:1.22}
+.foe b {font-weight:600}
+.foe svg {height:16px;width:16px;color:#9fbeb8}
+.foe[aria-pressed="true"] svg {color:var(--gold);fill:#eeae4c5c}
+.foe small {color:#bdd1c7;font-weight:500;font-size:13.5px}
+.foe.urgent small {color:#ffaf91}
+.foe strong,.foe em {margin-left:auto;font-size:.95em;white-space:nowrap;font-style:normal}
+.foe progress {margin:0;--value:#eea560;height:5px}
+.foe+ .foe progress {--value:#cda0ff}
+#orders {display:grid;background:radial-gradient(ellipse at 48% 40%,#fffcf180,transparent 75%),repeating-linear-gradient(0deg,#56210003 0px 1px,transparent 1px 4px),#faf1db;color:#183430;min-width:0;padding:clamp(15px,2vw,28px);border-left:1px solid #d6b885}
+#orders>div {display:flex;flex-direction:column;justify-content:center;min-width:0}
+#orders p {font-size:15px;line-height:1.42;color:#385248;text-wrap:pretty}
+#orders h2 {font-size:clamp(25px,2.6vw,34px);margin:6px 0 10px}
+#relics {display:grid;gap:10px;margin:19px 0}
+#orders .pick,.spell {position:relative;color:var(--ink);border:1px solid #d3c4a5;border-radius:9px;background:#fffaf0;box-shadow:0 2px 0 #dccda878;text-align:left;justify-content:flex-start;gap:12px;padding:11px 13px}
+#orders .pick[aria-pressed="true"] {background:#e4efdb;border-color:#246957;box-shadow:0 0 0 1px #246957 inset}
+.pick canvas {width:42px;flex:none}
+.pick span,.spell span {display:block;font-size:15px;line-height:1.3}
+.pick small,.spell small {display:block;font-size:13.5px;color:#4d6257;font-weight:450;margin-top:2px;text-wrap:pretty}
+.pick em {font-style:normal;font-size:12px;color:#846034;margin-left:6px;font-weight:500}
+.pick i {flex:none;border-radius:50%;width:19px;height:19px;border:1px solid var(--rule);margin-left:auto;color:white}
+.pick[aria-pressed="true"] i {background:var(--pine);border-color:var(--pine)}
+.pick[aria-pressed="true"] i:before {display:block;content:"";height:8px;width:4px;border-right:2px solid;border-bottom:2px solid;transform:rotate(42deg);margin:2px auto}
+#orders .primary {border-radius:9px;padding:10px 12px;min-height:50px;background:linear-gradient(#1f6656,#165148);color:#fff4d7;font-size:16px;gap:10px;border:1px solid #15443b;box-shadow:0 2px 0 #0d3b34}
+.primary svg {stroke:#ffdb95;width:21px;height:21px}
+#fight {gap:18px}
+#gearBar {display:flex;align-items:center;gap:10px}
+#gearBar canvas {width:32px;flex:none}
+#gearBar div {display:flex;flex-direction:column;gap:2px;line-height:1.3}
+#gearBar b {font-size:15px}
+#gearBar span {font-size:13px;color:#476654}
+#crew {display:grid;gap:16px;flex:1}
+.member {display:grid;gap:9px;grid-template-rows:auto 1fr;border-top:1px solid #d3bf96;padding-top:10px}
+.hero {display:flex;align-items:center;gap:9px;position:relative}
+.hero canvas {width:36px;background:#214640;border-radius:50%;border:1px solid #997448}
+.hero b {font:600 21px Georgia,serif}
+.hero em {margin-left:auto;font-size:13px;font-weight:600;color:#216450;font-style:normal}
+.hero i {position:absolute;left:45px;bottom:0;background:#287966;transform-origin:left;height:2px;width:calc(100% - 45px)}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spell {gap:8px;padding:10px}
+.spell svg {width:24px;height:24px;color:#25735c}
+.member+.member .spell svg {color:#974227}
+.spell:disabled {opacity:1;box-shadow:none;background:#eae3cf;color:#656754;border-color:#d2c8ac}
+.spell:disabled svg {opacity:.62}
+.spell:disabled small {color:#656754}
+#results {display:grid;margin:18px 0;gap:10px}
+#results div {display:flex;justify-content:space-between;border-top:1px solid #d4c5a6;padding-top:9px;font-size:14px;gap:8px}
+#again {display:flex;flex-direction:column;gap:8px}
+#again button:not(.primary) {color:#1c624f}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:hover){
+  #orders button:enabled:hover,#pause:hover {filter:brightness(1.07);border-color:#24816b}
+  #orders .spell:enabled:hover,#orders .pick:enabled:hover {background:#e4efe2}
+  .foe:hover:enabled {border-color:var(--gold)}
+}
+@media(max-width:1030px),(max-height:650px) {
+  #stage {grid-template-columns:minmax(0,1.37fr) minmax(0,1fr)}
+  #orders {padding:14px}
+  #orders h2 {font-size:25px;margin-block:5px}
+  #orders p {font-size:14px}
+  #orders .pick {padding:9px;gap:8px}
+  .pick canvas {width:34px}
+  .pick small,.spell small {font-size:12px}
+  #meters,#legend {padding:10px;gap:15px}
+  .meter div,.meter strong,.foe b {font-size:13px}
+  .meter div {gap:4px}
+  #pause {min-width:74px;padding-inline:8px;font-size:13px;gap:5px}
+  #relics {margin-block:13px;gap:8px}
+  #opponents {gap:7px}
+  .foe {padding:7px 8px}
+  .foe small {font-size:12px}
+  #fight {gap:11px}
+  .member {gap:6px;padding-top:7px}
+  .hero b {font-size:18px}
+  .hero canvas {width:30px}
+  .hero i {left:39px;width:calc(100% - 39px)}
+  .hero em {font-size:12px}
+  #crew {gap:9px}
+  .spell {padding:7px 8px;gap:7px}
+  .spell svg {width:19px;height:19px}
+  #gearBar {gap:7px}
+  #gearBar b {font-size:14px}
+  #gearBar span {font-size:12px}
+  #orders .primary {font-size:15px;min-height:44px;padding:8px 10px}
+  #notice {font-size:12px}
+}
+@media(orientation:landscape) and (max-height:560px) {
+  #stage {border-radius:10px;grid-template-columns:minmax(0,1.28fr) minmax(277px,1fr)}
+  #orders {padding:9px 12px}
+  #orders .eyebrow,#objective .eyebrow {font-size:10px}
+  #orders h2,#objective h2 {font-size:22px;margin:0 0 4px}
+  #orders p {font-size:12px;line-height:1.28}
+  #kit .eyebrow {display:none}
+  #relics {margin-block:9px;gap:5px}
+  .pick span,.spell span {font-size:13px;line-height:1.15}
+  .pick small,.spell small {font-size:12px;line-height:1.15}
+  .pick em {font-size:11px}
+  .pick canvas {width:30px}
+  #orders .pick {padding:5px 8px;min-height:46px}
+  #meters,#legend {padding:4px 10px;gap:13px}
+  .meter progress {margin-top:3px;height:5px}
+  .meter div,.meter strong {font-size:12px}
+  .meter svg {width:13px;height:13px}
+  #objective {flex-direction:row-reverse;justify-content:space-between;align-items:center;min-height:36px}
+  #objective h2 {margin:0}
+  #objective .eyebrow {font-size:9px;letter-spacing:.075em}
+  #pause {min-height:44px}
+  #opponents {gap:6px}
+  .foe {padding:5px 7px;gap:3px}
+  .foe b,.foe small {font-size:12px}
+  .foe svg {width:14px;height:14px}
+  .foe progress {height:4px}
+  #fight {gap:7px}
+  #crew {gap:6px}
+  .member {gap:4px;padding-top:4px}
+  .hero canvas {width:24px}
+  .hero b {font-size:16px}
+  .hero i {left:33px;width:calc(100% - 33px)}
+  .spell {min-height:45px}
+  #gearBar canvas {width:27px}
+  #gearBar div {font-size:12px;gap:1px}
+  #gearBar span {line-height:1.12}
+  #results {margin:8px 0;gap:4px}
+  #results div {font-size:12px;padding-top:4px}
+  #again {gap:4px}
+  #arena {max-height:max(130px,calc(100dvh - 161px - env(safe-area-inset-bottom)));overflow:hidden}
+  #arena canvas {max-height:inherit;object-fit:contain}
+}
+@media(orientation:landscape) and (max-width:805px),(max-height:355px) {
+  #orders {padding:7px 9px}
+  .spell svg {display:none}
+  .spell {padding:5px 7px}
+  #meters,#legend {padding:3px 6px;gap:8px}
+  #objective .eyebrow {letter-spacing:0;font-size:9px}
+  .foe b,.foe small {gap:2px;font-size:11px}
+  .foe {padding:5px}
+  .meter div,.meter strong {font-size:11px}
+  #pause {min-width:61px;padding:0 5px;font-size:12px}
+  #pause span {display:none}
+  #relics {margin-block:6px}
+  #orders .pick {min-height:44px;padding:4px 7px}
+  .pick small,.spell small {font-size:11.5px}
+  #kit p {font-size:11.5px}
+  #kit h2 {font-size:20px}
+  #gearBar span {font-size:11px}
+  #notice {font-size:11px}
+}
+@media(orientation:landscape) and (max-height:355px) {
+  #kit h2 {display:none}
+  #kit p {font-size:12px}
+  #orders .pick {padding-block:2px}
+  #fight,#crew {gap:5px}
+  .member {padding-top:2px}
+  #results {gap:2px}
+  #report .eyebrow {display:none}
+}
+@media(max-width:645px) and (orientation:landscape) {
+  .meter svg,.foe svg,.pick i {display:none}
+  #orders .pick {gap:4px}
+  #objective .eyebrow {display:none}
+  #objective {justify-content:center}
+  #orders {padding:6px}
+  #legend,#meters {padding:3px}
+}
+@media (orientation:portrait),(max-width:545px) {
+  body {align-items:start}
+  main {max-width:680px}
+  #stage {display:flex;flex-direction:column;min-height:0;border-radius:12px}
+  #battlefield {display:flex}
+  #orders {border-left:none;border-top:1px solid #d6b885;padding:12px 14px}
+  #meters,#legend {padding:6px 9px;gap:11px}
+  #meters:has(#pause[hidden]) {padding:10px 13px}
+  .meter div,.meter strong {font-size:12px}
+  .meter progress {margin-top:3px;height:6px}
+  #objective {gap:5px;flex-direction:row-reverse;align-items:center;justify-content:space-between}
+  #objective h2,#kit h2 {font-size:22px}
+  #objective .eyebrow {font-size:9px;letter-spacing:.06em}
+  #kit .eyebrow {display:none}
+  #relics {margin:10px 0;gap:7px}
+  #kit h2 {margin-top:0}
+  #kit p {font-size:13px}
+  .pick span {font-size:14px}
+  #orders .pick {padding:7px 9px}
+  #gearBar {gap:8px}
+  .spell {padding:7px 9px}
+  .spell span {font-size:14px}
+  #fight,#crew {gap:8px}
+  #arena {max-height:none}
+  .member {padding-top:5px;gap:5px}
+  #tip {font-size:0}
+  #tip:after {content:"Rotate for landscape";font-size:11px}
+}
+@media(max-width:390px) {
+  .spell svg {display:none}
+  .meter div,.meter strong,.foe small {font-size:11px}
+  .foe b {font-size:12px}
+  #pause {min-width:60px;padding:0 4px}
+  .meter svg,#pause span {display:none}
+  #objective h2 {font-size:19px}
+  #objective .eyebrow {font-size:8px}
+  #orders {padding:10px}
+}
+@media (orientation:landscape) and (max-height:355px) {
+  #results {margin:5px 0}
+  #results div {padding-top:1px}
+  #again {gap:1px}
+  #arena {max-height:max(115px,calc(100dvh - 161px - env(safe-area-inset-bottom)))}
+}
+@media (orientation:landscape) and (max-height:312px) {
+  #relics {margin-block:4px;gap:3px}
+  #orders .pick {min-height:44px;padding-block:1px}
+  #orders p,#kit p {font-size:11px}
+  #orders {padding-block:4px}
+  #gearBar div {display:block;line-height:1.1}
+  #gearBar span {display:block}
+  #gearBar b {font-size:12px}
+  #fight,#crew {gap:3px}
+  .member {gap:2px}
+  .hero canvas {width:20px}
+  .hero b {font-size:14px}
+  .hero i {left:29px;width:calc(100% - 29px)}
+  .spell {min-height:44px;padding-block:2px}
+}

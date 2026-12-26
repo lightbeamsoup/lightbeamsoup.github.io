@@ -1,0 +1,144 @@
+/* One view of the whole river. Keep lane labels aligned to the canvas. */
+#stage {display:grid;grid-template-columns:minmax(0,56fr) minmax(276px,44fr);background:#132f33}
+#bay,#paper {display:flex;flex-direction:column;min-width:0}
+#picture {flex:none}
+#notes,#brief {
+  margin:0;padding:clamp(12px,1.6vw,25px);flex:1;display:flex;flex-direction:column;
+  justify-content:center;gap:6px;background:linear-gradient(120deg,#163c3d,#102f34);
+  border-top:1px solid #f6d49555;font-size:clamp(14px,1.25vw,16px);color:#daeae4;
+}
+#notes:empty,#notes:not(:empty) + #brief,#lanes[hidden] ~ #brief {display:none}
+#brief {display:block;align-content:center}
+#notes p,#notes p+details {margin:0}
+#notes b,#notes summary,#brief b {color:#ffdc9b}
+#notes .warning {color:#ffc09f}
+#notes summary {display:flex;align-items:center;gap:10px;padding:0}
+#notes summary:before {content:"▸"}
+#notes details[open] summary:before {content:"▾"}
+#notes summary::-webkit-details-marker {display:none}
+#paper {justify-content:center;gap:clamp(12px,2vh,25px);padding:clamp(18px,2vw,30px)}
+#choices,#paper nav {margin:0}
+#choices.approach {grid-template-columns:1fr}
+#choices.approach .choice {padding:14px}
+#choices .choice {min-height:64px}
+#paper nav {padding-top:12px}
+#paper nav button {min-width:44px}
+#paper nav [data-order="handoff"] {
+  margin-left:auto;background:#155348;color:#fff7da;border:1px solid #0f4136;
+  border-radius:8px;padding-inline:clamp(9px,1.2vw,20px);font-size:15px;gap:7px;
+  box-shadow:0 2px 0 #0c392d;font-weight:650;
+}
+#paper nav [data-order="handoff"] svg {display:block;width:20px;height:20px;color:#ffd189}
+#paper nav [data-order="handoff"]:hover {background:#0d4336;text-decoration:none}
+#paper nav [data-order="handoff"]:active {box-shadow:none}
+@media (orientation:landscape) {
+  #stage {min-height:min(490px,40vw,calc(100dvh - 102px))}
+  #news {margin-top:auto}
+  #paper #choices {margin-bottom:auto}
+}
+@media (max-width:1090px),(max-height:650px) {
+  #paper {padding:15px;gap:13px}
+  #title {font-size:clamp(23px,2.55vw,29px)}
+  #kicker {font-size:10px;letter-spacing:.08em}
+  #tide i {display:none}
+  #tide b {font-size:12px;margin-right:0}
+  #text {font-size:14px;line-height:1.4}
+  #choices .choice {padding:10px;gap:8px}
+  .choice span {font-size:14px}
+  .choice small {font-size:12px}
+  .choice svg {width:21px;height:21px}
+  #choices.approach .choice {padding:12px}
+  #notes,#brief {padding:14px;line-height:1.38}
+  #paper nav {gap:8px}
+}
+@media (max-width:900px),(max-height:520px) {
+  #paper {padding:12px;gap:10px}
+  #choices {gap:7px}
+  #choices .choice {padding:8px 9px;min-height:54px}
+  #choices:not(.approach) svg {display:none}
+  #choices.approach .choice {padding:10px;gap:10px}
+  .approach .choice svg {width:25px;height:25px}
+  .approach .choice span {font-size:17px}
+  .approach .choice small {font-size:13px;margin-top:3px}
+  #notes,#brief {font-size:13px;padding:12px}
+  #paper nav {padding-top:8px}
+  #paper nav [data-order="handoff"] {font-size:13px}
+  #paper nav button {font-size:12px}
+  #paper nav svg {display:none}
+}
+@media (orientation:landscape) and (max-height:650px) {
+  canvas {object-fit:cover;object-position:center 57%;max-height:54dvh}
+  #lanes div {min-height:28px;font-size:12px}
+  #notes,#brief {padding:9px 12px;font-size:13px;line-height:1.3;gap:4px}
+  #notes summary {font-size:13px}
+  #stage {border-radius:10px}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #stage {min-height:min(395px,calc(100dvh - 50px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))}
+  #paper {gap:9px;padding:11px}
+  #strip {margin-bottom:4px}
+  #text {margin-top:5px;font-size:13px;line-height:1.32}
+  #title {font-size:22px}
+  .choice small {margin-top:3px;line-height:1.22}
+  #choices .choice {min-height:54px}
+  #choices.approach .choice {padding:9px 11px}
+  .approach .choice small {line-height:1.26}
+  #paper nav {padding-top:6px}
+}
+@media (orientation:landscape) and (max-height:380px), (orientation:landscape) and (max-width:735px) {
+  #paper {padding:7px 9px;gap:6px}
+  #strip {margin-bottom:2px}
+  #kicker {letter-spacing:.045em}
+  #title {font-size:20px}
+  #text {font-size:12px;line-height:1.26;margin-top:4px}
+  #choices {gap:5px}
+  #choices .choice {min-height:46px;padding:5px 7px}
+  .choice span {font-size:13px;line-height:1.13}
+  .choice small {font-size:11.5px;margin-top:2px}
+  #choices.approach .choice {padding:7px 8px}
+  .approach .choice span {font-size:16px}
+  .approach .choice small {font-size:12px;line-height:1.22}
+  #paper nav {padding-top:0;border:0;gap:6px}
+  #paper nav [data-order="handoff"] {gap:5px;padding-inline:7px}
+  #notes,#brief {font-size:12px;line-height:1.25;gap:3px;padding:6px 10px}
+  #lanes div {min-height:25px}
+  canvas {max-height:50dvh}
+}
+@media (orientation:landscape) and (max-height:380px) {
+  #bay:has(details) canvas {max-height:calc(100dvh - 177px - env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:341px) {
+  #paper {padding:6px 8px;gap:5px}
+  #choices .choice {padding:4px 5px}
+  .choice span {font-size:12.5px;letter-spacing:-.015em}
+  .choice small {letter-spacing:0}
+  canvas {max-height:calc(100dvh - 170px - env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-width:610px) {
+  #stage {min-height:calc(100dvh - 54px - env(safe-area-inset-bottom))}
+  #notes,#brief {font-size:11.5px;line-height:1.22;padding:6px}
+  #choices.approach svg {display:none}
+  #bay:has(details) canvas {max-height:calc(100dvh - 194px - env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:308px) {
+  #text {line-height:1.2}
+  #paper {gap:3px;padding-block:4px}
+  #choices .choice {min-height:44px}
+  #choices.approach .choice {padding:5px 7px}
+}
+@media (orientation:portrait) and (max-width:800px),(max-width:545px) {
+  #stage {display:flex;flex-direction:column}
+  #bay {display:contents}
+  #notes,#brief {order:3;padding:12px 15px}
+  #paper {gap:12px;padding:14px 15px}
+  #text {font-size:14px}
+  #title {font-size:24px}
+  #choices:not(.approach) .choice {min-height:58px}
+}
+@media (max-width:365px) {
+  #paper {padding:10px;gap:8px}
+  #paper nav {padding-top:5px}
+  #text {font-size:13px}
+  #title {font-size:22px}
+  .choice span {font-size:13px}
+}

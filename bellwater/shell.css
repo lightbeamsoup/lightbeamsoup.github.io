@@ -1,0 +1,57 @@
+body {
+  padding: max(0px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+  min-height:100dvh;
+  background:radial-gradient(ellipse at 30% 0%,#254f49 0%,#13373b 42%,transparent 86%),
+    repeating-linear-gradient(120deg,#15303a30 0 1px,transparent 1px 12px),#0a1c21;
+}
+main {width:min(100%,1240px);margin:auto;padding:0}
+header {height:60px;width:100%;margin:0 auto;gap:clamp(8px,1.6vw,22px);padding:0 3px;justify-content:flex-start}
+.crest {margin-right:auto;gap:8px}
+.crest img {width:36px;height:36px}
+.crest h1 {font-size:clamp(22px,3.6vw,32px)}
+.where {display:flex;align-items:center;gap:clamp(8px,2vw,28px);margin-right:clamp(2px,1.2vw,18px)}
+.where a {position:relative;line-height:44px;color:#cae0d9;font-size:15px;font-weight:550;text-decoration:none;padding:0 4px}
+.where a[aria-current] {color:#ffe0a2}
+.where a[aria-current]:after {position:absolute;content:"";height:2px;inset:auto 1px 3px;background:var(--gold)}
+.where a:hover {color:white}
+.where a:focus-visible {outline:2px solid var(--gold)}
+#help {border-left:1px solid #f6d49544;padding-left:clamp(8px,2vw,22px);color:#f9eed5}
+#screen {min-width:44px;color:#f2cf95}
+#screen svg {width:20px;height:20px}
+#screen:hover {color:white}
+#guide {margin-right:28px}
+dialog {border:1px solid #dcc08a}
+footer {margin:10px 3px}
+@media(orientation:landscape) and (max-height:520px) {
+  body {align-items:start;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+  header {height:44px}
+  .crest img {width:26px;height:26px}
+  .crest h1 {font-size:22px}
+  .where a,#help {font-size:13px}
+  #help {gap:6px}
+  #help svg {width:17px}
+  footer {display:none}
+  .where a[aria-current]:after {bottom:5px}
+}
+@media(max-width:600px){
+  header {height:48px;gap:6px;padding:0}
+  .crest {gap:4px}
+  .crest img {width:26px;height:26px}
+  .crest h1 {font-size:21px}
+  #help {font-size:0;gap:0;padding:0;border:none;width:40px}
+  #screen {min-width:38px}
+  .where {gap:7px;margin-right:0}
+  .where a {padding:0;font-size:13px}
+  body {padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right))}
+}
+@media(max-width:365px){
+  .crest img {display:none}
+  .crest h1 {font-size:18px}
+  .where a {font-size:12px}
+  .where {gap:6px}
+  #screen {min-width:32px}
+  #help {width:31px}
+}

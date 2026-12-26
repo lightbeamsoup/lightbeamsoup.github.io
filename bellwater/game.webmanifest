@@ -1,0 +1,11 @@
+{
+  "name": "Bellwater · The Reclamation Guild",
+  "short_name": "Bellwater",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#10282b",
+  "background_color": "#0c1f25",
+  "icons": [{"src":"./bell.svg","sizes":"any","type":"image/svg+xml"}]
+}
