@@ -1,0 +1,78 @@
+#visit {color:#ffdc9c;padding:0 10px;min-height:36px;border:1px solid #f7de9555;border-radius:8px}
+#visit:hover {background:#24534c}
+#visit svg {height:18px}
+#orders #journey {justify-content:flex-start}
+#stores {border-bottom:1px solid #d2c094;justify-content:space-between;gap:6px;min-height:0;padding:0 0 15px;margin-bottom:18px;font-size:15px}
+#stores span {display:flex;align-items:center;gap:5px}
+#stores small {font-weight:500;font-size:13px}
+#stores svg {color:#95642d;width:22px;height:22px}
+#stores .bells {color:#165344}
+#stores .bells svg {fill:#f9d280}
+#task {margin-block:auto}
+#task .eyebrow {color:#8d4720}
+#task .option {padding:11px 14px}
+#task .option svg {width:24px;height:24px}
+#task .option .chance {font-size:15px;margin-left:auto;font-weight:700;white-space:nowrap}
+#task .compact {margin-top:12px;gap:7px}
+#task .compact .option {padding-block:8px}
+#task .secondary {justify-content:center;color:#1c6251;border:1px solid #97784777}
+#task .secondary svg {width:20px;height:20px}
+#task .secondary span {font-size:14px}
+#task .secondary small {text-align:left}
+#task .option:disabled {opacity:1}
+#orders p {white-space:pre-line}
+#orders #task .scout {display:flex;align-items:center}
+#journal div p {font-size:14px}
+#journal b {color:#87501e}
+#log section {border-top:1px solid #d3c29a;margin-top:14px}
+#log section h3 {margin-top:12px}
+#log p {white-space:pre-line}
+.town.visiting #orders {display:none}
+#stage.visiting {grid-template-columns:minmax(0,1fr);max-width:min(100%,calc((100dvh - 262px)*2.134));margin:auto}
+.visiting #legend {text-align:center}
+.visiting #story {max-width:78ch}
+.visiting #arena #markers button {width:15%;height:34%}
+#log .nextjob {padding:10px 12px;background:#e4ebd8;border-radius:7px;color:#194936}
+#task .muted {font-size:13px;color:#626447}
+@media(max-width:1030px),(max-height:650px){
+  #stores {font-size:14px;padding-bottom:10px;margin-bottom:12px;gap:4px}
+  #stores small {font-size:11px}
+  #stores svg {width:18px;height:18px}
+  #task .option {padding:9px 10px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #stores {font-size:13px;padding-bottom:7px;margin-bottom:8px}
+  #stores span {gap:3px}
+  #stores svg {width:16px;height:16px}
+  #task .option {padding:7px 9px}
+  #task .option svg {width:19px;height:19px}
+  #task .compact {margin-top:6px;gap:5px}
+  #task .compact .option {padding-block:4px}
+  #stage.visiting {max-width:min(100%,calc((100dvh - 152px)*2.134))}
+  #stage.visiting #view {width:100%}
+  #stage.town #place {padding-block:2px}
+  #task .compact .option small {font-size:11px}
+}
+@media(orientation:landscape) and (max-height:375px),(max-width:780px) and (orientation:landscape){
+  #stores {font-size:12px;padding-bottom:5px;margin-bottom:5px}
+  #task .option {padding:5px 7px}
+  #task .option span {font-size:13px}
+  #task .option svg {width:17px;height:17px}
+  #task .option small {font-size:11px}
+  #task .compact .option {padding:2px 6px}
+  #task .compact {gap:3px}
+  #orders #task h2 {font-size:20px}
+  #orders #task p {font-size:11.5px}
+  #stores small {font-size:10px}
+}
+@media(orientation:portrait),(max-width:545px) {
+  #stage.visiting {max-width:100%}
+  #stores {margin-bottom:9px;padding-bottom:7px}
+  #task .option {min-height:52px}
+  #task h2 {font-size:23px}
+  #task p {font-size:13px}
+}
+@media(max-height:355px) and (orientation:landscape){
+  .town #journey:has(.compact) #stores {display:none}
+  #task .compact .option {min-height:42px}
+}

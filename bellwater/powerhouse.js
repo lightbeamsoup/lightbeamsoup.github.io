@@ -1,9 +1,11 @@
+import {loadTown,saveTown,move} from './campaign.js';
 import {makeHall} from './clash.js';
 import {portrait,paintRelic} from './relics.js';
 import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js';
 
 const $=id=>document.getElementById(id);
-const key='bellwater.powerhouse.1';
+const mission=loadTown().tunnel;
+const key=mission?'bellwater.powerhouse.story.1':'bellwater.powerhouse.1';
 const hall=makeHall($('hall'));
 const guide=document.querySelector('dialog');
 const gearIcon=$('gearBar').querySelector('canvas');
@@ -140,6 +142,8 @@ function update(){
 }
 function renderReport(){
   const on=s.end==='power',captained=!!beforeCaptain;
+  const town=loadTown();
+  if(on&&mission&&move(town,'power')&&!saveTown(town))$('saved').textContent='Town progress could not be saved';
   const data={
     fork:['Echoes fired',s.gearHits],
     shield:['Hits reflected',s.gearHits],
@@ -156,11 +160,12 @@ function renderReport(){
     b.onclick=onClick;if(primary)b.className='primary';
     $('again').append(b);
   };
+  if(on&&mission)button('town','Return to Bellwater',()=>location.href='./',true);
   if(captained)button('undo','Undo handoff',()=>{
     restore(beforeCaptain);beforeCaptain=null;hall.clear();partial=0;save();show();
-  },true);
-  button('choose',on?'Try another relic':'Change equipment',()=>newGame(s.gear,true),!captained);
-  if(!captained)button('retry','Retry the same wave',()=>newGame(s.gear,false,s.seed));
+  },!(on&&mission));
+  button('choose',on?'Try another relic':'Change equipment',()=>newGame(s.gear,true),!captained&&!(on&&mission));
+  if(!captained&&!(on&&mission))button('retry','Retry the same wave',()=>newGame(s.gear,false,s.seed));
 }
 function show(){
   $('stage').dataset.mode=mode;

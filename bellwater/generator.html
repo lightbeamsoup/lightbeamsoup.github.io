@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bellwater · Protect Tess</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10282b">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="game.webmanifest">
+  <link rel="icon" href="bell.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shell.css?v=4">
+  <link rel="stylesheet" href="powerhouse.css">
+  <script type="module" src="shell.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
+      <div class="where"><a href="./">Town</a><a href="./belfry.html">Belfry</a><a href="./generator.html" aria-current="page">Generator</a></div>
+      <button id="help" aria-label="Field guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Field guide</button>
+      <button id="screen" aria-label="Full screen"></button>
+    </header>
+    <div id="stage" data-mode="kit">
+      <div id="battlefield">
+        <div id="meters">
+          <div class="meter">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 3 9 0 12 7c4-7 15-4 9 5Z" fill="currentColor"/></svg>Tess <strong id="health">28 / 28</strong></div>
+            <progress id="life" value="28" max="28" aria-label="Tess's health"></progress>
+          </div>
+          <div class="meter">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h7l-1 9L21 9h-8Z" fill="currentColor"/></svg><span id="repair">Generator</span> <strong id="percent">0%</strong></div>
+            <progress id="work" value="0" max="420" aria-label="Generator repair"></progress>
+          </div>
+          <button id="pause" hidden>Pause</button>
+        </div>
+        <div id="arena">
+          <canvas width="384" height="180" id="hall" role="img" aria-label="Tess works at the generator as Mara and Orin face an iron hound and an arc wisp."></canvas>
+          <button data-target="hound" aria-label="Focus the iron hound" disabled></button>
+          <button data-target="wisp" aria-label="Focus the arc wisp" disabled></button>
+          <div id="notice" hidden></div>
+        </div>
+        <div id="legend">
+          <div id="objective"><div class="eyebrow">Expedition II · The riverworks</div><h2>Protect Tess</h2></div>
+          <div id="opponents" hidden></div>
+        </div>
+      </div>
+      <section id="orders" aria-label="Crew orders">
+        <div id="kit">
+          <div class="eyebrow">Reclamation Guild</div>
+          <h2>Choose one relic</h2>
+          <p>Keep Tess safe until the generator runs. Mara and Orin attack on their own. You time their abilities.</p>
+          <div id="relics" role="group" aria-label="Expedition equipment"></div>
+          <button id="begin" class="primary">Start defense <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <div id="fight" hidden>
+          <div id="gearBar"><canvas width="32" height="32" aria-hidden="true"></canvas><div><b></b><span></span></div></div>
+          <div id="crew"></div>
+          <button data-order="handoff" class="primary" id="handoff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 4 12l8 11 8-11zM12 7v10m-4-5h8M1 8v8m22-8v8"/></svg>Let Mara finish</button>
+        </div>
+        <div id="report" hidden>
+          <div id="outcome" aria-live="polite"></div>
+          <div id="results"></div>
+          <div id="again"></div>
+        </div>
+      </section>
+    </div>
+    <footer><span id="saved">Saves on this device</span><span id="tip">Landscape recommended · Pause anytime</span></footer>
+    <span id="alerts" class="sr" aria-live="polite"></span>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog"><button aria-label="Close field guide" autofocus>×</button></form>
+    <div class="eyebrow">Mara’s field guide</div>
+    <h2 id="guide">Protect the engineer</h2>
+    <p>Tess needs 42 seconds of work to restart the generator. Keep her health above zero until it reaches 100%. The crew retreats safely if she falls.</p>
+    <h3>Pick a target</h3>
+    <p>Tap an enemy or its name to focus both heroes’ automatic attacks. When it falls, they switch targets. More machines keep coming.</p>
+    <p>The <strong>iron hound</strong> bites for 7–9 damage. The <strong>arc wisp</strong> hits for 4–5 and stops repairs for 1.5 seconds. Watch their countdowns.</p>
+    <h3>Time each hero’s next move</h3>
+    <p>Each hero rests for 7.2 seconds after using either ability. Their basic attacks continue. You can pause and use ready abilities while time stands still.</p>
+    <p><strong>Mara</strong> hits both enemies with Arc or heals Tess. <strong>Orin</strong> harpoons your target to hurt it and delay its strike, or guards Tess against every attack for 3 seconds.</p>
+    <h3>Need to step away?</h3>
+    <p>Leaving the tab pauses the fight. <strong>Let Mara finish</strong> resolves the rest immediately using your gear, health and cooldowns. You can undo the handoff, even after a retreat.</p>
+    <p class="keys">Keyboard · Space pauses, 1 and 2 choose targets. Q, W, A and S use abilities in reading order.</p>
+    <form method="dialog"><button class="solid">Back to the riverworks</button></form>
+  </dialog>
+  <script type="module" src="powerhouse.js?v=4"></script>
+</body>
+</html>

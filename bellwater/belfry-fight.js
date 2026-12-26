@@ -5,12 +5,9 @@ export {RECOVERY, FULL};
 export const skills={...crewSkills,mend:{...crewSkills.mend,effect:'Heal skiff for 7'}};
 export const targets=['clamp','wisp'];
 export const names={clamp:'Bell clamp',wisp:'Bell wisp'};
-export const finds={
-  rune:{title:'Stone rune',action:'Trace the rune',detail:'Mara’s Arc echoes for 3 more damage.',story:'A tap on the steps rings twice. Mara copies the rune onto her staff.'},
-  chain:{title:'Ferry chain',action:'Rig the chain',detail:'Orin’s Guard reflects hits into the clamp.',story:'The ferry chain runs through the clamp. Orin can turn the force of a blow back on it.'},
-  sign:{title:'Name learned',action:'Read the sign',detail:'Learn the keeper’s name to call him.',story:'“Pipkin, keeper of the crossing.” Call his name in battle to turn his next strike against the clamp.'}
-};
-export const gearTypes=['rune','chain'];
+export const gearTypes=['rune','chain','crew'];
+export const approaches=['standard','rush','chime'];
+export const WISP_DELAY=90;
 const CLAMP=76;
 const WISP=13;
 const random=(s,n)=>{
@@ -22,13 +19,18 @@ function windUp(s,id){
   e.wait=id==='clamp'?48+random(s,17):42+random(s,13);
   e.power=id==='clamp'?7+random(s,3):3+random(s,2);
 }
-export function begin(gear,known,seed){
-  if(!gearTypes.includes(gear)||typeof known!=='boolean'||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid approach');
-  const s={gear,known,seed,rng:seed,time:0,hp:FULL,focus:'clamp',mara:0,orin:0,
+export function begin(gear,known,seed,approach='standard'){
+  if(!approaches.includes(approach)||!gearTypes.includes(gear)||typeof known!=='boolean'||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid approach');
+  const s={gear,known,seed,approach,turnsLeft:0,rng:seed,time:0,hp:FULL,focus:'clamp',mara:0,orin:0,
     guard:0,echo:0,shot:10,shooter:'mara',called:false,turning:false,end:null,
     blocks:0,heals:0,kills:0,gearDamage:0,callDamage:0,
     foes:{clamp:{hp:CLAMP,max:CLAMP},wisp:{hp:WISP,max:WISP,respawn:0}}};
   for(const id of targets)windUp(s,id);
+  // A boat that rides the ebb reaches the bell before the wisp.
+  if(approach==='rush'){
+    s.foes.wisp.hp=0;
+    s.foes.wisp.respawn=WISP_DELAY;
+  }
   return s;
 }
 function hit(s,id,amount,source,fx) {
@@ -47,7 +49,7 @@ function hit(s,id,amount,source,fx) {
   }else{
     // No killing blow, automatic ending, or timed rescue window.
     s.end='choice';
-    s.turning=false;
+    s.turning=false;s.turnsLeft=0;
     s.known=true;
   }
 }
@@ -67,6 +69,7 @@ export function cast(s,cmd,fx=[]){
   // including while paused and while both heroes are recovering.
   if(cmd==='call'){
     s.called=s.turning=true;
+    s.turnsLeft=s.approach==='chime'?2:1;
     fx.push({type:'call'});
     return true;
   }
@@ -109,7 +112,7 @@ export function tick(s,fx=[]){
     if(!e.hp||--e.wait>0)continue;
     const n=e.power;
     if(id==='clamp'&&s.turning){
-      s.turning=false;
+      s.turning=--s.turnsLeft>0;
       hit(s,'clamp',n,'call',fx);
     }else if(s.guard){
       s.blocks+=n;
@@ -130,9 +133,9 @@ export function tick(s,fx=[]){
   }
   if(s.guard)s.guard--;
 }
-export function replay(gear,known,seed,time,orders){
+export function replay(gear,known,seed,time,orders,approach='standard'){
   if(!Number.isInteger(time)||time<0||time>3600||!Array.isArray(orders)||orders.length>8000)throw Error('Invalid battle');
-  const s=begin(gear,known,seed);
+  const s=begin(gear,known,seed,approach);
   let i=0;
   while(true){
     while(i<orders.length&&orders[i]?.[0]===s.time){
@@ -150,6 +153,12 @@ export function replay(gear,known,seed,time,orders){
 export function captain(s,order){
   const {clamp,wisp}=s.foes;
   if(s.end)return;
+  // On a charted passage Mara knows when to give the signal.
+  // Keep the previous combat experiment's captain behavior for old fights.
+  if(s.approach!=='standard'&&!s.called&&!s.guard&&clamp.wait<=12){
+    if(!s.known)order('read');
+    order('call');
+  }
   if(!s.mara){
     if(s.hp<=12&&clamp.hp>8)order('mend');
     else order('arc');

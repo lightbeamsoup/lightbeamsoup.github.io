@@ -82,7 +82,7 @@ test('only the rune echoes Arc, and only the chain reflects blocked hits into th
     assert.equal(s.hp, FULL);
     assert.equal(s.blocks, amount);
     assert.equal(s.guard, 0);
-    assert.equal(s.gearDamage, gear === 'chain' ? amount : 6);
+    assert.equal(s.gearDamage, gear === 'chain' ? amount : gear === 'rune' ? 6 : 0);
     assert.equal(events.some(e => e.type === 'repair'), false);
     assert.equal(wisp.hp, wisp.max - (gear === 'rune' ? 7 : 4));
   }

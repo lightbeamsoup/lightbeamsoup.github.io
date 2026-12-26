@@ -55,3 +55,28 @@ footer {margin:10px 3px}
   #screen {min-width:32px}
   #help {width:31px}
 }
+@media (max-width:670px){
+  header {gap:6px;padding:0}
+  #help {font-size:0;gap:0;padding:0;border:none;width:36px}
+  .where {gap:8px}
+  .where a {font-size:13px;padding:0}
+}
+@media (max-width:440px){
+  .crest img {display:none}
+  .crest h1 {font-size:19px}
+  .where {gap:7px}
+  .where a {font-size:12px}
+  #screen,#help {min-width:32px;width:32px}
+}
+@media(max-width:365px){
+  .where {gap:5px}
+  header {gap:3px}
+  .crest h1 {font-size:16px}
+  #help,#screen {width:28px;min-width:28px}
+}
+/* When a campaign debrief has three actions, leave the lower two side by side. */
+#stage #again:has(#town) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#stage #again #town {grid-column:1/-1}
+@media(orientation:landscape) and (max-height:420px){
+  #stage #again:has(#town) button:not(#town) {font-size:12px}
+}

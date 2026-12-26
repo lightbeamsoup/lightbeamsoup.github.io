@@ -1,22 +1,22 @@
+import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
+import {makeJourney} from './journey.js';
+import {loadTown,saveTown,move} from './campaign.js';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
 import {replay as oldBelfry} from './rules.js';
-import {skills,targets as types,names as enemyName,finds,gearTypes,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js';
+import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=4';
 
 const $=id=>document.getElementById(id);
-const key='bellwater.belfry.3';
+const key='bellwater.belfry.4';
 const hall=makeScene($('hall'));
 const landing=makeLanding($('hall'));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const guide=document.querySelector('dialog');
-const initialStory=$('story').textContent;
+const journey=makeJourney($('hall'),travel);
 const initialPicture=$('hall').getAttribute('aria-label');
 const seconds=t=>(t/10).toFixed(1)+'s';
 const vectors={
-  rune:'M12 1 4 12l8 11 8-11zM12 7v10m-4-5h8M1 8v8m22-8v8',
-  chain:'M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3',
-  sign:'M11 8V3h2v5m-2 7v6h2v-6M2 8h17l3 3-3 4H2zM6 11.5h8',
   arc:'M15 2 5 14h6l-2 8 11-13h-7Z',
   mend:'M12 21 3 12C-3 3 9 0 12 7c4-7 15-4 9 5ZM9 12h6m-3-3v6',
   hook:'M3 21 20 4M12 6l9-3-3 9-2-4zM5 14l5 5',
@@ -26,40 +26,41 @@ const vectors={
 const svg=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+vectors[id]+'"/></svg>';
 const newSeed=()=>Math.floor(Math.random()*4294967296);
 const refs={};
-let mode='kit',gear=null,known=false,inspected=null;
+let mode='journey',gear=null,known=false,approach='standard',book=freshAtlas(),trip=startTrip();
+let sailing=false;
 let s,orders=[],beforeCaptain=null,outcome=null,paused=true;
 let previous=0,partial=0,painted=0,lastStatus='',fxUntil=0;
 
 function snapshot(){
-  return {gear,known,seed:s.seed,time:s.time,orders};
+  return {gear,known,approach,seed:s.seed,time:s.time,orders};
 }
 function recover(p){
-  return replay(p.gear,p.known,p.seed,p.time,p.orders);
+  return replay(p.gear,p.known,p.seed,p.time,p.orders,p.approach);
 }
 function restore(p){
   s=recover(p);
-  gear=p.gear;known=p.known;orders=p.orders;
+  gear=p.gear;known=p.known;orders=p.orders;approach=s.approach;
   paused=true;partial=0;
   mode=s.end==='choice'?'choice':s.end?'report':'fight';
 }
 function load(){
   try {
-    const data=JSON.parse(localStorage.getItem(key));
-    if(!data){
-      // Bring discoveries across from the turn-based experiment, not its turn clock.
-      const legacy=JSON.parse(localStorage.getItem('bellwater.belfry.2'));
-      const past=legacy&&oldBelfry(legacy.route,legacy.path);
-      if(past){
-        gear=legacy.route==='steps'?'rune':'chain';
-        known=past.sign;
+    let data=JSON.parse(localStorage.getItem(key));
+    if(data){
+      book=readAtlas(data.book);
+      trip=restoreTrip(book,data.trip);
+      if(data.mode==='journey')return;
+      const town=loadTown();
+      if(data.outcome&&town.orin&&!town.ending){trip=startTrip();return}
+    }else{
+      data=JSON.parse(localStorage.getItem('bellwater.belfry.3'));
+      if(!data){
+        const prev=JSON.parse(localStorage.getItem('bellwater.belfry.2'));
+        book.name=!!(prev&&oldBelfry(prev.route,prev.path)?.sign);
+        return;
       }
-      return;
-    }
-    if(data.mode==='kit'){
-      if(gearTypes.includes(data.gear))gear=data.gear;
-      known=data.known===true;
-      if(data.inspected===gear||(known&&data.inspected==='sign'))inspected=data.inspected;
-      return;
+      book.name=data.known===true||!!data.outcome;
+      if(data.mode==='kit'||data.outcome)return;
     }
     restore(data);
     if(mode==='choice'&&['keeper','lamp'].includes(data.outcome)){
@@ -71,55 +72,47 @@ function load(){
   } catch { $('saved').textContent='Some saved progress was unavailable' }
 }
 function save(){
-  const data=mode==='kit'?{mode,gear,known,inspected}:{...snapshot(),mode,beforeCaptain,outcome};
+  const data={mode,book,trip:trip.orders};
+  if(mode!=='journey')Object.assign(data,snapshot(),{beforeCaptain,outcome});
   try {
     localStorage.setItem(key,JSON.stringify(data));
     $('saved').textContent='Saved on this device';
   } catch { $('saved').textContent='Session only · Storage blocked' }
 }
-function newGame(preparing,seed=newSeed()){
-  if(!gear)return;
-  orders=[];beforeCaptain=null;outcome=null;inspected=null;
-  known=known||!!s?.known;
-  mode=preparing?'kit':'fight';
-  s=preparing?null:begin(gear,known,seed);
-  paused=preparing;partial=0;
-  previous=performance.now();
-  hall.clear();
+function quay(){
+  $('notebook').close();
+  book.name=book.name||!!s?.known;
+  s=null;mode='journey';trip=startTrip();
+  paused=true;beforeCaptain=outcome=null;orders=[];sailing=false;
+  hall.clear();save();show();
+}
+function startFight(seed=newSeed()){
+  orders=[];beforeCaptain=null;outcome=null;
+  mode='fight';
+  s=begin(gear,known,seed,approach);
+  paused=false;partial=0;previous=performance.now();
+  hall.clear();save();show();
+}
+function travel(cmd){
+  if(mode!=='journey'||sailing)return;
+  if((cmd==='fight'||cmd==='auto')&&trip.stage==='tower'){
+    ({gear,known,approach}=crossing(trip,book));
+    startFight();
+    if(cmd==='auto')handoff();
+    return;
+  }
+  if(!embark(trip,book,cmd))return;
+  sailing=!!sites[cmd]&&!still.matches;
   save();show();
-}
-function prepareKit(){
-  for(const [id,item] of Object.entries(finds)){
-    const b=document.createElement('button');
-    b.className='pick';b.dataset.find=id;
-    b.innerHTML=svg(id)+'<span><b>'+item.action+'</b><small>'+item.detail+'</small></span><i aria-hidden="true"></i>';
-    const tap=document.querySelector('[data-spot="'+id+'"]');
-    tap.innerHTML=svg(id);
-    tap.onclick=b.onclick=()=>{
-      if(mode!=='kit')return;
-      inspected=id;
-      if(id==='sign')known=true;
-      else gear=id;
-      save();show();
-    };
-    refs[id]={b,tap};
-    $('relics').append(b);
+  if(sailing){
+    const destination=trip;
+    setTimeout(()=>{
+      if(trip!==destination)return;
+      sailing=false;show();
+    },760);
   }
-  $('begin').onclick=()=>newGame(false);
 }
-function scout(){
-  $('begin').disabled=!gear;
-  $('story').textContent=inspected?finds[inspected].story:initialStory;
-  for(const id of Object.keys(finds)){
-    const marked=String(id===gear||id==='sign'&&known);
-    refs[id].b.setAttribute('aria-pressed',marked);
-    refs[id].tap.setAttribute('aria-pressed',marked);
-  }
-  const label=refs.sign.b;
-  label.querySelector('b').textContent=known?'Pipkin, keeper of the crossing':finds.sign.action;
-  label.querySelector('small').textContent=known?'Call Pipkin in battle to turn his claw.':finds.sign.detail;
-  $('tip').textContent='Tap the landmarks to explore · Switch freely before battle';
-}
+$('quay').onclick=quay;
 function prepareBattle(){
   for(const type of types){
     const b=document.createElement('button');
@@ -178,9 +171,9 @@ function update(){
   const voice=$('voice');
   const title=!s.known?'Read the sign':!s.called?'Call Pipkin':s.turning?'Pipkin heard you':'Pipkin answered';
   const detail=!s.known?'Pause to learn the keeper’s name':
-    !s.called?'Turn his next claw against the clamp':
-    s.turning?'His next claw will hit the clamp':s.callDamage+' damage · Bring him home after the fight';
-  if(voice.querySelector('b').textContent!==title){
+    !s.called?(approach==='chime'?'Turn his next two claws against the clamp':'Turn his next claw against the clamp'):
+    s.turning?(s.turnsLeft===2?'Two claws will hit the clamp':'His next claw will hit the clamp'):s.callDamage+' damage · Bring him home after the fight';
+  if(voice.querySelector('b').textContent!==title||voice.querySelector('small').textContent!==detail){
     voice.querySelector('b').textContent=title;
     voice.querySelector('small').textContent=detail;
     voice.disabled=s.called;
@@ -200,7 +193,7 @@ function update(){
     ref.b.classList.toggle('urgent',!!e.hp&&e.wait<=20&&!(id==='clamp'&&s.turning));
     ref.hp.value=e.hp;
     ref.num.textContent=e.hp+'/'+e.max;
-    ref.intent.textContent=!e.hp?'Returns in':id==='wisp'?'Weld +3 · −'+e.power:
+    ref.intent.textContent=!e.hp?(s.kills?'Returns in':'Arrives in'):id==='wisp'?'Weld +3 · −'+e.power:
       s.turning?'Ally · −'+e.power:'Claw · −'+e.power;
     ref.time.textContent=seconds(e.respawn||e.wait);
   }
@@ -220,7 +213,8 @@ function choose(){
   const missed=!known&&!orders.some(([,cmd])=>cmd==='read');
   $('story').textContent=missed?'The tide falls past the sign. “Pipkin, keeper of the crossing.”':
     s.called?'Pipkin taps the side of the skiff, matching the rhythm of your call.':'The sign reads “Pipkin, keeper of the crossing.” He’s listening.';
-  $('invitation').textContent='Pipkin offers you the brass ring. Orin eyes the waterline. “We can carry him or the ring. Your call.”';
+  const town=loadTown();
+  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Both choices recover Tess’s gears. This first crossing shapes Bellwater.':'Pipkin offers you the brass ring. Orin eyes the waterline. “We can carry him or the ring. Your call.”';
   $('home').querySelector('b').textContent=s.called?'Bring Pipkin home':'Call Pipkin';
   $('home').querySelector('small').textContent=s.called?'Reopen the ferry crossing at Bellwater':'Bring the keeper home to Bellwater';
   $('takeBack').hidden=!beforeCaptain;
@@ -228,10 +222,17 @@ function choose(){
 }
 function land(id){
   if(mode!=='choice')return;
-  outcome=id;mode='report';save();show();
+  const town=loadTown();
+  if(move(town,id)&&!saveTown(town)){
+    $('invitation').textContent='Storage is full or unavailable. Allow browser storage and try your choice again.';
+    return;
+  }
+  outcome=id;mode='report';book.name=true;
+  save();show();
 }
 function renderReport(){
   const rescued=outcome==='keeper';
+  const town=loadTown();
   $('story').textContent=rescued?'At dusk, Pipkin takes up his old post. The first ferry in years noses out into the channel.':
     outcome?'Nia lights the brass lamp. A second light blinks back from Pipkin’s tower.':
     'Orin rows clear of the tower. The crew and the keeper are safe.';
@@ -240,7 +241,8 @@ function renderReport(){
     outcome?'The ring fits the old beacon. Nia draws a little gold star on her map of Bellwater.':
     'Time Guard just before the claw strikes. Block the wisp to stop it from repairing the clamp.';
   $('outcome').innerHTML='<div class="eyebrow">'+(beforeCaptain?'Mara’s report':'Expedition')+' · '+seconds(s.time)+'</div><h2 tabindex="-1">'+title+'</h2><p>'+line+'</p>';
-  const facts=[[gear==='rune'?'Rune damage':'Chain damage',s.gearDamage],
+  const facts=[outcome&&town.ending?['Town · First bell',town.ending==='keeper'?'Pipkin':'Beacon']:
+    gear==='crew'?['Wisps defeated',s.kills]:[gear==='rune'?'Rune damage':'Chain damage',s.gearDamage],
     [s.called?'Pipkin’s damage':'Damage blocked',s.called?s.callDamage:s.blocks],
     ['Skiff health',s.hp+' / '+FULL]];
   $('results').innerHTML=facts.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
@@ -251,20 +253,22 @@ function renderReport(){
     $('again').append(b);
   };
   if(!outcome&&beforeCaptain)button('undo','Undo handoff',undoHandoff,true);
-  else if(!outcome)button('retry','Retry the fight',()=>newGame(false,s.seed),true);
-  button('choose','Explore again',()=>newGame(true),!!outcome);
-  if(outcome)button('reconsider','Revisit the choice',()=>{
+  else if(!outcome)button('retry','Retry the fight',()=>startFight(s.seed),true);
+  if(outcome)button('town','Return to Bellwater',()=>location.href='./',true);
+  button('choose',outcome?'Sail again':'Return to quay',quay);
+  if(outcome)button('reconsider',town.ending?'Preview other ending':'Revisit the choice',()=>{
     mode='choice';outcome=null;save();show();
   });
   $('tip').textContent='Landscape recommended · Pause anytime';
 }
 function draw(now){
-  if(outcome)landing(outcome,still.matches?0:now/1000);
-  else hall.draw(mode==='kit'?{gear,known,inspected}:s,now,mode==='fight');
+  if(mode==='journey')journey.draw(still.matches?0:now/1000);
+  else if(outcome)landing(outcome,still.matches?0:now/1000);
+  else hall.draw(s,now,mode==='fight');
 }
 function show(){
   $('stage').dataset.mode=mode;
-  for(const name of ['kit','fight','choice','report'])$(name).hidden=mode!==name;
+  for(const name of ['journey','fight','choice','report'])$(name).hidden=mode!==name;
   const battling=mode==='fight';
   $('notice').hidden=true;
   $('opponents').hidden=$('meters').hidden=!battling;
@@ -273,9 +277,12 @@ function show(){
   $('place').querySelector('.eyebrow').textContent=outcome?'Homecoming · Dusk':
     mode==='choice'?'The clamp breaks':mode==='report'?'Retreat':'Expedition I · Low tide';
   $('hall').setAttribute('aria-label',outcome?'Nia meets the crew and '+(outcome==='keeper'?'Pipkin':'the new lamp')+' at Bellwater Quay.':initialPicture);
-  for(const id of Object.keys(finds))refs[id].tap.hidden=mode!=='kit';
+  $('atlas').hidden=$('markers').hidden=mode!=='journey';
+  $('journey').inert=sailing;
+  $('markers').inert=sailing;
+  $('stage').classList.toggle('sailing',sailing);
   for(const id of types)refs[id].tap.hidden=!battling;
-  if(mode==='kit')scout();
+  if(mode==='journey')journey.render(trip,book,sailing);
   if(battling){
     prepareSkills();
     $('pause').classList.toggle('stopped',paused);
@@ -369,14 +376,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 window.addEventListener('pagehide',()=>pause(true));
 window.addEventListener('blur',()=>pause(true));
 document.addEventListener('keydown',e=>{
-  if(guide.open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(guide.open||$('notebook').open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   const cmd={KeyQ:'arc',KeyW:'mend',KeyA:'hook',KeyS:'guard',Digit1:'clamp',Digit2:'wisp'}[e.code];
   if(e.code==='Space'){e.preventDefault();pause(!paused)}
   if(e.code==='KeyC'){e.preventDefault();$('voice').click()}
   if(cmd){e.preventDefault();order(cmd)}
 });
-prepareKit();
 prepareBattle();
 load();
+if(new URLSearchParams(location.search).get('sail')==='again'){
+  if(outcome)quay();
+  history.replaceState(null,'',location.pathname);
+}
 show();
 requestAnimationFrame(frame);

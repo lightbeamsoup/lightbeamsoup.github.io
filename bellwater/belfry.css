@@ -1,25 +1,13 @@
 /* Reuse the riverworks crew panel. Frame the clickable scenery to the canvas. */
-#place {flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 24px;gap:5px;border-bottom:1px solid #dbc79373}
+#place {flex:1;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;gap:5px;border-bottom:1px solid #dbc79373}
 #place h2 {color:#fff0c9}
 #place .eyebrow {color:#efc581}
 #story {font:18px/1.42 Georgia,serif;max-width:54ch;text-wrap:pretty;color:#fceac9}
 #view {width:100%;margin:auto;position:relative;aspect-ratio:384/180}
 #arena [data-target=clamp] {left:37%;top:24%;width:26%;height:46%}
 #arena [data-target=wisp] {left:74%;top:31%;width:24%;height:42%}
-#arena [data-spot] {top:var(--y);left:var(--x);width:23%;height:56%;translate:-50% -65%;align-items:start;color:#ffdc90}
-#arena [data-spot=rune] {--x:16%;--y:39%}
-#arena [data-spot=chain] {--x:50%;--y:47%}
-#arena [data-spot=sign] {--x:80%;--y:53%}
-#arena [data-spot] svg {background:#0e2c32f2;border:2px solid currentColor;width:clamp(25px,3vw,40px);height:auto;border-radius:50%;padding:5px;box-shadow:0 3px 5px #11233199,0 0 14px #ffd7886b}
-#arena [data-spot][aria-pressed=true] svg {background:#acf4c9;color:#164841;border-color:#fff0ca}
-#arena [data-spot]:hover svg {background:#ffe4a4;color:#40391f}
 #orders .pick svg {width:28px;height:28px;color:#237360}
 #orders .pick b {font-weight:650}
-#orders .pick[data-find=sign] {background:#fff1c7;border-color:#c39044}
-#orders .pick[data-find=sign] svg {color:#944e10}
-#orders .pick[data-find=sign] i {border-radius:4px;border-color:#b38348}
-#orders .pick[data-find=sign][aria-pressed=true] {background:#ffebb8;box-shadow:0 0 0 1px #c68831 inset}
-#orders .pick[data-find=sign]:hover {background:#ffdf96}
 .voice {color:#422e18;background:linear-gradient(#ffe9aa,#fac977);border:1px solid #b57528;box-shadow:0 2px 0 #a9641b,inset 0 0 0 2px #fff5c280;border-radius:10px;padding:10px 13px;gap:12px;text-align:left;justify-content:flex-start}
 .voice b,.voice small {display:block;line-height:1.26}
 .voice b {font-size:18px}
@@ -49,7 +37,7 @@
   #orders .pick svg {width:22px;height:22px}
 }
 @media(orientation:landscape) and (max-height:560px){
-  #place {flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:4px;padding:5px 10px}
+  #place {flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding:5px 10px}
   #place .eyebrow {font-size:9px;letter-spacing:.06em}
   #place h2 {font-size:22px}
   #story {font:13px/1.3 system-ui,sans-serif;text-wrap:balance}
@@ -57,7 +45,6 @@
   #arena {--limit:max(115px,calc(100dvh - 161px - env(safe-area-inset-bottom)));max-height:var(--limit)}
   #stage:not([data-mode=fight]) #arena {--limit:max(115px,calc(100dvh - 141px - env(safe-area-inset-bottom)))}
   #view {width:min(100%,var(--limit)*384/180)}
-  #arena [data-spot] svg {width:25px;padding:3px}
   .voice {min-height:45px;padding:4px 9px;gap:9px}
   .voice svg {width:22px;height:22px}
   .voice b {font-size:15px}
@@ -86,14 +73,96 @@
   #crew {gap:3px}
 }
 @media (orientation:portrait),(max-width:545px){
-  #place {flex-direction:row-reverse;align-items:center;justify-content:space-between;padding:9px 11px}
+  #place {flex-direction:row;align-items:center;justify-content:space-between;padding:9px 11px}
   #place h2 {font-size:21px}
   #place .eyebrow {font-size:9px;letter-spacing:.035em}
   #story {font:13px/1.33 system-ui,sans-serif}
   #view {width:100%}
-  #arena [data-spot] svg {padding:3px}
   #choice h2 {font-size:24px}
 }
 @media(max-width:365px){
   #place .eyebrow {display:none}
+}
+#place h2 {margin-top:4px}
+#atlas {color:var(--warm);gap:7px;font-size:14px;white-space:nowrap}
+#atlas b {font-size:12px;letter-spacing:.02em;border:1px solid #c6be9270;border-radius:5px;padding:2px 6px;background:#0b26297d}
+#atlas:hover {color:white}
+#markers {position:absolute;inset:0;pointer-events:none}
+#arena #markers button {left:var(--x);top:var(--y);width:19%;height:45%;min-width:44px;min-height:44px;translate:-50% -50%;color:#ffebae;pointer-events:auto}
+#arena #markers .mapPin {translate:-50% -74%;align-items:end;padding-bottom:3%}
+#arena #markers .mapPin svg {width:clamp(25px,3.2vw,39px);height:auto;background:#123639;padding:5px;border-radius:50%;border:2px solid #ffdb81;box-shadow:0 2px 4px #0e273acc,0 0 14px #ffc065bd}
+#arena #markers .mapPin:hover svg {background:#276b5c}
+.glint svg {position:relative;top:-28%;width:clamp(20px,2.8vw,30px);height:auto;fill:#fffade;stroke:#a45c16;stroke-width:1;filter:drop-shadow(0 0 5px #ffcf62);animation:shine 1.9s ease-in-out infinite}
+.glint:nth-child(2) svg {animation-delay:-.7s}
+.glint:after {content:"";position:absolute;top:22%;left:50%;translate:-50% -50%;border-radius:50%;width:clamp(24px,3.3vw,35px);aspect-ratio:1;border:1px solid #fff0ae;box-shadow:0 0 12px #ffcc6570}
+.glint:hover:after {background:#fff6b333}
+@keyframes shine {50% {scale:.72;filter:drop-shadow(0 0 10px #ffe481)}}
+@media(prefers-reduced-motion:reduce){.glint svg {animation:none}}
+#actions {display:grid;gap:12px;margin-top:22px}
+#orders .option {justify-content:flex-start;gap:14px;border-radius:9px;text-align:left;padding:15px 16px;line-height:1.3}
+#orders .option svg {width:29px;height:29px}
+.option span {font-size:16px}
+.option small {font-size:13.5px;display:block;margin-top:4px;color:var(--muted);font-weight:450}
+.option.primary small {color:#d4f6e8}
+#orders .hint {color:#25584a;padding:0 4px;font-size:13px;border-top:1px solid #bda87573;border-radius:0;gap:8px}
+#orders .hint svg {width:18px;height:18px}
+#orders .hint span {font-size:14px}
+#instruction {color:#795120;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center}
+#hints {display:flex;gap:6px}
+#hints button {font-size:13px;color:var(--ink);background:#fffbf1;border:1px solid #d1bf9c;border-radius:7px;padding:2px 7px;flex:1}
+#notebook h3 {display:flex;align-items:center;gap:10px;font-size:19px}
+#notebook section {border-top:1px solid var(--rule);margin-top:15px}
+#notebook p {font-size:14px}
+#notebook .unseen {color:#675f4e;font-style:italic}
+#notebook #quay {width:100%;color:var(--pine)}
+#notebook form:not(:first-child) button {width:100%;margin-top:15px}
+.sailing #markers {display:none}
+.sailing #actions {opacity:.55}
+#again #reconsider,#again:has(#town) #choose {font-size:13px}
+#story {line-height:1.35}
+@media(max-width:1030px),(max-height:650px){
+  #actions {gap:9px;margin-top:14px}
+  #orders .option {padding:10px 11px;gap:10px}
+  #orders .option svg {width:22px;height:22px}
+  #orders .hint {padding:0}
+  .option span {font-size:15px}
+  .option small {font-size:13px;margin-top:2px}
+  #place h2 {font-size:23px}
+  #atlas {font-size:12px}
+  #story {font-size:15px}
+}
+@media(orientation:landscape) and (max-height:560px),(max-width:750px) {
+  #actions {gap:7px;margin-top:11px}
+  #place h2 {margin:0;font-size:21px}
+  #place .eyebrow {display:none}
+  #atlas {gap:5px;min-height:36px}
+  #atlas b {font-size:11px;padding:1px 4px}
+  #atlas svg {width:16px}
+  #orders .option {padding:7px 9px;gap:9px}
+  #orders .option svg {width:21px;height:21px}
+  .option span {font-size:14px}
+  .option small {font-size:12px}
+  #orders .hint {padding:0 4px;min-height:44px}
+  #story,#instruction {font-size:13px}
+  #passage {margin-bottom:4px}
+  #hints button {font-size:12px}
+  #orders .hint svg {width:16px;height:16px}
+}
+@media(orientation:landscape) and (max-width:805px),(max-height:355px),(max-width:400px) {
+  #story,#instruction {font-size:12px}
+  #place h2 {font-size:19px}
+  #actions {gap:5px;margin-top:7px}
+  #passage {display:none}
+  #orders .option {padding:6px 8px;gap:7px}
+  #orders .hint {padding:0}
+  .option small {font-size:11.5px}
+  #again #reconsider,#again:has(#town) #choose {font-size:11.5px}
+}
+@media(max-width:365px),(max-width:640px) and (orientation:landscape) {
+  #atlas span {display:none}
+  #place h2 {font-size:18px}
+}
+@media(orientation:landscape) and (max-height:355px) {
+  #stage[data-mode=journey] #arena {--limit:max(115px,calc(100dvh - 158px - env(safe-area-inset-bottom)))}
+  #stage[data-mode=journey] #place {padding-block:1px}
 }
