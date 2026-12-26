@@ -18,6 +18,11 @@ Illustrations and sprite sheets are original generated game art. Interface icons
 
 ## Midnight and forge rolls
 
-Existing closed shops due at 05:00 UTC use midnight of the same UTC date on their next read. The usual revision check guards settlement. Open days wait for the keeper. No inventory reroll or database migration is needed.
+Existing closed shops due at 05:00 UTC use the next midnight after that deadline on their next read. The usual revision check guards settlement. Open days wait for the keeper. No inventory reroll or database migration is needed.
 
 The Worker rolls quality once after validating the craft. Normal variation is uniform across −4 through +6, with a separate chance of +20 or −15. Each liberated route and order filled today adds 1 luck. Critical success starts at 6% and increases by 2 percentage points per luck. Failure starts at 6% and falls by 1 point per luck and craft rank to a 1% minimum. Careful work eliminates critical failures. Reforging protects the previous quality plus the victory bonus, capped at 100. The browser computes odds from the same quote without rolling.
+
+
+## Workbench and carryover
+
+A shop starts with four daily work points. Up to two unused points carry into the next open day, even after a longer absence. The total is capped at six, or seven after upgrading. Clearing Toll Bridge unlocks the improved workbench in the Forge. The one-time 150 gold purchase increases daily work by one immediately and permanently. Existing saves default to an ordinary bench with no carried points.

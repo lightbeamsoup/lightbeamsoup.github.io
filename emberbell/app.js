@@ -1,4 +1,4 @@
-import * as G from "./game.js?v=2";
+import * as G from "./game.js?v=3";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -258,12 +258,44 @@ function account(login = false) {
       });
     };
 }
+function workTotal() {
+  return G.dailyWork(s) + (s.banked || 0);
+}
+function tomorrowWork() {
+  const carry = Math.min(2, s.work);
+  const excess = s.work - carry;
+  return note(
+    "<strong>Tomorrow · " + (G.dailyWork(s) + carry) + " work</strong> (" +
+      G.dailyWork(s) + " daily + " + carry + " carried over)." +
+      (excess ? " You’ll lose " + excess + " unused " + (excess === 1 ? "point." : "points.") : ""),
+  );
+}
+function bench() {
+  const open = s.cleared >= 2;
+  return '<div class="paper bench">' + icon("Anvil", 24) +
+    '<div><strong>' + (s.workbench ? "Improved workbench" : "Village workbench") +
+    '</strong><small>' + G.dailyWork(s) + " daily + " + (s.banked || 0) + " carried over" +
+    (!open ? " · Upgrade after Toll Bridge" : "") + '</small></div>' +
+    (open && !s.workbench ? btn("Upgrade " + coin(150), workbenchOffer, "small", s.closed) : "") +
+    "</div>";
+}
+function workbenchOffer() {
+  show("Improved workbench", () =>
+    row(icon("Anvil", 34), tag("Tier II"), coin(150)) +
+    note("Permanently increase daily work from 4 to 5. You also get one extra point to spend today.") +
+    note("Carry up to 2 unused points into the next day for a maximum of 7.") +
+    (s.gold < 150 ? note("You need " + (150-s.gold) + " more gold.") :
+      note("You’ll have " + (s.gold-150) + " gold left.")) +
+    btn("Buy for " + coin(150), () => action({type:"upgrade"}), "wide", s.gold < 150 || s.closed) +
+    btn("Keep my gold", hide, "soft")
+  );
+}
 function render() {
   current = mainActions = [];
   game.innerHTML = `<header><div class="wrap">
     ${btn('<img src="assets/bell.svg" alt="">Emberbell', () => go(0), "brand")}
     <div class="stats">${btn(coin(s.gold), market, "flat", false, s.gold + " gold · Visit market")}
-    ${btn(icon("Zap") + s.work + "<span>/4</span>", skills, "flat work", false, s.work + " of 4 work · Skills")}</div>
+    ${btn(icon("Zap") + s.work + "<span>/" + workTotal() + "</span>", skills, "flat work", false, s.work + " of " + workTotal() + " work · Skills")}</div>
     ${btn(icon("CircleHelp", 21), guide, "flat help", false, "How to play")}
     ${btn(icon(name ? "CloudCheck" : "UserRound", 19) + "<span>" + esc(name || "Guest") + "</span>" + icon("ChevronDown", 15), () => account(), "profile", false, "Account · " + (name || "Guest"))}
   </div></header>
@@ -446,6 +478,7 @@ function forge() {
       "The forge",
       btn(icon("Sparkles", 16) + " Skills", skills, "small soft"),
     ) +
+    bench() +
     `<div class="paper tray">${Object.entries(s.mats)
       .filter(([, n], i) => n || i < 4 || (s.cleared >= 2 && i < 7))
       .map(([m, n]) => `<span>${M[m]} <b>${n}</b></span>`)
@@ -718,6 +751,7 @@ function skills() {
   show(
     "Shopkeeper skills",
     () =>
+      bench() +
       note(
         "Each craft, filled order or dismantle adds one practice. Craft ranks grant +5 quality each.",
       ) +
@@ -1001,13 +1035,8 @@ function closeDay(trips) {
       trips
         .map((t) => "<h3>" + routes[t.route].name + "</h3>" + rewards(t))
         .join("") +
-      note(
-        "You have " +
-          s.work +
-          " work left. Closing ends all actions until 00:00 UTC · " +
-          when(G.nextDawn(Date.now() + offset)) +
-          ". Unused work expires.",
-      ) +
+      tomorrowWork() +
+      note("Closing ends all actions until 00:00 UTC · " + when(G.nextDawn(Date.now() + offset)) + ".") +
       btn(trips.length ? "Send party & close" : "Rest & close", () =>
         action({ type: "close", trips }, () => {
           plans = [];
@@ -1021,6 +1050,7 @@ function dispatch() {
   show(
     "Shop closed",
     () =>
+      tomorrowWork() +
       note("Deliveries arrive at 00:00 UTC · " + when(s.dawn) + ".") +
       (!name
         ? btn(
@@ -1042,8 +1072,10 @@ function guide() {
   <h3>The first royal seal</h3>
   ${note("The king has claimed every forge but Emberbell. Rescue Neri, break the toll and arm your party to defeat the Bell Tower Warden. The first two tiers end at the coast.")}
   <h4>One day at a time</h4>
-  ${note("Start with the free Orchard Lane rescue. Spend four work on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
+  ${note("Start with the free Orchard Lane rescue. Spend work points on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
   ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
+  <h4>Work & upgrades</h4>
+  ${note("Each day starts with 4 work plus up to 2 unused points from the last day. Missing days never stacks extra work. After Toll Bridge, visit the Forge to buy an improved workbench for 150 gold. It adds 1 work immediately and raises your daily allowance to 5 permanently.")}
   <h4>Quality & skills</h4>
   ${note("Crafting starts at Q40. Add 5 per skill rank and 5 per previous make up to 15. Careful work and refinement add 10 each. Fine (60), Exceptional (80) and Masterwork (95) add 1, 2 and 3 power. Supplies instead gain strength.")}
   <h4>Luck at the forge</h4>

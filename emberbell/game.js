@@ -91,9 +91,10 @@ export function tomorrow(s) {
 function recruit(name) {
   return {name,xp:0,points:[0,0],gear:{weapon:null,coat:null,charm:null,supply:null}}
 }
+export const dailyWork = s => s.workbench ? 5 : 4
 export function create(now=Date.now()) {
   return {
-    version:1,created:now,day:1,gold:30,work:4,closed:false,dawn:0,
+    version:1,created:now,day:1,gold:30,work:4,workbench:false,banked:0,closed:false,dawn:0,
     mats:{iron:6,ashwood:4,linen:4,herb:2,cinder:0,silk:0,dew:0,stormglass:0},
     items:[],archive:[],nextId:1,shelf:[],heroes:[recruit('Asa')],
     orders:orders(1,false),refreshed:false,cleared:0,prep:routes.map(()=>0),trips:[],report:[],
@@ -397,10 +398,11 @@ function close(s,trips,now) {
   return 'Shop closed. Come back after dawn.'
 }
 export function settle(s,now=Date.now()) {
+  s.workbench??=false
+  s.banked??=0
   if(!s.closed) return false
-  // Existing dispatches were due at 05:00 UTC. Move those to that date's
-  // midnight, even when a player returns after several missed days.
-  if(s.dawn%dayMs===5*3600000) s.dawn-=5*3600000
+  // Legacy dispatches must never finish before the saved 05:00 deadline.
+  if(s.dawn%dayMs===5*3600000) s.dawn=nextDawn(s.dawn)
   if(now<s.dawn) return false
   s.report=[]
   for(const {id,rate} of s.shelf) {
@@ -418,7 +420,9 @@ export function settle(s,now=Date.now()) {
   add(s.mats,delivery)
   s.report.push('Village delivery · '+list(delivery))
   s.day++
-  s.work=4
+  s.banked=Math.min(2,s.work)
+  s.work=dailyWork(s)+s.banked
+  s.report.push('Work points · '+dailyWork(s)+' daily + '+s.banked+' banked')
   s.closed=false
   s.dawn=0
   s.shelf=[]
@@ -441,6 +445,14 @@ export function act(s,a,now=Date.now()) {
     if(['sell','dismantle'].includes(type)) check(!locked(s,id),locked(s,id))
   }
   switch(type) {
+    case 'upgrade':
+      check(!s.workbench,'Workbench already upgraded.')
+      check(s.cleared>=2,'Free Toll Bridge first.')
+      check(s.gold>=150,'You need 150 gold to upgrade the workbench.')
+      s.gold-=150
+      s.workbench=true
+      s.work++
+      return 'Workbench upgraded · +1 work point today and every dawn'
     case 'craft':
       return craft(s,a)
     case 'name': {

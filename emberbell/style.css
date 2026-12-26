@@ -1157,3 +1157,18 @@ body.busy dialog[open]:after {
 }
 .oddsbar i:first-child { background: #ac3d39; }
 .oddsbar i:last-child { background: #277158; }
+.bench {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 14px 18px;
+}
+.bench > svg { color: var(--ruby); }
+.bench > div { flex: 1 0 155px; }
+.bench button { flex: 0 1 auto; }
+.bench .coin { font-size: inherit; }
+@media (max-width: 490px) {
+  .bench button { width: 100%; }
+}

@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  act,branches,chances,create,grade,level,nextDawn,power,preview,price,quote,qualityOdds,
+  act,branches,chances,create,dailyWork,grade,level,nextDawn,power,preview,price,quote,qualityOdds,
   rank,recipes,routes,salvage,settle,tomorrow
 } from '../game.js'
 
@@ -129,27 +129,92 @@ test('daily reset at midnight UTC processes just one dawn even after missed days
   assert.equal(settle(saved,dawn+9*86400000),true)
   assert.equal(settle(saved,dawn+10*86400000),false)
   assert.equal(saved.day,2)
-  assert.equal(saved.work,4)
+  assert.equal(saved.work,6)
+  assert.equal(saved.banked,2)
   assert.equal(saved.gold,44)
   assert.equal(saved.archive[0].id,it.id)
 })
-test('legacy 05:00 saves convert to midnight without early or duplicate rewards',()=>{
+test('legacy 05:00 deadlines round up to the following midnight without early or duplicate rewards',()=>{
   const old=party()
   const midnight=Date.UTC(2026,0,2)
+  const due=Date.UTC(2026,0,3)
   act(old,{type:'close',trips:[]},start)
   old.dawn=midnight+5*3600000
+  delete old.banked
+  delete old.workbench
   const saved=structuredClone(old)
-  settle(saved,midnight-1)
-  assert.equal(saved.closed,true)
-  assert.equal(saved.day,1)
-  assert.deepEqual(saved.mats,old.mats)
-  assert.equal(saved.dawn,midnight)
-  assert.equal(settle(saved,midnight),true)
+  for(const now of [midnight-1,midnight,old.dawn,due-1]) {
+    assert.equal(settle(saved,now),false)
+    assert.equal(saved.dawn,due)
+    assert.equal(saved.closed,true)
+    assert.equal(saved.day,1)
+    assert.deepEqual(saved.mats,old.mats)
+    assert.equal(saved.banked,0)
+    assert.equal(saved.workbench,false)
+  }
+  assert.equal(settle(saved,due),true)
   assert.equal(saved.day,2)
-  assert.equal(settle(saved,midnight+5*3600000),false)
-  // Reloading a pre-migration save after 00:00 but before 05:00 is also due.
-  assert.equal(settle(old,midnight+1),true)
+  assert.equal(saved.work,6)
+  assert.equal(settle(saved,due+5*3600000),false)
+  assert.equal(settle(old,due+9*86400000),true)
   assert.deepEqual(old,saved)
+})
+test('existing open saves retain current work until dawn',()=>{
+  const s=create(start)
+  make(s,0)
+  delete s.workbench
+  delete s.banked
+  assert.equal(dailyWork(s),4)
+  assert.equal(settle(s,start+86400000),false)
+  assert.equal(s.workbench,false)
+  assert.equal(s.banked,0)
+  assert.equal(s.work,3)
+})
+test('spare work carries once per dawn, capped at two regardless of missed days or upgrade',()=>{
+  for(const workbench of [false,true]) {
+    for(const remaining of [0,1,2,3,4]) {
+      const s=party()
+      s.workbench=workbench
+      s.work=remaining
+      const allowance=workbench ? 5 : 4
+      const banked=Math.min(2,remaining)
+      assert.equal(dailyWork(s),allowance)
+      endDay(s)
+      assert.equal(s.banked,banked)
+      assert.equal(s.work,allowance+banked)
+      assert.ok(s.report.some(line=>line.includes(banked+' banked')))
+      endDay(s)
+      assert.equal(s.banked,2)
+      assert.equal(s.work,allowance+2)
+      s.work=0
+      endDay(s)
+      assert.equal(s.work,allowance)
+      assert.equal(s.banked,0)
+    }
+  }
+})
+test('one workbench upgrade after Toll Bridge grants a work point immediately and at every dawn',()=>{
+  const s=party()
+  const upgrade={type:'upgrade'}
+  s.gold=150
+  invalid(s,[upgrade])
+  s.cleared=2
+  s.gold=149
+  invalid(s,[upgrade])
+  s.gold=150
+  s.work=0
+  act(s,upgrade)
+  assert.equal(s.workbench,true)
+  assert.equal(s.gold,0)
+  assert.equal(s.work,1)
+  make(s,0)
+  s.gold=300
+  invalid(s,[upgrade])
+  endDay(s)
+  assert.equal(s.work,5)
+  invalid(s,[upgrade])
+  endDay(s)
+  assert.equal(s.work,7)
 })
 test('critical, ordinary and careful crafting match the quoted quality range',()=>{
   const plan=quote(create(start),0)

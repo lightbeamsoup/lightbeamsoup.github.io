@@ -130,6 +130,8 @@ test("settle a missed dawn exactly once, retain backup and reject stale action",
   const after=await call("state",{},a.token);
   assert.equal(after.state.closed,false);
   assert.equal(after.state.day,2);
+  assert.equal(after.state.banked,2);
+  assert.equal(after.state.work,6);
   assert.equal(after.revision,2);
   assert.deepEqual((await call("state",{},a.token)).state,after.state);
   assert.deepEqual(JSON.parse(sql.prepare("SELECT last_dawn_save FROM players").get().last_dawn_save),rest.state);
@@ -202,24 +204,34 @@ test("a guest's named weapon survives the bridge, account upgrade, reforging and
   assert.match(story.history.join(" "),/Orchard Lane.*Toll Bridge.*Reforged.*Dismantled/);
 });
 
-test("legacy closed shops settle on the new UTC boundary once across visits", async t => {
+test("legacy 05:00 saves settle once at the following midnight across visits", async t => {
   const {call,sql}=fixture();
   const midnight=Date.UTC(2026,4,7);
   t.mock.timers.enable({apis:["Date"],now:midnight-1});
   const a=await call("guest");
   const rest=await call("act",{...buy(0),action:{type:"close",trips:[]}},a.token);
   const old={...rest.state,dawn:midnight+5*3600000};
+  delete old.workbench;
+  delete old.banked;
   sql.prepare("UPDATE players SET save=?").run(JSON.stringify(old));
   const before=await call("state",{},a.token);
   assert.equal(before.state.day,1);
-  assert.equal(before.state.dawn,midnight);
+  assert.equal(before.state.dawn,midnight+86400000);
+  assert.equal(before.state.workbench,false);
+  assert.equal(before.state.banked,0);
   assert.equal(before.state.closed,true);
   assert.deepEqual(before.state.mats,old.mats);
+  t.mock.timers.tick(1);
+  assert.deepEqual((await call("state",{},a.token)).state,before.state);
+  t.mock.timers.tick(86400000-1);
+  assert.deepEqual((await call("state",{},a.token)).state,before.state);
   t.mock.timers.tick(1);
   const after=await call("state",{},a.token);
   assert.equal(after.state.day,2);
   assert.equal(after.state.closed,false);
   assert.equal(after.state.mats.iron,old.mats.iron+2);
+  assert.equal(after.state.banked,2);
+  assert.equal(after.state.work,6);
   t.mock.timers.tick(5*3600000);
   const later=await call("state",{},a.token);
   assert.equal(later.revision,after.revision);
@@ -239,4 +251,38 @@ test("a retry preserves the server's exact quality roll even when the client req
   assert.equal(retry.revision,first.revision);
   assert.deepEqual(retry.state,first.state);
   assert.deepEqual((await call("state",{},guest.token)).state,first.state);
+});
+
+test("upgrading an old D1 save is idempotent across requests, restores and missed days", async t => {
+  const {call,sql}=fixture();
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,23,59)});
+  const player=await call("guest");
+  const old={...player.state,gold:350,work:1,cleared:2};
+  delete old.workbench;
+  delete old.banked;
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(old));
+  const request={...buy(0),action:{type:"upgrade"}};
+  const first=await call("act",request,player.token);
+  assert.equal(first.status,200);
+  assert.equal(first.state.workbench,true);
+  assert.equal(first.state.work,2);
+  assert.equal(first.state.gold,200);
+  const retry=await call("act",request,player.token);
+  assert.deepEqual(retry.state,first.state);
+  assert.equal(retry.revision,1);
+  const again=await call("act",{...buy(1),action:{type:"upgrade"}},player.token);
+  assert.equal(again.status,400);
+  assert.deepEqual(JSON.parse(sql.prepare("SELECT save FROM players").get().save),first.state);
+  const rest=await call("act",{...buy(1),action:{type:"close",trips:[]}},player.token);
+  assert.equal(rest.status,200);
+  t.mock.timers.tick(8*86400000);
+  const after=await call("state",{},player.token);
+  assert.equal(after.revision,3);
+  assert.equal(after.state.day,2);
+  assert.equal(after.state.banked,2);
+  assert.equal(after.state.work,7);
+  assert.equal(after.state.workbench,true);
+  assert.equal(after.state.gold,200);
+  assert.deepEqual((await call("state",{},player.token)).state,after.state);
+  assert.deepEqual(JSON.parse(sql.prepare("SELECT last_dawn_save FROM players").get().last_dawn_save),rest.state);
 });
