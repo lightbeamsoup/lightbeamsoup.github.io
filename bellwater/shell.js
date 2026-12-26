@@ -1,5 +1,4 @@
-// Fullscreen and orientation locks need a gesture and vary by browser.
-// The layout remains playable if either capability is unavailable.
+// Fullscreen follows the current screen, including folds and rotation.
 const control = document.getElementById('screen');
 const page = document.documentElement;
 const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -18,10 +17,7 @@ document.addEventListener('webkitfullscreenchange',syncScreen);
 control.onclick=async()=>{
   try {
     if(fullscreen()) await exit.call(document);
-    else {
-      await enter.call(page);
-      await screen.orientation?.lock?.('landscape');
-    }
-  } catch { /* The browser controls orientation when locking is unsupported. */ }
+    else await enter.call(page);
+  } catch { /* Fullscreen can be disabled by the browser. */ }
   syncScreen();
 };

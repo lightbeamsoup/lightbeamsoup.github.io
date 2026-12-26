@@ -38,9 +38,17 @@ The three bells form one lasting project. Short jobs fill the role of daily ques
 | Let expertise remove familiar work. | Fen takes over a learned bench. A masterwork, a specialty and a signature item can all help without opening an inventory screen. |
 | Let the first train show the effects of rebuilding. | The ferry charter, district wiring and recovered map change the first service. Bookings determine who receives help. The journal preserves the trip for Industry. |
 
+## Playing on a tablet or folding phone
+
+Both ages use the available browser space, including when the device folds, rotates or enters full screen. Landscape remains the primary view. On a large tablet or an open phone, read the scene across the top and issue orders below. In a fight, the two heroes sit side by side. The keeper’s gold command and **Let Mara finish** stay separate. A very wide window puts orders beside the scene.
+
+The cover screen stacks the scene and orders vertically. Short portrait screens put abilities beside each hero’s name. Long reports and equipment lists can scroll. **Visit** gives the entire panel to the waterfront in either orientation.
+
+The artwork and tap targets scale together. When a long choice needs room, the scene can narrow to keep every target visible. Changing the layout leaves the current activity, equipment and save slots intact. Use **Pause** to stop time during a fight.
+
 ## Playable now · Age I, the three bells
 
-Begin in [Town](https://www.joshcodes.ai/bellwater/). [The Drowned Belfry](https://www.joshcodes.ai/bellwater/belfry.html) and [Generator](https://www.joshcodes.ai/bellwater/generator.html) also open directly. The game favors landscape, with a fallback for portrait screens. **Visit** puts away the orders panel to show the waterfront. The wheel, crew, restored bells, landing, lights and rail traffic reflect this town’s history. The journal tracks the current project.
+Begin in [Town](https://www.joshcodes.ai/bellwater/). [The Drowned Belfry](https://www.joshcodes.ai/bellwater/belfry.html) and [Generator](https://www.joshcodes.ai/bellwater/generator.html) also open directly. **Visit** puts away the orders panel to show the waterfront. The wheel, crew, restored bells, landing, lights and rail traffic reflect this town’s history. The journal tracks the current project.
 
 ### I · The river wakes
 

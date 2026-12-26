@@ -1,7 +1,8 @@
 /* Keep the illustrated quay in frame, even on short landscape screens. */
 .bw-gate {
-  width:min(100%,1060px);
-  margin:auto;
+  width:100%;
+  margin:8px auto;
+  align-self:stretch;
   display:grid;
   grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr);
   border:1px solid #cead76;
@@ -28,7 +29,7 @@
     repeating-linear-gradient(0deg,#56210003 0 1px,transparent 1px 4px),var(--wheat);
   color:var(--ink);color-scheme:light;
 }
-.bw-content {width:100%;overflow-wrap:anywhere}
+.bw-content {width:min(100%,460px);margin-inline:auto;overflow-wrap:anywhere}
 .bw-content h2 {font-size:clamp(26px,3.2vw,38px);margin-bottom:14px}
 .bw-content label,.bw-content p {font-size:15px;line-height:1.45;color:#3e514b}
 .bw-content p {white-space:pre-line}
@@ -56,7 +57,7 @@
   @keyframes bw-light {to{opacity:.3}}
 }
 @media(orientation:landscape) and (max-height:520px) {
-  .bw-gate {width:min(100%,max(600px,186dvh));margin:auto;align-self:center}
+  .bw-gate {width:min(100%,max(600px,220dvh));margin:4px auto}
   .bw-brand {padding:12px 0}
   .bw-brand h1 {font-size:clamp(32px,9vh,45px)}
   .bw-brand p {font-size:10px;letter-spacing:.12em}
@@ -65,14 +66,28 @@
   .bw-content label,.bw-content p,.bw-content #bw-message {font-size:14px}
   .bw-content .solid,.bw-content .bw-secondary {margin-top:9px;min-height:44px;padding:7px}
 }
-@media(orientation:portrait),(max-width:520px) {
-  .bw-gate {grid-template-columns:1fr;max-width:510px;margin:14px auto;align-self:center}
-  .bw-brand {padding:16px 0}
+/* A full-width quay needs 180 / 384 of the screen width plus room for the form. */
+@media(orientation:portrait),(max-width:520px),(min-width:560px) and (min-height:calc(46.875vw + 240px)) and (max-aspect-ratio:3/2) {
+  .bw-gate {grid-template-columns:minmax(0,1fr)}
+  .bw-brand {padding:clamp(8px,1.2dvh,22px) 0}
+  .bw-brand h1 {font-size:clamp(36px,min(14vw,6.8dvh),78px)}
+  .bw-brand img {width:clamp(40px,min(15vw,7dvh),80px)}
+  .bw-paper {padding:clamp(16px,3dvh,30px) 6vw}
+  /* Leave room for a password manager, with the action beside the field. */
+  @media(min-width:560px) and (orientation:landscape) {
+    .bw-content:has(form) {width:min(100%,720px)}
+    .bw-content h2 {margin-bottom:5px}
+    .bw-content form {display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);column-gap:12px}
+    .bw-content label,.bw-content #bw-message {grid-column:1/-1}
+    .bw-content .solid {margin-top:9px}
+    .bw-paper {padding-block:clamp(8px,1.5dvh,22px)}
+  }
+}
+@media(max-width:520px) {
   .bw-brand p {font-size:10px}
-  .bw-paper {padding:clamp(18px,6vw,30px)}
   .bw-content h2 {font-size:28px;margin-bottom:9px}
 }
-@media(orientation:landscape) and (max-height:285px) {
+@media(orientation:landscape) and (max-height:285px),(orientation:landscape) and (max-width:520px) and (max-height:410px) {
   .bw-river {display:none}
   .bw-gate {grid-template-columns:1fr;max-width:440px;margin:6px auto}
   .bw-paper {padding:12px 18px}
