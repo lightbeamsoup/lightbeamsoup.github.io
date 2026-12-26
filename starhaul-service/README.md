@@ -6,7 +6,11 @@ The static client lives at `/starhaul/` on joshcodes. Guests play a separate bro
 
 [Pilot economy over 60 days](SEASON2-BALANCE.md) · [NPC sales](MARKETS.md) · [Recovery and route tests](LOGISTICS.md) · [Colony defense](FRONTIER.md) · [Phase 3 discussion](PHASE-3.md)
 
-Returning pilots see a flight briefing on sign-in or page reload. It stays open until acknowledged. Acknowledgement belongs to that pilot and season across devices. Reopen it in **Log**. **Ranks → Season history** shows the last twelve seasons with final credits, mapped counts and aggregate colony and outpost counts. Private messages, credentials, cargo and sector coordinates stay out of this view. A full private game archive remains in D1 for each reset. Solo games use a separate Season 2 browser save and preserve the prior key.
+On sign-in or reload, one flight briefing lists unread releases. It stays open until the pilot selects **Got it**. Acknowledgements sync across devices for registered pilots. Solo flights remember them in the browser. Read previous releases in **Help → Update log** or reopen the briefing in **Log**.
+
+To announce a release, prepend a new entry in `starhaul/updates.js` with a higher three-part version, a title and changes. Refresh the browser asset cache keys for the module and its importers when publishing to Pages. This version is independent of `CLIENT_RELEASE`, the pilot save revision and the season number.
+
+**Ranks → Season history** shows the last twelve seasons with final credits, mapped counts and aggregate colony and outpost counts. Private messages, credentials, cargo and sector coordinates stay out of this view. A full private game archive remains in D1 for each reset. Solo games use a separate Season 2 browser save and preserve the prior key.
 
 The header shows credits, turns, hull, fighters, cargo and mines. The flight log dates the latest 60 actions. Routine notifications last eight seconds and important ones fifteen. Critical loss and attack alerts require dismissal.
 

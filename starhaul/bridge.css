@@ -162,18 +162,75 @@
   color: #edf2ff;
   margin: 0;
 }
-#brief .change {
+.release-notes h3 {
+  line-height: 1.5;
+  letter-spacing: 1.2px;
+  margin: 20px 0 10px;
+}
+.release-notes:first-child h3 {
+  margin-top: 0;
+}
+.release-notes h3 span {
+  display: inline-block;
+  border: 1px solid #315c64;
+  color: var(--mint);
+  background: #12303a;
+  padding: 3px 7px;
+  font: 13px var(--mono);
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 6px;
+}
+.release-notes .change {
   display: flex;
   gap: 15px;
-  padding-top: 15px;
-  margin-top: 15px;
+  padding-top: 12px;
+  margin-top: 12px;
   border-top: 1px solid #2a3348;
 }
-#brief .change img {
+.release-notes .change img {
   width: 36px;
   height: 36px;
   object-fit: contain;
   margin-top: 3px;
+}
+#manual .change p {
+  font-size: 14px;
+  margin: 3px 0 0;
+}
+.brief-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#brief footer .brief-actions button {
+  min-height: 44px;
+  padding: 6px;
+}
+#brief .brief-body:focus-visible {
+  outline: 1px solid #39718c;
+  outline-offset: -1px;
+}
+@media (max-width: 420px) {
+  .signal {
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+  .transmission h2 {
+    font-size: 16px;
+  }
+  .release-notes h3 {
+    font-size: 11px;
+    letter-spacing: .8px;
+  }
+  .release-notes .change {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+  .release-notes .change img {
+    width: 28px;
+    height: 28px;
+  }
 }
 #brief footer {
   padding: 12px 22px 18px;
@@ -282,7 +339,7 @@
   #brief .brief-body {
     padding: 15px;
   }
-  #brief .change {
+  .release-notes .change {
     gap: 11px;
   }
   .transmission {

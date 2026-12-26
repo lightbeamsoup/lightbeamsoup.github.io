@@ -1,4 +1,5 @@
-import { topics } from "./manual-topics.js?v=12";
+import { releases, releaseNotes } from "./updates.js?v=13";
+import { topics } from "./manual-topics.js?v=13";
 import { serviceDestination } from "./services.js?v=12";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
@@ -9,6 +10,7 @@ import { planetIcon } from "./creation.js";
 
 // Keep the shortcuts to navigation only. Looking something up should never spend a turn or credits.
 const guides = {
+  updates: ["emblem", "update updates log release notes versions changelog patch what’s new"],
   start: ["ship", "beginner tutorial basics start money", ["trade", "Open Trade"]],
   upgrades: [
     "map-yard",
@@ -153,8 +155,8 @@ function article(topic, state) {
   const extra = references[id];
   return `<article>
     <div class="manual-heading">${img(asset)}<h2 tabindex="-1">${title}</h2></div>
-    ${id === "ports" ? portDirectory(state) : state ? `<div class="manual-links">${actions.map((a, i) => shortcut(a, i === 0)).join("")}</div>` : ""}
-    ${sections.map(([heading, body]) => `<h3>${heading}</h3><p>${body}</p>`).join("")}
+    ${id === "updates" ? releaseNotes(releases) : id === "ports" ? portDirectory(state) : state ? `<div class="manual-links">${actions.map((a, i) => shortcut(a, i === 0)).join("")}</div>` : ""}
+    ${id === "updates" ? "" : sections.map(([heading, body]) => `<h3>${heading}</h3><p>${body}</p>`).join("")}
     ${
       extra
         ? `<h3>${id === "upgrades" ? "Ships before upgrades" : "Planet classes"}</h3>

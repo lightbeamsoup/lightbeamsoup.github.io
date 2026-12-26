@@ -1,3 +1,4 @@
+import { currentVersion, releaseNotes } from "./updates.js?v=13";
 import { img, button, num, money } from "./ui.js";
 import { icon } from "./icons.js";
 import { cargoCount, capacity, daily, ships } from "./game.js?v=12";
@@ -69,22 +70,25 @@ export function seasonHistory(seasons) {
   );
 }
 
-export function brief(state, solo) {
-  const change = (asset, heading, sub) =>
-    `<div class="change">${img(asset)}<div><b>${heading}</b><p>${sub}</p></div></div>`;
+export function brief(state, solo, entries, newSeason, review) {
+  const intro = solo
+    ? "Your solo flight saves in this browser. Earlier seasons use separate saves."
+    : "A new season starts at Haven. Your account and recovery codes carry over. Find past results in Ranks → Season history.";
   return `<div class="transmission">
- <div class="signal">${icon("radio", 16)} ${solo ? "Solo flight" : "Season " + state.season} · Flight briefing</div>
- <h2 id="brief-title">The open frontier</h2>
- </div>
- <div class="brief-body">
- <p>${solo ? "This flight uses a new local save. Your original solo save stays in this browser." : "All pilots start fresh at Haven. Your account and recovery codes carry over. Find past results in Ranks → Season history."}</p>
- ${change("map-hub", "Two star docks. 640 empty sectors.", "Find the second dock in deep space. Buy supplies at either dock or 12 military bases. Create planets to claim the frontier.")}
- ${change("turns", "Fly on turns alone", "Spend 1–3 turns per jump. Wormholes cost one extra turn. Your 96 turns renew at midnight UTC.")}
- ${change("fighters", "Fighters take the first hit", "Set your launch limit in Ship. Check fighter losses and hull damage before you fight or retreat.")}
- ${change("post-badge", "Set prices at your trading posts", "Passing NPCs can buy while you’re away. Check your private receipts and return to collect.")}
- ${change("class-temperate", "Build as many colonies as you like", "Keep your first 6,000 cr in daily collections, then 35% after administration. Fighter production is unaffected.")}
- ${change("pilot", "Longer messages and a new flight log", "Post up to 2,000 characters or send 4,000 in private mail. Reopen this briefing from Log.")}
- </div><footer><p role="alert" class="danger"></p>${button("clearBrief", "Acknowledge & close", "primary wide")}</footer>`;
+    <div class="signal">${icon("radio", 16)} ${solo ? "Solo flight" : "Season " + state.season} · ${review ? "Briefing" : "What’s new"}</div>
+    <h2 id="brief-title">Starhaul v${currentVersion}</h2>
+  </div>
+  <div class="brief-body" tabindex="0" role="region" aria-label="Release notes">
+    ${newSeason ? "<p>" + intro + "</p>" : ""}
+    ${releaseNotes(entries)}
+  </div>
+  <footer>
+    <p role="alert" class="danger"></p>
+    <div class="brief-actions">
+      ${button("updates", icon("scroll-text", 16) + "Update log", "secondary")}
+      ${button("clearBrief", review ? "Close" : "Got it", "primary")}
+    </div>
+  </footer>`;
 }
 
 // Routine confirmations queue in order. Critical events take precedence and

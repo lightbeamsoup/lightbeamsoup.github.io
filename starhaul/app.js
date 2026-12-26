@@ -1,11 +1,12 @@
+import { currentVersion, releases, unreadReleases } from "./updates.js?v=13";
 import { saleRoutes } from "./cargo.js?v=12";
 import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=12";
 import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=12";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=12";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=13";
 import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=12";
 import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=12";
-import { createManual } from "./manual.js?v=12";
+import { createManual } from "./manual.js?v=13";
 import {
   combatPanel,
   regionLine,
@@ -110,29 +111,36 @@ const bulletin = $("#brief");
 const { notify, clear: clearNotices } = notices($("#notice"));
 let seasons;
 bulletin.addEventListener("cancel", (e) => e.preventDefault());
+function briefingStatus() {
+  const briefed = token ? state.player.briefed === state.season : read("starhaul.brief.solo.2");
+  const seen = token ? state.player.updateSeen : read("starhaul.update.solo.2");
+  return { newSeason: !briefed, unread: unreadReleases(briefed, seen) };
+}
 function updateNotice(review = false) {
-  if (
-    bulletin.open ||
-    (!review && (token ? state.player.briefed === state.season : read("starhaul.brief.solo.2")))
-  )
-    return;
-  bulletin.innerHTML = brief(state, !token);
+  if (bulletin.open) return;
+  const { newSeason, unread } = briefingStatus();
+  if (!review && !unread.length) return;
+  bulletin.innerHTML = brief(state, !token, review ? releases : unread, newSeason, review);
   bulletin.showModal();
 }
 async function acknowledge() {
   if (!bulletin.open || busy) return;
-  const send = bulletin.querySelector("button");
+  if (!briefingStatus().unread.length) return bulletin.close();
+  const buttons = bulletin.querySelectorAll("button");
   busy = true;
-  send.disabled = true;
+  buttons.forEach((b) => (b.disabled = true));
   revision++;
   try {
-    if (token && state.player.briefed !== state.season) {
+    if (token) {
       state = await api("action", {
-        action: { type: "acknowledge", season: state.season },
+        action: { type: "acknowledge", season: state.season, update: currentVersion },
         version: state.version,
       });
       draw();
-    } else if (!token) save("starhaul.brief.solo.2", true);
+    } else {
+      save("starhaul.brief.solo.2", true);
+      save("starhaul.update.solo.2", currentVersion);
+    }
     bulletin.close();
   } catch (err) {
     if (err.status === 401) {
@@ -143,7 +151,7 @@ async function acknowledge() {
         "Couldn’t save your acknowledgement. Refresh and try again.";
   } finally {
     busy = false;
-    send.disabled = false;
+    buttons.forEach((b) => (b.disabled = false));
   }
 }
 let shipTab = "overview";
@@ -1011,6 +1019,7 @@ async function handle(command) {
   const [op, value] = command.split("-");
   const p = state.player;
   if (command === "clearBrief") return acknowledge();
+  if (command === "updates") return openGuide("updates", null);
   if (command === "briefing") return updateNotice(true);
   if (command === "history" && token) {
     show("history");

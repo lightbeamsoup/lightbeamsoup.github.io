@@ -1,3 +1,4 @@
+import { versionRank } from "../starhaul/version.js";
 import { control } from "./control.js";
 import { apply, view } from "../starhaul/game.js";
 import { GameError, digest, callsign, authenticate, recover, replaceCodes } from "./accounts.js";
@@ -123,6 +124,13 @@ async function act(db, hash, body) {
       // Per-pilot confirmation, including during a hostile encounter. Keep the
       // ordinary revision check to serialize it with a concurrent reset.
       if (action.season !== current.season) throw Error("The season changed. Reload your ship.");
+      // Legacy clients acknowledge only the season. A stale tab must
+      // never undo a newer release already read on another device.
+      if (action.update !== undefined) {
+        const rank = versionRank(action.update);
+        if (!rank) throw Error("Invalid update version.");
+        if (rank > versionRank(player.updateSeen)) player.updateSeen = action.update;
+      }
       player.briefed = current.season;
     } else apply(player, world, action, now, current.name, JSON.parse(pilots.roster));
   } catch (error) {

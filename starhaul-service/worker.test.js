@@ -1147,6 +1147,41 @@ test("a last stand cannot be forced or replayed and the yard charges for a lost 
   assert.deepEqual(saved.player.wrecks, []);
 });
 
+test("update acknowledgements stay private, persist across devices and never roll back a pilot", async (t) => {
+  const { ok, send } = service(t);
+  const pilot = await ok("/register", account);
+  const other = await ok("/register", { ...account, name: "Orion" });
+  const loaded = await ok("/action", buy(pilot), pilot.token);
+  const receipt = (state, update) => ({
+    version: state.version,
+    action: { type: "acknowledge", season: state.season, update },
+  });
+  const legacy = await ok("/action", receipt(loaded), pilot.token);
+  assert.equal(legacy.player.updateSeen, undefined);
+  for (const invalid of [null, true, 2, {}, ["2.2.0"], "", "2.2", "2.-1.0", "2.2.0 extra"]) {
+    assert.equal((await send("/action", receipt(legacy, invalid), pilot.token)).status, 400);
+  }
+  const first = receipt(legacy, "2.2.0");
+  const noted = await ok("/action", first, pilot.token);
+  assert.deepEqual(noted.player, { ...loaded.player, briefed: loaded.season, updateSeen: "2.2.0" });
+  assert.equal(noted.turns, loaded.turns);
+  assert.equal((await send("/action", first, pilot.token)).status, 409);
+  const secondDevice = await ok("/login", account);
+  assert.deepEqual(secondDevice.player, noted.player);
+  const privateView = await ok("/state", undefined, other.token);
+  assert.doesNotMatch(JSON.stringify(privateView), /"updateSeen"/);
+
+  const newer = await ok("/action", receipt(secondDevice, "2.3.0"), secondDevice.token);
+  assert.equal(newer.player.updateSeen, "2.3.0");
+  const older = await ok("/action", receipt(newer, "2.2.0"), pilot.token);
+  const seasonOnly = await ok("/action", receipt(older), pilot.token);
+  assert.deepEqual(older.player, newer.player);
+  assert.deepEqual(seasonOnly.player, newer.player);
+  assert.equal(seasonOnly.turns, loaded.turns);
+  const minorTen = await ok("/action", receipt(seasonOnly, "2.10.0"), pilot.token);
+  assert.equal(minorTen.player.updateSeen, "2.10.0");
+});
+
 test("season change archives results privately, preserves login and codes, requires each pilot to explicitly acknowledge once", async (t) => {
   const { db, ok, send, env } = service(t);
   const a = await ok("/register", account),

@@ -1,3 +1,5 @@
+import { currentVersion, releases } from "./updates.js?v=13";
+
 export const topics = [
   {
     id: "start",
@@ -21,6 +23,12 @@ export const topics = [
         "Open Ship → Upgrades at Haven. A larger hold lets you haul more cargo. A scanner lets you check nearby sectors before risking a jump.",
       ],
     ],
+  },
+  {
+    id: "updates",
+    title: "Update log",
+    summary: "v" + currentVersion + " · " + releases[0].title,
+    sections: releases.map(({version, title}) => ["v" + version, title]),
   },
   {
     id: "upgrades",
