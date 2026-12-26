@@ -6,9 +6,9 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 [Play Bellwater](https://www.joshcodes.ai/bellwater/) · [Revision history](https://github.com/lightbeamsoup/lightbeamsoup.github.io/commits/main/bellwater/DESIGN.md)
 
-**Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent bell dedications and an optional exchange carry choices across the ages. Both ages share a morning report, daily requests, weekly civic projects, field assignments and unlimited short outings with Wisp. Landscape is the primary layout. The signed-in campaign has two separate town slots. Ages III–V below are design proposals.
+**Current build** · Play five chapters of Rediscovery, four optional guild jobs and three Industry projects with nine assignments. The first train connects them. Equipment, four permanent bell dedications and an optional exchange carry choices across the ages. Both ages share a morning report, daily requests, weekly civic projects, field assignments and unlimited short outings with Wisp. Recruit a twelve-person guild, form crews, practice with a mentor, investigate Nia’s valley, test inventions and plan Bellwater’s streets. Four neighbors develop alongside the town. Production orders, household stories, weather and a replayable festival connect short visits to longer projects. Landscape is the primary layout. The signed-in campaign has two separate town slots. Ages III–V below are design proposals.
 
-[Guild board and Wisp](#the-guild-board-and-wisp) · [Time and collectibles](#time-travel-and-nias-almanac) · [Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
+[People and crews](#people-and-crews) · [Atlas and research](#the-atlas-and-research) · [Planning Bellwater](#planning-bellwater) · [Stores and automation](#field-deliveries-and-automation) · [Families and trade](#town-life-and-the-first-families) · [Weather](#weather-and-the-answering-bell) · [Guild board and Wisp](#the-guild-board-and-wisp) · [Time and collectibles](#time-travel-and-nias-almanac) · [Equipment](#playable-now--equipment-across-both-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
 
 ## How long should the first age take?
 
@@ -62,6 +62,79 @@ Nia’s sketches and the quay pennants are collectibles. They have their own cal
 - **Weekly pennants** · Visit four distinct places on a new waterfront, or five once enough places have opened. The goal stays fixed for the round. Daily stops count toward it. Choose Ember, Tide or Iris in the almanac. Three pennants go up on the quay after the first round, then four, then five. Later rounds can change the colors. The whole round can be finished in one visit.
 - **Returning later** · An unfinished page or an unclaimed color choice stays open. Finishing it makes the current period available without a backlog. There are no streaks, missed-day penalties, or production advantages. These small rewards leave equipment and project costs unchanged.
 
+## Guild, valley and settlement in both ages
+
+**A first outing** · Open **Guild → Riverhands** and seat Mara and Tess. Take them logging with Wisp. Finish a different job together and open **Shared memories**. Mara hears trouble in the bearings before Tess sees it. Choose whether the pair should diagnose broken machinery or test salvage by ear. Their next matching search shows the technique in its odds. At the landing, put the logging route under standing orders and take the pair somewhere new.
+
+### People and crews
+
+**Guild** opens the hall. **Combat training** retains the original level bonuses, retraining, signature equipment and four story jobs. New personal crafts are lasting choices. A founder can choose after a story moment or two distinct types of fieldwork. A chosen craft adds six points to matching searches. Practice that kind of work and reach the Industry milestone to earn a letter home and raise the bonus to ten. Earlier accomplishments count in either order.
+
+| Founder | First opportunity | Craft and search type | Industry payoff |
+|---|---|---|---|
+| Mara | Free the mill wheel | Trace for surveys or Still water for rescues | The second drive frees her to extend Nia’s map. |
+| Orin | Bring back the first bell | Low landing for timber or School bell for rescues | The new waterfront hall brings a report card from his pupils. |
+| Tess | Fit the original gears | Pocket gauge for repair or Second casting for ore | Certifying an apprentice brings news that another village can make its own pins. |
+| Pip | Ring the second bell | Footprints for surveys or Bread post for grain | The pass brings an answer from a new post office. |
+
+**Recruitment** · Rue and Noll are waiting from the start. Sol offers to join after Reedbank and Fen after the forge. The first train brings Ida. Ivo, Jo and Vela offer their services after the galleries, apprenticeship and high pass. Each brings a field specialty and a preferred job. Welcoming someone is free. They wait at home until assigned. All twelve members have names. Filter by occupation and pin up to four favorites.
+
+**Crews** · Save two to four people in the Riverhands. The train opens a second crew, the High Line. The captain favors their own kind of work. The first member with a trained skill supplies the Wisp ability. Members share a tool and standard. A person may go alone while the team is home. A pending assignment reserves every occupied seat across reloads. One Wisp trail and one board dispatch can coexist with disjoint teams. A story chapter keeps its original cast and equipment.
+
+**Relationships** · Mara and Tess, Orin and Pip, Rue and Noll, and Fen and Jo each have an authored memory and a choice of two techniques. Earn a memory on one shared job and a technique on the second **different** kind. Repeating the same job gives no extra relationship progress. Both partners must travel to use a technique. There is no daily relationship maintenance.
+
+**Fen’s lesson** · In Industry choose Mara or Tess at the teaching bench. Diagnose a bearing together, finish a repair with both in the crew and let Fen diagnose a slipping belt alone. Signing the report grants eight repair points to Fen’s crew. Fen can lead with Mara’s tracking or Tess’s quick fitting. The mentor can leave the crew. Mistakes cost nothing. This lesson is independent of the main operator exam.
+
+**Delegation** · A saved crew starts at 28 plus two per seat. One matching role adds 12, two or more add 15, and a matching captain adds four. Count each kind of work practiced anywhere on that crew once, at two points each. Add the best matching personal craft, at most one eight-point pair technique and Fen’s repair lesson where applicable. Cap the crew subtotal at 90. Atlas or district assistance shares one five-point slot. Add shared gear, project, family and clue support under the usual 95% cap. The briefing shows the actual chance. Field scores, town policy and gear never multiply each other.
+
+**Standing orders** · A personally led load of at least two unlocks that route in either age. Once the landing opens, assign one free crew to a known route. On checking the board it covers a matching open daily request and corresponding weekly contribution. This can earn the ordinary lunch. A busy crew waits. No back pay, new leads, stock deliveries, training or automatic investigation accrue. Cancel or change the order at any time. Production orders remain separate.
+
+### The atlas and research
+
+**Atlas** holds six hand-authored places in a valley generated from the existing town seed. Three valley types vary terrain, paths and positions. Campaign landmarks and matching fieldwork reveal leads. The High mooring is open on day one. The Drowned Belfry, Reedbank, Cedar ravine, Iron cut and Old viaduct each have two clues. Water levels switch the easy approach. A known route, Wisp shortcut, tool or pattern can help. Inspect both sides in any weather to see both outcomes. Pick one permanent change. Working through the atlas never requires a sketch.
+
+The train opens one return per location. Read the first decision in the changed landscape. The second visit adds the other route bonus. A first visit missed in Rediscovery stays available in Industry. The atlas stores just the approach, scout result and choice. A scout gets one seeded search per investigation. A success reveals both options immediately and credits the people who went. After a miss, take over in person. You always decide the outcome. Settling it helps matching daily and weekly work once. It yields evidence instead of cargo.
+
+**Research** uses chapter receipts or atlas discoveries. At Tess’s bench rotate the numbered links between two arrows. Ask Tess to turn the next disconnected part at any time. Pin an unfinished design to the report. Solving and teaching a model installs it. Keep all proven designs, with **one active method** across both ages. A trail or dispatch already in flight keeps the original rules.
+
+| Design | Evidence from either source | While installed |
+|---|---|---|
+| Counterflow | Mill wheel or orchard intake | One extra flour per shift starting below six. |
+| Dry foundations | Landing or cable yard | Homes cost two timber instead of four. |
+| Split light | Survey or mooring ring | See the result of a risky haul or copied mark before acting. |
+| Waste heat | Kiln heart or return to Iron cut | Paid lunches cost one flour. A second heat pipe costs one ore. |
+| Brake current | Second drive or pulley block | A depot costs two ore instead of three. |
+| The echo wire | High pass or signal lever | One frozen retry after a missed delegated field-tool search. Atlas and story dice stay independent. |
+
+**Field inventions** · After the landing, combine a proven design, one matching atlas discovery and a one-time material payment. The ratchet hook keeps the second salvage after a parry. The folding catwalk crosses from either edge to the far lane. The thunder jar blocks a hit and restores one stamina. The furnace probe collects cargo while opening a cache. The hook and catwalk cost three and four timber respectively. Each Industry device costs three ore. They share the same slot as the three existing field tools. Stow a tool to accept an ally’s loan.
+
+### Planning Bellwater
+
+Open **Report → Town → Plan Bellwater**. The commons can be a willow green for surveyors or a market that feeds two more households. Preview the drawing and the change in population before committing. A draft can be replaced or erased. Approved work stays on the waterfront. Four timber builds six cottages uphill or four lofts and a rescue watch on the quay. The other parcel remains free for a three-ore Industry depot. A hillside siding helps ore searches. A quay hoist helps timber crews. The depot can come first. Mina and Kit have new Visit stories that change with the streets and time of day.
+
+**Population** · Three residents make a household. Settled households equal the lowest of interest, housing, permanent food capacity and livelihoods. Bellwater begins with 72 residents and can reach 132. A shipment never evicts a family. Mill Row and Foundry Bank explain their mood through specific needs. After the first public heat connection and the council’s return-line decision, two of three voices carry a workshop motion. Protect the apprentices’ evening for rescue help, test a hoist for ore work or connect both halls for three ore. If a shift went to another purpose, a second pipe can still be laid later. Waiting families and strained wards never block a chapter.
+
+**Four neighbors** · The Tide League protects a rescue berth. The Orchard Keepers preserve seed stock. Ironfall prioritizes heat and brakes. Larkspur wants a traveling teacher. Each advances at three specific campaign milestones even without a treaty. Their projects do not race a real-world clock. Standing supply agreements continue to work. An additional charter with each neighbor chooses between a matching tool loan and repeat freight. An ally or a remembered deed reduces an opening shipment from four units to two.
+
+| First service | How to share the achievement | Lasting effect |
+|---|---|---|
+| Public berth | Work with the Tide League before restoring river power. | A joint service improves both river freight rates. |
+| Cliff lift | Build a depot and sign a charter with Ironfall or Larkspur before finishing the pass. | A joint lift improves both rail freight rates. |
+
+Ordinary freight exchanges three units for two. Joint service exchanges two for two. A full destination refuses the order. Later agreements preserve the first builder in history. There is no profitable exchange cycle. Existing towns reconstruct those milestones from saved decisions without replaying payments.
+
+**No waiting for works** · A two-unit personal trail record in the matching job lets neighbors cover the missing portion of a one-time construction, workshop invention or opening charter. Spend available surplus first. The aid goes straight to the project. It cannot enter inventory, pay for repeat shipments or bypass the third bell reserve. A quick run can solve a shortage and teach a route. Bulk stock still comes from infrastructure.
+
+### Growth limits and later ages
+
+Keep one roster, board, map and home calendar through the campaign. New regions can add named people and authored consequences. Use the same six types of fieldwork. The twelve current members use a small record of distinct jobs. Only authored partnerships need shared history. Test additional chapters with group-level patrols and a short list of exceptions. Avoid generating a relationship record for every possible pair.
+
+| Future age | Extend the existing system | Keep bounded |
+|---|---|---|
+| III · Connection | A trained captain handles mail on known lines. New sidings and treaty changes come to the player. | One active route policy per region with a combined exception report. |
+| IV · Ascension | Revisit the same map from the air. Crew training determines who can handle storm diversions. | Replace a travel duty with a flight duty. Keep the shared tool and method limits. |
+| V · Wonders | Let a chosen successor use a learned method when communities vote on watershed works. | Keep named mentors available. Archive finished local plans as landmarks and preserve their consequences. |
+
 ## The guild board and Wisp
 
 **Implemented across both ages** · The friendly golden Wisp leads short trips. Hostile wisps in the story still behave as before. Open **Report** beside the guild menu, or tap the golden face on narrow screens. The journal also links to the board. Use **Wisp → Gather logs → Lead** for an immediate outing. A new town can do this before the mill turns. During a standalone Belfry or generator visit, use Town to reach the board.
@@ -92,17 +165,17 @@ Each dedication supports one kind of fieldwork. A matching outing starts with on
 
 ### Guild fieldwork
 
-Lead with Mara, Tess, an available recruit or the river patrol. Orin joins after the loaves and Pip after the second bell. The first three different kinds of completed fieldwork give each named leader up to three XP in total. A patrol learns three kinds as a group. Repeating log runs gives wood indefinitely within the store limit. It cannot train the entire guild to maximum rank.
+Lead with a founder, a saved crew or the river patrol. Orin joins after the loaves and Pip after the second bell. The first three different kinds of completed fieldwork give each participating founder up to three XP in total. Recruits build their crew’s breadth of practice. A patrol learns three kinds as a group. Repeating log runs can cover a shortage up to the field limit. Surplus goes to the neighborhood. It cannot train the entire guild to maximum rank.
 
-Delegate an open request, contribution or marked site to one crew. A report is ready to read immediately or on a later visit. A normal assignment delivers one unit and completes the work even on a missed search. A site search has higher stakes. A miss leaves the site open and grants nothing. A led follow-up guarantees recovery on finishing the route. A pending crew and a led outing need different field leaders. Story chapters retain their own crew snapshots.
+Delegate an open request, contribution or marked site to one crew. A report is ready to read immediately or on a later visit. A normal assignment delivers one unit to stores or neighbors and completes the work even on a missed search. A site search has higher stakes. A miss leaves the site open and grants nothing. A led follow-up guarantees recovery on finishing the route. A pending crew and a led outing need separate members. Story chapters retain their own crew snapshots.
 
-**Provisional odds** · The briefing shows each contribution to the search chance. Start at 25%, add role fit, individual luck, experience, training, standard issue, the right tool or its pattern, civic support and an extra clue when available. Cap the total at 95%. Freeze the roll and odds at dispatch. A second clue to a waiting site gives ten points on the next site search. The original tunnel die remains independent. Discovering a new site never orders its exploration automatically.
+**Provisional odds** · The briefing shows each contribution to the search chance. For individuals and the patrol start at 25%, add role fit, individual luck, experience, training, standard issue, the right tool or its pattern, civic support and an extra clue when available. Cap the total at 95%. Freeze the roll and odds at dispatch. A second clue to a waiting site gives ten points on the next site search. The original tunnel die remains independent. Discovering a new site never orders its exploration automatically.
 
 ### Short expeditions and equipment
 
 Each outing generates four bends with several connected banks. Moving between lanes changes what can be reached later. Take a small guaranteed haul, spend stamina on two units, gamble, rest, collect a key or tackle a sentry. Strike, parry, remove its core or slip away. Caches and cores reveal sites. Industry adds rail and mountain routes, tougher sentries and charging at camp. The load holds three units. The shore crew guarantees one on a completed trip. Start with two stamina, up to four with lunch and project support. All these numbers are provisional.
 
-| Outing | Payment | Matching search kit |
+| Outing | Cargo | Matching search kit |
 |---|---|---|
 | Gather logs | Timber | Rigging and line |
 | Bring grain | Flour | Watch coat and buckler |
@@ -115,9 +188,63 @@ Before the first ore boat, iron and repair work return timber so they cannot byp
 
 Optional discoveries also come from rescued pilots, Lowfern, the station sign, Ironfall’s logbook, the potter’s stamp and Nia’s mountain notes. A discovery marks **one** site for a separate decision. The first recovered field tool equips automatically. Carry one shared tool, changeable for free in **Kit**. A line makes hauling free, a prism lamp opens caches and exposes cores, and a buckler absorbs a hit. Recovering a familiar design at an Industry site teaches crews its search bonus even when another tool is carried. Further repeats can replenish lunch. No field tool or sketch is needed to finish an age.
 
+### Field deliveries and automation
+
+**Implemented in Ages I and II** · Wisp can always take another trip. The crew brings back one to three units of useful work. Only a small shortage can go into storage. The rest goes directly to neighbors. The limit is an absolute stock level for each resource, shared by every route, leader, patrol, discovery and device using that town. It is never a per-trip payment or a daily allowance. Existing goods above the limit stay in store.
+
+| Settlement stage | Timber ceiling for fieldwork | Flour ceiling | Ore ceiling | What handles the rest |
+|---|---:|---:|---:|---|
+| Before the landing | 6 | 3 | 0 | The landing requires 8 timber and 4 flour. Run Tess’s shift immediately or use the mill and drive. |
+| Landing through the third bell | 2 | 1 | 1 | The first boat still supplies the bell’s two ore. Later crews maintain bulk deliveries. |
+| First train onward | 1 | 1 | 1 | Even the discounted Industry shipments cost at least two. Basic expeditions can still leave for free. |
+
+For example, with five timber and no landing, three logs give one timber to stores and two to the carpenters. The next three go entirely to the carpenters. Finishing the landing does not confiscate the original six. The briefing estimates free space. The actual delivery checks it on return so an intervening mill shift cannot accidentally pay twice.
+
+**Reasons to lead at full stores** · A full load earns one neighborhood tip worth ten points on the next delegated search. It cannot stack with a second clue. When both apply, the site clue is used first. Each age remembers one personal best per outing type. More cargo wins, with an extra clue breaking ties. Bringing home three units and finding a clue on the same route earns a perfect trail. A guaranteed site recovery alone does not qualify. Tools, personal growth and request credit still apply. Extra local deliveries have a story outcome, with no hidden currency to exchange for goods.
+
+**Standing orders** · Open **Report → Town → Stores & automation**. The next-hour preview runs the real production calculation on a copy, including household use, existing drive, berth, charter, trade and storage caps. The ordinary run remains the default. The winch now leaves at least three flour after the landing even before the second gear. This prevents the patched mill from trading away every other sack for most of a day.
+
+| Available from | Optional order | Limit per real production hour |
+|---|---|---|
+| Landing | Restock timber | Give up one ore for two timber at ten timber or less. Keep two ore. |
+| Landing | Fill the pantry | The winch protects nine flour. Give up one spare ore for two flour at seven or less. |
+| Second drive | Feed the foundry | Give up two flour for one ore below nine ore. Keep three flour. |
+| Independent shift | Automatic lunches | A separate opt-in on departure. Use a free guild lunch first. Otherwise spend two flour, or one with Waste heat, if at least three will remain. |
+
+A lunch adds one starting stamina. Show its cost on both the first trip and a repeat. Charge only on a successful launch. Resuming costs nothing and abandoning forfeits the used lunch. A bare outing always remains possible. The mill can supply many consecutive outings. A grain run cannot finance another paid lunch from empty stores.
+
+### Town life and the first families
+
+**Implemented** · The Town tab holds these optional decisions. A returning player sees the next family story in the report. Five short illustrated moments unlock through accomplishments. No one ages during an absence. Skipping an earlier scene leaves it available. Completed decisions can be reread. Each stores one identifier.
+
+| Story milestone | Opportunity | Later echo |
+|---|---|---|
+| Wheel | Mara and Nia return to the willow pool or take the bread round. | Their ritual changes the next crossing and what they do on the bank. |
+| First bell | Nia joins Orin on the ferry or Tess on the signal line. | Her mentor remembers a relevant rescue or repair. The high pass lesson recalls their work. |
+| Foundry | Lysa and Fen keep two sample hinges or a repair book. | Jo brings the same teaching aid when she trains her first pupil. |
+| Industry apprentice | Jo trades places with a pupil or rehearses stopping the line. | The guild remembers a teaching practice for future crews. |
+| High pass | Nia teaches reading a ridge or getting everyone home. | A matching delegated survey or rescue search gains five points within the 95% ceiling. |
+
+The family panel draws on the actual mill memory, guild work, rescued keeper and later training. Mara and Nia remain mother and daughter. Mentorship is distinct from kinship. Nia remains a child and has no equipment or combat assignment. New partnerships, births, heredity, retirement and succession remain later design work. Any future handoff needs an alternate route for towns without a particular family choice.
+
+**Homes and council** · After the first bell, site Nell’s boatbuilding household in Mill Row or on the pilings. Her family adds a visible kitchen or landing and a new Visit story. After choosing the Industry hall, decide whether the hall keeps the last steam or shares it with the other group. The voices on the quay describe the benefit and inconvenience. These votes change town life and memories. The original Industry decision continues to govern production and mission effects. There is no population upkeep or happiness penalty for being away.
+
+**Neighbors and trade** · The river landing opens one berth. Send five timber to the Orchard Keepers for an extra flour on shifts below six, or four flour to the Tide League for one timber below twelve. The second gear opens a separate siding. Send six timber to Ironfall for an extra ore below six, or four ore to Larkspur for an extra timber below twelve. A single payment signs each lasting agreement. Unchosen neighbors find other work. These offers and their news follow story milestones. The high station partner, exchange and founding dedications remain independent. Simulating whole rival economies is still future work.
+
+### Weather and the Answering Bell
+
+The report, Town, almanac and Wisp briefing share a forecast generated from the valley seed, home date and story season. Daylight still follows the device. Spring leans toward rain, summer toward clear skies, autumn toward mist. Snow is possible only in winter. A seasonal milestone can change the forecast. A led outing saves the weather at launch, including across a zone change, reload or season change. Older trails without weather replay their original rules.
+
+- **Clear skies** give risky hauls and copied markings ten percentage points, capped at 95%.
+- **River mist** softens the first hit from each sentry by one stamina.
+- **Rain** loosens a cache latch, reducing the effort to open it by one.
+- **Snowfall** makes double hauls cost one less stamina.
+
+Weather changes tactics and the illustrated river, without changing offline output, blocking a route, hiding essential clues or rerolling a story fight. The Answering Bell becomes available after the first bell from Town or the almanac. Replay the lanterns in Visit at any time. Tap the towers for a response shaped by the keeper, train and boatbuilders. The ceremony awards no currency and has no attendance window.
+
 ### Persistence and growth checks
 
-Existing towns keep both slots, chapters, trained specialties, campaign equipment, home calendar and optional collections. The first board starts without retroactive rewards. It adds a single versioned outing alongside the campaign, one crew order, a single marked site and five recent notes. A trail saves the seed, kit, leader and commands. Reconstructing it never delivers cargo. An invalid trail drops independently. Confirmed abandonment forfeits cargo and the lunch used at launch. New chapter snapshots copy only the town inputs, crew levels, skills and prerequisite outcomes they need. Older open chapters can finish using their existing snapshots.
+Each town saves its own guild, map history, research and districts. Existing residents, story completions and field experience still count. A player chooses all new crafts, hires and buildings. The update preserves current stock. Existing towns start with the ordinary run, paid lunches off and unlocked conversations waiting. Current field deliveries use the new ceilings on return. Existing towns keep both slots, chapters, trained specialties, campaign equipment, home calendar and optional collections. The first board starts without retroactive rewards. It adds a single versioned outing alongside the campaign, one crew order, a single marked site and five recent notes. A trail saves the seed, kit, leader and commands. Reconstructing it never delivers cargo. An invalid trail drops independently. Confirmed abandonment forfeits cargo and the lunch used at launch. New chapter snapshots copy only the town inputs, crew levels, skills and prerequisite outcomes they need. Older open chapters can finish using their existing snapshots.
 
 The browser generates routes, draws art and computes all timers and receipts locally. The existing cloud checkpoint batches both towns. No new Worker route, database, background schedule or per-mission network request is required.
 
@@ -129,9 +256,11 @@ The browser generates routes, draws art and computes all timers and receipts loc
 | IV · Ascension | Choose between a storm detour and a rescue flight. | Reuse the expedition graph and tool slot with different hazards. Never require checking a specific weather window. |
 | V · Wonders | Decide which flood works to protect and what a successor inherits. | Preserve expertise and visible commitments. Retire completed institutions into the atlas without increasing combat multipliers or mandatory upkeep. |
 
-**Measured and provisional** · In a stress test of 2,000 outings, the serialized board with another trail open stayed below 3 KB. A two-slot sample from the first train, with thirteen paused chapters per slot and a Wisp run, used about 34 KB in a checkpoint body. The previous full crew and results copies would have needed about 165 KB. Adding 24 representative future decisions and 120 simulated members grouped into ten patrols per town brought the compact sample to about 39 KB. This model omits long command histories and separate battle records. The client uses keepalive on departure only below 60,000 bytes. Repeat the measurement with long sessions before Connection. Consider compact checkpoints for old commands if saves approach that threshold. The normal in-game sync remains available for larger saves.
+**Measured with the expanded guild** · A synthetic checkpoint using two copies of a late Industry town with twelve members, all twelve delegated atlas investigations, both crews, six proven designs, seven field tools, all four charters and an open trail in each town measured 29,477 bytes. This omits separate battle records. The roster test exercises 120 synthetic entries for filtering and paging. It does not simulate 120 active characters. The next test should combine long chapter histories, ordinary patrols and both combat saves.
 
-**Watch during play** · Repeated timber trips can make the landing easy, late workshops may have full stores and a favorite crew can take every quick job. Check whether a player still values dispatch, tool choices and an optional detour after building three institutions. Prefer additional uses for a trip, routing choices or better automation over increased costs or mandatory daily play.
+**Earlier baseline** · In a stress test of 2,000 outings, the serialized board with another trail open stayed below 3 KB. A two-slot sample from the first train, with thirteen paused chapters per slot and a Wisp run, used about 34 KB in a checkpoint body. The previous full crew and results copies would have needed about 165 KB. Adding 24 representative future decisions and 120 simulated members grouped into ten patrols per town brought the compact sample to about 39 KB. This model omits long command histories and separate battle records. The client uses keepalive on departure only below 60,000 bytes. Repeat the measurement with long sessions before Connection. Consider compact checkpoints for old commands if saves approach that threshold. The normal in-game sync remains available for larger saves.
+
+**Watch during play** · Late workshops may have full stores and a favorite crew can take every quick job. A player can still rush optional civic projects by delegating every step immediately. This grants field bonuses without filling the warehouse. Check whether the dedication still feels earned before adding any prerequisites. Check whether a player still values dispatch, tool choices and an optional detour after building three institutions. Prefer additional uses for a trip, routing choices or better automation over increased costs or mandatory daily play.
 
 ### Story seasons
 
@@ -192,7 +321,7 @@ Tess fits the gears to one machine. Household food comes first, then constructio
 | Mill landing | Add one timber and bring in two ore. |
 | Quay landing | Bring in three ore. |
 
-Households use one flour each hour. Until construction, the winch protects four flour. A landing costs four flour and eight timber once. The **Work with Tess** option opens an untimed shift planner. Choose batches within the available water power. Mara adds flour, Orin stacks timber and Tess supplies extra power. The forecast includes trade costs. Run another shift immediately or leave the order with the crew.
+Households use one flour each hour. Until construction, the winch protects four flour. It then protects three, or nine with the pantry order. A landing costs four flour and eight timber once. The **Work with Tess** option opens an untimed shift planner. Choose batches within the available water power. Mara adds flour, Orin stacks timber and Tess supplies extra power. The forecast includes trade costs. Run another shift immediately or leave the order with the crew.
 
 The bakehouse, school and emergency stores take surplus goods only. Each extra delivery adds one flour and one timber to town stock at handover. Unallocated shift stock stays at the workshop. Goods that arrive during a shift count once. The town only tops up the remaining shortfall when the kit arrives.
 
@@ -388,7 +517,7 @@ Budget 24 projects over about 48 active hours to the first Wonder. Weeks describ
 
 ### Returning to familiar places
 
-Keep the first river bend recognizable from the air. Write the main landmarks and consequences by hand. A persistent valley seed could vary terrain, resources and approaches. Target about 60% authored exploration time and 40% decisions shaped by generated geography. Separately, test spending about 60% of expedition time exploring and 40% in combat.
+Keep the first river bend recognizable from the air. Write the main landmarks and consequences by hand. The valley seed already varies terrain and approaches. Test regional resource variation before expanding the map. Target about 60% authored exploration time and 40% decisions shaped by generated geography. Separately, test spending about 60% of expedition time exploring and 40% in combat.
 
 An old counterweight beneath the belfry can turn out to be a river gate. Try wetlands or terraces, inspect both from the original mill and let the player approve the final course. Preserve the valley afterward. Wick’s proposed archive offers short activities with a recorded crew while everyone is busy.
 
@@ -402,9 +531,9 @@ Bonds grow through shared experiences. Families develop over story time. Players
 
 Players site landmarks and connections. Stewards handle ordinary buildings, with detailed street planning available by choice. Growth needs homes, food, livelihoods and a reason to move. Show strain through specific households. Revisit the original vote on glasshouses or evening baths when the council allocates heat. Visit could eventually follow a resident or ride the ferry.
 
-Give Larkspur, Ironfall, the Tide League and the Orchard Keepers their own projects, protected reserves and partners. If the railway carries Ironfall ore, the League might run a floating school for Larkspur. Show finite offers, promises and competing bids. New treaties and public rights require a decision.
+Larkspur, Ironfall, the Tide League and the Orchard Keepers now have milestone projects, charters and first services. Extend them with protected reserves and agreements between neighbors. If the railway carries Ironfall ore, the League might run a floating school for Larkspur. Show finite offers, promises and competing bids. New treaties and public rights require a decision.
 
-Seasonal art is live. A future weather system could lock each forecast at dispatch. Fog might favor a lens or a longer ridge route. Keep essential clues accessible in other seasons. Replay the Answering Bell festival from the atlas as the town grows.
+Seasonal forecasts, locked Wisp weather and the replayable Answering Bell are implemented. Test future weather choices on a longer ridge route while keeping every essential clue accessible in every season.
 
 ### Campaign forks after Industry · Proposals
 
@@ -463,9 +592,15 @@ A later dedication should grant one new action, a standing right or a known duty
 
 **Guild board verification** · Automated coverage includes daily and weekly carry, dedications and renewals, mission replay, failed site searches, tool teaching, capped growth, and the transition between ages on the field board. Browser checks cover returning to an active chapter after a Wisp trip, resuming after reauthentication, both ages’ civic choices and the report after an eleven-hour absence.
 
+**Town and economy verification** · Tests cover 1,080 combinations of opening wheel, original drive, paired gears, landing, charter, agreements and orders, including a full week of production. They check early shortages, the third bell reserve, caps and stability. Tests also exercise both age ceilings, repeated trips, tips, paid lunches, 32 paths through the family scenes and forecasts across travel. Browser tests use test accounts and simulated screen sizes.
+
+**Guild, world and settlement verification** · Run `node --test --test-isolation=none *.test.js` in the game directory. Tests include one thousand valley seeds, all twelve atlas investigations, each founder’s crafts, shared work, Fen’s trial, crew reservations, standing orders, six research models, four device effects, settlement limits, charter prices and a fixed-time route to 132 residents. A Chromium campaign run exercised 163 states at 15 screen sizes. Additional Chromium and WebKit checks used simulated screens and test accounts for recruitment, crew travel, atlas exploration, research, town planning, Visit and save recovery.
+
 **Next playtest decisions**
 
-Try one week without opening the board deliberately. Check what the campaign completed on its own. Then play a few short logging outings at full stores and ask whether the route, discoveries and characters still earn another trip.
+Try the Riverhands before repairing the wheel, then play an Industry evening with both captains. Check whether the route order saves enough time, how often the 95% search ceiling hides a choice, and whether an atlas visit changes what the player builds. Compare a town relying on neighbors for one-time costs with one using full stores. Confirm that a missed joint service still leaves an appealing freight or workshop choice.
+
+Try a patched wheel with a winch, a fully stocked workshop, and a run with automatic lunches on. Compare the value of one log trip at each stage. Check whether the neighborhood tip changes who leads the next search and whether players can explain what Nia learned. Try one week without opening the board deliberately. Check what the campaign completed on its own. Then play a few short logging outings at full stores and ask whether the route, discoveries and characters still earn another trip.
 
 1. Time first-time players through each chapter. Separate active minutes from absences. Record the moments people choose to stop, ask for a hint, hand over a job or explore a second route. If a chapter is short, deepen the decisions with the weakest payoffs. If a bench drags, let Fen take over sooner.
 2. Try mornings of three to five minutes and evenings of twenty to thirty. After an absence, check whether the next useful action and the last unfinished job are easy to find. Verify the rough 60% town and 40% guild balance against play.

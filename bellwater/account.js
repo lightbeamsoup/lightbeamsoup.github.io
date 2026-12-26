@@ -1,4 +1,4 @@
-import {gate} from './gate.js?v=9';
+import {gate} from './gate.js?v=11';
 import {checkpoints,clearProgress,decide,snapshot} from './checkpoint.js';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
@@ -99,9 +99,9 @@ async function welcome(cloud){
       view.status(sync.meta.dirty?'Saved here · Cloud pending':message,openMenu);
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=9');
-      else if(entry==='app')await import('./app.js?v=9');
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=9');
+      if(entry==='age')await import('./age.js?v=11');
+      else if(entry==='app')await import('./app.js?v=11');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=11');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();

@@ -1,7 +1,8 @@
+import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js';
-import {makeTown} from './town.js?v=9';
+import {prepareBoard} from './board.js?v=11';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js?v=11';
+import {makeTown} from './town.js?v=11';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -23,6 +24,9 @@ export function daybook({save,walk,redraw}){
     const canvas=$('panorama');
     paint??=makeTown(canvas);
     paint({...town,visit:true},2,sample);
+    const sky=skies[light.weather];
+    $('forecast').textContent=sky.name+' · '+sky.detail;
+    $('bellFestival').hidden=!town.ending;
     const description=title(light.season)+' · '+title(sample.phase);
     canvas.setAttribute('aria-label',description+' on Bellwater Quay');
     for(const item of $('hours').children)item.setAttribute('aria-pressed',String(item.dataset.hour===sample.phase));
@@ -88,7 +92,7 @@ export function daybook({save,walk,redraw}){
 
   function update(s,stops,currentLight,now){
     town=s;places=stops;
-    light=currentLight;
+    light={...currentLight,weather:currentLight.weather||forecast(s,now)};
     const changed=refresh(s.almanac,places,now);
     if(changed)save();
     timepiece(now);
@@ -108,6 +112,7 @@ export function daybook({save,walk,redraw}){
   }
   button.onclick=$('openBook').onclick=$('visitGoals').onclick=open;
   $('walk').onclick=()=>{book.close();walk()};
+  $('bellFestival').onclick=()=>{book.close();walk(true)};
   $('now').onclick=()=>{preview=null;illustrate()};
   for(const item of $('hours').children)item.onclick=()=>{preview=item.dataset.hour;illustrate()};
   for(const item of $('swatches').children)item.onclick=()=>{

@@ -1,3 +1,5 @@
+import {skies} from './weather.js';
+
 // Wisp leads a short trip while any chapter already in progress stays put.
 // Four bends, each with a choice of banks. The map, encounter rolls and
 // equipment belong to the trip. Reloading or changing outfits cannot reroll it.
@@ -20,7 +22,7 @@ const jobs={
     call:'Bring the bakers grain for the ovens.',home:'The first loaves have tiny flour-white handprints on their crusts.',
     industry:{home:'A cart of hot bread rolls out of the station just as the night shift comes in.'},
     banks:[
-      ['Oat terrace','Rain is coming. A farmer has spread the grain on canvas to dry.'],
+      ['Oat terrace','A farmer has spread grain on canvas under a broad awning.'],
       ['Wheat barge','The ferry lists to port. The top sacks are still dry.'],
       ['Grain chute','The counterweight slips a tooth every time the hopper spills.'],
       ['Night bakery','A full handcart rocks at the edge of the loading ramp.']
@@ -98,7 +100,7 @@ function roll(seed,key){
   x=Math.imul(x^x>>>15,0x846ca68b);
   return (x^x>>>16)>>>0;
 }
-function course(seed,kind,age){
+function course(seed,kind,age,wide){
   const salt=roll(seed,age*12+Object.keys(jobs).indexOf(kind));
   const draw=(key,n)=>roll(salt,key)%n;
   const nodes=[{x:28,y:91,row:1,col:0,type:'start'}];
@@ -123,7 +125,7 @@ function course(seed,kind,age){
   nodes.forEach(n=>{
     n.next=[];
     nodes.forEach((other,i)=>{
-      if(other.col===n.col+1&&Math.abs(other.row-n.row)<=1)n.next.push(i);
+      if(other.col===n.col+1&&(wide||Math.abs(other.row-n.row)<=1))n.next.push(i);
     });
   });
   return nodes;
@@ -134,9 +136,12 @@ export function createRun(seed,kind,kit={}){
   seed=seed>>>0;
   const {age=1,standard='field',tool=null,specialty=null,bonus=false,lunch=false}=kit;
   const equipment={age,standard,tool,specialty,bonus,lunch};
-  return {seed,kind,kit:equipment,nodes:course(seed,kind,age),
+  // Old version 1 trails replay without weather, even if reopened years later.
+  if(kit.optics===true)equipment.optics=true;
+  if(kit.weather!==undefined)equipment.weather=kit.weather;
+  return {seed,kind,kit:equipment,nodes:course(seed,kind,age,tool==='sail'),
     pos:0,trail:[0],phase:'travel',orders:[],stamina:2+Number(bonus)+Number(lunch),load:0,
-    clue:specialty==='dispatch',shield:tool==='shield',foe:0,intent:null,parried:false,
+    clue:specialty==='dispatch',shield:tool==='shield'||tool==='cell',foe:0,intent:null,parried:false,
     find:false,done:false,yield:0,line:''};
 }
 
@@ -144,19 +149,21 @@ function bank(s,n){
   return jobs[s.kind].banks[2*(s.kit.age-1)+n.variant];
 }
 const job=s=>s.kit.age===2?{...jobs[s.kind],...jobs[s.kind].industry}:jobs[s.kind];
-function cost(s,n){
+function cost(s,n,weather=s.kit.weather){
   const {tool,standard,specialty}=s.kit;
   if(n.type==='relic'){
     if(s.clue||tool==='lamp')return 0;
-    return Math.max(0,2-Number(standard==='field')-Number(specialty==='track'));
+    return Math.max(0,2-Number(standard==='field')-Number(specialty==='track')-Number(weather==='rain'));
   }
   if(tool==='line'||specialty==='hook')return 0;
-  return Math.max(0,1+n.variant-Number(standard==='rigging')-Number(specialty==='start'));
+  return Math.max(0,1+n.variant-Number(standard==='rigging')-Number(specialty==='start')-Number(weather==='snow'));
 }
 function chance(s,n){
-  const {tool,standard,specialty}=s.kit;
-  return Math.min(95,55-10*n.variant+(standard==='field'?10:0)+(specialty==='track'?20:0)+(tool==='lamp'?15:0));
+  const {tool,standard,specialty,weather}=s.kit;
+  return Math.min(95,55-10*n.variant+(standard==='field'?10:0)+(specialty==='track'?20:0)+
+    (tool==='lamp'?15:0)+(weather==='sun'?10:0));
 }
+const odds=(s,n)=>s.kit.optics?(roll(s.seed,500+s.pos)%100<chance(s,n)?'Certain':'Will miss'):(s.kit.weather==='sun'?'Clear · ':'')+chance(s,n)+'%';
 const option=(id,label,detail,primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const price=n=>n?n+' stamina':'Free';
 const bound=n=>Math.max(0,Math.min(4,n));
@@ -190,10 +197,11 @@ function cargo(s,n){
   if(s.load<2){
     const effort=cost(s,n);
     const {tool,specialty,standard}=s.kit;
-    const aid=tool==='line'?'Line':specialty==='hook'?'Hook':standard==='rigging'?'Rigging':specialty==='start'?'Quick fit':'';
+    const snow=s.kit.weather==='snow'&&cost(s,n,null)>0;
+    const aid=tool==='line'?'Line':specialty==='hook'?'Hook':snow?'Snow':standard==='rigging'?'Rigging':specialty==='start'?'Quick fit':'';
     steps.push(option('haul',j.haul,(aid?aid+' · ':'')+'2 for '+price(effort).toLowerCase(),!effort,s.stamina<effort));
     if(!effort)return [steps[1]];
-    steps.push(option('risk',j.risk,chance(s,n)+'% for 2 · miss gets 0'));
+    steps.push(option('risk',j.risk,s.kit.optics?(odds(s,n)==='Certain'?'Split light · 2 certain':'Split light · Will miss'):odds(s,n)+' for 2 · miss gets 0'));
   }
   return steps;
 }
@@ -201,14 +209,15 @@ function relic(s,n){
   if(s.find)return [option('salvage','Open the side drawer',s.load<3?'Add 1 '+jobs[s.kind].single:'Share some sweet tea',true)];
   const effort=cost(s,n);
   const aid=s.clue?'Use the brass key':s.kit.tool==='lamp'?'Read by lamplight':s.kit.standard==='field'?'Use the satchel':'Lift the latch';
-  const steps=[option('open',aid,findLabel(s)+' · '+price(effort),true,s.stamina<effort)];
+  const rain=s.kit.weather==='rain'&&cost(s,n,null)>0;
+  const steps=[option('open',aid,findLabel(s)+(s.kit.tool==='probe'&&s.load<3?' +1 haul':'')+' · '+price(effort)+(rain?' · Rain':''),true,s.stamina<effort)];
   if(effort){
     if(s.load>1&&['timber','flour','ore'].includes(s.kind)){
       steps.push(option('barter','Hire the locksmith',findLabel(s)+' · give up 1 '+jobs[s.kind].single));
     }
-    steps.push(option('try','Copy the markings',chance(s,n)+'% to learn the secret'));
-    steps.push(option('pass','Take the dry path',s.stamina<4?'Leave it · regain 1 stamina':'Leave the cache'));
+    steps.push(option('try','Copy the markings',s.kit.optics?'Split light · '+odds(s,n):odds(s,n)+' to learn the secret'));
   }
+  if(effort||rain)steps.push(option('pass','Take the dry path',s.stamina<4?'Leave it · regain 1 stamina':'Leave the cache'));
   return steps;
 }
 function clash(s){
@@ -216,17 +225,18 @@ function clash(s){
   const strike=2+Number(s.intent==='wind')+Number(specialty==='arc');
   const danger=s.intent==='wind'?0:s.intent==='slam'?2:1;
   const defense=Number(standard==='ward')+Number(specialty==='guard')+Number(specialty==='insulate'&&s.intent==='slam');
-  const loss=s.foe<=strike?0:Math.max(0,danger-defense);
-  const haul=Math.min(3-s.load,s.parried?1:2);
-  return {strike,loss,pay:s.shield?0:loss,haul};
+  const mist=s.kit.weather==='mist'&&s.foe===strength(s)&&s.foe>strike&&danger>defense;
+  const loss=s.foe<=strike?0:Math.max(0,danger-defense-Number(mist));
+  const haul=Math.min(3-s.load,s.parried&&s.kit.tool!=='grip'?1:2);
+  return {strike,loss,pay:s.shield?0:loss,haul,mist};
 }
 const units=(s,n)=>n+' '+jobs[s.kind][n===1?'single':'unit'];
 function battle(s){
-  const {strike,loss,pay,haul}=clash(s);
+  const {strike,loss,pay,haul,mist}=clash(s);
   const result=s.foe<=strike?(haul?'Secure '+units(s,haul):'Safe passage'):
-    loss&&s.shield?'Shield blocks hit':pay?'Spend '+pay+' stamina':'No damage';
-  const steps=[option('hit',s.kit.specialty==='arc'?'Arc':'Strike',strike+' damage · '+result,!pay,pay>s.stamina)];
-  if(s.intent!=='wind'&&s.foe>1)steps.push(option('block','Parry',haul>1?'Block · deal 1 · haul drops to 1':'Deal 1 · block the blow'));
+    loss&&s.shield?(s.kit.tool==='cell'?'Block · recover 1':'Shield blocks hit'):pay?'Spend '+pay+' stamina':'No damage';
+  const steps=[option('hit',s.kit.specialty==='arc'?'Arc':'Strike',strike+' damage · '+result+(mist?' · Mist':''),!pay,pay>s.stamina)];
+  if(s.intent!=='wind'&&s.foe>1)steps.push(option('block','Parry',haul>1&&s.kit.tool==='grip'?'Block · keep both':haul>1?'Block · deal 1 · haul drops to 1':'Deal 1 · block the blow'));
   if(!s.find){
     const lamp=s.kit.tool==='lamp';
     const exposed=lamp||s.clue||s.foe<=2||s.intent==='wind';
@@ -278,7 +288,10 @@ function fight(s,id){
   const block=id==='block';
   if(block)s.parried=true;
   const absorb=!block&&loss>0&&s.shield;
-  if(absorb)s.shield=false;
+  if(absorb){
+    s.shield=false;
+    if(s.kit.tool==='cell')s.stamina=bound(s.stamina+1);
+  }
   s.stamina-=block?0:pay;
   s.foe-=block?1:strike;
   if(s.foe<=0){
@@ -323,6 +336,7 @@ export function act(s,id){
     }
     case 'open':case 'barter':case 'try':
       if(id==='open')s.stamina-=cost(s,n);
+      if(id==='open'&&s.kit.tool==='probe'&&s.load<3)s.load++;
       if(id==='barter')s.load--;
       s.find=id!=='try'||lucky;
       s.line=s.find?'A maker’s mark under the lid. Wisp traces it in the air.':'The rubbing smears. A sentry’s core could hold the same secret.';
@@ -368,7 +382,8 @@ export function validRun(s){
      typeof s.kind!=='string'||!Object.hasOwn(jobs,s.kind)||!Array.isArray(s.orders)||s.orders.length>21)return false;
   const k=s.kit;
   if(!k||![1,2].includes(k.age)||!['field','rigging','ward'].includes(k.standard)||
-     ![null,'line','lamp','shield'].includes(k.tool)||typeof k.bonus!=='boolean'||typeof k.lunch!=='boolean'||
+     ![null,'line','lamp','shield','sail','grip','probe','cell'].includes(k.tool)||typeof k.bonus!=='boolean'||typeof k.lunch!=='boolean'||
+     (k.weather!==undefined&&(typeof k.weather!=='string'||!Object.hasOwn(skies,k.weather)))||
      !(k.specialty===null||typeof k.specialty==='string'&&k.specialty.length<=32))return false;
   const expected=createRun(s.seed,s.kind,k);
   return s.orders.every(id=>typeof id==='string'&&act(expected,id))&&

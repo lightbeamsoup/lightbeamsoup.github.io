@@ -1,0 +1,17 @@
+#desk [data-company] {display:block;image-rendering:pixelated}
+#desk canvas[data-company][width="240"] {width:100%;height:auto;border:1px solid #634e31;border-radius:10px;margin-block:8px 13px}
+#desk .coMember {display:flex;align-items:center;justify-content:flex-start;gap:12px}
+#desk .coMember canvas {width:46px;height:46px;border-radius:50%;border:2px solid #c89d52;flex:none;box-shadow:0 1px 2px #522d2850}
+#desk .coMember span {min-width:0;overflow-wrap:anywhere}
+#desk .coRow {display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;margin:8px 0}
+#desk .coRow .sheetAction {flex:auto;width:auto;margin:0;text-align:center;min-height:41px;padding:8px;font-size:14px}
+#desk .coOdds {display:grid;grid-template-columns:1fr 1fr;gap:0 15px;margin:6px 0;font-size:14px}
+#desk .coOdds div {display:flex;gap:4px;justify-content:space-between;border-bottom:1px dotted #baa174;padding:6px 0;color:#22504a}
+#desk .coSeat {display:flex;align-items:stretch;gap:4px;margin:7px 0}
+#desk .coSeat .coMember {padding:9px;gap:7px;margin:0;flex:1;min-width:0}
+#desk .coSeat .coRow {margin:0;flex-direction:column;flex-wrap:nowrap}
+#desk .coSeat .coRow button {min-height:38px;padding:6px 7px}
+@media(max-width:760px),(max-height:540px){
+  #desk .coMember canvas {width:39px;height:39px}
+  #desk .coOdds {font-size:13px;gap:0 10px}
+}

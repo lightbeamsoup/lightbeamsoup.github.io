@@ -1,10 +1,17 @@
+import {deviceTools} from './research.js';
+import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan} from './company.js';
+import {atlasBonus,exploreCredit} from './atlas.js';
+import {boroughBonus,boroughTool,onMilestone} from './borough.js';
+import {deposit,lunchCost} from './settlement.js?v=11';
+import {familyLesson} from './family.js';
+import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit} from './equipment.js';
 import {roster,members} from './guild.js?v=9';
 import {projects} from './projects.js';
-import {createRun,act,validRun,summary} from './wisp.js';
+import {createRun,act,validRun,summary} from './wisp.js?v=11';
 
 export const work={
   timber:['Gather logs','timber','rigging','line'],
@@ -17,12 +24,12 @@ export const work={
 export const tools={
   line:['Hauling line','Save effort hauling heavy cargo.'],
   lamp:['Prism lamp','Open caches more easily and read the sentry’s core.'],
-  shield:['Buckler','Catch the first blow from a sentry.']
+  shield:['Buckler','Catch the first blow from a sentry.'],...deviceTools
 };
 const kinds=Object.keys(work);
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
-export const nameOf=h=>members[h]?.name||'River patrol';
-export const leaders=s=>Object.keys(specialties).filter(h=>(h!=='orin'||s.orin)&&(h!=='pip'||s.second));
+export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
+export const leaders=s=>Object.keys(specialties).filter(h=>canWork(s,h)).concat(crewOptions(s).map(c=>c.id));
 export const ageOf=s=>s.car?2:1;
 const entries={
   timber:['Shore up the boat shed','Bring dry poles for the roof before the nets go back in.','Sleepers for the spur','The track crew needs oak where the rails cross the marsh.'],
@@ -74,6 +81,12 @@ export function readBoard(x={}){
     lead:Number.isInteger(x.lead)&&sites[x.lead]?x.lead:null,away:null,run:null,
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
+  b.best={};
+  for(const age of [1,2])for(const k of kinds){
+    const key=age+'-'+k,n=int(x.best?.[key],7);
+    if(n)b.best[key]=n;
+  }
+  b.tip=x.tip===true;
   b.hint=b.lead!==null&&x.hint===true;
   b.source=site(b)&&typeof x.source==='string'?x.source.slice(0,60):'';
   if(b.tools.includes(x.tool))b.tool=x.tool;
@@ -87,10 +100,13 @@ export function readBoard(x={}){
     b.week={since:w.since,id:p.id,done,closed:!!w.closed&&!!b.built[p.id]&&done.length===p.steps.length};
   }
   const a=x.away,r=x.run;
-  if(a&&Object.hasOwn(specialties,a.hero)&&kinds.includes(a.kind)&&int(a.roll,100)&&int(a.odds,100))
+  const order=x.routine;
+  b.routine=isCrew(order?.hero)&&kinds.includes(order.kind)?{hero:order.hero,kind:order.kind}:null;
+  if(a&&(isCrew(a.hero)||Object.hasOwn(specialties,a.hero))&&kinds.includes(a.kind)&&int(a.roll,100)&&int(a.odds,100))
     b.away={hero:a.hero,kind:a.kind,roll:int(a.roll,100),odds:int(a.odds,100),follow:!!a.follow&&site(b)?.[0]===a.kind};
+  if(b.away?.follow&&int(a.retry,100))b.away.retry=int(a.retry,100);
   const run=resume(r);
-  if(run&&Object.hasOwn(specialties,r.hero))
+  if(run&&(Object.hasOwn(specialties,r.hero)||isCrew(r.hero)))
     b.run={...run,hero:r.hero,follow:!!r.follow&&!b.away?.follow&&site(b)?.[0]===r.kind};
   return b;
 }
@@ -151,7 +167,24 @@ export function prepareBoard(s,now=Date.now(),rebase=false){
     startProject(s,b.week.since);
     changed=true;
   }
-  return changed;
+  return runRoutine(s,now)||changed;
+}
+export const mapped=(s,k)=>s.landing&&[1,2].some(n=>(s.board.best[n+'-'+k]||0)>=4);
+export function setRoutine(s,hero,kind,now=Date.now()){
+  if(hero===null){s.board.routine=null;return true}
+  if(!isCrew(hero)||!canWork(s,hero)||!kinds.includes(kind)||!mapped(s,kind))return false;
+  s.board.routine={hero,kind};
+  runRoutine(s,now);
+  return true;
+}
+// Only accepted requests on a personally mapped route. No background searches,
+// experience, or payouts for a history of missed days.
+function runRoutine(s,now){
+  const b=s.board,o=b.routine;
+  if(!o||!mapped(s,o.kind)||!canWork(s,o.hero)||!b.day.offers.includes(o.kind)||b.day.done.includes(o.kind)||
+    b.run?.kind===o.kind||b.away?.kind===o.kind)return false;
+  note(b,nameOf(o.hero)+' · standing order'+credit(s,o.kind,now));
+  return true;
 }
 export function purposes(s,k){
   const b=s.board,labels=[];
@@ -209,7 +242,10 @@ const milestones={
   seam:'ore',kiln:'rescue',gear:'repair',yard:'timber',apprentice:'repair',shift:'flour',pass:'survey',convoy:'rescue',trial:'timber',exchange:'flour'
 };
 export function deed(s,id,now=Date.now()){
+  if(s.borough)onMilestone(s,id);
   if(!s.board)return;
+  const story=s.company&&onStory(s,id);
+  if(story)note(s.board,story);
   const k=milestones[id]||(id.startsWith('send-')?'survey':id.startsWith('copy')?'repair':null);
   if(!k)return;
   prepareBoard(s,now);
@@ -228,7 +264,7 @@ export function deed(s,id,now=Date.now()){
   if(clue)note(s.board,clue+' · '+discover(s,k));
 }
 
-const stockLimit={flour:24,timber:48,ore:24};
+
 export const resource=(s,k)=>work[k][1]==='ore'&&!s.hauled?'timber':work[k][1];
 export function donation(s,k){
   const stock=work[k][1];
@@ -244,19 +280,51 @@ export function give(s,k,now=Date.now()){
   return true;
 }
 
-export function plan(s,k,h,follow=false){
+export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const b=s.board,gear=outfit(s),hero=roster(s)[h];
-  const trained=hero?.skill||null,bonus=improved(b,k),field=gear.standard===work[k][2];
-  const kit={age:ageOf(s),standard:gear.standard,tool:b.tool,specialty:trained,bonus,lunch:b.favor};
-  const factors=[
-    ['Local knowledge',25],['Role',specialties[h].includes(k)?20:0],
+  const team=crewPlan(s,h,k),career=heroPlan(s,h,k),tool=b.tool||boroughTool(s,k);
+  const place=atlasBonus(s,k)||boroughBonus(s,k);
+  const trained=team?.specialty||hero?.skill||null,bonus=improved(b,k),field=gear.standard===work[k][2];
+  const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
+  if(s.research?.active==='optics')kit.optics=true;
+  const role=team?[['Crew',team.odds]]:[
+    ['Local knowledge',25],['Role',specialties[h]?.includes(k)?20:0],
     ['Luck',({mara:6,orin:9,tess:6,pip:12,patrol:4})[h]],
     ['Experience',hero?Math.min(12,hero.level*2):b.xp.patrol.length*8],
-    ['Training',trained?6:0],['Standard',field?10:0],
-    ['Tool',b.tool===work[k][3]||b.patterns.includes(work[k][3])?10:0],
-    ['Civic project',bonus?10:0],['Second clue',follow&&b.hint?10:0]
+    ['Training',trained?6:0],['Path',career.odds]
+  ];
+  const factors=[...role,[place,place?5:0],['Standard',field?10:0],
+    ['Tool',tool===work[k][3]||b.patterns.includes(work[k][3])?10:0],
+    ['Civic project',bonus?10:0],['Nia’s lesson',familyLesson(s)===k?5:0],
+    [follow&&b.hint?'Second clue':'Neighborhood tip',!atlas&&(follow&&b.hint||b.tip)?10:0]
   ].filter(([,v])=>v);
   return {kit,factors,odds:Math.min(95,factors.reduce((v,[,n])=>v+n,0))};
+}
+export function scouts(s,kind){
+  return leaders(s).map(id=>({id,name:nameOf(id),odds:plan(s,kind,id,false,Date.now(),true).odds}));
+}
+function recordField(s,h,k,found){
+  const b=s.board;
+  const story=onField(s,h,k,found);
+  let gained=false;
+  for(const id of isCrew(h)?seats(s,h):[h]){
+    if(b.xp[id]&&!b.xp[id].includes(k)&&b.xp[id].length<3){
+      b.xp[id].push(k);gained=true;
+    }
+  }
+  return [gained?(h==='patrol'?'Patrol experience +1.':'Field experience +1 XP.'):null,story].filter(Boolean).join(' ');
+}
+// The scouting party returns immediately. Award practice now, before their
+// captain can change seats while the player considers the permanent outcome.
+export function atlasSearch(s,id,k){
+  const xp=recordField(s,id,k,true);
+  if(xp)note(s.board,'Atlas · '+nameOf(id)+' · '+xp);
+}
+export function atlasField(s,id,k,found,now=Date.now()){
+  prepareBoard(s,now);
+  const xp=!id&&canWork(s,'mara')?recordField(s,'mara',k,found):'';
+  note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credit(s,k,now)+' '+xp);
+  return s.board.log[0];
 }
 export function reward(b){
   const [,,,tool]=site(b);
@@ -277,14 +345,24 @@ function discover(s,k){
 }
 function settle(s,task,count,found,now){
   const b=s.board,{kind:k,hero:h,follow}=task,stock=resource(s,k);
-  const amount=Math.min(count,stockLimit[stock]-s[stock]);
-  s[stock]+=amount;
+  const delivery=deposit(s,stock,count);
   const receipts=credit(s,k,now);
-  const result=[nameOf(h)+' · '+(amount?'+'+amount+' '+stock:stock+' stores full')+receipts];
-  if(!b.xp[h].includes(k)&&b.xp[h].length<3){
-    b.xp[h].push(k);
-    result.push(h==='patrol'?'Patrol experience +1.':'Field experience +1 XP.');
+  const result=[nameOf(h)+' · '+delivery+receipts];
+  if(task.kit){
+    const key=task.kit.age+'-'+k;
+    // Follow-up sites guarantee a prize. Only a clue actually sought on
+    // the trail counts as a find for the personal record.
+    const score=task.load*2+Number(task.find);
+    if(score>(b.best[key]||0)){
+      b.best[key]=score;
+      result.push(score===7?'Perfect trail · Full load and a clue.':'New trail best · '+task.load+'/3'+(task.find?' and a clue.':'.'));
+    }
+    if(task.load===3&&!b.tip){
+      b.tip=true;
+      result.push('Neighborhood tip · +10 on the next guild search.');
+    }
   }
+  result.push(...[recordField(s,h,k,found),exploreCredit(s,k)].filter(Boolean));
   if(follow&&site(b)){
     const [,name,,tool]=site(b);
     if(found){
@@ -304,7 +382,7 @@ function settle(s,task,count,found,now){
 function legal(s,k,h,follow,send){
   const b=s.board;
   if(!kinds.includes(k)||!leaders(s).includes(h)||(send?b.away:b.run))return false;
-  if(b.run?.hero===h||b.away?.hero===h)return false;
+  if(!canWork(s,h))return false;
   if(follow)return site(b)?.[0]===k&&!b.run?.follow&&!b.away?.follow;
   if(send&&(!purposes(s,k).length||b.run?.kind===k))return false;
   return true;
@@ -312,9 +390,11 @@ function legal(s,k,h,follow,send){
 export function dispatch(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,true))return false;
-  const odds=plan(s,k,h,follow).odds;
-  if(follow)s.board.hint=false;
+  const odds=plan(s,k,h,follow,now).odds;
+  if(follow&&s.board.hint)s.board.hint=false;
+  else s.board.tip=false;
   s.board.away={kind:k,hero:h,follow,odds,roll:1+Math.floor(seed(s)*100/4294967296)};
+  if(follow&&s.research?.active==='relay')s.board.away.retry=1+Math.floor(seed(s)*100/4294967296);
   return true;
 }
 export function report(s,now=Date.now()){
@@ -322,18 +402,20 @@ export function report(s,now=Date.now()){
   if(!a)return false;
   prepareBoard(s,now);
   b.away=null;
-  const found=a.roll<=a.odds;
+  const retry=a.roll>a.odds&&a.retry;
+  const found=a.roll<=a.odds||!!retry&&retry<=a.odds;
   const missed=a.follow&&!found;
   const text=missed?'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.':settle(s,a,1,found,now);
-  if(missed)note(b,nameOf(a)+' · '+text);
+  if(missed)note(b,nameOf(a.hero)+' · '+text);
   const outcome=found?'Found the trail.':missed?'The crew turned back.':'The main job is safe. The search came up short.';
-  return {title:nameOf(a)+' returns',body:'Rolled '+a.roll+' against '+a.odds+'% · '+outcome,text,kind:a.kind};
+  return {title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,kind:a.kind};
 }
 export function leave(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,false))return false;
-  const b=s.board,{kit}=plan(s,k,h);
+  const b=s.board,{kit}=plan(s,k,h,follow,now);
   b.run={...createRun(seed(s),k,kit),hero:h,follow};
+  s.flour-=lunchCost(s);
   b.favor=false;
   return true;
 }

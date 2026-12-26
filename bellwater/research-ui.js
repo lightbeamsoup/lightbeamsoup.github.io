@@ -1,0 +1,84 @@
+import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js';
+
+function bench(id,rig){
+  const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');
+  const points=['30 0','60 30','30 60','0 30'],directions=['north','east','south','west'];
+  rig.cells.forEach(({ends,pos,lit},i)=>{
+    const line='M'+points[ends[0]]+' L30 30 L'+points[ends[1]];
+    const label='Turn '+(i+1)+' · '+ends.map(n=>directions[n]).join(' and ')+(lit?' · joined':'');
+    parts[pos]='<button class="'+(lit?'lit':'')+'" aria-label="'+label+'" data-do="rs-turn-'+id+'-'+i+'">'+
+      '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="'+line+'" stroke="#0a2525" stroke-width="18"/>'+
+      '<path d="'+line+'" stroke="currentColor" stroke-width="11"/><path d="'+line+'" stroke="#fff3" stroke-width="4"/>'+
+      '<circle cx="30" cy="30" r="12" fill="#143d3c" stroke="currentColor" stroke-width="3"/>'+
+      '<text x="30" y="35" text-anchor="middle" fill="#fff3d3">'+(i+1)+'</text></svg></button>';
+  });
+  const at=c=>(Math.floor(c.pos/4)+.5)*100/3;
+  return '<div class="testBench" style="--glow:'+studies[id].color+'"><div class="rig">'+
+    '<span class="in" style="top:'+at(rig.cells[0])+'%">➜</span>'+parts.join('')+
+    '<span class="out" style="top:'+at(rig.cells.at(-1))+'%">➜</span></div></div>';
+}
+
+export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
+  let focus='',built='';
+  function research(s){
+    const r=s.research,current=studies[r.active];
+    const method=k=>{
+      const t=studies[k];
+      if(r.active===k)return done(t.name+' · Installed',t.benefit);
+      if(r.known.includes(k))return btn('rs-use-'+k,'Install '+t.name,t.benefit);
+      if(!evidence(s,k))return '<div class="sheetAction locked"><b>'+t.name+'</b>'+small(t.clue)+'</div>';
+      return btn('rs-study-'+k,(r.drafts[k]?'Resume · ':'Try · ')+t.name,t.benefit,r.pinned===k?'glow':'');
+    };
+    const group=n=>questions(s).filter(id=>studies[id].age===n).map(method).join('');
+    return cols(heading('Tess’s workshop · '+r.known.length+'/'+questions(s).length,'Rediscovered designs')+
+      para('Bring evidence from a chapter or the atlas. Test a model, then teach the town. You can switch the working design for free.')+
+      (current?done(current.name,current.benefit)+btn('rs-use-idle','Take the design offline','','plain'):small('The workbench is open.'))+
+      btn('inventions','Build a rare tool','Use a proven design and an atlas find.','prime')+
+      btn('atlas','Open Nia’s atlas','Explore the valley for clues.'),
+      tag('Age I · Rediscovery')+group(1)+(s.car?tag('Age II · Industry')+group(2):small('Three more designs open with the first train.')));
+  }
+  function model(s){
+    if(!focus||!evidence(s,focus))return research(s);
+    const t=studies[focus],r=s.research;
+    if(r.known.includes(focus))return cols(heading('Proven design',t.name)+para(t.proof)+done('Taught in Bellwater',t.benefit),
+      btn('inventions','Build a tool','See the plans at the workbench.','prime')+btn('research','All designs'));
+    const rig=prototype(s,focus),i=rig.first;
+    const other=studies[r.active];
+    return cols(heading('Prototype · Tap a part to turn it',t.name)+bench(focus,rig)+
+      small('Join both arrows through the numbered parts in order. A bright pipe carries the flow.'),
+      tag('Tess asks')+para(t.question)+tag('When installed')+para(t.benefit)+
+      (rig.ready?btn('rs-prove-'+focus,'Teach Bellwater',other?'Replaces '+other.name+'. You keep both designs.':'Install this method.','prime'):
+        btn('rs-turn-'+focus+'-'+i,'Ask Tess to turn part '+(i+1),'She’ll turn it a quarter turn toward the next connection.','glow'))+
+      (r.pinned===focus?small('Your place is saved in the report.'):btn('rs-pin-'+focus,'Pin to report','','plain'))+
+      btn('research','All designs','','plain'));
+  }
+  function inventions(s,b){
+    const cards=Object.entries(devices).filter(([,d])=>s.car||studies[d.study].age===1).map(([id,d])=>{
+      if(b.tools.includes(id))return b.tool===id?done(d.name+' · Equipped',d.detail):btn('tool-'+id,'Equip '+d.name,d.detail);
+      const {spend,help}=workshopCost(s,id);
+      const requirements=[!s.landing?'Open the landing.':'',!s.research.known.includes(d.study)?'Prove '+studies[d.study].name+'.':'',!hasParts(s,id)?d.hint:''].filter(Boolean);
+      const price=spend+' '+d.stock+(help&&spend<d.cost?' · Neighbors supply '+(d.cost-spend):'');
+      return btn('rs-craft-'+id,d.name+' · '+price,d.detail+' '+(requirements.join(' ')||'Make and equip.'),'',!canCraft(s,id));
+    }).join('');
+    return cols(heading('Workshop · One of each','Field inventions')+
+      para('Use a discovery and a proven design together. A new tool replaces the one in your hand. All tools stay in the kit.')+
+      small(stash(s))+small('Short on supplies? Bring home 2 or more on a timber or iron trail. Neighbors cover a shortage of that material on one-time builds.')+
+      (built?done('Made the '+devices[built].name,'Ready for your next trail.'):'')+
+      btn('kit','Check field kit')+btn('research','All designs','','plain'),
+      cards+btn('atlas','Search the atlas','','glow'));
+  }
+  function select(s,id){
+    if(id==='research'||id==='inventions'){built='';return id}
+    if(!id.startsWith('rs-'))return null;
+    const [,action,k,n]=id.split('-');
+    if(action==='use'){install(s,k);return 'research'}
+    if(action==='craft'){built=craft(s,k)?k:'';return 'inventions'}
+    if(!evidence(s,k))return 'research';
+    focus=k;
+    if(action==='turn')turn(s,k,Number(n));
+    if(action==='prove')teach(s,k);
+    if(action==='pin')s.research.pinned=k;
+    return 'model';
+  }
+  return {views:{research,model,inventions},select};
+}

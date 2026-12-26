@@ -1,0 +1,10 @@
+#desk .testBench {margin:10px auto 6px;max-width:400px;padding:10px 25px;border-radius:14px;background:linear-gradient(130deg,#113334,#235150);box-shadow:inset 0 0 0 3px #9f7641,0 2px 2px #0c302622}
+.rig {display:grid;grid-template-columns:repeat(4,1fr);gap:3px;position:relative}
+.rig span {position:absolute;transform:translateY(-50%);font-size:20px;color:var(--glow)}
+.rig .in {left:-20px}
+.rig .out {right:-20px}
+.rig button,.rig .blank {aspect-ratio:1;display:block;width:100%;min-width:0;color:#edb264;background:#345955;border-radius:7px;box-shadow:inset 0 0 0 1px #b1a2668a}
+.rig .blank {background:radial-gradient(#436566 4%,#123433 6%,#143934 15%);box-shadow:none}
+.rig button.lit {background:#215250;color:var(--glow)}
+.rig button svg {display:block;width:100%;height:auto;fill:none;stroke-linejoin:round;font:bold 14px system-ui}
+@media(max-height:500px) and (min-width:540px){#desk .testBench{max-width:302px}}

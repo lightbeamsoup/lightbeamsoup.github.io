@@ -3,6 +3,7 @@
 import {brushes,ink,shadow,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {drawFighter} from './fighters.js';
 import {track} from './highrail-scenes.js';
+import {weatherAir,weatherSky} from './weather-art.js';
 
 const {sin,cos,round,floor,abs,PI}=Math;
 const coral='#ff653e',cherry='#b72d35',white='#ffffe3',yellow='#ffe461',slate='#53637c';
@@ -311,6 +312,7 @@ function bridge(run,light){
     box(x,y,night?1:6+i%19,1,night?'#fff2bcac':'#ffeed55e');
   }
   glow(sun,46,51,night?'#81d9ffbf':'#ffd984cb');disc(sun,46,16,night?white:ivory);
+  weatherSky(box,run.kit.weather);
   for(let j=0;j<3;j++)for(let x=0;x<384;x++){
     const y=63+j*18+sin(x*.031+j+offset)*12+sin(x*.08+j)*4+sin(x*1.7)*2;
     box(x,y,1,118-y,p[j+2]);
@@ -379,13 +381,14 @@ export function paintRun(canvas,run,t=0,light={}){
   const {nodes,pos}=run,here=nodes[pos],move=run.phase==='travel',open=move?here.next:[];
   const b=brushes(canvas),{c,box}=b;
   let base=cache.get(canvas);
-  const key=[run.seed,run.kind,run.kit.age,light.season,light.phase].join('/');
+  const key=[run.seed,run.kind,run.kit.age,run.kit.weather,light.season,light.phase].join('/');
   if(base?.key!==key){
     base={key};cache.set(canvas,base);
   }
   if(run.phase==='threat'){
     base.bridge??=bridge(run,light);
     c.drawImage(base.bridge,0,0);
+    weatherAir(box,run.kit.weather,t,'bridge');
     return encounter(b,run,t);
   }
   base.map??=landscape(run,light);
@@ -396,6 +399,7 @@ export function paintRun(canvas,run,t=0,light={}){
   }
   c.drawImage(base.map.canvas,0,0);
   for(const [x,y] of base.map.current)if(sin(t*2+y)>.15)box(x+sin(t+y)*2,y,4,1,'#c9ffecd3');
+  weatherAir(box,run.kit.weather,t,'map');
   c.drawImage(base.graph,0,0);
   for(const j of open)fork(b,here,nodes[j],t);
   wisp(b,here.x-(move?0:15),here.y-(move?1:12),t);

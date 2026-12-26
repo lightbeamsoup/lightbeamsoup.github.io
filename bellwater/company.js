@@ -1,0 +1,289 @@
+// The company owns only field records and choices. Story milestones and the
+// founders' combat techniques stay on the campaign save that earned them.
+import {members,roster} from './guild.js?v=9';
+
+export const jobs=['timber','flour','ore','rescue','survey','repair'];
+export const jobsText={timber:'Woodcutting',flour:'Grain',ore:'Salvage',rescue:'Rescue',survey:'Survey',repair:'Repair'};
+export const tricks={arc:'Stronger strikes',mend:'Extra camp healing',hook:'Free hauling',guard:'Block one damage',
+  start:'Cheaper hauling',insulate:'Soften heavy blows',track:'Easier caches',dispatch:'Start with a key'};
+export const founders=Object.keys(members);
+export const roles={scouts:'Scouts',hands:'Haulers',keepers:'Keepers',fitters:'Fitters'};
+
+const routes={
+  mara:{
+    gate:s=>s.wheel,first:'Free the mill wheel',later:'Fit the second drive',chapter:'gear',
+    line:'The river runs off the edge of Nia’s cloth map. Mara turns over the hem. There’s a little more room.',
+    branches:[
+      ['trace','Trace','survey','Read old spells under the bank.','Nia sews on a second strip of cloth to hold the hidden channel.'],
+      ['pool','Still water','rescue','Find quiet water behind a flood.','Mara marks the safe pools. Nia adds a little boat in each.']
+    ],
+    letter:'“We’ve left room for the sea,” says Nia. Mara puts two needles in the sewing box.'
+  },
+  orin:{
+    gate:s=>s.ending,first:'Bring back the first bell',later:'Open the new waterfront hall',chapter:'yard',
+    line:'A child on the far bank uses a flour sack for a flag. School starts before the market boats leave.',
+    branches:[
+      ['pontoon','Low landing','timber','Build a landing small boots can reach.','The whole class boards without anyone lifting a child.'],
+      ['bell','School bell','rescue','Teach the class a distress call.','Three clear taps bring a boat through the fog.']
+    ],
+    letter:'The schoolchildren have given Orin a report card. Full marks for turning up.'
+  },
+  tess:{
+    gate:s=>s.machine,first:'Put the first gears to work',later:'Certify the apprentice',chapter:'apprentice',
+    line:'Tess asks the upriver smith for a new pin. He holds up seven sizes. None of them fits.',
+    branches:[
+      ['gauge','Pocket gauge','repair','Cut a pattern any smith can copy.','The first pin made in Reedbank slides home without a file.'],
+      ['cast','Second casting','ore','Learn to sort scrap by its ringing note.','A broken kettle becomes six good bearings.']
+    ],
+    letter:'A neighbor sends back the mill key. He has already made one for the next village.'
+  },
+  pip:{
+    gate:s=>s.second,first:'Ring the second bell',later:'Chart the high pass',chapter:'pass',
+    line:'Pip spreads out a map with a letter tucked inside. The writer lives in the blank between two roads.',
+    branches:[
+      ['print','Footprints','survey','Follow the narrow paths left by walkers.','A line of little boot prints connects the two roads.'],
+      ['post','Bread post','flour','Trace the baker’s round to its last door.','A return address appears on the baker’s order slip.']
+    ],
+    letter:'The letter comes back with a stamp. Someone has drawn a tiny post office on the map.'
+  }
+};
+
+export const people={
+  mara:{...members.mara,roleName:members.mara.role,role:'scouts',kind:'survey',open:()=>true},
+  orin:{...members.orin,roleName:members.orin.role,role:'keepers',kind:'rescue',open:s=>s.orin},
+  tess:{...members.tess,roleName:members.tess.role,role:'fitters',kind:'repair',open:()=>true},
+  pip:{...members.pip,roleName:members.pip.role,role:'scouts',kind:'survey',open:s=>s.second},
+};
+function recruit(id,name,role,roleName,kind,skill,home,open,gate,line){
+  people[id]={name,role,roleName,kind,skill,home,open,gate,line};
+}
+recruit('rue','Rue','hands','Raft builder','timber','start','Bellwater',()=>true,'',
+  '“I can tie a raft with my eyes shut. Can I ride it past the bend this time?”');
+recruit('noll','Noll','keepers','Baker','flour','mend','Bellwater',()=>true,'',
+  'Noll brings a loaf cut into four equal parts. “I heard that’s how many fit in a boat.”');
+recruit('sol','Sol','keepers','Orchard keeper','rescue','guard','Reedbank',s=>s.age?.results?.reedbank,'Return from Reedbank',
+  'Sol knows where the flooded terraces turn to mud. The rescue boat could use that knowledge.');
+recruit('fen','Fen','fitters','Apprentice smith','ore','insulate','Bellwater',s=>s.taught||s.age?.results?.forge,'Teach Fen at the forge',
+  '“I want to hear what a bearing sounds like out on the road.” Fen has a wrench in each pocket.');
+recruit('ida','Ida','scouts','Rail walker','survey','track','Reedbank',s=>s.car,'Run the first train',
+  'Ida walks the rails before sunrise, looking for tracks across the sleepers.');
+recruit('ivo','Ivo','hands','Gallery guide','ore','hook','Ironfall',s=>s.age?.results?.seam,'Return from the galleries',
+  'Ivo offers the rope that brought the lantern home. “It’s best with two people on it.”');
+recruit('jo','Jo','fitters','Shuttle operator','repair','start','Bellwater',s=>s.age?.results?.apprentice,'Certify Jo',
+  'Jo folds her tin strip into a tool roll. “Does anything out there run on a belt?”');
+recruit('vela','Vela','scouts','Pass courier','rescue','dispatch','High Station',s=>s.age?.results?.pass,'Chart the high pass',
+  'Vela knows every warm hut on the pass and carries a key for the one without a keeper.');
+
+export const pairs={
+  steel:{ids:['mara','tess'],name:'Sound and steel',
+    first:'Mara hears a bad bearing before Tess can see it turn. Tess holds out the other end of her wrench.',
+    scene:'The second time it happens the machine is still running. How will they pass the warning?',
+    choices:[['repair','A tap on the casing','Tess isolates the fault while Mara keeps the wheel turning.'],
+      ['ore','A ringing test','Mara picks out the cracked teeth before Tess starts the pour.']]},
+  wake:{ids:['orin','pip'],name:'The wake behind us',
+    first:'Orin turns the boat around at every fork. Pip finally asks why. “It looks different coming home.”',
+    scene:'On the next trip Pip brings a chart with a blank back. What should they put there?',
+    choices:[['survey','The return bearings','Pip inks a second course facing downstream.'],
+      ['rescue','A refuge on each bank','Orin marks the coves where a tired crew can land.']]},
+  lunch:{ids:['rue','noll'],name:'A floating bakery',
+    first:'A warm bun follows Rue down the river in a little wooden boat. Noll is waving from the lock.',
+    scene:'The next boat carries a tiny order book. Where should their first delivery go?',
+    choices:[['flour','The night ovens','The millers wake to a dry sack at the kitchen door.'],
+      ['timber','The log boom','The cutters lash fresh poles behind the empty bread boat.']]},
+  relay:{ids:['fen','jo'],name:'The late whistle',
+    first:'Jo knows the sound of the shuttle from the shed. Fen can hear the same note through a rail.',
+    scene:'They have a whistle that carries through solid iron. Who needs the other end?',
+    choices:[['repair','The maintenance bench','A mechanic answers the signal before a belt snaps.'],
+      ['rescue','The night patrol','A lost porter follows the sound through the fog.']]}
+};
+const crews={crewRiver:'Riverhands',crewRail:'High Line'};
+const keys=Object.keys(people);
+const known=id=>typeof id==='string'&&Object.hasOwn(people,id);
+const unique=(list,accept,limit)=>Array.isArray(list)?[...new Set(list.filter(accept))].slice(0,limit):[];
+const validJob=k=>jobs.includes(k);
+const bit=k=>1<<jobs.indexOf(k);
+export const isCrew=id=>typeof id==='string'&&Object.hasOwn(crews,id);
+export const crewName=id=>isCrew(id)?crews[id]:'';
+export const crewIds=s=>s.car?Object.keys(crews):['crewRiver'];
+export const person=id=>people[id].name;
+
+export function readCompany(raw){
+  const c={enlisted:unique(raw?.enlisted,id=>known(id)&&!founders.includes(id),keys.length),
+    teams:{},pins:unique(raw?.pins,known,4),fields:{},paths:{},bonds:{},pairing:{},pupil:null};
+  const seated=new Set();
+  for(const id of Object.keys(crews)){
+    c.teams[id]=unique(raw?.teams?.[id],h=>known(h)&&!seated.has(h)&&(founders.includes(h)||c.enlisted.includes(h)),4);
+    for(const h of c.teams[id])seated.add(h);
+  }
+  for(const id of keys){
+    const record=raw?.fields?.[id];
+    if(Number.isInteger(record)&&record>0)c.fields[id]=record&127;
+    const path=raw?.paths?.[id];
+    if(routes[id]?.branches.some(b=>b[0]===path))c.paths[id]=path;
+  }
+  for(const [id,p] of Object.entries(pairs)){
+    const flags=raw?.bonds?.[id],choice=raw?.pairing?.[id];
+    if(Number.isInteger(flags)&&flags>0)c.bonds[id]=flags&63;
+    if(recorded(c.bonds[id]).length>=2&&p.choices.some(o=>o[0]===choice))c.pairing[id]=choice;
+  }
+  const pupil=raw?.pupil;
+  if(['mara','tess'].includes(pupil?.mentor)&&['observe','try','trial','seal','signed'].includes(pupil.stage)){
+    c.pupil={mentor:pupil.mentor,stage:pupil.stage};
+  }
+  return c;
+}
+const data=s=>s.company||readCompany();
+export const recorded=mask=>jobs.filter(k=>mask&bit(k));
+export const available=(s,id)=>known(id)&&!!people[id].open(s);
+export const joined=(s,id)=>available(s,id)&&(founders.includes(id)||data(s).enlisted.includes(id));
+export const register=s=>keys.filter(h=>joined(s,h));
+export const applicants=s=>keys.filter(h=>available(s,h)&&!joined(s,h));
+// Keep the visible page small even as new chapters add ordinary members.
+export function directory(ids,role='',page=0){
+  const list=role?ids.filter(h=>people[h]?.role===role):ids;
+  const pages=Math.max(1,Math.ceil(list.length/6));
+  const index=Math.min(pages-1,Math.max(0,page));
+  return {page:index,pages,total:list.length,visible:list.slice(index*6,index*6+6)};
+}
+export function hire(s,id){
+  if(!available(s,id)||joined(s,id))return false;
+  s.company??=readCompany();
+  s.company.enlisted.push(id);
+  return true;
+}
+export function pin(s,id){
+  if(!joined(s,id))return false;
+  const list=s.company.pins;
+  if(list.includes(id))list.splice(list.indexOf(id),1);
+  else if(list.length<4)list.push(id);
+  else return false;
+  return true;
+}
+export const seats=(s,id)=>crewIds(s).includes(id)?data(s).teams[id].filter(h=>joined(s,h)):[];
+export const assignment=(s,h)=>crewIds(s).find(id=>seats(s,id).includes(h));
+const active=s=>[s.board?.away?.hero,s.board?.run?.hero].filter(Boolean);
+export function busy(s,id){
+  const group=isCrew(id)?seats(s,id):[id];
+  return active(s).some(other=>other===id||group.some(h=>isCrew(other)?seats(s,other).includes(h):other===h));
+}
+export function canWork(s,id){
+  if(isCrew(id))return seats(s,id).length>=2&&!busy(s,id);
+  return (id==='patrol'||joined(s,id))&&!busy(s,id);
+}
+export function arrange(s,id,h,cmd){
+  if(!crewIds(s).includes(id)||!joined(s,h)||busy(s,id)||busy(s,h))return false;
+  s.company??=readCompany();
+  const team=s.company.teams[id],pos=team.indexOf(h);
+  if(cmd==='add'){
+    if(assignment(s,h)||team.length>=4)return false;
+    team.push(h);
+  }else if(pos<0)return false;
+  else if(cmd==='drop')team.splice(pos,1);
+  else if(cmd==='captain'&&pos>0){team.splice(pos,1);team.unshift(h)}
+  else return false;
+  return true;
+}
+export function career(s,h){
+  if(!founders.includes(h))return null;
+  const r=routes[h],b=data(s),fields=jobs.filter(k=>(b.fields[h]&bit(k))||s.board?.xp?.[h]?.includes(k));
+  const branch=r.branches.find(o=>o[0]===b.paths[h]);
+  const ready=!!r.gate(s)||fields.length>=2;
+  const tried=!!branch&&fields.includes(branch[2]);
+  const taught=!!s.age?.results?.[r.chapter];
+  return {...r,ready,branch,tried,taught,complete:ready&&tried&&taught,fields};
+}
+export function choosePath(s,id,key){
+  const card=career(s,id);
+  if(!joined(s,id)||busy(s,id)||!card?.ready||card.branch||!card.branches.some(b=>b[0]===key))return false;
+  s.company.paths[id]=key;
+  return true;
+}
+export function heroPlan(s,id,kind){
+  const card=career(s,id);
+  if(!card?.ready||!card.branch||card.branch[2]!==kind)return {odds:0,detail:''};
+  return {odds:card.complete?10:6,detail:card.branch[1]};
+}
+export function pairState(s,key){
+  const c=data(s),p=pairs[key];
+  const fields=recorded(c.bonds[key]);
+  const choice=p.choices.find(o=>o[0]===c.pairing[key]);
+  return {...p,fields,choice,ready:fields.length>=2};
+}
+export function choosePair(s,key,kind){
+  if(!Object.hasOwn(pairs,key))return false;
+  const p=pairState(s,key);
+  if(!p.ready||p.choice||p.ids.some(h=>!joined(s,h)||busy(s,h))||!p.choices.some(o=>o[0]===kind))return false;
+  s.company.pairing[key]=kind;
+  return true;
+}
+
+// A single authored apprenticeship. Only the two on-site tests occupy
+// field seats. Fen keeps the signed method if the mentor travels elsewhere.
+export function lesson(s,cmd){
+  if(!s.car||!joined(s,'fen')||busy(s,'fen'))return false;
+  const c=s.company,p=c.pupil;
+  if(!p){
+    if(!['mara','tess'].includes(cmd)||busy(s,cmd)||!joined(s,cmd))return false;
+    c.pupil={mentor:cmd,stage:'observe'};
+  }else if(p.stage==='observe'&&cmd==='bearing')p.stage='try';
+  else if(p.stage==='trial'&&cmd==='belt')p.stage='seal';
+  else if(p.stage==='seal'&&cmd==='sign')p.stage='signed';
+  else return false;
+  return true;
+}
+export function onField(s,id,kind,found=false){
+  if(!validJob(kind))return '';
+  const group=isCrew(id)?seats(s,id):joined(s,id)?[id]:[];
+  if(!group.length)return '';
+  s.company??=readCompany();
+  const c=s.company,mask=bit(kind),notes=[];
+  for(const h of group){
+    const prior=c.fields[h]||0;
+    const wish=career(s,h)?.complete;
+    c.fields[h]=prior|mask|(found?64:0);
+    if(!wish&&career(s,h)?.complete)notes.push(person(h)+'’s wish · read the letter');
+  }
+  for(const [key,p] of Object.entries(pairs)){
+    if(!p.ids.every(h=>group.includes(h))||(c.bonds[key]&mask))continue;
+    c.bonds[key]=(c.bonds[key]||0)|mask;
+    const n=recorded(c.bonds[key]).length;
+    if(n===1||n===2)notes.push(p.name+(n===1?' · shared memory':' · choose a technique'));
+  }
+  const pupil=c.pupil;
+  if(pupil?.stage==='try'&&group.includes('fen')&&group.includes(pupil.mentor)&&kind==='repair'){
+    pupil.stage='trial';
+    notes.push('Fen heard the fault · return to the teaching bench');
+  }
+  return notes.length?notes.join('. ')+'.':'';
+}
+// Story work is already saved as receipts. Revisit an old town without
+// inventing a second history or granting field practice for a story event.
+export function onStory(s,id){
+  const wishes=founders.filter(h=>routes[h].chapter===id&&career(s,h).complete);
+  return wishes.map(h=>person(h)+'’s wish · read the letter').join('. ');
+}
+
+export function crewOptions(s){
+  return crewIds(s).filter(id=>canWork(s,id)).map(id=>{
+    const team=seats(s,id);
+    return {id,name:crewName(id),detail:person(team[0])+' leads · '+team.length+' seats'};
+  });
+}
+export function crewPlan(s,id,kind){
+  if(!isCrew(id)||!validJob(kind)||!canWork(s,id))return null;
+  const team=seats(s,id),c=data(s),trained=roster(s);
+  const sign=c.pupil?.stage==='signed'&&team.includes('fen');
+  const specialty=team.map(h=>sign&&h==='fen'?(c.pupil.mentor==='mara'?'track':'start'):
+    people[h].skill||trained[h]?.skill).find(Boolean)||null;
+  const matches=team.filter(h=>people[h].kind===kind).length;
+  const paired=Object.entries(pairs).find(([key,p])=>c.pairing[key]===kind&&p.ids.every(h=>team.includes(h)))?.[1];
+  const practice=recorded(team.reduce((n,h)=>n|c.fields[h],0)).length;
+  const method=Math.max(...team.map(h=>heroPlan(s,h,kind).odds));
+  const fit=matches?(matches>1?15:12)+(people[team[0]].kind===kind?4:0):0;
+  const extra=sign&&kind==='repair'?8:0;
+  const odds=Math.min(90,28+team.length*2+fit+practice*2+method+(paired?8:0)+extra);
+  const detail=[person(team[0])+' leads · '+(28+team.length*2)+' base',fit?'role +'+fit:'no matching role',
+    practice?'practice +'+practice*2:'',method?'craft +'+method:'',
+    paired?paired.name+' +8':'',extra?'Fen +8':''].filter(Boolean).join(' · ');
+  return {odds,specialty,detail};
+}

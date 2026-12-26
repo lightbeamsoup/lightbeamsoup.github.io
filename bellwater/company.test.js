@@ -1,0 +1,209 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  readCompany,canWork,crewOptions,crewPlan,heroPlan,isCrew,crewName,register,directory,applicants,
+  hire,arrange,assignment,seats,onField,onStory,pin,career,choosePath,pairState,choosePair,lesson,founders
+} from './company.js';
+import {companyPages} from './company-ui.js';
+
+const river='crewRiver',rail='crewRail';
+function town(advanced=false){
+  const s={company:readCompany(),age:{skills:{},results:{}},board:{xp:{}}};
+  if(advanced)Object.assign(s,{wheel:'oak',machine:'saw',ending:'keeper',second:true,orin:true,taught:true,car:'people'});
+  return s;
+}
+function seat(s,id,...people){
+  for(const h of people)assert.ok(arrange(s,id,h,'add'));
+}
+function restore(s){
+  const copy=JSON.parse(JSON.stringify(s));
+  copy.company=readCompany(copy.company);
+  return copy;
+}
+
+test('Applicants join on story milestones and teach a different Wisp skill from the captain’s seat',()=>{
+  const s=town();
+  assert.deepEqual(register(s),['mara','tess']);
+  assert.deepEqual(applicants(s),['rue','noll']);
+  assert.equal(hire(s,'fen'),false);
+  assert.equal(hire(s,'mara'),false);
+  assert.ok(hire(s,'rue'));
+  assert.ok(hire(s,'noll'));
+  assert.equal(hire(s,'noll'),false);
+  assert.equal(arrange(s,rail,'rue','add'),false);
+  seat(s,river,'rue');
+  assert.deepEqual(crewOptions(s),[]);
+  seat(s,river,'noll');
+  assert.equal(crewOptions(s)[0].name,crewName(river));
+  assert.equal(crewPlan(s,river,'timber').specialty,'start');
+  const odds=crewPlan(s,river,'timber').odds;
+  assert.ok(arrange(s,river,'noll','captain'));
+  assert.equal(crewPlan(s,river,'timber').specialty,'mend');
+  assert.equal(crewPlan(s,river,'timber').odds,odds-4);
+  assert.deepEqual(restore(s),s);
+});
+
+test('Two crews can travel simultaneously. A solo booking locks seats and overlapping trips',()=>{
+  const s=town(true);
+  seat(s,river,'mara','orin');
+  seat(s,rail,'tess','pip');
+  assert.equal(arrange(s,rail,'orin','add'),false);
+  s.board.away={hero:'mara'};
+  assert.equal(canWork(s,river),false);
+  assert.equal(crewPlan(s,river,'survey'),null);
+  assert.equal(arrange(s,river,'orin','drop'),false);
+  assert.equal(canWork(s,'orin'),true);
+  assert.ok(canWork(s,rail));
+  s.board.run={hero:rail};
+  for(const id of ['mara','tess','pip',river,rail])assert.equal(canWork(s,id),false);
+  assert.equal(canWork(s,'patrol'),true);
+  assert.equal(canWork(s,'missing'),false);
+  assert.equal(arrange(s,rail,'pip','captain'),false);
+  s.board.away={hero:river};
+  assert.equal(canWork(restore(s),'orin'),false);
+  s.board.away=s.board.run=null;
+  assert.ok(arrange(s,river,'orin','drop'));
+  assert.ok(arrange(s,rail,'orin','add'));
+  assert.equal(assignment(s,'orin'),rail);
+  assert.deepEqual(seats(s,river),['mara']);
+});
+
+test('Both paths for each founder grow through different work and a second-age milestone',()=>{
+  for(const h of founders)for(const option of [0,1]){
+    const s=town(true);
+    const {branches,chapter}=career(s,h);
+    const [id,,kind]=branches[option];
+    assert.ok(choosePath(s,h,id));
+    assert.equal(choosePath(s,h,branches[1-option][0]),false);
+    assert.equal(heroPlan(s,h,kind).odds,6);
+    assert.equal(heroPlan(s,h,branches[1-option][2]).odds,0);
+    onField(s,h,kind,true);
+    assert.equal(career(s,h).complete,false);
+    s.age.results[chapter]={};
+    assert.ok(onStory(s,chapter).includes('letter'));
+    assert.equal(heroPlan(restore(s),h,kind).odds,10);
+  }
+  const old=town();
+  assert.equal(choosePath(old,'mara','trace'),false);
+  old.board.xp.mara=['rescue','survey'];
+  assert.ok(choosePath(old,'mara','trace'));
+  assert.equal(career(old,'mara').tried,true);
+});
+
+test('Trust remembers shared jobs only, survives reassignment and grants a single paired bonus',()=>{
+  const s=town();
+  seat(s,river,'mara','tess');
+  onField(s,'mara','ore');
+  onField(s,'tess','ore');
+  assert.deepEqual(pairState(s,'steel').fields,[]);
+  onField(s,river,'repair');
+  const first=crewPlan(s,river,'repair').odds;
+  for(let i=0;i<50;i++)onField(s,river,'repair');
+  assert.equal(crewPlan(s,river,'repair').odds,first);
+  assert.equal(choosePair(s,'steel','repair'),false);
+  assert.match(onField(s,river,'survey'),/technique/);
+  const before=crewPlan(s,river,'repair').odds;
+  assert.ok(choosePair(s,'steel','repair'));
+  assert.equal(choosePair(s,'steel','ore'),false);
+  assert.equal(crewPlan(s,river,'repair').odds,before+8);
+  assert.ok(arrange(s,river,'mara','drop'));
+  assert.ok(hire(s,'noll'));
+  seat(s,river,'noll');
+  assert.equal(crewPlan(s,river,'repair').odds,before+4); // Tess now leads the repair.
+  assert.equal(pairState(restore(s),'steel').choice[0],'repair');
+});
+
+test('Fen must try the test on a working repair before signing, then can travel without the mentor',()=>{
+  for(const mentor of ['mara','tess']){
+    const s=town(true);
+    assert.equal(lesson(s,mentor),false);
+    assert.ok(hire(s,'fen'));
+    assert.ok(lesson(s,mentor));
+    assert.equal(lesson(s,'belt'),false);
+    assert.ok(lesson(s,'bearing'));
+    assert.equal(lesson(s,'sign'),false);
+    seat(s,river,'fen','orin');
+    onField(s,river,'repair');
+    assert.equal(s.company.pupil.stage,'try');
+    seat(s,river,mentor);
+    onField(s,river,'rescue');
+    assert.equal(s.company.pupil.stage,'try');
+    onField(s,river,'repair');
+    assert.equal(s.company.pupil.stage,'trial');
+    const t=restore(s);
+    assert.ok(arrange(t,river,mentor,'drop'));
+    assert.equal(lesson(t,'bearing'),false);
+    assert.ok(lesson(t,'belt'));
+    const before=crewPlan(t,river,'repair');
+    assert.ok(lesson(t,'sign'));
+    assert.equal(lesson(t,'sign'),false);
+    const after=crewPlan(t,river,'repair');
+    assert.equal(after.odds,before.odds+8);
+    assert.equal(after.specialty,mentor==='mara'?'track':'start');
+    assert.equal(canWork(t,mentor),true);
+  }
+});
+
+test('The register shows six at a time. Pins, encounter flags and the two crew lists stay bounded',()=>{
+  const s=town(true);
+  Object.assign(s.age.results,{pass:{},seam:{},apprentice:{},reedbank:{}});
+  for(const h of applicants(s))assert.ok(hire(s,h));
+  const ids=register(s);
+  assert.equal(ids.length,12);
+  for(const h of founders)assert.ok(pin(s,h));
+  assert.equal(pin(s,'rue'),false);
+  assert.ok(pin(s,'mara'));
+  assert.ok(pin(s,'rue'));
+  const chapter=Array.from({length:120},(_,i)=>ids[i%12]);
+  assert.equal(directory(chapter).pages,20);
+  assert.equal(directory(chapter,'fitters',1).visible.length,6);
+  assert.equal(directory(chapter,'',200).page,19);
+  seat(s,river,...ids.slice(0,4));
+  assert.equal(arrange(s,river,ids[5],'add'),false);
+  for(let i=0;i<150;i++)onField(s,river,'ore',true);
+  assert.ok(JSON.stringify(s.company).length<1024);
+  assert.deepEqual(restore(s),s);
+});
+
+test('Loading discards invalid and duplicate seats, decisions and claims',()=>{
+  assert.deepEqual(readCompany(null),readCompany());
+  assert.equal(isCrew('constructor'),false);
+  const c=readCompany({enlisted:['fen','mara','fen','other'],paths:{mara:'wrong'},
+    teams:{crewRiver:['mara','mara','rue','fen','orin'],crewRail:['mara','tess','tess']},
+    bonds:{steel:1},pairing:{steel:'repair'},pupil:{mentor:'orin',stage:'signed'}});
+  assert.deepEqual(c.enlisted,['fen']);
+  assert.deepEqual(c.teams,{crewRiver:['mara','fen','orin'],crewRail:['tess']});
+  assert.deepEqual(c.pairing,{});
+  assert.deepEqual(c.paths,{});
+  assert.equal(c.pupil,null);
+});
+
+test('A new visitor can form a crew, meet an applicant, recruit, and hand them the lead',()=>{
+  const text=(...args)=>args.join(' '),s=town();
+  const ui=companyPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,done:text,esc:String});
+  for(const action of ['company','co-crew-crewRiver','co-form-crewRiver','co-list','co-person-rue','co-hire-rue',
+    'co-add-crewRiver-rue','co-captain-crewRiver-rue','co-bonds','co-teach']){
+    const page=ui.select(s,action);
+    assert.ok(ui.views[page](s,s.board).length>20);
+  }
+  assert.deepEqual(seats(s,river),['rue','mara','tess']);
+  assert.equal(ui.select(s,'wisp'),null);
+});
+
+test('The bench offers Fen a place and seats a mentor without displacing another captain',()=>{
+  const text=(...args)=>args.join(' '),s=town(true);
+  const ui=companyPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,done:text,esc:String});
+  const visit=action=>ui.views[ui.select(s,action)](s,s.board);
+  seat(s,river,'orin','pip','tess');
+  assert.match(visit('co-teach'),/co-hire-fen-teach/);
+  assert.match(visit('co-hire-fen-teach'),/co-lesson-mara/);
+  visit('co-lesson-mara');
+  assert.match(visit('co-lesson-bearing'),/co-form-crewRail-apprentice/);
+  assert.match(visit('co-form-crewRail-apprentice'),/ask-repair-crewRail/);
+  assert.deepEqual(seats(s,river),['orin','pip','tess']);
+  assert.deepEqual(seats(s,rail),['mara','fen']);
+  onField(s,rail,'repair');
+  assert.match(visit('co-teach'),/co-lesson-belt/);
+  assert.match(visit('co-lesson-belt'),/co-lesson-sign/);
+  assert.match(visit('co-lesson-sign'),/Fen signs the report/);
+});

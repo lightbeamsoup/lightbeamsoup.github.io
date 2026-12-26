@@ -1,5 +1,6 @@
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js';
+import {weatherAir,weatherSky} from './weather-art.js';
 
 const {abs,cos,sin,round,floor,sqrt,PI,min,max}=Math;
 const ink='#14243a',plum='#322a43',beam='#572f37',nut='#95503b',copper='#d67b40';
@@ -85,11 +86,12 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
+import {paintBorough} from './borough-art.js';
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
   const view=canvas.getContext('2d');
-  let c,seed,skyline,minutes,season,colors,darkness,glimmer,winter;
+  let c,seed,skyline,minutes,season,colors,darkness,glimmer,winter,weather;
   let shade=false;
   const tints=new Map();
   // Only solid RGB paint catches the shadows. Luminous windows and
@@ -184,6 +186,7 @@ export function makeTown(canvas){
       disc(x,y,12,'#fffbc1');glow(x,y,25,'#fffdb9');
     }
     c.globalAlpha=1;
+    weatherSky(box,weather);
     for(let j=0;j<4;j++){
       let jitter=0;
       for(let x=0;x<384;x++){
@@ -448,6 +451,40 @@ export function makeTown(canvas){
       box(u+4,v+2,4,3,cream);
     }
   }
+  function household(home){
+    const bank=home==='bank',x=bank?323:19,y=bank?157:68;
+    if(bank){
+      // The cottage stands on its own short pier below the keeper's berth.
+      for(const u of [x-11,x+10]){
+        box(u-2,y+10,5,11,ink);box(u-1,y+11,3,9,nut);
+        box(u-4,y+20,9,1,'#fbb5688a');
+      }
+      box(x-17,y+8,35,5,ink);box(x-16,y+9,33,2,copper);
+      box(x-13,y-6,27,15,beam);box(x-11,y-6,23,13,'#f2aa60');
+      box(x+7,y-16,5,10,beam);box(x+8,y-15,3,8,copper);
+      roof(x,y-7,15,13,slate);
+      disc(x,y-12,3,beam);box(x-1,y-13,3,3,'#ffde87ff');
+    }
+    // The same green shutters and planted sill follow the household.
+    box(x-7,y-7,15,13,beam);
+    for(const u of [x-6,x+1]){
+      box(u,y-6,6,10,'#ffb34eff');
+      box(u+1,y-4,4,8,'#fff3aaff');
+      box(u,y-3,6,1,nut);
+    }
+    for(const u of [x-12,x+8]){
+      box(u-1,y-6,6,11,ink);box(u,y-5,4,9,'#24867c');
+      for(let j=0;j<3;j++)box(u+1,y-4+j*3,3,1,'#8de0aa');
+    }
+    glow(x,y,13,gold,darkness>.4?'b5':'5c');
+    box(x-11,y+4,23,5,beam);box(x-10,y+5,21,2,copper);
+    const petal=winter?'#fff9edff':season==='autumn'?corn:'#ff8088ff';
+    for(let j=0;j<6;j++){
+      const u=x-9+j*4,v=y+1+j%2;
+      box(u-2,v+1,4,2,'#47914e');box(u-1,v,2,4,'#aed45e');
+      star(u,v,1,petal);box(u,v,1,1,'#ffe98cff');
+    }
+  }
   function backdrop(s){
     c=base.getContext('2d');seed=174;
     sky();
@@ -457,6 +494,7 @@ export function makeTown(canvas){
     seed=102;mill(s);
     seed=914;waters();
     landings(s);
+    if(s.life?.home)household(s.life.home);
     seed=726;
     // Close shadetrees keep the eye on the strip of river.
     for(let i=0;i<3;i++){
@@ -774,6 +812,41 @@ export function makeTown(canvas){
       }
     }
   }
+  function answeringBell(t){
+    // A string of lanterns echoes the toll from left to right, then the
+    // lights on the water answer it. Unrestored bronze stays dark.
+    const colors=['#ff6c42',corn,mint];
+    const pulse=i=>.5+.5*cos(t*2.5-i*.87);
+    for(let x=218;x<=334;x++){
+      const y=55+6*abs(sin(PI*(x-218)/39));
+      box(x,y,1,2,ink);box(x,y,1,1,corn);
+    }
+    for(let i=0;i<12;i++){
+      const x=222+9.75*i,y=56+6*abs(sin(PI*(x-218)/39)),p=pulse(i);
+      const k=colors[i%3];
+      box(x-1,y,3,10,ink);box(x-3,y+1,7,7,ink);
+      box(x-2,y+2,5,5,k);box(x-1,y+2,3,4,cream);
+      box(x,y+9,1,2,gold);glow(x,y+4,6+p*7,k,'d4');
+      if(p>.75)star(x,y+4,1,cream);
+    }
+    for(const [i,[x,y]] of towers.entries()){
+      const p=pulse(i*4);
+      glow(x,y-22,10+p*15,colors[i],'95');
+      star(x,y-23,2+round(2*p),cream);
+      for(let j=0;j<6;j++){
+        const a=j*PI/3,r=9+4*p;
+        box(x+r*cos(a),y-24-r*sin(a),2,2,colors[i]);
+      }
+    }
+    for(const [i,[x,y]] of [[126,101],[181,99],[117,170],[277,170],[374,152]].entries()){
+      const u=x+2*sin(t+i),v=y+round(sin(t*1.7+i)),k=colors[i%3];
+      for(let j=0;j<6;j++)box(u-3+3*sin(t*1.8+j*3),v+3+j,6-j%3,1,k+'98');
+      box(u-6,v-2,13,2,ink);box(u-5,v-2,11,1,copper);
+      box(u-3,v-10,7,8,ink);box(u-2,v-9,5,6,k);
+      box(u-1,v-8,3,5,cream);glow(u,v-6,10+pulse(i+12)*6,k,'ed');
+      star(u,v-6,2,cream);
+    }
+  }
   function riverLife(t){
     // Mist thins out through the morning and stays below the viaduct.
     const mist=max(0,1-abs(minutes-430)/200);
@@ -787,7 +860,7 @@ export function makeTown(canvas){
       }
       c.globalAlpha=1;
     }
-    if(darkness<.5){
+    if(darkness<.5&&weather!=='rain'){
       for(let j=0;j<4;j++){
         const x=118+(j*9+t*5)%74,y=17+5*cos(j*5+t*.4),a=1.4+sin(t*3+j)*.95;
         line(x-3,y-a,x,y,beam);line(x,y,x+3,y-a,beam);
@@ -812,6 +885,7 @@ export function makeTown(canvas){
     }
   }
   function breeze(t){
+    if(weather==='rain'||weather==='snow'||(winter&&weather))return;
     if(season==='summer'){
       if(darkness<.3)return;
       for(let i=0;i<18;i++){
@@ -865,9 +939,9 @@ export function makeTown(canvas){
   const paintProjects=civicArt({box,line,disc,glow,star,shadow});
   return function draw(s,t=0,light={minutes:540,season:'spring'}){
     const minute=floor(light.minutes);
-    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season].join('|');
+    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season,light.weather,s.life?.home].join('|');
     if(key!==skyline){
-      minutes=minute;season=light.season;winter=season==='winter';
+      minutes=minute;season=light.season;winter=season==='winter';weather=light.weather;
       colors=sample(minutes);
       darkness=min(1,max(0,(450-minutes)/130,(minutes-1020)/160));
       tints.clear();
@@ -881,6 +955,7 @@ export function makeTown(canvas){
       if(f>.95)star(x+4*f,y,1,cream);
     }
     riverLife(t);
+    if(weather==='mist')weatherAir(box,weather,t,'town');
     if(s.board)paintProjects(s.board,t,darkness);
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
     if(s.third&&s.car){
@@ -924,6 +999,7 @@ export function makeTown(canvas){
         glow(x,y-1,10+sin(t*2+x),gold);
       }
     }
+    if(s.festival)answeringBell(t);
     breeze(t);
     if(s.visit||s.third){
       for(let i=0;i<29;i++){
@@ -932,5 +1008,7 @@ export function makeTown(canvas){
         box(x,156-f*107,1,2,i%2?corn:mint);
       }
     }
+    if(s.borough)paintBorough(canvas,s,t,light);
+    if(weather!=='mist')weatherAir(box,weather,t,'town');
   };
 }

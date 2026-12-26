@@ -3,8 +3,8 @@ import {itemArt} from './keepsakes.js';
 import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
 import {members,thresholds,roster} from './guild.js?v=9';
 import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=9';
-import {slot,otherTown,switchTown} from './campaign.js?v=9';
+import {available,titles} from './chapters.js?v=11';
+import {slot,otherTown,switchTown} from './campaign.js?v=11';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -39,6 +39,7 @@ export function guild(s,start,save){
   const el=open('Reclamation Guild · Training','The river crew');
   add(el,'p','intro','Distinct milestones earn experience. At level 2, choose a specialty. You can retrain for free before a new assignment.');
   if(s.orin)row(el,'Quartermaster · '+standards[outfit(s).standard].name,'Choose the standard kit, signatures and a workshop pattern.',()=>locker(s,start,save),'achieved');
+  row(el,'Guild hall · People and crews','Recruit, form a team, choose a path or teach an apprentice.',()=>$('board').dispatchEvent(new Event('company')));
   row(el,'Field assignments · Guild board','Lead an outing or dispatch a crew. The first three kinds of fieldwork each earn 1 XP.',()=>$('board').click());
   const crew=roster(s);
   for(const [id,hero] of Object.entries(members)){
@@ -182,7 +183,8 @@ export function locker(s,start,save,back=null){
     el.querySelector('[data-equip="'+key+'"]')?.focus({preventScroll:true});
   };
   if(back)row(el,'Return to dispatch',titles[back],()=>start(back),'achieved');
-  row(el,'Wisp · Field tools',(s.board?.tools.length||0)+' / 3 recovered · Choose one tool for all short outings.',()=>$('board').dispatchEvent(new Event('kit')));
+  row(el,'Research · Tess’s workbench','Prove a design and build field tools from atlas finds.',()=>$('board').dispatchEvent(new Event('research')));
+  row(el,'Wisp · Field tools',(s.board?.tools.length||0)+' / 7 recovered · Choose one tool for all short outings.',()=>$('board').dispatchEvent(new Event('kit')));
   if(!s.orin){
     add(el,'p','long','Bake the first loaves for Orin to open the quartermaster’s stores. Gear belongs to the whole guild. Only your named heroes choose a personal keepsake.');
     return;

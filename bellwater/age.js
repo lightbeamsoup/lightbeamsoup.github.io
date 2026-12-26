@@ -1,21 +1,25 @@
+import {residents} from './borough.js';
+import {familyView} from './family.js';
+import {festivalLine,neighbors} from './settlement.js?v=11';
+import {forecast} from './weather.js';
 import {localLight} from './clock.js';
-import {observe,ready as pennantsReady} from './almanac.js';
-import {daybook} from './daybook.js?v=9';
-import {guildBoard} from './board-ui.js';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=9';
-import {titles,openEpisode,play,available} from './chapters.js?v=9';
+import {observe,ready as pennantsReady} from './almanac.js?v=11';
+import {daybook} from './daybook.js?v=11';
+import {guildBoard} from './board-ui.js?v=11';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=11';
+import {titles,openEpisode,play,available} from './chapters.js?v=11';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=9';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=11';
 import {jobs} from './assignments.js?v=6';
-import {makeTown} from './town.js?v=9';
+import {makeTown} from './town.js?v=11';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
 const $=id=>document.getElementById(id);
 const town=makeTown($('hall'));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let s=loadTown(),visiting=false,picking=false,tunnel,painted=-100;
+let s=loadTown(),festival=false,visiting=false,picking=false,tunnel,painted=-100;
 let current=s.age.active?openEpisode(s,s.age.active):null;
 let scene=null,places,light;
 const art={
@@ -42,8 +46,13 @@ const firstCar=()=>s.car==='people'?'Passenger coach':'Freight wagon';
 const save=()=>{
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
-const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining});
-const bookView=daybook({save,walk(){visiting=true;show()},redraw:show});
+function promenade(lanterns=false){
+  festival=lanterns&&!!s.ending;
+  visiting=true;
+  show();
+}
+const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:()=>guild(s,start,save),promenade});
+const bookView=daybook({save,walk:promenade,redraw:show});
 function describe(kicker,title,text,quote){
   $('passage').textContent=kicker;
   $('heading').textContent=title;
@@ -264,8 +273,13 @@ function waterfront(){
   const map={};
   const stop=(id,x,y,label,line)=>{map[id]={x,y,label,line}};
   stop('mill',86,91,'The mill',s.wheel?'The '+(s.wheel==='oak'?'oak':'patched')+' paddles turn. Each hour the mill sets one sack of flour aside for the village.':'Mara’s palms are green with light. The minute she looks away, the paddles stop.');
-  stop('family',35,125,'Mara and Nia',s.wheel?'Nia swears the fish under the wheel is the same one that stole their bait last summer.':'Nia has brought two fishing rods. She waits beside her mother.');
+  stop('family',35,125,'Mara and Nia',familyView(s).visit);
+  if(s.life.home){
+    const row=s.life.home==='row';
+    stop('home',row?19:323,row?68:157,'The boatbuilders',neighbors(s).find(([name])=>name.includes('Nell'))[1]);
+  }
   stop('towers',276,42,'Bell towers',['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bells()]);
+  if(festival)map.towers.line=festivalLine(s);
   const {reedbank,forge,survey}=s.age.results;
   const sponsors=projects.flatMap(p=>s.age.results[p.bell]?.summary?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
   if(sponsors.length)stop('traveling',311,83,'The traveling bell','Names on the rim · '+sponsors.join(' · '));
@@ -285,6 +299,7 @@ function waterfront(){
   if(r.convoy)stop('watch',75,53,'The last watch',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
   if(r.trial)stop('station',46,29,r.exchange?.office||'High station',stationLife[r.lineBell?.choice]||inheritance(s)[0]);
   if(s.sign||s.third)stop('line',153,72,'The old line',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar()+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
+  for(const r of residents(s,light))stop(r.id,r.x,r.y,r.label,r.line);
   stop('arch',146,108,'River arch',{
     dawn:'The mist gathers beneath the arch. Nia draws the bridge by following the gaps in the white.',
     morning:'Every swallow that dives through the arch seems to bring another one back.',
@@ -309,7 +324,7 @@ function markGlints(){
 }
 function visit(){
   const a=s.almanac;
-  $('story').textContent=pennantsReady(a.weekly)?'Open the almanac to choose your pennants.':
+  $('story').textContent=festival?'The Answering Bell · Tap the towers to hear the reply.':pennantsReady(a.weekly)?'Open the almanac to choose your pennants.':
     a.daily.seen.length<2?'Tap the gold glints for Nia’s sketch. Every glint has a story.':
     !a.weekly.hung?'Visit different places to raise the pennants · '+a.weekly.seen.length+' / '+a.weekly.goal:
     'Tap a glint to visit a familiar place.';
@@ -330,7 +345,7 @@ function visit(){
 }
 function tickClock(){
   const now=Date.now();
-  light=localLight(s,now);
+  light={...localLight(s,now),weather:forecast(s,now)};
   places=waterfront();
   bookView.update(s,places,light,now);
   desk.update(now);
@@ -414,7 +429,7 @@ function act(id){
     location.href='./'+id+'.html'+(id==='belfry'&&s.car?'?sail=again':'');
     return;
   }
-  if(id==='visit')visiting=!visiting;
+  if(id==='visit'){visiting=!visiting;festival=false}
   else if(id==='assign')picking=true;
   else if(id==='back')picking=false;
   else{
@@ -505,7 +520,7 @@ function draw(now){
     try{current.module.paint($('hall'),current.state,current.ctx,t)}finally{c.restore()}
   }else if(!visiting&&investigating()){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
-  }else town(visiting?{...s,visit:true}:s,t,light);
+  }else town(visiting?{...s,visit:true,festival}:s,t,light);
 }
 function frame(now){
   if(!document.hidden&&!still.matches&&now-painted>=40){draw(now);painted=now}
@@ -518,7 +533,7 @@ function sync(){
 }
 $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],cmd=>act('step-'+cmd));
 $('gear').onclick=()=>locker(s,start,save);
-$('guild').onclick=()=>guild(s,start,save);
+$('guild').onclick=()=>$('board').dispatchEvent(new Event('company'));
 $('chapters').onclick=()=>chapters(s,start);
 $('help').onclick=$('stores').onclick=journal;
 $('visit').onclick=()=>act('visit');
@@ -530,7 +545,7 @@ setInterval(()=>{
   if(elapse(s)){save();show();return}
   const before=light;
   tickClock();
-  if(still.matches&&light.minutes!==before.minutes)draw(performance.now());
+  if(still.matches&&(light.minutes!==before.minutes||light.weather!==before.weather))draw(performance.now());
 },30000);
 save();show();desk.arrive();
 requestAnimationFrame(frame);

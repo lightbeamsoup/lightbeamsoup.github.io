@@ -53,7 +53,7 @@ test('Pause the first chapter, resume Wisp from compact orders, return once and 
   assert.equal(readBoard(stored.board).run,null);
   finish(replay);
   const n=replay.timber;
-  assert.ok(n>4&&n<=7);
+  assert.ok(n>4&&n<=6);
   assert.equal(replay.board.favor,true);
   assert.equal(step(replay,'go13',now),false);
   assert.equal(replay.timber,n);
@@ -108,16 +108,16 @@ test('A failed site search cannot print goods. A personal expedition recovers th
   finish(s);
   assert.equal(b.lead,null);
   assert.equal(b.tool,'lamp');
-  assert.equal(plan(s,'survey','patrol').odds,initial+10);
+  assert.equal(plan(s,'survey','patrol').odds,initial+10+Number(b.tip)*10);
   s.car='people';b.lead=3;
   assert.ok(leave(s,'repair','mara',true,now));
   finish(s);
   assert.deepEqual(b.patterns,['lamp']);
   b.tool=null;
-  assert.equal(plan(s,'survey','patrol').odds,initial+10);
+  assert.equal(plan(s,'survey','patrol').odds,initial+10+Number(b.tip)*10);
   b.built.road='public';
   b.favor=true;
-  assert.equal(plan(s,'survey','patrol').odds,initial+20);
+  assert.equal(plan(s,'survey','patrol').odds,initial+20+Number(b.tip)*10);
   assert.ok(leave(s,'survey','patrol',false,now));
   assert.equal(b.run.stamina,4);
   assert.equal(b.favor,false);
@@ -155,7 +155,9 @@ test('Two thousand outings keep one site, five log lines, three field XP and one
     assert.equal(leave(s,k,'mara',false,now),true);
     finish(s);
   }
-  assert.deepEqual([s.timber,s.flour,s.ore],[48,24,24]);
+  // Age II keeps any earlier stock, but its field refills stop at one.
+  assert.deepEqual([s.timber,s.flour,s.ore],[6,3,1]);
+  assert.ok(Object.keys(b.best).length<=12);
   assert.equal(roster(s).mara.xp-roster({...s,board:null}).mara.xp,3);
   assert.equal(b.log.length,5);
   assert.ok(site(b));

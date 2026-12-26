@@ -25,7 +25,7 @@ export const pages=[
   ['mill','towers','The measure of a town','Nia measures the towers in waterwheels. She has to tape a strip of paper to the top.']
 ];
 
-const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local'));
+const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons'));
 const hasColor=name=>typeof name==='string'&&Object.hasOwn(colors,name);
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const list=(items,allowed)=>Array.isArray(items)?[...new Set(items.filter(i=>allowed.has(i)))]:[];

@@ -1,0 +1,127 @@
+import {routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js';
+import {paintAtlas,paintSite,points} from './atlas-art.js';
+
+const names={timber:'Timber',ore:'Ore',flour:'Grain',survey:'Survey',repair:'Repair',rescue:'Rescue'};
+const rewards={
+  ring:'Split light · Folding catwalk',orchard:'Counterflow · Folding catwalk',
+  yard:'Dry foundations · Ratchet hook',chain:'Ratchet hook',pulley:'Brake current · Thunder jar',
+  signal:'The echo wire · Thunder jar',glass:'Thunder jar',kiln:'Waste heat · Furnace probe',
+  seed:'Furnace probe',ferry:'Furnace probe'
+};
+export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scouts,field,scouted}){
+  let focus=null,sending=false,receipt='',report='';
+  const weather=()=>light()?.weather||'sun';
+  const chart=()=>btn('atlas','Back to the valley','','plain');
+  const study=id=>rewards[id]?btn('research','Research & equipment','Evidence for '+rewards[id],'glow'):'';
+  function pin([x,y],id,text){
+    return '<button type="button" style="left:'+x*100/384+'%;top:'+y*100/180+'%" aria-label="'+esc(text)+'" title="'+esc(text)+'" data-do="at-'+esc(id)+'"></button>';
+  }
+  function art(title,pins){
+    return '<div id="trail"><canvas data-valley width="384" height="180" style="display:block;width:100%;height:auto;image-rendering:pixelated" role="img" aria-label="'+esc(title)+'"></canvas>'+pins+'</div>';
+  }
+  function overview(s){
+    const land=valley(s.seed),sites=locations(s),found=atlasFinds(s);
+    const open=sites.filter(r=>r.known&&!r.done);
+    const list=sites.filter(r=>!r.known);
+    const finished=sites.filter(r=>r.done);
+    const pins=sites.map(r=>pin(land.sites[r.id],'site-'+r.page,r.place)).join('');
+    const marker=r=>s.atlas?.log?.[r.page]?'Continue':r.returning?'Return':'Lead';
+    return cols(heading('Nia’s atlas · '+(s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
+      small('Tap a place · Gold leads · Blue returns · Green routes')+
+      para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
+      small('The same valley follows your town across ages. Nia’s sketches are a separate collection.')+
+      btn('research','Research & equipment','','plain'),
+      tag(open.length?'Follow a lead':'Known routes')+
+      open.map(r=>btn('at-site-'+r.page,r.place,marker(r)+' · '+pages[r.page].title,r.returning?'glow':'')).join('')+
+      (list.length?tag('Further afield')+list.map(r=>btn('at-site-'+r.page,r.place,r.hint+' or take a '+names[r.kind].toLowerCase()+' trail','locked')).join(''):'')+
+      (finished.length?(open.length?tag('Known routes'):'')+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,pages[r.page].choices[s.atlas.log[r.page].choice][1])).join(''):'')+
+      btn('wisp','Explore with Wisp','','plain'));
+  }
+  function memory(s,id){
+    const r=routes.find(r=>r.id===id||r.again===id);
+    const prior=s.atlas.log[r.id].choice,choice=s.atlas.log[id].choice;
+    const kind=id===r.id?(prior?r.next:r.kind):(prior?r.kind:r.next);
+    const [name,benefit,line]=pages[id].choices[choice];
+    const next=id===r.id&&s.car&&!s.atlas.log[r.again]?.open;
+    return cols(heading(r.place,pages[id].title)+art(r.place,'')+para(line),
+      done(name,benefit+' · '+names[kind]+' approach learned')+
+      (report?para(report):'')+
+      (next?btn('at-site-'+r.again,'Return in Industry',pages[r.again].lead,'prime'):
+        !s.car?small('The first train will bring a reason to return.'):
+        id===r.again?btn('at-read-'+r.id,'Read the first visit',pages[r.id].title):'')+
+      study(id)+chart());
+  }
+  function atlas(s){
+    if(receipt&&atlasFinds(s).includes(receipt))return memory(s,receipt);
+    const r=locations(s).find(r=>r.page===focus);
+    if(!r)return overview(s);
+    if(!r.known)return cols(heading('Rumor · '+r.place,pages[focus].title)+art(r.place,'')+para(pages[focus].lead),
+      tag('A way in')+para(r.hint+' in the campaign. A guild outing can find the trail earlier.')+
+      btn('ask-'+r.kind,'Follow Wisp · '+names[r.kind],'Bring a shortcut back to the atlas.','prime')+chart());
+    if(r.done)return memory(s,focus);
+    const v=visit(s,focus,weather()),{page,record:a,ways,kind,prior}=v;
+    const start=a.way===undefined,crew=a.scout&&a.roll<=a.odds;
+    const scout=a.scout?small((a.name||'Scout')+' · '+a.roll+' against '+a.odds+'% · '+(crew?'Both approaches secured. Choose the outcome.':'Lost the trail. Take over at either marker.')):'';
+    const choiceKind=i=>r.returning?kind:i?r.next:r.kind;
+    const path=i=>'at-look-'+i;
+    const pathDetail=i=>ways[i].route+' · '+(ways[i].via||'Needs both clues');
+    const unseen=i=>!a.both&&a.way!==i;
+    const canTrace=!start&&!a.open&&ways[a.way].via;
+    const pins=ways.map((w,i)=>unseen(i)?pin(points[i],'look-'+i,w.label):'').join('')+
+      (canTrace?pin(points[2],'trace-'+focus,page.object):'');
+    const previous=r.returning?small('First visit · '+pages[r.id].choices[prior][2]):'';
+    const left=heading((r.returning?'Return · ':'')+r.place,page.title)+art(r.place,pins)+scout+
+      (start?para(page.lead)+previous:ways.map((w,i)=>unseen(i)?'':done(w.label,w.text)).join(''));
+    if(sending&&start&&!a.scout){
+      const group=scouts(s,kind);
+      return cols(left,tag('Delegate · '+names[kind])+para('One search. Success opens both approaches. If the crew misses the trail, you can still lead it. You make the final call.')+
+        group.map(h=>btn('at-send-'+h.id,h.name+' · '+h.odds+'%','Search now')).join('')+
+        (!group.length?small('No available scouts. Lead this one yourself.'): '')+
+        btn('at-self','Lead instead','','plain')+chart());
+    }
+    let right=tag(a.open?'Choose a lasting change':start?'Lead · Tap a glint':'Trace the evidence');
+    if(a.open)right+=page.choices.map(([label,detail],i)=>{
+      const k=choiceKind(i);
+      return unseen(i)?'':btn('at-set-'+i,label,detail+' · '+names[k]+(atlasBonus(s,k)?' already helped':' route bonus'),'prime');
+    }).join('')+small(r.returning?'The return secures the other route. Your choice stays on the map.':'Only this route opens now. Industry lets you return for the other.');
+    if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone.','prime');
+    else if(!start&&!a.open)right+=para('The path stops short. Come around from the other bank.');
+    right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice':pathDetail(i)):'').join('');
+    if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds before committing.','glow');
+    if(start)right+=small('Rain or snow changes the open path. A matching tool or Wisp’s shortcut opens both.');
+    return cols(left,right+chart());
+  }
+  function select(s,id){
+    if(id==='atlas'){focus=receipt=report='';sending=false;return 'atlas'}
+    if(!id.startsWith('at-'))return null;
+    const [_,cmd,k]=id.split('-');
+    const current=focus&&visit(s,focus,weather());
+    switch(cmd){
+      case 'site':focus=k;receipt=report='';sending=false;break;
+      case 'read':receipt=k;report='';break;
+      case 'self':sending=false;break;
+      case 'crew':sending=true;break;
+      case 'send':
+        if(sending&&current&&sendAtlas(s,focus,scouts(s,current.kind).find(h=>h.id===k))){
+          const record=s.atlas.log[focus];
+          if(record.roll<=record.odds)scouted?.(s,k,current.kind);
+        }
+        sending=false;break;
+      case 'look':inspect(s,focus,Number(k));sending=false;break;
+      case 'trace':if(focus===k)trace(s,focus,weather());break;
+      case 'set':
+        if(settleAtlas(s,focus,Number(k),(...args)=>{report=field?.(...args)||''}))receipt=focus;
+        break;
+      default:return null;
+    }
+    return 'atlas';
+  }
+  function paint(s,body){
+    const c=body.querySelector('[data-valley]');
+    if(!c)return;
+    const id=receipt||focus,r=routes.find(r=>r.id===id||r.again===id);
+    if(!r)paintAtlas(c,s);
+    else paintSite(c,s,r,id,light());
+  }
+  return {views:{atlas},select,paint};
+}

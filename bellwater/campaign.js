@@ -1,5 +1,10 @@
-import {readBoard,packBoard,production,deed} from './board.js';
-import {readAlmanac} from './almanac.js';
+import {readBorough,onMilestone} from './borough.js';
+import {readCompany} from './company.js';
+import {readAtlas} from './atlas.js';
+import {readResearch} from './research.js';
+import {readLife,standingOrder} from './settlement.js?v=11';
+import {readBoard,packBoard,production,deed} from './board.js?v=11';
+import {readAlmanac} from './almanac.js?v=11';
 import {storeProgress} from './checkpoint.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
@@ -41,7 +46,8 @@ const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
 
 export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
   return {
-    at:now,seed,age:age(),board:null,almanac:readAlmanac(),
+    at:now,seed,age:age(),board:null,company:readCompany(),atlas:readAtlas(),research:readResearch(),borough:readBorough(),
+    life:readLife(),almanac:readAlmanac(),
     flour:2,timber:4,ore:0,wheel:null,orin:false,ending:null,machine:null,
     worked:false,landing:null,taught:false,second:false,hauled:false,
     found:false,leader:null,step:null,roll:null,tunnel:false,sign:false,
@@ -58,15 +64,16 @@ function haul(s){
 function hour(s){
   // One flour feeds the village. Only the excess above the landing order
   // can be traded, and the ferry stays home if the timber won't fit.
+  if(s.research?.active==='sluice'&&s.flour<6)s.flour++;
   s.flour+=s.wheel==='oak'?3:1;
   const charter=s.age.results.reedbank?.charter;
   if(charter==='orchard')s.flour++;
   if(charter==='freight')s.timber++;
   const paired=!!s.age.results.gear;
   if(paired||s.machine==='saw')s.timber+=2;
-  // Once both drives run, reserve flour for a full relief crew. Switching
+  // Even a lone winch must leave flour for a full relief crew. Switching
   // from a saw alone must never take away the last affordable shipment.
-  const keep=!s.landing?KIT_FLOUR:paired?3:0;
+  const keep=!s.landing?KIT_FLOUR:s.life?.priority==='flour'?9:3;
   if((paired||s.machine==='winch')&&s.flour>=keep+2&&s.timber<=TIMBER-4){
     s.flour-=2;
     s.timber+=4;
@@ -74,7 +81,7 @@ function hour(s){
   if(s.landing==='mill')s.timber++;
   s.timber=Math.min(TIMBER,s.timber);
   s.flour=Math.min(FLOUR,s.flour);
-  if(s.landing)haul(s);
+  if(s.landing){haul(s);standingOrder(s)}
 }
 
 export function elapse(s,now=Date.now()){
@@ -189,6 +196,11 @@ function restore(data,now){
   if(!data||typeof data!=='object')return s;
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
+  s.company=readCompany(data.company);
+  s.atlas=readAtlas(data.atlas);
+  s.research=readResearch(data.research);
+  s.borough=readBorough(data.borough);
+  s.life=readLife(data.life);
   if(data.almanac)s.almanac=readAlmanac(data.almanac);
   if(data.board||!Object.hasOwn(data,'board'))s.board=readBoard(data.board);
   if(!['oak','patch'].includes(data.wheel)){
@@ -248,6 +260,7 @@ export function loadTown(now=Date.now()){
   let data;
   try{data=JSON.parse(localStorage.getItem(townKey))}catch{ /* private browsing or damaged JSON */ }
   const s=restore(data,now);
+  if(data&&!data.borough)onMilestone(s,'restore');
   elapse(s,now);
   saveTown(s);
   return s;

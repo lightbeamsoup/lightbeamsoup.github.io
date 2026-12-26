@@ -1,5 +1,5 @@
 /* The board shares the journal's paper and ink. Only its body scrolls, so
-   a short landscape viewport always has an exit and the five destinations. */
+   a short landscape viewport always has an exit and all destinations. */
 #board {gap:2px;color:#ffe5a6}
 #board canvas {width:37px;height:37px;image-rendering:pixelated}
 #board.newWork::after {content:"";width:8px;height:8px;background:#ffa546;border-radius:50%;position:absolute;top:5px;left:3px;box-shadow:0 0 7px #ffba40}
@@ -79,4 +79,36 @@
   header:has(#board) .crest h1 {font-size:0}
   header:has(#board) .crest img {display:block;width:23px;height:23px}
   #desk .deskBar button {font-size:12px}
+}
+
+#desk [data-family] {display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #796641;border-radius:10px}
+#desk #boardQuay+.eyebrow {margin-top:12px}
+#desk .moments {display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;border-top:1px solid #c2b390;padding-top:12px}
+#desk .moments button {width:auto;flex:auto;text-align:center;min-height:40px;margin:0;font-size:13px;padding:8px}
+#desk .stockRow {display:grid;grid-template-columns:1fr 1fr 3em;font-size:14px;align-items:baseline;margin:14px 0}
+.stockRow b {text-transform:capitalize}
+.stockRow em {text-align:right;color:var(--pine);font-style:normal;font-weight:bold}
+.stockRow meter {grid-column:1/-1;width:100%;height:16px}
+#forecast {font-size:13px;margin-top:10px;color:#405345}
+#bellFestival {display:flex;margin:12px auto 0;padding-inline:16px}
+@media(max-width:520px){
+  #desk .deskBar {gap:0;padding-inline:3px}
+  #desk .deskBar button {padding-inline:3px}
+  #desk .deskBar #closeDesk {width:30px}
+}
+@media(max-width:350px){
+  #desk .deskBar button {font-size:11.5px;padding-inline:2px}
+}
+
+/* Fit all nine destinations even with the screen folded. */
+#desk .deskBar button[data-tab] {flex:1 1 auto;padding-inline:3px}
+@media (max-width:679px) {
+  #desk .deskBar {display:grid;grid-template-columns:1.15fr 1fr 1fr 1.4fr 1fr;gap:0}
+  #desk .deskBar button[data-tab] {min-height:40px;padding-inline:0}
+  #desk .deskBar #closeDesk {width:100%;min-height:40px}
+}
+@media (min-width:540px) and (max-width:679px) and (max-height:420px) {
+  #desk .deskBar {display:flex}
+  #desk .deskBar button[data-tab] {font-size:11.5px}
+  #desk .deskBar #closeDesk {width:34px}
 }
