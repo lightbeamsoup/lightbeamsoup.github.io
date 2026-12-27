@@ -1,15 +1,20 @@
+import {showMenu} from './menus.js';
+import {toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js';
+import {devices,studies} from './research.js?v=12';
+import {boroughTool} from './borough.js';
+import {upgradePages} from './upgrades-ui.js';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js';
-import {chroniclePages} from './chronicle-ui.js';
-import {reportPages} from './report-ui.js?v=13';
+import {chroniclePages} from './chronicle-ui.js?v=15';
+import {reportPages} from './report-ui.js?v=15';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=12';
-import {atlasPages} from './atlas-ui.js?v=12';
-import {boroughPages} from './borough-ui.js';
-import {researchPages} from './research-ui.js?v=12';
-import {crewOptions,crewPlan,crewName} from './company.js?v=12';
-import {townPages} from './life-ui.js?v=13';
+import {companyPages} from './company-ui.js?v=15';
+import {atlasPages} from './atlas-ui.js?v=15';
+import {boroughPages} from './borough-ui.js?v=15';
+import {researchPages} from './research-ui.js?v=15';
+import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=12';
+import {townPages} from './life-ui.js?v=15';
 import {paintFamily} from './family-art.js?v=12';
 import {skies} from './weather.js';
 import {room,lunchCost} from './settlement.js?v=11';
@@ -61,21 +66,19 @@ const waiting=b=>(b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report',
 const discovery=b=>site(b)&&!b.run?.follow&&!b.away?.follow?
   btn('site','Explore · '+site(b)[1],reward(b)+' · Lead or delegate','glow'):'';
 const log=b=>b.log.length?'<details><summary>Recent work · '+b.log.length+'</summary>'+b.log.map(para).join('')+'</details>':'';
-const crewTips={arc:'Stronger strikes',mend:'Restore more at camp',hook:'Free hauling',guard:'Block 1 damage',start:'Cheaper hauling',insulate:'Soften heavy blows',track:'Easier caches and shortcuts',dispatch:'Start with a key'};
-const standardTips={field:'Cheaper caches and safer shortcuts',ward:'Block 1 damage',rigging:'Cheaper hauling'};
-
 export function guildBoard({get,save,redraw,light,training,train,promenade,start,returnStory}){
   const desk=$('desk'),body=$('deskBody'),opener=$('board');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   let page='report',kind='timber',hero='mara',follow=false,receipt,frame,lastTown,lastStock;
   wispBadge(opener.querySelector('canvas'));
 
-  let expanded=false;
+  let expanded=false,changing=false;
   const ui={btn,cols,heading,tag,para,small,stash,done,landscape,esc,light,scouts,training,scouted:atlasSearch,
     field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
   const extras={report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}),
-    chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui)};
+    chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui),
+    upgrades:upgradePages(ui,()=>render())};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
   function daily(s,b){
     const d=b.day,carried=d.since<homeCalendar(s.almanac.zone).day;
@@ -114,17 +117,27 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function kit(s,b){
     const standard=outfit(s).standard;
-    return cols(heading('Short outings · Shared equipment','Field tools')+
-      para('Read a cache or take a sentry core. The guild marks a site for you to explore or assign. Leading the follow-up guarantees recovery.')+
-      (s.car?para('In Industry, recovering a familiar tool teaches a pattern. Crews get its search bonus even when you carry something else.'):'')+
-      discovery(b)+btn('gear',standards[standard].name,standardTips[standard]+' · Open Gear')+
-      btn('inventions','Build rare tools','Bring atlas finds to Tess’s workbench.')+
-      (b.tool?btn('stow','Stow tool · Allow treaty loans','Borrow a matching tool from an ally when available.'):'')+
-      btn('guild','Guild training','Up to 3 XP per person. Each new kind of work earns 1 XP.','plain'),
-      Object.entries(tools).map(([id,[name,info]])=>b.tools.includes(id)?
-        btn('tool-'+id,(b.tool===id?'Equipped · ':'')+name,info+(b.patterns.includes(id)?' Patrol pattern learned.':''),b.tool===id?'prime':''):
-        '<div class="sheetAction locked">'+row(name+' · Undiscovered',info)+'</div>').join('')+
-      small('One tool for the crew. Change it for free before any outing.')+btn('wisp','Go with Wisp','','glow'));
+    const list=Object.keys(tools).filter(id=>s.car||!devices[id]||studies[devices[id].study].age===1).map(id=>toolGuide(s,id));
+    const owned=list.filter(t=>t.done),missing=list.filter(t=>!t.done);
+    const loans=Object.keys(work).filter(k=>boroughTool(s,k)).map(k=>jobsText[k]+' · '+tools[boroughTool(s,k)][0]);
+    const patterns=b.patterns.map(id=>tools[id][0]+' · '+matchingJobs(id));
+    return cols(heading('Wisp · One slot','Field tools')+
+      small('Equip one tool for new outings. Swap freely. A crew already on the trail keeps what it took.')+
+      (b.tool?done('Equipped · '+toolLabel(b),toolGuide(s,b.tool).effect)+
+        btn('stow','Stow tool',loans.length?'Allow treaty loans on matching jobs.':'Leave the slot empty.','plain'):
+        para(loans.length?'Empty slot · Matching loans applied automatically.':'Empty slot · You can lead without a tool.'))+
+      (loans.length?small('Treaty loans · '+loans.join(' / ')):'')+
+      owned.filter(t=>!t.equipped).map(t=>btn('tool-'+t.id,'Equip '+t.name,t.effect)).join('')+
+      (patterns.length?tag('Patrol patterns')+small(patterns.join(' / '))+
+        small('Always +10 search points for these jobs. Carrying the matching tool still helps on the trail, but adds no further points.'):'')+
+      btn('wisp','Plan a Wisp outing','','prime')+
+      tag('Separate crew kit')+btn('gear','Gear · '+standards[standard].name,standardEffect[standard]+' Works alongside one field tool.')+
+      btn('upgrades','Compare job bonuses','Review search odds with your current kit.','plain'),
+      tag(missing.length?'How to get more tools':'Collection complete')+
+      small('Open a cache or take a sentry core to mark a site. Lead its follow-up for guaranteed recovery. Tess builds inventions at the workshop.')+
+      (s.car?small('Recovering a familiar tool in Industry teaches its patrol pattern.'):'')+discovery(b)+
+      missing.map(t=>btn(t.action,t.name+' · '+(devices[t.id]?'Workshop':'Marked site'),t.effect+' '+t.source)).join('')+
+      btn('inventions','Visit the workshop','Check required parts and build inventions.','plain'));
   }
   function routes(s,b){
     const o=b.routine,teams=crewOptions(s);
@@ -149,7 +162,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function briefing(s,b){
     if(follow&&!site(b))return outings(s,b);
-    const k=kind,{kit,odds,factors}=plan(s,k,hero,follow),target=purposes(s,k);
+    const k=kind,{kit,odds,points,evidence}=plan(s,k,hero,follow),target=purposes(s,k);
     const title=follow?site(b)[1]:work[k][0],sky=skies[kit.weather];
     const team=crewPlan(s,hero,k);
     const echo=follow&&s.research.active==='relay';
@@ -160,9 +173,12 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       (follow?para(site(b)[2])+small('Find · '+reward(b)):'')+
       (target.length?para('Helps '+target.join(' and ')+'.'):'')+
       '<label for="leader">Field leader</label><select id="leader">'+choices+'</select>'+
-      small((team?team.detail:role+' · Fieldwork '+b.xp[hero].length+'/3')+' · '+(skill?crewTips[skill]:'No specialty'))+
+      small((team?team.detail:role+' · Fieldwork '+b.xp[hero].length+'/3')+' · '+(skill?skillEffect[skill]:'No specialty'))+
       small(standards[kit.standard].name+' · '+(kit.tool&&!b.tool?'Loan · '+tools[kit.tool][0]:toolLabel(b))+(kit.optics?' · Split light':'')+(kit.bonus?' · Civic +1':'')+(kit.lunch?' · Lunch +1'+(lunchCost(s)?' ('+lunchCost(s)+' flour)':''):'')+' · '+(2+Number(kit.bonus)+Number(kit.lunch))+'/4 stamina')+
-      '<details><summary>How the guild searches · '+odds+'%</summary>'+para(factors.map(([t,v])=>t+' +'+v).join(' · ')+'. Above 70 points, each additional pair adds 1%. Maximum 95%.')+'</details>',
+      (kit.tool?small(toolEffect(kit.tool)):'')+
+      small('Search odds apply when you send the guild. When you lead, your route and choices decide what you find.')+
+      '<details><summary>Delegated search · '+odds+'% ('+points+' points)</summary>'+para(evidence.map(([t,v])=>t+' +'+v).join(' · ')+'. Above 70 points, each additional pair adds 1%. Maximum 95%.')+'</details>'+
+      btn('up-inspect-'+k+'-'+hero+(follow?'-site':''),'Compare bonuses & upgrades',jobsText[k]+' practice, leader odds and equipment.','plain'),
       tag(sky.name)+para(sky.detail)+small('Weather stays with the trail. Extra cargo goes to neighbors.')+
       (b.run?btn('resume','Resume · '+work[b.run.kind][0],'Finish or leave the open trail first.','prime'):
         btn('lead','Lead with '+nameOf(hero),(lunchCost(s)?'Spend '+lunchCost(s)+' flour · ':'')+haulLabel(s,k)+(follow?' · Guaranteed recovery':' · Choose each stop'),'prime'))+
@@ -204,7 +220,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       para('The crew can handle this run. If they spot a new site, they’ll mark it for your decision.')+
       waiting(b)+btn('town','Return to town','Their report will be here when you return.'));
   }
-  function render(next=page){
+  function snapshot(section){
+    const prior={page,hero,kind,follow,receipt};
+    const restore=section?.snapshot();
+    return ()=>{
+      restore?.();
+      ({hero,kind,follow,receipt}=prior);
+      render(prior.page);
+    };
+  }
+  function render(next=page,mode){
     const s=get(),b=s.board;
     cancelAnimationFrame(frame);
     const free=leaders(s);
@@ -213,12 +238,18 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(next==='brief'&&!free.includes(hero))hero=free[0];
     if((next==='run'||next==='quit')&&!b.run||next==='sent'&&!b.away||next==='brief'&&follow&&(!site(b)||b.run?.follow||b.away?.follow))next='report';
     page=next;
-    if(desk.open)boardScore(boardMusic(page,b.run));
+    boardScore(boardMusic(page,b.run));
     const tab=Object.keys(extras).find(k=>Object.hasOwn(extras[k].views,page));
-    const active=tab==='chronicle'?'report':Object.hasOwn(town.views,page)||tab==='borough'?'life':['run','brief','quit','routes'].includes(page)?'wisp':tab||page;
+    const section=extras[tab]||(Object.hasOwn(town.views,page)?town:null);
+    const key=section?.key?.(page)||page;
+    const finish=showMenu(desk,key,()=>snapshot(section),mode);
+    const active=tab==='chronicle'?'report':section===town||tab==='borough'?'life':
+      ['run','brief','quit','routes','sent','result'].includes(page)?'wisp':tab||page;
+    const first=['report','company','wisp','atlas','upgrades'];
+    if(!first.includes(active))expanded=true;
     const simple=!s.ending&&!s.car&&!expanded&&!s.hideGuide;
     for(const el of desk.querySelectorAll('[data-tab]')){
-      el.hidden=simple&&!['report','company','wisp','atlas'].includes(el.dataset.tab);
+      el.hidden=simple&&!first.includes(el.dataset.tab);
       el.setAttribute('aria-pressed',String(el.dataset.tab===active));
     }
     $('moreDesk').hidden=!simple;
@@ -226,6 +257,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     desk.classList.toggle('onTrail',page==='run');
     const view={...town.views,...views,routes,daily,weekly,wisp:outings,kit,brief:briefing,run:route,result,sent,
       quit:()=>heading('Leave without cargo?','The crew can turn back')+para('This trail and its cargo will be lost. Your chapter, marked sites and town will be safe.')+btn('resume','Stay on the trail','','prime')+btn('abandon','Leave without cargo')};
+    body.onscroll=null;
     body.innerHTML=view[page](s,b);
     if(tab)extras[tab].paint?.(s,body);
     if($('leader'))$('leader').onchange=e=>{hero=e.target.value;render();$('leader').focus({preventScroll:true})};
@@ -243,8 +275,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       };
       draw(0);
     }
-    if(desk.open)body.querySelector('h2')?.focus({preventScroll:true});
-    body.scrollTop=0;
+    finish();
   }
   function badge(){
     const s=get(),b=s.board;
@@ -262,7 +293,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     opener.dataset.weather=sky;
     badge();
     const stock=stash(s);
-    if(desk.open&&(changed||weatherChanged||s!==lastTown||page!=='run'&&stock!==lastStock))
+    if(!changing&&desk.open&&(changed||weatherChanged||s!==lastTown||page!=='run'&&stock!==lastStock))
       render(s!==lastTown&&page==='result'?'report':page);
     lastTown=s;
     lastStock=stock;
@@ -272,15 +303,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(desk.open||document.querySelector('dialog[open]')||b.quiet||s.age.active||b.run||s.found||!b.net.hours)return;
     if(b.read<homeCalendar(s.almanac.zone).day)open('report');
   }
-  function open(tab){
+  function open(tab,mode){
     const s=get();
-    update(Date.now());
+    if(!desk.open)update(Date.now());
     if(tab==='report'){acknowledge(s);save();badge()}
-    if(!desk.open)desk.showModal();
-    render(extras[tab]?.select(s,tab)||tab);
+    render(extras[tab]?.select(s,tab)||town.select(s,tab)||tab,mode);
   }
-  function change(next){
-    save();redraw();render(next);
+  function change(next,mode){
+    changing=true;
+    try{save();redraw()}finally{changing=false}
+    render(next,mode);
   }
   function go(id){
     const s=get(),b=s.board;
@@ -299,6 +331,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
+        if(/^up-(field|battle|town|goals)$/.test(id))return render(to,'replace');
         if(id==='guide-toggle'||id==='count-toggle'||id==='count-erase')return change(to);
         if(/^bo-(aid-)?(gear|freight|ship)-/.test(id))takeStock(s,'trade');
         if(/^(co-(hire|pin|add|drop|captain|form|path|pair|lesson)|at-(send|look|trace|set)|bo-(draft|aid|build|clear|vote|gear|freight|ship)|rs-(turn|prove|use|craft|pin))-/.test(id))return change(to);
@@ -312,18 +345,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       return render(dest);
     }
     if(['daily','weekly','wisp','kit','report'].includes(id))return open(id);
-    if(id==='town'||id==='guild'||id==='gear'){
-      desk.close();
-      if(id==='guild')train();
-      else if(id!=='town')$(id).click();
-      return;
-    }
+    if(id==='town')return desk.close();
+    if(id==='guild'||id.startsWith('train-'))return train(id.split('-')[1]);
+    if(id==='gear'||id==='chapters')return $(id).click();
     if(id==='quiet'){b.quiet=!b.quiet;return change('report')}
     if(id.startsWith('wisp-')||id.startsWith('ask-')){
       const [action,first,crew]=id.split('-');
       if(action==='wisp'){hero=first;return open('wisp')}
       if(crew){hero=crew;id='ask-'+first}
     }
+    if(id.startsWith('plan-site-')){hero=id.slice(10);id='site'}
     if(id==='logs'||id.startsWith('ask-')||id==='site'){
       follow=id==='site';
       kind=follow?site(b)[0]:id==='logs'?'timber':id.slice(4);
@@ -331,9 +362,9 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     }
     if(id==='again'){follow=false;kind=receipt.kind;id='lead'}
     if(id==='lead'&&leave(s,kind,hero,follow)){
-      takeStock(s,'trail');return change('run');
+      takeStock(s,'trail');return change('run','travel');
     }
-    if(id==='send'&&dispatch(s,kind,hero,follow))return change('sent');
+    if(id==='send'&&dispatch(s,kind,hero,follow))return change('sent','travel');
     if(id==='return'){
       const job=b.away;
       receipt=report(s);
@@ -341,26 +372,26 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         if(receipt.found)chime('discovery');
         fieldStats(s,job,'orders',receipt.stored,receipt.found);takeStock(s,'guild');
       }
-      return change(receipt?'result':'report');
+      return change(receipt?'result':'report','travel');
     }
     if(id==='resume')return render('run');
     if(id==='quit')return render('quit');
-    if(id==='abandon'){b.run=null;return change('wisp')}
+    if(id==='abandon'){b.run=null;return change('wisp','travel')}
     if(id.startsWith('step-')){
       const trip=b.run,res=step(s,id.slice(5));
       if(!res)return;
-      if(res===true){save();return render('run')}
+      if(res===true){save();return render('run','reset')}
       if(res.found)chime('discovery');
       fieldStats(s,trip,'trails',res.stored,res.found);
       takeStock(s,'trail');
-      receipt=res;return change('result');
+      receipt=res;return change('result','travel');
     }
     if(id.startsWith('tool-')&&b.tools.includes(id.slice(5))){
-      b.tool=id.slice(5);return change('kit');
+      b.tool=id.slice(5);return change(page==='inventions'?page:'kit');
     }
     if(id==='give'&&give(s,kind)){
       receipt={title:'Delivered from stores',body:'The quartermaster draws on the town’s surplus.',text:b.log[0],kind};
-      return change('result');
+      return change('result','travel');
     }
     if(id==='more'&&moreWork(s))return change('weekly');
     if(id==='renew'||id.startsWith('choose-')){
@@ -372,17 +403,17 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const button=e.target.closest('button');
     if(!button)return;
     if(button.id==='closeDesk')desk.close();
-    else if(button.id==='moreDesk'){expanded=true;render();$('desk').querySelector('[data-tab=research]').focus()}
-    else if(button.dataset.tab)open(button.dataset.tab);
+    else if(button.id==='moreDesk'){expanded=true;render();desk.querySelector('[data-tab=research]').focus({preventScroll:true})}
+    else if(button.dataset.tab)open(button.dataset.tab,'tab');
     else if(button.dataset.do)go(button.dataset.do);
   };
   desk.addEventListener('close',()=>{
     if(!desk.open){cancelAnimationFrame(frame);boardScore(null)}
   });
   opener.onclick=()=>open('report');
-  for(const tab of ['kit','company','research'])opener.addEventListener(tab,()=>open(tab));
-  for(const [button,target] of [['openBoard','report'],['openChronicle','chronicle'],['openStats','stats']]){
-    $(button).onclick=()=>{$('journal').close();open(target)};
+  for(const tab of ['kit','company','research','upgrades'])opener.addEventListener(tab,()=>open(tab));
+  for(const [button,target] of [['openBoard','report'],['openChronicle','chronicle'],['openStats','stats'],['openUpgrades','upgrades']]){
+    $(button).onclick=()=>open(target);
   }
   return {update,arrive,open};
 }

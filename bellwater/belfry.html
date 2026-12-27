@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="shell.css?v=4">
   <link rel="stylesheet" href="powerhouse.css">
-  <link rel="stylesheet" href="belfry.css?v=4">
-  <link rel="stylesheet" href="gate.css?v=13">
+  <link rel="stylesheet" href="belfry.css?v=15">
+  <link rel="stylesheet" href="gate.css?v=15">
   <link rel="stylesheet" href="viewport.css?v=1">
   <link rel="stylesheet" href="sound-panel.css">
-  <script type="module" src="shell.js?v=2"></script>
+  <link rel="stylesheet" href="menus.css">
+  <script type="module" src="shell.js?v=15"></script>
 </head>
 <body>
   <main hidden>
@@ -115,8 +116,14 @@
     <p id="course"></p>
     <div id="entries"></div>
     <form method="dialog"><button class="solid">Close atlas</button></form>
-    <button id="quay">Return to the quay</button>
+    <button id="quay" aria-controls="restartTrip">Restart expedition…</button>
+    <div id="restartTrip" role="group" aria-labelledby="restartTitle" hidden>
+      <h3 id="restartTitle">Start again at the quay?</h3>
+      <p id="restartNote">This ends your current journey. Nia keeps all your discoveries and any route you’ve charted.</p>
+      <button id="keepTrip" class="solid" aria-describedby="restartNote">Cancel</button>
+      <button id="confirmRestart">Restart expedition</button>
+    </div>
   </dialog>
-  <script type="module" src="account.js?v=14" data-entry="app"></script>
+  <script type="module" src="account.js?v=15" data-entry="app"></script>
 </body>
 </html>

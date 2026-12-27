@@ -55,6 +55,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
       (s.landing&&s.borough.square?btn('borough','Plan Bellwater','Homes, council and neighbors'):'')+
+      btn('upgrades','Stats & upgrades','Search chances, combat, town and unfinished upgrades.')+
       btn('life','Town life','Family, trade and automation')+log(b)+
       '<details><summary>Report settings & play statistics</summary>'+btn('stats','Private play statistics')+
       btn('guide-toggle',s.hideGuide?'Show character hints':'Hide character hints','Gently introduce new activities.')+
@@ -120,5 +121,9 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       else {c.dataset.company=c.dataset.speaker;paintCompany(c)}
     }
   }
-  return {views:{report:morning,debrief,stats,clear},select,paint};
+  function snapshot(){
+    const state=[minutes,scope];
+    return ()=>{[minutes,scope]=state};
+  }
+  return {snapshot,views:{report:morning,debrief,stats,clear},select,paint};
 }

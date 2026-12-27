@@ -1,0 +1,32 @@
+#pages .combatLine,#pages .supportCounts {
+  color:#19483e;background:#e5eddc;border-radius:7px;padding:8px 11px;font-weight:550;
+}
+#pages .gearJumps {display:flex;gap:6px;margin-top:12px}
+#pages .gearJumps button {
+  color:var(--pine);background:#fffaf1;border:1px solid #b7a483;border-radius:8px;
+  padding:3px 5px;flex:1;min-width:0;
+}
+#pages .gearJumps button:last-child {flex:1.4}
+#pages .gearSection {scroll-margin-top:72px}
+#pages .gearState {
+  text-transform:uppercase;font-size:10px;font-weight:750;letter-spacing:.09em;
+}
+#pages .gearWords {min-width:0}
+#pages .gearChoice[aria-pressed=true] .gearState {color:#ffdc8b}
+#pages .gearChoice[aria-pressed=true] b:after {content:none}
+#pages .manifest small {white-space:pre-line;line-height:1.4}
+#pages .training .lockedGear {text-align:left;align-items:stretch;justify-content:start;overflow-wrap:anywhere}
+#pages .training button.lockedGear {color:var(--pine);border-style:solid;background:#fffaf1}
+#pages .training button.lockedGear .gearSource {font-weight:700}
+#pages .gearJumps button:hover,#pages .training button.lockedGear:hover {background:#ffedcc;border-color:#a67c37}
+@media (max-width:620px) {
+  #pages .standardRack,#pages .training:has(.gearChoice,.lockedGear,[data-study]) {grid-template-columns:1fr}
+  #pages .standardRack .gearChoice,#pages .training .gearChoice {flex-direction:row;align-items:center}
+}
+@media (max-width:390px) {
+  #pages .gearJumps button {font-size:12px}
+  #pages .manifest {gap:8px;padding:10px}
+  #pages .manifest:has(.repack) {flex-wrap:wrap}
+  #pages .manifest:has(.repack) .gearWords {flex:1}
+  #pages .manifest .repack {width:100%}
+}

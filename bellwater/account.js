@@ -1,9 +1,9 @@
 import {installMusic} from './music.js';
-import {mountSound} from './sound-panel.js';
-import {gate} from './gate.js?v=13';
+import {mountSound} from './sound-panel.js?v=15';
+import {gate} from './gate.js?v=15';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
 import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=13';
-import {manageSaves} from './save-ui.js';
+import {manageSaves} from './save-ui.js?v=15';
 import {planEdit} from './recovery.js';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
@@ -35,7 +35,7 @@ async function request(path,data,leaving=false){
   return response.json();
 }
 
-function openMenu(){
+function openMenu(focus){
   pause();
   const {savedAt,dirty}=sync.meta;
   const last=savedAt?'Last cloud save · '+new Date(savedAt).toLocaleString():'No cloud save yet.';
@@ -44,17 +44,23 @@ function openMenu(){
   view.problem('Cloud saves',last+'\n'+details,[
     action('Return to the game',()=>view.reveal()),
     action('Manage saves',manager),
-    action('Save now',async()=>{
-      if(await verifyCurrent())openMenu();
-      else if(!paused)view.problem('Saved on this device','The cloud save did not finish. Check your connection before switching devices.',[action('Return to the game',()=>view.reveal()),action('Try again',openMenu)]);
-    }),
+    action('Save now',saveNow),
     action('Back up or restore',backups),
     action('Save and sign out',signOut)
-  ]);
+  ],{focus});
+}
+
+const cloudBack=focus=>({back:()=>openMenu(focus),label:'Back to cloud saves'});
+
+async function saveNow(){
+  view.busy('Saving both towns…');
+  if(await verifyCurrent())openMenu('Save now');
+  else if(!paused)view.problem('Saved on this device','The cloud save did not finish. Check your connection before switching devices.',
+    [action('Return to the game',()=>view.reveal()),action('Try again',saveNow)],cloudBack('Save now'));
 }
 
 function manager(){
-  manageSaves(view,openMenu,commitTown,()=>paused);
+  manageSaves(view,()=>openMenu('Manage saves'),commitTown,()=>paused);
 }
 
 async function commitTown(job){
@@ -62,7 +68,7 @@ async function commitTown(job){
   view.busy('Checking the cloud save…');
   if(!await verifyCurrent()){
     if(!paused)view.problem('Could not check the cloud','Check your connection, then try again. Both towns are unchanged.',
-      [action('Back to saves',manager)]);
+      [action('Back to saves',manager)],{back:manager,label:'Back to manage saves'});
     return;
   }
   try{
@@ -72,7 +78,7 @@ async function commitTown(job){
     if(!sync.changeTown(plan))throw Error('Save changed');
   }catch{
     if(!paused)view.problem('Town unchanged','Check the town name and available device storage. If a backup cannot be verified and stored, the town stays in place.',
-      [action('Back to saves',manager),action('Back up or restore',backups)]);
+      [action('Back to saves',manager),action('Back up or restore',backups)],{back:manager,label:'Back to manage saves'});
     return;
   }
   // The current page is bound to its original slot. Fence out any late
@@ -108,6 +114,7 @@ async function verifyCurrent(){
 }
 
 async function backups(){
+  view.busy('Preparing the backup…');
   const old=previousCopy(localStorage);
   const copy=snapshot(localStorage);
   let text;
@@ -119,11 +126,11 @@ async function backups(){
     [
       ...(text?[action('Download backup',()=>download(text))]:[]),
       {...action('Restore from file',file=>review(file)),file:true},
-      ...(old?[action('Undo last restore',()=>review(null,old))]:[]),
-      action('Back to cloud saves',openMenu)
-    ]);
+      ...(old?[action('Undo last restore',()=>review(null,old))]:[])
+    ],cloudBack('Back up or restore'));
 }
 async function review(file,old){
+  view.busy('Checking the backup…');
   let copy;
   try{
     if(file&&file.size>archiveLimit)throw Error('Too large');
@@ -131,7 +138,7 @@ async function review(file,old){
   }catch{
     if(!paused)view.problem('Backup unavailable',
       'Choose an intact Bellwater JSON file up to 1.5 MB. No towns were changed.',
-      [action('Back to backups',backups)]);
+      [action('Back to backups',backups)],{back:backups,label:'Back to campaign backups'});
     return;
   }
   if(paused)return;
@@ -139,19 +146,19 @@ async function review(file,old){
   view.problem(old?'Undo the restore?':'Restore this backup?',
     'From '+from+'\n'+summary(copy.data)+'\n\nCurrent device\n'+summary(snapshot(localStorage))+
     '\n\nBoth towns and battles will sync to the cloud. Empty slots replace towns too. Undo is available here until another restore or sign-out.',
-    [action('Cancel',backups),action('Replace both towns',()=>restore(copy.data))]);
+    [action('Cancel',backups),action('Replace both towns',()=>restore(copy.data))],{back:backups,label:'Back to campaign backups'});
 }
 async function restore(data){
   view.busy('Checking both towns…');
   if(!await verifyCurrent()){
     if(!paused)view.problem('Restore paused','Save your latest orders and check your connection. No towns were replaced.',
-      [action('Back to cloud saves',openMenu)]);
+      [action('Back to backups',backups)],{back:backups,label:'Back to campaign backups'});
     return;
   }
   try{if(!sync.restore(data))throw Error('Save in progress')}
   catch{
     view.problem('Could not restore','Allow space for an undo copy and try again. Your earlier progress is still saved.',
-      [action('Back to cloud saves',openMenu)]);
+      [action('Back to backups',backups)],{back:backups,label:'Back to campaign backups'});
     return;
   }
   active=false;
@@ -162,7 +169,7 @@ async function restore(data){
 async function signOut(){
   view.busy('Saving both towns…');
   if(!await sync.flush()){
-    if(!paused)view.problem('Still signed in','Your latest changes are on this device. Save them before signing out.',[action('Return to game',()=>view.reveal()),action('Try again',signOut)]);
+    if(!paused)view.problem('Still signed in','Your latest changes are on this device. Save them before signing out.',[action('Return to game',()=>view.reveal()),action('Try again',signOut)],cloudBack('Save and sign out'));
     return;
   }
   try{await request('logout',{})}
@@ -204,15 +211,15 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=14');
+      if(entry==='age')await import('./age.js?v=15');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
         const {townKey,loadTown}=await import('./campaign.js?v=13');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=14');
+        await import('./app.js?v=15');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=14');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=15');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();

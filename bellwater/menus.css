@@ -1,0 +1,71 @@
+/* Keep one way out in reach, even after reading a long chapter list. */
+dialog {overscroll-behavior:contain;scroll-padding-block:60px 12px}
+body:has(dialog[open]) {overflow:hidden}
+dialog:has(>.menuBar),#folio:has(>.menuBar),#almanac:has(>.menuBar) {
+  --gutter:clamp(14px,2.5vw,24px);
+  padding:0 var(--gutter) 18px;
+}
+dialog form.menuBar:first-child,.deskBar {
+  display:flex;align-items:center;flex:none;min-width:0;
+  background:linear-gradient(110deg,#123539,#1f5146);
+  color:#fff1c8;border-bottom:1px solid #b4995e;
+}
+dialog form.menuBar:first-child {
+  float:none;position:sticky;z-index:3;top:0;
+  margin:0 calc(-1 * var(--gutter)) 15px;
+  padding:0 4px 0 var(--gutter);
+}
+dialog form.menuBar:first-child:has(.menuBack:not([hidden])) {padding-left:4px}
+dialog .menuBar .eyebrow,#almanac .menuBar .eyebrow,#folio .menuBar .eyebrow {
+  color:#ffe2a2;line-height:1.35;font-size:11px;letter-spacing:.1em;
+  min-width:0;flex:1;overflow-wrap:anywhere;padding:6px 0;
+}
+.menuBar .menuBack:not([hidden])+.eyebrow {text-align:center}
+#deskBack,dialog form.menuBar .menuBack {
+  gap:0;width:auto;flex:none;min-width:44px;padding-right:8px;
+  font:600 14px/1.1 system-ui;color:#ffedbd;
+}
+dialog .menuBack svg {width:24px;height:24px}
+dialog form.menuBar button:last-child,#closeDesk {
+  width:44px;min-height:46px;flex:none;font:30px/1 system-ui;margin-left:auto;
+}
+dialog :is(.menuBar,.deskBar) button {border-radius:7px}
+dialog :is(.menuBar,.deskBar) button:focus-visible {outline:2px solid #ffcd7d;outline-offset:-3px}
+@media (hover:hover) {
+  dialog :is(.menuBar,.deskBar) button:hover {background-color:#fff1c816}
+}
+#journal #openUpgrades {width:100%;border-radius:9px;margin-top:8px;padding:9px;background:#ead9ac;color:#244a43;border:1px solid #b99d63}
+.deskBar {align-items:stretch;padding:0 3px}
+.deskTabs {display:flex;flex:1;min-width:0}
+.deskTabs button {
+  flex:1 1 auto;line-height:1.1;min-height:50px;border-block:3px solid transparent;
+  font-size:clamp(13px,1.65vw,16px);padding:0 4px;min-width:0;
+}
+.deskBar .deskTabs button {border-radius:0;color:#e3eade}
+.deskTabs button[aria-pressed=true] {border-bottom-color:#efc377;background:#ffffff12;color:#ffe0a1}
+#moreDesk {color:#ffe3ac}
+#deskBack {border-right:1px solid #ffffff22;border-radius:0}
+#closeDesk {border-left:1px solid #ffffff22;border-radius:0}
+@media(max-width:800px){
+  #deskBack span {display:none}
+  #deskBack {padding:0}
+  .deskTabs button {padding:0 2px}
+}
+@media(max-width:660px){
+  #desk:not(.compactDesk) .deskTabs {display:grid;grid-template-columns:1.22fr .94fr .88fr .97fr 1fr}
+  .deskTabs button {min-height:40px;font-size:13px}
+  #deskBack,#closeDesk {min-width:38px;width:38px}
+}
+@media(max-width:445px){
+  .menuBack span {display:none}
+  dialog form.menuBar .menuBack {padding:0}
+  #desk.compactDesk .deskTabs {display:grid;grid-template-columns:repeat(3,1fr)}
+  .deskTabs button {font-size:clamp(11.5px,3.45vw,14px);padding:0 1px}
+  .deskBar {padding:0}
+  #desk:not(.compactDesk):has(#deskBack:not([hidden])) .deskTabs {grid-template-columns:1.26fr .84fr .87fr 1.04fr .9fr}
+}
+@media(max-height:470px){
+  #desk .deskTabs button {min-height:40px}
+  dialog form.menuBar:first-child {margin-bottom:9px}
+  dialog form.menuBar button:last-child,#closeDesk {min-height:42px}
+}

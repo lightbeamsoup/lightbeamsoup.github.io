@@ -35,16 +35,43 @@ export function gate(){
   setInterval(lightCover,30000);
   document.addEventListener('visibilitychange',lightCover);
 
-  function show(title){
+  const changed=()=>window.dispatchEvent(new Event('bellwater:menu'));
+
+  // Only in-game views explicitly opt in. Sign-in, conflict resolution and
+  // transactions in progress must never expose the game behind the gate.
+  function navigation(heading,{back,label}){
+    const bar=document.createElement('div');
+    bar.className='bw-nav';
+    if(back){
+      const button=document.createElement('button');
+      button.id='bw-back';button.type='button';
+      button.setAttribute('aria-label',label||'Back');
+      button.title=label||'Back';
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Back</span>';
+      button.onclick=()=>back();
+      bar.append(button);
+    }
+    const close=document.createElement('button');
+    close.id='bw-close';close.type='button';
+    close.setAttribute('aria-label','Close and return to the game');
+    close.title='Close and return to the game';
+    close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
+    close.onclick=reveal;
+    bar.append(heading,close);
+    return bar;
+  }
+
+  function show(title,menu){
     game.hidden=true;
     if(!cover.isConnected)game.before(cover);
     lightCover();
     const heading=document.createElement('h2');
     heading.textContent=title;
     heading.tabIndex=-1;
-    content.replaceChildren(heading);
+    content.replaceChildren(menu?navigation(heading,menu):heading);
     content.parentElement.scrollTop=0;
     heading.focus({preventScroll:true});
+    changed();
     return content;
   }
 
@@ -97,8 +124,8 @@ export function gate(){
     content.append(note);
   }
 
-  function problem(title,message,actions=[]){
-    show(title);
+  function problem(title,message,actions=[],menu){
+    show(title,menu);
     const note=document.createElement('p');
     note.setAttribute('role','alert');
     note.textContent=message;
@@ -127,13 +154,17 @@ export function gate(){
         button.onclick=()=>{input.value='';input.click()};
       }else button.onclick=()=>invoke();
       choices.append(button);
+      if(menu?.focus===label)button.focus();
     }
   }
 
   function reveal(){
+    const resume=!!content.querySelector('#bw-close');
     cover.remove();
     content.replaceChildren();
     game.hidden=false;
+    if(resume)game.querySelector('.bw-cloud')?.focus({preventScroll:true});
+    changed();
   }
 
   function status(label,open){
@@ -142,7 +173,6 @@ export function gate(){
       cloud=document.createElement('button');
       cloud.type='button';
       cloud.className='bw-cloud';
-      cloud.setAttribute('aria-haspopup','dialog');
       cloud.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 19a5 5 0 0 1-.4-10A7 7 0 0 1 19 10a4.5 4.5 0 0 1-.5 9Z"/>
         <path class="bw-check" d="m9 13 2 2 4-4"/>

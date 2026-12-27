@@ -61,10 +61,10 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
       return btn('rs-craft-'+id,d.name+' · '+price,d.detail+' '+(requirements.join(' ')||'Make and equip.'),'',!canCraft(s,id));
     }).join('');
     return cols(heading('Workshop · One of each','Field inventions')+
-      para('Use a discovery and a proven design together. A new tool replaces the one in your hand. All tools stay in the kit.')+
+      para('Use a discovery and a proven design together. A new tool replaces the one in your hand. Keep every tool you make. Switch them in Tools.')+
       small(stash(s))+small('Short on supplies? Bring home 2 or more on a timber or iron trail. Neighbors cover a shortage of that material on one-time builds.')+
       (built?done('Made the '+devices[built].name,'Ready for your next trail.'):'')+
-      btn('kit','Check field kit')+btn('research','All designs','','plain'),
+      btn('kit','Review field tools')+btn('research','All designs','','plain'),
       cards+btn('atlas','Search the atlas','','glow'));
   }
   function select(s,id){
@@ -80,5 +80,9 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
     if(action==='pin')s.research.pinned=k;
     return 'model';
   }
-  return {views:{research,model,inventions},select};
+  function snapshot(){
+    const state=[focus,built];
+    return ()=>{[focus,built]=state};
+  }
+  return {snapshot,views:{research,model,inventions},select};
 }

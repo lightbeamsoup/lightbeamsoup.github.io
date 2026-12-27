@@ -65,7 +65,6 @@ export function mountSound(player){
     panel.showModal();
   };
   panel.querySelector('#soundClose').onclick=()=>panel.close();
-  panel.onclick=e=>{if(e.target===panel)panel.close()};
   // Keep combat shortcuts out of the dialog while retaining native
   // controls for the slider, the switch and Escape.
   panel.onkeydown=e=>e.stopPropagation();

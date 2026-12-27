@@ -124,5 +124,9 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     if(!r)paintAtlas(c,s);
     else paintSite(c,s,r,id,light());
   }
-  return {views:{atlas},select,paint};
+  function snapshot(){
+    const state=[focus,sending,receipt,report];
+    return ()=>{[focus,sending,receipt,report]=state};
+  }
+  return {snapshot,key:()=>sending?'scouts':receipt?'note-'+receipt:focus?'site-'+focus:'atlas',views:{atlas},select,paint};
 }

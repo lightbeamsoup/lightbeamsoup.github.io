@@ -1,3 +1,8 @@
+import {installMenus} from './menus.js';
+installMenus();
+document.querySelector('.where a[aria-current]')?.addEventListener('click',event=>{
+  if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey)event.preventDefault();
+});
 // Fullscreen follows the current screen, including folds and rotation.
 const control = document.getElementById('screen');
 const page = document.documentElement;

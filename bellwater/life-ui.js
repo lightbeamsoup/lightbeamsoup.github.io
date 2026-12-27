@@ -1,7 +1,7 @@
 import {familyView,chooseFamily} from './family.js';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=11';
 import {forecast,skies} from './weather.js';
-import {elapse} from './campaign.js?v=13';
+import {townPreview} from './upgrades.js';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
@@ -38,10 +38,8 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       back());
   }
   function works(s){
-    const caps=fieldLimits(s),next=structuredClone(s);
-    elapse(next,s.at+3600000);
-    const stores=['flour','timber','ore'].map(k=>{
-      const cap=k==='timber'?48:24,n=next[k]-s[k];
+    const caps=fieldLimits(s);
+    const stores=townPreview(s).stock.map(({id:k,delta:n,max:cap})=>{
       return '<div class="stockRow"><b>'+k+'</b><span>'+s[k]+' / '+cap+'</span><em>'+(n>0?'+':'')+n+'</em>'+
         '<meter min="0" max="'+cap+'" value="'+s[k]+'"></meter></div>';
     }).join('');
@@ -101,5 +99,9 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     }
     return null;
   }
-  return {views,select};
+  function snapshot(){
+    const state=[focus];
+    return ()=>{[focus]=state};
+  }
+  return {snapshot,views,select};
 }

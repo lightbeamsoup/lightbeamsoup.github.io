@@ -1,5 +1,6 @@
 import {music,chime} from './music.js';
 import {fightMusic} from './score.js';
+import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect,kitText} from './guild.js?v=9';
 import {loadTown,saveTown,move,slotKey} from './campaign.js?v=13';
@@ -11,7 +12,6 @@ const $=id=>document.getElementById(id);
 const mission=loadTown().tunnel,kit=fieldKit(loadTown());
 const key=slotKey(mission?'bellwater.powerhouse.story.1':'bellwater.powerhouse.1');
 const hall=makeHall($('hall'));
-const guide=document.querySelector('dialog');
 const gearIcon=$('gearBar').querySelector('canvas');
 const seconds=t=>(t/10).toFixed(1)+'s';
 const vectors={
@@ -164,7 +164,7 @@ function renderReport(){
     b.onclick=onClick;if(primary)b.className='primary';
     $('again').append(b);
   };
-  if(on&&mission)button('town','Return to Bellwater',()=>location.href='./',true);
+  button('town','Return to Bellwater',()=>location.href='./',on&&mission);
   if(captained)button('undo','Undo handoff',()=>{
     restore(beforeCaptain);beforeCaptain=null;hall.clear();partial=0;save();show();
   },!(on&&mission));
@@ -173,6 +173,7 @@ function renderReport(){
 }
 function show(){
   music(fightMusic(mode,mode==='report'&&s.end==='power'));
+  const changed=$('stage').dataset.mode!==mode;
   $('stage').dataset.mode=mode;
   for(const name of ['kit','fight','report'])$(name).hidden=mode!==name;
   const battling=mode==='fight';
@@ -197,6 +198,7 @@ function show(){
   }
   if(mode==='kit'&&kitText(kit,true))$('kit').querySelector('p').textContent='Protect Tess · '+kitText(kit,true);
   if(mode==='report') renderReport();
+  if(changed)focusScene(battling?$('pause'):mode==='kit'?$('relics').querySelector('[aria-pressed=true]'):$('report').querySelector('h2'));
   if(!battling) $('tip').textContent='Landscape recommended · Pause anytime';
   update();
   hall.draw(s,performance.now(),battling);
@@ -267,19 +269,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
-$('help').onclick=()=>{pause(true);guide.showModal()};
-$('pause').onclick=()=>pause(!paused);
-$('handoff').onclick=handoff;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-window.addEventListener('pagehide',()=>pause(true));
-window.addEventListener('blur',()=>pause(true));
-window.addEventListener('bellwater:pause',()=>pause(true));
-document.addEventListener('keydown',e=>{
-  if(document.querySelector('main').hidden||guide.open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
-  const cmd={KeyQ:'arc',KeyW:'mend',KeyA:'hook',KeyS:'guard',Digit1:'hound',Digit2:'wisp'}[e.code];
-  if(e.code==='Space'){e.preventDefault();pause(!paused)}
-  if(cmd){e.preventDefault();order(cmd)}
-});
+combatControls({fighting:()=>mode==='fight',paused:()=>paused,pause,handoff,order,firstTarget:'hound'});
 prepareKit();
 prepareBattle();
 load();

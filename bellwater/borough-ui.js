@@ -141,5 +141,9 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
     const canvas=body.querySelector('[data-borough]');
     if(canvas)paintPlan(canvas,s,light());
   }
-  return {views,select,paint};
+  function snapshot(){
+    const state=[group,speaker];
+    return ()=>{[group,speaker]=state};
+  }
+  return {snapshot,views,select,paint};
 }

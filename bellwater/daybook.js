@@ -1,3 +1,4 @@
+import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
 import {prepareBoard} from './board.js?v=12';
@@ -100,15 +101,13 @@ export function daybook({save,walk,redraw}){
   }
 
   function open(){
-    $('journal').close();
     preview=null;
     const now=Date.now();
     update(town,places,localLight(town,now),now);
     $('album').open=$('calendar').open=false;
     $('zoneNote').textContent='Changing home keeps your current progress.';
     settings();calendar(now);illustrate();quests(now);
-    book.showModal();
-    book.scrollTop=0;
+    showMenu(book,'almanac',()=>open)();
   }
   button.onclick=$('openBook').onclick=$('visitGoals').onclick=open;
   $('walk').onclick=()=>{book.close();walk()};

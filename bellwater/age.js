@@ -1,22 +1,23 @@
+import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
 import {waterfrontLine} from './ambient.js';
 import {chapterChoice} from './decisions.js';
 import {recordChronicle} from './chronicle.js';
-import {celebrate} from './chronicle-ui.js';
+import {celebrate} from './chronicle-ui.js?v=15';
 import {residents} from './borough.js';
 import {familyView} from './family.js';
 import {festivalLine,neighbors} from './settlement.js?v=11';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {observe,ready as pennantsReady} from './almanac.js?v=11';
-import {daybook} from './daybook.js?v=12';
-import {guildBoard} from './board-ui.js?v=14';
+import {daybook} from './daybook.js?v=15';
+import {guildBoard} from './board-ui.js?v=15';
 import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=13';
 import {titles,openEpisode,play,available} from './chapters.js?v=13';
 import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=13';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=15';
 import {jobs} from './assignments.js?v=6';
 import {makeTown} from './town.js?v=12';
 import {makeTunnel} from './tunnel-art.js';
@@ -59,7 +60,7 @@ function promenade(lanterns=false){
   visiting=true;
   show();
 }
-const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:()=>guild(s,start,save),promenade,start,
+const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,
   returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
 const bookView=daybook({save,walk:promenade,redraw:show});
 function describe(kicker,title,text,quote){
@@ -445,7 +446,7 @@ function act(id){
     s.age.legacy=false;s.age.notice=null;save();show();return;
   }
   if(id==='belfry'||id==='generator'){
-    location.href='./'+id+'.html'+(id==='belfry'&&s.car?'?sail=again':'');
+    leaveFor('./'+id+'.html'+(id==='belfry'&&s.car?'?sail=again':''));
     return;
   }
   if(id==='visit'){visiting=!visiting;festival=false}
@@ -530,7 +531,7 @@ function journal(){
       note(['Locks','Orchard','Ridge','Reedbank'][i],[story,...stops.map(a=>a.line)].join('\n'));
     });
   }
-  $('journal').showModal();
+  showMenu($('journal'),'journal',()=>journal)();
 }
 function draw(now){
   const t=still.matches?0:now/1000;
@@ -558,7 +559,14 @@ $('help').onclick=$('stores').onclick=journal;
 $('visit').onclick=()=>act('visit');
 window.addEventListener('storage',e=>{if(e.key===townKey&&e.newValue!==JSON.stringify(s))sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||document.querySelector('main').hidden)return;
+  // Returning from another app must not invalidate open menu callbacks or
+  // take the player out of a visit. External writes have a storage listener.
+  if(elapse(s))save();
+  show();
+  if(!visiting&&!picking)desk.arrive();
+});
 setInterval(()=>{
   if(document.hidden)return;
   if(elapse(s)){save();show();return}

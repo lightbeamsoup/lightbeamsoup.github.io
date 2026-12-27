@@ -1,8 +1,5 @@
 /* Report, dispatch notes and the private ledger share the board's paper. */
 #desk [hidden] {display:none!important}
-#desk.compactDesk .deskBar {display:flex;gap:2px}
-#desk.compactDesk .deskBar #moreDesk {flex:1 1 auto;min-height:41px;color:#ffe4a4;padding:0 3px}
-#desk.compactDesk .deskBar #closeDesk {width:38px}
 #desk .bwPair,#journal .bwPair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #journal .bwPair button {margin-top:9px;padding:10px 4px;background:#ead9ac;color:#244a43;border:1px solid #b99d63;border-radius:9px;font-size:15px}
 #desk .bwTimes {display:flex;gap:2px;padding:4px;border-radius:12px;margin:7px 0 12px;background:#e7dcc0}
@@ -35,5 +32,4 @@
   #desk .bwReport .deskCols>section:first-child>:is(.eyebrow,h2) {order:-2}
   #desk .bwVoice {padding:9px}
   #desk .bwStock {font-size:13px}
-  #desk.compactDesk .deskBar #closeDesk {width:30px}
 }

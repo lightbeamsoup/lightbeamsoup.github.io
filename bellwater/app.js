@@ -1,9 +1,10 @@
 import {music,chime} from './music.js';
 import {fightMusic} from './score.js';
+import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect} from './guild.js?v=9';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js';
-import {makeJourney} from './journey.js?v=13';
+import {makeJourney} from './journey.js?v=15';
 import {loadTown,saveTown,move,slotKey} from './campaign.js?v=13';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
@@ -16,8 +17,7 @@ const key=slotKey('bellwater.belfry.4');
 const hall=makeScene($('hall'));
 const landing=makeLanding($('hall'));
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-const guide=document.querySelector('dialog');
-const journey=makeJourney($('hall'),travel);
+const journey=makeJourney($('hall'),travel,quay);
 const initialPicture=$('hall').getAttribute('aria-label');
 const seconds=t=>(t/10).toFixed(1)+'s';
 const vectors={
@@ -117,7 +117,6 @@ function travel(cmd){
     },760);
   }
 }
-$('quay').onclick=quay;
 function prepareBattle(){
   for(const type of types){
     const b=document.createElement('button');
@@ -258,8 +257,8 @@ function renderReport(){
   };
   if(!outcome&&beforeCaptain)button('undo','Undo handoff',undoHandoff,true);
   else if(!outcome)button('retry','Retry the fight',()=>startFight(s.seed),true);
-  if(outcome)button('town','Return to Bellwater',()=>location.href='./',true);
-  button('choose',outcome?'Sail again':'Return to quay',quay);
+  button('town','Return to Bellwater',()=>location.href='./',!!outcome);
+  button('choose',outcome?'Sail again':'Restart expedition',quay);
   if(outcome)button('reconsider',town.ending?'Preview other ending':'Revisit the choice',()=>{
     mode='choice';outcome=null;save();show();
   });
@@ -272,6 +271,7 @@ function draw(now){
 }
 function show(){
   music(fightMusic(mode,outcome));
+  const changed=$('stage').dataset.mode!==mode;
   $('stage').dataset.mode=mode;
   for(const name of ['journey','fight','choice','report'])$(name).hidden=mode!==name;
   const battling=mode==='fight';
@@ -287,7 +287,10 @@ function show(){
   $('markers').inert=sailing;
   $('stage').classList.toggle('sailing',sailing);
   for(const id of types)refs[id].tap.hidden=!battling;
-  if(mode==='journey')journey.render(trip,book,sailing);
+  if(mode==='journey'){
+    journey.render(trip,book,sailing);
+    if(!sailing&&!document.activeElement.closest('header'))focusScene($('heading'));
+  }
   if(battling){
     prepareSkills();
     $('pause').classList.toggle('stopped',paused);
@@ -298,6 +301,7 @@ function show(){
   }
   if(mode==='choice')choose();
   if(mode==='report')renderReport();
+  if(changed&&mode!=='journey')focusScene(battling?$('pause'):$(mode).querySelector('h2'));
   draw(performance.now());
 }
 function combatEffects(events){
@@ -323,7 +327,6 @@ function finish(){
   paused=true;mode=s.end==='choice'?'choice':'report';
   if(mode==='choice')chime('victory');
   save();show();
-  $(mode).querySelector('h2').focus({preventScroll:true});
 }
 function handoff(){
   if(mode!=='fight')return;
@@ -375,20 +378,8 @@ $('voice').onclick=()=>{
 $('home').onclick=()=>land('keeper');
 $('salvage').onclick=()=>land('lamp');
 $('takeBack').onclick=undoHandoff;
-$('help').onclick=()=>{pause(true);guide.showModal()};
-$('pause').onclick=()=>pause(!paused);
-$('handoff').onclick=handoff;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-window.addEventListener('pagehide',()=>pause(true));
-window.addEventListener('blur',()=>pause(true));
-window.addEventListener('bellwater:pause',()=>pause(true));
-document.addEventListener('keydown',e=>{
-  if(document.querySelector('main').hidden||guide.open||$('notebook').open||mode!=='fight'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
-  const cmd={KeyQ:'arc',KeyW:'mend',KeyA:'hook',KeyS:'guard',Digit1:'clamp',Digit2:'wisp'}[e.code];
-  if(e.code==='Space'){e.preventDefault();pause(!paused)}
-  if(e.code==='KeyC'){e.preventDefault();$('voice').click()}
-  if(cmd){e.preventDefault();order(cmd)}
-});
+combatControls({fighting:()=>mode==='fight',paused:()=>paused,pause,handoff,order,
+  firstTarget:'clamp',call:()=>$('voice').click()});
 prepareBattle();
 load();
 if(new URLSearchParams(location.search).get('sail')==='again'){

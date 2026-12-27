@@ -30,9 +30,10 @@ function picture(card,record){
 
 export function manageSaves(view,back,commit,blocked){
   const action=(label,run)=>({label,run});
-  function list(){
+  const savesBack=back=>({back,label:'Back to manage saves'});
+  function list(slotToFocus,actionToFocus){
     const data=snapshot(localStorage),pair=towns(data);
-    const content=view.panel('Manage saves');
+    const content=view.panel('Manage saves',{back,label:'Back to cloud saves'});
     const panel=add(content,'div','bw-manager');
     const grid=add(panel,'div','bw-slots');
     for(const town of pair){
@@ -54,14 +55,18 @@ export function manageSaves(view,back,commit,blocked){
       }
       if(deletedCopy(localStorage,slot))button(wrap,'Recover',()=>review(town,{type:'recover',slot}),'bw-recover');
     }
-    const foot=add(panel,'div','bw-managerFoot');
-    button(foot,'Back to cloud saves',back);
-    button(foot,'Return to the game',()=>view.reveal(),'solid');
+    if(slotToFocus){
+      const card=grid.querySelector('[data-slot="'+slotToFocus+'"]');
+      const source=Array.from(card.querySelectorAll('button')).find(b=>b.textContent===actionToFocus);
+      source?.focus({preventScroll:true});
+      source?.scrollIntoView({block:'nearest'});
+    }
   }
-  function naming(town,type){
+  function naming(town,type,draft){
     const {slot,name}=town,rename=type==='rename',restart=type==='restart';
     const title=rename?'Rename town':restart?'Start over?':'New game';
-    const content=view.panel(title);
+    const cancel=()=>list(slot,rename?'Rename':restart?'Delete':'New game');
+    const content=view.panel(title,savesBack(cancel));
     const panel=add(content,'div','bw-manager bw-naming');
     add(panel,'p','',rename?'Slot '+slot+' · Only the save name will change.':
       restart?'“'+name+'” is your only town. Name a new one to take its place. You’ll review the deletion next.':
@@ -71,12 +76,12 @@ export function manageSaves(view,back,commit,blocked){
     const field=add(form,'input');
     field.id='bw-town-name';field.autocomplete='off';field.spellcheck=false;
     field.placeholder='Mara’s Landing';
-    if(rename)field.value=name;
+    field.value=draft??(rename?name:'');
     const note=add(form,'p','bw-nameNote','Up to 32 characters.');
     note.id='bw-name-note';note.setAttribute('role','status');
     field.setAttribute('aria-describedby',note.id);
     const row=add(form,'div','bw-managerFoot');
-    button(row,'Cancel',list,'bw-secondary');
+    button(row,'Cancel',cancel,'bw-secondary');
     const submit=add(row,'button','solid',rename?'Save name':restart?'Continue':'Start new game');
     submit.type='submit';
     form.onsubmit=e=>{
@@ -96,6 +101,8 @@ export function manageSaves(view,back,commit,blocked){
   }
   async function review(town,job){
     const {slot,type}=job,restore=type==='recover',restart=type==='restart';
+    const cancel=()=>list(slot,restore?'Recover':'Delete');
+    const menu=restart?{back:()=>naming(town,type,job.name),label:'Back to town name'}:savesBack(cancel);
     view.busy('Checking the save…');
     const other=towns(snapshot(localStorage))[2-slot];
     let title,detail,file;
@@ -117,7 +124,7 @@ export function manageSaves(view,back,commit,blocked){
       }
       file=await archive(data);
     }catch{
-      if(!blocked())view.problem('Backup unavailable','The backup could not be prepared. Your towns are unchanged.',[action('Back to saves',list)]);
+      if(!blocked())view.problem('Backup unavailable','The backup could not be prepared. Your towns are unchanged.',[action('Back to saves',cancel)],menu);
       return;
     }
     if(blocked())return;
@@ -127,10 +134,10 @@ export function manageSaves(view,back,commit,blocked){
     if(!restore&&deletedCopy(localStorage,slot))detail+=' This replaces the previous backup for slot '+slot+'.';
     detail+=' Download a copy to keep it longer.';
     view.problem(title,detail,[
-      action('Cancel',list),
+      action('Cancel',cancel),
       action(restore?'Download with restored town':'Download backup',()=>download(file)),
       {...action(restore?'Restore town':restart?'Delete & start over':'Delete town',()=>commit(job)),danger:!restore||!town.empty}
-    ]);
+    ],menu);
   }
   list();
 }

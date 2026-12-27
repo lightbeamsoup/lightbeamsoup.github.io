@@ -207,3 +207,55 @@ test('The bench offers Fen a place and seats a mentor without displacing another
   assert.match(visit('co-lesson-belt'),/co-lesson-sign/);
   assert.match(visit('co-lesson-sign'),/Fen signs the report/);
 });
+
+function visitGuild(s){
+  const text=(...args)=>args.join(' ');
+  const ui=companyPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,done:text,esc:String});
+  return action=>ui.views[ui.select(s,action)](s,s.board);
+}
+
+test('The guild shows practice, XP, unfinished crafts and the outing that teaches salvage',()=>{
+  const s=town(),visit=visitGuild(s);
+  assert.match(visit('company'),/upgrades Stats & upgrades/);
+  assert.match(visit('company'),/ask-ore Salvage · Salvage iron/);
+  assert.match(visit('company'),/Salvage <b>0\/2/);
+  const start=visit('co-person-tess');
+  assert.match(start,/2 XP to level 2/);
+  assert.match(start,/train-tess Combat training/);
+  assert.match(start,/Second casting · Salvage/);
+  s.board.xp.tess=['ore','timber'];
+  assert.match(visit('co-person-tess'),/Earlier fieldwork counts for XP and crafts/);
+  assert.match(visit('company'),/Salvage <b>0\/2/);
+  onField(s,'tess','ore');
+  assert.match(visit('company'),/Salvage <b>1\/2/);
+  const trained=visit('co-person-tess');
+  assert.match(trained,/Fieldwork · 2\/3 XP/);
+  assert.match(trained,/Level 2 · 2 XP/);
+  assert.match(trained,/Salvage <b>Done/);
+  assert.match(trained,/Repair <b>Open/);
+  assert.match(visit('co-path-tess-cast'),/Salvage · \+6 search points/);
+  s.age.results.apprentice={};
+  const mastered=visit('co-person-tess');
+  assert.match(mastered,/Salvage · \+10 search points/);
+  assert.doesNotMatch(mastered,/co-path-/);
+});
+
+test('Crew totals use shared practice once and show active modifiers without unlocking busy seats',()=>{
+  const s=town(true),visit=visitGuild(s);
+  hire(s,'fen');
+  seat(s,river,'fen','tess');
+  onField(s,river,'ore');
+  s.company.pupil={stage:'signed',mentor:'mara'};
+  const stats=visit('co-crew-crewRiver');
+  assert.match(stats,/Practice · \+2 of 12 points/);
+  assert.match(stats,/Salvage <b>50/);
+  assert.match(stats,/Fen’s lesson \+8/);
+  assert.match(stats,/Caches cost 1 less stamina/);
+  s.board.run={hero:river};
+  const locked=visit('co-crew-crewRiver');
+  assert.match(locked,/Salvage <b>50/);
+  assert.doesNotMatch(locked,/wisp-crewRiver/);
+  assert.equal(crewPlan(s,river,'ore'),null);
+  assert.equal(arrange(s,river,'fen','drop'),false);
+  assert.match(visit('co-person-fen'),/Signed relay lesson/);
+});

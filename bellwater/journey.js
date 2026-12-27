@@ -19,10 +19,37 @@ const vectors={
 };
 const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+vectors[id]+'"/></svg>';
 
-export function makeJourney(canvas,act){
+export function makeJourney(canvas,act,restart){
   // Only paint the scene on screen. Cache backgrounds as they're visited.
   const chart=makeRiverMap(canvas);
   let river,house,map,place,progress,travelling=false,at;
+  const atlas=$('notebook'),confirm=$('restartTrip');
+  function cancelRestart(){
+    confirm.hidden=true;
+    $('quay').hidden=false;
+    $('quay').focus();
+  }
+  $('quay').onclick=()=>{
+    $('quay').hidden=true;
+    confirm.hidden=false;
+    $('keepTrip').focus({preventScroll:true});
+    confirm.scrollIntoView({block:'nearest'});
+  };
+  $('keepTrip').onclick=cancelRestart;
+  $('confirmRestart').onclick=restart;
+  atlas.addEventListener('bellwater:back',event=>{
+    if(confirm.hidden)return;
+    event.preventDefault();
+    cancelRestart();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.key!=='Escape'||$('hints').hidden||$('journey').hidden||
+       document.querySelector('main').hidden||document.querySelector('dialog[open]'))return;
+    event.preventDefault();
+    const button=$('actions').querySelector('.hint');
+    button.click();
+    button.focus();
+  });
   function option(id,title,description='',kind='',symbol='next'){
     const b=document.createElement('button');
     b.dataset.trip=id;b.className='option '+kind;
@@ -73,7 +100,8 @@ export function makeJourney(canvas,act){
         $('entries').append(rail);
       }
       $('quay').hidden=trip.stage==='quay';
-      $('notebook').showModal();
+      confirm.hidden=true;
+      atlas.showModal();
     };
   }
   function investigate(trip){
@@ -93,13 +121,16 @@ export function makeJourney(canvas,act){
         help.id='instruction';help.innerHTML=icon('glint')+'Tap a glint in the scene to investigate.';
         $('actions').append(help);
       }
-      const hint=option('hint',found?'One more clue':'Show hints','','hint','lens');
+      const label=found?'One more clue':'Show hints';
+      const hint=option('hint',label,'','hint','lens');
       hint.setAttribute('aria-expanded','false');
+      hint.setAttribute('aria-controls','hints');
       hint.onclick=()=>{
         const opening=$('hints').hidden;
         $('hints').hidden=!opening;
         hint.setAttribute('aria-expanded',String(opening));
-        hint.querySelector('span').textContent=opening?'Hide hints':'Show hints';
+        hint.querySelector('span').textContent=opening?'Hide hints':label;
+        if(opening)$('hints').scrollIntoView({block:'nearest'});
       };
       for(const marker of $('markers').children){
         const b=document.createElement('button');

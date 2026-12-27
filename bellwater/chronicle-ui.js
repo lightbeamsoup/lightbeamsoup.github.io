@@ -69,7 +69,11 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     const canvas=body.querySelector('[data-chronicle]');
     if(canvas)picture(canvas,s,art,light());
   }
-  return {views:{chronicle},select,paint};
+  function snapshot(){
+    const state=[filter,shown,start];
+    return ()=>{[filter,shown,start]=state};
+  }
+  return {snapshot,views:{chronicle},select,paint};
 }
 
 // This never takes focus or consumes a tap. The complete story is always

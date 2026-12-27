@@ -11,18 +11,21 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="shell.css?v=4">
   <link rel="stylesheet" href="powerhouse.css">
-  <link rel="stylesheet" href="belfry.css?v=4">
+  <link rel="stylesheet" href="belfry.css?v=15">
   <link rel="stylesheet" href="age.css?v=6">
-  <link rel="stylesheet" href="gate.css?v=13">
+  <link rel="stylesheet" href="gate.css?v=15">
   <link rel="stylesheet" href="viewport.css?v=1">
   <link rel="stylesheet" href="almanac.css">
-  <link rel="stylesheet" href="board.css?v=11">
-  <link rel="stylesheet" href="company.css">
+  <link rel="stylesheet" href="board.css?v=15">
+  <link rel="stylesheet" href="company.css?v=15">
   <link rel="stylesheet" href="research.css">
-  <link rel="stylesheet" href="report.css">
+  <link rel="stylesheet" href="report.css?v=15">
   <link rel="stylesheet" href="chronicle.css">
   <link rel="stylesheet" href="sound-panel.css">
-  <script type="module" src="shell.js?v=2"></script>
+  <link rel="stylesheet" href="menus.css">
+  <link rel="stylesheet" href="gear-details.css">
+  <link rel="stylesheet" href="upgrades.css">
+  <script type="module" src="shell.js?v=15"></script>
 </head>
 <body>
   <main hidden>
@@ -63,17 +66,21 @@
   </main>
   <dialog id="desk" aria-label="Guild board">
     <div class="deskBar">
+      <button type="button" id="deskBack" class="menuBack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Back</span></button>
+      <div class="deskTabs" role="group" aria-label="Guild board sections">
       <button data-tab="report">Report</button>
       <button data-tab="company">Guild</button>
       <button data-tab="atlas">Atlas</button>
+      <button data-tab="wisp">Wisp</button>
+      <button data-tab="upgrades" aria-label="Stats and upgrades" title="Stats &amp; upgrades">Stats</button>
       <button data-tab="research">Research</button>
       <button data-tab="life">Town</button>
       <button data-tab="daily">Daily</button>
       <button data-tab="weekly">Weekly</button>
-      <button data-tab="wisp">Wisp</button>
-      <button data-tab="kit">Kit</button>
-      <button id="moreDesk" aria-expanded="false" hidden>More</button>
-      <button id="closeDesk" aria-label="Back to Bellwater" autofocus>×</button>
+      <button data-tab="kit">Tools</button>
+      <button id="moreDesk" hidden>More</button>
+      </div>
+      <button id="closeDesk" aria-label="Close and return to the game" autofocus>×</button>
     </div>
     <div id="deskBody"></div>
   </dialog>
@@ -82,6 +89,7 @@
     <div class="eyebrow">The Reclamation Guild</div>
     <h2 id="guide">The three bells</h2>
     <button id="openBoard">Guild board · Daily &amp; weekly quests · Wisp</button>
+    <button id="openUpgrades">Stats &amp; upgrades · Bonuses and next steps</button>
     <div class="bwPair"><button id="openChronicle">Town chronicle</button><button id="openStats">Play statistics</button></div>
     <button id="openBook" aria-haspopup="dialog">Nia’s almanac · Optional sketches and pennants</button>
     <div id="log"></div>
@@ -136,6 +144,6 @@
     <div id="pages"></div>
     <form method="dialog"><button class="solid">Back to the game</button></form>
   </dialog>
-  <script type="module" src="account.js?v=14" data-entry="age"></script>
+  <script type="module" src="account.js?v=15" data-entry="age"></script>
 </body>
 </html>
