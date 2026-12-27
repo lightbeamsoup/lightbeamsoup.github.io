@@ -2,7 +2,7 @@ import {resourceLedger} from './resource-ledger.js?v=19';
 import {lunchCost} from './settlement.js?v=19';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
-const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+export const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
 function missing(s,id){
   if(!s.wheel)return 'Repair the mill to start the first shift.';
   if(id==='ore')return 'Reopen the landing for hourly ore deliveries.';

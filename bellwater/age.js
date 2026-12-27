@@ -2,7 +2,7 @@ import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
 import {waterfrontLine} from './ambient.js';
-import {chapterChoice} from './decisions.js?v=19';
+import {chapterChoice} from './decisions.js?v=20';
 import {recordChronicle} from './chronicle.js?v=19';
 import {celebrate} from './chronicle-ui.js?v=19';
 import {residents} from './borough.js';
@@ -11,16 +11,18 @@ import {festivalLine,neighbors} from './settlement.js?v=19';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=19';
-import {ledgerHTML} from './resource-ledger-ui.js?v=19';
+import {ledgerHTML} from './resource-ledger-ui.js?v=20';
+import {offerForecast} from './forecast.js?v=20';
 import {observe,answerBell,festivalAction,visitStatus,ready as pennantsReady} from './almanac.js?v=19';
-import {daybook} from './daybook.js?v=19';
-import {guildBoard} from './board-ui.js?v=19';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=19';
-import {titles,openEpisode,play,available} from './chapters.js?v=19';
+import {daybook} from './daybook.js?v=20';
+import {campaignStep} from './guidance.js?v=20';
+import {guildBoard} from './board-ui.js?v=20';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=20';
+import {titles,openEpisode,play,available} from './chapters.js?v=20';
 import {gearGuide} from './gear-guide.js?v=19';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=17';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=19';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=20';
 import {jobs} from './assignments.js?v=19';
 import {makeTown} from './town.js?v=12';
 import {makeTunnel} from './tunnel-art.js';
@@ -64,7 +66,7 @@ function promenade(lanterns=false){
   visiting=true;
   show();
 }
-const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,
+const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,returnToTown,
   returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
 const bookView=daybook({save,walk:promenade,redraw:show});
 function describe(kicker,title,text,quote){
@@ -117,7 +119,8 @@ function supplyTime(){
   return 'a later shift';
 }
 function launch(id,label,detail,icon='next',kind='primary'){
-  button('open-'+id,(s.age.files[id]?'Resume · ':'')+label,detail,icon,kind);
+  const prefix=s.age.results[id]?(s.age.files[id]?'Resume replay · ':'Replay · '):s.age.files[id]?'Resume · ':'';
+  button('open-'+id,prefix+label,detail,icon,kind);
 }
 function project(){
   const r=s.age.results;
@@ -200,7 +203,8 @@ function project(){
     describe('Reedbank · Standing order','Rebuild the landing',
       'Reserved  '+Math.min(s.flour,4)+' / 4 flour  ·  '+Math.min(s.timber,8)+' / 8 timber.\nThe crew will finish in about '+supplyTime()+', even while you’re away.',
       s.machine==='saw'?'The first board slides off the saw. Someone has carved a little bell into the end.':'The winch pulls a timber barge against the tide. Orin gives an approving nod.');
-    launch('order','Work with Tess','Plan shifts and finish the order now.','forge');
+    if(r.order)button('supplies','Gather with Wisp','Top up the reserves or let the mill run.','timber').onclick=()=>desk.open('wisp');
+    else launch('order','Work with Tess','Plan shifts and finish the order now.','forge');
     if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Dock ring · +1 Harpoon damage.','ferry','pick');
   }else if(!s.landing){
     describe('Permanent · Reedbank','Choose the landing',
@@ -438,7 +442,8 @@ function showScene(){
     }
     if(state.stage==='return')v.quote=g.name+' · '+g.personal;
   }
-  describe(v.kicker||titles[id],v.title,v.body,v.quote);
+  const replay=s.age.results[id]&&!v.kicker?.includes('Practice');
+  describe((replay?'Replay · ':'')+(v.kicker||titles[id]),v.title,v.body,v.quote);
   $('place').querySelector('h2').textContent=v.place;
   $('place').querySelector('.eyebrow').textContent=titles[id];
   $('hall').setAttribute('aria-label',v.place+' · '+v.quote);
@@ -477,6 +482,7 @@ function show(){
   if(visiting)visit();
   else if(current)showScene();
   else project();
+  if(!visiting)offerForecast(s,current,$('actions'));
   $('actions').classList.toggle('compact',$('actions').childElementCount>=3);
   $('tip').textContent=visiting?'Visit · No orders needed':$('tip').textContent;
   draw(performance.now());
@@ -497,7 +503,7 @@ function act(id,focus=null){
   }
   if(id==='legacyBook'){info('Age III · Connection',inheritance(s).join('\n\n')+'\n\n'+'Connection is planned. Your saved town stays open for visits, assignments and practice.',[]);return}
   if(id==='training'){guild(s,start,save);return}
-  if(id==='book'){chapters(s,start);return}
+  if(id==='book'){chapters(s,start,returnToTown);return}
   if(id==='fresh'){switchTown();return}
   if(id==='stay'||id==='continue'){
     s.age.legacy=false;s.age.notice=null;save();show();return;
@@ -549,9 +555,8 @@ function journal(page='overview'){
     s.found?'A new tunnel is waiting for orders. Regular hauls continue.':'Familiar routes run on their own. The crew will flag new discoveries.';
   const quick=Object.keys(jobs).find(id=>!s.age.results[id]&&available(s,id));
   const kit=outfit(s);
-  const brief=quick?'Short guild job · '+jobs[quick].job+' · '+jobs[quick].prize:
-    !s.orin?'First job · Repair the mill and bake two loaves':
-    s.car?(nextOrder(s)?'Next · '+industryTitle(nextOrder(s)):'The high line is open.'):'Every move saves. Return to any open project in Chapters.';
+  const step=campaignStep(s);
+  const brief=step?'Main story · '+step.title+' — '+step.line:'✓ Ages I & II complete · The high line is open.';
   $('log').innerHTML='<p class="nextjob">'+brief+'</p>'+
     entry('The restoration · '+bells()+' / 3 bells','1 · '+stage1+'\n2 · '+stage2+'\n3 · '+stage3)+
     entry('Field equipment',[
@@ -570,7 +575,7 @@ function journal(page='overview'){
   }
   if(quick){
     const b=document.createElement('button');
-    b.className='solid';b.textContent=(s.age.files[quick]?'Resume · ':'Start · ')+jobs[quick].job;
+    b.className='solid';b.textContent='Optional · '+(s.age.files[quick]?'Resume · ':'')+jobs[quick].job+' · '+jobs[quick].prize;
     b.onclick=()=>{$('journal').close();start(quick)};
     $('log').firstElementChild.after(b);
   }
@@ -651,7 +656,16 @@ $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)sh
 $('gear').onclick=()=>locker(s,start,save);
 $('gear').addEventListener('inspect',e=>locker(s,start,save,null,e.detail));
 $('guild').onclick=()=>$('board').dispatchEvent(new Event('company'));
-$('chapters').onclick=()=>chapters(s,start);
+function returnToTown(){
+  visiting=picking=festival=festivalHeard=false;
+  current=null;
+  if(s.age.active||s.age.notice){
+    s.age.active=s.age.notice=null;
+    save();
+  }
+  show();
+}
+$('chapters').onclick=()=>chapters(s,start,returnToTown);
 $('help').onclick=()=>journal();
 $('stores').onclick=()=>journal('stores');
 $('storeOrders').onclick=()=>desk.open('works');

@@ -1,20 +1,55 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades} from './upgrades.js?v=19';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=19';
-import {advice,invitation,news,pauseList} from './guidance.js?v=19';
+import {upgrades} from './upgrades.js?v=20';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=20';
+import {activities,storyAction,markSeen,weeklyTitle} from './activities.js?v=20';
+import {advice,invitation} from './guidance.js?v=20';
 import {rateSummary} from './resource-ledger.js?v=19';
 import {festivalAction} from './almanac.js?v=19';
 import {memories} from './chronicle.js?v=19';
 import {collectTime,readStats,sources,totals} from './playtime.js';
-import {titles} from './chapters.js?v=19';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=12';
-import {nameOf,work,lastField} from './board.js?v=19';
+import {nameOf,work,lastField} from './board.js?v=20';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,training,light}=ui;
-  let minutes=0,scope='both';
+  let minutes=0,scope='both',filter='all',listed=[];
+  const kinds={resume:'Resume',new:'New',ready:'Ready',repeat:'Repeat'};
+  const summarize=rows=>Object.entries(kinds).map(([key,title])=>{
+    const count=rows.filter(a=>a.kind===key).length;
+    return count?count+' '+title.toLowerCase():'';
+  }).filter(Boolean).join(' · ');
+  function priority(story){
+    return '<section class="bwStory">'+tag('Main story')+jump(story,'prime')+'</section>';
+  }
+  function activityPage(s){
+    listed=activities(s,training(s));
+    const filters={all:'All',...kinds};
+    const group=kind=>listed.filter(a=>kind==='all'||a.kind===kind);
+    const tabs=Object.entries(filters).map(([key,title])=>
+      '<button data-do="activity-'+key+'" aria-pressed="'+(key===filter)+'">'+title+' '+group(key).length+'</button>').join('');
+    const descriptions={
+      new:'New opportunities stay here until you open them. Marking them seen moves them to Ready without starting or claiming anything.',
+      resume:'Saved work you can continue. The main story stays above.',
+      ready:'Choices and reports you can review, including those marked seen. Some require supplies.',
+      repeat:'Recurring jobs, renewals and practice. Each card shows what still counts.'
+    };
+    const panels=Object.entries(kinds).map(([key,title])=>{
+      const rows=group(key);
+      if(filter!=='all'&&filter!==key||filter==='all'&&!rows.length)return '';
+      return '<section class="bwGroup" data-kind="'+key+'">'+tag(title+' · '+rows.length)+small(descriptions[key])+
+        (key==='new'&&rows.length?'<button class="bwSeen" data-do="mark-seen">Mark all new as seen</button>':'')+
+        (rows.length?'<div class="bwCards">'+rows.map(a=>jump(a)).join('')+'</div>':para('Nothing here right now.'))+'</section>';
+    }).join('');
+    return heading(age(s),'Activities')+priority(storyAction(s))+
+      '<div class="bwTimes bwFilters" role="group" aria-label="Filter optional activities">'+tabs+'</div>'+
+      panels+btn('report','Back to report','','plain');
+  }
+  function review(s,id){
+    const rows=listed.filter(a=>a.id===id||id==='mark-seen');
+    return markSeen(s.board,rows);
+  }
   const label=(value,content)=>'<div class="bwSub">'+tag(value)+content+'</div>';
   const jump=(a,c)=>btn(a.id,a.title,a.line,c);
   function goals(s){
@@ -44,36 +79,29 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const shift=t.hours?'Last '+t.hours+'h · '+sign(t.flour)+' flour · '+sign(t.timber)+' timber · '+sign(t.ore)+' ore':
       s.wheel?'The wheel turns on its own.':'Repair the wheel to begin hourly production.';
     const sky=skies[weather];
-    const pick=advice(s,time),guide=invitation(s);
+    const story=storyAction(s),pick=advice(s,time),guide=invitation(s);
+    listed=activities(s,training(s));
     const schedule='<div class="bwTimes" role="group" aria-label="Time to play">'+[3,10,25].map(n=>
       '<button data-do="time-'+n+'" aria-pressed="'+(n===time)+'">'+n+' min</button>').join('')+'</div>';
-    const same=pick.id===guide.id;
+    const same=pick.id===guide.id||guide.id===story.id;
     const coach=s.hideGuide?'':(same?'<div class="bwVoice">':'<button class="bwVoice" data-do="'+esc(guide.id)+'">')+
       '<canvas width="42" height="42" aria-hidden="true" data-speaker="'+guide.voice+'"></canvas>'+
       '<span><b>'+({nia:'Nia',mara:'Mara',tess:'Tess'}[guide.voice])+' · '+esc(guide.title)+(same?'':' →')+'</b>'+small(guide.line)+'</span>'+(same?'</div>':'</button>');
-    const letter=memories(s)[0],recent=lastField(s),event=news(s);
-    const paused=pauseList(s).filter(k=>pick.id!=='episode-'+k&&(s.hideGuide||guide.id!=='episode-'+k));
-    const saved=paused.map(k=>btn('episode-'+k,'Resume · '+titles[k])).join('');
-    const tasks=[
-      s.found&&!s.leader?job('back-story','New tunnel · Choose a scout','The crews stopped at the entrance.'):null,
-      s.age.active?job('back-story','Resume · '+titles[s.age.active],'Your expedition is waiting.'):null,
-      training(s)?job('guild','Choose a specialty','A guild member can train now.'):null,
-      s.landing&&!s.borough.square?job('borough','Plan Bellwater','Choose a site for the commons.'):null,
-      ...event
-    ].filter(a=>a&&a.id!==pick.id&&(!coach||a.id!==guide.id));
-    const alerts=tasks.map(a=>jump(a));
-    const extra=alerts.slice(1);
-    const more=extra.join('')+saved;
-    const desk=label('How long do you have?',schedule)+jump(pick,'prime')+
+    const letter=memories(s)[0],recent=lastField(s);
+    const inStory=pick.id===story.id||pick.id==='back-story'&&(!s.age.active||!!s.age.results[s.age.active]||story.id==='episode-'+s.age.active);
+    const status=listed.find(a=>a.id===pick.id)?.kind;
+    const suggestion=inStory?small('Good fit · Continue the main story.') :
+      tag(time+' min pick'+(status?' · '+kinds[status]:''))+jump(pick,'glow');
+    const desk=btn('activities','All activities →',summarize(listed),'glow')+
+      label('How long do you have?',schedule)+suggestion+
       (pick.id==='return'||pick.id==='resume'?waiting({...b,away:pick.id==='return'?null:b.away,run:pick.id==='resume'?null:b.run}):waiting(b))+
       (pick.id==='site'?'':discovery(b))+goals(s)+
-      (alerts.length||more?tag('News & unfinished work')+(alerts[0]||'')+
-        (more?'<details class="bwMore"><summary>All other news & saved chapters · '+(extra.length+paused.length)+'</summary>'+more+'</details>':''):'')+
-      '<div class="bwPair">'+btn('daily',dailyLabel(b),b.day.done.length?'Lunch earned':'One favor helps')+
-      btn('weekly','Weekly project',projectLabel(b))+'</div>'+
-      (!b.run&&pick.id!=='logs'?btn('logs','Gather logs with Wisp',haulLabel(s,'timber')):'')+
+      (pick.id==='weekly'?btn('daily',dailyLabel(b),'One favor earns lunch.'):
+        '<div class="bwPair">'+btn('daily',dailyLabel(b),b.day.done.length?'Lunch earned':'One favor helps')+
+        btn('weekly',weeklyTitle(b),projectLabel(b))+'</div>')+
+      (!b.run&&pick.id!=='logs'?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'')+
       btn('town','Back to Bellwater','','plain');
-    const overview=heading(age(s),current+' report')+landscape+
+    const overview=heading(age(s),current+' report')+priority(story)+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+coach+
       (s.ending&&!s.almanac.answered?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       btn('works','Production & consumption',rateSummary(s))+
@@ -87,7 +115,6 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('quiet',b.quiet?'Show report on return':'Show only when tapped',b.quiet?'Automatic reports are off.':'First return after a shift each home day.')+'</details>';
     return '<div class="bwReport">'+cols(overview,desk)+'</div>';
   }
-  function job(id,title,line){return {id,title,line}}
   function debrief(s){
     const rec=lastField(s);
     return rec?cols(heading('Field notes',rec.title)+landscape,
@@ -124,6 +151,8 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   }
   const clear=()=>heading('Private statistics','Clear the counters for both ages?')+para('This clears play statistics in this town only. Your chronicle, trail records, characters and town stay intact.')+btn('stats','Keep the counters','','prime')+btn('count-erase','Clear statistics permanently');
   function select(s,id){
+    if(id==='activities'){filter='all';return 'activities'}
+    if(id.startsWith('activity-')){filter=id.slice(9);return 'activities'}
     if(id==='stats'){collectTime(s);scope='both';return 'stats'}
     if(id==='chronicle')return null;
     if(id==='debrief')return 'debrief';
@@ -147,8 +176,8 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     }
   }
   function snapshot(){
-    const state=[minutes,scope];
-    return ()=>{[minutes,scope]=state};
+    const state=[minutes,scope,filter];
+    return ()=>{[minutes,scope,filter]=state};
   }
-  return {snapshot,views:{report:morning,debrief,stats,clear},select,paint};
+  return {snapshot,review,views:{report:morning,activities:activityPage,debrief,stats,clear},select,paint};
 }

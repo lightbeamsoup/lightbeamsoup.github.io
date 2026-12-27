@@ -33,3 +33,12 @@
   #desk .bwVoice {padding:9px}
   #desk .bwStock {font-size:13px}
 }
+#desk .bwStory {margin:6px 0 12px;order:-2}
+#desk .bwStory .sheetAction {margin:6px 0}
+#desk .bwFilters {flex-wrap:wrap}
+#desk .bwFilters button {min-height:42px;flex:1 0 auto;padding-inline:9px}
+#desk .bwGroup {margin:18px 0;padding-top:14px;border-top:1px solid #c9b995}
+#desk .bwCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;margin:10px 0}
+#desk .bwCards button {margin:0;min-width:0}
+#desk .bwSeen {padding:8px 13px;min-height:42px;border-radius:8px;background:#d2e4d6;color:#174b44;font-size:14px;font-weight:650}
+#desk .bwReport [data-do="activities"] {margin:0 0 14px}

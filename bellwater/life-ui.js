@@ -2,7 +2,8 @@ import {familyView,chooseFamily} from './family.js';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=19';
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=19';
-import {ledgerHTML} from './resource-ledger-ui.js?v=19';
+import {ledgerHTML} from './resource-ledger-ui.js?v=20';
+import {policyPreview,agreementPreview} from './forecast.js?v=20';
 import {festivalAction} from './almanac.js?v=19';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -48,8 +49,9 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       (s.age.results.shift?btn('provision','Automatic lunches · '+(s.life.provision?'On':'Off'),
         'Use the guild lunch first. Otherwise '+(s.age.results.shift.operator==='ivo'?'Ivo':'Fen')+' can pack +1 stamina for '+(s.research?.active==='heat'?1:2)+' flour at departure, leaving at least 3. Tap to turn '+(s.life.provision?'off.':'on.'),s.life.provision?'prime':'glow'):'')+
       btn('wisp','Take a short trail','','plain'),
-      tag('Standing order')+(s.landing?options.map(([id,[name,detail]])=>btn('priority-'+id,(s.life.priority===id?'✓ ':'')+name,detail,s.life.priority===id?'prime':'')).join('')+
-        small('Change for free. Orders use surplus after each delivery. The bell keeps its two ore.'):
+      tag('Standing order')+(s.landing?small('Tap an order to switch for free. Rates compare your current plan with the next shift under each order.')+
+        options.map(([id])=>policyPreview(s,id,btn)).join('')+
+        small('Orders use surplus after deliveries. The bell keeps its two ore.'):
         para(s.machine?'Reopen the landing to set a standing order. Work with Tess to finish it right away.':s.wheel?'The mill feeds Bellwater. Restore the first bell to automate timber.':'Repair the wheel for hourly flour. The mill keeps turning while you are away.'))+back());
   }
   function council(s){
@@ -72,7 +74,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       (other?btn('port-'+other.key,other.title,'View this agreement','glow'):''),
       tag(chosen?'Standing agreement':'Choose one lasting agreement')+
       current.items.map(o=>chosen?(o.id===chosen?done(o.name,o.benefit):''):
-        btn('trade-'+current.key+'-'+o.id,o.name+' · Send '+o.cost+' '+o.stock,o.benefit+(s[o.stock]<o.cost?' Need '+(o.cost-s[o.stock])+' more.':''),'',s[o.stock]<o.cost)).join('')+
+        agreementPreview(s,current.key,o,btn)).join('')+
       small('One shipment buys ongoing help during shortages. The choice of high station partner stays open.')+
       btn('works','Check the next shift','','plain')+back());
   }

@@ -3,13 +3,13 @@ import {fightMusic} from './score.js';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect,kitText} from './guild.js?v=17';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=19';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=20';
 import {makeHall} from './clash.js?v=17';
 import {portrait,paintRelic} from './relics.js';
 import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=17';
 
 const $=id=>document.getElementById(id);
-const mission=loadTown().tunnel,kit=fieldKit(loadTown());
+const townAtStart=loadTown(),mission=townAtStart.tunnel,kit=fieldKit(townAtStart);
 const key=slotKey(mission?'bellwater.powerhouse.story.1':'bellwater.powerhouse.1');
 const hall=makeHall($('hall'));
 const gearIcon=$('gearBar').querySelector('canvas');
@@ -72,6 +72,8 @@ function prepareKit(){
     b.onclick=()=>newGame(gear,true);
     $('relics').append(b);
   }
+  if(!mission)$('begin').firstChild.textContent='Start practice ';
+  else if(townAtStart.power)$('begin').firstChild.textContent='Replay defense ';
   $('begin').onclick=()=>newGame(s.gear,false);
 }
 function prepareBattle(){
@@ -153,9 +155,12 @@ function renderReport(){
     shield:['Hits reflected',s.gearHits],
     wrench:['Time recovered',s.gearHits*2+'s']
   };
-  const line=on?'Tess closes the last contact. Lamps flicker on across the river.':
+  const line=on&&!mission?'Find the tunnel key, then return to restore Bellwater’s power.':
+    on?'Tess closes the last contact. Lamps flicker on across the river.':
     'Orin pulls Tess clear. Time Guard just before the hound bites.';
-  $('outcome').innerHTML='<div class="eyebrow">'+(captained?'Mara’s report':'Riverworks')+' · '+seconds(s.time)+'</div><h2 tabindex="-1">'+(on?'Light on the river':'The crew pulls back')+'</h2><p>'+line+'</p>';
+  const status=!mission?'Practice':townAtStart.power?'✓ Riverworks complete':captained?'Mara’s report':'Riverworks';
+  const title=on&&!mission?'Practice complete':on?'Light on the river':'The crew pulls back';
+  $('outcome').innerHTML='<div class="eyebrow">'+status+' · '+seconds(s.time)+'</div><h2 tabindex="-1">'+title+'</h2><p>'+line+'</p>';
   const facts=[['Machines defeated',s.kills],['Damage blocked',s.blocks],['Health restored',s.heals],data[s.gear]];
   $('results').innerHTML=facts.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
   $('again').replaceChildren();
@@ -182,6 +187,7 @@ function show(){
   $('objective').hidden=battling;
   $('objective').querySelector('h2').textContent=mode==='kit'?'Protect Tess':s.end==='power'?'Generator online':'Repairs interrupted';
   if(mode==='kit'){
+    $('kit').querySelector('.eyebrow').textContent=mission?'This defense only · No Gear slot':'Practice · Find the tunnel key for the campaign';
     const loss={fork:'Arc echo',shield:'reflection',wrench:'2s per kill'}[s.gear];
     for(const b of $('relics').children){
       const id=b.dataset.gear,selected=id===s.gear,item=items[id];

@@ -1,0 +1,24 @@
+/* The first outcome stays in view even while a replay is parked. */
+#pages #chapterNext {background:#1c5549;color:#fff9e9;border-color:#154037;padding:12px}
+#pages #chapterNext span {color:#ffefc5}
+#pages #chapterNext:hover {background:#266557}
+#pages .chapterFilters {display:flex;gap:4px;background:#e8ddbf;margin:10px 0;padding:3px;border-radius:10px}
+#pages .chapterFilters button {flex:1;font:650 14px/1.25 system-ui,sans-serif;color:#184b40;min-height:40px;padding:4px;border-radius:8px}
+#pages .chapterFilters [aria-pressed=true] {background:#1c5549;color:#fff9e9}
+#pages .chapterHeading,
+#pages .sheetRow:has(.chapterStatus) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+#pages .chapterHeading {margin-top:20px;line-height:1.3}
+#pages .sheetRow:has(.chapterStatus) span {grid-column:1/-1}
+#pages .chapterStatus {
+  grid-column:2;grid-row:1;
+  color:#75511f;font:650 12px/1.35 system-ui,sans-serif;justify-self:start
+}
+#pages .achieved .chapterStatus {color:#215448}
+#pages div.sheetRow .chapterStatus {color:#696151}
+#pages .chapterHeading .chapterStatus {color:#265c51}
+@media(max-width:460px) {
+  #pages .chapterFilters button {font-size:12px}
+  #pages .chapterHeading,#pages .sheetRow:has(.chapterStatus) {grid-template-columns:1fr;gap:3px}
+  #pages .chapterStatus {grid-column:1;grid-row:auto}
+  #pages .sheetRow .chapterStatus {grid-row:1}
+}

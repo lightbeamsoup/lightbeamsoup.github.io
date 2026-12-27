@@ -39,7 +39,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const list=sites.filter(r=>!r.known);
     const finished=sites.filter(r=>r.done);
     const pins=sites.map(r=>pin(land.sites[r.id],'site-'+r.page,r.place)).join('');
-    const marker=r=>s.atlas?.log?.[r.page]?'Continue':r.returning?'Return':'Lead';
+    const marker=r=>s.atlas?.log?.[r.page]?'Resume':r.returning?'Age II investigation':'First visit';
     return cols(heading('Nia’s atlas · '+(s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
       small('Tap a place · Gold leads · Blue returns · Green routes')+
       para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
@@ -48,7 +48,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       tag(open.length?'Follow a lead':'Known routes')+
       open.map(r=>btn('at-site-'+r.page,r.place,marker(r)+' · '+pages[r.page].title,r.returning?'glow':'')).join('')+
       (list.length?tag('Further afield')+list.map(r=>btn('at-site-'+r.page,r.place,r.hint+' or take a '+names[r.kind].toLowerCase()+' trail','locked')).join(''):'')+
-      (finished.length?(open.length?tag('Known routes'):'')+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,pages[r.page].choices[s.atlas.log[r.page].choice][1])).join(''):'')+
+      (finished.length?(open.length?tag('Known routes'):'')+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,'Review · '+pages[r.page].choices[s.atlas.log[r.page].choice][1])).join(''):'')+
       btn('wisp','Explore with Wisp','','plain'));
   }
   function memory(s,id){

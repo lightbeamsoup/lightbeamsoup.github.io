@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="powerhouse.css">
   <link rel="stylesheet" href="belfry.css?v=18">
   <link rel="stylesheet" href="gate.css?v=15">
-  <link rel="stylesheet" href="viewport.css?v=17">
+  <link rel="stylesheet" href="viewport.css?v=20">
   <link rel="stylesheet" href="sound-panel.css">
   <link rel="stylesheet" href="menus.css">
   <script type="module" src="shell.js?v=15"></script>
@@ -96,7 +96,7 @@
     <p><strong>Lead the expedition</strong> to choose a channel. At each stop, tap the glints in the scene. You can also reveal hints. Each bank holds a different discovery. Only one bank is reachable per trip.</p>
     <p>At the fork, riding the ebb gives you 9 seconds before the wisp arrives. A detour to the tollhouse costs that head start, but you might learn how to get more help from the keeper. Nothing moves until you decide.</p>
     <h3>Teach the crew</h3>
-    <p>Nia records discoveries in her atlas as soon as you find them. Reach the tower yourself and Mara can follow that entire route with its advantages. Until then, she takes the main river without stopping. You choose who leads the fight when she arrives.</p>
+    <p>To finish Chapter I, recruit Orin in town, break the clamp and decide what to bring home. Nia’s six atlas entries are optional. Chart a route yourself and Mara can repeat it with its advantages. Until then, she takes the main river without stopping. You choose who leads the fight when she arrives.</p>
     <h3>Free the keeper</h3>
     <p>Break the brass clamp before your skiff sinks. The keeper is trapped in its grip. Nothing you do can hurt him.</p>
     <p>The gold button lets you read the sign or call the keeper by name. He’ll turn his next strike against the clamp, or two strikes if you learned his signal at the tollhouse. You can call once per fight, even while paused or while both heroes recover.</p>
@@ -113,6 +113,8 @@
     <form method="dialog"><button aria-label="Close atlas" autofocus>×</button></form>
     <div class="eyebrow">Reclamation Guild · River survey</div>
     <h2 id="notebookTitle">Nia’s atlas</h2>
+    <p id="belfryProgress"></p>
+    <h3 id="atlasCount"></h3>
     <p id="course"></p>
     <div id="entries"></div>
     <form method="dialog"><button class="solid">Close atlas</button></form>
@@ -124,6 +126,6 @@
       <button id="confirmRestart">Restart expedition</button>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=19" data-entry="app"></script>
+  <script type="module" src="account.js?v=20" data-entry="app"></script>
 </body>
 </html>

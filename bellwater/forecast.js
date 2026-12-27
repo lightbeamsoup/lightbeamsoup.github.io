@@ -1,0 +1,198 @@
+// Preview the actual order on a disposable copy. The town clock, chronicle,
+// quest board and other open chapters never participate in a comparison.
+import {move} from './campaign.js?v=20';
+import {delivery} from './industry.js?v=17';
+import {charter,agreements} from './reedbank.js?v=20';
+import {priorities,setPriority,trade} from './settlement.js?v=19';
+import {hour,resourceLedger} from './resource-ledger.js?v=19';
+import {signed} from './resource-ledger-ui.js?v=20';
+import {showMenu} from './menus.js';
+
+const names={flour:'Flour',timber:'Timber',ore:'Ore'};
+const fits=s=>s.flour>=4&&s.timber>=8;
+const changes={
+  oak:['Oak paddles','Spend 4 timber at the end of the chapter. The wheel mills 4 flour per hour.'],
+  patch:['Patched rim','Keep your timber. The wheel mills 2 flour per hour.'],
+  saw:['Drive the saw','The saw cuts 2 timber every hour without using flour.'],
+  winch:['Power the winch','Spend 2 flour for 4 timber only when a full load fits and the flour reserve is safe.'],
+  mill:['Beside the mill','Pay 4 flour and 8 timber once. Each ferry delivers 2 ore and 1 timber.'],
+  quay:['At the quay','Pay 4 flour and 8 timber once. Each ferry delivers 3 ore.'],
+  torque:['High torque','Both drives run with either setting. Torque gives 1 extra heat for the yard and saves wear on odd bells during the night shift.'],
+  speed:['High speed','Both drives run with either setting. Speed gives 1 extra part for the yard and a part every third bell from bell 2 during the night shift.']
+};
+const drive=id=>id==='saw'||id==='winch';
+
+// Return only numbers and authored labels to the renderer. Use the same
+// ordered shift each hour so changing reserves, trade and caps take effect.
+function project(s){
+  const rows=resourceLedger(s).stock;
+  const copy={...s};
+  let ready=fits(copy)?0:null;
+  for(let i=1;i<=6;i++){
+    hour(copy);
+    if(ready===null&&fits(copy))ready=i;
+  }
+  return {ready,rows:rows.map(row=>({...row,six:copy[row.id]}))};
+}
+
+export function planShift(s,id){
+  const next={...s,board:null,borough:null,
+    age:{...s.age,results:{...s.age.results}},life:{...s.life},research:{...s.research}};
+  let oneTime='';
+  if(id.startsWith('priority-')){
+    if(!setPriority(next,id.slice(9)))return null;
+  }else if(id.startsWith('trade-')){
+    const [,key,item]=id.split('-');
+    if(!trade(next,key,item))return null;
+  }else if(id.startsWith('study-')){
+    const method=id.slice(6);
+    next.research.active=method==='idle'?null:method;
+  }else if(charter.includes(id)){
+    if(s.age.results.reedbank)return null;
+    next.age.results.reedbank={charter:id};
+  }else if(id==='torque'||id==='speed'){
+    if(s.age.results.gear)return null;
+    next.age.results.gear={drive:id};
+    oneTime=delivery(next,'gear');
+  }else if(!Object.hasOwn(changes,id)||!move(next,id,next.at))return null;
+  const base=project(s),after=project(next);
+  const rows=after.rows.map((row,i)=>({...row,before:base.rows[i]}));
+  return {id,rows,ready:after.ready,oneTime};
+}
+
+function shiftChanges(plan){
+  const changes=plan.rows.filter(r=>r.delta!==r.before.delta||r.gross!==r.before.gross||r.used!==r.before.used||r.overflow!==r.before.overflow);
+  if(!changes.length)return ['Next shift unchanged.'];
+  return changes.map(({id,gross,used,overflow,delta,before})=>names[id]+' '+signed(before.delta)+' → '+signed(delta)+'/h · '+
+    gross+' in · '+used+' used'+(overflow?' · '+overflow+' lost':''));
+}
+
+function reasons(plan){
+  const notes=new Set();
+  for(const row of plan.rows){
+    for(const line of row.lines){
+      if(line.amount||!line.detail)continue;
+      const was=row.before.lines.find(l=>l.source===line.source);
+      if(was&&was.detail===line.detail&&was.amount===line.amount)continue;
+      notes.add(line.source+' idle · '+line.detail);
+    }
+  }
+  if(drive(plan.id)){
+    const n=plan.ready;
+    notes.add(n===0?'Landing supplies already in store.':
+      '4 flour and 8 timber ready '+(n===null?'after more than six shifts.':n===1?'next shift.':'in '+n+' shifts.'));
+    notes.add('Industry adds the other drive later.');
+  }
+  if(plan.oneTime)notes.add(plan.oneTime+' · Once on completion.');
+  return [...notes].join(' ');
+}
+
+function comparison(plan){
+  const {rows}=plan;
+  function pair(a,b,net=false){
+    const value=v=>net?signed(v):v;
+    return a===b?String(value(b)):'<span>'+value(a)+' → </span><strong'+
+      (net?' class="'+(b>a?'increase':'decrease')+'"':'')+'>'+value(b)+'</strong>';
+  }
+  const line=(title,key)=>'<tr><th scope="row">'+title+'</th>'+rows.map(r=>
+    '<td>'+pair(r.before[key],r[key],key==='delta')+'</td>').join('')+'</tr>';
+  const notes=reasons(plan);
+  const immediate=rows.some(r=>r.before.count!==r.count);
+  const table='<table><caption>Current plan → proposed plan</caption><thead><tr><th>Next shift</th>'+
+    rows.map(r=>'<th scope="col">'+names[r.id]+'</th>').join('')+'</tr></thead><tbody>'+
+    (immediate?line('At start','count'):'')+line('Made','gross')+line('Used','used')+
+    (rows.some(r=>r.overflow||r.before.overflow)?line('Overflow','overflow'):'')+
+    line('Net / hr','delta')+line('After 1h','after')+line('After 6h','six')+'</tbody></table>';
+  return '<div class="shiftCompare">'+table+(notes?'<p>'+notes+'</p>':'')+
+    '<div class="shiftHelp">Six shifts with the same orders, no other spending or pickups. Unchanged values appear once.</div></div>';
+}
+
+// Standing orders stay one tap. The expanded table compares both plans
+// including changes hidden by full storage or an idle order.
+export function policyPreview(s,id,btn){
+  const [title,rule]=priorities[id];
+  if(id===s.life.priority)return btn('priority-'+id,'✓ '+title,rule,'prime');
+  const choice='priority-'+id,plan=planShift(s,choice);
+  return '<div class="shiftPolicy">'+btn(choice,title,[rule,...shiftChanges(plan)])+
+    '<details data-review="'+choice+'"><summary>Compare shifts & reserves</summary>'+
+    comparison(plan)+'</details></div>';
+}
+
+export function agreementPreview(s,key,o,btn){
+  const id=key+'-'+o.id,plan=planShift(s,'trade-'+id);
+  const price=o.cost+' '+o.stock;
+  if(!plan)return btn('trade-'+id,o.name+' · Send '+price,o.benefit+' Need '+(o.cost-s[o.stock])+' more.','',true);
+  return '<details class="shiftTrade" data-review="'+id+'"><summary>Review '+o.name+' · '+price+
+    '<small>'+o.benefit+'</small></summary>'+comparison(plan)+
+    btn('trade-'+id,'Sign with '+o.name,'Pay '+price+' once. This takes the only berth on this route.','prime')+'</details>';
+}
+
+export function studyPreview(s,k,detail){
+  if(k!=='sluice'&&s.research.active!=='sluice')return detail;
+  const plan=planShift(s,'study-'+k);
+  return [detail,k!=='sluice'?'Removes Counterflow.':'',...shiftChanges(plan),reasons(plan)].filter(Boolean);
+}
+
+function choiceFor(s,current,action){
+  if(!current)return ['saw','winch','mill','quay'].includes(action)?action:null;
+  const {id,state}=current;
+  if(s.age.results[id])return null;
+  if(id==='mill'&&!s.wheel&&['step-oak','step-patch'].includes(action))return action.slice(5);
+  if(id==='gear'&&['step-torque','step-speed'].includes(action))return action.slice(5);
+  if(id==='reedbank'&&action==='step-depart')return charter[state.choice];
+  return null;
+}
+const heading=id=>drive(id)?'First drive':['mill','quay'].includes(id)?'Reedbank landing':
+  ['oak','patch'].includes(id)?'Mill wheel':charter.includes(id)?'Ferry charter':'Second drive';
+const label=id=>charter.includes(id)?agreements[charter.indexOf(id)][0]:changes[id][0];
+
+function inspect(s,options,id,refresh=false){
+  const dialog=document.getElementById('folio'),pages=document.getElementById('pages');
+  const plan=planShift(s,id);
+  if(!plan){dialog.close();return}
+  const ferry=charter.includes(id);
+  const detail=ferry?agreements[charter.indexOf(id)][1]+'. This charter stays with the ferry.':changes[id][1];
+  document.getElementById('folioKicker').textContent='Production preview · Permanent choice';
+  document.getElementById('folioTitle').textContent=heading(id);
+  const picker=options.size===1?'':'<div class="shiftPlans" role="group" aria-label="Compare options">'+
+    [...options.keys()].map(k=>'<button data-plan="'+k+'" aria-pressed="'+(id===k)+'">'+label(k)+'</button>').join('')+'</div>';
+  const apply=ferry?'Bring Lysa home · '+label(id):'Confirm · '+label(id);
+  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+'</p>'+comparison(plan)+
+    '<button class="solid" data-commit="'+id+'">'+apply+'</button>';
+  for(const pick of pages.querySelectorAll('[data-plan]')){
+    pick.onclick=()=>inspect(s,options,pick.dataset.plan);
+  }
+  const confirm=pages.querySelector('[data-commit]');
+  confirm.onclick=()=>{
+    dialog.close();
+    options.get(id)();
+  };
+  showMenu(dialog,'shiftComparison',()=>()=>inspect(s,options,id),refresh?'replace':'reset')();
+  if(!refresh)pages.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+
+export function offerForecast(s,current,actions){
+  const options=new Map();
+  const dialog=document.getElementById('folio');
+  for(const b of actions.children){
+    const id=choiceFor(s,current,b.dataset.act);
+    if(!id||b.disabled)continue;
+    const plan=planShift(s,id);
+    if(!plan)continue;
+    options.set(id,b.onclick);
+    b.onclick=()=>inspect(s,options,id);
+    b.setAttribute('aria-haspopup','dialog');
+    const info=b.querySelector('small');
+    if(!info)continue;
+    const totals=plan.rows.filter(r=>r.id!=='ore'||s.landing||id==='mill'||id==='quay')
+      .map(r=>signed(r.delta)+' '+r.id).join(' · ');
+    info.textContent='Preview · '+totals+' / hr';
+  }
+  // A real shift can pass with the comparison open. Keep its selected tab
+  // current and discard callbacks for a town or choice that has since gone.
+  const open=dialog.open&&dialog.querySelector('[data-commit]');
+  if(!open)return;
+  const id=open.dataset.commit;
+  if(options.has(id))inspect(s,options,id,true);
+  else dialog.close();
+}

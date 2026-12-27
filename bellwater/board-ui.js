@@ -1,26 +1,28 @@
-import {showMenu} from './menus.js';
-import {compareTools} from './field-tools.js?v=19';
+import {trailLabel} from './guidance.js?v=20';
+import {prizeAt} from './field-sites.js?v=17';
+import {showMenu,leaveFor} from './menus.js';
+import {compareTools} from './field-tools.js?v=20';
 import {toggleGoal} from './goal-pins.js?v=16';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=19';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=20';
 import {devices,studies} from './research.js?v=12';
 import {boroughTool} from './borough.js';
-import {upgradePages} from './upgrades-ui.js?v=19';
+import {upgradePages} from './upgrades-ui.js?v=20';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
-import {decision} from './decisions.js?v=19';
+import {decision} from './decisions.js?v=20';
 import {chroniclePages} from './chronicle-ui.js?v=19';
-import {reportPages} from './report-ui.js?v=19';
+import {reportPages} from './report-ui.js?v=20';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=19';
-import {atlasPages} from './atlas-ui.js?v=17';
+import {companyPages} from './company-ui.js?v=20';
+import {atlasPages} from './atlas-ui.js?v=20';
 import {boroughPages} from './borough-ui.js?v=15';
-import {researchPages} from './research-ui.js?v=19';
+import {researchPages} from './research-ui.js?v=20';
 import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
-import {townPages} from './life-ui.js?v=19';
+import {townPages} from './life-ui.js?v=20';
 import {paintFamily} from './family-art.js?v=12';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=19';
-import {elapse} from './campaign.js?v=19';
+import {elapse} from './campaign.js?v=20';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=17';
@@ -30,7 +32,7 @@ import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=19';
+} from './board.js?v=20';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -69,9 +71,9 @@ const fieldLinks=rec=>[rec.discovery,rec.atlas,rec.route].filter(Boolean).map(no
 const waiting=b=>(b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report',work[b.away.kind][0]+' · '+b.away.odds+'% search chance','prime'):'')+
   (b.run?btn('resume','Resume · '+work[b.run.kind][0],nameOf(b.run.hero)+' and Wisp','prime'):'');
 const discovery=b=>site(b)&&!b.run?.follow&&!b.away?.follow?
-  btn('site','Explore · '+site(b)[1],reward(b)+' · Lead or delegate','glow'):'';
+  btn('site',(prizeAt(b).type==='lunch'?'Repeat · ':'Explore · ')+site(b)[1],reward(b)+' · Lead or delegate',prizeAt(b).type==='lunch'?'':'glow'):'';
 const log=b=>b.log.length?'<details><summary>Recent work · '+b.log.length+'</summary>'+b.log.map(para).join('')+'</details>':'';
-export function guildBoard({get,save,redraw,light,training,train,promenade,start,returnStory}){
+export function guildBoard({get,save,redraw,light,training,train,promenade,start,returnStory,returnToTown}){
   const desk=$('desk'),body=$('deskBody'),opener=$('board');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   let page='report',kind='timber',hero='mara',follow=false,receipt,frame,lastTown,lastStock;
@@ -102,7 +104,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       (b.favor?done('Lunch packed','One in reserve'):'')+waiting(b)+discovery(b),
       d.offers.map((k,i)=>{
         const [title,line]=request(s,k);
-        return tag(names[i]+' · '+work[k][0])+(d.done.includes(k)?done(title,outcome(s,k)):btn('ask-'+k,title,line));
+        return tag(names[i]+' · '+work[k][0])+(d.done.includes(k)?done(title,outcome(s,k)):btn('ask-'+k,title,[trailLabel(s,k),line]));
       }).join('')+btn('weekly',projectLabel(b),'One job can help both.','plain'));
   }
   function weekly(s,b){
@@ -118,7 +120,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         tag('Choose one permanent dedication')+small('Matching jobs gain 1 starting stamina and +10 points on guild searches. Benefits of the same kind do not stack.')+
         p.choices.map(c=>btn('choose-'+c.id,c.name+' · '+work[c.bonus][0],c.detail+(improved(b,c.bonus)?' Already supported · no extra bonus.':''),'glow')).join('');
     }else{
-      jobs=p.steps.map(t=>w.done.includes(t.kind)?done(t.title):btn('ask-'+t.kind,t.title,work[t.kind][0]+' · '+t.detail)).join('')+waiting(b);
+      jobs=p.steps.map(t=>w.done.includes(t.kind)?done(t.title):btn('ask-'+t.kind,t.title,[trailLabel(s,t.kind)+' · '+work[t.kind][0],t.detail])).join('')+waiting(b);
     }
     const list=institutions(b);
     return cols(heading('Weekly project · '+(renew&&!w.closed?'Renewal':age(s)),projectLabel(b))+
@@ -161,7 +163,8 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const known=Object.keys(work).filter(k=>mapped(s,k));
     return cols(heading('Guild · Known routes','Standing orders')+landscape+
       para('Lead a trail and bring home at least 2 of 3 to chart it. Once the landing opens, assign one regular route to a crew.')+
-      small('A free crew covers a matching daily request and any matching weekly step. No stock or field practice. Discoveries stay on your desk. Busy crews resume when free.'),
+      small('A free crew covers a matching daily request and any matching weekly step. No hourly production or costs. Discoveries stay on your desk. Busy crews resume when free.')+
+      btn('works','Production orders','Compare hourly gains and costs at the mill.'),
       (o?done(crewName(o.hero)+' · '+work[o.kind][0],b.day.done.includes(o.kind)?'Request covered.':'Waiting for a matching request.')+btn('stop-route','Cancel standing order'):'')+
       (!teams.length?btn('company','Form a crew','At least two free members.','glow'):'')+
       (known.length?teams.map(t=>tag(t.name+' · '+t.detail)+known.map(k=>btn('auto-'+t.id+'-'+k,work[k][0],
@@ -176,7 +179,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       para('Bring home 2 cargo to chart a route. A full load earns a +10 guild search tip. Add a clue for a perfect trail.')+
       small((b.tip?'Tip ready · Only one fits. ':'')+'Neighbors use overflow. '+skies[light().weather].name+' · '+skies[light().weather].detail)+small(stash(s))+
       discovery(b)+waiting(b)+btn('routes','Standing orders',b.routine?crewName(b.routine.hero)+' · '+work[b.routine.kind][0]:'Let a crew cover a familiar route.')+btn('kit',toolLabel(b),standards[outfit(s).standard].name+' · Change equipment','plain'),
-      '<div class="jobGrid">'+Object.entries(work).map(([k,[name]])=>btn('ask-'+k,name,[haulLabel(s,k),purposes(s,k).length?'Requested':'',best(s,k)].filter(Boolean).join(' · '),k==='timber'?'prime':'')).join('')+'</div>');
+      '<div class="jobGrid">'+Object.entries(work).map(([k,[name]])=>btn('ask-'+k,name,[haulLabel(s,k),trailLabel(s,k),best(s,k)].filter(Boolean).join(' · '),purposes(s,k).length===2?'glow':'')).join('')+'</div>');
   }
   function briefing(s,b){
     if(follow&&!site(b))return outings(s,b);
@@ -188,7 +191,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const choices=leaders(s).map(h=>'<option value="'+h+'"'+(hero===h?' selected':'')+'>'+nameOf(h)+' · '+plan(s,k,h,follow).odds+'% search</option>').join('');
     const role=members[hero]?.role||'Guild crew',skill=kit.specialty;
     const canSend=follow||target.length;
-    return cols(heading(follow?b.source||'Discovered site':'Wisp · '+age(s),title)+
+    return cols(heading(follow?(prizeAt(b).type==='lunch'?'Repeat · Packed lunch':b.source||'Discovered site'):'Wisp · '+trailLabel(s,k),title)+
       (follow?para(site(b)[2]):'')+
       (target.length?para('Helps '+target.join(' and ')+'.'):'')+
       '<label for="leader">Field leader</label><select id="leader">'+choices+'</select>'+
@@ -243,16 +246,17 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function result(s,b){
     const insight=receipt.insights;
+    const ready=!b.week.closed&&b.week.done.length===activeProject(b).steps.length;
     const again=!b.run&&leaders(s).includes(hero)&&staminaPreview(s,receipt.kind,plan(s,receipt.kind,hero).kit);
     return cols(heading(age(s),receipt.title)+landscape+para(receipt.body)+
       (insight?.length?'<section class="bwReason">'+tag('What made the difference')+para(insight[0])+
         (insight.length>1?'<details><summary>How it played out</summary>'+insight.slice(1).map(para).join('')+'</details>':'')+'</section>':''),
       tag('Field report')+fieldLinks(receipt)+para(receipt.deliveryText||receipt.text)+small(stash(s))+
       (receipt.discovery?.action==='site'?'':discovery(b))+waiting(b)+
-      (!b.week.closed&&b.week.done.length===3?btn('weekly','Finish '+activeProject(b).name,'All three contributions received.','prime'):'')+
+      (ready?btn('weekly',(b.built[b.week.id]?'Renew ':'Finish ')+activeProject(b).name,'All three contributions received.','prime'):'')+
       (training(s)?btn('guild','Choose a specialty'):'')+
-      (again?btn('again','Another trail · '+work[receipt.kind][0],nameOf(hero)+' · '+again.total+'/4 stamina · '+again.sources.join(' · '),'prime'):'')+
-      btn('weekly',projectLabel(b))+btn('town','Back to Bellwater','','plain'));
+      (again?btn('again','Another trail · '+work[receipt.kind][0],nameOf(hero)+' · '+again.total+'/4 stamina · '+again.sources.join(' · '),ready||site(b)?'':'prime'):'')+
+      (ready?'':btn('weekly',projectLabel(b)))+btn('town','Back to Bellwater','','plain'));
   }
   function sent(s,b){
     return cols(heading('Guild assignment',nameOf(b.away.hero)+' sets out')+landscape,
@@ -321,12 +325,12 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function badge(){
     const s=get(),b=s.board;
-    const highlight=b.away||site(b)||b.net.hours||b.run||(!b.week.closed&&b.week.done.length===3);
-    const text=b.away?'Return':b.run?'Wisp':site(b)?'New site':'Report';
+    const lead=site(b)&&prizeAt(b).type!=='lunch';
+    const highlight=b.away||lead||b.net.hours||b.run||(!b.week.closed&&b.week.done.length===3);
+    const alert=b.away?'Crew report ready':b.run?'Trail in progress':lead?'Site to explore':'Daily & weekly quests';
     opener.classList.toggle('newWork',!!highlight);
-    opener.querySelector('span').textContent=text;
-    opener.title='Guild report · Daily & weekly quests · Wisp outings';
-    opener.setAttribute('aria-label',text+' · '+opener.title);
+    opener.title='Report & activities · '+alert+' · Wisp outings';
+    opener.setAttribute('aria-label',opener.title);
   }
   function update(now){
     const s=get(),changed=prepareBoard(s,now);
@@ -348,6 +352,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function open(tab,mode){
     const s=get();
+    if(mode==='tab'&&(page==='activities'||page==='report')&&extras.report.review(s,tab))save();
     if(!desk.open)toolTrip=null;
     else if(page==='upgrades')toolTrip=extras.upgrades.fieldContext();
     if(!desk.open)update(Date.now());
@@ -362,6 +367,12 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   function go(id){
     const s=get(),b=s.board;
     if(page==='upgrades')toolTrip=extras.upgrades.fieldContext();
+    if((page==='activities'||page==='report')&&extras.report.review(s,id)){
+      if(id==='mark-seen')return change(page,'reset');
+      save();
+    }
+    if(id==='campaign'){desk.close();returnToTown();return}
+    if(id==='story-belfry'||id==='story-generator'){leaveFor('./'+id.slice(6)+'.html');return}
     if(id.startsWith('pin-goal-')){
       if(toggleGoal(s,id.slice(9),upgrades(s)))change(page);
       return;
@@ -382,6 +393,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
+        if(id.startsWith('activity-'))return render(to,'reset');
         if(/^up-(field|battle|town|goals)$/.test(id))return render(to,'replace');
         if(id==='guide-toggle'||id==='count-toggle'||id==='count-erase')return change(to);
         if(/^bo-(aid-)?(gear|freight|ship)-/.test(id))takeStock(s,'trade');
@@ -465,7 +477,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   });
   opener.onclick=()=>open('report');
   for(const tab of ['kit','company','research','upgrades','works'])opener.addEventListener(tab,()=>open(tab));
-  for(const [button,target] of [['openBoard','report'],['openChronicle','chronicle'],['openStats','stats'],['openUpgrades','upgrades']]){
+  for(const [button,target] of [['openBoard','report'],['openActivities','activities'],['openChronicle','chronicle'],['openStats','stats'],['openUpgrades','upgrades']]){
     $(button).onclick=()=>open(target);
   }
   return {update,arrive,open};

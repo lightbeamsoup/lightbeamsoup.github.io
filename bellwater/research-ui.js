@@ -1,4 +1,5 @@
 import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=12';
+import {studyPreview} from './forecast.js?v=20';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');
@@ -25,14 +26,14 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
     const method=k=>{
       const t=studies[k];
       if(r.active===k)return done(t.name+' · Installed',t.benefit);
-      if(r.known.includes(k))return btn('rs-use-'+k,'Install '+t.name,t.benefit);
+      if(r.known.includes(k))return btn('rs-use-'+k,'Install '+t.name,studyPreview(s,k,t.benefit));
       if(!evidence(s,k))return '<div class="sheetAction locked"><b>'+t.name+'</b>'+small(t.clue)+'</div>';
       return btn('rs-study-'+k,(r.drafts[k]?'Resume · ':'Try · ')+t.name,t.benefit,r.pinned===k?'glow':'');
     };
     const group=n=>questions(s).filter(id=>studies[id].age===n).map(method).join('');
     return cols(heading('Tess’s workshop · '+r.known.length+'/'+questions(s).length,'Rediscovered designs')+
       para('Bring evidence from a chapter or the atlas. Test a model, then teach the town. You can switch the working design for free.')+
-      (current?done(current.name,current.benefit)+btn('rs-use-idle','Take the design offline','','plain'):small('The workbench is open.'))+
+      (current?done(current.name,current.benefit)+btn('rs-use-idle','Take the design offline',studyPreview(s,'idle',''),'plain'):small('The workbench is open.'))+
       btn('inventions','Build a rare tool','Use a proven design and an atlas find.','prime')+
       btn('atlas','Open Nia’s atlas','Explore the valley for clues.'),
       tag('Age I · Rediscovery')+group(1)+(s.car?tag('Age II · Industry')+group(2):small('Three more designs open with the first train.')));
@@ -47,7 +48,7 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
     return cols(heading('Prototype · Tap a part to turn it',t.name)+bench(focus,rig)+
       small('Join both arrows through the numbered parts in order. A bright pipe carries the flow.'),
       tag('Tess asks')+para(t.question)+tag('When installed')+para(t.benefit)+
-      (rig.ready?btn('rs-prove-'+focus,'Teach Bellwater',other?'Replaces '+other.name+'. You keep both designs.':'Install this method.','prime'):
+      (rig.ready?btn('rs-prove-'+focus,'Teach Bellwater',studyPreview(s,focus,other?'Replaces '+other.name+'. You keep both designs.':'Install this method.'),'prime'):
         btn('rs-turn-'+focus+'-'+i,'Ask Tess to turn part '+(i+1),'She’ll turn it a quarter turn toward the next connection.','glow'))+
       btn('pin-goal-study-'+focus,s.board.goals?.includes('study-'+focus)?'Unpin from report':'Pin to report','','plain')+
       btn('research','All designs','','plain'));

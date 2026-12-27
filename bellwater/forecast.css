@@ -1,0 +1,64 @@
+/* A shift comparison fits the narrowest desk column. */
+.shiftCompare {
+  color:#274d43;font:500 14px/1.4 system-ui,sans-serif;
+  margin:10px 0;overflow-wrap:anywhere;container-type:inline-size;
+}
+.shiftCompare table {
+  width:100%;border-collapse:separate;table-layout:fixed;
+  border:1px solid #c5b58e;border-radius:9px;border-spacing:0;
+  overflow:hidden;background:#fffaf0;color:#284639;font-variant-numeric:tabular-nums;
+}
+.shiftCompare caption {text-align:left;padding-bottom:6px;font-weight:660;color:#75441b}
+.shiftCompare td,.shiftCompare th {padding:6px 3px;text-align:center}
+.shiftCompare th:first-child {text-align:left;padding-left:9px;width:27%}
+.shiftCompare thead {background:#195349;color:#fff3d5}
+.shiftCompare tbody tr+tr>* {border-top:1px solid #dfd6bc}
+.shiftCompare tbody tr:nth-last-child(3) {background:#e1ead9}
+.shiftCompare td span {color:#586055}
+.shiftCompare td strong {color:#224338}
+.shiftCompare td strong.decrease {color:#913817}
+.shiftCompare td strong.increase {color:#0e5a37}
+.shiftCompare .shiftHelp {color:#505943;font-size:13px;margin:6px 0 0}
+:is(#desk,#pages) .shiftCompare p {font-size:14px;line-height:1.35;margin:8px 0 3px}
+#pages .shiftDetail {font-size:15px;color:#26483e;line-height:1.4;margin:10px 0}
+.shiftPlans {display:flex;gap:6px}
+#pages .shiftPlans button {
+  flex:1 1 0;min-width:0;min-height:45px;line-height:1.25;padding:6px;
+  text-align:center;font-weight:650;font-size:15px;color:#184837;
+  border:1px solid #b7a479;border-radius:9px;background:#fffaf0;
+}
+#pages .shiftPlans button[aria-pressed=true] {background:#195349;color:#fff3d5}
+#pages [data-commit] {width:100%;margin:3px 0 0}
+#folio:has(.shiftCompare) form:last-child .solid {
+  color:#194d40;background:transparent;border:1px solid #b7a479;box-shadow:none;
+}
+#desk .shiftPolicy,#desk .shiftTrade {
+  background:#fffaf0ab;border-radius:11px;border:1px solid #bba67a;
+  margin:9px 0;overflow-wrap:anywhere;
+}
+#desk .shiftPolicy .sheetAction {margin:0;border:0;background:transparent;box-shadow:none}
+#desk .shiftPolicy details {margin:0;border:0;border-top:1px solid #dccfb2}
+#desk .shiftPolicy summary,#desk .shiftTrade summary {
+  font-size:14px;color:#225044;padding:11px;line-height:1.4;min-height:42px;
+}
+#desk .shiftPolicy summary {padding-block:9px}
+#desk .shiftTrade summary {font-size:16px}
+#desk .shiftTrade summary small {margin-bottom:0;font-weight:470}
+#desk .shiftTrade .sheetAction {margin:6px auto 10px;width:calc(100% - 18px)}
+#desk [data-review] .shiftCompare {margin:2px 8px 10px}
+@container (max-width:380px) {
+  .shiftCompare table {font-size:13px}
+  .shiftCompare th:first-child {padding-left:5px}
+  .shiftCompare td,.shiftCompare th {padding-block:5px;padding-inline:1px}
+}
+@container (max-width:285px) {
+  .shiftCompare table {font-size:12px}
+  .shiftCompare th:first-child {width:28%}
+  .shiftCompare td span {white-space:nowrap}
+}
+@media(max-height:460px) {
+  .shiftCompare {margin:7px 0}
+  #pages .shiftPlans button {min-height:40px;font-size:14px}
+  #pages .shiftCompare td,#pages .shiftCompare th {padding-block:4px}
+  #pages .shiftDetail {font-size:14px}
+}

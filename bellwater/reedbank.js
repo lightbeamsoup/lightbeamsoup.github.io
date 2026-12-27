@@ -13,8 +13,8 @@ const loads=[
   ['Grain cart',3,13,'The grain cart goes up to the school. Three baskets will balance it.'],
   ['Lysa’s tool chest',3,14,'The chest comes up to the forge. Balance it with the last three baskets.']
 ];
-const charter=['freight','orchard','school'];
-const agreements=[
+export const charter=['freight','orchard','school'];
+export const agreements=[
   ['Market freight','+1 timber per hour','Una reserves the first hold for market freight.'],
   ['Garden produce','+1 flour per hour','Sol stacks the first hold with meal from the gardens.'],
   ['School crossing','+1 XP for each guild member','Ren sends the next class of apprentices across with the morning light.']

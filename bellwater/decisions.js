@@ -29,7 +29,7 @@ export function chapterChoice(id,v,practice){
   if(practice)return {...v,kicker};
   const effects={
     oak:'Oak needs more water to start. After meals, store three flour each hour with oak or one with patches.',
-    people:'In Industry, each new assignment brings home one flour by coach or one ore by wagon.',
+    people:'Each new Industry assignment brings one flour by coach or one ore by wagon on its first return. Hourly production stays the same.',
     glass:'The main pipe sets the first hall’s benefit. The council can heat both halls later.',
     sign:id==='trial'?'Both regions stay open for trade. This partner grants the first free trip in the exchange.':null
   };

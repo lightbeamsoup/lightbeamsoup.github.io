@@ -181,6 +181,14 @@ Keep one roster, board, map and home calendar through the campaign. New regions 
 
 ### The morning report
 
+**Implemented · What to do next** · Report and Journal lead to Activities. The main story always has its own action, independent of time available, paused side trips, the daily rotation and optional work after the traveling bell. Returning to a town decision parks an open chapter with its saved moves. A short suggestion favors a crew report, an open trail or a completed project, then combines daily and weekly credit where possible. After the first favor, an unfinished weekly step takes precedence over another daily. Wisp labels overlapping jobs, repeats, trail scores and sites where only lunch remains.
+
+**New, Resume, Ready and Repeat** · A new card represents an unreviewed opportunity in this town. Open it from the report or mark all new cards seen to keep them under Ready. Saved work appears under Resume. Recurring requests, lunch-only leads, freight orders and replay practice sit under Repeat. An Age II investigation or a patrol pattern can make a familiar place worth another visit. The main story and the results of expeditions use actual progress even if every card is marked seen. The first visit in an older save can surface several outstanding choices together. A bounded list of up to 160 short identifiers follows the save, with no daily click history or additional server polling.
+
+**Chapter progress** · In Chapters use the heading checkmarks and next story action, or filter for unfinished trips. Chapter I ends when the first bell is restored. Recruit Orin, break the clamp, then take Pipkin home or light the beacon. The six optional atlas entries track three discoveries and three field notes. Practice before recruitment preserves exploration, and replays keep the original town outcome. Existing bells and checkpoints supply the checks without another victory.
+
+**Touch layout** · Reserve room for changing captions and choices so a second line of dialogue does not resize the quay. Allow longer passages to grow. Use touch controls that avoid double-tap magnification and small input fonts while keeping pinch zoom available. This trades a little empty space under short captions for a steadier view.
+
 The first return with at least an hour of mill work on an unread home day opens the report in town. A chapter in progress, an open trail, a tunnel decision or an open dialog takes priority. **Show only when tapped** turns off automatic opening. The heading and waterfront follow the local light. A player who first returns at night sees the evening report.
 
 The shift shows the actual **net** change in stores since the last reading. This includes the effect of trading flour at the winch and of running out of warehouse space. The separate inventory includes manual earnings and spending. Reopening without another shift retains the last figures. Five recent entries summarize fieldwork and town contributions. The report offers relevant actions for a waiting crew, new site, unfinished outing, training or the next civic choice. The returning skiff and golden light on the quay reflect crew and discovery state.
@@ -475,7 +483,9 @@ Complete hours of unattended work count once. Partial hours carry forward. Stora
 
 **Implemented · Production and consumption** · Town stock shows the net change for the next hourly shift. Tap the strip or open **Journal → Stores** for the next local shift time and each resource’s current stock, capacity, income, spending, overflow and forecast balance. Expand a resource to trace deliveries, meals, winch reserves and standing orders in the order they run. A full warehouse can lose a delivery before a later trade frees space. A zero net rate can also mean production and consumption balance. The report, Town and Stats use the same calculation and link to the orders.
 
-The forecast runs one ordinary shift on a copy of current stock. It assumes no further player actions. Outing lunches, project costs, shipments and player-directed rewards are separate. Recalculate after each shift or order change. Store no hourly ledger, make no extra server requests, and retain the existing resource caps and balance.
+**Implemented · Compare before committing** · Standing orders show next-shift changes inline and still switch in one tap. Open **Compare shifts & reserves** to see production, consumption, overflow and net change. Permanent choices add a review before confirmation for the wheel, saw or winch, landing, Reedbank charter, second drive and trade partners. The first train explains its reward per assignment. Installing or replacing Counterflow shows the next shift’s changes.
+
+The comparison runs the actual hourly rules on copies of the town. It separates upfront costs and return cargo from hourly rates and shows stock after one and six shifts with no further spending or pickups. The saw always cuts two timber. The winch can bring four but waits for flour reserves and four empty spaces. The landing estimate helps weigh that delay against working with Tess immediately. Existing towns keep their original decisions and balance. Previews add no save fields, hourly history or server requests.
 
 ## Playable now · Equipment across both ages
 
@@ -704,9 +714,13 @@ Starting from empty stores with no spending, 100 mixed Wisp outings left 1 flour
 
 **Next playtest decisions**
 
+With a mature save, try to find the next story action, a previously unseen job and a repeat that only earns lunch. Is a second filter by location useful after marking the first batch seen? Check the waterfront, selectors and gear on a physical iPad with the browser bars open and collapsed.
+
 Try replacing a Reed charm, exchanging convoy forecast for hull and changing tools on a marked trail. Can the player tell what they give up, what stays capped and what a paused trip keeps? Check whether the details are easy to scan on the folded phone.
 
 Return with four pennants and six places, find the lantern invitation and ring the towers. Can the player explain what a check means and where the event is recorded? At a full pantry, ask what will happen to the next delivery, then change the standing order and check the forecast.
+
+Compare the saw and winch on a patched wheel, then try a pantry order with both drives running. Can the player predict when the winch will idle? Decide whether to show the reserve reason beside each order or keep it in the expanded comparison.
 
 Listen through a longer evening on the iPad and an interrupted visit on the phone. Check whether 25% leaves room to read, how often short Wisp outings repeat the same phrase and whether the victory cue feels earned after handing off a fight.
 

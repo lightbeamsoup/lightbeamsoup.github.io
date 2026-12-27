@@ -55,7 +55,7 @@ async function checkTown(t){
   check(['timber','flour','ore'].every(k=>uint(t[k])));
   check(t.wheel==null||['patch','oak'].includes(t.wheel));
   check(t.car==null||['people','freight'].includes(t.car));
-  const {episodes,openEpisode}=await import('./chapters.js?v=19');
+  const {episodes,openEpisode}=await import('./chapters.js?v=20');
   for(const [id,result] of Object.entries(t.age.results)){
     check(Object.hasOwn(episodes,id)&&object(result));
   }
@@ -69,7 +69,7 @@ async function checkTown(t){
     check(openEpisode(t,id));
   }
   if(t.board?.run){
-    const {readBoard}=await import('./board.js?v=19');
+    const {readBoard}=await import('./board.js?v=20');
     check(readBoard(t.board).run);
   }
 }

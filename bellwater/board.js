@@ -88,6 +88,8 @@ export function readBoard(x={}){
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
   b.goals=readGoalPins(x.goals);
+  b.seenActivities=Array.isArray(x.seenActivities)?
+    [...new Set(x.seenActivities.filter(key=>typeof key==='string'&&/^[a-z][a-z0-9-]{0,63}$/i.test(key)))].slice(-160):[];
   b.review=readReview(x.review);
   b.firstRun={};
   for(const age of [1,2]){

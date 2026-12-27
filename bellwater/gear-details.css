@@ -11,7 +11,7 @@
 #pages .tripHead {display:flex;align-items:center;gap:8px;color:var(--pine);font-size:14px;font-weight:650}
 #pages #gearTrip {
   flex:1;min-width:0;min-height:42px;border-radius:7px;padding-inline:8px;background:#fffaf1;
-  color:var(--pine);font:inherit;border:1px solid #b69d71
+  color:var(--pine);font:inherit;font-size:16px;border:1px solid #b69d71
 }
 #pages .tripNote {display:block;line-height:1.4;font-size:13px;margin-top:5px;color:#4e493a}
 #pages .gearDelta {display:grid;gap:3px;border-bottom:1px solid #d9cba7;margin-bottom:2px;padding-bottom:6px}

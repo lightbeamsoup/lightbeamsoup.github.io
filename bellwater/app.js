@@ -4,8 +4,8 @@ import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect} from './guild.js?v=17';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js?v=17';
-import {makeJourney} from './journey.js?v=19';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=19';
+import {makeJourney} from './journey.js?v=20';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=20';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
@@ -31,7 +31,7 @@ const svg=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+vectors[id
 const newSeed=()=>Math.floor(Math.random()*4294967296);
 const refs={};
 let mode='journey',gear=null,known=false,approach='standard',book=freshAtlas(),trip=startTrip();
-let sailing=false;
+let sailing=false,newFind=false;
 let s,orders=[],beforeCaptain=null,outcome=null,paused=true;
 let previous=0,partial=0,painted=0,lastStatus='',fxUntil=0;
 
@@ -105,7 +105,9 @@ function travel(cmd){
     if(cmd==='auto')handoff();
     return;
   }
+  const count=book.notes.length;
   if(!embark(trip,book,cmd))return;
+  newFind=book.notes.length>count;
   if(sites[cmd])chime('discovery');
   sailing=!!sites[cmd]&&!still.matches;
   save();show();
@@ -217,7 +219,7 @@ function choose(){
   $('story').textContent=missed?'The tide falls past the sign. “Pipkin, keeper of the crossing.”':
     s.called?'Pipkin taps the side of the skiff, matching the rhythm of your call.':'The sign reads “Pipkin, keeper of the crossing.” He’s listening.';
   const town=loadTown();
-  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Permanent · Both recover the gears. Pipkin can help on the first train.':'Pipkin offers you the brass ring. Orin eyes the waterline. “We can carry him or the ring. Your call.”';
+  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Permanent · Both recover the gears and finish Chapter I. Pipkin can help on the first train.':'Practice · Recruit Orin at the mill first to restore the bell. Nia keeps your notes.';
   $('home').querySelector('b').textContent=s.called?'Bring Pipkin home':'Call Pipkin';
   $('home').querySelector('small').textContent=s.called?'Reopen the ferry crossing at Bellwater':'Bring the keeper home to Bellwater';
   $('takeBack').hidden=!beforeCaptain;
@@ -239,11 +241,13 @@ function renderReport(){
   $('story').textContent=rescued?'At dusk, Pipkin takes up his old post. The first ferry in years noses out into the channel.':
     outcome?'Nia lights the brass lamp. A second light blinks back from Pipkin’s tower.':
     'Orin rows clear of the tower. The crew and the keeper are safe.';
-  const title=rescued?'Welcome home, Pipkin':outcome?'A light on the quay':'The crew pulls back';
-  const line=rescued?'Nia scratches a new ferry route into her atlas. Pipkin leaves a muddy claw print next to it.':
+  const title=outcome&&!town.orin?'Practice complete':rescued?'Welcome home, Pipkin':outcome?'A light on the quay':'The crew pulls back';
+  const line=outcome&&!town.orin?'Nia keeps your notes. Recruit Orin at the mill, then return and win to finish Chapter I.':
+    rescued?'Nia scratches a new ferry route into her atlas. Pipkin leaves a muddy claw print next to it.':
     outcome?'The ring fits the old beacon. Nia draws a little gold star on her map of Bellwater.':
     'Time Guard just before the claw strikes. Block the wisp to stop it from repairing the clamp.';
-  $('outcome').innerHTML='<div class="eyebrow">'+(beforeCaptain?'Mara’s report':'Expedition')+' · '+seconds(s.time)+'</div><h2 tabindex="-1">'+title+'</h2><p>'+line+'</p>';
+  const status=!town.orin?'Practice':town.ending?'✓ Chapter I complete':beforeCaptain?'Mara’s report':'Expedition';
+  $('outcome').innerHTML='<div class="eyebrow">'+status+' · '+seconds(s.time)+'</div><h2 tabindex="-1">'+title+'</h2><p>'+line+'</p>';
   const facts=[outcome&&town.ending?['Town · First bell',town.ending==='keeper'?'Pipkin':'Beacon']:
     gear==='crew'?['Wisps defeated',s.kills]:[gear==='rune'?'Rune damage':'Chain damage',s.gearDamage],
     [s.called?'Pipkin’s damage':'Damage blocked',s.called?s.callDamage:s.blocks],
@@ -288,7 +292,7 @@ function show(){
   $('stage').classList.toggle('sailing',sailing);
   for(const id of types)refs[id].tap.hidden=!battling;
   if(mode==='journey'){
-    journey.render(trip,book,sailing);
+    journey.render(trip,book,sailing,newFind);
     if(!sailing&&!document.activeElement.closest('header'))focusScene($('heading'));
   }
   if(battling){

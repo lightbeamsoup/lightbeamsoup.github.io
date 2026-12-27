@@ -1,8 +1,9 @@
-import {loadTown} from './campaign.js?v=19';
+import {loadTown} from './campaign.js?v=20';
 import {sites,notes,destinations,crossing,routeName} from './expedition.js?v=17';
 import {makeRiverMap,ports} from './river-map.js';
 import {makeRiverPlaces} from './river-places.js';
 import {makeTollhouse} from './tollhouse.js';
+import {belfryProgress} from './chapter-log.js?v=20';
 
 const $=id=>document.getElementById(id);
 const vectors={
@@ -79,7 +80,14 @@ export function makeJourney(canvas,act,restart){
   }
   function notebook(trip,book){
     $('atlas').querySelector('b').textContent=book.notes.length+'/6';
+    $('atlas').setAttribute('aria-label','Nia’s atlas · '+book.notes.length+' of 6 optional entries');
     $('atlas').onclick=()=>{
+      const town=loadTown();
+      const {practice,done}=belfryProgress(town,{book});
+      $('belfryProgress').textContent=done?'✓ Chapter I complete · The first bell is restored. Replaying keeps your original choice.':
+        practice?'Practice · Nia keeps your notes. Recruit Orin in town, then win and choose an ending to finish Chapter I.':
+        'Chapter I · Break the clamp and choose Pipkin or the lamp. You can finish on either route.';
+      $('atlasCount').textContent='Optional entries · '+book.notes.length+'/6'+(book.notes.length===6?' ✓ Complete':'');
       $('course').textContent=book.course?'Mara’s next passage · '+routeName(book.course):
         'Reach the belfry under your own command to chart a route for Mara.';
       $('entries').replaceChildren();
@@ -94,7 +102,7 @@ export function makeJourney(canvas,act,restart){
         }
         $('entries').append(entry);
       }
-      if(loadTown().sign){
+      if(town.sign){
         const rail=document.createElement('section');
         rail.innerHTML='<h3>'+icon('house')+'Reedbank railway</h3><p>“Last train after the third bell.” We hung the old station sign over the river.</p>';
         $('entries').append(rail);
@@ -104,24 +112,27 @@ export function makeJourney(canvas,act,restart){
       atlas.showModal();
     };
   }
-  function investigate(trip){
+  function investigate(trip,book,newFind){
     const site=sites[trip.stage];
     const {found,looked}=trip;
     const collecting=trip.last===site.extra;
-    panel(site.name,found?'Discovery · Added to atlas':looked?'Field note · Added to atlas':'Ashore · Search the scene',
-      found?notes[site.find][0]:looked?notes[site.extra][0]:{steps:'A second note',ferry:'A line under strain',house:'Three knocks'}[trip.stage],
-      found?notes[site.find][1]:looked?notes[site.extra][1]:site.scene,
-      collecting&&found?notes[site.extra][1]:found?site.result:looked?site.scene:site.line);
+    const seen=book.notes.includes(site.extra);
+    const label=trip.last?(collecting?'Field note':'Discovery')+(newFind?' · New in atlas':' · Recorded'):
+      'Ashore · '+(seen?'Note recorded':'Unseen note');
+    panel(site.name,label,
+      trip.last?notes[trip.last][0]:{steps:'A second note',ferry:'A line under strain',house:'Three knocks'}[trip.stage],
+      trip.last?notes[trip.last][1]:site.scene,
+      found?site.result:looked?site.scene:site.line);
     if(found)option('sail',trip.stage==='house'?'Sail to the belfry':'Follow the current','','primary');
     if(!found||!looked){
       if(!found)pin('find',site.action,site.point);
-      if(!looked)pin('look',site.look,site.detail);
+      if(!looked)pin('look',site.look+(seen?' · Revisit':' · New note'),site.detail);
       if(!found){
         const help=document.createElement('div');
         help.id='instruction';help.innerHTML=icon('glint')+'Tap a glint in the scene to investigate.';
         $('actions').append(help);
       }
-      const label=found?'One more clue':'Show hints';
+      const label=found?(seen?'Revisit note':'One more clue'):'Show hints';
       const hint=option('hint',label,'','hint','lens');
       hint.setAttribute('aria-expanded','false');
       hint.setAttribute('aria-controls','hints');
@@ -140,7 +151,7 @@ export function makeJourney(canvas,act,restart){
     }
     progress=found?1:0;
   }
-  function render(trip,book,sailing){
+  function render(trip,book,sailing,newFind=false){
     const id=trip.stage;
     const course=book.course;
     place=sites[id]?id:null;
@@ -155,8 +166,12 @@ export function makeJourney(canvas,act,restart){
     $('tip').textContent=place?'Inspect the scene · Hints are always available':'Only your decisions advance the tide';
     notebook(trip,book);
     if(id==='quay'){
-      panel('The Drowned Belfry','Expedition I · Rediscovery','Bellwater Quay',
-        'An old ferry bell is ringing upriver. Find out who’s pulling the rope.',
+      const {done,practice}=belfryProgress(loadTown(),{book});
+      panel('The Drowned Belfry',done?'Replay · Chapter I complete':practice?'Practice · River survey':'Chapter I · Rediscovery','Bellwater Quay',
+        done?book.notes.length===6?'First bell restored. All six atlas entries found. Replay either route and keep your first ending.':
+          'First bell restored. Find missing notes or try another ending. Your first choice stands.':
+        practice?'Practice keeps atlas notes. Recruit Orin at the mill to finish Chapter I.':
+        'Break the clamp and choose what to bring home. Atlas notes are optional.',
         'Nia spreads out her chart. “Two channels, one tide. Which way shall I draw the line?”');
       option('lead','Lead the expedition','Choose a channel and search the banks.','primary','lead');
       option('delegate','Send Mara ahead',course?routeName(course):'Main river · No stops or discoveries.','pick','delegate');
@@ -166,17 +181,21 @@ export function makeJourney(canvas,act,restart){
         'Orin rests his oar. “I can hear the bell from here. Something’s answering it.”');
       for(const k of map.options){
         const bank=sites[k],logged=book.notes.includes(bank.find);
-        option(k,bank.route,logged?bank.name+' · '+notes[bank.find][0]:bank.hint,'pick',k);
+        const detail=logged?notes[bank.find][0]+' · '+(book.notes.includes(bank.extra)?'✓ 2/2':'1/2 · Note left'):
+          book.notes.includes(bank.extra)?'1/2 · Discovery left':bank.hint;
+        option(k,bank.route,detail,'pick',k);
         pin(k,bank.route,ports[k],true);
       }
-    }else if(place)investigate(trip);
+    }else if(place)investigate(trip,book,newFind);
     else if(id==='fork'){
       const hint=book.notes.includes('signal')?'Use the ferry signal to turn two claw strikes.':
         book.notes.some(id=>['heron','pennant'].includes(id))?'Three taps. The keeper’s signal?':'Three taps echo behind the shutters.';
       panel('Lantern Bend','The last of the ebb','Follow the tapping?',
         'A wisp drifts toward the bell. You can beat it there if you pass the tollhouse.',
         sites[trip.path[1]].sail);
-      option('house','Enter the tollhouse',hint,'pick','house');
+      const surveyed=book.notes.includes('signal');
+      option('house',surveyed?'Tollhouse · '+(book.notes.includes('crab')?'✓ 2/2':'1/2 · Note left'):
+        book.notes.includes('crab')?'Tollhouse · 1/2':'Enter the tollhouse',hint,'pick','house');
       option('tower','Ride the ebb','Reach the tower 9 seconds before the wisp.','pick','tower');
       pin('house','Enter the tollhouse',ports.house,true);pin('tower','Ride the ebb',ports.tower,true);
     }else if(id==='tower'){
