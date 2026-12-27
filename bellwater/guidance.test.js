@@ -63,7 +63,7 @@ test('Chronicle uses actual starting gear and costs after the quartermaster chan
   assert.deepEqual(dispatchNotes(s,'mill'),[]);
   s.age.results.kiln={dispatch:{kit:{standard:'ward',pattern:'charm'},order:'parts',cost:3,support:{parts:1,guards:1}},delivery:'Return train · +1 ore'};
   const lines=dispatchNotes(s,'kiln');
-  assert.deepEqual(lines,['Watch coat · Woven dressings','Parts shipped · 3 ore','Total starting support · Parts ×1 · Guards ×1','Return train · +1 ore']);
+  assert.deepEqual(lines,['Watch coat · Woven dressings · +1 Guard · +3 hull','Parts shipped · 3 ore','Total starting support · Parts ×1 · Guards ×1','Return train · +1 ore']);
 });
 test('Hourly stock, outings and chapter expenses remain separate, including across the first train',()=>{
   const s=town();

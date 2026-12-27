@@ -1,8 +1,8 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins} from './goal-pins.js?v=16';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=16';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=16';
-import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=16';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=17';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=17';
+import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
 import {deposit,lunchCost} from './settlement.js?v=11';
@@ -12,7 +12,7 @@ import {forecast} from './weather.js';
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=9';
+import {roster,members} from './guild.js?v=17';
 import {projects} from './projects.js';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=16';
 

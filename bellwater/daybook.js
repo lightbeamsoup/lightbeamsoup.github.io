@@ -1,7 +1,7 @@
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=16';
+import {prepareBoard} from './board.js?v=17';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js?v=11';
 import {makeTown} from './town.js?v=12';
 

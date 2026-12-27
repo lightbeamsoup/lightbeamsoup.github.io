@@ -1,6 +1,6 @@
 // The company owns only field records and choices. Story milestones and the
 // founders' combat techniques stay on the campaign save that earned them.
-import {members,roster} from './guild.js?v=9';
+import {members,roster} from './guild.js?v=17';
 
 export const jobs=['timber','flour','ore','rescue','survey','repair'];
 export const jobsText={timber:'Woodcutting',flour:'Grain',ore:'Salvage',rescue:'Rescue',survey:'Survey',repair:'Repair'};

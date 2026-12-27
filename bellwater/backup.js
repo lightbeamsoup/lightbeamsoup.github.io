@@ -55,7 +55,7 @@ async function checkTown(t){
   check(['timber','flour','ore'].every(k=>uint(t[k])));
   check(t.wheel==null||['patch','oak'].includes(t.wheel));
   check(t.car==null||['people','freight'].includes(t.car));
-  const {episodes,openEpisode}=await import('./chapters.js?v=16');
+  const {episodes,openEpisode}=await import('./chapters.js?v=17');
   for(const [id,result] of Object.entries(t.age.results)){
     check(Object.hasOwn(episodes,id)&&object(result));
   }
@@ -69,7 +69,7 @@ async function checkTown(t){
     check(openEpisode(t,id));
   }
   if(t.board?.run){
-    const {readBoard}=await import('./board.js?v=16');
+    const {readBoard}=await import('./board.js?v=17');
     check(readBoard(t.board).run);
   }
 }
@@ -77,15 +77,15 @@ async function checkBattle(key,b){
   const belfry=key.startsWith('bellwater.belfry.');
   let replay;
   if(belfry){
-    const {readAtlas,restoreTrip}=await import('./expedition.js');
+    const {readAtlas,restoreTrip}=await import('./expedition.js?v=17');
     check(['journey','fight','choice','report'].includes(b.mode));
     restoreTrip(readAtlas(b.book),b.trip);
     if(b.mode==='journey')return;
-    const fight=await import('./belfry-fight.js?v=6');
+    const fight=await import('./belfry-fight.js?v=17');
     replay=p=>fight.replay(p.gear,p.known,p.seed,p.time,p.orders,p.approach,p.kit);
   }else{
     check(['kit','fight','report'].includes(b.mode));
-    const fight=await import('./defense.js?v=6');
+    const fight=await import('./defense.js?v=17');
     replay=p=>fight.replay(p.gear,p.seed,p.time,p.orders,p.kit);
   }
   replay(b);

@@ -1,7 +1,7 @@
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
 import {deviceTools} from './research.js?v=12';
-import {jobsText} from './company.js?v=16';
+import {jobsText} from './company.js?v=17';
 import {locations,atlasBonus} from './atlas.js?v=12';
 import {boroughBonus} from './borough.js';
 
@@ -14,9 +14,9 @@ export const work={
   repair:['Mend a crossing','ore','field','lamp']
 };
 export const tools={
-  line:['Hauling line','Save effort hauling heavy cargo.'],
-  lamp:['Prism lamp','Open caches more easily and read the sentry’s core.'],
-  shield:['Buckler','Catch the first blow from a sentry.'],...deviceTools
+  line:['Hauling line','Haul heavy cargo without spending stamina.'],
+  lamp:['Prism lamp','Open caches for free, gain 15 percentage points on risky moves and take a sentry core immediately.'],
+  shield:['Buckler','Block the first damaging sentry hit.'],...deviceTools
 };
 export const kinds=Object.keys(work);
 export const ageOf=s=>s.car?2:1;
@@ -66,8 +66,8 @@ function bonus(tool){
   return '+10 search points for '+kinds.filter(k=>work[k][3]===tool).map(k=>jobsText[k]).join(' and ');
 }
 function description(p){
-  return p.type==='pattern'?bonus(p.tool)+' even with a different tool. Counts once.':
-      tools[p.tool][1]+' '+bonus(p.tool)+' while equipped.';
+  return p.type==='pattern'?'Permanent · '+bonus(p.tool)+' with any tool. The matching tool adds only its trail effect.':
+    'When equipped · '+tools[p.tool][1]+' '+bonus(p.tool)+'.';
 }
 
 export function clueOutlook(s,kind,follow=false,mode='plan'){
@@ -120,8 +120,9 @@ export function clueResult(s,a,found,prior){
       const state=a.outcome==='packed'?'Lunch was already packed. Only one fits.':'Earned +1 starting stamina for the next led outing.';
       return {title:'Repeat · Packed lunch',detail:state+' No new equipment.',action:'wisp'};
     }
-    const status=p.type==='pattern'?'Learned':b.tool===p.tool?'Equipped':'Ready in Tools';
-    return {title:status+' · '+p.name,detail:description(p),action:'kit'};
+    const status=p.type==='pattern'?'Learned':b.tool===p.tool?'Equipped':'Stored in Tools';
+    const next=p.type==='tool'?' '+(s.car?'Next':'Later')+' · Recover it again at an Age II site. Its patrol pattern keeps the search bonus with any tool.':'';
+    return {title:status+' · '+p.name,detail:description(p)+next,action:'kit'};
   }
   if(!place||!site(b)||a.site!==b.lead){
     if(found||a.follow)return null;

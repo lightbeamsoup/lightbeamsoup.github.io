@@ -483,12 +483,22 @@ Each guild assignment supplies one item. The story in Industry supplies an alter
 
 | Hero | Rediscovery signature | Industry signature | What Fen can make |
 |---|---|---|---|
-| Mara | Reed charm improves Mend. | Dawn Reed improves Arc and Gale. Jo’s lessons unlock it. | Woven dressings give guards. Spark pins give parts. |
-| Orin | Dock ring improves hook damage. | Tidehook from the kiln extends Harpoon delay and lets Sweep stop three foes. | Tow rings give parts. Rescue clips give guards. |
-| Tess | Copper lining blocks the first stall and reinforces the train. | The gauge from the cinder lots advances repairs by two seconds and improves lift and repair orders. | Insulated cuffs give guards. Pressure dials give parts. |
-| Pip | Courier seal improves the sign check and buys a patch at the kiln. | Last Lantern from the galleries reveals mountain side paths and extends attack forecasts. | Pass books and field lenses each give scouts. |
+| Mara | Reed charm adds 1 HP to Mend. | Dawn Reed adds 1 damage per Arc target on the river and 2 Arc damage and 1 Gale damage on the convoy. | Woven dressings +1 Guard. Spark pins +1 Part. |
+| Orin | Dock ring improves hook damage. | Tidehook from the kiln extends Harpoon delay and lets Sweep stop three foes. | Tow rings +1 Part. Rescue clips +1 Guard. |
+| Tess | Copper lining blocks the first stall and reinforces the train. | The gauge from the cinder lots advances repairs by two seconds and improves lift and repair orders. | Insulated cuffs +1 Guard. Pressure dials +1 Part. |
+| Pip | Courier seal improves the sign check and buys a patch at the kiln. | Last Lantern from the galleries reveals mountain side paths and extends attack forecasts. | Pass books +1 Scout. Field lenses +1 Scout. |
 
-Once Fen has a bench, take any recovered signature to **Gear**. Combine material, shape and finish to match strength and flexibility. Ask Fen for a clue, or let a level-six owner demonstrate. The guild keeps every recipe. Only the issued pattern gives a support point, even if several recipes produce the same benefit. The hero can change signatures without losing the copy. The first copy goes straight into service. For example, Pip can wear the seal while a crew uses field lenses. The foundry’s lens or brace, expedition tools and the generator’s one-fight gear remain separate decisions.
+Once Fen has a bench, take any recovered signature to **Gear**. Combine material, shape and finish to match strength and flexibility. Ask Fen for a clue, or let a level-six owner demonstrate. The guild keeps every recipe. Only the issued pattern gives a support point, even if several recipes produce the same benefit. The hero can change signatures without losing the copy. Fen selects a new pattern only when the shared slot is empty, including after the player puts a pattern away. For example, Pip can wear the seal while a crew uses field lenses. The foundry’s lens or brace, expedition tools and the generator’s one-fight gear remain separate decisions.
+
+**Implemented · Reading equipment rewards**
+
+Inspect opens Gear at the named signature and leaves every slot unchanged. The reward shows who wears the item or which favorite they kept, the effect when equipped, and a separate line for Fen’s pattern. The pattern link in Gear jumps to the lesson or the learned recipe. The same destinations work from Upgrades and pinned goals. Until Orin joins, the campaign explains how to open the armory.
+
+Finish **The apprentice** to teach Fen a pattern from any owned signature, including one in storage. The level-six demonstration is optional. A pattern selected in Rediscovery adds support when starting an Industry assignment. It has no effect on a river fight. Each pattern shows a concrete use on a future assignment where possible. Woven dressings give +1 Guard, worth 2 starting oil in The Last Lantern or 2 hull per car in The frost convoy. The example skips trips already packed and identifies replays. Dispatch shows the actual assignment benefit and source. The Chronicle shows what traveled on that trip. A short example keeps the cards readable on a phone, with the tradeoff that a signature’s other uses are shown at their respective dispatches.
+
+Wisp tools use their own slot. Reclaiming a matching site tool in Industry can make its +10 job search bonus permanent. The search bonus counts once regardless of the tool equipped. Its trail ability still requires the tool. Tess’s inventions show build requirements and equip on construction. Equipment found along a Belfry route and relics chosen for a generator defense belong to that encounter.
+
+**Existing saves** · All labels and examples use current equipment, completed lessons, paused trips and existing dispatch records. No balance or save format changes. A saved assignment keeps its original support. Older lesson reports resolve the pattern from its chapter ID.
 
 ## Playable now · Age II, Industry
 
@@ -677,6 +687,8 @@ Starting from empty stores with no spending, 100 mixed Wisp outings left 1 flour
 **Save manager checks** · Test both slot orders, new and named towns, a canceled deletion, a restart, an occupied recovery, invalid names, interrupted writes and a device running out of space. Chromium and WebKit tests covered eight simulated screen sizes, two devices with a conflicting save, both combat pages, recovery downloads and sign-out. In each case recovery left the other town’s newer work intact.
 
 **Next playtest decisions**
+
+Inspect a Reed charm before meeting Fen. Later, copy a stored Dawn Reed and prepare the convoy. Can a player predict which signature affects Mend, which pattern gives hull and what a paused trip retains? Check whether the example and dispatch are enough before adding more equipment detail.
 
 Listen through a longer evening on the iPad and an interrupted visit on the phone. Check whether 25% leaves room to read, how often short Wisp outings repeat the same phrase and whether the victory cue feels earned after handing off a fight.
 

@@ -2,24 +2,21 @@
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,census} from './borough.js';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=16';
-import {episodes,available as chapterAvailable} from './chapters.js?v=16';
-import {preview,chapterReady,industryTitle,nextOrder} from './industry.js';
-import {elapse} from './campaign.js?v=16';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person} from './company.js?v=16';
-import {blueprint,standards,outfit,relics,issued,learned,heroNames,supplies} from './equipment.js';
-import {roster,members} from './guild.js?v=9';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=17';
+import {episodes,available as chapterAvailable} from './chapters.js?v=17';
+import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=17';
+import {elapse} from './campaign.js?v=17';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person} from './company.js?v=17';
+import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=17';
+import {standards,outfit,relics} from './equipment.js';
+import {roster,members} from './guild.js?v=17';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=12';
 import {lunchCost,room} from './settlement.js?v=11';
-import {permanent} from './permanent.js?v=16';
+import {permanent} from './permanent.js?v=17';
 
-export const standardEffect={
-  field:'Caches cost 1 less stamina. Risky hauls and copying marks gain 10 percentage points.',
-  rigging:'Heavy hauls cost 1 less stamina.',
-  ward:'Block 1 damage from each sentry hit.'
-};
+export {standardEffect} from './gear-guide.js?v=17';
 export const skillEffect={
   arc:'Strikes deal 1 more damage.',mend:'Rest restores up to 3 stamina instead of 2.',
   hook:'Hauling costs no stamina.',guard:'Take 1 less damage from each blow.',
@@ -27,17 +24,14 @@ export const skillEffect={
   track:'Caches cost 1 less stamina. Risky hauls and copying marks gain 20 percentage points.',
   dispatch:'Start with a brass key for a cache or sentry core.'
 };
-const baseTools={
-  line:'Haul heavy cargo without spending stamina.',
-  lamp:'Open caches for free, gain 15 percentage points on risky moves and take a sentry core immediately.',
-  shield:'Block the first damaging sentry hit.'
-};
 export const matchingJobs=id=>jobs.filter(k=>work[k][3]===id).map(k=>jobsText[k]).join(' and ');
-export const toolEffect=id=>baseTools[id]||devices[id]?.detail;
+export const toolEffect=id=>tools[id]?.[1];
 export function toolGuide(s,id){
   const b=s.board,owned=b.tools.includes(id),equipped=b.tool===id;
   const part=devices[id],match=matchingJobs(id);
-  const effect=toolEffect(id)+(match?' +10 search points for '+match+'.':'');
+  const effect='While carried · '+toolEffect(id)+(match?(b.patterns.includes(id)?
+    ' Permanent patrol pattern · +10 search points for '+match+' with any tool. Counts once.':
+    ' +10 search points for '+match+' while carried. Recover it again at an Age II site to keep the search bonus permanently.'):'');
   const row={id,name:tools[id][0],effect,done:owned,equipped,permanent:false,group:'Field tools',action:'kit'};
   if(owned)return {...row,source:equipped?'Equipped for new outings.':'Ready to equip in Tools.'};
   if(!part){
@@ -188,7 +182,9 @@ export function industryCombat(s,id){
   const ctx={kit,support,town:s,results:s.age.results,crew:roster(s)};
   const fight=episodes[id],state=fight.initial(ctx);
   fight.act(state,id==='kiln'?'launch':'begin',ctx);
-  const source=[standards[kit.standard].name,sponsor?.house,kit.pattern&&relics[kit.pattern][5]].filter(Boolean).join(' · ');
+  const pattern=kit.pattern&&gearGuide(s,kit.pattern);
+  const source=[standards[kit.standard].name,sponsor?.house,
+    pattern&&pattern.pattern+' · '+pattern.bonus+' · '+supportUse(pattern.key,id)].filter(Boolean).join(' · ');
   if(id==='kiln'){
     const f=state.f;
     return {source,lines:[['Skiff hull',f.hull],['Shot / Arc',f.blast+' / '+f.chain],
@@ -220,8 +216,8 @@ export function upgrades(s){
   const kit=outfit(s),b=s.board;
   for(const [id,item] of Object.entries(standards)){
     const match=jobs.filter(k=>work[k][2]===id).map(k=>jobsText[k]).join(' and ');
-    add('kit-'+id,false,'Crew kits',item.name,s.orin||id==='field',item.text+' '+standardEffect[id]+' +10 search points for '+match+'.',
-      s.orin?'Choose one crew kit in Gear.':'Bake for Orin to switch crew kits.','gear',kit.standard===id);
+    add('kit-'+id,false,'Crew kits',item.name,s.orin||id==='field',crewDetails(s,id,match).join(' '),
+      s.orin?'Choose one crew kit in Gear.':'Bake for Orin to switch crew kits.',s.orin?'gear-kit-'+id:'gear',kit.standard===id);
   }
   const crew=roster(s);
   for(const h of founders){
@@ -260,17 +256,17 @@ export function upgrades(s){
       evidence(s,k)?'Evidence ready. Complete the model at Tess’s workbench.':t.clue,
       !known&&evidence(s,k)?'rs-study-'+k:'research',active);
   }
-  for(const [id,[h,title,job,chapter,copy,pattern,bonus]] of Object.entries(relics)){
+  for(const [id,[,,job,chapter]] of Object.entries(relics)){
     if(!s.car&&!job.startsWith('job'))continue;
-    const found=issued(s,id),ready=chapterAvailable(s,job);
+    const g=gearGuide(s,id),ready=chapterAvailable(s,job);
     const need=ready?'':job==='jobTess'?'Restore the first machine. ':job==='jobPip'?'Ring the second bell. ':
       job.startsWith('job')?'Bake for Orin. ':'Next chapter · '+industryTitle(nextOrder(s))+'. ';
-    add('signature-'+id,ready,'Signatures',title,found,heroNames[h]+' · '+copy,
-      found?(kit[id]?'Equipped.':'Available in Gear.'):need+'Finish '+chapter+'.',found?'gear':'chapters',kit[id]);
-    add('recipe-'+id,chapterAvailable(s,blueprint(id)),'Workshop patterns',pattern,learned(s,id),'+1 '+supplies[bonus].name.toLowerCase().slice(0,-1)+' at Industry dispatch when issued.',
-      learned(s,id)?kit.pattern===id?'Issued to the crew.':'Ready to issue.':
-        (!found?'Recover '+title+'. ':'')+(!s.taught?'Teach Fen at the foundry. ':'')+'Copy the signature in Gear.',
-      'gear',kit.pattern===id);
+    const action=s.orin?'gear-signature-'+id:'chapters';
+    add('signature-'+id,ready,'Signatures',g.name,g.found,g.owner+' · '+g.personal+' '+g.patternLine,
+      g.found?g.state:need+'Finish '+chapter+'.',action,g.equipped);
+    add('recipe-'+id,chapterAvailable(s,g.lesson),'Workshop patterns',g.pattern,g.known,
+      'From '+g.name+' · When selected, '+g.benefit+'. '+g.use,
+      g.next,g.found?'gear-recipe-'+id:action,g.selected);
   }
   const found=atlasFinds(s);
   for(const r of locations(s)){

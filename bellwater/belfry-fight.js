@@ -1,7 +1,7 @@
-import {stats} from './guild.js?v=6';
+import {stats} from './guild.js?v=17';
 // Same crew, charge times and automatic attacks as the riverworks.
 // The brass clamp is the hostile target. Pipkin never has a damage meter.
-import {skills as crewSkills, RECOVERY, FULL} from './defense.js?v=6';
+import {skills as crewSkills, RECOVERY, FULL} from './defense.js?v=17';
 export {RECOVERY, FULL};
 export const skills={...crewSkills,mend:{...crewSkills.mend,effect:'Heal skiff for 7'}};
 export const targets=['clamp','wisp'];

@@ -1,5 +1,6 @@
 import {brushes,ink,gold,ivory,mint,wood,shadow,timber} from './craft-art.js';
-import {blueprint,heroNames,relics,supplies} from './equipment.js';
+import {supportName} from './gear-guide.js?v=17';
+import {blueprint,heroNames,relics} from './equipment.js';
 
 // The same silhouettes hang above Fen's bench and in the equipment drawer.
 export function itemArt(canvas,k,x,y,size=1){
@@ -106,10 +107,10 @@ function workshop(item){
   function view(s,ctx){
     const fit=match(totals(s.choice),s.goal);
     const v={title:name,place:'Fen’s bench',kicker:heroNames[owner]+' · Workshop lesson',
-      body:'Make a practical copy for the guild. The original stays with '+heroNames[owner]+'.',
-      quote:story,actions:[],hint:'Try as many designs as you like. Change each control to cycle its three options. Match both totals exactly. A crew can carry one copied pattern alongside the standard kit. In Industry, '+product.toLowerCase()+' add one point to '+supplies[bonus].name.toLowerCase()+'.'};
+      body:'Teach Fen a permanent pattern. You keep '+name+', even if it’s stored. One shared pattern can be selected at a time.',
+      quote:story,actions:[],hint:'Match both totals by cycling the three controls. Retry freely, or have a level 6 owner demonstrate. Fen selects the new pattern if the slot is empty. Change it in Gear → Patterns. Only new Age II assignments get the bonus.'};
     if(s.stage==='inspect'){
-      v.actions=[{id:'begin',primary:true,label:'Make '+product.toLowerCase(),detail:'Guild issue · +1 '+supplies[bonus].name.toLowerCase()}];
+      v.actions=[{id:'begin',primary:true,label:'Make '+product.toLowerCase(),detail:'When selected · '+supportName(bonus)+' on new Age II assignments'}];
     }else{
       v.title=product;v.kicker='Make a field copy';
       v.body='Target · '+s.goal[0]+' strength and '+s.goal[1]+' flex. Cycle each part to match both.';
@@ -127,7 +128,7 @@ function workshop(item){
     if(id==='begin')s.stage='make';
     else if(id==='hint')s.note=tip(s);
     else if(id==='teach'||id==='mentor'){
-      s.done=true;s.result={item,summary:'Fen can make '+product.toLowerCase()+'. Issue them in the Guild for +1 '+supplies[bonus].name.toLowerCase()+' in Industry.'};
+      s.done=true;s.result={item,summary:product+' learned. Select in Gear → Patterns for '+supportName(bonus)+' on new Age II assignments.'};
     }else{
       const i=Number(id.at(-1));s.choice[i]=(s.choice[i]+1)%3;
     }
@@ -157,6 +158,6 @@ function paint(canvas,s,ctx,t){
       box(x+2,y+13,16,9,j<v&&s.stage==='make'?v>s.goal[i]?'#d85d46':mint:shadow);
     }
   }
-  label(269,147,'+1 '+supplies[relics[s.item][6]].name.toLowerCase()+' in Industry',gold);
+  label(269,147,supportName(relics[s.item][6])+' in Age II',gold);
 }
 export const lessonsById=Object.fromEntries(Object.keys(relics).map(k=>[blueprint(k),workshop(k)]));

@@ -157,6 +157,34 @@ test('Missed sites pay nothing, remain actionable, and leading a repeat never im
   assert.doesNotMatch(lastField(s).discovery.title,/Equipped|New tool|Learned/);
 });
 
+test('Field receipts separate equipped trail effects, stored tools and permanent patrol bonuses',()=>{
+  for(const [lead,tool,benefit,jobs] of [
+    [0,'lamp',/caches for free.*sentry core/,/Survey and Repair/],
+    [1,'line',/without spending stamina/,/Woodcutting and Salvage/],
+    [2,'shield',/first damaging sentry hit/,/Grain and Rescue/]
+  ]){
+    const s=town();
+    s.board.lead=lead;
+    const toolCard=send(s,site(s.board)[0],true).discovery;
+    assert.match(toolCard.title,/Equipped/);
+    assert.match(toolCard.detail,benefit);
+    assert.match(toolCard.detail,jobs);
+    assert.match(toolCard.detail,/Later .*Age II site.*patrol pattern/);
+    s.board.tool=null;
+    assert.match(lastField(s).discovery.title,/Stored in Tools/);
+    s.car='freight';
+    s.board.lead=lead+3;
+    const pattern=send(s,site(s.board)[0],true).discovery;
+    assert.match(pattern.title,/Learned .*patrol pattern/);
+    assert.match(pattern.detail,/Permanent .*\+10 search points.*with any tool/);
+    assert.match(pattern.detail,jobs);
+    assert.doesNotMatch(pattern.detail,/Recover it again/);
+    assert.deepEqual(s.board.patterns,[tool]);
+    assert.equal(s.board.tool,null);
+    assert.deepEqual(lastField(s).discovery,pattern);
+  }
+});
+
 test('Reading a crew report with an open Wisp clue changes the live lead, not the frozen roll',()=>{
   const s=town();
   Object.assign(s.board,{tool:'lamp',tools:['lamp']});

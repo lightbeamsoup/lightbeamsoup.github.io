@@ -1,5 +1,5 @@
-import {loadTown} from './campaign.js?v=16';
-import {sites,notes,destinations,crossing,routeName} from './expedition.js';
+import {loadTown} from './campaign.js?v=17';
+import {sites,notes,destinations,crossing,routeName} from './expedition.js?v=17';
 import {makeRiverMap,ports} from './river-map.js';
 import {makeRiverPlaces} from './river-places.js';
 import {makeTollhouse} from './tollhouse.js';
@@ -181,7 +181,7 @@ export function makeJourney(canvas,act,restart){
       pin('house','Enter the tollhouse',ports.house,true);pin('tower','Ride the ebb',ports.tower,true);
     }else if(id==='tower'){
       const {gear,approach}=crossing(trip,book);
-      const found=gear==='crew'?'The crew made no stops.':gear==='rune'?'Mara’s Arc echoes.':'Orin’s Guard reflects hits.';
+      const found=gear==='crew'?'The crew made no stops.':gear==='rune'?'Echo rune · Arc hits again for 3 after 1.5s.':'Ferry chain · Guard reflects hits at the clamp.';
       const bonus=approach==='chime'?'Call Pipkin to turn two claw strikes.':'The wisp arrives 9 seconds late.';
       panel('The Drowned Belfry',trip.delegated?'Mara’s passage':'Route charted for Mara',
         'Free the keeper',found+' '+bonus,

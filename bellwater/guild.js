@@ -1,4 +1,4 @@
-import {commissions} from './industry.js';
+import {commissions} from './industry.js?v=17';
 import {outfit} from './equipment.js';
 // Distinct experiences, rather than repeated orders, grant the crew experience.
 export const members={

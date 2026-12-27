@@ -30,3 +30,20 @@
   #pages .manifest:has(.repack) .gearWords {flex:1}
   #pages .manifest .repack {width:100%}
 }
+
+#task .option[data-act=equipment] small+small {padding-top:5px;border-top:1px solid #a17e574f;font-weight:600}
+#pages .gearPair {display:flex;flex-direction:column;gap:3px;min-width:0}
+#pages .gearPair .gearChoice {flex:1}
+#pages .gearPair .patternLink {
+  display:block;text-align:left;background:#f7e8c7;border:1px solid #cba661;border-radius:7px;
+  color:#62401b;padding:7px 10px;font-size:12px;font-weight:650;line-height:1.35;min-height:42px
+}
+#pages .gearPair .patternLink:hover {background:#ffe4a8}
+#pages .patternUse,#pages .gearChoice small+small {color:#6e491c;line-height:1.35;font-size:12px}
+#pages .gearChoice[aria-pressed=true] small+small {color:#ffdc8b}
+#pages [data-goal]:focus {outline:3px solid #ae7129;outline-offset:1px}
+#pages [data-goal] {scroll-margin-top:58px}
+/* Leave equipment rewards readable when a Chronicle entry arrives. */
+body:has(#task [data-inspect]) > .chronicleToast {
+  bottom:auto;top:32%;max-width:85vw
+}

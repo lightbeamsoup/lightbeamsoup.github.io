@@ -1,14 +1,15 @@
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=16';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=17';
 import {familyView} from './family.js';
 import {pages,routes} from './atlas.js?v=12';
 import {studies,devices} from './research.js?v=12';
 import {projects} from './projects.js';
 import {peoples} from './neighbors.js';
-import {industryTitle,beneficiary,isBell,route} from './industry.js';
+import {industryTitle,beneficiary,isBell,route} from './industry.js?v=17';
 import {relics,standards,supplies} from './equipment.js';
+import {supportName,supportUse} from './gear-guide.js?v=17';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -20,7 +21,7 @@ export function dispatchNotes(s,id){
   const aid=Object.entries(supplies).filter(([k])=>d.support?.[k]>0)
     .map(([k,v])=>v.name+' ×'+d.support[k]);
   return [
-    [issue?.name,pattern?.[5]].filter(Boolean).join(' · '),
+    [issue?.name,pattern?.[5],pattern&&supportName(pattern[6]),pattern&&supportUse(pattern[6],id)].filter(Boolean).join(' · '),
     extra?extra.name+' shipped · '+(d.cost?d.cost+' '+extra.stock:'No charge'):'No extra shipment',
     aid.length?'Total starting support · '+aid.join(' · '):'No starting support',
     receipt.delivery

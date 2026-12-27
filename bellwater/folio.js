@@ -1,13 +1,14 @@
-import {blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
+import {assignmentEffects,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=17';
+import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {itemArt} from './keepsakes.js';
-import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=9';
-import {jobsText} from './company.js?v=16';
-import {tools,work} from './board.js?v=16';
-import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=16';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=16';
+import {itemArt} from './keepsakes.js?v=17';
+import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js?v=17';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=17';
+import {jobsText} from './company.js?v=17';
+import {tools,work} from './board.js?v=17';
+import {jobs} from './assignments.js?v=17';
+import {available,titles} from './chapters.js?v=17';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=17';
 import {townName} from './towns.js';
 import {portrait} from './relics.js';
 
@@ -38,7 +39,9 @@ function row(root,title,copy,fn,cls=''){
 }
 function jobLink(root,s,id,start){
   const j=jobs[id],r=s.age.results[id];
-  const info=r?j.prize+' · '+j.perk:available(s,id)?j.ask:({jobMara:'Recruit Orin.',jobOrin:'Recruit Orin.',jobTess:'Fit the gears.',jobPip:'Ring the second bell.'})[id];
+  const g=gearGuide(s,newlyFound(id));
+  const info=(r?g.state+'. ':available(s,id)?j.ask+' ':({jobMara:'Recruit Orin.',jobOrin:'Recruit Orin.',jobTess:'Fit the gears.',jobPip:'Ring the second bell.'})[id]+' ')+
+    g.name+' · '+g.personal+' '+g.patternLine;
   row(root,(r?'✓ ':s.age.files[id]?'Resume · ':'')+j.job,info,available(s,id)?()=>start(id):null,r?'achieved':'');
 }
 function overview(el){
@@ -88,7 +91,7 @@ export function guild(s,start,save,focus){
     const total=add(card,'p','combatLine',combatLine(s,id));
     total.setAttribute('aria-live','polite');
     const active=signature(s,id);
-    if(active)add(card,'p','rank',relics[active][1]+' · '+relics[active][4]);
+    if(active)add(card,'p','rank',relics[active][1]+' · '+gearGuide(s,active).personal);
     if(person.level>=6)add(card,'p','rank','Mentor · Can teach a pattern to Fen on request.');
     const line=add(card,'div','training');
     for(const [key,title,text] of hero.paths){
@@ -143,8 +146,8 @@ export function chapters(s,start){
   const r=s.age.results;
   const count=[s.ending,r.reedbank||s.taught,s.second,r.survey||s.tunnel,s.car].filter(Boolean).length;
   const completed=count+' of 5 chapters complete · '+Object.keys(jobs).filter(k=>r[k]).length+' of 4 guild jobs';
-  function entry(id,hint){
-    const detail=r[id]?.summary||hint;
+  function entry(id,hint,current=false){
+    const detail=current?hint:r[id]?.summary||hint;
     const prefix=r[id]?'✓ ':s.age.files[id]?'Resume · ':'';
     const b=row(el,prefix+titles[id],detail,available(s,id)?()=>start(id):null,r[id]?'achieved':'');
     b.dataset.open=id;
@@ -156,7 +159,10 @@ export function chapters(s,start){
     for(const [i,p] of projects.entries()){
       add(el,'h3','group',(i===3?'Finale':(i+1)+'')+' · '+p.name);
       entry(p.bell,'Prestige · Choose a permanent benefit without resetting the town.');
-      for(const id of p.ids)entry(id,commissions[id][1]);
+      for(const id of p.ids){
+        const key=newlyFound(id),g=key&&gearGuide(s,key);
+        entry(id,commissions[id][1]+(g?' Earn '+g.name+' for '+g.owner+'. '+g.personal+' '+g.patternLine:''));
+      }
     }
     if(ageComplete(s))add(el,'p','long',inheritance(s).join('\n'));
     add(el,'h3','group','Age I · Rediscovery');
@@ -181,7 +187,10 @@ export function chapters(s,start){
   for(const id of Object.keys(jobs))jobLink(el,s,id,start);
   if(s.taught&&Object.keys(relics).some(k=>issued(s,k))){
     add(el,'h3','group','Pattern book');
-    for(const k of Object.keys(relics))if(issued(s,k))entry(blueprint(k),'Copy '+relics[k][1]+' with Fen.');
+    for(const k of Object.keys(relics))if(issued(s,k)){
+      const g=gearGuide(s,k);
+      entry(g.lesson,g.name+' · '+g.benefit+'. '+g.next,true);
+    }
   }
   add(el,'h3','group','Saved towns · Slot '+slot+(s.name?' · '+s.name:''));
   const other=otherTown(),name=townName(other?.name);
@@ -194,29 +203,23 @@ function thumbnail(el,k){
   c.width=c.height=44;
   itemArt(c,k,22,22);
 }
-function toggle(el,key,item,title,copy,on,choose){
+function toggle(el,key,item,title,copy,on,choose,state=on?'Equipped':'Equip'){
   const b=add(el,'button','talent gearChoice');
   b.dataset.equip=key;
   b.setAttribute('aria-pressed',String(on));
   thumbnail(b,item);
   const words=add(b,'span','gearWords');
-  add(words,'span','gearState',on?'Equipped':'Equip');
+  add(words,'span','gearState',state);
   add(words,'b','',title);
-  add(words,'small','',copy);
+  for(const line of copy)add(words,'small','',line);
   b.onclick=()=>{if(!on)choose(key)};
   return b;
 }
-function standardEffect(id){
+function standardEffect(s,id){
   const trips=Object.keys(work).filter(k=>work[k][2]===id).map(k=>jobsText[k]);
-  const effect={
-    field:'Reedbank · +1 oar turn per reach. Wisp · caches cost 1 less stamina and risky moves get +10 points.',
-    rigging:'Foundry · +1 wood. Wisp · heavy loads cost 1 less stamina.',
-    ward:'Belfry and generator · +0.5s Guard. Wisp · prevent 1 damage per sentry hit.'
-  };
-  return effect[id]+' Search · +10 points for '+trips.join(' and ')+'.';
+  return crewDetails(s,id,trips.join(' and '));
 }
-const extraName=k=>'+1 '+supplies[k].name.toLowerCase().slice(0,-1);
-export function locker(s,start,save,back=null){
+export function locker(s,start,save,back=null,focus=null){
   const el=open('Reclamation Guild · Equipment','Quartermaster',()=>locker(s,start,save,back));
   const kit=outfit(s);
   const redraw=key=>{
@@ -236,8 +239,8 @@ export function locker(s,start,save,back=null){
   const words=add(equipped,'div','gearWords');
   add(words,'b','',standards[kit.standard].name+' · Crew kit');
   add(words,'small','',Object.keys(heroNames).filter(id=>signature(s,id)).length+' / 4 signatures equipped · '+
-    (kit.pattern?relics[kit.pattern][5]:'No shared pattern'));
-  if(!s.orin)add(words,'small','',standardEffect(kit.standard));
+    (kit.pattern?gearGuide(s,kit.pattern).patternLine:'No shared pattern'));
+  if(!s.orin)add(words,'small','',standardEffect(s,kit.standard).join(' '));
   overview(el);
   row(el,'Wisp · Field tools',(tool?'Equipped · '+tool.join(' · '):'No tool equipped. Choose one for short outings.')+
     ' '+(s.board?.tools.length||0)+' / '+Object.keys(tools).length+' owned.',()=>$('board').dispatchEvent(new Event('kit')));
@@ -259,84 +262,89 @@ export function locker(s,start,save,back=null){
   }
   section('Kit','Crew kit · Choose one');
   const rack=add(el,'div','standardRack');
-  for(const [k,model] of Object.entries(standards))toggle(rack,k,k,model.name,standardEffect(k),k===kit.standard,redraw);
+  for(const [k,model] of Object.entries(standards)){
+    const b=toggle(rack,k,k,model.name,standardEffect(s,k),k===kit.standard,redraw);
+    b.dataset.goal='kit-'+k;
+  }
   const forge=s.age.results.forge;
   if(forge){
     const lens=forge.tool==='lens';
     row(el,'Permanent · '+(forge.masterwork?'Masterwork ':'')+(lens?'survey lens':'brass brace'),
-      (lens?'+'+(forge.masterwork?16:12)+' points on station sign searches.':'Generator repairs start '+(forge.masterwork?6:4)+' seconds ahead.')+' Always active. Uses no slot.',null,'achieved');
+      (lens?'+'+(forge.masterwork?16:12)+' percentage points on the delegated station sign search.'+(s.tunnel?' Search complete.':''):
+        'Generator repairs start '+(forge.masterwork?6:4)+' seconds ahead.')+' Uses no slot.',null,'achieved');
   }
   section('Patterns','Workshop patterns · '+recipes.length+' / '+Object.keys(relics).length+' learned');
-  if(!s.taught)add(el,'p','intro','Finish The apprentice with Fen to turn a signature into a permanent recipe. Equip one recipe for extra support in Industry.');
-  else if(!book.length)add(el,'p','intro','Finish a guild job or recover an artifact in Industry to start a pattern.');
+  add(el,'p','intro',(s.taught?'':'Finish The apprentice with Fen. ')+
+    'Copy any signature, even a stored one. Keep the original and every pattern. One shared pattern adds free support to new Age II assignments.');
+  if(!book.length)add(el,'p','intro','Earn a signature below to see its lesson here.');
   else{
-    add(el,'p','intro','Fen keeps every recipe. Equip one pattern for the next Industry assignment. Your hero can wear a different signature.');
+    if(s.taught&&recipes.length<book.length)add(el,'p','intro',kit.pattern?
+      'New patterns go into storage. Select one here to switch.':'The slot is empty. Fen will select the next pattern you learn.');
     const line=add(el,'div','training');
     for(const k of book){
-      const [,, ,,,product,bonus]=relics[k];
-      if(learned(s,k))toggle(line,'issue-'+k,k,product,extraName(bonus)+' · '+relics[k][1],kit.pattern===k,redraw);
-      else{
-        const id=blueprint(k);
-        const b=row(line,(s.age.files[id]?'Resume · ':'Teach · ')+product,extraName(bonus)+' from '+relics[k][1],()=>start(id));
-        b.dataset.study=k;
+      const g=gearGuide(s,k);
+      let b;
+      if(g.known){
+        b=toggle(line,'issue-'+k,k,g.pattern,[g.name+' · '+g.bonus,g.use],g.selected,redraw,
+          g.selected?g.status:s.car?'Issue pattern':'Select for Age II');
+      }else{
+        const lesson=s.taught?()=>start(g.lesson):null;
+        b=row(line,g.status+' · '+g.pattern,'From '+g.name+' · '+g.bonus+' in Age II',lesson);
+        if(!lesson)add(b,'small','gearSource',g.next);
+        add(b,'small','patternUse',g.use);
+        if(lesson)b.dataset.study=k;
       }
+      b.dataset.goal='recipe-'+k;
     }
-    if(kit.pattern)row(el,'Put the pattern away','Leave the shared slot empty.',()=>redraw('stow'));
+    if(kit.pattern)row(el,'Put the pattern away','Leave the shared slot empty. All recipes stay in Gear.',()=>redraw('stow'));
+  }
+  function inspect(goal){
+    const target=el.querySelector('[data-goal="'+CSS.escape(goal)+'"]');
+    if(!target)return;
+    if(target.tagName!=='BUTTON')target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
   }
   section('Signatures','Signatures · '+book.length+' / '+Object.keys(relics).length+' found');
-  add(el,'p','intro','Each hero wears one signature. Their first one equips automatically. You keep every item you earn.');
+  add(el,'p','intro','Each hero wears one signature. The first equips automatically. Switch here for free. Patterns work independently.');
   for(const [id,name] of Object.entries(heroNames)){
     const active=signature(s,id);
     add(el,'h3','group',name+' · '+(active?relics[active][1]:'Empty slot'));
     const line=add(el,'div','training');
-    for(const [k,[owner,title,job,source,copy]] of Object.entries(relics)){
+    for(const [k,[owner,title,job,source]] of Object.entries(relics)){
       if(owner!==id)continue;
-      if(issued(s,k))toggle(line,k,k,title,copy+' Found in '+source+'.',kit[k],redraw);
-      else{
+      const g=gearGuide(s,k),copy=signatureDetails(s,k);
+      let b;
+      if(g.found){
+        const pair=add(line,'div','gearPair');
+        b=toggle(pair,k,k,title,copy,g.equipped,redraw,g.equipped?'Equipped · '+name:'Stored · Equip on '+name);
+        const link=add(pair,'button','patternLink',g.patternLine+' →');
+        link.onclick=()=>inspect('recipe-'+k);
+      }else{
         const ready=available(s,job);
-        const b=add(line,ready?'button':'div','lockedGear');
+        b=add(line,ready?'button':'div','lockedGear');
         add(b,'span','gearState',ready?'Available':'Locked');
         add(b,'b','',title);
-        add(b,'small','',copy);
+        for(const text of copy)add(b,'small','',text);
+        add(b,'small','patternUse',g.patternLine);
         const next=job==='jobTess'?'Fit the gears':job==='jobPip'?'Ring the second bell':'Age II';
         add(b,'small','gearSource',ready?(s.age.files[job]?'Resume · ':'Start · ')+source:next+' · '+source);
         if(ready)b.onclick=()=>{$('folio').close();start(job)};
       }
+      b.dataset.goal='signature-'+k;
     }
   }
-}
-// The same signature can do different work in each Industry assignment.
-// Keep these descriptions separate from the two-slot shipment limit.
-function assignmentEffects(id,kit){
-  const works={anchor:'+1 part',gauge:'+1 part',lining:'+1 cover',charm:'+1 cover',reed:'+1 cover',lantern:'+1 map',seal:'+1 map',hook:'+1 map'};
-  const byChapter={
-    seam:{anchor:'+1 brace',charm:'+2 oil per jar',lining:'+1 oil',seal:'+1 sounding'},
-    kiln:{anchor:'+1 shot damage',charm:'+4 hull per patch',lining:'+3 hull',lantern:'delay first volley and +1 valve turn',seal:'+1 patch',reed:'+1 Arc damage'},
-    gear:{anchor:'+1 pull',hook:'+3 pulls',charm:'+1 heat tolerance',lining:'+1 heat tolerance',seal:'+1 flux',gauge:'+1 flux',lantern:'bench hints'},
-    yard:{...works,hook:'+1 map and stronger pumping'},apprentice:works,shift:works,
-    pass:{hook:'one free ice crossing',anchor:'one free ice crossing',charm:'+1 warmth',lantern:'see tracks through fog'},
-    convoy:{anchor:'+2 hook damage',hook:'sweep all foes',charm:'+2 Mend',reed:'+2 Arc and +1 Gale',
-      lining:'+1 hull and +2 wall',gauge:'+1 lift and +2 repairs',seal:'read both halves at once',lantern:'+1 turn of warning and read both halves at once'},
-    trial:{gauge:'+1 starting steam',lining:'+1 stop',charm:'+1 spare',lantern:'+1 sight'},
-    exchange:{}
-  };
-  const standard={
-    convoy:{field:'+1 Snow screen block',rigging:'+1 lift and +1 steam',ward:'+2 hull per car'},
-    trial:{field:'+1 sight',rigging:'+1 starting steam',ward:'+1 stop'},
-    pass:{field:'+1 sight',rigging:'+1 part',ward:'+1 warmth'},
-    works:{field:'+1 map',rigging:'+1 part',ward:'+1 cover'}
-  };
-  const mode=['yard','apprentice','shift'].includes(id)?'works':id;
-  const effect=(standard[mode]||{field:'+1 scout',rigging:'+1 part',ward:'+1 guard'})[kit.standard];
-  const bonuses=Object.entries(byChapter[id]||{}).filter(([key])=>kit[key]);
-  return {effect,bonuses:bonuses.map(([key,info])=>relics[key][1]+' · '+info)};
+  if(focus)inspect(focus);
 }
 export function dispatch(s,id,start,save){
   const v=preview(s,id),el=open(stageTitle(id),titles[id],()=>dispatch(s,id,start,save));
   const gear=standards[v.kit.standard];
   const source=[];
-  if(v.sponsor)source.push('Bell · '+v.sponsor.house+' '+extraName(v.sponsor.choice));
-  if(v.kit.pattern)source.push('Pattern · '+relics[v.kit.pattern][5]+' '+extraName(relics[v.kit.pattern][6]));
+  if(v.sponsor)source.push('Bell · '+v.sponsor.house+' '+supportName(v.sponsor.choice));
+  if(v.kit.pattern){
+    const g=gearGuide(s,v.kit.pattern);
+    source.push('Pattern · '+g.pattern+' · '+g.bonus+' · '+supportUse(g.key,id));
+  }
   const {effect,bonuses}=assignmentEffects(id,v.kit);
   const panel=add(el,'div','manifest');
   thumbnail(panel,v.kit.standard);
@@ -348,12 +356,14 @@ export function dispatch(s,id,start,save){
   add(el,'h3','group','Support already packed');
   if(source.length)add(el,'p','intro',source.join('\n'));
   add(el,'p','supportCounts',Object.entries(v.support).map(([k,n])=>supplies[k].name+' '+n+'/2').join('   ·   '));
+  if(id==='gear')add(el,'p','intro','Guards, the Reed charm and Copper lining add up to 3 heat tolerance in total.');
+  if(id==='trial')add(el,'p','intro','Starting steam is capped at 8, including bonuses from gear.');
   add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free and gives no extra rewards.':'Choose one shipment or take none. Your choice starts the assignment.'));
   const box=add(el,'div','packList');
-  for(const [i,k] of Object.keys(supplies).entries()){
-    const name=supplies[k].name,use=benefits[id][i];
+  for(const k of Object.keys(supplies)){
+    const name=supplies[k].name,use=supportUse(k,id);
     const {stock,cost,full,ok,reason}=preview(s,id,k);
-    const title=full?name+' · Full':extraName(k)+' · '+(cost?cost+' '+stock:'Free');
+    const title=full?name+' · Full':supportName(k)+' · '+(cost?cost+' '+stock:'Free');
     const detail=full?'Already supplied':!ok?'Need '+(cost-s[stock])+' more '+stock:cost?s[stock]+' in store · '+reason:reason;
     const b=row(box,title,use+' · '+detail,ok?()=>start(id,k):null);
     b.dataset.pack=k;

@@ -56,14 +56,19 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
     const cards=Object.entries(devices).filter(([,d])=>s.car||studies[d.study].age===1).map(([id,d])=>{
       if(b.tools.includes(id))return b.tool===id?done(d.name+' · Equipped',d.detail):btn('tool-'+id,'Equip '+d.name,d.detail);
       const {spend,help}=workshopCost(s,id);
+      const ready=canCraft(s,id);
       const requirements=[!s.landing?'Open the landing.':'',!s.research.known.includes(d.study)?'Prove '+studies[d.study].name+'.':'',!hasParts(s,id)?d.hint:''].filter(Boolean);
+      const available=s[d.stock]-(d.stock==='ore'&&!s.third?2:0);
+      if(!help&&available<spend)requirements.push('Gather '+(spend-available)+' more '+d.stock+'.');
       const price=spend+' '+d.stock+(help&&spend<d.cost?' · Neighbors supply '+(d.cost-spend):'');
-      return btn('rs-craft-'+id,d.name+' · '+price,d.detail+' '+(requirements.join(' ')||'Make and equip.'),'',!canCraft(s,id));
+      return btn('rs-craft-'+id,(ready?'Build & equip · ':'')+d.name+' · '+price,
+        'When equipped · '+d.detail+(ready?'':' To unlock · '+requirements.join(' ')),'',!ready);
     }).join('');
-    return cols(heading('Workshop · One of each','Field inventions')+
-      para('Use a discovery and a proven design together. A new tool replaces the one in your hand. Keep every tool you make. Switch them in Tools.')+
+    return cols(heading('Tess’s workshop · Wisp tools','Field inventions')+
+      para('Combine an atlas find with a proven design. Each build equips the new tool and keeps the old one in Tools.')+
+      small('Inventions help while equipped. Only tools recovered at sites can teach permanent patrol patterns in Age II.')+
       small(stash(s))+small('Short on supplies? Bring home 2 or more on a timber or iron trail. Neighbors cover a shortage of that material on one-time builds.')+
-      (built?done('Made the '+devices[built].name,'Ready for your next trail.'):'')+
+      (built?done('Made the '+devices[built].name,b.tool===built?'Equipped for your next trail.':'Stored in Tools.'):'')+
       btn('kit','Review field tools')+btn('research','All designs','','plain'),
       cards+btn('atlas','Search the atlas','','glow'));
   }

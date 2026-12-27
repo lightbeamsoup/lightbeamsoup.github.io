@@ -3,22 +3,23 @@ import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
 import {waterfrontLine} from './ambient.js';
 import {chapterChoice} from './decisions.js';
-import {recordChronicle} from './chronicle.js?v=16';
-import {celebrate} from './chronicle-ui.js?v=16';
+import {recordChronicle} from './chronicle.js?v=17';
+import {celebrate} from './chronicle-ui.js?v=17';
 import {residents} from './borough.js';
 import {familyView} from './family.js';
 import {festivalLine,neighbors} from './settlement.js?v=11';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {observe,ready as pennantsReady} from './almanac.js?v=11';
-import {daybook} from './daybook.js?v=16';
-import {guildBoard} from './board-ui.js?v=16';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=16';
-import {titles,openEpisode,play,available} from './chapters.js?v=16';
-import {outfit,newlyFound,relics,standards,supplies} from './equipment.js';
-import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=16';
-import {jobs} from './assignments.js?v=6';
+import {daybook} from './daybook.js?v=17';
+import {guildBoard} from './board-ui.js?v=17';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=17';
+import {titles,openEpisode,play,available} from './chapters.js?v=17';
+import {gearGuide} from './gear-guide.js?v=17';
+import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
+import {stationLife,verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=17';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=17';
+import {jobs} from './assignments.js?v=17';
 import {makeTown} from './town.js?v=12';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
@@ -75,10 +76,12 @@ function button(id,title,text='',image='next',kind='primary',chance=null){
   b.className='option '+kind;b.dataset.act=id;
   b.innerHTML=svg(image);
   const words=document.createElement('span');words.textContent=title;
-  if(text){const sub=document.createElement('small');sub.textContent=text;words.append(sub)}
+  for(const line of Array.isArray(text)?text:[text]){
+    if(line){const sub=document.createElement('small');sub.textContent=line;words.append(sub)}
+  }
   b.append(words);
   if(chance!==null){const badge=document.createElement('b');badge.className='chance';badge.textContent=chance+'%';b.append(badge)}
-  b.onclick=()=>act(id);
+  b.onclick=()=>act(id,b.dataset.inspect);
   $('actions').append(b);return b;
 }
 function pin(x,y,title,action){
@@ -117,15 +120,28 @@ function project(){
     if(!otherTown())button('fresh','Start the expanded story','Keep this town in slot '+slot+'.','ferry');
     button('stay','Continue this town','Play the new chapters from the chapter list.','eye','pick');
   }else if(s.age.notice){
-    const id=s.age.notice,report=r[id],job=jobs[id],gift=newlyFound(id);
+    const id=s.age.notice,report=r[id],gift=newlyFound(id);
+    const copied=Object.keys(relics).find(k=>blueprint(k)===id);
+    if(report&&copied){
+      const g=gearGuide(s,copied);
+      describe('Workshop · Pattern learned',g.pattern,
+        'Fen keeps the recipe permanently. You keep '+g.name+'.',
+        g.selected?g.status+' · One shared pattern.':g.next);
+      button('continue','Back to town');
+      button('equipment','Review '+g.pattern,[
+        (g.selected?'Shared slot':'When selected')+' · '+g.benefit+'.',g.use],'glint','pick').dataset.inspect='recipe-'+copied;
+      return;
+    }
     if(report&&(isBell(id)||isAssignment(id)||gift)){
-      const item=relics[gift];
-      const found=gift?(outfit(s)[gift]?'Equipped':'Stored')+' · '+item[1]:'';
+      const item=gift&&gearGuide(s,gift);
+      const found=item?item.name+' · '+item.state:'';
       const reward=[found,report.delivery].filter(Boolean).join('  ·  ');
       describe(isBell(id)?'Dedication · Permanent':isAssignment(id)?'Industry · Report':'Guild · Equipment',
         titles[id],report.summary, reward||(id==='lineBell'?'The two towns will share the work. Nobody has to leave home.':'Nia draws one more mark on the traveling bell.'));
       button('continue',id==='lineBell'?'Finish Industry':'Back to town');
-      if(item)button('equipment','Inspect '+item[1],item[5]+' · '+supplies[item[6]].name,'glint','pick');
+      if(item)button('equipment','Inspect '+item.name,[
+        item.owner+' · '+(item.equipped?'':'When equipped · ')+item.personal,
+        item.patternLine],'glint','pick').dataset.inspect='signature-'+gift;
       return;
     }
     const pays={mill:'The wheel turns on its own. Mara can now travel with Orin.',order:'Extra orders add 1 flour and 1 timber each.',
@@ -135,7 +151,7 @@ function project(){
       departure:'“Tickets, please.” Nia has cut a little notch out of every one, in the shape of a fish.'};
     describe(report?'Guild journal · Recorded':'Practice · Complete',titles[id]||'Back on the river',
       report?.summary||'Your first outcome and all permanent choices are unchanged.',
-      job?job.prize+' · '+job.perk:pays[id]||'The crew takes a well-earned rest.');
+      pays[id]||'The crew takes a well-earned rest.');
     button('continue','Back to town');
     if(!s.hideGuide&&['mill','reedbank','departure'].includes(id)){
       const [who,title,place]={
@@ -162,7 +178,7 @@ function project(){
       'A ferry bell is ringing beyond the bend. Tess needs a pair of gears from its tower to power the landing.',
       '“That bell hasn’t rung since Reedbank lost its ferry.” Orin pushes the skiff off the mud.');
     button('belfry','Sail to the belfry','Lead the expedition or send Mara ahead.','ferry');
-    if(!r.jobMara)launch('jobMara','Nia’s lost floats','Optional · Earn a healing charm.','eye','pick');
+    if(!r.jobMara)launch('jobMara','Nia’s lost floats','Optional · Reed charm · Mend heals 1 extra HP.','eye','pick');
     if(needsTraining(s))button('training','Train the crew','','guild','secondary');
   }else if(!s.machine){
     describe('Permanent · First drive','Where should Tess fit it?',
@@ -175,7 +191,7 @@ function project(){
       'Reserved  '+Math.min(s.flour,4)+' / 4 flour  ·  '+Math.min(s.timber,8)+' / 8 timber.\nThe crew will finish in about '+supplyTime()+', even while you’re away.',
       s.machine==='saw'?'The first board slides off the saw. Someone has carved a little bell into the end.':'The winch pulls a timber barge against the tide. Orin gives an approving nod.');
     launch('order','Work with Tess','Plan shifts and finish the order now.','forge');
-    if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Escort the school boat.','ferry','pick');
+    if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Dock ring · +1 Harpoon damage.','ferry','pick');
   }else if(!s.landing){
     describe('Permanent · Reedbank','Choose the landing',
       'Spend 4 flour and 8 timber to reopen the crossing. The bell founder is waiting on the far bank.',
@@ -188,13 +204,13 @@ function project(){
       'Lysa has a job she can’t leave. Cross the river to learn what the far bank needs from Bellwater.',
       'Orin checks the ropes. “Remember, the current changes around the islands.”');
     launch('reedbank','Take the ferry','Pack the hold and navigate the narrows.','ferry');
-    if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Help Orin light the way.','eye','pick');
+    if(!r.jobOrin)launch('jobOrin','The lantern run','Optional · Dock ring · +1 Harpoon damage.','eye','pick');
   }else if(!s.taught){
     describe('Second bell · Homecoming','The founder returns',
       'The ferry brings Reedbank’s bell founder home. She can repair the second bell if someone learns to run the forge.',
       'Nia rings the little ferry bell. One light answers across the water.');
     launch('forge','Open the foundry','Train Fen and cast the second clapper.','forge');
-    if(!r.jobTess)launch('jobTess','Little iron feet','Optional · Find a lining for Tess.','guild','pick');
+    if(!r.jobTess)launch('jobTess','Little iron feet','Optional · Copper lining · Block the first generator stall.','guild','pick');
   }else if(!s.second){
     describe('Second bell · Foundry','The missing clapper',
       'Fen keeps the furnace hot while Lysa fits the new clapper. The town gathers under the tower.',
@@ -205,7 +221,7 @@ function project(){
       'Somewhere under the old road, something answered the bells. Pip has two possible routes to the signal watch.',
       'Pip folds a letter into the chart. “No address, just a picture of a fern.”');
     launch('survey','Survey the valley','Explore the flooded road or the ridge.','eye');
-    if(!r.jobPip)launch('jobPip','The summer post','Optional · Earn the courier seal.','guild','pick');
+    if(!r.jobPip)launch('jobPip','The summer post','Optional · Courier seal · +6 points to find the station sign.','guild','pick');
     if(needsTraining(s))button('training','Train the crew','','guild','secondary');
   }else if(!s.found&&!s.tunnel){
     describe('Two bells restored · Reedbank','A sound underground',
@@ -384,6 +400,16 @@ function start(id,extra){
 function showScene(){
   const {id,module,state,ctx}=current;
   const v=scene=chapterChoice(id,module.view(state,ctx),!!s.age.results[id]);
+  if(jobs[id]&&(state.stage==='offer'||state.stage==='return')){
+    const g=gearGuide(s,newlyFound(id));
+    if(g.found){
+      v.kicker='Practice · '+g.state;
+      if(state.stage==='offer')v.body='Replay both crossings with '+g.owner+'. Your first reward and XP are already recorded.';
+      else v.actions[0].label='Return to town';
+      v.actions[0].detail=g.patternLine;
+    }
+    if(state.stage==='return')v.quote=g.name+' · '+g.personal;
+  }
   describe(v.kicker||titles[id],v.title,v.body,v.quote);
   $('place').querySelector('h2').textContent=v.place;
   $('place').querySelector('.eyebrow').textContent=titles[id];
@@ -427,7 +453,7 @@ function show(){
   $('tip').textContent=visiting?'Visit · No orders needed':$('tip').textContent;
   draw(performance.now());
 }
-function act(id){
+function act(id,focus=null){
   if(id.startsWith('step-')&&current){
     if(play(s,current,id.slice(5))){
       if(!s.age.active)current=null;
@@ -437,7 +463,10 @@ function act(id){
   }
   if(id==='visit'&&current&&!visiting){s.age.active=null;current=null;save();show();return}
   if(id.startsWith('open-')){start(id.slice(5));return}
-  if(id==='equipment'){locker(s,start,save);return}
+  if(id==='equipment'){
+    locker(s,start,save,null,focus);
+    return;
+  }
   if(id==='legacyBook'){info('Age III · Connection',inheritance(s).join('\n\n')+'\n\n'+'Connection is planned. Your saved town stays open for visits, assignments and practice.',[]);return}
   if(id==='training'){guild(s,start,save);return}
   if(id==='book'){chapters(s,start);return}
@@ -491,8 +520,8 @@ function journal(){
     entry('Field equipment',[
       s.age.results.forge?.summary,
       s.orin?standards[outfit(s).standard].name:'',
-      kit.pattern?'Workshop · '+relics[kit.pattern][5]+' · +1 '+relics[kit.pattern][6]:'',
-      ...Object.entries(relics).filter(([id])=>kit[id]).map(([,item])=>item[1]+' · '+item[4])
+      kit.pattern?gearGuide(s,kit.pattern).patternLine:'',
+      ...Object.entries(relics).filter(([id])=>kit[id]).map(([id,item])=>item[1]+' · '+gearGuide(s,id).personal)
     ].filter(Boolean).join('\n')||'Take a guild job to earn your first keepsake.')+
     entry('The guild',tunnelLine+'\nScouts have a 14% base chance plus 10 points per skill and 6 per luck. Equipment can improve those odds. A lower roll is better.')+
     entry('When you’re away','Supplies accumulate to their limits. Choices wait, fights pause and unfinished work carries over. Moves save here first. Use the cloud button to save both towns before changing devices.');
@@ -552,7 +581,10 @@ function sync(){
   picking=false;show();desk.arrive();
 }
 $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],cmd=>act('step-'+cmd));
+// Gear changes can affect the report underneath the open menu.
+$('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
 $('gear').onclick=()=>locker(s,start,save);
+$('gear').addEventListener('inspect',e=>locker(s,start,save,null,e.detail));
 $('guild').onclick=()=>$('board').dispatchEvent(new Event('company'));
 $('chapters').onclick=()=>chapters(s,start);
 $('help').onclick=$('stores').onclick=journal;

@@ -1,7 +1,7 @@
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
 import {boroughBonus} from './borough.js';
-import {jobsText as names} from './company.js?v=16';
+import {jobsText as names} from './company.js?v=17';
 import {devices,studies} from './research.js?v=12';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};

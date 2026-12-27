@@ -1,7 +1,9 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
 // A courier can always drive the wardens away or spend a turn taking cover.
 import {brushes,ink,ivory,gold,mint,wood,shadow} from './craft-art.js';
-import {members} from './guild.js?v=6';
+import {members} from './guild.js?v=17';
+import {newlyFound} from './equipment.js';
+import {patternBenefit} from './gear-guide.js?v=17';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',
@@ -47,7 +49,7 @@ export const jobs={
     gift:'Tess lines her gloves with spare copper mesh from the nest. One duck insists on coming along.'
   },
   jobPip:{
-    hero:'pip',job:'The summer post',prize:'Courier seal',perk:'+6 points to all scouts’ sign chances',
+    hero:'pip',job:'The summer post',prize:'Courier seal',perk:'+6 percentage points on the station sign search for any scout',
     ask:'Pip finds a bundle of letters returned to sender. Three houses on their labels are missing from every map.',
     talent:'Decoy',effect:'Clear the two nearest wardens from any tile.',
     maps:[
@@ -131,7 +133,7 @@ function view(s){
     hint:'Move one tile by tapping a glowing neighbor. Collect the gold stars and leave at the flag. The green cross restores up to three hearts. Red wardens advance on alternate turns and strike any adjacent square at the end of your action. You can step away, guard, or clear them with a skill. A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect+'\n\nThe exit stays open. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
   if(s.stage==='offer'){
     v.body='Two short crossings with '+who+'. Earn the '+j.prize.toLowerCase()+' and 3 XP. '+j.perk+'.';
-    v.actions=[btn('accept','Go with '+who,true)];return v;
+    v.actions=[btn('accept','Go with '+who,true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
   }
   if(s.stage==='camp'){
     v.body='The first crossing is safe. How will you handle the extra patrol on the way back?';
@@ -144,7 +146,7 @@ function view(s){
   }
   if(s.stage==='return'){
     v.body=j.gift;v.quote=j.prize+' · '+j.perk+'.';
-    v.actions=[btn('finish','Take it home',true)];return v;
+    v.actions=[btn('finish','Take it home',true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
   }
   v.kicker=who+' · Bank '+(s.round+1)+' of 2';
   v.title=s.goals.length?'Find '+s.goals.length+' gold star'+(s.goals.length===1?'':'s'):'Reach the green flag';

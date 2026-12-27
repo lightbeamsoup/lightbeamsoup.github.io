@@ -33,9 +33,9 @@ export const sites={
   }
 };
 export const notes={
-  rune:['Echo rune','Mara’s Arc strikes both targets again for 3 damage after 1.5 seconds.'],
+  rune:['Echo rune','On this route, Mara’s Arc hits both targets again for 3 damage after 1.5s.'],
   heron:['Stone heron','A carved heron points upstream. Three little cuts on its beak match the knocks at the tollhouse.'],
-  chain:['Ferry chain','Every hit Orin blocks with Guard rebounds into the bell clamp.'],
+  chain:['Ferry chain','On this route, every hit Orin blocks with Guard rebounds into the bell clamp.'],
   pennant:['Ferry pennant','Three white knots mean “call the keeper.” A tiny tollhouse is stitched into the hem.'],
   signal:['Pipkin’s signal','Call Pipkin once from the tollhouse route. His next two claws strike the clamp.'],
   crab:['Wind-up crab','The little crab ticks three times. Underneath, in a child’s hand, “Thank you for taking me to school.”']

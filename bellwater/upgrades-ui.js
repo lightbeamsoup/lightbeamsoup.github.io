@@ -1,11 +1,12 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=16';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=16';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=16';
-import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=9';
-import {standards,relics} from './equipment.js';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=17';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=17';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=17';
+import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=17';
+import {standards,signature} from './equipment.js';
+import {gearGuide,crewDetails} from './gear-guide.js?v=17';
 import {studies} from './research.js?v=12';
-import {scouts,odds} from './campaign.js?v=16';
+import {scouts,odds} from './campaign.js?v=17';
 import {priorities,room} from './settlement.js?v=11';
 import {skies} from './weather.js';
 
@@ -16,7 +17,7 @@ const destinations={gear:'Gear',kit:'Tools',research:'Research',chapters:'Chapte
   weekly:'Weekly project',wisp:'Wisp',site:'Marked site',company:'Guild',inventions:'Workshop','bo-floor':'Workshop vote'};
 export function goalLabel(id){
   return destinations[id]||({'ask':'Plan outing',co:'Guild',bo:'Town plan',port:'Trade',scene:'Family',
-    at:'Atlas',rs:'Workbench',train:'Training'})[id.split('-')[0]]||'View';
+    at:'Atlas',rs:'Workbench',train:'Training',gear:'Gear'})[id.split('-')[0]]||'View';
 }
 export function pinControl(item,on,esc){
   const text=on?'Unpin':'Pin to report';
@@ -89,9 +90,9 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const heroes=Object.entries(members).map(([h,p])=>{
       if(!register(s).includes(h))return small(p.name+' · '+(h==='orin'?'Bake the first loaves.':'Ring the second bell.'));
       const r=team[h],rank=thresholds[r.level],choice=p.paths.find(x=>x[0]===r.skill);
-      const signature=Object.entries(relics).find(([key,item])=>item[0]===h&&kit[key])?.[1];
+      const key=signature(s,h),item=key&&gearGuide(s,key);
       return btn('train-'+h,p.name+' · Lv '+r.level+' · '+r.xp+(rank?' / '+rank:'')+' XP',
-        [choice?choice[1]:r.level<2?'Specialty at level 2':'Choose a specialty',signature?.[1]].filter(Boolean).join(' · '));
+        [choice?choice[1]:r.level<2?'Specialty at level 2':'Choose a specialty',item&&item.name+' · '+item.personal].filter(Boolean).join(' · '));
     }).join('');
     const industry=s.car?['kiln','convoy'].map((id,i)=>{
       const preview=industryCombat(s,id);
@@ -107,7 +108,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       pair('Generator head start',a.work/10+' / 42s')+pair('Wisp shock',(4-a.shock)+'–'+(5-a.shock)+' damage')+
       pair('First stall',kit.lining?'Blocked':'Normal'))+
       small('For new battles, before encounter equipment. Resuming a fight keeps the original gear and training.')+
-      btn('gear',standards[kit.standard].name,standards[kit.standard].text,'glow')+
+      btn(s.orin?'gear-kit-'+kit.standard:'gear',standards[kit.standard].name,crewDetails(s,kit.standard).join(' '),'glow')+
       tag('Station sign')+(s.tunnel?small(s.sign?'Recovered on the tunnel expedition.':'The tunnel expedition is complete.'):
         block(scouts.map(p=>pair(p.name,odds(p,s)+'%')).join('')+
           small('14% base, +10 per skill and +6 per luck. A lens, Courier seal and Pip’s Trail reader specialty can help.'))),
@@ -138,8 +139,8 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       groups.map(g=>option(g,g,group)).join('')+'</select></div>';
     function card(item){
       const {id,action,done,ready,name,group}=item,on=pinned.has(id);
-      const state=item.equipped?'In use':done?'✓ Earned':ready?'Ready now':'To unlock';
-      const detail=done?(item.equipped||['Research','Wisp routes','Pair techniques','Atlas'].includes(group)?item.source:''):item.next||item.source;
+      const state=item.equipped?(group==='Workshop patterns'&&!s.car?'Selected for Age II':'In use'):done?'✓ Earned':ready?'Ready now':'To unlock';
+      const detail=done?(item.equipped||['Research','Wisp routes','Pair techniques','Atlas','Signatures','Workshop patterns'].includes(group)?item.source:''):item.next||item.source;
       return '<div class="goalCard" data-pinned="'+on+'">'+
         '<button class="sheetAction goalRow" data-do="'+esc(action)+'" data-ready="'+ready+'" data-done="'+done+'" data-permanent="'+!!item.permanent+'">'+
           '<span class="goalMeta">'+state+' · '+esc(goalLabel(action))+' →</span>'+

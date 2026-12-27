@@ -1,35 +1,35 @@
 import {showMenu} from './menus.js';
 import {toggleGoal} from './goal-pins.js?v=16';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=16';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=17';
 import {devices,studies} from './research.js?v=12';
 import {boroughTool} from './borough.js';
-import {upgradePages} from './upgrades-ui.js?v=16';
+import {upgradePages} from './upgrades-ui.js?v=17';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js';
-import {chroniclePages} from './chronicle-ui.js?v=16';
-import {reportPages} from './report-ui.js?v=16';
+import {chroniclePages} from './chronicle-ui.js?v=17';
+import {reportPages} from './report-ui.js?v=17';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=16';
-import {atlasPages} from './atlas-ui.js?v=16';
+import {companyPages} from './company-ui.js?v=17';
+import {atlasPages} from './atlas-ui.js?v=17';
 import {boroughPages} from './borough-ui.js?v=15';
-import {researchPages} from './research-ui.js?v=16';
-import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=16';
-import {townPages} from './life-ui.js?v=16';
+import {researchPages} from './research-ui.js?v=17';
+import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
+import {townPages} from './life-ui.js?v=17';
 import {paintFamily} from './family-art.js?v=12';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=11';
-import {elapse} from './campaign.js?v=16';
+import {elapse} from './campaign.js?v=17';
 import {homeCalendar} from './clock.js';
 import {standards,outfit} from './equipment.js';
-import {members,roster} from './guild.js?v=9';
+import {members,roster} from './guild.js?v=17';
 import {makeTown} from './town.js?v=12';
 import {actions,summary} from './wisp.js?v=16';
 import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=16';
+} from './board.js?v=17';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -123,25 +123,27 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const standard=outfit(s).standard;
     const list=Object.keys(tools).filter(id=>s.car||!devices[id]||studies[devices[id].study].age===1).map(id=>toolGuide(s,id));
     const owned=list.filter(t=>t.done),missing=list.filter(t=>!t.done);
+    const finds=missing.filter(t=>!devices[t.id]),inventions=missing.filter(t=>devices[t.id]);
+    const missingCard=t=>btn(t.action,t.name,t.effect+' '+t.source);
     const loans=Object.keys(work).filter(k=>boroughTool(s,k)).map(k=>jobsText[k]+' · '+tools[boroughTool(s,k)][0]);
     const patterns=b.patterns.map(id=>tools[id][0]+' · '+matchingJobs(id));
     return cols(heading('Wisp · One slot','Field tools')+
-      small('Equip one tool for new outings. Swap freely. A crew already on the trail keeps what it took.')+
+      small('Choose one tool for new outings. Swap freely. Crews already on the trail keep their gear.')+
       (b.tool?done('Equipped · '+toolLabel(b),toolGuide(s,b.tool).effect)+
         btn('stow','Stow tool',loans.length?'Allow treaty loans on matching jobs.':'Leave the slot empty.','plain'):
         para(loans.length?'Empty slot · Matching loans applied automatically.':'Empty slot · You can lead without a tool.'))+
       (loans.length?small('Treaty loans · '+loans.join(' / ')):'')+
       owned.filter(t=>!t.equipped).map(t=>btn('tool-'+t.id,'Equip '+t.name,t.effect)).join('')+
-      (patterns.length?tag('Patrol patterns')+small(patterns.join(' / '))+
-        small('Always +10 search points for these jobs. Carrying the matching tool still helps on the trail, but adds no further points.'):'')+
       btn('wisp','Plan a Wisp outing','','prime')+
       tag('Separate crew kit')+btn('gear','Gear · '+standards[standard].name,standardEffect[standard]+' Works alongside one field tool.')+
       btn('upgrades','Compare job bonuses','Review search odds with your current kit.','plain'),
-      tag(missing.length?'How to get more tools':'Collection complete')+
-      small('A cache or sentry core marks one site. Further clues can help a crew search it. Lead the follow-up for guaranteed recovery. Tess builds inventions at the workshop.')+
-      (s.car?small('Recovering a familiar tool in Industry teaches its patrol pattern.'):'')+discovery(b)+
-      missing.map(t=>btn(t.action,t.name+' · '+(devices[t.id]?'Workshop':'Marked site'),t.effect+' '+t.source)).join('')+
-      btn('inventions','Visit the workshop','Check required parts and build inventions.','plain'));
+      tag(finds.length?'Tools from marked sites':'All three site tools recovered')+
+      discovery(b)+finds.map(missingCard).join('')+
+      (patterns.length?tag('Permanent patrol patterns')+small(patterns.join(' / '))+
+        small('These jobs keep +10 search points even with an empty slot. The matching tool still helps on the trail. The bonus counts once.'):'')+
+      tag(inventions.length?'Field inventions':'All current inventions built')+
+      inventions.map(missingCard).join('')+
+      btn('inventions','Visit the workshop','Check costs and build field tools with Tess.','plain'));
   }
   function routes(s,b){
     const o=b.routine,teams=crewOptions(s);
@@ -378,6 +380,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(['daily','weekly','wisp','kit','report'].includes(id))return open(id);
     if(id==='town')return desk.close();
     if(id==='guild'||id.startsWith('train-'))return train(id.split('-')[1]);
+    if(id.startsWith('gear-'))return $('gear').dispatchEvent(new CustomEvent('inspect',{detail:id.slice(5)}));
     if(id==='gear'||id==='chapters')return $(id).click();
     if(id==='quiet'){b.quiet=!b.quiet;return change('report')}
     if(id.startsWith('wisp-')||id.startsWith('ask-')){

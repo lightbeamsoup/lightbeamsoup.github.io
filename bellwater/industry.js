@@ -28,14 +28,14 @@ export const verbs={
 };
 // Describe the effect here, before the player can spend town resources.
 export const benefits={
-  seam:['Brace a cut','Sound the rock and trace a rubbing','Carry two more oil'],
-  kiln:['One more hull patch','A flash and an extra valve turn','Three more hull'],
-  gear:['Correct a pour with flux','Guidance at the benches','Extra heat tolerance'],
+  seam:['+1 brace','+1 sounding and a rubbing hint','+2 starting oil'],
+  kiln:['+1 hull patch','+1 flash and +1 valve turn','+3 hull'],
+  gear:['+1 flux to correct a pour','Guidance at the benches','+1 heat tolerance (max +3 total)'],
   yard:['Spare part for the works','Map another household','Cover against ash and flood'],
   apprentice:['Repair a track or set a dial','Let Jo follow a route','Protection against sparks'],
   shift:['Reserve part each shift','See one more weather event','Absorb a shift hazard'],
   pass:['Bridge a gap','See farther through fog','Extra warmth'],
-  convoy:['Repair all three railcars','Preview an extra turn in Hint','Two more hull per car'],
+  convoy:['Repair all three railcars','Preview an extra turn in Hint','+2 hull per car'],
   trial:['A spare for missed limits','See another section of track','An extra safety stop'],
   exchange:['Repair or heat a building','Chart a route or deliver mail','Escort a crossing or market']
 };

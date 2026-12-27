@@ -1,14 +1,14 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades} from './upgrades.js?v=16';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=16';
-import {advice,invitation,news,pauseList} from './guidance.js?v=16';
-import {memories} from './chronicle.js?v=16';
+import {upgrades} from './upgrades.js?v=17';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=17';
+import {advice,invitation,news,pauseList} from './guidance.js?v=17';
+import {memories} from './chronicle.js?v=17';
 import {collectTime,readStats,sources,totals} from './playtime.js';
-import {titles} from './chapters.js?v=16';
+import {titles} from './chapters.js?v=17';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=12';
-import {nameOf,work,lastField} from './board.js?v=16';
+import {nameOf,work,lastField} from './board.js?v=17';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,training,light}=ui;

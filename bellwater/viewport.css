@@ -34,7 +34,11 @@ main {
 footer {margin:5px 4px}
 #tip {font-size:12px}
 #tip:after {content:none}
-@media (min-width:340px) {#gear {display:inline-flex}}
+@media (min-width:320px) {#gear {display:inline-flex}}
+@media (min-width:320px) and (max-width:339px) {
+  header:has(#gear) .where #guild {padding-right:4px}
+  #guild.ready:after {right:-1px;top:5px}
+}
 @media (min-width:760px) {
   #folio,dialog {width:min(720px,92%)}
   #pages .sheetRow {padding:13px 15px}
@@ -238,6 +242,13 @@ footer {margin:5px 4px}
   #results {margin:8px 0;gap:5px}
   #results div {font-size:13px;padding-top:4px}
   #again {gap:4px}
+}
+@media (max-width:360px) and (max-height:600px) {
+  #stage[data-mode=report] #arena {max-height:21dvh}
+  #stage[data-mode=report] #results {margin:4px 0;gap:2px}
+  #stage[data-mode=report] #results div {padding-top:1px}
+  #stage[data-mode=report] #outcome p {margin-block:3px;line-height:1.25}
+  #stage[data-mode=report] #orders {padding-block:5px}
 }
 
 /* Keep both heroes on the shortest cover screens, including browser chrome. */
