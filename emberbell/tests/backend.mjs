@@ -321,3 +321,122 @@ test("upgrading an old D1 save is idempotent across requests, restores and misse
   assert.deepEqual((await call("state",{},player.token)).state,after.state);
   assert.deepEqual(JSON.parse(sql.prepare("SELECT last_dawn_save FROM players").get().last_dawn_save),rest.state);
 });
+
+// Synthetic dispatch generated through ordinary player actions by the pre-coast
+// game in e785f4d. Includes a shelf sale, a named heirloom and a pending tower trip.
+const towerSave = () => JSON.parse(readFileSync(new URL("legacy-tower.json",import.meta.url),"utf8"));
+
+test("a pre-coast open shop stays byte-for-byte unchanged on read even across missed days", async t => {
+  const {call,sql}=fixture();
+  const open={...towerSave(),dawn:0,trips:[],closed:false};
+  t.mock.timers.enable({apis:["Date"],now:open.created});
+  const a=await call("guest");
+  const user=await call("register",login,a.token);
+  sql.prepare("UPDATE players SET revision=47,save=?,previous_save=?").run(JSON.stringify(open),JSON.stringify(a.state));
+  const read=()=>sql.prepare("SELECT * FROM players").get();
+  const original=read();
+  t.mock.timers.tick(28*86400000);
+  const rng=t.mock.method(Math,"random",()=>{throw new Error("Reading a shop must never roll dice")});
+  for (const result of [await call("state",{},user.token),await call("login",login)]) {
+    assert.equal(result.status,200);
+    assert.equal(result.revision,47);
+    assert.deepEqual(result.state,open);
+  }
+  assert.equal(rng.mock.callCount(),0);
+  assert.deepEqual(read(),original);
+});
+
+test("pending pre-coast tower run and shelf stay frozen until midnight and settle once across devices", async t => {
+  const {call,sql}=fixture();
+  const pending=towerSave();
+  t.mock.timers.enable({apis:["Date"],now:pending.dawn-1});
+  const a=await call("guest");
+  const user=await call("register",login,a.token);
+  const raw=JSON.stringify(pending);
+  sql.prepare("UPDATE players SET revision=16,save=?").run(raw);
+  const read=()=>sql.prepare("SELECT * FROM players").get();
+  const original=read();
+  const rng=t.mock.method(Math,"random",()=>.4);
+  const other=await call("login",login);
+  for (const result of [other,await call("state",{},user.token)]) {
+    assert.equal(result.revision,16);
+    assert.deepEqual(result.state,pending);
+  }
+  assert.equal((await call("act",buy(16),user.token)).status,400);
+  assert.deepEqual(read(),original);
+  assert.equal(rng.mock.callCount(),0);
+  t.mock.timers.tick(1);
+  // One transaction must win, even if the two requests race.
+  const attempts=await Promise.all([user,other].map(p=>call("state",{},p.token)));
+  assert.ok(attempts.some(a=>a.status===200));
+  assert.ok(attempts.every(a=>[200,409].includes(a.status)));
+  const first=await call("state",{},other.token);
+  assert.equal(first.revision,17);
+  assert.equal(read().last_dawn_save,raw);
+  assert.equal(read().previous_save,raw);
+  const after=first.state;
+  assert.partialDeepStrictEqual(after,{
+    day:5,cleared:5,closed:false,dawn:0,work:6,banked:2,gold:57,nextId:11,
+    mats:{iron:9,ashwood:8,linen:6,herb:3,cinder:3,silk:4,dew:4,stormglass:1}
+  });
+  assert.deepEqual(after.trips,[]);
+  assert.deepEqual(after.shelf,[]);
+  assert.deepEqual(after.heroes.map(h=>h.xp),[10,8]);
+  assert.deepEqual(after.heroes.map(h=>h.gear),pending.heroes.map(h=>h.gear));
+  assert.deepEqual(after.archive[0],pending.archive[0]);
+  assert.equal(after.archive.length,2);
+  assert.equal(after.archive[1].id,pending.shelf[0].id);
+  const blade=after.items.find(it=>it.id===1);
+  assert.partialDeepStrictEqual(blade,{name:"First Star",rid:8,q:49,wins:5,runs:5,firstWearer:"Asa"});
+  assert.deepEqual(blade.history.slice(0,-1),pending.items[0].history);
+  assert.match(blade.history.at(-1),/Bell Tower · Cleared/);
+  t.mock.timers.tick(86400000*3);
+  assert.equal((await call("act",buy(16),user.token)).status,409);
+  const same=await call("state",{},user.token);
+  assert.deepEqual(same.state,after);
+  assert.equal(same.revision,17);
+  assert.equal(read().last_dawn_save,raw);
+});
+
+test("server enforces coastal inheritance, quality consent and idempotence on old gear", async t => {
+  const {call,sql}=fixture();
+  t.mock.timers.enable({apis:["Date"],now:Date.UTC(2027,0,1,1)});
+  t.mock.method(Math,"random",()=>.4);
+  const {token}=await call("guest");
+  const old=towerSave();
+  old.items[0].q=100;
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(old));
+  let player=await call("state",{},token);
+  const send=(action,revision=player.revision)=>call("act",{action,revision,requestId:crypto.randomUUID()},token);
+  const upgrade={type:"craft",rid:16,from:1,confirmLoss:true};
+  assert.equal((await send(upgrade)).status,400);
+  player=await send({type:"close",trips:[{route:5,heroes:[0,1]}]});
+  assert.equal(player.status,200);
+  t.mock.timers.tick(86400000);
+  player=await call("state",{},token);
+  assert.equal(player.state.cleared,6);
+  for (const forged of [{confirmLoss:false},{confirmLoss:"true"},{enchant:9},{enchant:[8,9]}]) {
+    assert.equal((await send({...upgrade,...forged})).status,400);
+  }
+  assert.deepEqual((await call("state",{},token)).state,player.state);
+  const body={action:{...upgrade,q:100,luck:100,perfect:true},revision:player.revision,requestId:crypto.randomUUID()};
+  const fresh=await call("act",body,token);
+  assert.equal(fresh.status,200,fresh.error);
+  assert.equal(fresh.revision,player.revision+1);
+  const blade=fresh.state.items.find(it=>it.id===1);
+  assert.equal(blade.rid,16);
+  assert.equal(blade.enchant,8);
+  assert.deepEqual(blade.learned,[8]);
+  assert.equal(fresh.state.heroes[0].gear.weapon,blade.id);
+  assert.equal(blade.q,84); // Q100 × 80% + four wins since the prior reforge
+  assert.equal(fresh.state.work,player.state.work-1);
+  assert.equal(fresh.state.mats.stormglass,0);
+  assert.deepEqual((await call("act",body,token)).state,fresh.state);
+  assert.equal((await send({...upgrade,rid:17})).status,409);
+  const off=await send({type:"enchant",id:1,enchant:null},fresh.revision);
+  assert.equal(off.status,200);
+  assert.equal(off.state.items[0].enchant,null);
+  assert.deepEqual(off.state.items[0].learned,[8]);
+  assert.equal(off.state.work,fresh.state.work);
+  assert.deepEqual((await call("state",{},token)).state,off.state);
+});

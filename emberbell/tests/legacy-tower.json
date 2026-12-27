@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "created": 1793663940000,
+  "day": 4,
+  "gold": 51,
+  "work": 3,
+  "workbench": false,
+  "banked": 2,
+  "closed": true,
+  "dawn": 1793923200000,
+  "mats": {
+    "iron": 7,
+    "ashwood": 6,
+    "linen": 4,
+    "herb": 2,
+    "cinder": 1,
+    "silk": 2,
+    "dew": 2,
+    "stormglass": 0
+  },
+  "items": [
+    {
+      "id": 1,
+      "name": "First Star",
+      "rid": 8,
+      "q": 49,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 49,
+        "luck": 2
+      },
+      "runs": 4,
+      "wins": 4,
+      "history": [
+        "Day 1 · Forged Applewood Blade at Emberbell · Normal +0 · Q40",
+        "Day 1 · First carried by Asa",
+        "Day 1 · Asa · Orchard Lane · Cleared",
+        "Day 1 · Asa · Toll Bridge · Cleared",
+        "Day 2 · Reforged Applewood Blade into Coalheart Saber · Normal +0 · Q49",
+        "Day 2 · Asa · Glasswing Wood · Cleared",
+        "Day 3 · Asa · Kiln Tunnels · Cleared"
+      ],
+      "firstWearer": "Asa"
+    },
+    {
+      "id": 3,
+      "name": "",
+      "rid": 9,
+      "q": 47,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 47,
+        "luck": 3
+      },
+      "runs": 2,
+      "wins": 2,
+      "history": [
+        "Day 1 · Forged Finch Bow at Emberbell · Normal +0 · Q40",
+        "Day 1 · First carried by Neri",
+        "Day 1 · Neri · Toll Bridge · Cleared",
+        "Day 3 · Reforged Finch Bow into Firefly Bow · Normal +0 · Q47",
+        "Day 3 · Neri · Kiln Tunnels · Cleared"
+      ],
+      "firstWearer": "Neri"
+    },
+    {
+      "id": 4,
+      "name": "",
+      "rid": 7,
+      "q": 40,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 40,
+        "luck": 2
+      },
+      "runs": 3,
+      "wins": 3,
+      "history": [
+        "Day 1 · Forged Honey Tonic at Emberbell · Normal +0 · Q40",
+        "Day 1 · First carried by Asa",
+        "Day 1 · Asa · Toll Bridge · Cleared",
+        "Day 2 · Asa · Glasswing Wood · Cleared",
+        "Day 3 · Asa · Kiln Tunnels · Cleared"
+      ],
+      "firstWearer": "Asa"
+    },
+    {
+      "id": 5,
+      "name": "",
+      "rid": 2,
+      "q": 45,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 45,
+        "luck": 2
+      },
+      "runs": 1,
+      "wins": 1,
+      "history": [
+        "Day 2 · Forged Hearth Wand at Emberbell · Normal +0 · Q45",
+        "Day 2 · First carried by Neri",
+        "Day 2 · Neri · Glasswing Wood · Cleared"
+      ],
+      "firstWearer": "Neri"
+    },
+    {
+      "id": 6,
+      "name": "",
+      "rid": 3,
+      "q": 45,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 45,
+        "luck": 3
+      },
+      "runs": 1,
+      "wins": 1,
+      "history": [
+        "Day 3 · Forged Smith’s Apron at Emberbell · Normal +0 · Q45",
+        "Day 3 · First carried by Asa",
+        "Day 3 · Asa · Kiln Tunnels · Cleared"
+      ],
+      "firstWearer": "Asa"
+    },
+    {
+      "id": 7,
+      "name": "",
+      "rid": 5,
+      "q": 40,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 40,
+        "luck": 3
+      },
+      "runs": 1,
+      "wins": 1,
+      "history": [
+        "Day 3 · Forged Copper Bell at Emberbell · Normal +0 · Q40",
+        "Day 3 · First carried by Asa",
+        "Day 3 · Asa · Kiln Tunnels · Cleared"
+      ],
+      "firstWearer": "Asa"
+    },
+    {
+      "id": 8,
+      "name": "",
+      "rid": 11,
+      "q": 45,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 45,
+        "luck": 4
+      },
+      "runs": 0,
+      "wins": 0,
+      "history": [
+        "Day 4 · Forged Kiln Plate at Emberbell · Normal +0 · Q45",
+        "Day 4 · First carried by Asa"
+      ],
+      "firstWearer": "Asa"
+    },
+    {
+      "id": 9,
+      "name": "",
+      "rid": 4,
+      "q": 45,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 45,
+        "luck": 4
+      },
+      "runs": 0,
+      "wins": 0,
+      "history": [
+        "Day 4 · Forged Trail Cape at Emberbell · Normal +0 · Q45",
+        "Day 4 · First carried by Neri"
+      ],
+      "firstWearer": "Neri"
+    },
+    {
+      "id": 10,
+      "name": "",
+      "rid": 7,
+      "q": 45,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 45,
+        "luck": 4
+      },
+      "runs": 0,
+      "wins": 0,
+      "history": [
+        "Day 4 · Forged Honey Tonic at Emberbell · Normal +0 · Q45"
+      ]
+    }
+  ],
+  "archive": [
+    {
+      "id": 2,
+      "name": "",
+      "rid": 3,
+      "q": 40,
+      "roll": {
+        "outcome": "Normal",
+        "delta": 0,
+        "base": 40,
+        "luck": 1
+      },
+      "runs": 0,
+      "wins": 0,
+      "history": [
+        "Day 1 · Forged Smith’s Apron at Emberbell · Normal +0 · Q40",
+        "Day 1 · Sold to Mira for 21g"
+      ]
+    }
+  ],
+  "nextId": 11,
+  "shelf": [
+    {
+      "id": 10,
+      "rate": 85
+    }
+  ],
+  "heroes": [
+    {
+      "name": "Asa",
+      "xp": 8,
+      "points": [
+        0,
+        0
+      ],
+      "gear": {
+        "weapon": 1,
+        "coat": 8,
+        "charm": 7,
+        "supply": 4
+      }
+    },
+    {
+      "name": "Neri",
+      "xp": 6,
+      "points": [
+        0,
+        0
+      ],
+      "gear": {
+        "weapon": 3,
+        "coat": 9,
+        "charm": null,
+        "supply": null
+      }
+    }
+  ],
+  "orders": [
+    {
+      "buyer": "Toma",
+      "request": "I have a letter for the woodcutter and a long wet walk.",
+      "rid": 4,
+      "min": 40,
+      "done": false
+    },
+    {
+      "buyer": "Lio",
+      "request": "A sip of something sweet for the night watch?",
+      "rid": 7,
+      "min": 50,
+      "done": false
+    },
+    {
+      "buyer": "Kito",
+      "request": "The spirits in our cellar are getting bold.",
+      "rid": 10,
+      "min": 40,
+      "done": false
+    }
+  ],
+  "refreshed": false,
+  "cleared": 4,
+  "prep": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "trips": [
+    {
+      "route": 4,
+      "heroes": [
+        0,
+        1
+      ],
+      "pick": "iron",
+      "fallback": "stormglass"
+    }
+  ],
+  "report": [
+    "Kiln Tunnels · Cleared · Asa & Neri +2 XP",
+    "Mark · Spark · Guard · Ward · Ignition +3",
+    "Found 3 × Cinder ore, 1 × Moonlit dew",
+    "The old forge breathes again. A thread of molten gold runs all the way to the bellfounder’s cell.",
+    "The rescued bellfounder whispers the Warden’s weakness. Bring Ward or a Lantern charged by Spark.",
+    "Village delivery · 2 × Iron, 2 × Ashwood, 2 × Linen, 1 × Herb",
+    "Work points · 4 daily + 2 banked"
+  ],
+  "skills": {
+    "Smithing": 5,
+    "Tailoring": 4,
+    "Artifice": 1,
+    "Alchemy": 2,
+    "Commerce": 1,
+    "Dismantling": 0
+  },
+  "mastery": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 1,
+    "5": 1,
+    "7": 2,
+    "8": 1,
+    "9": 1,
+    "11": 1
+  },
+  "specialty": {},
+  "used": {
+    "Tailoring": "made",
+    "Alchemy": "made"
+  }
+}

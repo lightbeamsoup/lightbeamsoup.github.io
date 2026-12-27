@@ -1,12 +1,23 @@
 # Emberbell
 
-[Play the first two tiers](https://www.joshcodes.ai/emberbell/). One private shop per login. A guest starts on the first action and can register to keep that same shop. Keep credentials safe. There is no email recovery.
+[Play Emberbell](https://www.joshcodes.ai/emberbell/). The first three tiers are playable through Crown Lighthouse. Clear the Bell Tower to reach the [Stormglass Coast](STORMGLASS.md).
+
+Each login has one private shop. Guest play starts on the first action. Register to keep that shop across devices. Keep credentials safe. There is no email recovery.
 
 ## Run and test
 
 Serve the repository root over HTTP for a visual preview. The production Worker accepts browser requests from the Joshcodes origins only. For local play, use a separate local D1 database, point the frontend endpoint at a local Worker and include the local preview origin only in that development copy. No client build is needed.
 
-With Node 24, run `node emberbell/tests/engine.mjs` and `node emberbell/tests/backend.mjs`. The backend tests use disposable SQLite databases. They exercise account and session flows, stale requests and the dawn boundary. The engine tests include a full first district playthrough.
+Run these commands from the repository root with Node 24.
+
+```sh
+node emberbell/tests/engine.mjs
+node emberbell/tests/coast.mjs
+node emberbell/tests/backend.mjs
+node emberbell/tests/quality-study.mjs
+```
+
+The engine tests play through the first district. The coast suite continues a synthetic pre-update Bell Tower save and tests both branches, inheritance, forge odds and weather. Backend tests use disposable SQLite databases for sessions, stale requests and dawn. The quality study models five crafting strategies across twelve tiers.
 
 ## Production
 
@@ -16,19 +27,22 @@ The Worker stores a revisioned shop snapshot with the preceding action and pre-d
 
 Illustrations and sprite sheets are original generated game art. Interface icons are from Lucide, see assets/lucide-license.txt. The browser loads Lora and Nunito Sans via Google Fonts with system fallbacks.
 
-## Midnight and forge rolls
+## Save compatibility and midnight
 
-Existing closed shops due at 05:00 UTC use the next midnight after that deadline on their next read. The usual revision check guards settlement. Open days wait for the keeper. No inventory reroll or database migration is needed.
+The Tier III release requires no production save reads, writes or migrations. Deploying it does not advance a day, reroll gear or settle pending trips. Existing shops keep their equipment, quality, item histories and dispatch odds. Missing coastal materials and route preparation count as zero. Shops that already cleared the Bell Tower can select Signal Quay on their next open day.
 
-The Worker rolls quality once after validating the craft. Normal variation is uniform across −4 through +6, with a separate chance of +20 or −15. Each liberated route and order filled today adds 1 luck. Critical success starts at 6% and increases by 2 percentage points per luck. Failure starts at 6% and falls by 1 point per luck and craft rank to a 1% minimum. Careful work eliminates critical failures. Reforging protects the previous quality plus the victory bonus, capped at 100. The browser computes odds from the same quote without rolling.
+Existing closed shops due at 05:00 UTC use the next midnight after that deadline on their next read. The usual revision check guards settlement. Open days wait for the keeper.
 
+## Forge rolls
+
+The browser previews the same odds the Worker uses. Only a validated craft rolls quality. Normal variation is uniform from −4 through +6. Critical success adds 20 and critical failure subtracts 15, subject to the tier’s limits. Each liberated route and each order filled today adds 1 luck, up to 8. Critical success starts at 6% and increases by 2 percentage points per luck. Failure starts at 6% and falls by 1 point per luck and craft rank to a 1% minimum. Careful work eliminates critical failures.
 
 ## Workbench and carryover
 
-A shop starts with four daily work points. Up to two unused points carry into the next open day, even after a longer absence. The total is capped at six, or seven after upgrading. Clearing Toll Bridge unlocks the improved workbench in the Forge. The one-time 150 gold purchase increases daily work by one immediately and permanently. Existing saves default to an ordinary bench with no carried points.
+A shop starts with four daily work points. Up to two unused points carry into the next open day, even after a longer absence. The total is capped at six, or seven after upgrading. Clearing Toll Bridge unlocks the improved workbench in the Forge. The one-time 150 gold purchase increases daily work by one immediately and permanently. Saves from before the workbench update default to an ordinary bench with no carried points.
 
-## Reforging and the next district
+## Reforging
 
-Forge → Reforge lists the seven Village-to-Cinderweave paths. Inventory links directly to each upgrade. A Tier II recipe can make a separate piece or reforge a compatible item. Gear on the shelf must be removed first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves identity, wearer, chronicle and win count, replaces the old ability and saves one ingredient.
+Use **Forge → Reforge** or open a piece in Inventory. A durable Tier II or III recipe can make a separate piece or reforge a compatible item. Take listed gear off the shelf first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves the item’s identity, wearer, chronicle and lifetime wins, replaces its primary ability and saves one ingredient.
 
-[Stormglass Coast](STORMGLASS.md) is the Tier III design proposal. The new branches, inheritance rules and quality limits are planned only. Run `node emberbell/tests/quality-study.mjs` for the twelve-tier comparison.
+Village → Cinderweave protects the previous quality plus a victory bonus, capped at 100. After Signal Quay, each of the seven Cinderweave gear patterns branches into Storm and Harbor. A reforge unlocks an inherited enchantment. The new quality floor protects 80% of the old score, rounded, plus up to five victories in the current form. Confirm any possible loss before spending. See the [coast guide](STORMGLASS.md) for all fifteen recipes, party combinations and Q100 odds.

@@ -329,12 +329,12 @@ test('a poor reforge roll cannot erase a weapon’s quality or earned victories'
   assert.equal(saber.wins,3)
   assert.equal(saber.id,blade.id)
 })
-test('all 16 recipes preview costs, power, slot, quote, sales and grades',()=>{
-  assert.equal(recipes.length,16)
-  assert.equal(routes.length,5)
+test('the original 16 recipes preview costs, power, slot, quote, sales and grades',()=>{
+  assert.equal(recipes.filter(r=>r.tier<=2).length,16)
+  assert.equal(routes.length,9)
   assert.equal(branches.flat().length,4)
   assert.deepEqual([39,40,60,80,95].map(grade),['Rough','Standard','Fine','Exceptional','Masterwork'])
-  for(const [rid,r] of recipes.entries()) {
+  for(const [rid,r] of recipes.slice(0,16).entries()) {
     const s=unlocked()
     const q=quote(s,rid,{refine:true,careful:true})
     assert.equal(q.error,'')

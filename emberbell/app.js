@@ -1,4 +1,4 @@
-import * as G from "./game.js?v=4";
+import * as G from "./game.js?v=5";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -39,7 +39,7 @@ const icon = (key, n = 19) =>
   `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg>`;
 const coin = (n) => `<span class="coin"><i></i>${n}</span>`;
 const sprite = (id, portrait = false) =>
-  `<span class="sprite ${portrait ? "face" : "gear"}" style="background-position:${portrait ? (id % 3) * 50 : ((id % 4) * 100) / 3}% ${portrait ? Math.floor(id / 3) * 100 : (Math.floor(id / 4) * 100) / 3}%"></span>`;
+  `<span class="sprite ${portrait ? "face" : id >= 16 ? "gear stormgear" : "gear"}" style="background-position:${portrait ? (id % 3) * 50 : ((id % 4) * 100) / 3}% ${portrait ? Math.floor(id / 3) * 100 : (Math.floor((id % 16) / 4) * 100) / 3}%"></span>`;
 const item = (id) => s.items.find((it) => it.id === id);
 const title = (it) => esc(it.name || R[it.rid].name);
 const heroOf = (it) =>
@@ -129,6 +129,17 @@ async function request(path, body = {}) {
     localStorage.setItem(storageKey, token);
   }
   if (result.state) {
+    if (
+      (s.cleared < 6 && result.state.cleared >= 6) ||
+      result.state.cleared < s.cleared
+    )
+      tier = result.state.cleared >= 6 ? 3 : 1;
+    // Reset stale drafts before rendering the next day. A same-day focus
+    // refresh should leave the displayed trip and its dispatch action in sync.
+    if (s.cleared !== result.state.cleared || s.day !== result.state.day) {
+      region = null;
+      plans = [];
+    }
     s = result.state;
     revision = result.revision;
     name = result.name;
@@ -211,7 +222,6 @@ function load() {
       offline = false;
     },
     () => {
-      plans = [];
       if (
         s.day > old &&
         !s.closed &&
@@ -343,9 +353,11 @@ function render() {
 function banner() {
   let heading = s.closed
     ? "Shop closed"
-    : s.cleared === 5
-      ? "The valley is free"
-      : "The Last Free Shop";
+    : s.cleared === routes.length
+      ? "The beacon shines"
+      : s.cleared >= 5
+        ? "Stormglass Coast"
+        : "The Last Free Shop";
   let text = s.closed
     ? "Dawn is at 00:00 UTC. Next opening · " + when(s.dawn) + "."
     : [
@@ -354,9 +366,13 @@ function banner() {
         "The road is open. Reforge your first weapons and venture into Glasswing Wood.",
         "The apothecary is safe. Find the bellfounder in the abandoned Kiln Tunnels.",
         "The Warden has silenced the bell. Bring light to the tower and free the valley.",
-        "The first seal has shattered. Keep forging as storm clouds gather over the coast.",
+        "The first seal has shattered. Sail to Signal Quay to unlock Stormglass gear.",
+        "Choose Storm or Harbor at the forge. The Drowned Steps lie beyond the quay, veiled in rain.",
+        "The ferry sails again. Gather supplies at the market and find the missing fleet.",
+        "Send both heroes through the storm to relight Crown Lighthouse.",
+        "The second seal is broken. The ships are home, and the Walking Forest stirs beyond the hills.",
       ][s.cleared];
-  return `<div class="banner ${s.closed ? "night" : ""}"><div class="wrap">
+  return `<div class="banner ${s.cleared >= 5 ? "coast" : ""} ${s.closed ? "night" : ""}"><div class="wrap">
     <div class="eyebrow">${icon(s.closed ? "Moon" : "Sun", 20)} Day ${s.day}<b>✦</b> ${s.closed ? "Night" : "Morning"}<i></i></div>
     <h1>${heading}</h1><p>${text}</p>
     ${btn(icon(s.closed ? "BookOpen" : "Swords", 20) + (s.closed ? "View dispatch" : !s.cleared ? "First expedition" : "Plan expedition") + icon("ChevronRight", 17), () => (s.closed ? dispatch() : !s.cleared ? tutorial() : go(4)), "gold")}
@@ -489,47 +505,62 @@ function market(back) {
       Object.entries(M)
         .map(([key, label], i) =>
           row(
-            icon(i < 4 ? "Package" : "Gem"),
-            "<strong>" + label + " × " + s.mats[key] + "</strong>",
-            G.prices[key] && (key !== "dew" || s.cleared >= 3)
+            key === "stormglass" ? sprite(31) : icon(i < 4 ? "Package" : "Gem"),
+            "<strong>" + label + " × " + quantity(key) + "</strong>",
+            G.prices[key] &&
+              s.cleared >= ({ dew: 3, copper: 7, thread: 7 }[key] || 0)
               ? btn(
                   "Buy 1 " + coin(G.prices[key]),
                   () => action({ type: "buy", mat: key }, () => market(back)),
                   "small soft",
                   s.gold < G.prices[key] || s.closed,
                 )
-              : "<small>" + routes[[1, 1, 2, 4][i - 4]].name + "</small>",
+              : "<small>" + routes.find((r) => r.reward[key]).name + "</small>",
           ),
         )
-        .join(""),
+        .join("") +
+      (s.cleared >= 5 && s.cleared < 7
+        ? note(
+            "Find Tide Copper and Sailthread at Signal Quay. Free the Drowned Steps to buy them here.",
+          )
+        : ""),
     back,
   );
 }
-// Only durable Village pieces have Cinderweave successors. Supplies are single use.
-const paths = [0, 1, 2, 3, 4, 5, 6].map((source) => ({
-  source,
-  target: source + 8,
-}));
-const successor = (rid) => paths.find((path) => path.source === rid)?.target;
-const precursor = (rid) => paths.find((path) => path.target === rid)?.source;
+// Each child links to a persistent recipe ID. A name is never a key.
+const targets = (rid) => R.flatMap((r, i) => (r.parent === rid ? [i] : []));
+const precursor = (rid) => R[rid].parent;
 const owned = (rid) => s.items.filter((it) => it.rid === rid);
 const eligible = (rid) => owned(rid).filter((it) => !listed(it));
-const forgeLock = () =>
-  s.cleared < 2 ? "Clear Toll Bridge" : s.closed ? "Return at dawn" : "";
+const threshold = (r) => [0, 0, 2, 6][r.tier];
+const unlocked = (r) => s.cleared >= threshold(r);
+const forgeLock = (r) =>
+  !unlocked(r)
+    ? "Clear " + routes[threshold(r) - 1].name
+    : s.closed
+      ? "Return at dawn"
+      : "";
+const finalRoute = () => Math.min(routes.length - 1, s.cleared);
+const both = () => s.heroes.map((_, i) => i);
+const quantity = (k) => s.mats[k] || 0;
+const inherited = (id) => G.enchantments[id];
 function pathTip(rid) {
-  const target = successor(rid);
-  if (target != null) return "Reforge → " + R[target].name;
+  const next = targets(rid);
+  if (next.length > 1) return "Storm & Harbor paths";
+  if (next.length) return "Reforge → " + R[next[0]].name;
   const source = precursor(rid);
   if (source == null) return "Single use · Cannot reforge";
-  const count = eligible(source).length;
-  return count
-    ? "Reforge · " + count + " available"
-    : "Reforge from " + R[source].name;
+  return R[rid].path + " · From " + R[source].name;
 }
 function forgeTabs() {
   return (
     '<div class="forgeTabs">' +
-    ["I · Village craft", "II · Cinderweave", icon("Anvil", 17) + " Reforge"]
+    [
+      "I · Village",
+      "II · Cinderweave",
+      "III · Stormglass",
+      icon("Anvil", 17) + " Reforge",
+    ]
       .map((label, i) =>
         btn(
           label,
@@ -545,97 +576,125 @@ function forgeTabs() {
   );
 }
 function reforgeList() {
+  const groups = [1, 2];
+  if (s.cleared >= 5) groups.reverse();
   return (
     note(
-      "Choose an existing piece. It keeps its name, history and wearer. Its new ability replaces the old one. Naming is optional.",
+      "Choose a piece to keep its name, wearer and story. Reforging uses one less material. Tier III can also inherit an enchantment.",
     ) +
-    (forgeLock()
-      ? note(forgeLock() + " to reforge. You can preview every path now.")
-      : "") +
-    '<div class="grid">' +
-    [...paths]
-      .sort(
-        (a, b) =>
-          Number(!!eligible(b.source).length) -
-          Number(!!eligible(a.source).length),
-      )
-      .map(({ source, target }) => {
-        const count = eligible(source).length;
-        const status = count
-          ? count + " owned"
-          : owned(source).length
-            ? "On shelf"
-            : "None owned";
-        return btn(
-          `<span class="pair">${sprite(source)}${icon("ArrowRight", 18)}${sprite(target)}</span>
-        <span>${R[source].name}<b>${R[target].name}</b><small>${status} · ${count && !forgeLock() ? "Choose item" : "View path"}</small></span>`,
-          () => pickSource(target),
-          "tile lineage",
+    groups
+      .map((t) => {
+        const selected = R.map((r, i) => i).filter(
+          (i) => R[i].tier === t && targets(i).length,
+        );
+        selected.sort(
+          (a, b) => Number(!!eligible(b).length) - Number(!!eligible(a).length),
+        );
+        return (
+          section(
+            t === 1 ? "Village → Cinderweave" : "Cinderweave → Stormglass",
+          ) +
+          '<div class="grid">' +
+          selected
+            .map((source) => {
+              const ids = targets(source),
+                many = ids.length > 1,
+                count = eligible(source).length;
+              const lock = forgeLock(R[ids[0]]);
+              const targetNames = ids.map((id) => R[id].name).join(" or ");
+              return btn(
+                `<span class="pair">${sprite(source)}${icon("ArrowRight", 16)}${ids.map((id) => sprite(id)).join("")}</span>
+            <span>${R[source].name}<b>${targetNames}</b><small>${count ? count + " available" : owned(source).length ? "On shelf" : "None owned"} · ${lock || (many ? "Compare paths" : "View path")}</small></span>`,
+                () =>
+                  many
+                    ? compareBranches(
+                        source,
+                        count === 1 ? eligible(source)[0] : null,
+                      )
+                    : pickSource(ids[0]),
+                "tile lineage" + (many ? " double" : ""),
+              );
+            })
+            .join("") +
+          "</div>"
         );
       })
-      .join("") +
-    "</div>"
+      .join("")
+  );
+}
+function sourceCard(it, target, fn) {
+  const plan = G.quote(s, target, { from: it.id });
+  return btn(
+    sprite(it.rid) +
+      `<span><b>${title(it)}</b><small>#${it.id} · Q${it.q} · ${heroOf(it)?.name || (listed(it) ? "On shelf" : "Inventory")}</small>
+     <small>${listed(it) ? "View to take off shelf" : "Minimum Q" + plan.floor + (plan.loss ? " · Risk −" + plan.loss : "")}</small></span>` +
+      icon("ChevronRight", 16),
+    () => (listed(it) ? detail(it) : fn()),
+    "tile",
   );
 }
 function pickSource(target, opts = {}, order = null, hero = null) {
-  const source = precursor(target);
-  const items = owned(source);
+  const source = precursor(target),
+    items = owned(source),
+    r = R[target];
+  const lock = forgeLock(r);
   show(
     "Reforge " + R[source].name,
     () =>
-      `<div class="intro">${sprite(target)}<div><h3>${R[target].name}</h3>${note(R[target].effect)}</div></div>` +
+      `<div class="intro">${sprite(target)}<div><h3>${r.name}</h3>${note(r.effect)}</div></div>` +
       note(
-        "Reforging uses the original piece. Its story, name and wearer stay with it. You save one material. No name required.",
+        "Choose the item you want to transform. Its name, wearer and history stay with it.",
       ) +
-      (forgeLock() ? note(forgeLock() + " to reforge.") : "") +
+      (lock ? note(lock + " to reforge.") : "") +
       (items.length
         ? "<h4>Choose your piece</h4>"
         : note("Missing item · " + R[source].name)) +
       items
-        .map((it) => {
-          const plan = G.quote(s, target, { ...opts, from: it.id });
-          return btn(
-            sprite(source) +
-              `<span><b>${title(it)}</b><small>#${it.id} · Q${it.q} · ${heroOf(it)?.name || (listed(it) ? "On shelf" : "Inventory")}</small>
-        <small>${listed(it) ? "View to take off shelf" : "Reforge · Minimum Q" + plan.floor}</small></span>` +
-              icon("ChevronRight", 16),
-            () =>
-              listed(it)
-                ? detail(it)
-                : craft(target, { ...opts, from: it.id }, order, hero),
-            "tile",
-          );
-        })
+        .map((it) =>
+          sourceCard(it, target, () =>
+            craft(target, { ...opts, from: it.id }, order, hero),
+          ),
+        )
         .join("") +
       (!items.length
         ? btn("Craft " + R[source].name, () => craft(source), "soft", s.closed)
         : "") +
       btn(
-        "Craft new " + R[target].name,
-        () => craft(target, { ...opts, from: undefined }, order, hero),
+        "Craft new " + r.name,
+        () =>
+          craft(
+            target,
+            { ...opts, from: undefined, enchant: undefined },
+            order,
+            hero,
+          ),
         "soft",
       ),
   );
 }
 function pathControl(rid, plan, opts, order, hero, update) {
-  const previous = precursor(rid),
-    next = successor(rid);
-  if (next != null)
-    return `<div class="future">${sprite(next)}<div><b>Reforge later → ${R[next].name}</b>
-    <small>${s.cleared < 2 ? "Unlock at Toll Bridge. " : ""}Keep its story, even without a custom name.</small></div></div>`;
+  const r = R[rid],
+    previous = r.parent;
   if (previous == null) return "";
   const source = opts.from && item(opts.from);
   const choose = () =>
-    pickSource(rid, { ...opts, from: undefined, name: undefined }, order, hero);
+    pickSource(
+      rid,
+      { ...opts, from: undefined, name: undefined, enchant: undefined },
+      order,
+      hero,
+    );
   const pick = eligible(previous);
   const start = () =>
     pick.length === 1 && owned(previous).length === 1
-      ? update({ from: pick[0].id, name: undefined })
+      ? update({ from: pick[0].id, name: undefined, enchant: undefined })
       : choose();
   const buttons = row(
     btn(
       "Craft new",
-      () => !source || update({ from: undefined, name: undefined }),
+      () =>
+        !source ||
+        update({ from: undefined, name: undefined, enchant: undefined }),
       source ? "soft" : "",
     ),
     btn(
@@ -650,97 +709,357 @@ function pathControl(rid, plan, opts, order, hero, update) {
     return (
       buttons +
       note(
-        "Makes a separate item. " +
-          (pick.length
-            ? "Reforge your " +
-              R[previous].name +
-              " to save one material and keep its history."
-            : "Reforge from " +
-              R[previous].name +
-              " instead once you have one available."),
+        "Creates a separate item. Reforge from " +
+          R[previous].name +
+          (r.tier === 3
+            ? " to inherit " + inherited(previous).name + "."
+            : " to save one material and keep its story."),
       )
     );
-  const saved = Object.keys(R[rid].cost).find(
-    (m) => R[rid].cost[m] > (plan.cost[m] || 0),
+  const saved = Object.keys(r.cost).find(
+    (m) => r.cost[m] > (plan.cost[m] || 0),
   );
   const worn = heroOf(source);
   return (
     buttons +
     `<div class="sourceBox">
     <div class="intro">${sprite(previous)}<div><b>${title(source)} · #${source.id}</b>
-    <small>${source.name ? R[previous].name+" · " : ""}Q${source.q} · ${source.wins} ${source.wins === 1 ? "win" : "wins"}${worn ? " · " + worn.name : ""}</small></div>
-    ${btn("Change", choose, "text")}</div>
+    <small>${source.name ? R[previous].name + " · " : ""}Q${source.q} · ${r.tier === 3 ? G.formWins(source) + " wins in this form" : source.wins + " wins"}${worn ? " · " + worn.name : ""}</small></div>
+    ${pick.length > 1 ? btn("Change", choose, "text") : ""}</div>
     <strong>Minimum Q${plan.floor} · Save 1 ${M[saved]}</strong>
-    ${note("The new ability replaces the old one. Your piece keeps its story and wearer. Wins add +2 quality each, up to +10.")}
+    ${note(r.tier === 3 ? "Keeps its name, history and wearer. Protects 80% of quality, rounded, plus 1 per win in this form (up to 5)." : "The new ability replaces the old one. Each win protects 2 extra quality, up to 10.")}
   </div>`
   );
 }
+function futureControl(rid, back) {
+  const ids = targets(rid);
+  if (!ids.length) return "";
+  if (ids.length > 1)
+    return btn(
+      icon("Anvil", 16) + " Preview Storm & Harbor",
+      () => compareBranches(rid, null, null, null, back),
+      "small soft",
+    );
+  return `<div class="future">${sprite(ids[0])}<div><b>Reforge later → ${R[ids[0]].name}</b>
+    <small>${s.cleared < 2 ? "Unlock at Toll Bridge. " : ""}Keep its story, even without a custom name.</small></div></div>`;
+}
 function reforgeLink(it) {
-  const target = successor(it.rid);
-  if (target == null) return "";
-  const block = listed(it) ? "Remove from shelf" : forgeLock();
+  const ids = targets(it.rid);
+  if (!ids.length) return "";
+  const block = listed(it) ? "Remove from shelf" : forgeLock(R[ids[0]]);
+  const many = ids.length > 1;
   return btn(
     icon("Anvil", 17) +
       "<span>Reforge → " +
-      R[target].name +
+      (many ? "Storm or Harbor" : R[ids[0]].name) +
       (block ? "<small>" + block + "</small>" : "") +
       "</span>",
-    () => craft(target, { from: it.id }),
+    () => (many ? compareBranches(it.rid, it) : craft(ids[0], { from: it.id })),
     "reforgeLink soft",
     !!block,
   );
 }
 function inventoryTile(it) {
   const main = tile(it, () => detail(it));
-  if (archived || successor(it.rid) == null) return main;
+  if (archived || !targets(it.rid).length) return main;
   return (
     '<article class="paper piece">' + main + reforgeLink(it) + "</article>"
   );
 }
-
 function forge() {
+  const labels = [
+    "",
+    "Village gear can be reforged after Toll Bridge. Names are optional.",
+    "Craft a new piece or reforge Village gear. Equipped items stay equipped.",
+    "Choose a path. Reforged pieces can carry one enchantment. New pieces start with an empty slot.",
+  ];
+  const recipes = R.map((r, id) => id).filter((id) => R[id].tier === tier);
+  const first = R[recipes[0]];
   return (
     section(
       "The forge",
       btn(icon("Sparkles", 16) + " Skills", skills, "small soft"),
     ) +
     bench() +
-    `<div class="paper tray">${Object.entries(s.mats)
-      .filter(([, n], i) => n || i < 4 || (s.cleared >= 2 && i < 7))
-      .map(([m, n]) => `<span>${M[m]} <b>${n}</b></span>`)
+    `<div class="paper tray">${Object.entries(M)
+      .filter(
+        ([k], i) =>
+          quantity(k) ||
+          i < 4 ||
+          (s.cleared >= 2 && i < 7) ||
+          s.cleared >= 5 ||
+          tier === 3,
+      )
+      .map(([k, label]) => `<span>${label} <b>${quantity(k)}</b></span>`)
       .join(
         "",
       )}${btn(icon("ShoppingBasket") + " Materials", () => market(), "small")}</div>` +
     forgeTabs() +
-    (tier === 3
+    (tier === 4
       ? reforgeList()
-      : (tier === 2
-          ? note(
-              s.cleared < 2
-                ? "Clear Toll Bridge to unlock these patterns."
-                : "Craft a new item or reforge one you own. Equipped gear stays equipped.",
-            )
-          : note(
-              "Village gear can be reforged after Toll Bridge. A custom name is optional.",
-            )) +
-        '<div class="grid">' +
-        R.map((r, rid) =>
-          r.tier !== tier
-            ? ""
-            : btn(
-                sprite(rid) +
-                  `<span><b>${r.name}</b><small>${materials(r.cost)}</small><small class="pathTip">${pathTip(rid)}</small></span>` +
-                  icon(
-                    r.tier === 2 && s.cleared < 2 ? "Lock" : "ChevronRight",
-                    17,
-                  ),
-                () => craft(rid),
-                "tile recipe",
-              ),
-        ).join("") +
-        "</div>")
+      : note(
+          !unlocked(first)
+            ? forgeLock(first) + " to unlock these patterns. Preview them now."
+            : labels[tier],
+        ) +
+        (tier === 3
+          ? stormCatalog()
+          : '<div class="grid">' +
+            recipes
+              .map((rid) => {
+                const r = R[rid];
+                return btn(
+                  sprite(rid) +
+                    `<span><b>${r.name}</b><small>${materials(r.cost)}</small><small class="pathTip">${pathTip(rid)}</small></span>` +
+                    icon(!unlocked(r) ? "Lock" : "ChevronRight", 17),
+                  () => craft(rid),
+                  "tile recipe",
+                );
+              })
+              .join("") +
+            "</div>"))
   );
 }
+function stormCatalog() {
+  const families = R.map((r, i) => i).filter(
+    (id) => R[id].tier === 2 && targets(id).length,
+  );
+  const tea = R.findIndex((r) => r.tier === 3 && r.slot === "supply");
+  return (
+    '<div class="families">' +
+    families
+      .map((parent) => {
+        const pick = eligible(parent);
+        return `<article class="paper family">
+      ${row(sprite(parent), "<div><h3>" + R[parent].name + "</h3><small>Inherits " + inherited(parent).name + "</small></div>")}
+      <div class="twins">${targets(parent)
+        .map((id) =>
+          btn(
+            sprite(id) + `<span>${R[id].path}<b>${R[id].name}</b></span>`,
+            () => craft(id),
+            "path " + R[id].path,
+          ),
+        )
+        .join("")}</div>
+      ${btn("Compare paths" + (pick.length ? " · " + pick.length + " owned" : ""), () => compareBranches(parent, pick.length === 1 ? pick[0] : null), "soft wide small")}
+    </article>`;
+      })
+      .join("") +
+    btn(
+      sprite(tea) +
+        "<span><b>" +
+        R[tea].name +
+        "</b><small>" +
+        R[tea].effect +
+        "</small></span>",
+      () => craft(tea),
+      "tile recipe",
+    ) +
+    "</div>"
+  );
+}
+
+function compareContext(source, hero = null, route = null) {
+  const wearer = source && heroOf(source);
+  const index = wearer ? s.heroes.indexOf(wearer) : (hero ?? 0);
+  const plan = plans.find((p) => p.heroes.includes(index));
+  return { hero: index, route: route ?? plan?.route ?? finalRoute(), wearer };
+}
+function comparisonOptions(ctx) {
+  const option = (value, label, chosen) =>
+    `<option value="${value}" ${chosen === value ? "selected" : ""}>${label}</option>`;
+  return `<div class="testFit">
+    <label>Try on<select id="tryHero" ${ctx.wearer ? "disabled" : ""}>${s.heroes.map((h, i) => option(i, h.name, ctx.hero)).join("")}</select></label>
+    <label>Route<select id="tryRoute">${routes
+      .slice(0, finalRoute() + 1)
+      .map((r, i) => option(i, r.name, ctx.route))
+      .join("")}</select></label>
+    </div>`;
+}
+function wirePreview(redraw) {
+  const who = modal.querySelector("#tryHero"),
+    where = modal.querySelector("#tryRoute");
+  if (who && where)
+    who.onchange = where.onchange = () => redraw(+who.value, +where.value);
+}
+function showPower(rid, opts, ctx, full = false) {
+  if (s.cleared < 5) return "";
+  const trip = { route: ctx.route, heroes: both() };
+  const { before, low, high } = G.previewCraft(s, rid, opts, trip, ctx.hero);
+  const effectList = (p) => p.effects?.join(" · ") || "No additional effects";
+  return `<div class="forecast"><b>${span(low.power, high.power)} / ${low.target} power</b> ${span(low.chance, high.chance)}% success
+    <small>${low.weather === high.weather ? low.weather : low.weather + " or " + high.weather} · Now ${before.power} power (${before.chance}%)</small>
+    ${full ? `<details><summary>Compare effects</summary>${note("Now · " + esc(effectList(before)))}${note("After · " + esc(effectList(low)))}${effectList(low) !== effectList(high) ? note("Best roll · " + esc(effectList(high))) : ""}</details>` : ""}</div>`;
+}
+function compareBranches(
+  parent,
+  source = null,
+  hero = null,
+  route = null,
+  back = null,
+) {
+  const ctx = compareContext(source, hero, route),
+    ids = targets(parent);
+  const opts = source ? { from: source.id } : {};
+  const enchant = inherited(parent);
+  show(
+    "Choose a path",
+    () =>
+      row(
+        sprite(parent),
+        "<div><h3>" +
+          (source ? title(source) : R[parent].name) +
+          "</h3>" +
+          note(
+            source
+              ? "#" +
+                  source.id +
+                  " · Q" +
+                  source.q +
+                  " · " +
+                  (ctx.wearer?.name || "Inventory")
+              : "Previewing fresh crafts",
+          ) +
+          "</div>",
+      ) +
+      (source
+        ? inheritanceNote(enchant)
+        : note(
+            "Reforge a " +
+              R[parent].name +
+              " to inherit " +
+              enchant.name +
+              ". A fresh piece has no enchantment.",
+          )) +
+      (s.cleared >= 5
+        ? comparisonOptions(ctx)
+        : note("Clear Signal Quay to unlock both paths.")) +
+      '<div class="branchPair">' +
+      ids
+        .map((rid) => {
+          const r = R[rid],
+            plan = G.quote(s, rid, opts);
+          return btn(
+            `<span class="routeLabel">${icon(r.path === "Storm" ? "Zap" : "Compass", 16)} ${r.path}</span>${sprite(rid)}
+        <b>${r.name}</b><span>${r.effect}</span>
+        ${showPower(rid, opts, ctx)}
+        <small>${materials(plan.cost)}</small>
+        <small class="${plan.loss ? "red" : ""}">Q${span(plan.min, plan.max)}${plan.loss ? " · Risk −" + plan.loss : ""}</small>
+        <strong>Preview ›</strong>`,
+            () => craft(rid, { ...opts }, null, null, ctx),
+            "path " + r.path,
+          );
+        })
+        .join("") +
+      "</div>" +
+      (s.cleared >= 5
+        ? note(
+            "Preview with both heroes together. Selecting a path opens the recipe. No work is spent here.",
+          )
+        : "") +
+      (owned(parent).length
+        ? "<h4>Reforge an existing piece</h4>" +
+          owned(parent)
+            .map((it) =>
+              sourceCard(it, ids[0], () =>
+                compareBranches(parent, it, ctx.hero, ctx.route, back),
+              ),
+            )
+            .join("")
+        : "") +
+      (source
+        ? btn(
+            "Compare fresh crafts",
+            () => compareBranches(parent, null, ctx.hero, ctx.route, back),
+            "soft",
+          )
+        : ""),
+    back,
+  );
+  wirePreview((h, r) => compareBranches(parent, source, h, r, back));
+}
+function inheritanceNote(e) {
+  return `<div class="keepsake">${icon("Gem", 19)}<div><b>${e.name}</b>${note(e.effect)}</div></div>`;
+}
+function enchantOptions(known, selected, change, active = true) {
+  return known
+    .map((id) => {
+      const e = inherited(id),
+        on = id === selected;
+      return (
+        inheritanceNote(e) +
+        (active
+          ? btn(
+              on ? "Active · Leave slot empty" : "Activate " + e.name,
+              () => change(on ? null : id),
+              "small " + (on ? "soft" : ""),
+            )
+          : "")
+      );
+    })
+    .join("");
+}
+function enchantPanel(it, active) {
+  if (R[it.rid].tier !== 3 || R[it.rid].slot === "supply") return "";
+  const change = (enchant) =>
+    action({ type: "enchant", id: it.id, enchant }, () => detail(item(it.id)));
+  return (
+    "<h4>Inheritance · " +
+    (it.enchant != null ? "Active" : "Empty slot") +
+    "</h4>" +
+    (it.learned?.length
+      ? enchantOptions(it.learned, it.enchant, change, active)
+      : note(
+          "Forged from scratch. Only reforged heirlooms carry an enchantment from a previous form.",
+        ))
+  );
+}
+function coastForecast(rid, plan) {
+  const r = R[rid];
+  const chance = (n) => Number(n.toFixed(2)) + "%";
+  return `<div class="intro">${sprite(rid)}<div><h3>${r.name}</h3><small>${r.path || "Coastal"} · ${r.slot} · Base Q${plan.nominal}</small>
+    <div class="tags">${r.power ? tag("+" + span(power({ rid, q: plan.min }), power({ rid, q: plan.max })) + " power") : ""}${coin(span(price(s, { rid, q: plan.min }), price(s, { rid, q: plan.max })))}</div></div></div>${note(r.effect)}
+    <details class="odds tide"><summary><span>Quality ${span(plan.min, plan.max)}</span> · Luck ${plan.luck}<small>${chance(plan.crit - plan.perfect)} critical · ${plan.fail}% failure · ${chance(plan.perfect)} perfect</small></summary>
+    ${note("Normal · " + chance(100 - plan.crit - plan.fail) + " at Q" + span(plan.normalMin, plan.normalMax))}
+    ${plan.fail ? note("Critical failure · " + chance(plan.fail) + " at Q" + plan.failureQ) : ""}
+    ${note("Critical success · " + chance(plan.crit - plan.perfect) + " at Q" + plan.critQ)}
+    ${note("Perfect · " + chance(plan.perfect) + " at Q100. Requires rank 5, three prior makes, careful work, refinement and base Q95+. One in ten qualifying critical successes is perfect.")}
+    ${note("Ordinary rolls start at Q88 or lower and peak at Q94. Victory protection is applied after the roll.")}
+    </details>`;
+}
+function tryCraft(rid, opts, order, hero, ctx) {
+  const from = opts.from && item(opts.from);
+  const q = G.quote(s, rid, opts);
+  const commit = () => {
+    const id = opts.from || s.nextId;
+    action(
+      { type: "craft", rid, ...opts, ...(q.loss ? { confirmLoss: true } : {}) },
+      () => detail(item(id), hero),
+    );
+  };
+  if (!q.loss) return commit();
+  const back = () => craft(rid, opts, order, hero, ctx);
+  const saved = Object.keys(R[rid].cost).find(
+    (k) => R[rid].cost[k] > (q.cost[k] || 0),
+  );
+  const wearer = heroOf(from);
+  show(
+    "Confirm quality risk",
+    () => `<div class="intro">${sprite(from.rid)}${icon("ArrowRight")}${sprite(rid)}</div>
+    <h3>${title(from)} → ${R[rid].name}</h3>
+    <div class="risk"><strong>Q${from.q} → Q${span(q.min, q.max)}</strong>
+    ${note("This reforge could lose " + q.loss + " quality. It cannot be undone. Your story and lifetime wins stay with this piece.")}
+    ${note("Normal Q" + span(q.normalMin, q.normalMax) + " · Critical Q" + q.critQ + (q.perfect ? " · Perfect Q100" : "") + (q.fail ? " · Failure Q" + q.failureQ : ""))}</div>
+    ${note((opts.name?.trim() && opts.name.trim() !== from.name ? "Renamed to " + esc(opts.name.trim()) + ". " : "") + (wearer ? "Stays equipped on " + wearer.name + ". " : "Stays in inventory. ") + (q.enchant == null ? "Enchantment inactive." : "Inherits " + inherited(q.enchant).name + "."))}
+    ${note(materials(q.cost) + " · Save 1 " + M[saved])}
+    ${row(tag("+" + span(power({ rid, q: q.min }), power({ rid, q: q.max })) + " power"), tag(q.work + " work" + (q.gold ? " + " + q.gold + " gold" : "")))}
+    <h4>${routes[ctx.route].name} · ${s.heroes[ctx.hero].name} with party</h4>
+    ${showPower(rid, opts, ctx, true)}
+    ${btn("Accept risk & reforge", commit)}${btn("Keep original", back, "soft")}`,
+    back,
+  );
+}
+
 const span = (lo, hi) => (lo === hi ? String(lo) : lo + "–" + hi);
 function forecast(rid, plan) {
   const r = R[rid];
@@ -757,7 +1076,7 @@ function forecast(rid, plan) {
     </summary>
     <div class="oddsbar" aria-hidden="true"><i style="width:${plan.fail}%"></i><i style="width:${plan.crit}%"></i></div>
     ${note("Normal " + (100 - plan.crit - plan.fail) + "% · −4 to +6. Critical success adds 20. Critical failure subtracts 15. Careful work prevents critical failures.")}
-    ${note("Each freed route and each order filled today adds 1 luck. Each point adds 2% to critical success and reduces failure by 1 percentage point.")}
+    ${note("Each freed route and each order filled today adds 1 luck, up to 8. Each point adds 2% to critical success and reduces failure by 1 percentage point.")}
     ${plan.floor > 1 ? note("Protected heirloom · Minimum Q" + plan.floor) : ""}
     </details>`;
 }
@@ -784,6 +1103,12 @@ function orderOdds(o, plan) {
 function forgeResult(it) {
   if (!it.roll) return "";
   const { outcome, delta, base, luck } = it.roll;
+  if (outcome === "Perfect")
+    return (
+      '<div class="odds"><strong class="learned">Perfect · Q100</strong> · Luck ' +
+      luck +
+      "</div>"
+    );
   const adjustment = (delta < 0 ? "−" : "+") + Math.abs(delta);
   const limit =
     it.q === base + delta
@@ -794,20 +1119,45 @@ function forgeResult(it) {
   return `<div class="odds"><strong class="${delta < 0 ? "red" : "learned"}">${outcome} ${adjustment}</strong> · Luck ${luck}
     <small>Base Q${base} → Q${it.q}${limit}</small></div>`;
 }
-function craft(rid, opts = {}, order = null, hero = null) {
+function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
   const r = R[rid],
     q = G.quote(s, rid, opts),
     from = opts.from && item(opts.from);
-  const update = (change) => craft(rid, { ...opts, ...change }, order, hero);
+  const ctx = compareContext(
+    from,
+    previousCtx?.hero ?? hero,
+    previousCtx?.route,
+  );
+  const redraw = (next, compare = ctx) => {
+    const top = modal.scrollTop,
+      open = modal.querySelector(".odds")?.open;
+    craft(rid, next, order, hero, compare);
+    if (open) modal.querySelector(".odds").open = true;
+    if (next.from === opts.from) modal.scrollTop = top;
+  };
+  const update = (change) => redraw({ ...opts, ...change });
   show(
     from ? "Reforge" : "Craft item",
     () =>
       (precursor(rid) != null
         ? pathControl(rid, q, opts, order, hero, update)
         : "") +
-      forecast(rid, q) +
-      (successor(rid) != null
-        ? pathControl(rid, q, opts, order, hero, update)
+      (r.tier === 3 ? coastForecast(rid, q) : forecast(rid, q)) +
+      futureControl(rid, () => update({})) +
+      (q.loss
+        ? '<div class="risk"><b>Q' +
+          from.q +
+          " → Q" +
+          span(q.min, q.max) +
+          "</b> · Could lose " +
+          q.loss +
+          " quality</div>"
+        : "") +
+      (q.learned?.length
+        ? "<h4>Inheritance · " +
+          (q.enchant == null ? "Empty slot" : "Active") +
+          "</h4>" +
+          enchantOptions(q.learned, q.enchant, (enchant) => update({ enchant }))
         : "") +
       row(
         tag("Tier " + r.tier),
@@ -822,7 +1172,7 @@ function craft(rid, opts = {}, order = null, hero = null) {
       Object.entries(q.cost)
         .map(([k, n]) =>
           tag(
-            `<b class="${n > s.mats[k] ? "red" : ""}">${M[k]} ${s.mats[k]}/${n}</b>`,
+            `<b class="${n > quantity(k) ? "red" : ""}">${M[k]} ${quantity(k)}/${n}</b>`,
           ),
         )
         .join("") +
@@ -840,6 +1190,11 @@ function craft(rid, opts = {}, order = null, hero = null) {
           )
         : "") +
       (q.refund ? note("Specialty returns 1 " + M[q.refund]) : "") +
+      (r.tier === 3 && s.cleared >= 5
+        ? "<h4>Party preview · both heroes</h4>" +
+          comparisonOptions(ctx) +
+          showPower(rid, opts, ctx, true)
+        : "") +
       (order !== null ? orderOdds(s.orders[order], q) : "") +
       (r.slot === "supply"
         ? ""
@@ -847,19 +1202,20 @@ function craft(rid, opts = {}, order = null, hero = null) {
         <input id="craftName" maxlength="24" autocomplete="off" placeholder="${r.name}" value="${esc(opts.name ?? from?.name ?? "")}"></label>`) +
       (q.error ? note(q.error) : "") +
       btn(
-        (from ? "Reforge" : "Craft") +
+        (q.loss ? "Review risk" : from ? "Reforge" : "Craft") +
           " · " +
           q.work +
           " work" +
           (q.gold ? " + 8 gold" : ""),
-        () => {
-          const id = opts.from || s.nextId;
-          action({ type: "craft", rid, ...opts }, () => detail(item(id), hero));
-        },
+        () => tryCraft(rid, opts, order, hero, ctx),
         "wide commitCraft",
         !!q.error,
       ),
+    r.path
+      ? () => compareBranches(r.parent, from || null, ctx.hero, ctx.route)
+      : null,
   );
+  wirePreview((h, r) => redraw(opts, compareContext(from, h, r)));
   const field = modal.querySelector("#craftName");
   if (field)
     field.oninput = () => {
@@ -870,7 +1226,7 @@ function tile(it, fn, extra = icon("ChevronRight", 17)) {
   const status = heroOf(it)?.name || (listed(it) ? "On shelf" : "");
   return btn(
     sprite(it.rid) +
-      `<span><b>${title(it)}</b><small>${it.name ? R[it.rid].name + " · " : ""}${grade(it.q)} · Q${it.q} ${status ? " · " + status : ""}</small></span>` +
+      `<span><b>${title(it)}</b><small>${it.name ? R[it.rid].name + " · " : ""}${grade(it.q)} · Q${it.q} ${status ? " · " + status : ""}</small>${it.enchant != null ? '<small class="learned">✦ ' + inherited(it.enchant).name + "</small>" : ""}</span>` +
       extra,
     fn,
     "tile",
@@ -900,6 +1256,7 @@ function detail(it, hero = null) {
         : "") +
       (item(id) ? reforgeLink(it) : "") +
       forgeResult(it) +
+      enchantPanel(it, active && !listed(it)) +
       (active
         ? `<div class="stack">
     ${s.orders.map((o, i) => (!o.done && matches(it, o) ? btn("Sell to " + o.buyer + " " + coin(price(s, it, 140)), () => sell(it, i)) : "")).join("")}
@@ -924,7 +1281,10 @@ function detail(it, hero = null) {
         it.runs +
           (it.runs === 1 ? " expedition · " : " expeditions · ") +
           it.wins +
-          (it.wins === 1 ? " victory" : " victories"),
+          (it.wins === 1 ? " victory" : " victories") +
+          (R[it.rid].tier > 1 && slot !== "supply"
+            ? " · " + G.formWins(it) + " in this form"
+            : ""),
       ) +
       it.history.map((t) => '<div class="event">' + esc(t) + "</div>").join(""),
   );
@@ -1074,7 +1434,7 @@ function pickGear(i, slot) {
       s.heroes[i].name +
       "</h4>" +
       R.map((r, id) =>
-        r.slot === slot && (id < 8 || s.cleared >= 2)
+        r.slot === slot && unlocked(r)
           ? btn(sprite(id) + r.name, () => craft(id, {}, null, i), "tile")
           : "",
       ).join(""),
@@ -1135,6 +1495,14 @@ function rewards(trip) {
       tag(p.power + " / " + p.target + " power"),
       tag(p.error ? "Unavailable" : p.chance + "% success"),
     ) +
+    (trip.route >= 5 || p.weather === "Rain" || p.clearwater
+      ? row(
+          weatherBadge(p.forecast),
+          p.weather === p.forecast
+            ? "<small>Route forecast</small>"
+            : "<b>Changed to " + p.weather + "</b>",
+        )
+      : "") +
     (p.effects.length
       ? '<div class="tags">' + p.effects.map(tag).join("") + "</div>"
       : "") +
@@ -1172,89 +1540,169 @@ function report() {
   show(
     "Field report",
     () =>
-      '<div class="view"></div>' +
+      '<div class="view ' +
+      (s.report.some((line) => line.startsWith("Weather ·"))
+        ? "coastView"
+        : "") +
+      '"></div>' +
       s.report.map((t) => `<div class="event">${esc(t)}</div>`).join("") +
       (s.cleared === 1 && s.day === 1
         ? note(
             "Tip · A blade and a bow give Asa and Neri enough power for Toll Bridge. Equip both before you close.",
           )
         : "") +
+      (s.cleared === 6
+        ? btn("See Stormglass recipes", () => {
+            tier = 3;
+            go(1);
+          })
+        : "") +
       btn("Visit party", () => go(3)) +
       btn("Back to shop", () => go(0), "soft"),
   );
 }
-function mapPage() {
-  const gate = Math.min(4, s.cleared);
-  if (!plans.length)
-    plans = [{ route: gate, heroes: s.heroes.map((_, i) => i) }];
+let region = null;
+function routeInfo(i) {
+  const r = routes[i];
+  const locked = i > s.cleared;
+  show(
+    r.name,
+    () =>
+      (r.weather ? '<div class="view coastView"></div>' : "") +
+      row(tag(r.target + " power"), r.weather ? weatherBadge(r.weather) : "") +
+      note("Clear · " + materials(r.reward)) +
+      (i === 4 || i === 8
+        ? note("Both adventurers must travel together.")
+        : "") +
+      (i < s.cleared ? note(r.first) : "") +
+      (locked
+        ? note("Clear " + routes[i - 1].name + " first.")
+        : s.closed
+          ? ""
+          : !s.cleared
+            ? btn("First expedition", tutorial)
+            : btn("Choose route", () => {
+                hide();
+                plans = [{ heroes: both(), route: i }];
+                render();
+                game
+                  .querySelector(".duo")
+                  ?.scrollIntoView({ block: "nearest" });
+              })),
+  );
+}
+function weatherBadge(weather) {
+  return `<span class="sky ${weather}">${icon(weather === "Rain" ? "Cloud" : "Sun", 16)} ${weather}</span>`;
+}
+function coastScene() {
   return (
-    section("The valley", tag(s.cleared + " / 5 free")) +
-    '<div class="view landscape"></div><div class="routes">' +
-    routes
-      .map((r, i) =>
+    '<div class="view coastView chart">' +
+    [
+      [15, 48],
+      [46, 62],
+      [90, 43],
+      [68, 19],
+    ]
+      .map(([x, y], n) => {
+        const i = n + 5;
+        return `<div style="left:${x}%;top:${y}%">${btn(String(n + 1), () => routeInfo(i), "pin " + (i < s.cleared ? "won" : i > s.cleared ? "locked" : "next"), false, routes[i].name + " details")}</div>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function mapPage() {
+  const gate = finalRoute();
+  const coast = region ?? gate >= 5;
+  if (!plans.length) plans = [{ route: gate, heroes: both() }];
+  return (
+    section("Expeditions", tag(s.cleared + " / " + routes.length + " free")) +
+    row(
+      ...["The valley", "Stormglass Coast"].map((name, i) =>
         btn(
-          icon(i < s.cleared ? "CircleCheck" : i > gate ? "Lock" : "Flag", 16) +
-            r.name,
-          () =>
-            show(
-              r.name,
-              () =>
-                note("Target · " + r.target + " power") +
-                note("Clear · " + materials(r.reward)) +
-                note(r.first) +
-                (i > gate
-                  ? note("Clear " + routes[i - 1].name + " first.")
-                  : s.closed
-                    ? ""
-                    : btn("Choose route", () => {
-                        hide();
-                        plans = [
-                          { heroes: s.heroes.map((_, j) => j), route: i },
-                        ];
-                        render();
-                      })),
-            ),
-          "soft small",
+          name,
+          () => {
+            region = !!i;
+            render();
+          },
+          !!i === coast ? "" : "soft",
         ),
-      )
+      ),
+    ) +
+    (coast ? coastScene() : '<div class="view landscape gap"></div>') +
+    (coast && gate < 5
+      ? note("Preview · Free the Bell Tower to reach Signal Quay.")
+      : "") +
+    '<div class="routes ' +
+    (coast ? "coastRoutes" : "") +
+    '">' +
+    routes
+      .map((r, i) => {
+        const coastal = i >= 5;
+        if (coast !== coastal) return "";
+        const status = icon(
+          i < s.cleared ? "CircleCheck" : i > gate ? "Lock" : "Flag",
+          16,
+        );
+        return btn(
+          status +
+            (coast
+              ? `<span>${i - 4} · ${r.name}<small>${r.weather} · ${r.target} power</small></span>`
+              : r.name),
+          () => routeInfo(i),
+          "soft small" + (i === gate && i === s.cleared ? " current" : ""),
+        );
+      })
       .join("") +
     "</div>" +
-    (s.closed
-      ? btn("View dispatch", dispatch, "wide")
-      : !s.cleared
-        ? btn("First expedition · Orchard Lane", tutorial, "wide")
-        : row(
-            ...["Travel together", "Split up"].map((k, i) =>
-              btn(
-                k,
-                () => {
-                  plans = i
-                    ? [
-                        { heroes: [0], route: Math.min(gate, 3) },
-                        { heroes: [1], route: 0 },
-                      ]
-                    : [{ heroes: [0, 1], route: gate }];
-                  render();
-                },
-                plans.length === i + 1 ? "" : "soft",
-              ),
-            ),
-          ) +
-          '<div class="duo gap">' +
-          plans.map(planCard).join("") +
-          "</div>" +
-          btn(
-            "Dispatch & close shop",
-            () => closeDay(plans),
-            "wide gap",
-            plans.some((t) => G.preview(s, t).error),
-          )) +
-    (!s.closed
-      ? row(
-          btn("Change gear", () => go(3), "text"),
-          btn("Rest without a trip", () => closeDay([]), "text"),
+    (coast && gate < 5
+      ? btn(
+          "Return to the valley",
+          () => {
+            region = false;
+            render();
+          },
+          "wide",
         )
-      : "")
+      : (s.closed
+          ? btn("View dispatch", dispatch, "wide")
+          : !s.cleared
+            ? btn("First expedition · Orchard Lane", tutorial, "wide")
+            : row(
+                ...["Travel together", "Split up"].map((k, i) =>
+                  btn(
+                    k,
+                    () => {
+                      plans = i
+                        ? [
+                            {
+                              heroes: [0],
+                              route: Math.min(gate, gate >= 5 ? 7 : 3),
+                            },
+                            { heroes: [1], route: 0 },
+                          ]
+                        : [{ heroes: [0, 1], route: gate }];
+                      render();
+                    },
+                    plans.length === i + 1 ? "" : "soft",
+                  ),
+                ),
+              ) +
+              '<div class="duo gap">' +
+              plans.map(planCard).join("") +
+              "</div>" +
+              btn(
+                "Dispatch & close shop",
+                () => closeDay(plans),
+                "wide gap",
+                plans.some((t) => G.preview(s, t).error),
+              )) +
+        (!s.closed
+          ? row(
+              btn("Change gear", () => go(3), "text"),
+              btn("Rest without a trip", () => closeDay([]), "text"),
+            )
+          : ""))
   );
 }
 function planCard(t, index) {
@@ -1332,7 +1780,7 @@ function guide() {
     "Keeper’s handbook",
     () => `<div class="view"></div>
   <h3>The first royal seal</h3>
-  ${note("The king has claimed every forge but Emberbell. Rescue Neri, break the toll and arm your party to defeat the Bell Tower Warden. The first two tiers end at the coast.")}
+  ${note("The king has claimed every forge but Emberbell. Rescue Neri, break the toll and arm your party to defeat the Bell Tower Warden. Then sail for the Stormglass Coast and relight Crown Lighthouse to break the second seal.")}
   <h4>One day at a time</h4>
   ${note("Start with the free Orchard Lane rescue. Spend work points on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
   ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
@@ -1341,10 +1789,20 @@ function guide() {
   <h4>Quality & skills</h4>
   ${note("Crafting starts at Q40. Add 5 per skill rank and 5 per previous make up to 15. Careful work and refinement add 10 each. Fine (60), Exceptional (80) and Masterwork (95) add 1, 2 and 3 power. Supplies instead gain strength.")}
   <h4>Luck at the forge</h4>
-  ${note("Every craft rolls once. Normal rolls change quality by −4 to +6. A critical success adds 20 and a critical failure subtracts 15. You always keep the item. Careful work prevents critical failures. Reforging protects the old quality plus the victory bonus, up to Q100.")}
-  ${note("Gain 1 luck per freed route and 1 per order filled today. Each point raises critical success by 2 percentage points from 6%. Each luck point and craft rank reduces critical failure by 1 point from 6%, down to 1%. Tap the quality range to see your odds.")}
+  ${note("Every craft rolls once. Normal rolls change quality by −4 to +6. A critical success adds 20 and a critical failure subtracts 15. You always keep the item. Careful work prevents critical failures. The quality rules change at Tier III.")}
+  ${note("Gain 1 luck per freed route and 1 per order filled today, up to 8 luck. Each point raises critical success by 2 percentage points from 6%. Each luck point and craft rank reduces critical failure by 1 point from 6%, down to 1%. Tap the quality range to see your odds.")}
   <h4>Gear with a past</h4>
   ${note("Names are optional. Add one while crafting or tap an item to rename it later. After Toll Bridge, open Forge → Reforge or use the Reforge button in Inventory. Take listed pieces off the shelf first. Your item keeps its name, wearer, wins and story. Tier II replaces its old ability, saves one material and protects the original quality plus 2 per victory (up to +10). Dismantling destroys it. Each component returns with a chance of 15% plus 75% of quality rounded down, plus 8% per skill rank, capped at 100%.")}
+  <div class="view coastView"></div>
+  <h3>Stormglass Coast</h3>
+  ${note("Clear Signal Quay to unlock fifteen recipes. Open Forge → III · Stormglass to compare the Storm and Harbor paths. The preview tries the gear on one adventurer with both heroes traveling together. The Map shows the final odds for each dispatch.")}
+  <h4>Inheritance</h4>
+  ${note("Each Tier II reforge into Tier III saves the last ingredient and learns one enchantment. Keep it active or leave its slot empty. Switch freely on the item in Inventory while the shop is open and the piece is off the shelf. A fresh craft starts with an empty slot. Duplicate effects apply once per party.")}
+  <h4>Protecting quality</h4>
+  ${note("A Tier III reforge protects 80% of the previous quality, rounded, plus one point per win in that form (up to five). Quality can fall. You will see the risk before committing. Normal rolls peak at Q94 and critical successes at Q99.")}
+  ${note("For a shot at Q100, reach rank 5 and make that exact pattern three times. Then craft with careful work, refinement and a base of Q95 or higher. One in ten qualifying critical successes is perfect, up to a 2.2% chance per craft.")}
+  <h4>Weather at sea</h4>
+  ${note("Rain strengthens Storm gear and puts out Ignition and Banked Flame. A Beacon Saber or Storm Lamp shelters fire. Raincaller brings rain even in the valley. Clearwater Tea is used only if clearing rain improves the odds. Free the Drowned Steps for coastal orders, Tide Copper and Sailthread at the market.")}
   <h4>Teamwork</h4>
   ${note("Combine Guard with the Copper Bell for Ward. Pair Spark with a Coalheart Saber for ignition. Each hero has two base power. Your Map includes every active effect. Heroes return safely even on a setback.")}
   ${btn("Shopkeeper skills", skills)}${btn("My account", () => account(), "soft")}`,
