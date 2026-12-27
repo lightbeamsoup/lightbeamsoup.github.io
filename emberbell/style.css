@@ -1141,11 +1141,18 @@ body.busy dialog[open]:after {
   border: 1px solid var(--line);
   background: #f9edcf;
   border-radius: 10px;
-  font-size: .94rem;
+  font-size: 0.94rem;
 }
-.odds summary { cursor: pointer; }
-.odds summary span { font-weight: 900; }
-.odds .note { margin-top: 7px; font-size: .84rem; }
+.odds summary {
+  cursor: pointer;
+}
+.odds summary span {
+  font-weight: 900;
+}
+.odds .note {
+  margin-top: 7px;
+  font-size: 0.84rem;
+}
 .oddsbar {
   display: flex;
   justify-content: space-between;
@@ -1155,8 +1162,12 @@ body.busy dialog[open]:after {
   border-radius: 4px;
   overflow: hidden;
 }
-.oddsbar i:first-child { background: #ac3d39; }
-.oddsbar i:last-child { background: #277158; }
+.oddsbar i:first-child {
+  background: #ac3d39;
+}
+.oddsbar i:last-child {
+  background: #277158;
+}
 .bench {
   display: flex;
   align-items: center;
@@ -1165,10 +1176,185 @@ body.busy dialog[open]:after {
   margin-bottom: 12px;
   padding: 14px 18px;
 }
-.bench > svg { color: var(--ruby); }
-.bench > div { flex: 1 0 155px; }
-.bench button { flex: 0 1 auto; }
-.bench .coin { font-size: inherit; }
+.bench > svg {
+  color: var(--ruby);
+}
+.bench > div {
+  flex: 1 0 155px;
+}
+.bench button {
+  flex: 0 1 auto;
+}
+.bench .coin {
+  font-size: inherit;
+}
 @media (max-width: 490px) {
-  .bench button { width: 100%; }
+  .bench button {
+    width: 100%;
+  }
+}
+
+/* Reforging */
+.forgeTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.forgeTabs + .note,
+.grid + .forgeTabs,
+.forgeTabs + .note + .note {
+  margin: 14px 0;
+}
+.forgeTabs button {
+  padding: 9px 6px;
+}
+.pathTip,
+.lineage b {
+  color: #8a3930;
+  display: block;
+}
+.lineage {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.pair {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #9b562c;
+}
+.pair .gear {
+  width: 64px;
+}
+.piece {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 8px;
+}
+.piece .tile {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 5px 8px 12px;
+}
+.reforgeLink {
+  font-size: 0.91rem;
+  padding: 9px;
+  min-height: 44px;
+}
+.reforgeLink:disabled {
+  opacity: 0.86;
+}
+.reforgeLink small {
+  font-size: 0.79rem;
+}
+.sourceBox,
+.future {
+  padding: 10px 12px;
+  border: 1px solid #d1b27a;
+  background: #faedcc;
+  border-radius: 10px;
+}
+.sourceBox .gear,
+.future .gear {
+  width: 44px;
+}
+.sourceBox .intro {
+  gap: 9px;
+  margin-bottom: 5px;
+}
+.sourceBox .intro .text {
+  margin-left: auto;
+}
+.sourceBox b,
+.future b,
+.sourceBox strong {
+  font-size: 0.91rem;
+}
+.sourceBox .note {
+  font-size: 0.84rem;
+}
+.future {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.future b {
+  color: var(--ruby);
+}
+.nameLink {
+  align-self: flex-start;
+  min-height: 30px;
+}
+.naming small {
+  display: inline;
+  font-weight: 600;
+  padding-left: 5px;
+}
+.naming input {
+  margin-bottom: 0;
+}
+@media (max-width: 670px) {
+  .forgeTabs {
+    gap: 6px;
+    grid-template-columns: 1fr 1.18fr 1fr;
+  }
+  .forgeTabs button {
+    font-size: 0.81rem;
+    gap: 5px;
+    padding: 8px 3px;
+  }
+  .lineage {
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 13px;
+  }
+  .pair .gear {
+    width: 41px;
+  }
+  .pair {
+    gap: 2px;
+  }
+  .pair svg {
+    width: 14px;
+  }
+  .lineage b,
+  .lineage {
+    font-size: 0.89rem;
+  }
+  .lineage small {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 370px) {
+  .forgeTabs button {
+    font-size: 0.74rem;
+  }
+  .forgeTabs button svg {
+    display: none;
+  }
+  .lineage {
+    gap: 8px;
+  }
+  .pair .gear {
+    width: 33px;
+  }
+}
+@media (max-height: 960px) {
+  .inside:has(.commitCraft) {
+    gap: 10px;
+  }
+  .inside:has(.commitCraft) .row > .text {
+    min-height: 30px;
+  }
+  .inside:has(.commitCraft) .tags {
+    margin-top: 2px;
+  }
+  .inside:has(.commitCraft) .note {
+    line-height: 1.38;
+  }
 }

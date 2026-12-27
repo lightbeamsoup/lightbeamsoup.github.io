@@ -161,6 +161,41 @@ test("large item chronicles survive compression and restore", async () => {
   assert.deepEqual(after.state,before.state);
 });
 
+test("a named forge and equipped reforge each use one save revision, including retries", async () => {
+  const {call,sql}=fixture();
+  const {state,token}=await call("guest");
+  state.cleared=2;
+  state.mats.cinder=2;
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(state));
+  async function once(revision,action) {
+    const body={revision,requestId:crypto.randomUUID(),action};
+    const result=await call("act",body,token);
+    assert.equal(result.status,200,result.error);
+    assert.equal(result.revision,revision+1);
+    const replay=await call("act",body,token);
+    assert.equal(replay.revision,result.revision);
+    assert.deepEqual(replay.state,result.state);
+    return result.state;
+  }
+  const blade=await once(0,{type:"craft",rid:0,name:"  Mist "});
+  const {id}=blade.items[0];
+  assert.equal(blade.items[0].name,"Mist");
+  const equipped=await once(1,{type:"equip",hero:0,id});
+  const reforge={type:"craft",rid:8,from:id};
+  const invalid=await call("act",{...buy(2),action:{...reforge,name:"<invalid>"}},token);
+  assert.equal(invalid.status,400);
+  assert.deepEqual((await call("state",{},token)).state,equipped);
+  const final=await once(2,{...reforge,name:"  Ember Mist "});
+  assert.equal(final.items.length,1);
+  assert.equal(final.items[0].name,"Ember Mist");
+  assert.equal(final.items[0].id,id);
+  assert.equal(final.heroes[0].gear.weapon,id);
+  assert.equal(final.items[0].history.length,3);
+  assert.equal(final.work,state.work-2);
+  assert.equal(final.skills.Smithing,2);
+  assert.deepEqual((await call("state",{},token)).state,final);
+});
+
 test("a guest's named weapon survives the bridge, account upgrade, reforging and dismantling", async t => {
   const {call}=fixture();
   t.mock.timers.enable({apis:["Date"],now:Date.UTC(2026,4,6,23,59)});

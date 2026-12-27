@@ -26,3 +26,9 @@ The Worker rolls quality once after validating the craft. Normal variation is un
 ## Workbench and carryover
 
 A shop starts with four daily work points. Up to two unused points carry into the next open day, even after a longer absence. The total is capped at six, or seven after upgrading. Clearing Toll Bridge unlocks the improved workbench in the Forge. The one-time 150 gold purchase increases daily work by one immediately and permanently. Existing saves default to an ordinary bench with no carried points.
+
+## Reforging and the next district
+
+Forge → Reforge lists the seven Village-to-Cinderweave paths. Inventory links directly to each upgrade. A Tier II recipe can make a separate piece or reforge a compatible item. Gear on the shelf must be removed first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves identity, wearer, chronicle and win count, replaces the old ability and saves one ingredient.
+
+[Stormglass Coast](STORMGLASS.md) is the Tier III design proposal. The new branches, inheritance rules and quality limits are planned only. Run `node emberbell/tests/quality-study.mjs` for the twelve-tier comparison.

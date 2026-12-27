@@ -193,8 +193,17 @@ function forgeRoll(plan) {
   return {q,roll,result}
 }
 
+function itemName(value,optional=false) {
+  const name=typeof value==='string' ? value.trim() : value
+  if(optional && (name===undefined || name==='')) return ''
+  check(typeof name==='string' && /^[\p{L}\p{N}\p{M} .’'\-]{1,24}$/u.test(name) && /[\p{L}\p{N}]/u.test(name),
+    'Use a name up to 24 letters or numbers.')
+  return name
+}
+
 function craft(s,a) {
   const {rid,from} = a
+  const customName=itemName(a.name,true)
   const plan=quote(s,rid,a)
   const {cost,gold,work,error,refund}=plan
   check(!error,error)
@@ -210,11 +219,12 @@ function craft(s,a) {
   if(from!=null) {
     const it=find(s,from)
     record(s,it,'Reforged '+recipes[it.rid].name+' into '+name+' · '+result)
+    if(customName) it.name=customName
     it.rid=rid
     it.q=q
     it.roll=roll
   } else {
-    const it={id:s.nextId++,name:'',rid,q,roll,runs:0,wins:0,history:[]}
+    const it={id:s.nextId++,name:customName,rid,q,roll,runs:0,wins:0,history:[]}
     record(s,it,'Forged '+name+' at Emberbell · '+result)
     s.items.push(it)
   }
@@ -456,9 +466,7 @@ export function act(s,a,now=Date.now()) {
     case 'craft':
       return craft(s,a)
     case 'name': {
-      check(typeof a.name==='string' && /^[\p{L}\p{N}\p{M} .’'\-]{1,24}$/u.test(a.name.trim()) && /[\p{L}\p{N}]/u.test(a.name),
-        'Use a name up to 24 letters or numbers.')
-      it.name=a.name.trim()
+      it.name=itemName(a.name)
       return 'Named '+it.name
     }
     case 'dismantle':

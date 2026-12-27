@@ -275,6 +275,45 @@ test('commission odds count both critical outcomes and each ordinary quality rol
     }
   }
 })
+test('fresh names are optional, and a reforge only changes a name when supplied',()=>{
+  for(const [initial,next,expected] of [
+    [{},{},''],
+    [{name:' '},{name:''},''],
+    [{name:''},{name:' Dawn 2 '},'Dawn 2'],
+    [{name:'  雪の刃 '},{},'雪の刃'],
+    [{name:'  雪の刃 '},{name:'   '},'雪の刃'],
+    [{name:'  雪の刃 '},{name:' Asa’s Promise '},'Asa’s Promise']
+  ]) {
+    const s=unlocked()
+    const blade=equip(s,make(s,0,initial))
+    assert.equal(blade.name,initial.name?.trim() || '')
+    const {id}=blade
+    const history=[...blade.history]
+    const saber=make(s,8,{from:id,...next})
+    assert.equal(saber,blade)
+    assert.equal(saber.name,expected)
+    assert.equal(saber.rid,8)
+    assert.equal(saber.firstWearer,'Asa')
+    assert.equal(s.heroes[0].gear.weapon,id)
+    assert.deepEqual(saber.history.slice(0,-1),history)
+    assert.equal(s.items.length,1)
+    assert.equal(s.nextId,2)
+    assert.equal(s.skills.Smithing,2)
+    assert.equal(s.work,2)
+  }
+})
+test('invalid names fail before a forge roll, resource costs or changes to equipped gear',()=>{
+  const s=unlocked()
+  const {id}=equip(s,make(s,0,{name:'Morning'}))
+  let rolls=0
+  mockRoll(()=>{rolls++; return .1},()=>{
+    for(const name of ['<bad>','...','x'.repeat(25),{},42,false,null]) {
+      invalid(s,[{type:'craft',rid:1,name},{type:'craft',rid:8,from:id,name},{type:'name',id,name}])
+    }
+    invalid(s,[{type:'name',id,name:'  '},{type:'name',id}])
+  })
+  assert.equal(rolls,0)
+})
 test('a poor reforge roll cannot erase a weapon’s quality or earned victories',()=>{
   const s=unlocked()
   const blade=equip(s,make(s,0))
