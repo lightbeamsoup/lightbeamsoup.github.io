@@ -1,17 +1,38 @@
-import {advice,invitation,news,pauseList} from './guidance.js?v=13';
-import {memories} from './chronicle.js';
+import {pinnedGoals} from './goal-pins.js?v=16';
+import {upgrades} from './upgrades.js?v=16';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=16';
+import {advice,invitation,news,pauseList} from './guidance.js?v=16';
+import {memories} from './chronicle.js?v=16';
 import {collectTime,readStats,sources,totals} from './playtime.js';
-import {titles} from './chapters.js?v=13';
+import {titles} from './chapters.js?v=16';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=12';
-import {nameOf,work,lastField} from './board.js?v=12';
+import {nameOf,work,lastField} from './board.js?v=16';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,training,light}=ui;
   let minutes=0,scope='both';
   const label=(value,content)=>'<div class="bwSub">'+tag(value)+content+'</div>';
   const jump=(a,c)=>btn(a.id,a.title,a.line,c);
+  function goals(s){
+    const all=s.board.goals?.length?pinnedGoals(s,upgrades(s)):[];
+    if(!all.length)return btn('up-now','Ready now · Upgrades','See what you can start and pin goals here.');
+    const active=all.filter(item=>!item.done),complete=all.filter(item=>item.done);
+    const line=item=>{
+      const state=item.done?'✓ Earned':item.ready?'Ready now':'To unlock';
+      return '<div class="goalCard reportGoal" data-pinned="true">'+
+        '<button class="sheetAction goalRow" data-ready="'+item.ready+'" data-done="'+item.done+'" data-do="'+esc(item.action)+'">'+
+        '<span class="goalMeta">'+state+' · '+esc(goalLabel(item.action))+' →</span>'+
+        '<b>'+esc(item.name)+'</b>'+small(item.done?item.effect:item.next||item.source)+'</button>'+pinControl(item,true,esc)+'</div>';
+    };
+    const more=active.slice(3);
+    return '<section class="reportGoals">'+tag('Pinned goals · '+active.length+' unfinished')+
+      active.slice(0,3).map(line).join('')+
+      (more.length?'<details><summary>More goals · '+more.length+'</summary>'+more.map(line).join('')+'</details>':'')+
+      (complete.length?'<details><summary>✓ Completed goals · '+complete.length+'</summary>'+complete.map(line).join('')+'</details>':'')+
+      '<div class="bwPair">'+btn('up-tracked','All pins','','plain')+btn('up-now','Ready now','','plain')+'</div></section>';
+  }
   function morning(s,b){
     const {phase,weather}=light(),t=b.last;
     const morning=['dawn','morning'].includes(phase);
@@ -43,7 +64,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const more=extra.join('')+saved;
     const desk=label('How long do you have?',schedule)+jump(pick,'prime')+
       (pick.id==='return'||pick.id==='resume'?waiting({...b,away:pick.id==='return'?null:b.away,run:pick.id==='resume'?null:b.run}):waiting(b))+
-      (pick.id==='site'?'':discovery(b))+
+      (pick.id==='site'?'':discovery(b))+goals(s)+
       (alerts.length||more?tag('News & unfinished work')+(alerts[0]||'')+
         (more?'<details class="bwMore"><summary>All other news & saved chapters · '+(extra.length+paused.length)+'</summary>'+more+'</details>':''):'')+
       '<div class="bwPair">'+btn('daily',dailyLabel(b),b.day.done.length?'Lunch earned':'One favor helps')+
@@ -66,7 +87,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   function debrief(s){
     const rec=lastField(s);
     return rec?cols(heading('Field notes',rec.title)+landscape,
-      rec.insights.map(para).join('')+btn('wisp','Follow Wisp')+btn('report','Back to report','','plain')):morning(s,s.board);
+      ui.fieldLinks(rec)+rec.insights.map(para).join('')+btn('wisp','Follow Wisp')+btn('report','Back to report','','plain')):morning(s,s.board);
   }
   function duration(ms){
     if(ms<60000)return Math.floor(ms/1000)+' sec';

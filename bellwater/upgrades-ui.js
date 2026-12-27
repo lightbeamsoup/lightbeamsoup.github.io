@@ -1,24 +1,31 @@
-import {upgrades,fieldPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=12';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=12';
+import {pinnedGoals} from './goal-pins.js?v=16';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=16';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=16';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=16';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=9';
 import {standards,relics} from './equipment.js';
 import {studies} from './research.js?v=12';
-import {scouts,odds} from './campaign.js?v=13';
-import {lunchCost,priorities,room} from './settlement.js?v=11';
+import {scouts,odds} from './campaign.js?v=16';
+import {priorities,room} from './settlement.js?v=11';
 import {skies} from './weather.js';
 
 const pages={field:'Fieldwork',battle:'Combat',town:'Town',goals:'Upgrades'};
-const filters={todo:'Unfinished',done:'Earned',all:'All'};
+const filters={ready:'Ready now',todo:'Unfinished',done:'Earned',all:'All'};
 const destinations={gear:'Gear',kit:'Tools',research:'Research',chapters:'Chapters',town:'Return to game',
   'co-list':'Member register','co-teach':'Teaching bench',family:'Family',council:'Council',neighbors:'Trade',
   weekly:'Weekly project',wisp:'Wisp',site:'Marked site',company:'Guild',inventions:'Workshop','bo-floor':'Workshop vote'};
-function label(id){
+export function goalLabel(id){
   return destinations[id]||({'ask':'Plan outing',co:'Guild',bo:'Town plan',port:'Trade',scene:'Family',
     at:'Atlas',rs:'Workbench',train:'Training'})[id.split('-')[0]]||'View';
 }
+export function pinControl(item,on,esc){
+  const text=on?'Unpin':'Pin to report';
+  return '<button class="goalPin" aria-label="'+text+' · '+esc(item.name)+'" aria-pressed="'+on+
+    '" data-do="pin-goal-'+esc(item.id)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>'+text+'</button>';
+}
+
 export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
-  let page='field',job='timber',hero='',follow=false,filter='todo',group='',query='',fixed=false;
+  let page='field',job='timber',hero='',follow=false,filter='todo',group='',query='',fixed=false,onlyPins=false;
   const control=(id,title,on)=>'<button data-do="up-'+id+'" aria-pressed="'+on+'">'+esc(title)+'</button>';
   const tabs=(name,items,selected)=>'<div class="statTabs" role="group" aria-label="'+name+'">'+
     Object.entries(items).map(([id,title])=>control(id,title,selected===id)).join('')+'</div>';
@@ -43,7 +50,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const parts=[standards[kit.standard].name,kit.tool?(kit.loan?'Borrowed ':'')+tools[kit.tool][0]:'No field tool'];
     const team=register(s);
     const missing=team.filter(id=>!practiced.includes(id));
-    const storage=resource(s,job);
+    const storage=resource(s,job),start=staminaPreview(s,job,kit);
     const study=skies[kit.weather];
     const day=purposes(s,job).length;
     const hint=follow?'Leading this site guarantees recovery.':day?'Delegates finish the job even if the search misses.':
@@ -60,7 +67,8 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       (info.place&&info.district?small(info.place+' and '+info.district+' share a single +5 bonus.'):'')+
       btn(follow?'plan-site-'+hero:'ask-'+job+'-'+hero,'Plan · '+(follow?site(b)[1]:work[job][0]),'Review the trip before setting out.','prime'),
       tag('Leading with Wisp')+block(pair('Starting stamina',stamina+' / 4')+
-        small(['2 base',info.project?'+1 '+info.project:'',kit.lunch?'+1 lunch'+(lunchCost(s)?' for '+lunchCost(s)+' flour':''):''].filter(Boolean).join(' · '))+
+        small(start.sources.join(' · '))+
+        (start.advice.length?'<details><summary>Improve starting stamina</summary>'+start.advice.map(([id,line])=>btn(id,line)).join('')+'</details>':'')+
         small('Your route and choices decide discoveries when you lead.')+
         pair('Space for cargo',Math.min(3,room(s,storage))+' '+storage)+small((storage!==work[job][1]?'Until the first ore delivery, salvage and repairs bring timber. ':'')+'Surplus goes to neighbors.')+
         '<details><summary>'+esc(parts.join(' · '))+'</summary>'+small(standardEffect[kit.standard])+
@@ -122,24 +130,32 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       btn('bo-valley','Neighbors & charters')+btn('stats','Play statistics','Time, deliveries, discoveries and resource history.'));
   }
   function goals(s){
-    const rows=upgrades(s);
+    const rows=upgrades(s),pinned=new Set(pinnedGoals(s,rows).map(row=>row.id));
     const groups=[...new Set(rows.map(r=>r.group))];
     if(!groups.includes(group))group='';
     const controls='<div class="goalTools"><input id="findUpgrade" type="search" aria-label="Find upgrades" placeholder="Find a bonus, tool or skill" autocomplete="off">'+
       '<select id="upgradeGroup" aria-label="Upgrade category">'+option('','All categories',group)+
       groups.map(g=>option(g,g,group)).join('')+'</select></div>';
+    function card(item){
+      const {id,action,done,ready,name,group}=item,on=pinned.has(id);
+      const state=item.equipped?'In use':done?'✓ Earned':ready?'Ready now':'To unlock';
+      const detail=done?(item.equipped||['Research','Wisp routes','Pair techniques','Atlas'].includes(group)?item.source:''):item.next||item.source;
+      return '<div class="goalCard" data-pinned="'+on+'">'+
+        '<button class="sheetAction goalRow" data-do="'+esc(action)+'" data-ready="'+ready+'" data-done="'+done+'" data-permanent="'+!!item.permanent+'">'+
+          '<span class="goalMeta">'+state+' · '+esc(goalLabel(action))+' →</span>'+
+          '<b>'+esc(name)+'</b>'+small(item.effect)+(detail?'<span class="goalNext">'+esc(detail)+'</span>':'')+'</button>'+
+        (on||!done?pinControl(item,on,esc):'')+'</div>';
+    }
     return tabs('Progress',filters,filter)+controls+
-      '<div class="goalHeader"><p id="goalCount" role="status"></p><label><input type="checkbox" id="fixedOnly">Permanent only</label></div>'+
-      small('Permanent bonuses stay with the town. Gear, tools and research can be switched. Select an entry to see where to go.')+
-      '<div class="goalList">'+groups.map(g=>{
-        const items=rows.filter(row=>row.group===g);
-        return '<section><h3>'+esc(g)+'</h3>'+items.map(item=>{
-          const done=item.done;
-          return '<button class="sheetAction goalRow" data-do="'+esc(item.action)+'" data-done="'+done+'" data-permanent="'+!!item.permanent+'">'+
-            '<span class="goalMeta">'+(item.equipped?'In use':done?'✓ Earned':'To unlock')+' · '+esc(label(item.action))+' →</span>'+
-            '<b>'+esc(item.name)+'</b>'+small(item.effect)+(done&&!item.equipped&&g!=='Research'&&g!=='Wisp routes'&&g!=='Pair techniques'&&g!=='Atlas'?'':'<span class="goalNext">'+esc(item.source)+'</span>')+'</button>';
-        }).join('')+'</section>';
-      }).join('')+'</div><button class="goalTop" hidden>↑ Filters</button>';
+      '<div class="goalHeader"><p id="goalCount" role="status"></p>'+
+      '<label><input type="checkbox" id="onlyPins">Pinned ('+pinned.size+')</label>'+
+      '<label><input type="checkbox" id="fixedOnly">Permanent only</label></div>'+
+      small(filter==='ready'?'You can start or continue these goals now. Pin one to follow it in your report.':
+        'Pin a goal to your report. Open an entry to see where to take the next step.')+
+      '<div id="goalEmpty" hidden>'+btn('up-reset','Clear filters','Show all upgrades in this age.')+'</div>'+
+      '<div class="goalList">'+groups.map(g=>'<section><h3>'+esc(g)+'</h3>'+
+        rows.filter(row=>row.group===g).map(card).join('')+'</section>').join('')+
+      '</div><button class="goalTop" hidden>↑ Filters</button>';
   }
   function paint(s,body){
     const select=body.querySelector('#compareHero');
@@ -147,7 +163,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const input=body.querySelector('#findUpgrade');
     if(!input)return;
     const groups=body.querySelector('#upgradeGroup'),only=body.querySelector('#fixedOnly');
-    const top=body.querySelector('.goalTop');
+    const top=body.querySelector('.goalTop'),pins=body.querySelector('#onlyPins');
     top.onclick=()=>{body.scrollTop=0;only.focus({preventScroll:true})};
     body.onscroll=()=>{top.hidden=body.scrollTop<Math.max(350,body.clientHeight*.7)};
     const aliases=Object.fromEntries(jobs.map(k=>[jobsText[k].toLowerCase(),work[k][0].toLowerCase()]));
@@ -159,25 +175,28 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       return {section,category,entries};
     });
     const apply=()=>{
-      query=input.value;group=groups.value;fixed=only.checked;
+      query=input.value;group=groups.value;fixed=only.checked;onlyPins=pins.checked;
       const search=query.toLowerCase().trim().split(/\s+/);
       let total=0;
       for(const {section,category,entries} of indexed){
         let count=0;
         for(const {row,text} of entries){
-          row.hidden=fixed&&row.dataset.permanent!=='true'||!!(group&&group!==category)||
-            (filter!=='all'&&(row.dataset.done==='true')!==(filter==='done'))||
+          const done=row.dataset.done==='true';
+          const status=filter==='ready'?row.dataset.ready==='true':filter==='all'||done===(filter==='done');
+          row.parentElement.hidden=!status||onlyPins&&row.parentElement.dataset.pinned!=='true'||
+            fixed&&row.dataset.permanent!=='true'||!!(group&&group!==category)||
             !search.every(word=>text.includes(word)||Object.hasOwn(aliases,word)&&text.includes(aliases[word]));
-          if(!row.hidden)count++;
+          if(!row.parentElement.hidden)count++;
         }
         section.hidden=count===0;
         total+=count;
       }
+      body.querySelector('#goalEmpty').hidden=total!==0;
       body.querySelector('#goalCount').textContent=total?
         total+' '+(total===1?'entry':'entries'):'No matches';
     };
-    input.value=query;groups.value=group;only.checked=fixed;
-    input.oninput=groups.onchange=only.onchange=apply;apply();
+    input.value=query;groups.value=group;only.checked=fixed;pins.checked=onlyPins;
+    input.oninput=groups.onchange=only.onchange=pins.onchange=apply;apply();
   }
   function view(s,b){
     const content=({field,battle,town,goals})[page](s,b);
@@ -190,16 +209,18 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const [,action,k,h,marked]=id.split('-');
     if(action==='job'){job=k;follow=false}
     if(action==='inspect'){page='field';job=k;hero=h;follow=marked==='site'}
-    if(action==='related'){page='goals';filter='todo';fixed=false;group='';query=jobsText[job]}
+    if(['related','remaining','reset','tracked','now'].includes(action)){
+      page='goals';group='';fixed=false;onlyPins=action==='tracked';query=action==='related'?jobsText[job]:'';
+      filter=onlyPins||action==='reset'?'all':action==='now'?'ready':'todo';
+    }
     if(action==='site'){job=site(s.board)[0];follow=true}
     if(Object.hasOwn(pages,action))page=action;
-    if(action==='remaining'){page='goals';filter='todo';fixed=false;group=query=''}
     if(Object.hasOwn(filters,action))filter=action;
     return 'upgrades';
   }
   function snapshot(){
-    const state=[page,job,hero,follow,filter,group,query,fixed];
-    return ()=>{[page,job,hero,follow,filter,group,query,fixed]=state};
+    const state=[page,job,hero,follow,filter,group,query,fixed,onlyPins];
+    return ()=>{[page,job,hero,follow,filter,group,query,fixed,onlyPins]=state};
   }
   return {views:{upgrades:view},key:()=>'stats-'+page,select,snapshot,paint};
 }

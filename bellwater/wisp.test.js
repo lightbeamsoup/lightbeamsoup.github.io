@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRun,actions,act,summary,validRun} from './wisp.js';
+import {createRun,actions,act,summary,validRun,trailInsights} from './wisp.js';
 
 const kinds=['timber','flour','ore','rescue','survey','repair'];
 const tools=[null,'line','lamp','shield'];
@@ -9,6 +9,7 @@ const standards=['field','rigging','ward'];
 const roundTrip=x=>JSON.parse(JSON.stringify(x));
 const play=(s,...ids)=>ids.forEach(id=>assert.equal(act(s,id),true,id));
 const has=(s,id)=>actions(s).some(a=>a.id===id&&!a.disabled);
+const action=(s,id)=>actions(s).find(a=>a.id===id);
 const testKit=(seed,kit={})=>createRun(seed,'timber',{age:2,...kit});
 
 test('Short trails across both ages have a bounded save, valid actions and no dead ends',()=>{
@@ -172,4 +173,86 @@ test('Resume replays legal orders and rejects fabricated state without losing bo
   assert.equal(validRun(null),false);
   assert.equal(validRun({}),false);
   assert.throws(()=>createRun(1,'unknown'),RangeError);
+});
+
+test('Sentry previews match the exact stamina, load and clue trade before and after parrying',()=>{
+  const s=testKit(3);
+  assert.match(action(s,'go3').detail,/up to 2 logs or core clue/);
+  play(s,'go3');
+  assert.match(summary(s).body,/Win for 2 logs.*core.*clue/);
+  assert.match(action(s,'hit').detail,/Spend 2 stamina.*core opens/);
+  assert.match(action(s,'block').detail,/Free block.*drops to 1 log/);
+  assert.match(action(s,'pass').detail,/regain 1 stamina/);
+  assert.match(action(s,'core').detail,/2 HP or during windup/);
+  play(s,'block');
+  assert.equal(has(s,'core'),false);
+  assert.match(action(s,'block').detail,/core opens/);
+  play(s,'block');
+  assert.match(action(s,'hit').detail,/Win.*\+1 log.*Free/);
+  assert.match(action(s,'core').detail,/Clue.*Free.*no cargo/);
+  assert.match(actions(s,'Site search +10').find(o=>o.id==='core').detail,/Site search \+10.*no cargo/);
+  const clue=roundTrip(s);
+  play(s,'hit');
+  play(clue,'core');
+  assert.deepEqual([s.load,s.stamina,s.find],[1,2,false]);
+  assert.deepEqual([clue.load,clue.stamina,clue.find],[0,2,true]);
+  assert.match(trailInsights(s).join(' '),/parried.*defeated the sentry for 1 log/);
+  assert.match(trailInsights(clue).join(' '),/for a clue.*no sentry cargo/);
+});
+
+test('Preview accounts for spare space, ratchet hook, a charged shield and finding the same clue twice',()=>{
+  const full=testKit(59);
+  play(full,'go2','take','go5','open','go9');
+  assert.match(summary(full).body,/already have this clue/);
+  assert.equal(action(full,'core'),undefined);
+  play(full,'hit','hit','go11');
+  assert.equal(full.load,3);
+  assert.match(summary(full).body,/Cargo full and clue secured/);
+  assert.ok(action(full,'pass').primary&&!action(full,'hit').primary);
+  const one=testKit(0);
+  play(one,'go1','haul','go5');
+  assert.match(summary(one).body,/Win for 1 log/);
+  assert.doesNotMatch(action(one,'block').detail,/drops/);
+  const tired=testKit(13);
+  play(tired,'go1','haul','go5','barter');
+  assert.equal(tired.load,1);
+  assert.match(action(tired,'go9').detail,/\+1 log/);
+  play(tired,'go9');
+  assert.ok(action(tired,'hit').disabled);
+  assert.match(summary(tired).body,/Parry first.*Win for 1 log/);
+  play(tired,'block','block','hit');
+  assert.equal(tired.load,2);
+  const gear=testKit(3,{tool:'grip'});
+  play(gear,'go3');
+  assert.match(action(gear,'block').detail,/Ratchet hook keeps both/);
+  play(gear,'block','hit','hit');
+  assert.equal(gear.load,2);
+  for(const lunch of [true,false]){
+    const jar=testKit(3,{tool:'cell',bonus:true,lunch});
+    play(jar,'go3');
+    assert.equal(action(jar,'hit').detail.includes('+1 stamina'),!lunch);
+    play(jar,'hit');
+    assert.equal(jar.stamina,4);
+    assert.match(trailInsights(jar).join(' '),/2 base.*civic project \+1/);
+  }
+});
+
+test('One clue per trail, including record-only clues at guaranteed sites and separate iron cargo',()=>{
+  const ore=createRun(0,'ore',{age:2,tool:'lamp'});
+  play(ore,'go3');
+  assert.match(summary(ore).body,/2 nuggets/);
+  assert.match(action(ore,'core').label,/core.*Lamp/);
+  const s={...testKit(3),follow:true};
+  play(s,'go2','key','go5');
+  assert.match(summary(s).body,/only counts toward your trail record/);
+  assert.match(action(s,'core').label,/core.*Key/);
+  assert.match(action(s,'core').detail,/Record clue/);
+  play(s,'core');
+  assert.match(action(s,'go7').detail,/No new clue.*\+1 log/);
+  play(s,'go7');
+  assert.match(summary(s).body,/same clue/);
+  play(s,'salvage');
+  assert.match(trailInsights(s).join(' '),/trail record.*side drawer held 1 log/);
+  assert.equal(s.load,1);
+  assert.ok(validRun(s));
 });

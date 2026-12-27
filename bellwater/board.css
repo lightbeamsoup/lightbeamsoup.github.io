@@ -82,3 +82,19 @@
 .stockRow meter {grid-column:1/-1;width:100%;height:16px}
 #forecast {font-size:13px;margin-top:10px;color:#405345}
 #bellFestival {display:flex;margin:12px auto 0;padding-inline:16px}
+
+/* Route advice sits with the map, leaving the encounter actions together. */
+#desk .fieldNote,#desk .staminaCard {margin:8px 0;padding:10px 13px;background:#e1ebd9;color:#16463d;border-radius:9px;border-left:4px solid #63896e;font-size:15px;line-height:1.28}
+#desk .staminaCard {margin-top:0;background:#fff8e3;border-color:#b18b47}
+#desk :is(.fieldNote,.staminaCard)>small {margin:3px 0 0}
+#desk .staminaCard summary {padding:10px 0 3px}
+#desk .trailHelp summary {padding-block:12px}
+@media(max-width:539px),(max-width:650px) and (min-height:571px){
+  #desk .deskCols:has(.crewNotes,.trailNotes) {gap:0}
+  #desk .deskCols>section:has(.crewNotes,.trailNotes) {display:contents}
+  #desk :is(.crewNotes,.trailNotes) {order:1}
+  #desk.onTrail .trailStats {margin-bottom:10px}
+}
+@media(max-height:460px),(max-width:540px){
+  #desk .fieldNote,#desk .staminaCard {padding:6px 9px;margin:5px 0;font-size:14px}
+}

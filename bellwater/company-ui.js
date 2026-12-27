@@ -1,12 +1,12 @@
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,register,directory,applicants,joined,hire,pin,
-  crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,choosePair,lesson
-} from './company.js?v=12';
+  crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
+} from './company.js?v=16';
 import {roster,thresholds} from './guild.js?v=9';
-import {work,leaders} from './board.js?v=12';
+import {work,leaders} from './board.js?v=16';
 import {paintCompany} from './company-art.js';
 
-import {skillEffect} from './upgrades.js';
+import {skillEffect} from './upgrades.js?v=16';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -56,14 +56,12 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     seats(s,id).length?join(seats(s,id))+(busy(s,id)?' · Away':''):'Choose a captain and a second hand.',activeTeam(s,id)?'':'prime');
   // Offer a pair without silently moving anyone out of a saved assignment.
   function seatPair(s,ids,key){
-    const placed=[...new Set(ids.map(h=>assignment(s,h)).filter(Boolean))];
-    const open=ids.filter(h=>!assignment(s,h));
-    const id=placed[0]||crewIds(s).find(id=>!busy(s,id)&&seats(s,id).length+open.length<=4);
-    if(!id||placed.length>1||seats(s,id).length+open.length>4){
+    const {id,open,room,free}=pairSeats(s,ids);
+    if(!room){
       return small('Make room for both partners on one crew. Unseating them leaves their skills intact.')+
         crewIds(s).map(id=>crewButton(s,id)).join('');
     }
-    if(busy(s,id)||open.some(h=>busy(s,h)))return small('Finish the current outing first.')+btn('wisp','Check fieldwork');
+    if(!free)return small('Finish the current outing first.')+btn('wisp','Check fieldwork');
     if(open.length)return btn('co-form-'+id+'-'+key,'Seat '+join(open),'Join '+crewName(id)+' for a shared job.','prime');
     return key==='apprentice'?btn('ask-repair-'+id,'Mend a crossing','Take '+crewName(id)+' to the relay.','prime'):
       btn('wisp-'+id,'Take a trail together','Travel with '+crewName(id)+'.');

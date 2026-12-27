@@ -1,4 +1,4 @@
-import {memories,dispatchNotes} from './chronicle.js';
+import {memories,dispatchNotes} from './chronicle.js?v=16';
 import {paintCompany} from './company-art.js';
 import {paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';

@@ -49,7 +49,7 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
       tag('Tess asks')+para(t.question)+tag('When installed')+para(t.benefit)+
       (rig.ready?btn('rs-prove-'+focus,'Teach Bellwater',other?'Replaces '+other.name+'. You keep both designs.':'Install this method.','prime'):
         btn('rs-turn-'+focus+'-'+i,'Ask Tess to turn part '+(i+1),'She’ll turn it a quarter turn toward the next connection.','glow'))+
-      (r.pinned===focus?small('Your place is saved in the report.'):btn('rs-pin-'+focus,'Pin to report','','plain'))+
+      btn('pin-goal-study-'+focus,s.board.goals?.includes('study-'+focus)?'Unpin from report':'Pin to report','','plain')+
       btn('research','All designs','','plain'));
   }
   function inventions(s,b){
@@ -77,7 +77,6 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done}){
     focus=k;
     if(action==='turn')turn(s,k,Number(n));
     if(action==='prove')teach(s,k);
-    if(action==='pin')s.research.pinned=k;
     return 'model';
   }
   function snapshot(){

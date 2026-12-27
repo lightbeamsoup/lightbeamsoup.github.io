@@ -2,17 +2,18 @@
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,census} from './borough.js';
-import {work,plan,leaders,site,tools,institutions} from './board.js?v=12';
-import {episodes} from './chapters.js?v=13';
-import {preview,chapterReady} from './industry.js';
-import {elapse} from './campaign.js?v=13';
-import {jobs,jobsText,founders,people,pairs,pairState,career,register,seats,joined,available,recorded} from './company.js?v=12';
-import {standards,outfit,relics,issued,learned,heroNames,supplies} from './equipment.js';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=16';
+import {episodes,available as chapterAvailable} from './chapters.js?v=16';
+import {preview,chapterReady,industryTitle,nextOrder} from './industry.js';
+import {elapse} from './campaign.js?v=16';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person} from './company.js?v=16';
+import {blueprint,standards,outfit,relics,issued,learned,heroNames,supplies} from './equipment.js';
 import {roster,members} from './guild.js?v=9';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=12';
-import {permanent} from './permanent.js';
+import {lunchCost,room} from './settlement.js?v=11';
+import {permanent} from './permanent.js?v=16';
 
 export const standardEffect={
   field:'Caches cost 1 less stamina. Risky hauls and copying marks gain 10 percentage points.',
@@ -43,10 +44,12 @@ export function toolGuide(s,id){
     const active=site(b);
     const waiting=b.away?.follow||b.run?.follow;
     const marked=active?.[3]===id;
-    const source=marked?'Recover it at '+active[1]+'.':active?
+    const occupied=b.run&&b.away;
+    const source=marked&&waiting?'Finish the trip to '+active[1]+'.':marked&&occupied?'Read the crew report or finish your trail first.':
+      marked?'Recover it at '+active[1]+'.':active?
       'Finish '+active[1]+' first. Then find another clue with Wisp.':
       'Take a sentry core or open a cache with Wisp, then investigate the marked site.';
-    return {...row,source,action:marked&&!waiting?'site':'wisp'};
+    return {...row,source,action:marked&&!waiting&&!occupied?'site':'wisp'};
   }
   const {stock,study,hint}=part,needs=[];
   const ready=canCraft(s,id),{spend,help}=workshopCost(s,id);
@@ -57,6 +60,54 @@ export function toolGuide(s,id){
   const price=spend+' '+stock+(help&&spend<part.cost?' with neighbor help':'');
   return {...row,source:ready?'Ready to build · '+price:needs.join(' '),
     action:!s.landing?'chapters':!s.research.known.includes(study)?'research':!hasParts(s,id)?'atlas':'inventions'};
+}
+
+// The shore crew guarantees one unit. Only additional cargo can improve
+// storage beyond that, but the full load still counts for route rewards.
+export function cargoOutlook(s,r){
+  const b=s.board,k=r.kind,stock=resource(s,k),space=Math.min(3,room(s,stock));
+  const mapped=charted(s,k);
+  const perfect=b.best[r.kit.age+'-'+k]===7;
+  const benefits=[];
+  if(space>Math.max(1,r.load))benefits.push('Keep up to '+space+' '+stock+'.');
+  if(!mapped&&r.load<2)benefits.push('2 cargo charts the route for standing orders'+(s.landing?'':' once the landing opens')+
+    (['ore','timber'].includes(k)?' and unlocks workshop help.':'.'));
+  if(!b.tip&&r.load<3)benefits.push('3 cargo earns +10 points on the next guild search.');
+  if(!perfect&&r.load<3&&!benefits.length)benefits.push('3 cargo and a clue set a perfect record.');
+  return {
+    title:r.load===3?'Full load · No room for spoils':benefits.length?'What cargo earns':'No cargo needed',
+    detail:benefits.join(' ')||(r.load===3?'The search tip is '+(b.tip?'already banked.':'secured when you finish.'):
+      'More cargo won’t improve stores, search bonuses or your record.'),
+    storage:(stock!==work[k][1]?'Until the first ore delivery, this job brings timber. ':'')+
+      (space?'Space for '+space+' '+stock+'. Neighbors take the rest.':'Stores full. All '+stock+' goes to neighbors.')+
+      ' The shore crew supplies 1 if you return empty.'
+  };
+}
+
+// A trail freezes both bonuses at departure. The lunch cost has already
+// been paid, and cannot be inferred from the current flour balance.
+export function staminaPreview(s,kind,kit,inProgress=false){
+  const b=s.board,cost=inProgress?0:lunchCost(s);
+  const project=kit.bonus&&institutions(b).find(c=>c.bonus===kind);
+  const sources=['2 base'];
+  if(kit.bonus)sources.push('+1 '+(project?.name||'civic project'));
+  if(kit.lunch)sources.push('+1 '+(cost?'automatic lunch ('+cost+' flour)':inProgress?'lunch':'packed lunch'));
+  const total=2+Number(kit.bonus)+Number(kit.lunch);
+  if(inProgress)return {sources,total};
+  const advice=[];
+  if(!kit.lunch){
+    if(!b.day?.done.length)advice.push(['daily','Complete one daily request to pack a lunch for the next trail (+1).']);
+    if(s.life.provision&&s.age.results.shift){
+      const price=s.research.active==='heat'?1:2;
+      advice.push(['works','Automatic lunch needs '+(3+price)+' flour. It spends '+price+' and leaves 3 in reserve.']);
+    }else if(s.age.results.shift)advice.push(['works','Enable automatic lunches to pack +1 from surplus flour.']);
+    else if(b.day?.done.length)advice.push(['daily','Today’s lunch was used. The next daily request set can supply another +1.']);
+  }
+  if(!kit.bonus){
+    const p=projects.find(p=>p.age<=(s.car?2:1)&&!b.built[p.id]&&p.choices.some(c=>c.bonus===kind));
+    if(p)advice.push(['weekly',(b.week?.id===p.id?'':'Upcoming project · ')+'Dedicate '+p.name+' to '+p.choices.find(c=>c.bonus===kind).name+' for +1 on '+jobsText[kind]+' trails.']);
+  }
+  return {sources,total,advice,cost};
 }
 
 export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
@@ -125,7 +176,7 @@ export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
     {...s,board:{...b,tip:true}});
   return {...current,hero:chosen,free,changes,project:project?.name,
     atlas:plan(s,kind,chosen,false,now,true).odds,place,district,
-    stamina:2+Number(kit.lunch)+Number(kit.bonus),
+    stamina:staminaPreview(s,kind,kit).total,
     practiced:register(s).filter(id=>recorded(s.company.fields[id]).includes(kind))};
 }
 
@@ -162,13 +213,14 @@ export function townPreview(s){
 
 export function upgrades(s){
   const rows=permanent(s).map(row=>({...row,permanent:true}));
-  function add(group,name,done,effect,source,action,equipped=false){
-    rows.push({group,name,done:!!done,effect,source,action,equipped,permanent:!['Research','Signatures','Workshop patterns','Crew kits','Combat training'].includes(group)});
+  function add(id,ready,group,name,done,effect,source,action,equipped=false){
+    const permanent=!['Research','Signatures','Workshop patterns','Crew kits','Combat training','Field tools'].includes(group);
+    rows.push({id,group,name,done:!!done,ready:!done&&!!ready,next:done?'':source,effect,source,action,equipped,permanent});
   }
   const kit=outfit(s),b=s.board;
   for(const [id,item] of Object.entries(standards)){
     const match=jobs.filter(k=>work[k][2]===id).map(k=>jobsText[k]).join(' and ');
-    add('Crew kits',item.name,s.orin||id==='field',item.text+' '+standardEffect[id]+' +10 search points for '+match+'.',
+    add('kit-'+id,false,'Crew kits',item.name,s.orin||id==='field',item.text+' '+standardEffect[id]+' +10 search points for '+match+'.',
       s.orin?'Choose one crew kit in Gear.':'Bake for Orin to switch crew kits.','gear',kit.standard===id);
   }
   const crew=roster(s);
@@ -177,31 +229,45 @@ export function upgrades(s){
     const effect=chosen?chosen[1]+' · '+chosen[2]:m.paths.map(p=>p[1]).join(' or ')+'.';
     const goal=!joined(s,h)?h==='orin'?'Bake for Orin.':'Ring the second bell.':
       r.level<2?'Reach level 2 with 2 XP. Practice a new job or finish a chapter.':'Choose a specialty in training. Retrain for free.';
-    add('Combat training',m.name+' · Level '+r.level,r.skill,effect+' +6 solo search points with either specialty.',
+    add('training-'+h,joined(s,h)&&r.level>=2,'Combat training',m.name+' · Level '+r.level,r.skill,effect+' +6 solo search points with either specialty.',
       chosen?'Retrain for free.':goal,'train-'+h,!!r.skill);
   }
   const patrol=b.xp.patrol;
-  add('Fieldwork','River patrol',patrol.length===3,'+8 search points per new job, up to +24. Currently +'+(patrol.length*8)+'.',
-    patrol.length===3?'Fully trained.':'Select River patrol for '+jobs.filter(k=>!patrol.includes(k)).map(k=>jobsText[k]).join(', ')+'.','wisp');
+  // A different job may still be delegated while the player leads a trail.
+  const openJob=k=>!b.run||!b.away&&b.run.kind!==k&&purposes(s,k).length>0;
+  const patrolJob=jobs.find(k=>!patrol.includes(k)&&openJob(k));
+  const patrolFree=!busy(s,'patrol')&&!!patrolJob;
+  add('patrol',patrolFree,'Fieldwork','River patrol',patrol.length===3,'+8 search points per new job, up to +24. Currently +'+(patrol.length*8)+'.',
+    patrol.length===3?'Fully trained.':!patrolFree?'Finish the current trail or collect the patrol report.':
+      'Take River patrol on a '+jobsText[patrolJob]+' trail.',patrolFree&&patrolJob?'ask-'+patrolJob+'-patrol':'wisp');
   for(const id of Object.keys(tools)){
     if(devices[id]&&!s.car&&studies[devices[id].study].age===2)continue;
-    rows.push(toolGuide(s,id));
-    if(!devices[id]&&s.car)add('Patrol patterns',tools[id][0]+' pattern',b.patterns.includes(id),
+    const tool=toolGuide(s,id);
+    const marked=site(b)?.[3]===id;
+    const canVisit=marked&&!b.run?.follow&&!b.away?.follow&&(!b.run||!b.away)&&leaders(s).length;
+    const ready=devices[id]?canCraft(s,id):canVisit;
+    add('tool-'+id,ready,tool.group,tool.name,tool.done,tool.effect,tool.source,tool.action,tool.equipped);
+    const pattern=tool.done&&marked&&b.lead>=3;
+    if(!devices[id]&&s.car)add('patrol-'+id,pattern&&canVisit,'Patrol patterns',tools[id][0]+' pattern',b.patterns.includes(id),
       '+10 search points for '+matchingJobs(id)+' even with a different tool. Counts once.',
-      'Recover this tool again at an Industry site.','wisp');
+      !tool.done?'Recover the tool first.':pattern?(canVisit?'Recover it at '+site(b)[1]+'.':
+        b.run?.follow||b.away?.follow?'Finish the trip to '+site(b)[1]+'.':'Read the crew report or finish your trail first.'):
+        'Recover this tool again at an Industry site.',pattern&&canVisit?'site':'wisp');
   }
   for(const k of questions(s)){
     const t=studies[k],known=s.research.known.includes(k),active=s.research.active===k;
-    add('Research',t.name,known,t.benefit,known?(active?'Installed in town.':'Proven. Install it in Research.') :
+    add('study-'+k,evidence(s,k),'Research',t.name,known,t.benefit,known?(active?'Installed in town.':'Proven. Install it in Research.') :
       evidence(s,k)?'Evidence ready. Complete the model at Tess’s workbench.':t.clue,
       !known&&evidence(s,k)?'rs-study-'+k:'research',active);
   }
   for(const [id,[h,title,job,chapter,copy,pattern,bonus]] of Object.entries(relics)){
     if(!s.car&&!job.startsWith('job'))continue;
-    const found=issued(s,id);
-    add('Signatures',title,found,heroNames[h]+' · '+copy,
-      found?(kit[id]?'Equipped.':'Available in Gear.'):'Finish '+chapter+'.',found?'gear':'chapters',kit[id]);
-    add('Workshop patterns',pattern,learned(s,id),'+1 '+supplies[bonus].name.toLowerCase().slice(0,-1)+' at Industry dispatch when issued.',
+    const found=issued(s,id),ready=chapterAvailable(s,job);
+    const need=ready?'':job==='jobTess'?'Restore the first machine. ':job==='jobPip'?'Ring the second bell. ':
+      job.startsWith('job')?'Bake for Orin. ':'Next chapter · '+industryTitle(nextOrder(s))+'. ';
+    add('signature-'+id,ready,'Signatures',title,found,heroNames[h]+' · '+copy,
+      found?(kit[id]?'Equipped.':'Available in Gear.'):need+'Finish '+chapter+'.',found?'gear':'chapters',kit[id]);
+    add('recipe-'+id,chapterAvailable(s,blueprint(id)),'Workshop patterns',pattern,learned(s,id),'+1 '+supplies[bonus].name.toLowerCase().slice(0,-1)+' at Industry dispatch when issued.',
       learned(s,id)?kit.pattern===id?'Issued to the crew.':'Ready to issue.':
         (!found?'Recover '+title+'. ':'')+(!s.taught?'Teach Fen at the foundry. ':'')+'Copy the signature in Gear.',
       'gear',kit.pattern===id);
@@ -212,7 +278,7 @@ export function upgrades(s){
     for(const id of s.car?[r.id,r.again]:[r.id]){
       const first=id===r.id,done=found.includes(id),initial=found.includes(r.id);
       const kinds=initial?[first?(choice?r.next:r.kind):(choice?r.kind:r.next)]:[r.kind,r.next];
-      add('Atlas',r.place+(first?'':' · Return'),done,'+5 search points for '+kinds.map(k=>jobsText[k]).join(' or ')+'. Shares the town bonus.',
+      add('atlas-'+id,r.known&&(first||initial),'Atlas',r.place+(first?'':' · Return'),done,'+5 search points for '+kinds.map(k=>jobsText[k]).join(' or ')+'. Shares the town bonus.',
         done?pages[id].choices[s.atlas.log[id].choice][0]:
           !first&&!initial?'Complete the first visit.':r.known?'Investigate '+pages[id].title+'.':r.hint+' or finish a '+jobsText[r.kind]+' outing.',
         done?'at-read-'+id:'at-site-'+r.page);
@@ -223,28 +289,53 @@ export function upgrades(s){
     const {branch,ready,complete,tried,taught}=card;
     const progress=branch?[!tried?'Practice '+jobsText[branch[2]]+'.':'',!taught?card.later+'.':''].filter(Boolean).join(' '):
       (ready?'Choose your craft.':card.first+' or try two different jobs, then choose a craft.');
-    add('Personal crafts',who+(branch?' · '+branch[1]:''),complete,
+    const free=joined(s,h)&&!busy(s,h);
+    const canPractice=free&&branch&&!tried&&openJob(branch[2]);
+    const milestone=branch&&!taught&&chapterAvailable(s,card.chapter);
+    const action=canPractice?'ask-'+branch[2]+'-'+h:milestone?'chapters':joined(s,h)?'co-person-'+h:'company';
+    const next=!joined(s,h)?(h==='orin'?'Bake for Orin.':'Ring the second bell.'):
+      busy(s,h)&&!milestone?'Finish '+who+'’s assignment first.':
+        branch&&!tried&&!canPractice&&!milestone?'Finish the open trail. '+progress:progress;
+    add('craft-'+h,free&&ready&&!branch||canPractice||milestone,'Personal crafts',who+(branch?' · '+branch[1]:''),complete,
       (branch?jobsText[branch[2]]:card.branches.map(v=>jobsText[v[2]]).join(' or '))+
       (complete?' · +10 search points.':branch?' · +6 active. Reach +10 after practice and the Industry milestone.':
         ' · +6 search points after choosing. +10 after practice and the Industry milestone.'),
-      complete?'Wish fulfilled.':progress,joined(s,h)?'co-person-'+h:'company');
+      complete?'Wish fulfilled.':next,action);
   }
   for(const [id,pair] of Object.entries(pairs)){
     if(!s.car&&id==='relay')continue;
     const {choice,ready,fields}=pairState(s,id);
-    add('Pair techniques',pair.name,choice,pair.ids.map(h=>people[h].name).join(' and ')+
+    const missing=pair.ids.filter(h=>!joined(s,h)),away=pair.ids.some(h=>busy(s,h));
+    const team=pairSeats(s,pair.ids);
+    const canChoose=!missing.length&&!away&&ready;
+    const canPractice=!missing.length&&team.free&&jobs.some(k=>!fields.includes(k)&&openJob(k));
+    add('pair-'+id,canChoose||canPractice,'Pair techniques',pair.name,choice,pair.ids.map(h=>people[h].name).join(' and ')+
       ' together earn +8 points for '+(choice?jobsText[choice[0]]:pair.choices.map(c=>jobsText[c[0]]).join(' or '))+'.',
-      choice?choice[1]:ready?'Choose a technique in the guildhall.':
+      choice?choice[1]:missing.length?'Recruit '+missing.map(person).join(' and ')+'.':away?'Finish the current assignment.':
+        ready?'Choose a technique in the guildhall.':
+        !team.room?'Make room for both on the same crew.':!team.free?'Finish the crew’s assignment.':
+        !canPractice?'Finish the open trail first.':(team.open.length?'Seat both partners. ':'')+
         'Finish two different jobs together on one crew · '+fields.length+'/2.', 'co-bond-'+id);
   }
-  if(s.car)add('Personal crafts','Fen’s relay lesson',s.company.pupil?.stage==='signed',
+  if(s.car){
+    const {stage,mentor}=s.company.pupil||{};
+    const team=stage==='try'&&pairSeats(s,[mentor,'fen']);
+    const next=!joined(s,'fen')?'Recruit Fen after the forge.':busy(s,'fen')?'Finish Fen’s current assignment.':
+      !stage?['mara','tess'].every(h=>busy(s,h))?'Wait for a mentor to return.':'Choose a mentor.':
+      stage==='try'?!team.room?'Make room for both on the same crew.':!team.free?'Finish the crew’s assignment.':
+        !openJob('repair')?'Finish the open trail first.':'Finish a repair job with Fen and '+person(mentor)+' on the same crew.':
+      stage==='seal'?'Sign the lesson at the teaching bench.':'Review the next diagnosis at the bench.';
+    const ready=joined(s,'fen')&&!busy(s,'fen')&&(!stage?['mara','tess'].some(h=>!busy(s,h)):
+      stage!=='try'||team.free&&openJob('repair'));
+    add('fen-lesson',ready,'Personal crafts','Fen’s relay lesson',stage==='signed',
     '+8 crew search points on repairs with Fen. The mentor determines Fen’s Wisp skill.',
-    s.company.pupil?.stage==='signed'?'Lesson signed.':'Recruit Fen and complete the teaching bench lesson.','co-teach');
+    stage==='signed'?'Lesson signed.':next,'co-teach');
+  }
   for(const [id,p] of Object.entries(people)){
     if(founders.includes(id)||!s.car&&['ida','ivo','jo','vela'].includes(id))continue;
     const skill=id==='fen'&&s.company.pupil?.stage==='signed'?
       (s.company.pupil.mentor==='mara'?'track':'start'):p.skill;
-    add('Recruits',p.name,joined(s,id),p.roleName+' · '+jobsText[p.kind]+' crew role. '+skillEffect[skill],
+    add('recruit-'+id,available(s,id),'Recruits',p.name,joined(s,id),p.roleName+' · '+jobsText[p.kind]+' crew role. '+skillEffect[skill],
       joined(s,id)?'Joined the guild.':available(s,id)?'Ready to recruit.':p.gate,available(s,id)?'co-person-'+id:'co-list');
   }
   return rows;

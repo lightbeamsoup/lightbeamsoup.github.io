@@ -29,9 +29,9 @@ const jobs={
     ]
   },
   ore:{
-    unit:'cores',single:'core',take:'Pan one core',haul:'Pry out both',risk:'Split the seam',
+    unit:'nuggets',single:'nugget',take:'Pan one nugget',haul:'Pry out both',risk:'Split the seam',
     clear:'The miners roll down a cart of red stone.',spare:'An iron sample gleams in the corner.',
-    call:'Bring the smiths samples from the bank.',home:'The red cores strike sparks before they even reach the furnace.',
+    call:'Bring the smiths samples from the bank.',home:'The red nuggets strike sparks before they even reach the furnace.',
     industry:{call:'Salvage iron from the rail yard.',home:'The smiths melt down your haul. A spare coupler cools in the mold.'},
     banks:[
       ['Red gravel','The water runs red over bright seams beneath the clay.'],
@@ -175,19 +175,39 @@ const keyUseful=s=>!s.find&&!s.clue&&s.kit.tool!=='lamp';
 const canCharge=s=>s.kit.age===2&&!s.shield;
 // The board guarantees the marked site on a personally led follow-up.
 // A clue on that trip does not open a second site.
-const findLabel=s=>s.follow?'Clue':'Discovery';
+const findLabel=s=>s.follow?'Record clue':'Clue';
+const units=(s,n)=>n+' '+jobs[s.kind][n===1?'single':'unit'];
+const spare=s=>s.load<3?'+'+units(s,1):s.stamina<4?'Tea · +'+Math.min(2,4-s.stamina)+' stamina':'Cargo and stamina full';
+const escape=s=>s.stamina<4?'regain 1 stamina':'stamina full';
+const victory=(s,haul)=>haul?'+'+units(s,haul):'Cargo full';
+const coreReady=s=>s.kit.tool==='lamp'||s.clue||s.foe<=2||s.intent==='wind';
+const sentryHaul=(s,parried)=>Math.min(3-s.load,parried&&s.kit.tool!=='grip'?1:2);
+const openingIntent=n=>n.variant?'slam':'bite';
+// At 4 HP or less a second strike always finishes the sentry. If the
+// first hit is unaffordable, a parry is mandatory to win a load.
+function attainable(s,{pay,haul}){
+  return pay>s.stamina?sentryHaul(s,true):haul;
+}
 function route(s){
   return s.nodes[s.pos].next.map(i=>{
     const n=s.nodes[i];
     const lane=lanes[n.row]+' · ';
     let step;
     switch(n.type){
-      case 'home':step=option('go'+i,'Return to Bellwater','Bring home the result',true);break;
+      case 'home':step=option('go'+i,'Return to Bellwater',
+        (s.load?units(s,s.load):'Shore crew supplies 1')+(s.follow?' · recover site reward':s.find?' · bring clue home':''),true);break;
       case 'cargo':step=option('go'+i,lane+bank(s,n)[0],s.load===3?'Help another crew':
         s.load===2?'Fill the last space':cost(s,n)?'1 free · 2 for '+price(cost(s,n)):'Take 2 for free');break;
       case 'camp':step=option('go'+i,lane+'Camp','Rest'+(keyUseful(s)?' · key':'')+(canCharge(s)?' · shield':''));break;
-      case 'relic':step=option('go'+i,lane+'Hidden cache',s.find?'Salvage a spare':findLabel(s)+' · '+price(cost(s,n)));break;
-      case 'threat':step=option('go'+i,lane+'Sentry',strength(s)+' HP · fight or slip by');break;
+      case 'relic':step=option('go'+i,lane+'Hidden cache',s.find?'No new clue · '+spare(s):
+        findLabel(s)+' · '+price(cost(s,n))+(cost(s,n)>s.stamina?' or try for free':''));break;
+      case 'threat':{
+        const encounter={...s,foe:strength(s),intent:openingIntent(n),parried:false};
+        const hit=clash(encounter),haul=attainable(encounter,hit);
+        const prize=s.find?' · clue held':(haul?' or ':' · ')+(s.follow?'record clue':'core clue');
+        step=option('go'+i,lane+'Sentry',encounter.foe+' HP · '+(haul===2?'up to '+units(s,2):victory(s,haul))+prize);
+        break;
+      }
     }
     return {...step,node:i};
   });
@@ -207,19 +227,19 @@ function cargo(s,n){
   }
   return steps;
 }
-function relic(s,n){
-  if(s.find)return [option('salvage','Open the side drawer',s.load<3?'Add 1 '+jobs[s.kind].single:'Share some sweet tea',true)];
+function relic(s,n,clueLabel){
+  if(s.find)return [option('salvage','Open the side drawer',spare(s),true)];
   const effort=cost(s,n);
   const aid=s.clue?'Use the brass key':s.kit.tool==='lamp'?'Read by lamplight':s.kit.standard==='field'?'Use the satchel':'Lift the latch';
   const rain=s.kit.weather==='rain'&&cost(s,n,null)>0;
-  const steps=[option('open',aid,findLabel(s)+(s.kit.tool==='probe'&&s.load<3?' +1 haul':'')+' · '+price(effort)+(rain?' · Rain':''),true,s.stamina<effort)];
+  const steps=[option('open',aid,clueLabel+(s.kit.tool==='probe'&&s.load<3?' +1 haul':'')+' · '+price(effort)+(rain?' · Rain':''),true,s.stamina<effort)];
   if(effort){
     if(s.load>1&&['timber','flour','ore'].includes(s.kind)){
-      steps.push(option('barter','Hire the locksmith',findLabel(s)+' · give up 1 '+jobs[s.kind].single));
+      steps.push(option('barter','Hire the locksmith',clueLabel+' · give up 1 '+jobs[s.kind].single));
     }
-    steps.push(option('try','Copy the markings',s.kit.optics?'Split light · '+odds(s,n):odds(s,n)+' to learn the secret'));
+    steps.push(option('try','Copy the markings',(s.kit.optics?'Split light · ':'')+odds(s,n)+' · free try · '+clueLabel));
   }
-  if(effort||rain)steps.push(option('pass','Take the dry path',s.stamina<4?'Leave it · regain 1 stamina':'Leave the cache'));
+  if(effort||rain)steps.push(option('pass','Take the dry path','Leave cache · '+escape(s)));
   return steps;
 }
 function clash(s){
@@ -229,37 +249,46 @@ function clash(s){
   const defense=Number(standard==='ward')+Number(specialty==='guard')+Number(specialty==='insulate'&&s.intent==='slam');
   const mist=s.kit.weather==='mist'&&s.foe===strength(s)&&s.foe>strike&&danger>defense;
   const loss=s.foe<=strike?0:Math.max(0,danger-defense-Number(mist));
-  const haul=Math.min(3-s.load,s.parried&&s.kit.tool!=='grip'?1:2);
+  const haul=sentryHaul(s,s.parried);
   return {strike,loss,pay:s.shield?0:loss,haul,mist};
 }
-const units=(s,n)=>n+' '+jobs[s.kind][n===1?'single':'unit'];
-function battle(s){
+function battle(s,clueLabel){
   const {strike,loss,pay,haul,mist}=clash(s);
-  const result=s.foe<=strike?(haul?'Secure '+units(s,haul):'Safe passage'):
-    loss&&s.shield?(s.kit.tool==='cell'?'Block · recover 1':'Shield blocks hit'):pay?'Spend '+pay+' stamina':'No damage';
-  const steps=[option('hit',s.kit.specialty==='arc'?'Arc':'Strike',strike+' damage · '+result+(mist?' · Mist':''),!pay,pay>s.stamina)];
-  if(s.intent!=='wind'&&s.foe>1)steps.push(option('block','Parry',haul>1&&s.kit.tool==='grip'?'Block · keep both':haul>1?'Block · deal 1 · haul drops to 1':'Deal 1 · block the blow'));
-  if(!s.find){
-    const lamp=s.kit.tool==='lamp';
-    const exposed=lamp||s.clue||s.foe<=2||s.intent==='wind';
-    steps.push(option('core',lamp?'Dazzle the sentry':s.clue?'Use the brass key':'Unclip the core',exposed?findLabel(s)+' · skip haul':'At 2 HP or winding up',false,!exposed));
+  const win=s.foe<=strike,exposed=coreReady(s);
+  const result=win?'Win · '+victory(s,haul)+' · Free':
+    loss&&s.shield?(s.kit.tool==='cell'&&s.stamina<4?'Use shield · +1 stamina':'Use shield'):
+    pay?'Spend '+pay+' stamina':'Free';
+  const strikeResult=strike+' damage · '+result+(mist?' · Mist':'')+
+    (!win&&!s.find&&!exposed?' · core opens':'');
+  const steps=[option('hit',s.kit.specialty==='arc'?'Arc':'Strike',strikeResult,!!haul&&!pay,pay>s.stamina)];
+  if(s.intent!=='wind'&&s.foe>1){
+    const reduced=sentryHaul(s,true);
+    const trade=haul>reduced?(pay>s.stamina?' · Win for ':' · Win drops to ')+units(s,reduced):
+      haul===2?' · Ratchet hook keeps both':'';
+    const opens=!s.find&&!exposed&&(s.foe<=3||s.intent==='bite');
+    steps.push(option('block','Parry','Free block · deal 1'+trade+(opens?' · core opens':'')));
   }
-  steps.push(option('pass','Slip past',s.stamina<4?'Skip the fight · regain 1 stamina':'Skip the fight'));
+  if(!s.find){
+    const aid=s.kit.tool==='lamp'?' · Lamp':s.clue?' · Key':'';
+    steps.push(option('core','Take the core'+aid,exposed?clueLabel+' · Free · no cargo':
+      'Unlock at 2 HP or during windup',exposed&&!haul&&!s.follow,!exposed));
+  }
+  steps.push(option('pass','Slip past','Leave sentry · '+escape(s),!haul&&(s.find||s.follow)));
   return steps;
 }
-export function actions(s){
+export function actions(s,clueLabel=findLabel(s)){
   if(s.done)return [];
   const n=s.nodes[s.pos];
   switch(s.phase){
     case 'travel':return route(s);
     case 'camp':return [
       option('rest','Share a meal',recover(s)?'Recover '+recover(s)+' stamina':'Already rested',true),
-      ...(keyUseful(s)?[option('key','Take the brass key','Open a cache or unclip a core')]:[]),
+      ...(keyUseful(s)?[option('key','Take the brass key','Free cache or immediate core on this trip')]:[]),
       ...(canCharge(s)?[option('charge','Charge a shield','Absorb one sentry hit')]:[])
     ];
     case 'cargo':return cargo(s,n);
-    case 'relic':return relic(s,n);
-    case 'threat':return battle(s);
+    case 'relic':return relic(s,n,clueLabel);
+    case 'threat':return battle(s,clueLabel);
   }
   return [];
 }
@@ -277,13 +306,13 @@ function enter(s,node){
   s.phase=n.type;
   if(n.type==='threat'){
     s.foe=strength(s);
-    s.intent=n.variant?'slam':'bite';
+    s.intent=openingIntent(n);
   }
 }
 function fight(s,id){
   if(id==='core'){
     s.find=true;
-    s.line='Wisp lifts a humming core from the sentry. The machine curls up to sleep.';
+    s.line='Wisp lifts the core. You get the clue and leave the cargo behind.';
     return;
   }
   const {strike,loss,pay,haul}=clash(s);
@@ -297,7 +326,7 @@ function fight(s,id){
   s.stamina-=block?0:pay;
   s.foe-=block?1:strike;
   if(s.foe<=0){
-    s.line=haul?job(s).clear+' +'+units(s,haul)+'.':'The sentry shuts down. The bank is clear.';
+    s.line=haul?job(s).clear+' +'+units(s,haul)+'.':'The sentry shuts down. Your cargo was already full.';
     s.load+=haul;
     return;
   }
@@ -320,7 +349,8 @@ export function act(s,id){
       if(s.foe>0&&id!=='core')return true;
       break;
     case 'pass':
-      s.stamina=bound(s.stamina+1);s.line='The long way round gives everyone a rest.';break;
+      s.line='You bypass the '+(s.phase==='threat'?'sentry':'cache')+(s.stamina<4?' and recover 1 stamina.':'. Stamina is full.');
+      s.stamina=bound(s.stamina+1);break;
     case 'key':
       s.clue=true;s.line='The keeper’s key fits both the hidden cache and the sentries.';break;
     case 'charge':
@@ -341,7 +371,7 @@ export function act(s,id){
       if(id==='open'&&s.kit.tool==='probe'&&s.load<3)s.load++;
       if(id==='barter')s.load--;
       s.find=id!=='try'||lucky;
-      s.line=s.find?'A maker’s mark under the lid. Wisp traces it in the air.':'The rubbing smears. A sentry’s core could hold the same secret.';
+      s.line=s.find?'Wisp copies the maker’s mark. Clue secured.':'The rubbing smears. Take a sentry’s core for the same clue.';
       break;
     case 'salvage':
       if(s.load<3){s.load++;s.line=j.spare+' +1 '+j.single+'.'}
@@ -352,23 +382,31 @@ export function act(s,id){
   return true;
 }
 
+function threatText(s){
+  const hit=clash(s),haul=attainable(s,hit);
+  const intent=s.intent==='wind'?'Winding up. Strike for +1 damage.':states[s.intent]+' incoming.';
+  if(!haul&&s.find)return intent+' Cargo full and clue secured. Slipping past costs nothing.';
+  const prize=!haul?' Cargo full.':hit.pay>s.stamina?' Parry first. Win for '+units(s,haul)+'.':' Win for '+units(s,haul)+'.';
+  if(s.find)return intent+prize+' You already have this clue.';
+  if(s.follow)return intent+prize+' A core only counts toward your trail record.';
+  return intent+prize+' Take the core to end the fight with a clue.';
+}
+
 export function summary(s){
   const n=s.nodes[s.pos],j=job(s);
   const quote=s.stamina+'/4 stamina · '+s.load+'/3 '+j.unit+(s.find?' · '+findLabel(s)+' ✓':s.clue?' · Key':'')+(s.shield?' · Shield':'');
   switch(s.phase){
     case 'travel':return {title:n.col===4?'Homeward':'Bend '+(n.col+1)+' of 4',
-      body:n.col===0?j.call+(s.follow?' Finish the trail to recover the find. Extra clues are optional.':' Choose the next stop. Caches and sentry cores hold discoveries.'):s.line,quote};
+      body:n.col===0?j.call+(s.follow?' Finish to recover the find. Extra clues are optional and only improve your record.':
+        ' Take a sentry core or search a cache for the same clue. One clue per trip.'):s.line,quote};
     case 'cargo':return {title:bank(s,n)[0],body:bank(s,n)[1],quote};
     case 'camp':return {title:'The keeper’s fire',body:s.kit.age===2?'The keeper stirs the soup as a line of small blue cells charges by the stove.':'A pot bubbles on the fire. Wisp settles in the warm ashes.',quote};
-    case 'relic':return {title:'Hidden cache',body:s.find?'You recognize the maker’s stamp. A side drawer slides out.':
-      s.kit.age===2?'Wisp lights a number behind the relay pins. The old workshop left something here.':
-      'A brass clasp holds the lid shut. A mark like an open eye glints underneath.',quote};
-    case 'threat':return {title:'Sentry · '+s.foe+' HP',
-      body:(s.intent==='wind'?'Winding up. Strike for extra damage.':states[s.intent]+' incoming.')+
-      (clash(s).haul===2?' Win without parrying for '+units(s,2)+'.':'')+
-      (s.find||s.clue||s.kit.tool==='lamp'?'':s.intent==='wind'?' The core is exposed.':' Take its core at 2 HP or less.'),quote};
+    case 'relic':return {title:'Hidden cache',body:s.find?'The same clue you took from the sentry. A side drawer slides out.':
+      s.follow?'Site reward guaranteed. The mark only counts toward your trail record.':
+      'The maker’s mark gives the same clue as a sentry core. Opening the cache guarantees it.',quote};
+    case 'threat':return {title:'Sentry · '+s.foe+' HP',body:threatText(s),quote};
     case 'done':return {title:'Back at the quay',body:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
-      quote:units(s,s.yield)+(s.find||s.follow?' · Discovery secured':' · Delivered')};
+      quote:units(s,s.yield)+(s.follow?' · Site reward secured':s.find?' · Discovery clue':' · Delivered')};
   }
 }
 
@@ -380,8 +418,8 @@ export function trailInsights(run,guide){
   const skill=(guide?guide+'’s ':'');
   const lines=[];
   let safe=0,skip=0,focus=-1;
-  if(bonus||lunch)lines.push('Started with '+s.stamina+'/4 stamina · '+
-    [bonus?'civic project +1':'',lunch?'lunch +1':''].filter(Boolean).join(' · '));
+  lines.push('Started with '+s.stamina+'/4 stamina · '+
+    ['2 base',bonus?'civic project +1':'',lunch?'lunch +1':''].filter(Boolean).join(' · '));
   let key=specialty==='dispatch'?skill+'courier key':'camp key';
   let shield=tool==='cell'?'Thunder jar':loan?'Borrowed buckler':'Buckler';
   for(const id of run.orders){
@@ -423,7 +461,7 @@ export function trailInsights(run,guide){
         (die>odds?' missed':id==='try'?' copied the clue':' won 2 cargo'));
       if(aids.length)detail.push(aids.join(' · '));
     }else if(id==='hit'){
-      const {loss,mist,strike,haul}=clash(s);
+      const {loss,mist,strike,haul,pay}=clash(s);
       const damage=Math.min(s.foe,strike)-Math.min(s.foe,strike-1);
       if(specialty==='arc'&&damage)detail.push(skill+'Arc +1 damage');
       if(s.foe>strike&&s.intent!=='wind'){
@@ -438,13 +476,25 @@ export function trailInsights(run,guide){
           detail.push(used.join(' + ')+' blocked '+used.length+' damage');
         }
       }
-      if(s.foe<=strike&&s.parried&&tool==='grip'&&haul===2)detail.push('ratchet hook kept both salvage units after parrying');
+      if(pay)detail.push(states[s.intent]+' cost '+pay+' stamina');
+      if(s.foe<=strike){
+        detail.push(haul?'defeated the sentry for '+units(s,haul):'cargo full, no sentry haul');
+        if(s.parried&&tool==='grip'&&haul===2)detail.push('ratchet hook kept both salvage units after parrying');
+      }
+    }else if(id==='block'){
+      detail.push('parried '+states[s.intent]+' for free and dealt 1 damage');
+      if(sentryHaul(s,true)<sentryHaul(s,s.parried))detail.push('possible haul fell to 1');
     }else if(id==='take')safe++;
     else if(id==='pass'&&s.stamina<4)skip++;
+    else if(id==='salvage'){
+      if(s.load<3)detail.push('the side drawer held '+units(s,1)+' after the sentry clue');
+      else if(s.stamina<4)detail.push('tea restored '+Math.min(2,4-s.stamina)+' stamina');
+    }
     else if(id==='rest'&&recover(s)>2)detail.push(skill+'Mend restored 1 extra stamina');
     else if(id==='core'){
       const aid=tool==='lamp'?(loan?'borrowed lamp':'prism lamp'):s.clue?key:'';
-      detail.push((aid&&s.foe>2&&s.intent!=='wind'?aid+' exposed a sentry core':'took the sentry core')+' for a clue');
+      detail.push((aid&&s.foe>2&&s.intent!=='wind'?aid+' exposed a sentry core':'took the sentry core')+
+        (run.follow?' for the trail record':' for a clue')+' · no sentry cargo');
     }else if(id==='barter')detail.push('traded 1 cargo for the cache clue');
     else if(id==='charge')shield='Camp shield';
     else if(id==='key')key='camp key';

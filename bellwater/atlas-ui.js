@@ -1,18 +1,32 @@
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
+import {boroughBonus} from './borough.js';
+import {jobsText as names} from './company.js?v=16';
+import {devices,studies} from './research.js?v=12';
 
-const names={timber:'Timber',ore:'Ore',flour:'Grain',survey:'Survey',repair:'Repair',rescue:'Rescue'};
-const rewards={
-  ring:'Split light · Folding catwalk',orchard:'Counterflow · Folding catwalk',
-  yard:'Dry foundations · Ratchet hook',chain:'Ratchet hook',pulley:'Brake current · Thunder jar',
-  signal:'The echo wire · Thunder jar',glass:'Thunder jar',kiln:'Waste heat · Furnace probe',
-  seed:'Furnace probe',ferry:'Furnace probe'
-};
+const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
+function bonus(s,k){
+  const source=atlasBonus(s,k)||boroughBonus(s,k);
+  return names[k]+(source?' · +5 already covered by '+source+'.':' · +5 search points.');
+}
 export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scouts,field,scouted}){
   let focus=null,sending=false,receipt='',report='';
   const weather=()=>light()?.weather||'sun';
   const chart=()=>btn('atlas','Back to the valley','','plain');
-  const study=id=>rewards[id]?btn('research','Research & equipment','Evidence for '+rewards[id],'glow'):'';
+  function study(s,id){
+    const key=evidenceAt[id],t=studies[key];
+    const plans=Object.entries(devices).filter(([,d])=>d.finds.includes(id));
+    const proven=s.research?.known||[];
+    const evidence=t&&!proven.includes(key)?btn('rs-study-'+key,'Study · '+t.name,t.benefit,'glow'):'';
+    const workshop=plans.map(([tool,d])=>{
+      const own=s.board?.tools?.includes(tool);
+      const how=own?'Already built. Review it in Tools.':!s.landing?'Part found. Reopen the landing.':
+        !proven.includes(d.study)?'Part found. Prove '+studies[d.study].name+' to use it.':'Part found. Check costs in the workshop.';
+      const action=own?'kit':!s.landing?'chapters':!proven.includes(d.study)?'research':'inventions';
+      return btn(action,d.name,how);
+    }).join('');
+    return evidence+workshop;
+  }
   function pin([x,y],id,text){
     return '<button type="button" style="left:'+x*100/384+'%;top:'+y*100/180+'%" aria-label="'+esc(text)+'" title="'+esc(text)+'" data-do="at-'+esc(id)+'"></button>';
   }
@@ -45,12 +59,13 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const next=id===r.id&&s.car&&!s.atlas.log[r.again]?.open;
     return cols(heading(r.place,pages[id].title)+art(r.place,'')+para(line),
       done(name,benefit+' · '+names[kind]+' approach learned')+
+      small('+5 '+names[kind]+' search points. Matching routes and districts share this bonus.')+
       (report?para(report):'')+
       atlasInsights(s,id).map(small).join('')+
       (next?btn('at-site-'+r.again,'Return in Industry',pages[r.again].lead,'prime'):
         !s.car?small('The first train will bring a reason to return.'):
         id===r.again?btn('at-read-'+r.id,'Read the first visit',pages[r.id].title):'')+
-      study(id)+chart());
+      study(s,id)+chart());
   }
   function atlas(s){
     if(receipt&&atlasFinds(s).includes(receipt))return memory(s,receipt);
@@ -64,7 +79,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const start=a.way===undefined;
     const choiceKind=i=>r.returning?kind:i?r.next:r.kind;
     const path=i=>'at-look-'+i;
-    const pathDetail=i=>ways[i].route+' · '+(ways[i].via||'Needs both clues');
+    const pathDetail=i=>ways[i].route+' · '+(ways[i].via||'Needs both clues')+' · '+bonus(s,choiceKind(i));
     const unseen=i=>!a.both&&a.way!==i;
     const canTrace=!start&&!a.open&&ways[a.way].via;
     const pins=ways.map((w,i)=>unseen(i)?pin(points[i],'look-'+i,w.label):'').join('')+
@@ -83,13 +98,14 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     let right=tag(a.open?'Choose a lasting change':start?'Lead · Tap a glint':'Trace the evidence');
     if(a.open)right+=page.choices.map(([label,detail],i)=>{
       const k=choiceKind(i);
-      return unseen(i)?'':btn('at-set-'+i,label,detail+' · '+names[k]+(atlasBonus(s,k)?' already helped':' route bonus'),'prime');
+      return unseen(i)?'':btn('at-set-'+i,label,detail+' · '+bonus(s,k),'prime');
     }).join('')+small(r.returning?'The return secures the other route. Your choice stays on the map.':'Only this route opens now. Industry lets you return for the other.');
-    if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone.','prime');
+    if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone for '+names[choiceKind(a.way)]+'. You can still look across.','prime');
     else if(!start&&!a.open)right+=para('The path stops short. Come around from the other bank.');
-    right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice':pathDetail(i)):'').join('');
+    right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice · '+bonus(s,choiceKind(i)):pathDetail(i)):'').join('');
     if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds before committing.','glow');
-    if(start)right+=small('Rain or snow changes the open path. A matching tool or Wisp’s shortcut opens both.');
+    if(start)right+=small(r.returning?'Both clues lead to the remaining route. They change the story you leave on the map.':
+      'Inspect both banks to compare both choices. A shortcut lets you reach the site after just one clue.');
     return cols(left,right+chart());
   }
   function select(s,id){

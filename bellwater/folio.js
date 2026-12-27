@@ -3,11 +3,11 @@ import {showMenu,leaveFor} from './menus.js';
 import {itemArt} from './keepsakes.js';
 import {projects,commissions,benefits,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=9';
-import {jobsText} from './company.js?v=12';
-import {tools,work} from './board.js?v=12';
+import {jobsText} from './company.js?v=16';
+import {tools,work} from './board.js?v=16';
 import {jobs} from './assignments.js?v=6';
-import {available,titles} from './chapters.js?v=13';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=13';
+import {available,titles} from './chapters.js?v=16';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=16';
 import {townName} from './towns.js';
 import {portrait} from './relics.js';
 

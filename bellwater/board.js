@@ -1,6 +1,8 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {deviceTools} from './research.js?v=12';
-import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=12';
+import {readGoalPins} from './goal-pins.js?v=16';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=16';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=16';
+import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=16';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
 import {deposit,lunchCost} from './settlement.js?v=11';
@@ -12,26 +14,11 @@ import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {roster,members} from './guild.js?v=9';
 import {projects} from './projects.js';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=12';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=16';
 
-export const work={
-  timber:['Gather logs','timber','rigging','line'],
-  flour:['Bring grain','flour','ward','shield'],
-  ore:['Salvage iron','ore','rigging','line'],
-  rescue:['Guide a rescue','flour','ward','shield'],
-  survey:['Scout a trail','timber','field','lamp'],
-  repair:['Mend a crossing','ore','field','lamp']
-};
-export const tools={
-  line:['Hauling line','Save effort hauling heavy cargo.'],
-  lamp:['Prism lamp','Open caches more easily and read the sentry’s core.'],
-  shield:['Buckler','Catch the first blow from a sentry.'],...deviceTools
-};
-const kinds=Object.keys(work);
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
 export const leaders=s=>Object.keys(specialties).filter(h=>canWork(s,h)).concat(crewOptions(s).map(c=>c.id));
-export const ageOf=s=>s.car?2:1;
 const entries={
   timber:['Shore up the boat shed','Bring dry poles for the roof before the nets go back in.','Sleepers for the spur','The track crew needs oak where the rails cross the marsh.'],
   flour:['Bread for the ferry','The baker can spare an oven for the families waiting on the bank.','A meal for third shift','Send hot loaves to the crew who keep the station warm.'],
@@ -44,15 +31,6 @@ export function request(s,k){
   const n=2*(ageOf(s)-1);
   return entries[k].slice(n,n+2);
 }
-const sites=[
-  ['survey','The shuttered lens house','A line of mirrors still follows the sun through the weeds.','lamp'],
-  ['timber','A sunken crane','One cable still runs from the riverbed to the winding shed.','line'],
-  ['rescue','The watchman’s steps','A knocked shield answers every footfall on the stair.','shield'],
-  ['repair','Relay shaft nine','A maintenance lift descends below the telegraph room.','lamp'],
-  ['ore','The buried turntable','Loose cinders are sliding into a gap between the rails.','line'],
-  ['rescue','The shelter at mile six','A station bell rings inside an abandoned avalanche shelter.','shield']
-];
-export const site=b=>sites[b.lead]||null;
 export const activeProject=b=>projects.find(p=>p.id===b.week?.id);
 export const institutions=b=>projects.flatMap(p=>p.choices.filter(c=>b.built[p.id]===c.id));
 export const improved=(b,k)=>institutions(b).some(c=>c.bonus===k);
@@ -98,7 +76,8 @@ function readReview(raw){
   const task=raw.version===1?resume(raw,true):readOrder(raw);
   if(!task)return null;
   const visit=raw.version===1?packRun({...task,hero:team.hero,follow:!!raw.follow}):task;
-  return {...visit,...team,stock:raw.stock,stored:int(raw.stored,3),
+  const outcome=['tool','pattern','lunch','packed','second','duplicate'].includes(raw.outcome)?raw.outcome:null;
+  return {...visit,...team,stock:raw.stock,stored:int(raw.stored,3),outcome,
     site:Number.isInteger(raw.site)&&sites[raw.site]?raw.site:null};
 }
 const note=(b,line)=>{b.log=[line,...b.log].slice(0,5)};
@@ -108,6 +87,7 @@ export function readBoard(x={}){
     lead:Number.isInteger(x.lead)&&sites[x.lead]?x.lead:null,away:null,run:null,
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
+  b.goals=readGoalPins(x.goals);
   b.review=readReview(x.review);
   b.firstRun={};
   for(const age of [1,2]){
@@ -201,7 +181,19 @@ export function prepareBoard(s,now=Date.now(),rebase=false){
   }
   return runRoutine(s,now)||changed;
 }
-export const mapped=(s,k)=>s.landing&&[1,2].some(n=>(s.board.best[n+'-'+k]||0)>=4);
+export const charted=(s,k)=>[1,2].some(n=>s.board.best[n+'-'+k]>=4);
+export const mapped=(s,k)=>s.landing&&charted(s,k);
+export function routeBenefit(s,k){
+  const help={
+    timber:'Carpenters can cover shortages for homes and workshop devices.',
+    ore:s.car?'Smiths can help pay for the depot, workshop devices and Ironfall’s charter.':'Smiths can cover later building and workshop costs.',
+    rescue:'Pilots can cover a shortfall on the Tide League charter.',
+    survey:'Surveyors can help pay for the Orchard Keepers charter.',
+    repair:s.car?'Fitters can help pay for the second pipe and the Larkspur charter.':'Fitters can cover later heating and trade costs.'
+  };
+  return (s.landing?'Assign':'After reopening the landing, assign')+' a crew to cover matching requests.'+
+    (help[k]?' '+help[k]:'');
+}
 export function setRoutine(s,hero,kind,now=Date.now()){
   if(hero===null){s.board.routine=null;return true}
   if(!isCrew(hero)||!canWork(s,hero)||!kinds.includes(kind)||!mapped(s,kind))return false;
@@ -368,25 +360,9 @@ export function atlasField(s,id,k,found,now=Date.now()){
   note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credit(s,k,now)+' '+xp);
   return s.board.log[0];
 }
-export function reward(b){
-  const [,,,tool]=site(b);
-  if(!b.tools.includes(tool))return tools[tool][0];
-  if(b.lead>=3&&!b.patterns.includes(tool))return tools[tool][0]+' · patrol pattern';
-  return 'Packed lunch for your next outing';
-}
-function discover(s,k){
-  const b=s.board;
-  if(site(b)){
-    b.hint=true;
-    return 'Another approach to '+site(b)[1]+' · +10 on the next site search.';
-  }
-  const order=[0,1,2].map(i=>3*(ageOf(s)-1)+(i+kinds.indexOf(k)+b.seq)%3);
-  b.lead=order.find(i=>!b.tools.includes(sites[i][3]))??
-    order.find(i=>i>=3&&!b.patterns.includes(sites[i][3]))??order[0];
-  return 'A new lead · '+site(b)[1]+'.';
-}
 function settle(s,task,count,found,now){
   const b=s.board,{kind:k,hero:h,follow}=task,stock=resource(s,k);
+  const prior={lead:b.lead,hint:b.hint,shortcut:s.atlas?.notes?.includes(k)};
   const delivery=deposit(s,stock,count);
   const receipts=credit(s,k,now);
   const result=[nameOf(h)+' · '+delivery+receipts];
@@ -396,31 +372,39 @@ function settle(s,task,count,found,now){
     // Follow-up sites guarantee a prize. Only a clue actually sought on
     // the trail counts as a find for the personal record.
     const score=task.load*2+Number(task.find);
+    prior.charted=task.load>=2&&!charted(s,k);
     if(score>(b.best[key]||0)){
       b.best[key]=score;
       result.push(score===7?'Perfect trail · Full load and a clue.':'New trail best · '+task.load+'/3'+(task.find?' and a clue.':'.'));
     }
     if(task.load===3&&!b.tip){
       b.tip=true;
-      result.push('Neighborhood tip · +10 on the next guild search.');
+      result.push('Neighborhood tip · +10 points on the next guild search.');
     }
   }
-  result.push(...[recordField(s,h,k,found),exploreCredit(s,k)].filter(Boolean));
+  const experience=recordField(s,h,k,found),shortcut=exploreCredit(s,k);
+  if(experience)result.push(experience);
+  // The report has separate follow-up buttons. Preserve the full text for
+  // the town log without repeating the same discovery beside its button.
+  const deliveryText=result.join(' ');
+  if(shortcut)result.push(shortcut);
   if(follow&&site(b)){
     const [,name,,tool]=site(b);
     if(found){
-      result.push(name+' · '+reward(b)+'.');
-      if(!b.tools.includes(tool)){
+      prior.prize=prizeAt(b);
+      prior.lunch=b.favor;
+      result.push(name+' · '+prior.prize.name+'.');
+      if(prior.prize.type==='tool'){
         b.tools.push(tool);
         if(!b.tool)b.tool=tool;
-      }else if(b.lead>=3&&!b.patterns.includes(tool))b.patterns.push(tool);
+      }else if(prior.prize.type==='pattern')b.patterns.push(tool);
       else b.favor=true;
       b.lead=null;b.hint=false;b.source='';
     }
   }else if(found)result.push(discover(s,k));
   const text=result.join(' ');
   note(b,text);
-  return text;
+  return {text,deliveryText,prior};
 }
 function legal(s,k,h,follow,send){
   const b=s.board;
@@ -449,11 +433,11 @@ export function report(s,now=Date.now()){
   const found=a.roll<=a.odds||!!retry&&retry<=a.odds;
   const missed=a.follow&&!found;
   const stock=resource(s,a.kind),before=s[stock],mark=b.lead;
-  const text=missed?'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.':settle(s,a,1,found,now);
+  const {text,deliveryText,prior}=missed?{text:'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.'}:settle(s,a,1,found,now);
   if(missed)note(b,nameOf(a.hero)+' · '+text);
-  const outcome=found?'Found the trail.':missed?'The crew turned back.':'The main job is safe. The search came up short.';
-  const details=review(s,a,stock,s[stock]-before,mark,found);
-  return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,kind:a.kind};
+  const outcome=found?(a.follow?'Recovered the find.':'Found a clue.'):missed?'The crew turned back.':'The main job is safe. The search came up short.';
+  const details=review(s,a,stock,s[stock]-before,mark,found,prior);
+  return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,deliveryText,kind:a.kind};
 }
 export function leave(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
@@ -472,20 +456,25 @@ export function step(s,id,now=Date.now()){
   b.run=null;
   const {title,body}=summary(r);
   const stock=resource(s,r.kind),before=s[stock],mark=b.lead,found=r.follow||r.find;
-  const text=settle(s,r,r.yield,found,now);
-  return {...review(s,r,stock,s[stock]-before,mark,found),title,body,text,kind:r.kind};
+  const {text,deliveryText,prior}=settle(s,r,r.yield,found,now);
+  return {...review(s,r,stock,s[stock]-before,mark,found,prior),title,body,text,deliveryText,kind:r.kind};
 }
 
 // One immutable field receipt. Store the inputs, not a second generated map
 // or a growing transcript. Only settle() can grant the reward.
-function review(s,task,stock,stored,mark,found){
+function review(s,task,stock,stored,mark,found,prior){
   const {hero,follow}=task,members=party(s,hero);
   const visit=task.kit?packRun(task):task;
-  s.board.review={...visit,members,stock,stored,site:follow?mark:found?s.board.lead:null};
-  const {insights}=lastField(s);
-  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights};
+  const outcome=prior?.prize?(prior.prize.type==='lunch'&&prior.lunch?'packed':prior.prize.type):
+    found&&prior?.lead!=null?(prior.hint?'duplicate':'second'):null;
+  s.board.review={...visit,members,stock,stored,outcome,site:follow?mark:found?s.board.lead:null};
+  const {insights,discovery,atlas,route}=fieldNotes(s,prior);
+  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights,discovery,atlas,route};
 }
 export function lastField(s){
+  return fieldNotes(s);
+}
+function fieldNotes(s,prior){
   const a=s.board?.review;
   if(!a)return null;
   const run=a.version===1?resume(a,true):null;
@@ -498,12 +487,18 @@ export function lastField(s){
   const kept=a.stored?'+'+a.stored+' '+a.stock+' in store':'';
   const delivered=count-a.stored>0?count-a.stored+' '+a.stock+' for neighbors':'';
   const name=a.members.map(h=>people[h].name).join(', ');
-  const lines=run?trailInsights(run,people[run.kit.guide]?.name||members[a.hero]?.name):searchInsights(a);
+  const lines=run?trailInsights({...run,follow:a.follow},people[run.kit.guide]?.name||members[a.hero]?.name):searchInsights(a);
   const support=run?[run.kit.loan?'Borrowed '+tools[run.kit.tool][0]:tools[run.kit.tool]?.[0],
     standards[run.kit.standard].name,run.kit.weather].filter(Boolean).join(' · '):'';
   if(run&&run.load===0)lines.push('The shore crew supplied one '+a.stock+' at the quay.');
   if(run&&a.follow&&!run.find)lines.unshift('Leading the marked route secured the find without a second clue.');
   const take=[result,kept,delivered].filter(Boolean).join(' · ');
   const party=[isCrew(a.hero)?name:'',support].filter(Boolean).join(' · ');
-  return {title,insights:[...lines,take,party].filter(Boolean)};
+  const discovery=clueResult(s,a,found,prior);
+  const atlas=a.follow&&!found?null:atlasResult(s,a.kind,prior);
+  const route=run?.load>=2&&(prior?.charted||!prior)?{
+    title:(prior?'New route':'Charted route')+' · '+run.load+'/3 cargo',
+    detail:routeBenefit(s,a.kind),action:'routes'
+  }:null;
+  return {title,insights:[...lines,take,party].filter(Boolean),discovery,atlas,route};
 }

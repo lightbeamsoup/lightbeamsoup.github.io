@@ -1,7 +1,7 @@
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=12';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=16';
 import {familyView} from './family.js';
 import {pages,routes} from './atlas.js?v=12';
 import {studies,devices} from './research.js?v=12';

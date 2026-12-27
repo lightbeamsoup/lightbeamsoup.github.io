@@ -117,9 +117,15 @@ test('Board controls render and route a manual trip, a return trip and a crew vi
   const press=id=>{assert.equal(api.select(s,id),'atlas');return api.views.atlas(s)};
   assert.equal(api.select(s,'gear'),null);
   assert.match(press('atlas'),/at-site-ring/);
-  assert.match(press('at-site-ring'),/at-look-0/);
+  const ring=press('at-site-ring');
+  assert.match(ring,/at-look-0/);
+  assert.match(ring,/Survey · \+5 search points/);
+  assert.match(ring,/Repair · \+5 search points/);
   press('at-look-0');press('at-look-1');
-  assert.match(press('at-set-1'),/Folding catwalk/);
+  const first=press('at-set-1');
+  assert.match(first,/Folding catwalk/);
+  assert.match(first,/rs-study-optics/);
+  assert.match(first,/\+5 Repair search points/);
   s.car='freight';
   assert.match(press('atlas'),/at-site-glass/);
   press('at-site-glass');press('at-crew');

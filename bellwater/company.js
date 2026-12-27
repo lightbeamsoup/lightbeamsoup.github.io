@@ -161,6 +161,14 @@ export function pin(s,id){
 }
 export const seats=(s,id)=>crewIds(s).includes(id)?data(s).teams[id].filter(h=>joined(s,h)):[];
 export const assignment=(s,h)=>crewIds(s).find(id=>seats(s,id).includes(h));
+// Both the guildhall and the upgrade list use the same one-tap seating offer.
+export function pairSeats(s,ids){
+  const placed=[...new Set(ids.map(h=>assignment(s,h)).filter(Boolean))];
+  const open=ids.filter(h=>!assignment(s,h));
+  const id=placed[0]||crewIds(s).find(id=>!busy(s,id)&&seats(s,id).length+open.length<=4);
+  const room=!!id&&placed.length<2&&seats(s,id).length+open.length<=4;
+  return {id,open,room,free:room&&!busy(s,id)&&!open.some(h=>busy(s,h))};
+}
 const active=s=>[s.board?.away?.hero,s.board?.run?.hero].filter(Boolean);
 export function busy(s,id){
   const group=isCrew(id)?seats(s,id):[id];

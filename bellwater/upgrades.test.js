@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,elapse} from './campaign.js';
-import {prepareBoard,plan,scouts,leaders,leave,dispatch,site,tools,work} from './board.js?v=12';
+import {prepareBoard,plan,scouts,leaders,leave,dispatch,report,site,tools,work} from './board.js?v=12';
 import {arrange,choosePath,choosePair,hire,jobs,lesson,onField} from './company.js?v=12';
 import {census} from './borough.js';
 import {equip,outfit} from './equipment.js';
-import {craft,canCraft,install,devices,workshopCost} from './research.js?v=12';
+import {craft,canCraft,install,devices,workshopCost,studies,teach,turn} from './research.js?v=12';
+import {exploreCredit,inspect,settleAtlas} from './atlas.js?v=12';
 import {route} from './industry.js';
 import {openEpisode,play} from './chapters.js?v=13';
 import {fieldPreview,industryCombat,townPreview,toolGuide,upgrades,skillEffect} from './upgrades.js';
@@ -150,21 +151,28 @@ test('Tool directions lead to the right site and respect an expedition already i
 test('Every workshop tool follows real unlocks and reports the price with neighbor help',()=>{
   for(const [id,d] of Object.entries(devices)){
     const s=town(true);
+    const tool=()=>goal(s,'tool-'+id);
+    assert.equal(tool().ready,false);
     assert.equal(toolGuide(s,id).action,'research');
     s.research.known.push(d.study);
     assert.equal(toolGuide(s,id).action,'atlas');
     s.atlas.log[d.finds[0]]={choice:1};
     s[d.stock]=1;
     assert.ok(!canCraft(s,id));
+    assert.equal(tool().ready,false);
+    assert.match(tool().next,new RegExp(d.stock));
     assert.doesNotMatch(toolGuide(s,id).source,/Ready to build/);
     s.board.best['2-'+d.stock]=4;
     const before=structuredClone(s),guide=toolGuide(s,id);
     assert.deepEqual(s,before);
     assert.equal(guide.action,'inventions');
+    assert.equal(tool().ready,true);
+    assert.match(tool().next,/neighbor/i);
     assert.ok(guide.source.includes(workshopCost(s,id).spend+' '+d.stock));
     assert.ok(craft(s,id));
     const owned=toolGuide(s,id);
     assert.ok(owned.done&&owned.equipped);
+    assert.ok(tool().done&&!tool().ready);
     assert.equal(owned.action,'kit');
   }
 });
@@ -299,4 +307,200 @@ test('Industry combat forecasts match fresh dispatches without opening a saved c
     }
     assert.deepEqual(s,before);
   }
+});
+
+function goal(s,id){
+  const row=upgrades(s).find(r=>r.id===id);
+  assert.ok(row,'Missing upgrade '+id);
+  return row;
+}
+
+test('Upgrade keys are unique across the whole catalogue and survive age, level and equipment changes',()=>{
+  const s=town(),initial=upgrades(s);
+  const later=town(true);
+  assert.ok(equip(later,'ward'));
+  for(const state of [s,later]){
+    const before=structuredClone(state),rows=upgrades(state);
+    assert.deepEqual(state,before);
+    assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+    for(const r of rows){
+      assert.match(r.id,/^[a-z][A-Za-z0-9-]{1,63}$/);
+      assert.equal(typeof r.ready,'boolean',r.id);
+      assert.equal(typeof r.next,'string',r.id);
+      if(r.done)assert.ok(!r.ready&&!r.next,r.id);
+      else assert.ok(r.next.trim(),r.id);
+      assert.doesNotMatch(r.next,/undefined|NaN/,r.id);
+    }
+  }
+  const keys=new Set(upgrades(later).map(r=>r.id));
+  for(const row of initial)assert.ok(keys.has(row.id),row.id);
+  assert.notEqual(goal(s,'training-mara').name,goal(later,'training-mara').name);
+  assert.ok(goal(later,'kit-ward').equipped);
+  assert.ok(goal(later,'kit-field').done&&!goal(later,'kit-field').equipped);
+});
+
+test('Recruitment, training, signatures and recipes unlock independently and stop once earned',()=>{
+  const s=town();
+  for(const id of ['training-mara','signature-charm','recipe-charm','kit-ward','recruit-fen'])
+    assert.equal(goal(s,id).ready,false,id);
+  assert.match(goal(s,'training-mara').next,/XP/);
+  assert.match(goal(s,'recruit-fen').next,/forge/);
+  s.wheel='oak';
+  assert.ok(goal(s,'training-mara').ready);
+  s.age.skills.mara='arc';
+  assert.ok(goal(s,'training-mara').done&&!goal(s,'training-mara').ready);
+  s.orin=true;
+  assert.ok(goal(s,'kit-ward').done&&!goal(s,'kit-ward').ready);
+  assert.ok(goal(s,'signature-charm').ready);
+  s.age.results.jobMara={};
+  assert.ok(goal(s,'signature-charm').done&&!goal(s,'signature-charm').ready);
+  assert.equal(goal(s,'recipe-charm').ready,false);
+  assert.match(goal(s,'recipe-charm').next,/Fen/);
+  s.taught=true;
+  assert.ok(goal(s,'recruit-fen').ready);
+  assert.ok(hire(s,'fen'));
+  assert.ok(goal(s,'recruit-fen').done&&!goal(s,'recruit-fen').ready);
+  assert.ok(goal(s,'recipe-charm').ready);
+  s.age.results.copyCharm={};
+  assert.ok(goal(s,'recipe-charm').done&&!goal(s,'recipe-charm').ready);
+});
+
+test('Atlas notes open first visits, only settled finds unlock research and Industry returns',()=>{
+  const s=town(),investigate=id=>{
+    assert.ok(inspect(s,id,0)&&inspect(s,id,1));
+    assert.ok(settleAtlas(s,id,0));
+  };
+  assert.equal(goal(s,'atlas-yard').ready,false);
+  assert.ok(exploreCredit(s,'timber'));
+  assert.ok(goal(s,'atlas-yard').ready);
+  assert.equal(goal(s,'study-masonry').ready,false);
+  assert.equal(turn(s,'masonry',0),false);
+  investigate('yard');
+  assert.ok(goal(s,'atlas-yard').done&&!goal(s,'atlas-yard').ready);
+  const study=goal(s,'study-masonry');
+  assert.ok(study.ready);
+  assert.equal(study.action,'rs-study-masonry');
+  assert.ok(turn(s,'masonry',0));
+  s.research.drafts.masonry=studies.masonry.path.map(()=>0);
+  assert.ok(teach(s,'masonry')&&install(s,'idle'));
+  assert.ok(goal(s,'study-masonry').done&&!goal(s,'study-masonry').ready);
+  assert.ok(!upgrades(s).some(r=>r.id==='atlas-glass'));
+  s.car='people';
+  assert.ok(goal(s,'atlas-pulley').ready);
+  assert.equal(goal(s,'atlas-glass').ready,false);
+  assert.match(goal(s,'atlas-glass').next,/first visit/i);
+  investigate('ring');
+  assert.ok(goal(s,'atlas-glass').ready);
+  assert.equal(goal(s,'atlas-glass').action,'at-site-glass');
+  investigate('glass');
+  assert.ok(goal(s,'atlas-glass').done&&!goal(s,'atlas-glass').ready);
+});
+
+test('A marked tool, a duplicate and an Industry pattern have distinct readiness',()=>{
+  const s=town(true),b=s.board,tool=()=>goal(s,'tool-lamp'),pattern=()=>goal(s,'patrol-lamp');
+  assert.equal(tool().ready,false);
+  b.lead=0;
+  assert.ok(tool().ready&&!pattern().ready);
+  assert.equal(tool().action,'site');
+  assert.ok(dispatch(s,'survey','mara',true,now));
+  assert.equal(tool().ready,false);
+  assert.equal(tool().action,'wisp');
+  b.away.roll=1;
+  assert.ok(report(s,now));
+  assert.ok(tool().done&&!tool().ready);
+  b.lead=0;
+  assert.equal(pattern().ready,false);
+  b.lead=3;
+  assert.ok(pattern().ready);
+  assert.equal(pattern().action,'site');
+  assert.ok(dispatch(s,'repair','tess',true,now));
+  assert.equal(pattern().ready,false);
+  b.away.roll=1;
+  assert.ok(report(s,now));
+  b.lead=3;
+  assert.ok(pattern().done&&!pattern().ready);
+});
+
+test('Practice updates patrol, craft and pair goals while occupied seats block personal choices',()=>{
+  const s=town(true);
+  assert.ok(goal(s,'patrol').ready);
+  s.board.xp.patrol=['ore','flour'];
+  const available=goal(s,'patrol').action.split('-')[1];
+  assert.ok(jobs.includes(available)&&!s.board.xp.patrol.includes(available));
+  for(const id of ['mara','tess'])assert.ok(arrange(s,'crewRiver',id,'add'));
+  assert.ok(goal(s,'pair-steel').ready);
+  assert.ok(goal(s,'craft-mara').ready);
+  assert.ok(dispatch(s,'survey','crewRiver',false,now));
+  assert.equal(goal(s,'pair-steel').ready,false);
+  assert.equal(goal(s,'craft-mara').ready,false);
+  assert.equal(choosePath(s,'mara','trace'),false);
+  assert.ok(report(s,now));
+  assert.ok(choosePath(s,'mara','trace'));
+  assert.ok(goal(s,'craft-mara').done&&!goal(s,'craft-mara').ready);
+  onField(s,'crewRiver','survey');
+  assert.match(goal(s,'pair-steel').next,/1\/2/);
+  onField(s,'crewRiver','ore');
+  assert.ok(goal(s,'pair-steel').ready);
+  assert.ok(choosePair(s,'steel','ore'));
+  assert.ok(goal(s,'pair-steel').done&&!goal(s,'pair-steel').ready);
+  assert.ok(leave(s,'ore','patrol',false,now));
+  assert.equal(goal(s,'patrol').ready,false);
+  const free=town();
+  free.board.xp.patrol=['ore','flour','repair'];
+  assert.ok(goal(free,'patrol').done&&!goal(free,'patrol').ready);
+});
+
+test('The relay lesson follows Fen, the chosen mentor and the shared field trial',()=>{
+  const s=town(true),row=()=>goal(s,'fen-lesson');
+  assert.equal(row().ready,false);
+  assert.ok(hire(s,'fen'));
+  assert.ok(row().ready);
+  assert.ok(lesson(s,'tess')&&lesson(s,'bearing'));
+  for(const id of ['fen','tess'])assert.ok(arrange(s,'crewRiver',id,'add'));
+  assert.ok(row().ready);
+  assert.match(row().next,/repair/i);
+  assert.ok(dispatch(s,'survey','tess',false,now));
+  assert.equal(row().ready,false);
+  assert.ok(report(s,now));
+  onField(s,'crewRiver','repair');
+  assert.ok(row().ready);
+  assert.ok(lesson(s,'belt'));
+  assert.match(row().next,/sign/i);
+  assert.ok(lesson(s,'sign'));
+  assert.ok(row().done&&!row().ready);
+});
+
+test('A marked site only needs one free travel slot but cannot be started twice',()=>{
+  const s=town(true);
+  s.board.lead=4;
+  assert.ok(leave(s,'timber','mara',false,now));
+  const tool=()=>goal(s,'tool-line');
+  assert.ok(tool().ready);
+  assert.ok(dispatch(structuredClone(s),'ore','orin',true,now));
+  assert.ok(dispatch(s,'survey','tess',false,now));
+  assert.equal(tool().ready,false);
+  assert.equal(dispatch(s,'ore','orin',true,now),false);
+  assert.ok(report(s,now));
+  assert.ok(tool().ready);
+  assert.ok(dispatch(s,'ore','orin',true,now));
+  assert.equal(tool().ready,false);
+  assert.equal(tool().action,'wisp');
+});
+
+test('A selected craft can advance through practice now and an Industry milestone later',()=>{
+  const s=town(),craft=()=>goal(s,'craft-mara');
+  s.wheel='oak';
+  assert.ok(choosePath(s,'mara','trace'));
+  assert.ok(craft().ready);
+  assert.equal(craft().action,'ask-survey-mara');
+  onField(s,'mara','survey');
+  assert.equal(craft().ready,false);
+  assert.match(craft().next,/drive/);
+  s.car='people';
+  assert.equal(craft().ready,false);
+  for(const id of route.slice(0,route.indexOf('gear')))s.age.results[id]={};
+  assert.ok(craft().ready);
+  assert.equal(craft().action,'chapters');
+  s.age.results.gear={drive:'torque'};
+  assert.ok(craft().done&&!craft().ready);
 });
