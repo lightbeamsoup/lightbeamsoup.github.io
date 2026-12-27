@@ -1,4 +1,5 @@
-import {memories,dispatchNotes} from './chronicle.js?v=17';
+import {festivalAction} from './almanac.js?v=19';
+import {memories,dispatchNotes} from './chronicle.js?v=19';
 import {paintCompany} from './company-art.js';
 import {paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';
@@ -49,7 +50,9 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
       small((1+start/count)+' / '+Math.ceil(pages.length/count))+btn('ch-older','Older','','',start+count>=pages.length)+'</div>':'';
     return cols(
       (entry?heading('Chronicle · '+entry.kind,entry.title)+scene+small(dated(entry))+para(entry.story)+manifest:
-        heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+home,
+        heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+
+      (['bell','answeringBell'].includes(entry?.id)?btn('celebrate',festivalAction(s),
+        'The first bell opened the lantern festival. Tap the towers in Visit.','glow'):'')+home,
       tag('Bellwater · '+all.length+(all.length===1?' memory':' memories'))+'<div class="chTabs">'+tabs+'</div>'+
       '<div class="chIndex">'+list+'</div>'+navigation+
       small('Dates follow your home calendar. Each first is recorded once.'));

@@ -165,6 +165,16 @@ function chance(s,n){
   return Math.min(95,55-10*n.variant+(standard==='field'?10:0)+(specialty==='track'?20:0)+
     (tool==='lamp'?15:0)+(weather==='sun'?10:0));
 }
+// Compare both kinds of bend before rolling a route. A brass key or a
+// later encounter can still waive a cost on the trail.
+export function trailCosts(kit){
+  const state={kit};
+  return {
+    cache:cost(state,{type:'relic'}),
+    haul:[0,1].map(variant=>cost(state,{variant})),
+    risk:[1,0].map(variant=>chance(state,{variant}))
+  };
+}
 const odds=(s,n)=>s.kit.optics?(roll(s.seed,500+s.pos)%100<chance(s,n)?'Certain':'Will miss'):(s.kit.weather==='sun'?'Clear · ':'')+chance(s,n)+'%';
 const option=(id,label,detail,primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const price=n=>n?n+' stamina':'Free';

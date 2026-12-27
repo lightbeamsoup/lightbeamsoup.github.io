@@ -3,7 +3,7 @@ import {fightMusic} from './score.js';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect,kitText} from './guild.js?v=17';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=17';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=19';
 import {makeHall} from './clash.js?v=17';
 import {portrait,paintRelic} from './relics.js';
 import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=17';
@@ -181,7 +181,15 @@ function show(){
   $('opponents').hidden=$('pause').hidden=!battling;
   $('objective').hidden=battling;
   $('objective').querySelector('h2').textContent=mode==='kit'?'Protect Tess':s.end==='power'?'Generator online':'Repairs interrupted';
-  for(const b of document.querySelectorAll('[data-gear]'))b.setAttribute('aria-pressed',String(b.dataset.gear===s.gear));
+  if(mode==='kit'){
+    const loss={fork:'Arc echo',shield:'reflection',wrench:'2s per kill'}[s.gear];
+    for(const b of $('relics').children){
+      const id=b.dataset.gear,selected=id===s.gear,item=items[id];
+      b.setAttribute('aria-pressed',String(selected));
+      b.querySelector('em').textContent=item.owner+' · '+(selected?'Equipped':'Lose '+loss);
+      b.setAttribute('aria-label',item.owner+' · '+item.name+' · '+(selected?'Equipped. ':'Replaces '+items[s.gear].name+'. Lose '+loss+'. Gain · ')+item.effect);
+    }
+  }
   for(const id of types)refs[id].tap.disabled=!battling;
   if(battling){
     for(const [id,skill] of Object.entries(skills)){

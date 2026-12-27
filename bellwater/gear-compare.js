@@ -1,0 +1,152 @@
+// All comparisons are for a fresh start, before taking an optional shipment.
+// Only the loadout is copied. No lesson, search, dispatch or order is saved.
+import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
+import {isAssignment,route,preview,chapterReady} from './industry.js?v=17';
+import {fieldKit,stats,roster} from './guild.js?v=17';
+import {episodes,titles,available} from './chapters.js?v=19';
+import {scouts,odds} from './campaign.js?v=19';
+import {resources} from './iron-seam.js?v=19';
+import {valveTurns} from './iron-kiln.js?v=19';
+import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=19';
+import {outside} from './works-flood.js';
+import {equipment} from './highrail-core.js';
+import {forecastTurns,skillbook} from './highrail-convoy.js?v=19';
+import {provisions} from './highrail-trial.js?v=19';
+import {supportName} from './gear-guide.js?v=19';
+
+const river=['belfry','reedbank','forge','survey','tunnel','generator'];
+const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
+const tripTitle=id=>riverTitle[id]||titles[id];
+const supportKey=k=>k&&relics[k][6];
+
+function nextRiver(s){
+  if(!s.ending)return 'belfry';
+  if(!s.age.results.reedbank&&!s.taught)return 'reedbank';
+  if(!s.taught)return 'forge';
+  if(!s.age.results.survey&&!s.leader)return 'survey';
+  if(!s.tunnel&&!s.leader)return 'tunnel';
+  return 'generator';
+}
+export function comparisons(s,back,choice){
+  const r=s.age.results;
+  const next=s.car?route.find(k=>isAssignment(k)&&!r[k])||'convoy':nextRiver(s);
+  const ids=river.filter(id=>id!=='tunnel'||(!s.tunnel&&!s.leader));
+  if(s.car)ids.push(...route.filter(k=>isAssignment(k)&&(chapterReady(s,k)||next===k)));
+  const id=back||[choice,s.age.active,next].find(k=>ids.includes(k));
+  const industrial=isAssignment(id);
+  const saved=s.age.files?.[id]?.ctx;
+  const replay=id==='generator'?s.power:id==='belfry'?s.ending:r[id];
+  const pending=id==='generator'?!s.tunnel:id==='tunnel'?!s.found:id==='belfry'?!s.orin:!available(s,id);
+  const label=tripTitle(id);
+  let note;
+  if(saved){
+    const carried=saved.kit?.pattern;
+    const original=[standards[saved.kit?.standard]?.name,carried&&relics[carried][5]].filter(Boolean);
+    note='Already packed'+(original.length?' · '+original.join(' and '):'')+'. Changes apply only to a new run.';
+  }else if(pending&&industrial)note='Preview after the next dedication. Its bell bonus is still undecided.';
+  else if(id==='survey')note='This expedition uses a separate field pack chosen on the trail.';
+  else if(id==='tunnel')note='Compare the chance for each scout. Leading personally bypasses the roll.';
+  else if(industrial)note='Before extra shipments and choices on the way.'+(id==='trial'?' Starting steam caps at 8 after loading.':'');
+  else note='Resumed trips keep the gear they started with.';
+  const status=saved?'Next run':pending?'Preview':replay?'Replay':'New trip';
+  return {id,label,status,note,industrial,options:ids.map(k=>[k,tripTitle(k)])};
+}
+
+function convoy(state,ctx){
+  const k=equipment(ctx);
+  episodes.convoy.act(state,'begin',ctx);
+  // Third-leg Crank raises the lift. Earlier orders can only add steam.
+  const book=skillbook({...state,leg:2},k);
+  const powers=Object.fromEntries(book.flat().map(([id,,,,,value])=>[id,value]));
+  return {'Hull per car':state.max,'Starting steam':state.steam,'Spare parts':state.parts,
+    'Forecast turns':forecastTurns(k),'Arc damage':powers.arc,'Gale per foe':powers.storm,
+    'Mend':powers.mend,'Hook damage':powers.pull,'Wall':powers.wall,'Sweep targets':powers.sweep,
+    'Lift per Crank':powers.crank,'Repair per car':powers.patch,'Snow screen':powers.blind};
+}
+
+// Numeric fields have a common direction. Higher means more of that benefit.
+// Qualitative perks use booleans so common effects cancel out cleanly.
+export function expeditionStats(s,id){
+  if(id==='generator'||id==='belfry'){
+    const kit=fieldKit(s),a=stats(kit);
+    return {'Guard (s)':a.guard/10,'Mend (HP)':a.mend,'Arc per foe':a.arc,
+      'Harpoon damage':a.hook,'Harpoon delay (s)':a.delay/10,
+      ...id==='generator'&&{'Head start (s)':a.work/10,'Block first stall':!!kit.lining}};
+  }
+  if(id==='tunnel')return Object.fromEntries(scouts.map(p=>[p.name+' (%)',odds(p,s)]));
+  if(id==='survey')return {};
+  const ctx={town:s,results:s.age.results,crew:roster(s),...isAssignment(id)?preview(s,id):{kit:outfit(s)}};
+  const m=episodes[id],v=m.initial(ctx);
+  switch(id){
+    case 'reedbank':return {'Oar turns per tidal reach':v.river.trims};
+    case 'forge':return {'Starting wood':v.wood};
+    case 'seam':{
+      const start=resources(v);
+      return {'Starting oil':start.oil,'Braces':start.drills,'Soundings':start.pings,
+        'Rubbing hints':v.scouts,'Extra oil per jar':v.kit.charm?2:0};
+    }
+    case 'kiln':{
+      m.act(v,'launch',ctx);
+      const f=v.f;
+      return {'Hull':f.hull,'Patches':f.kits,'Hull per patch':f.heal,'Flashes':f.slow,
+        'Valve turns':valveTurns(v),'Shot damage':f.blast,'Arc damage':f.chain,
+        'Delay first volley':!!v.kit.lantern};
+    }
+    case 'gear':return {'Heat tolerance':heatTolerance(v),'Flux':v.flux,
+      'Hoist pulls':hoistPulls(v),'Guided rounds':guidedRounds(v)};
+    case 'yard':case 'apprentice':case 'shift':{
+      const {parts,cover,maps}=v.resource||v;
+      return {Parts:parts,Cover:cover,Maps:maps,...id==='yard'&&{'Outside pumps':outside(v)}};
+    }
+    case 'pass':return {'Warmth':v.max,'Parts':v.parts,'Sight':v.sight,'Track through fog':v.echo,
+      'Free ice crossing':!!v.spikes};
+    case 'convoy':return convoy(v,ctx);
+    case 'trial':{
+      const kit=provisions(v.k);
+      return {'Starting steam':kit.steam,'Safety stops':kit.buffer,'Spares':kit.spares,'Sight':kit.sight};
+    }
+    case 'exchange':return {Parts:v.stock.parts,Scouts:v.stock.scouts,Guards:v.stock.guards};
+  }
+}
+
+function delta(before,after){
+  const gain=[],loss=[];
+  for(const [name,value] of Object.entries(before)){
+    const next=after[name];
+    if(value===next)continue;
+    const text=typeof value==='boolean'?name:name+' '+value+' → '+next;
+    (next>value?gain:loss).push(text);
+  }
+  return {gain,loss};
+}
+export function gearComparison(s,id,command,before=expeditionStats(s,id)){
+  const copy={...s,age:{...s.age,gear:readGear(s.age.gear)}};
+  if(!equip(copy,command))return null;
+  const current=outfit(s),next=outfit(copy);
+  const pattern=command==='stow'||command.startsWith('issue-');
+  const standard=Object.hasOwn(standards,command);
+  const previous=pattern?current.pattern:standard?current.standard:signature(s,relics[command][0]);
+  const replaces=previous?(pattern?relics[previous][5]:standard?standards[previous].name:relics[previous][1]):'Empty slot';
+  const {gain,loss}=delta(before,expeditionStats(copy,id));
+  const details=[];
+  if(pattern){
+    const from=supportKey(previous),to=supportKey(next.pattern);
+    if(from===to)details.push(from?'Same support · '+supportName(from):'Slot already empty.');
+    else if(isAssignment(id)){
+      const start=preview(s,id).support,end=preview(copy,id).support;
+      for(const key of [from,to].filter(Boolean))details.push(supplies[key].name+' '+start[key]+' → '+end[key]+'/2');
+    }else{
+      details.push('Age II · '+(from?supportName(from):'Empty')+' → '+(to?supportName(to):'Empty'));
+    }
+  }
+  let same='';
+  if(!gain.length&&!loss.length){
+    if(pattern&&!isAssignment(id))same='Patterns start in Age II.';
+    else if(id==='gear'&&before['Heat tolerance']===3&&
+      (pattern?supportKey(next.pattern)!==supportKey(previous)&&[supportKey(next.pattern),supportKey(previous)].includes('guards'):
+      [command,previous].some(k=>['ward','lining','charm'].includes(k))))same='Heat tolerance stays at the cap of 3.';
+    else if(id==='pass'&&['hook','anchor'].includes(command))same='Both give a free ice crossing per slope.';
+    else same='No change on this trip.';
+  }
+  return {replaces,gain,loss,same,details};
+}

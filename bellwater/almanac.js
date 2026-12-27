@@ -3,6 +3,12 @@
 import {deviceZone,homeCalendar,validZone} from './clock.js';
 
 export const colors={ember:'Ember',tide:'Tide',iris:'Iris'};
+export const festivalAction=s=>s.almanac.answered?'Replay the Answering Bell':'Join the Answering Bell';
+export function answerBell(s){
+  if(!s.ending||s.almanac.answered)return false;
+  s.almanac.answered=true;
+  return true;
+}
 
 // Each page pairs two places the player can already visit. Save their
 // stable IDs so that another bell, language or route cannot move the goal.
@@ -39,7 +45,7 @@ export function readAlmanac(raw){
     days:count(raw?.days),weeks:count(raw?.weeks),
     colors:hasColor(raw?.colors)?raw.colors:'ember',
     album:list(raw?.album,new Set(pages.map((_,i)=>i))),
-    daily:null,weekly:null
+    daily:null,weekly:null,answered:raw?.answered===true
   };
   const d=raw?.daily,w=raw?.weekly;
   if(dated(d)&&Array.isArray(d.targets)&&d.targets.length===2&&
@@ -48,13 +54,21 @@ export function readAlmanac(raw){
   }
   if(dated(w)&&[4,5].includes(w.goal)){
     const seen=list(w.seen,ids).slice(0,w.goal);
-    a.weekly={since:w.since,seen,goal:w.goal,hung:seen.length===w.goal&&w.hung===true};
+    // Only the first few visits earn pennants. A later story still deserves
+    // a check. Older towns may have recorded it as a sketch stop.
+    const prior=a.daily?.since>=w.since?a.daily.seen:[];
+    const extra=list(w.extra??prior,ids).filter(id=>!seen.includes(id));
+    a.weekly={since:w.since,seen,extra,goal:w.goal,hung:seen.length===w.goal&&w.hung===true};
   }
   return a;
 }
 
 export const pageIndex=d=>pages.findIndex(([x,y])=>x===d.targets[0]&&y===d.targets[1]);
 export const ready=w=>!w.hung&&w.seen.length===w.goal;
+export function visitStatus({daily,weekly},id){
+  if(daily.targets.includes(id)&&!daily.seen.includes(id))return 'sketch';
+  return weekly.seen.includes(id)||weekly.extra?.includes(id)?'visited':'story';
+}
 
 // An unfinished page stays even after years away. Once finished it can
 // give way to the current period. There is no queue of missed work.
@@ -69,7 +83,7 @@ export function refresh(a,places,now=Date.now()){
     a.daily={since:day,targets:pages[index].slice(0,2),seen:[]};
   }
   if(!w||w.hung&&week>w.since){
-    a.weekly={since:week,seen:[],goal:Math.min(5,Object.keys(places).length),hung:false};
+    a.weekly={since:week,seen:[],extra:[],goal:Math.min(5,Object.keys(places).length),hung:false};
   }
   return a.daily!==d||a.weekly!==w;
 }
@@ -87,7 +101,7 @@ export function changeZone(a,zone,now=Date.now()){
 export function observe(a,places,id,now=Date.now()){
   let changed=refresh(a,places,now);
   const {daily:d,weekly:w}=a;
-  if(Object.hasOwn(places,id)){
+  if(Object.hasOwn(places,id)&&ids.has(id)){
     if(d.targets.includes(id)&&!d.seen.includes(id)){
       changed=true;
       d.seen.push(id);
@@ -100,6 +114,9 @@ export function observe(a,places,id,now=Date.now()){
     if(w.seen.length<w.goal&&!w.seen.includes(id)){
       changed=true;
       w.seen.push(id);
+    }else if(!w.seen.includes(id)&&!w.extra?.includes(id)){
+      (w.extra??=[]).push(id);
+      changed=true;
     }
   }
   return changed;

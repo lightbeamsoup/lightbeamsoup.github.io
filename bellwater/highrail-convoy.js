@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js';
+export {convoyPaint as paint} from './highrail-battle.js?v=19';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -57,7 +57,8 @@ export function incoming(s,ahead=0){
   });
   return harm;
 }
-function skillbook(s,k){
+export const forecastTurns=k=>1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch');
+export function skillbook(s,k){
   const strike=5+Number(k.mage==='arc')+2*Number(k.reed)+Number(!k.fen);
   const pull=3+Number(k.pilot==='hook')+2*Number(k.anchor)+Number(k.torque);
   const mend=5+Number(k.mage==='mend')+2*Number(k.charm)+Number(!k.glass);
@@ -106,7 +107,7 @@ function notes(s,k){
   ].filter(Boolean);
   let future='';
   if(['orders','skill','target'].includes(s.phase)){
-    const n=1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch');
+    const n=forecastTurns(k);
     for(let j=0;j<n;j++)future+='\nTurn '+(s.round+j)+' · '+incoming(s,j).map((hit,i)=>cars[i]+' '+hit).join(', ');
   }
   return 'Two different heroes act before the returning blow. Tap a portrait, choose an order and then a target if needed. A stunned foe misses this turn. Blocking expires after the blow. The third blow of every cycle is stronger. A mark weakens the enemy’s attacks by 1 until used up. A car at 0 means a safe retry. The first and last cars are the rear and engine. A hound leaps two cars. Other threats move one. During the lift, all threats shift one more car on even turns.\n\n'+
@@ -172,7 +173,7 @@ export function view(s,ctx){
       actions:[next('begin','Take the roof','Two hero orders per turn.'),b('review','Check the train','Inspect crew bonuses and supplies.')]};
   }
   if(s.phase==='review')return {...common,title:'Before the whistle',
-    body:(s.max+s.safety*3)+' hull per car · '+s.parts+' spare parts. '+(1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch'))+' turns of damage forecasts in Hint.',
+    body:(s.max+s.safety*3)+' hull per car · '+s.parts+' spare parts. '+forecastTurns(k)+' turns of damage forecasts in Hint.',
     quote:k.road==='shelf'?'The open shelf sends extra steam into the engine. +2 at every crossing.':'The gallery shields the carriages. +2 hull on every car.',
     hint:notes(s,k),actions:[next('begin','Take the roof'),b('return','Review the danger')]};
   if(s.phase==='lost')return {...common,title:'At the safety siding',body:'The crew get everyone off the line. Begin this encounter again with your starting supplies.',

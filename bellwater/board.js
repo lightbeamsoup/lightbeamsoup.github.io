@@ -5,7 +5,7 @@ export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sit
 import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
-import {deposit,lunchCost} from './settlement.js?v=11';
+import {deposit,lunchCost} from './settlement.js?v=19';
 import {familyLesson} from './family.js';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
@@ -14,7 +14,7 @@ import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {roster,members} from './guild.js?v=17';
 import {projects} from './projects.js';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=16';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=19';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';

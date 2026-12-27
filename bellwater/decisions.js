@@ -6,7 +6,7 @@ export function decision(id){
   if(id.startsWith('at-send-'))return 'One search';
   if(id.startsWith('rs-craft-'))return 'Build once';
   if(id.startsWith('bo-draft-'))return 'Preview';
-  if(/^(tool-|rs-use-|rs-prove-|priority-|auto-|provision$)/.test(id))return 'Change anytime';
+  if(/^(tool-|crew-kit-|rs-use-|rs-prove-|priority-|auto-|provision$)/.test(id))return 'Change anytime';
   return '';
 }
 

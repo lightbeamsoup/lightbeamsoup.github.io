@@ -1,7 +1,9 @@
 import {familyView,chooseFamily} from './family.js';
-import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=11';
+import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=19';
 import {forecast,skies} from './weather.js';
-import {townPreview} from './upgrades.js?v=17';
+import {rateSummary} from './resource-ledger.js?v=19';
+import {ledgerHTML} from './resource-ledger-ui.js?v=19';
+import {festivalAction} from './almanac.js?v=19';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
@@ -14,10 +16,10 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const council=councils(s).find(c=>!s.life[c.id]),port=offers(s).find(c=>!s.life[c.key]);
     return cols(heading('Life in Bellwater',s.life.home?'A place called home':'Along the river')+
       landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
-      (s.ending?btn('festival','The Answering Bell','Replay the lantern festival on the quay.','glow'):small('The first bell will bring the lantern festival.')),
+      (s.ending?btn('festival',festivalAction(s),'The first bell opened the lantern festival on the quay.','glow'):small('The first bell will bring the lantern festival.')),
       btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
       btn('family','Family & mentors',newStory?.title||family.headline,'prime')+
-      btn('works','Stores & automation',s.landing?priorities[s.life.priority][0]:stash(s))+
+      btn('works','Stores & automation',rateSummary(s))+
       btn('council','Homes & council',council?.name||neighbors(s).length+' voices on the waterfront')+
       btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
       btn('walk','Visit Bellwater','','plain'));
@@ -39,12 +41,8 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
   }
   function works(s){
     const caps=fieldLimits(s);
-    const stores=townPreview(s).stock.map(({id:k,delta:n,max:cap})=>{
-      return '<div class="stockRow"><b>'+k+'</b><span>'+s[k]+' / '+cap+'</span><em>'+(n>0?'+':'')+n+'</em>'+
-        '<meter min="0" max="'+cap+'" value="'+s[k]+'"></meter></div>';
-    }).join('');
     const options=Object.entries(priorities).filter(([id])=>id!=='ore'||s.age.results.gear);
-    return cols(heading('Automation','The next shift')+small('In store · Net change next hour')+stores+
+    return cols(heading('Automation','The next shift')+ledgerHTML(s)+
       para('Field crews can refill stores up to '+caps.timber+' timber, '+caps.flour+' flour and '+caps.ore+' ore. Neighbors use the rest.')+
       small('The mill and established routes fill the rest of the warehouse. A full Wisp load also earns a tip for the next search.')+
       (s.age.results.shift?btn('provision','Automatic lunches · '+(s.life.provision?'On':'Off'),
@@ -80,9 +78,9 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
   }
   function festival(s){
     return cols(heading('Lantern festival','The Answering Bell')+landscape,
-      para(festivalLine(s))+para(s.life.heat==='share'?'The growers and the fitters bring one long table down the hill together.':s.life.heat==='keep'?'The last shift leaves its lanterns at the hall for those still at work.':'When the last bell falls quiet, a ripple of light moves out across the water.')+
+      para(s.almanac.answered?festivalLine(s):'The first bell has come home. Nia has a paper lantern for you. Who will answer from across the river?')+para(s.life.heat==='share'?'The growers and the fitters bring one long table down the hill together.':s.life.heat==='keep'?'The last shift leaves its lanterns at the hall for those still at work.':'When the last bell falls quiet, a ripple of light moves out across the water.')+
       btn('celebrate','Walk among the lanterns','Visit the quay and tap the bell towers.','prime')+
-      small('Replay the festival at any hour. The story changes as Bellwater grows.')+back());
+      small('Visit at any hour. The first reply goes in the chronicle. The story changes as Bellwater grows.')+back());
   }
   const views={life,family,works,council,neighbors:tradePage,festival};
   function select(s,id){

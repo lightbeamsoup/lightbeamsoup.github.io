@@ -6,7 +6,21 @@
   color:var(--pine);background:#fffaf1;border:1px solid #b7a483;border-radius:8px;
   padding:3px 5px;flex:1;min-width:0;
 }
-#pages .gearJumps button:last-child {flex:1.4}
+#pages .gearJumps button:nth-child(3) {flex:1.4}
+#pages .gearTrip {margin-top:10px;background:#ece8cf;border:1px solid #cabb90;border-radius:8px;padding:9px 11px}
+#pages .tripHead {display:flex;align-items:center;gap:8px;color:var(--pine);font-size:14px;font-weight:650}
+#pages #gearTrip {
+  flex:1;min-width:0;min-height:42px;border-radius:7px;padding-inline:8px;background:#fffaf1;
+  color:var(--pine);font:inherit;border:1px solid #b69d71
+}
+#pages .tripNote {display:block;line-height:1.4;font-size:13px;margin-top:5px;color:#4e493a}
+#pages .gearDelta {display:grid;gap:3px;border-bottom:1px solid #d9cba7;margin-bottom:2px;padding-bottom:6px}
+#pages .gearDelta:last-child {border-bottom:0;margin-bottom:0;padding-bottom:0}
+#pages .gearDelta span {display:block;line-height:1.35;font-size:13px;font-weight:650}
+#pages .gearDelta .gearCompareTitle,#pages .gearDelta .gearCounts {font-size:12px;color:#6a4e29;font-weight:580}
+#pages .gearDelta .gearGain {color:#116345}
+#pages .gearDelta .gearLoss {color:#963c25}
+#pages .gearDelta .gearSame {color:#545846}
 #pages .gearSection {scroll-margin-top:72px}
 #pages .gearState {
   text-transform:uppercase;font-size:10px;font-weight:750;letter-spacing:.09em;
@@ -24,6 +38,9 @@
   #pages .standardRack .gearChoice,#pages .training .gearChoice {flex-direction:row;align-items:center}
 }
 @media (max-width:390px) {
+  #pages .tripHead {display:grid;gap:4px}
+  #pages .gearJumps {display:grid;grid-template-columns:1fr 1fr}
+  #pages .gearJumps button {min-height:40px}
   #pages .gearJumps button {font-size:12px}
   #pages .manifest {gap:8px;padding:10px}
   #pages .manifest:has(.repack) {flex-wrap:wrap}

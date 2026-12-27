@@ -84,5 +84,6 @@
   #almanac p {font-size:13px}
   #almanac h3 {font-size:17px;margin:0}
   #hours {flex-wrap:wrap}
-  #hours button {min-width:46px}
+  #hours button {min-width:46px;padding-inline:2px}
+  #hours [data-hour=morning] {min-width:62px}
 }

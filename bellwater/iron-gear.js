@@ -130,11 +130,14 @@ function choices(s,used=s.bars,h=s.heat,c=s.carbon){
   }
   return null;
 }
+export const heatTolerance=s=>Math.min(3,s.guards+Number(!!s.kit.lining)+Number(!!s.kit.charm));
+export const hoistPulls=s=>1+Number(has(s,'posts'))+2*Number(!!s.spare)+3*Number(!!s.kit.hook)+Number(!!s.kit.anchor)+Number(!s.saw);
+export const guidedRounds=s=>s.kit.lantern?charges.length:s.scouts;
 function charge(s,batch){
   s.phase='fire';s.batch=batch;s.mark=null;s.bars=[];s.heat=charges[batch].heat;s.carbon=0;
-  s.buffer=Math.min(3,s.guards+Number(!!s.kit.lining)+Number(!!s.kit.charm));
+  s.buffer=heatTolerance(s);
   s.note='Choose one bar per column in any order. Gold changes heat. Blue adds carbon. Match both targets.';
-  if(s.scouts>batch||s.kit.lantern)s.mark=choices(s);
+  if(guidedRounds(s)>batch)s.mark=choices(s);
 }
 function fireView(s){
   const d=charges[s.batch],full=s.bars.length===4;
@@ -203,7 +206,7 @@ export function nextCog(s){
 function assemble(s,index){
   s.phase='fit';s.wheel=index;s.angles=[...wheels[index].initial];s.mark=null;s.history=[];
   s.note=index===2?'The ratchet turns only its right neighbor backward. The last wheel turns alone.':'Turn one wheel right and both neighbors turn left. Match every pointer to the gold dot above.';
-  if(s.kit.lantern||s.scouts>index)s.mark=nextCog(s);
+  if(guidedRounds(s)>index)s.mark=nextCog(s);
 }
 function fitView(s){
   const complete=s.angles.every(a=>!a);
@@ -262,7 +265,7 @@ export function gearAct(s,id){
   if(id==='begin'){pattern(s,0);return}
   if(id==='pour'){charge(s,0);return}
   if(id==='fit'){
-    s.pulls=1+Number(has(s,'posts'))+2*Number(s.spare)+3*Number(!!s.kit.hook)+Number(!!s.kit.anchor)+Number(!s.saw);
+    s.pulls=hoistPulls(s);
     assemble(s,0);return
   }
   finish(s,{drive:id,spares:s.spare,summary:'The second gear runs at high '+id+'. Fen can repeat known recipes.'});

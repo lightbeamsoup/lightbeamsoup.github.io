@@ -1,0 +1,71 @@
+/* Keep the current stock and the coming shift together at the quay. */
+#stores {width:100%;gap:5px;container-type:inline-size}
+#stores em {font-size:12px;font-weight:620;font-style:normal;color:#286153;white-space:nowrap}
+#stores b {font-size:17px;font-weight:650}
+@container (max-width:435px) {
+  #stores span:not(.bells) {display:grid;grid-template-columns:auto auto;column-gap:4px;row-gap:0;line-height:1.2}
+  #stores span svg {grid-row:1/3}
+  #stores span small {display:none}
+  #stores em {font-size:11px}
+}
+#stage.visiting #legend {gap:9px;padding-block:10px}
+#quayBar {display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+#quayBar button {
+  display:inline-flex;align-items:center;justify-content:center;line-height:1.25;
+  border:1px solid #ffdb955e;color:#ffdc9c;border-radius:9px;padding:7px 12px;
+  font-size:14px;min-height:41px;background:#0c272c60;font-weight:600
+}
+#quayBar button:hover {background:#22544d}
+#quayBar .invited {color:#342509;background:#ffdc94;border-color:#fff2cf}
+#quayBar .invited:hover {background:#ffebb6}
+#stage.visiting .glint.ring:after {
+  border:3px solid #fff5c8;background:#af6716;box-shadow:0 0 0 4px #eb9828,0 0 24px 9px #ffdd71;
+}
+#stage.visiting .glint.ring:before {
+  content:"♫";position:absolute;top:50%;left:50%;translate:-50% -50%;
+  z-index:1;font-size:17px;font-weight:700;color:#fffbdb
+}
+#stage.visiting .glint.ring svg {visibility:hidden}
+/* Keep a first-bell announcement clear of the choices it unlocks. */
+body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
+@media (max-height:489px) and (min-width:560px) {
+  body:has(#stage.town:not(.activity,.visiting))>.chronicleToast {left:25%;top:44%;max-width:46vw}
+}
+#journalNav {
+  display:flex;padding:4px;border-radius:11px;background:#e6d8b9;gap:3px;
+  margin:12px 0;color:#264f43
+}
+#journalNav button {flex:1;border-radius:8px;font-size:14px;min-height:40px;padding:5px;font-weight:700}
+#journalNav [aria-pressed=true] {color:#fff6df;background:#19574a}
+#journalTools,#quayList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#journal #journalTools button,#quayList button,#journalRates,#openStats,#journalInvite,#journalFestival {
+  text-align:left;display:flex;flex-flow:column;align-items:stretch;justify-content:center;
+  line-height:1.3;background:#fffaf0;border:1px solid #bca880;border-radius:9px;
+  color:#174d42;font-size:15px;padding:10px 12px;min-height:44px;gap:4px;margin:0;
+  font-weight:650;width:100%;overflow-wrap:anywhere
+}
+#journalTools small {font-weight:450;color:#4c5140;font-size:13px}
+#journal #journalInvite,#journal #journalFestival {margin:9px 0;background:#f7dfa4;color:#65421c}
+#journal #journalFestival:disabled {opacity:1;background:#f3ead4}
+#journal #journalRates,#journal #openStats {margin-top:9px;color:#fef5db;background:#20574c}
+#journal #storeOrders {width:100%;margin:0}
+#journal #quayList [data-state=sketch] {color:#714007;background:#ffdf95;border-color:#bd882e}
+#journal #quayList [data-state=visited] {color:#225747;background:#e5edda}
+#journal button:hover:not(:disabled) {filter:brightness(.96)}
+#journal button:focus-visible,#quayBar button:focus-visible {outline:2px solid #cd8e38;outline-offset:2px}
+#journal #guide {line-height:1.14}
+@media (max-width:640px), (max-height:510px) {
+  #stage.visiting #legend {gap:5px;padding:5px 6px}
+  #quayBar {gap:4px}
+  #quayBar button {font-size:12px;padding:5px 7px;min-height:36px}
+  #journal #journalTools button,#quayList button {font-size:14px;padding:8px 9px}
+}
+@media (max-width:410px) {
+  #journalNav button {font-size:12px;padding-inline:1px}
+  #journalTools small {font-size:12px}
+  #journal #guide {font-size:22px}
+}
+@media (max-height:390px) and (orientation:landscape) {
+  #stage.visiting #place {padding-block:2px}
+  #stage.visiting #story {font-size:12px}
+}

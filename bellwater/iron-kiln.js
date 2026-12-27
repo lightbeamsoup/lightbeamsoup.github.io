@@ -156,10 +156,11 @@ function grow(grid,wet,color){
   return result;
 }
 export function flood(s,c){return grow(pipes[s.pipe].join(''),s.wet,c)}
+export const valveTurns=s=>8+2*Number(has(s,'glaze'))+s.scouts+Number(!!s.kit.lantern);
 function sluice(s,n){
   const grid=pipes[n].join('');
   s.phase='water';s.pipe=n;s.wet=grow(grid,[0],grid[0]);s.color=grid[0];s.history=[];s.mark=null;
-  s.limit=8+2*Number(has(s,'glaze'))+s.scouts+Number(!!s.kit.lantern);
+  s.limit=valveTurns(s);
   s.note='The upper left valve feeds the channels. Change its color to join matching neighbors. Drops mark water.';
 }
 function waterView(s){

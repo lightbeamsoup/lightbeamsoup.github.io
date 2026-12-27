@@ -27,6 +27,7 @@ export function assignmentEffects(id,kit){
   const bonuses=Object.entries(byChapter[id]||{}).filter(([key])=>kit[key]);
   return {effect,bonuses:bonuses.map(([key,info])=>relics[key][1]+' · '+info)};
 }
+export const chapterPerk=(id,key)=>byChapter[id]?.[key];
 
 export const standardEffect={
   field:'Caches cost 1 less stamina. Risky hauls and copying marks gain 10 percentage points.',

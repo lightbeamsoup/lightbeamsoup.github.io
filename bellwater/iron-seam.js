@@ -27,7 +27,7 @@ export function reaches(s){
 export function visible(s,i){
   return s.dug.includes(i)||s.seen.includes(i)||oreGrid(s)[i]==='#'||oreGrid(s)[i]==='E';
 }
-function resources(s){
+export function resources(s){
   const oil=12+2*s.guards+Number(s.keeper)+Number(!!s.kit.lining)+Number(s.charter==='orchard')+2*Number(has(s,'wick'));
   const drills=1+s.parts+Number(!s.saw)+Number(!!s.kit.anchor)+Number(s.charter==='freight')+Number(s.records[0]?.level===1);
   const pings=1+s.scouts+Number(!s.keeper)+Number(s.charter==='school')+Number(!!s.kit.seal)+Number(s.records[0]?.level===0);

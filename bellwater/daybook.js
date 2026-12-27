@@ -1,8 +1,8 @@
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=17';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh} from './almanac.js?v=11';
+import {prepareBoard} from './board.js?v=19';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=19';
 import {makeTown} from './town.js?v=12';
 
 const $=id=>document.getElementById(id);
@@ -28,6 +28,7 @@ export function daybook({save,walk,redraw}){
     const sky=skies[light.weather];
     $('forecast').textContent=sky.name+' · '+sky.detail;
     $('bellFestival').hidden=!town.ending;
+    $('bellFestival').textContent=festivalAction(town);
     const description=title(light.season)+' · '+title(sample.phase);
     canvas.setAttribute('aria-label',description+' on Bellwater Quay');
     for(const item of $('hours').children)item.setAttribute('aria-pressed',String(item.dataset.hour===sample.phase));
@@ -72,9 +73,9 @@ export function daybook({save,walk,redraw}){
     const [,,name,note]=pages[pageIndex(d)];
     $('dayLabel').textContent='Optional sketch · '+d.seen.length+' / 2'+(d.since<day?' · Carried over':'');
     $('dailyTitle').textContent=name;
-    $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold glints in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
+    $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold stars in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
     $('weekLabel').textContent='Pennants · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
-    $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay.':
+    $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay. More visits still get checks.':
       ready(w)?'Pick the colors to hang above the river.':
       'Visit '+w.goal+' different places. Choose the colors that will fly over the quay.';
     $('swatches').hidden=!ready(w);
@@ -98,6 +99,7 @@ export function daybook({save,walk,redraw}){
     if(changed)save();
     timepiece(now);
     if(book.open){illustrate();calendar(now);quests(now)}
+    return changed;
   }
 
   function open(){
@@ -110,7 +112,7 @@ export function daybook({save,walk,redraw}){
     showMenu(book,'almanac',()=>open)();
   }
   button.onclick=$('openBook').onclick=$('visitGoals').onclick=open;
-  $('walk').onclick=()=>{book.close();walk()};
+  $('walk').onclick=()=>{book.close();if(!$('stage').classList.contains('visiting'))walk()};
   $('bellFestival').onclick=()=>{book.close();walk(true)};
   $('now').onclick=()=>{preview=null;illustrate()};
   for(const item of $('hours').children)item.onclick=()=>{preview=item.dataset.hour;illustrate()};

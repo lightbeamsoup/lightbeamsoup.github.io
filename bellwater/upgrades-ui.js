@@ -1,13 +1,14 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=17';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=19';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=17';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=17';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=19';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=17';
 import {standards,signature} from './equipment.js';
-import {gearGuide,crewDetails} from './gear-guide.js?v=17';
+import {gearGuide,crewDetails} from './gear-guide.js?v=19';
 import {studies} from './research.js?v=12';
-import {scouts,odds} from './campaign.js?v=17';
-import {priorities,room} from './settlement.js?v=11';
+import {scouts,odds} from './campaign.js?v=19';
+import {priorities,room} from './settlement.js?v=19';
+import {ledgerHTML} from './resource-ledger-ui.js?v=19';
 import {skies} from './weather.js';
 
 const pages={field:'Fieldwork',battle:'Combat',town:'Town',goals:'Upgrades'};
@@ -117,9 +118,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
   }
   function town(s,b){
     const v=townPreview(s),active=studies[s.research.active],d=s.life.priority;
-    const badge=(k,n)=>pair(k,n>0?'+'+n:String(n));
-    return cols(tag('Next hour · Net change')+block(v.stock.map(({id,count,max,delta})=>badge(id[0].toUpperCase()+id.slice(1)+' · '+count+'/'+max,delta)).join('')+
-      small('Includes food, trades and storage limits.'))+
+    return cols(tag('Production & consumption')+ledgerHTML(s)+
       btn('works',priorities[d][0],priorities[d][1])+
       btn('research',active?active.name:'No design installed',active?active.benefit:'Install one proven design at a time.')+
       btn('routes',b.routine?crewName(b.routine.hero)+' · '+jobsText[b.routine.kind]:'No standing order',
@@ -223,5 +222,6 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const state=[page,job,hero,follow,filter,group,query,fixed,onlyPins];
     return ()=>{[page,job,hero,follow,filter,group,query,fixed,onlyPins]=state};
   }
-  return {views:{upgrades:view},key:()=>'stats-'+page,select,snapshot,paint};
+  const fieldContext=()=>page==='field'?{kind:job,hero,follow}:null;
+  return {views:{upgrades:view},key:()=>'stats-'+page,select,snapshot,paint,fieldContext};
 }

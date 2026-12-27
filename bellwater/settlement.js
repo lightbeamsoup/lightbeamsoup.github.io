@@ -49,21 +49,40 @@ export function setPriority(s,id){
   s.life.priority=id;
   return true;
 }
-// One exchange at most per genuine shift. Skip full bins and never use the
-// third bell's ore or the relief reserve. No simulation between player moves.
-export function standingOrder(s){
+// The optional observer belongs to the forecast only. A blocked exchange
+// records its reason without changing stock.
+export function stockChange(s,record,id,amount,source,detail){
+  s[id]+=amount;
+  record?.(id,amount,source,detail);
+}
+function partner(s,record,id,name,limit){
+  const delivers=s[id]<limit;
+  const note=record&&('Adds 1 below '+limit+' '+id+'.'+(delivers?'':' Already at '+s[id]+'.'));
+  stockChange(s,record,id,delivers?1:0,name,note);
+}
+// One exchange at most per genuine shift. Check thresholds after deliveries.
+export function standingOrder(s,record){
   if(!s.landing||!s.life)return;
   const {priority:p,river,rail}=s.life;
-  if(river==='tide'&&s.timber<12)s.timber++;
-  if(river==='orchard'&&s.flour<6)s.flour++;
+  if(river==='tide')partner(s,record,'timber','Tide League',12);
+  if(river==='orchard')partner(s,record,'flour','Orchard Keepers',6);
   if(s.age.results.gear){
-    if(rail==='ironfall'&&s.ore<6)s.ore++;
-    if(rail==='larkspur'&&s.timber<12)s.timber++;
+    if(rail==='ironfall')partner(s,record,'ore','Ironfall',6);
+    if(rail==='larkspur')partner(s,record,'timber','Larkspur',12);
   }
-  if((p==='timber'||p==='flour')&&s.ore>2&&s[p]<=(p==='timber'?10:7)){
-    s.ore--;s[p]+=2;
-  }else if(p==='ore'&&s.age.results.gear&&s.flour>=5&&s.ore<9){
-    s.flour-=2;s.ore++;
+  if(p==='timber'||p==='flour'){
+    const limit=p==='timber'?10:7;
+    const trade=s.ore>2&&s[p]<=limit;
+    const note=record&&('Trades 1 ore for 2 '+p+'. '+(trade?'Keeps 2 ore.':
+      s[p]>limit?'At '+s[p]+' '+p+' after deliveries. Needs '+limit+' or less.':'Needs 3 ore to leave 2 in reserve.'));
+    stockChange(s,record,'ore',trade?-1:0,priorities[p][0],note);
+    stockChange(s,record,p,trade?2:0,priorities[p][0],note);
+  }else if(p==='ore'&&s.age.results.gear){
+    const trade=s.flour>=5&&s.ore<9;
+    const note=record&&('Trades 2 flour for 1 ore. '+(trade?'Keeps 3 flour.':
+      s.ore>=9?'At '+s.ore+' ore after deliveries. Needs less than 9.':'Needs 5 flour to leave 3 in reserve.'));
+    stockChange(s,record,'flour',trade?-2:0,priorities[p][0],note);
+    stockChange(s,record,'ore',trade?1:0,priorities[p][0],note);
   }
 }
 export function councils(s){

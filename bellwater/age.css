@@ -73,7 +73,7 @@
   #task p {font-size:13px}
 }
 @media(max-height:355px) and (orientation:landscape){
-  .town #journey:has(.compact) #stores {display:none}
+  .town #journey:has(.compact) #stores {padding-bottom:3px;margin-bottom:3px;flex-shrink:0}
   #task .compact .option {min-height:42px}
 }
 /* The town and the field notebook use the same landscape frame. */

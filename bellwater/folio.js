@@ -1,14 +1,15 @@
-import {assignmentEffects,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=17';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=19';
+import {comparisons,expeditionStats,gearComparison} from './gear-compare.js?v=19';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {itemArt} from './keepsakes.js?v=17';
+import {itemArt} from './keepsakes.js?v=19';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete} from './industry.js?v=17';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=17';
 import {jobsText} from './company.js?v=17';
-import {tools,work} from './board.js?v=17';
-import {jobs} from './assignments.js?v=17';
-import {available,titles} from './chapters.js?v=17';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=17';
+import {tools,work} from './board.js?v=19';
+import {jobs} from './assignments.js?v=19';
+import {available,titles} from './chapters.js?v=19';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=19';
 import {townName} from './towns.js';
 import {portrait} from './relics.js';
 
@@ -219,16 +220,52 @@ function standardEffect(s,id){
   const trips=Object.keys(work).filter(k=>work[k][2]===id).map(k=>jobsText[k]);
   return crewDetails(s,id,trips.join(' and '));
 }
-export function locker(s,start,save,back=null,focus=null){
-  const el=open('Reclamation Guild · Equipment','Quartermaster',()=>locker(s,start,save,back));
+function comparePanel(el,trip,back,change){
+  const panel=add(el,'div','gearTrip');
+  panel.dataset.tripCompare=trip.id;
+  const head=add(panel,'div','tripHead');
+  if(back)add(head,'b','tripTitle','Comparing for '+trip.label);
+  else{
+    const label=add(head,'label','','Compare for');
+    label.htmlFor='gearTrip';
+    const select=add(head,'select','');
+    select.id='gearTrip';
+    for(const [key,title] of trip.options){
+      const option=add(select,'option','',title);
+      option.value=key;
+    }
+    select.value=trip.id;
+    select.onchange=()=>change(select.value);
+  }
+  add(panel,'small','tripNote',trip.status+' · '+trip.note);
+}
+function changes(button,trip,delta){
+  const words=button.querySelector('.gearWords')||button;
+  const strip=add(words,'span','gearDelta');
+  if(words!==button)words.querySelector('small')?.before(strip);
+  const title=trip.status==='Next run'?'Next run · '+trip.label:trip.label;
+  add(strip,'span','gearCompareTitle',title+' · '+(delta.replaces==='Empty slot'?'Empty slot':'Replaces '+delta.replaces));
+  if(delta.gain.length)add(strip,'span','gearGain','Gain · '+delta.gain.join(' · '));
+  if(delta.loss.length)add(strip,'span','gearLoss','Lose · '+delta.loss.join(' · '));
+  if(delta.same)add(strip,'span','gearSame',delta.same);
+  if(delta.details.length)add(strip,'span','gearCounts',delta.details.join(' · '));
+}
+export function locker(s,start,save,back=null,focus=null,choice=null){
+  const trip=comparisons(s,back,choice);
+  const el=open('Reclamation Guild · Equipment','Quartermaster',()=>locker(s,start,save,back,null,trip.id));
   const kit=outfit(s);
+  const before=s.orin&&expeditionStats(s,trip.id);
+  const compare=(b,key)=>changes(b,trip,gearComparison(s,trip.id,key,before));
   const redraw=key=>{
-    const top=$('folio').scrollTop;
+    const target=el.querySelector('[data-equip="'+key+'"]');
+    const offset=target?.getBoundingClientRect().top;
     if(!equip(s,key))return;
     save();
-    locker(s,start,save,back);
-    $('folio').scrollTop=top;
-    el.querySelector('[data-equip="'+key+'"]')?.focus({preventScroll:true});
+    locker(s,start,save,back,null,trip.id);
+    const after=el.querySelector('[data-equip="'+key+'"]')||el.querySelectorAll('.gearSection')[1];
+    if(key==='stow')after.scrollIntoView({block:'start'});
+    else if(offset!==undefined)$('folio').scrollTop+=after.getBoundingClientRect().top-offset;
+    after.focus({preventScroll:true});
   };
   if(back)row(el,'Return to dispatch',titles[back],()=>start(back),'achieved');
   const tool=tools[s.board?.tool];
@@ -241,16 +278,23 @@ export function locker(s,start,save,back=null,focus=null){
   add(words,'small','',Object.keys(heroNames).filter(id=>signature(s,id)).length+' / 4 signatures equipped · '+
     (kit.pattern?gearGuide(s,kit.pattern).patternLine:'No shared pattern'));
   if(!s.orin)add(words,'small','',standardEffect(s,kit.standard).join(' '));
-  overview(el);
-  row(el,'Wisp · Field tools',(tool?'Equipped · '+tool.join(' · '):'No tool equipped. Choose one for short outings.')+
-    ' '+(s.board?.tools.length||0)+' / '+Object.keys(tools).length+' owned.',()=>$('board').dispatchEvent(new Event('kit')));
-  row(el,'Research · Tess’s workbench','Prove designs and build new Wisp tools from atlas finds.',()=>$('board').dispatchEvent(new Event('research')));
+  function otherTools(){
+    overview(el);
+    row(el,'Wisp · Field tools',(tool?'Equipped · '+tool.join(' · '):'No tool equipped. Choose one for short outings.')+
+      ' '+(s.board?.tools.length||0)+' / '+Object.keys(tools).length+' owned.',()=>$('board').dispatchEvent(new Event('kit')));
+    row(el,'Research · Tess’s workbench','Prove designs and build new Wisp tools from atlas finds.',()=>$('board').dispatchEvent(new Event('research')));
+  }
   if(!s.orin){
+    otherTools();
     add(el,'h3','group','Unlock the rest of the armory');
     add(el,'p','long','Restore the mill and bake the first loaves to recruit Orin. Then you can switch crew kits and earn a signature item for each hero.');
     return;
   }
-  add(el,'p','intro','Switch gear for free. Trips already underway keep their original equipment.');
+  comparePanel(el,trip,back,id=>{
+    locker(s,start,save,back,null,id);
+    $('gearTrip').focus({preventScroll:true});
+  });
+  add(el,'p','intro','Tap to switch for free. Changing crew kit also swaps its Wisp and Search bonuses.');
   const jumps=add(el,'div','gearJumps');
   function section(name,text){
     const title=add(el,'h3','group gearSection',text);
@@ -260,10 +304,16 @@ export function locker(s,start,save,back=null,focus=null){
       title.scrollIntoView({block:'start'});
     };
   }
-  section('Kit','Crew kit · Choose one');
+  section('Kit','Crew kit · '+standards[kit.standard].name);
   const rack=add(el,'div','standardRack');
   for(const [k,model] of Object.entries(standards)){
-    const b=toggle(rack,k,k,model.name,standardEffect(s,k),k===kit.standard,redraw);
+    const copy=standardEffect(s,k);
+    if(trip.industrial){
+      if(k===kit.standard)copy[1]=trip.label+' · '+assignmentEffects(trip.id,{standard:k}).effect;
+      else copy.pop();
+    }
+    const b=toggle(rack,k,k,model.name,copy,k===kit.standard,redraw);
+    if(k!==kit.standard)compare(b,k);
     b.dataset.goal='kit-'+k;
   }
   const forge=s.age.results.forge;
@@ -284,19 +334,30 @@ export function locker(s,start,save,back=null,focus=null){
     for(const k of book){
       const g=gearGuide(s,k);
       let b;
+      const use=trip.industrial?trip.label+' · '+supportUse(g.key,trip.id):g.use;
       if(g.known){
-        b=toggle(line,'issue-'+k,k,g.pattern,[g.name+' · '+g.bonus,g.use],g.selected,redraw,
+        const copy=[g.name+' · '+g.bonus];
+        if(g.selected||!trip.industrial)copy.push(use);
+        b=toggle(line,'issue-'+k,k,g.pattern,copy,g.selected,redraw,
           g.selected?g.status:s.car?'Issue pattern':'Select for Age II');
+        if(!g.selected)compare(b,'issue-'+k);
       }else{
         const lesson=s.taught?()=>start(g.lesson):null;
         b=row(line,g.status+' · '+g.pattern,'From '+g.name+' · '+g.bonus+' in Age II',lesson);
         if(!lesson)add(b,'small','gearSource',g.next);
-        add(b,'small','patternUse',g.use);
+        add(b,'small','patternUse',use);
         if(lesson)b.dataset.study=k;
       }
       b.dataset.goal='recipe-'+k;
     }
-    if(kit.pattern)row(el,'Put the pattern away','Leave the shared slot empty. All recipes stay in Gear.',()=>redraw('stow'));
+    if(kit.pattern){
+      const b=add(el,'button','sheetRow stowPattern');
+      b.dataset.equip='stow';
+      add(b,'b','','Put the pattern away');
+      add(b,'span','','Leave the shared slot empty. All recipes stay in Gear.');
+      compare(b,'stow');
+      b.onclick=()=>redraw('stow');
+    }
   }
   function inspect(goal){
     const target=el.querySelector('[data-goal="'+CSS.escape(goal)+'"]');
@@ -316,8 +377,14 @@ export function locker(s,start,save,back=null,focus=null){
       const g=gearGuide(s,k),copy=signatureDetails(s,k);
       let b;
       if(g.found){
+        if(trip.industrial){
+          const perk=chapterPerk(trip.id,k);
+          if(g.equipped)copy[0]=trip.label+' · '+(perk||'No bonus on this trip.');
+          else copy.shift();
+        }
         const pair=add(line,'div','gearPair');
         b=toggle(pair,k,k,title,copy,g.equipped,redraw,g.equipped?'Equipped · '+name:'Stored · Equip on '+name);
+        if(!g.equipped)compare(b,k);
         const link=add(pair,'button','patternLink',g.patternLine+' →');
         link.onclick=()=>inspect('recipe-'+k);
       }else{
@@ -334,6 +401,8 @@ export function locker(s,start,save,back=null,focus=null){
       b.dataset.goal='signature-'+k;
     }
   }
+  section('Tools','Wisp tools & research');
+  otherTools();
   if(focus)inspect(focus);
 }
 export function dispatch(s,id,start,save){

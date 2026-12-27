@@ -1,7 +1,7 @@
 import {brushes,ink,shadow,wood,gold,ivory,mint,timber} from './craft-art.js';
 import {projects,melodies,beneficiary,opening,benefits,phaseOf,industryTitle} from './industry.js?v=17';
 import {supplies} from './equipment.js';
-import {itemArt} from './keepsakes.js?v=17';
+import {itemArt} from './keepsakes.js?v=19';
 
 const keys=Object.keys(supplies);
 const icons=['rigging','lantern','ward'];

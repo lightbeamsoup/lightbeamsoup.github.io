@@ -62,6 +62,10 @@ Nia’s sketches and the quay pennants are collectibles. They have their own cal
 - **Weekly pennants** · Visit four distinct places on a new waterfront, or five once enough places have opened. The goal stays fixed for the round. Daily stops count toward it. Choose Ember, Tide or Iris in the almanac. Three pennants go up on the quay after the first round, then four, then five. Later rounds can change the colors. The whole round can be finished in one visit.
 - **Returning later** · An unfinished page or an unclaimed color choice stays open. Finishing it makes the current period available without a backlog. There are no streaks, missed-day penalties, or production advantages. These small rewards leave equipment and project costs unchanged.
 
+**Places and checks** · Visit opens the live quay. A white star marks a story you can read. A gold star marks an unfinished sketch stop, even if that place already helped with the pennants. A check marks a visit this round. Tap a check to reread the current scene. **Places** opens the same list as **Journal → Waterfront** so crowded markers have another way in. Choosing a place here reads its story on the quay. Sketch and pennant totals stay separate from the place count. A fresh pennant round clears the checks.
+
+Older saves retain pennant credit and any further visits recorded for the current sketch in this round. Taps beyond the quota that left no record need another visit. Save only the extra place IDs for this round. This keeps the list bounded even when the player comes back often.
+
 ## First visits and the chronicle
 
 **Implemented in both ages** · Start at Mara’s wheel. The early board shows Report, Guild, Atlas, Wisp and Stats. **More** or a direct link to another section reveals the full board for this visit. All tabs appear after the first bell or when character hints are off. A single invitation from Mara, Tess or Nia follows actual accomplishments. Three chapter returns also offer an optional way into family life, research and the valley. Hide hints in Report settings. No introductory checklist gates progress.
@@ -69,6 +73,8 @@ Nia’s sketches and the quay pennants are collectibles. They have their own cal
 **A visit at your pace** · Pick **3, 10 or 25 minutes** on the report. Morning, afternoon and evening suggest those lengths respectively on opening, using local light. The choice is a planning aid. A short visit favors an outstanding dispatch, a trail in progress, a finished project or a favor that also helps the week. Ten minutes favors a trail, a saved experiment, a marked site or the atlas. A longer visit favors the campaign and resumes a current chapter. Keep the other reports, marked sites, training, household news, potential recruits and unfinished chapters accessible. A new tunnel waits for instructions. Switching tasks costs no turn. These estimates still need human timing.
 
 **Consequences** · Show permanence when making a choice, including the wheel, first drive, landing, keeper, first train, Industry forks, mentors, crafts, dedications and agreements. Distinguish a draft, a single search and a changeable policy. Practice keeps the town’s first outcome. A recovered station sign can now go back up at Reedbank on a newly started train trip. Existing trips keep the inputs with which they began.
+
+**Journal** · Overview holds the campaign log, links to Nia’s almanac, guild report, upgrades, play statistics and the illustrated town chronicle. Stores breaks down the coming shift. Waterfront opens a checklist of places and the festival. The almanac holds sketches and pennants. The chronicle holds first accomplishments and their dates.
 
 **Memories and life on the quay** · The report and journal open the illustrated chronicle. Filter by People, Town or Valley and turn through five entries at a time. A new first in town gets a brief illustrated announcement that leaves controls usable. The permanent record derives the page from the town, storing only a key, home date and age. The Belfry and generator record a win on its home day even when the player comes back tomorrow. Crew absences, family choices, the apprenticeship, work shifts, light and weather change small waterfront scenes. There are no new attendance rewards. Nia’s sketches remain optional.
 
@@ -280,7 +286,7 @@ The report, Town, almanac and Wisp briefing share a forecast generated from the 
 - **Rain** loosens a cache latch, reducing the effort to open it by one.
 - **Snowfall** makes double hauls cost one less stamina.
 
-Weather changes tactics and the illustrated river, without changing offline output, blocking a route, hiding essential clues or rerolling a story fight. The Answering Bell becomes available after the first bell from Town or the almanac. Replay the lanterns in Visit at any time. Tap the towers for a response shaped by the keeper, train and boatbuilders. The ceremony awards no currency and has no attendance window.
+Weather changes tactics and the illustrated river, without changing offline output, blocking a route, hiding essential clues or rerolling a story fight. Restoring the first bell opens **Join the Answering Bell** in town, Visit, the report, the Journal, the almanac and the first bell’s chronicle page. The invitation stays on the report until you hear a reply. Tap the glowing towers under the lanterns or choose **Ring the towers**. The first reply earns a dated Town memory. Replay anytime to hear how the keeper, train and boatbuilders shape the scene. The ceremony awards no currency and has no attendance window. Older towns have no attendance record and get the invitation once, even if the player remembers seeing the lanterns.
 
 ### Persistence and growth checks
 
@@ -467,6 +473,10 @@ Town records permanent decisions and stock. Expedition records preserve discover
 
 Complete hours of unattended work count once. Partial hours carry forward. Storage holds 24 flour, 48 timber and 24 ore. Long absences require at most a week of hourly calculations. New discoveries wait for the player. Use the cloud button before clearing browser data.
 
+**Implemented · Production and consumption** · Town stock shows the net change for the next hourly shift. Tap the strip or open **Journal → Stores** for the next local shift time and each resource’s current stock, capacity, income, spending, overflow and forecast balance. Expand a resource to trace deliveries, meals, winch reserves and standing orders in the order they run. A full warehouse can lose a delivery before a later trade frees space. A zero net rate can also mean production and consumption balance. The report, Town and Stats use the same calculation and link to the orders.
+
+The forecast runs one ordinary shift on a copy of current stock. It assumes no further player actions. Outing lunches, project costs, shipments and player-directed rewards are separate. Recalculate after each shift or order change. Store no hourly ledger, make no extra server requests, and retain the existing resource caps and balance.
+
 ## Playable now · Equipment across both ages
 
 **Design decision** · Keep the named object and share its useful idea. There is one shared standard, one active workshop pattern and one personal signature per named hero. No stacks of duplicate swords, durability bars, salvage chores or equipment checks on unnamed workers. The quartermaster opens with Orin. Crew gear changes freely between assignments. A new signature fills an empty slot. If the hero already has a favorite, the find goes into storage. Both remain available.
@@ -498,7 +508,13 @@ Finish **The apprentice** to teach Fen a pattern from any owned signature, inclu
 
 Wisp tools use their own slot. Reclaiming a matching site tool in Industry can make its +10 job search bonus permanent. The search bonus counts once regardless of the tool equipped. Its trail ability still requires the tool. Tess’s inventions show build requirements and equip on construction. Equipment found along a Belfry route and relics chosen for a generator defense belong to that encounter.
 
-**Existing saves** · All labels and examples use current equipment, completed lessons, paused trips and existing dispatch records. No balance or save format changes. A saved assignment keeps its original support. Older lesson reports resolve the pattern from its chapter ID.
+**Implemented · Comparing a switch** · Gear defaults to the upcoming expedition. Change **Compare for** to check a different trip. Dispatch keeps its assignment selected while the player changes equipment. Each alternative names the occupied slot and shows gains, losses or a reason the trip stays the same. Compare actual quantities before an optional shipment, future route decisions or an undecided dedication. For example, exchanging Field lenses for Woven dressings on the frost convoy can trade one turn of warning for two hull per car. Effects at a cap may stay equal. A saved trip keeps its original loadout. The comparison then applies to the next run.
+
+A Wisp briefing carries the job and leader into **Compare tools & crew kits** and the workshop. See changes to trail costs, blocked damage or access, plus search odds when delegation is possible. A hauling line can already cover the work of rigging. A matching patrol pattern can preserve search odds when a tool goes into storage. Crew kits apply to future expeditions too. A comparison spends no supplies, rolls no search and changes no equipment until the player chooses an option.
+
+For the generator defense, each alternative relic names the effect that would be lost alongside its own ability. Only that defense changes.
+
+**Existing equipment** · All labels and examples use current equipment, completed lessons, paused trips and existing dispatch records. The equipment rules and save format are unchanged. A saved assignment keeps its original support. Older lesson reports resolve the pattern from its chapter ID.
 
 ## Playable now · Age II, Industry
 
@@ -688,7 +704,9 @@ Starting from empty stores with no spending, 100 mixed Wisp outings left 1 flour
 
 **Next playtest decisions**
 
-Inspect a Reed charm before meeting Fen. Later, copy a stored Dawn Reed and prepare the convoy. Can a player predict which signature affects Mend, which pattern gives hull and what a paused trip retains? Check whether the example and dispatch are enough before adding more equipment detail.
+Try replacing a Reed charm, exchanging convoy forecast for hull and changing tools on a marked trail. Can the player tell what they give up, what stays capped and what a paused trip keeps? Check whether the details are easy to scan on the folded phone.
+
+Return with four pennants and six places, find the lantern invitation and ring the towers. Can the player explain what a check means and where the event is recorded? At a full pantry, ask what will happen to the next delivery, then change the standing order and check the forecast.
 
 Listen through a longer evening on the iPad and an interrupted visit on the phone. Check whether 25% leaves room to read, how often short Wisp outings repeat the same phrase and whether the victory cue feels earned after handing off a fight.
 

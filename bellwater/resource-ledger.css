@@ -1,0 +1,64 @@
+.resourceLedger {
+  margin:9px 0 12px;
+  text-align:left;
+  color:#193f39;
+  font:500 14px/1.32 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.resourceLedger .resourceTime {font-weight:650;color:#714116;margin:0 0 7px}
+.resourceLedger details {
+  margin:5px 0;
+  border-radius:9px;
+  border:1px solid #bdb293;
+  background:#fffaf0;
+}
+.resourceLedger details[open] {border-color:#89a59b}
+:is(#desk,#journal,#pages) .resourceLedger summary {
+  display:grid;
+  grid-template-columns:11px minmax(0,1fr) auto;
+  align-items:center;
+  gap:3px 8px;
+  font:inherit;
+  list-style:none;
+  line-height:1.3;
+  color:#19483f;
+  padding:9px 10px;
+  cursor:pointer;
+  border-radius:9px;
+}
+.resourceLedger summary::-webkit-details-marker {display:none}
+.resourceLedger summary::before {
+  content:'';
+  width:6px;
+  height:6px;
+  transform:rotate(-45deg);
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+}
+.resourceLedger details[open] summary::before {transform:translateY(-2px) rotate(45deg)}
+.resourceLedger summary:focus-visible {outline:2px solid #ae7028}
+.resourceLedger details[open] summary {background:#e5efdf}
+.resourceLedger .resourceName {font-weight:720}
+.resourceLedger .resourceName span {display:inline-block;font-weight:500;margin-left:4px}
+.resourceLedger .resourceNet {font-weight:760;white-space:nowrap}
+.resourceLedger .resourceMath {grid-column:2/-1;color:#525742;font-size:13px}
+.resourceLedger .resourceLines {padding:3px 10px 6px}
+.resourceLedger .resourceLine {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:8px;
+  padding:5px 0;
+}
+.resourceLedger .resourceLine + .resourceLine {border-top:1px solid #dbd0b7}
+.resourceLedger .resourceReason,.resourceLedger .resourceNote {
+  grid-column:1/-1;
+  color:#525742;
+  font-weight:450;
+  font-size:13px;
+  margin-top:3px;
+}
+.resourceLedger .spent,.resourceLedger .full {color:#883d19}
+.resourceLedger .idle {color:#615843}
+.resourceLedger .gain {color:#146053}
+.resourceLedger .resourceAfter {font-weight:700}

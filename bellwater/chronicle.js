@@ -9,7 +9,7 @@ import {projects} from './projects.js';
 import {peoples} from './neighbors.js';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=17';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=17';
+import {supportName,supportUse} from './gear-guide.js?v=19';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -55,6 +55,9 @@ function chapters(s,add){
   if(s.ending)add(s.ending==='keeper'?
     fieldEvent('bell','Pipkin comes home','When the first bell rings, a little claw rings it again. Someone puts a bowl of river snails beside the ferry steps.','keeper',5):
     fieldEvent('bell','A light for the crossing','The first bell carries over the water. The lamp makes a little road of gold across the mist. Orin sails it home.','lamp',5));
+  if(s.ending&&s.almanac?.answered)add(townEvent('answeringBell','The Answering Bell',
+    (s.ending==='keeper'?'Pipkin tapped a little brass bell.':'The keeper’s lamp lit the paper lanterns.')+
+    ' For a moment the quay went quiet. Then a note came back across the water.','bell',5));
   if(s.machine)add(townEvent('drive',s.machine==='saw'?'The first board':'A barge without horses',
     s.machine==='saw'?'Tess draws a little bell on the first board and fixes it over the workshop door.':'The winch crew trades bread for timber. Orin puts a hand to the rope and feels the entire weight of the barge lifting.',['tess']));
   if(s.landing)add(townEvent('quay',s.landing==='mill'?'A landing at the mill':'The quay reopens',

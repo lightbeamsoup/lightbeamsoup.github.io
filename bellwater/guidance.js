@@ -1,9 +1,9 @@
-import {titles,available} from './chapters.js?v=17';
+import {titles,available} from './chapters.js?v=19';
 import {nextOrder} from './industry.js?v=17';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=17';
 import {locations} from './atlas.js?v=12';
 import {studies} from './research.js?v=12';
-import {site,activeProject,purposes,work} from './board.js?v=17';
+import {site,activeProject,purposes,work} from './board.js?v=19';
 import {familyView} from './family.js';
 
 const job=(id,title,line)=>({id,title,line});

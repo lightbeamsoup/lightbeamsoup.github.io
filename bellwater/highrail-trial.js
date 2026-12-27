@@ -1,5 +1,5 @@
 import {equipment,button as b,next,spot,index,range} from './highrail-core.js';
-export {trialPaint as paint} from './highrail-drive.js';
+export {trialPaint as paint} from './highrail-drive.js?v=19';
 
 export const titles=['Passenger run','Freight run','Joint service'];
 const jobs=[
@@ -86,12 +86,17 @@ export function initial(ctx){
   return {phase:'station',k,runs:k.people?[0,1,2]:[1,0,2],run:0,records:[],
     attempts:0,load:[],section:0,saves:0,spares:0,branch:null,link:null};
 }
+export function provisions(k,extra={steam:0,stops:0,parts:0,sight:0},help=false){
+  return {
+    steam:Math.min(8,3+extra.steam+Number(k.rig)+Number(k.torque)+Number(k.gauge)+Number(k.fen)),
+    buffer:1+extra.stops+k.guards+Number(k.ward)+Number(k.lining)+Number(!k.freed)+Number(help),
+    spares:k.parts+extra.parts+Number(k.charm)+Number(k.treaty),
+    sight:2+extra.sight+k.scouts+Number(k.field)+Number(k.freed)+Number(k.lantern)
+  };
+}
 function drive(s,help=false){
-  const k=s.k,extra=extras(s);
-  s.steam=Math.min(8,3+extra.steam+Number(k.rig)+Number(k.torque)+Number(k.gauge)+Number(k.fen));
-  s.buffer=1+extra.stops+k.guards+Number(k.ward)+Number(k.lining)+Number(!k.freed)+Number(help);
-  s.spares=k.parts+extra.parts+Number(k.charm)+Number(k.treaty);
-  s.sight=2+extra.sight+k.scouts+Number(k.field)+Number(k.freed)+Number(k.lantern);
+  const k=s.k;
+  Object.assign(s,provisions(k,extras(s),help));
   s.speed=2;s.section=0;s.saves=0;s.branch=null;s.log=[];s.phase='drive';
   s.line=k.freed?'Hallow points out the line of the old embankment. +1 section of sight.':'Tess locks the second brake shoe into place. One extra safety stop.';
 }

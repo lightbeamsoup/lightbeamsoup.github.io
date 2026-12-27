@@ -1,14 +1,16 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades} from './upgrades.js?v=17';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=17';
-import {advice,invitation,news,pauseList} from './guidance.js?v=17';
-import {memories} from './chronicle.js?v=17';
+import {upgrades} from './upgrades.js?v=19';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=19';
+import {advice,invitation,news,pauseList} from './guidance.js?v=19';
+import {rateSummary} from './resource-ledger.js?v=19';
+import {festivalAction} from './almanac.js?v=19';
+import {memories} from './chronicle.js?v=19';
 import {collectTime,readStats,sources,totals} from './playtime.js';
-import {titles} from './chapters.js?v=17';
+import {titles} from './chapters.js?v=19';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=12';
-import {nameOf,work,lastField} from './board.js?v=17';
+import {nameOf,work,lastField} from './board.js?v=19';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,training,light}=ui;
@@ -73,6 +75,8 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('town','Back to Bellwater','','plain');
     const overview=heading(age(s),current+' report')+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+coach+
+      (s.ending&&!s.almanac.answered?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
+      btn('works','Production & consumption',rateSummary(s))+
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
       (s.landing&&s.borough.square?btn('borough','Plan Bellwater','Homes, council and neighbors'):'')+

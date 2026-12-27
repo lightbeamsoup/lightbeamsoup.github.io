@@ -1,6 +1,6 @@
 import {scene,person,track,coach,rose,snow,teal,slate,scarlet,blue} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
-import {grades,weight,manifest,supply,titles} from './highrail-trial.js';
+import {grades,weight,manifest,supply,titles} from './highrail-trial.js?v=19';
 import {drawFighter} from './fighters.js';
 const {sin,cos}=Math;
 function tickets(b,s,t){

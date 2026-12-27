@@ -3,7 +3,7 @@
 import {brushes,ink,ivory,gold,mint,wood,shadow} from './craft-art.js';
 import {members} from './guild.js?v=17';
 import {newlyFound} from './equipment.js';
-import {patternBenefit} from './gear-guide.js?v=17';
+import {patternBenefit} from './gear-guide.js?v=19';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',

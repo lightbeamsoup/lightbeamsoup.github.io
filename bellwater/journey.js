@@ -1,4 +1,4 @@
-import {loadTown} from './campaign.js?v=17';
+import {loadTown} from './campaign.js?v=19';
 import {sites,notes,destinations,crossing,routeName} from './expedition.js?v=17';
 import {makeRiverMap,ports} from './river-map.js';
 import {makeRiverPlaces} from './river-places.js';

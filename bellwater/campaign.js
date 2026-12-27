@@ -1,12 +1,13 @@
 import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js';
-import {readChronicle,recordChronicle} from './chronicle.js?v=17';
+import {readChronicle,recordChronicle} from './chronicle.js?v=19';
 import {readBorough,onMilestone} from './borough.js';
 import {readCompany} from './company.js?v=17';
 import {readAtlas} from './atlas.js?v=12';
 import {readResearch} from './research.js?v=12';
-import {readLife,standingOrder} from './settlement.js?v=11';
-import {readBoard,packBoard,production,deed} from './board.js?v=17';
-import {readAlmanac} from './almanac.js?v=11';
+import {readLife} from './settlement.js?v=19';
+import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=19';
+import {readBoard,packBoard,production,deed} from './board.js?v=19';
+import {readAlmanac} from './almanac.js?v=19';
 import {storeProgress} from './checkpoint.js?v=13';
 import {townName} from './towns.js';
 // One town record owns all campaign receipts. Expedition and combat saves may
@@ -40,9 +41,7 @@ export const scouts=[
   {id:'pip',name:'Pip',skill:5,luck:4,trait:'Guild surveyor'}
 ];
 export const odds=(person,s)=>Math.min(100,14+10*person.skill+6*person.luck+(s?signBonus(s,person.id):0));
-const HOUR=3600000;
-const FLOUR=24,TIMBER=48,ORE=24;
-const KIT_FLOUR=4,KIT_TIMBER=8;
+const KIT_TIMBER=8;
 const SEEDS=4294967296;
 const validTime=t=>Number.isSafeInteger(t)&&t>=0;
 const ready=s=>s.flour>=KIT_FLOUR&&s.timber>=KIT_TIMBER;
@@ -56,35 +55,6 @@ export function fresh(now=Date.now(),seed=Math.floor(Math.random()*SEEDS)){
     found:false,leader:null,step:null,roll:null,tunnel:false,sign:false,
     salvage:0,power:false,third:false,car:null
   };
-}
-
-function haul(s){
-  s.ore=Math.min(ORE,s.ore+(s.landing==='quay'?3:2));
-  s.hauled=true;
-  if(s.second&&!s.tunnel)s.found=true;
-}
-
-function hour(s){
-  // One flour feeds the village. Only the excess above the landing order
-  // can be traded, and the ferry stays home if the timber won't fit.
-  if(s.research?.active==='sluice'&&s.flour<6)s.flour++;
-  s.flour+=s.wheel==='oak'?3:1;
-  const charter=s.age.results.reedbank?.charter;
-  if(charter==='orchard')s.flour++;
-  if(charter==='freight')s.timber++;
-  const paired=!!s.age.results.gear;
-  if(paired||s.machine==='saw')s.timber+=2;
-  // Even a lone winch must leave flour for a full relief crew. Switching
-  // from a saw alone must never take away the last affordable shipment.
-  const keep=!s.landing?KIT_FLOUR:s.life?.priority==='flour'?9:3;
-  if((paired||s.machine==='winch')&&s.flour>=keep+2&&s.timber<=TIMBER-4){
-    s.flour-=2;
-    s.timber+=4;
-  }
-  if(s.landing==='mill')s.timber++;
-  s.timber=Math.min(TIMBER,s.timber);
-  s.flour=Math.min(FLOUR,s.flour);
-  if(s.landing){haul(s);standingOrder(s)}
 }
 
 export function elapse(s,now=Date.now()){

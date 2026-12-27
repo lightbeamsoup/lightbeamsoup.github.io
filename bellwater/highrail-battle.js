@@ -1,7 +1,7 @@
 import {scene,coach,person,track,rose,snow,teal,slate,scarlet,blue} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
 import {drawFighter} from './fighters.js';
-import {forecast,heroes,cars,kind,monsters,incoming,open} from './highrail-convoy.js';
+import {forecast,heroes,cars,kind,monsters,incoming,open} from './highrail-convoy.js?v=19';
 const {cos,sin,round}=Math;
 
 function keeper(b,x,y,t,awake){
