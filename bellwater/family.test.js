@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
+import {createHash} from 'node:crypto';
+import {paintFamily,familyCaptions} from './family-art.js';
+import {recordChronicle,memories} from './chronicle.js';
 import {readFamily,chooseFamily,familyView,familyLesson} from './family.js';
 
 function town(){
@@ -16,6 +19,36 @@ function industry(){
 }
 const scenes=s=>familyView(s).scenes;
 const moment=(s,id)=>scenes(s).find(m=>m.id===id);
+
+test('Every family illustration has its own composition and remembers choices in the chronicle',()=>{
+  const s=industry(),all=scenes(s);
+  function picture(id,family){
+    const town={...s,life:{...s.life,family}};
+    const gradient={addColorStop(){}},draw=createHash('sha256');
+    const c={createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,
+      save(){},restore(){},translate(){},scale(){},rotate(){},
+      fillRect(x,y,w,h){draw.update([x,y,w,h,this.fillStyle].join(','))}};
+    paintFamily({getContext:()=>c},id,town,{phase:'morning'});
+    return draw.digest('hex');
+  }
+  const art=new Set([picture('mill',{})]);
+  for(const scene of all){
+    const {id,choices:[a,b]}=scene;
+    assert.ok(familyCaptions[id]);
+    art.add(picture(id,{}));
+    assert.notEqual(picture(id,{[id]:a.id}),picture(id,{[id]:b.id}),id);
+    s.life.family[id]=a.id;
+  }
+  assert.equal(art.size,6);
+  assert.notEqual(picture('crossing',{bank:'bread'}),picture('crossing',{bank:'eddies'}));
+  assert.notEqual(picture('lesson',{bench:'samples'}),picture('lesson',{bench:'notes'}));
+  assert.notEqual(picture('atlas',{crossing:'orin'}),picture('atlas',{crossing:'tess'}));
+  recordChronicle(s);
+  for(const {id} of all){
+    const entries=memories(s).filter(m=>m.art==='family-'+id);
+    assert.deepEqual(entries.map(m=>m.id),['f-'+id]);
+  }
+});
 
 test('Story milestones unlock conversations independently, with no calendar or sketch requirements',()=>{
   const s=town(),r=s.age.results;

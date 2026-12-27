@@ -1,8 +1,8 @@
-import {titles,available} from './chapters.js?v=20';
+import {titles,available} from './chapters.js?v=21';
 import {jobs} from './assignments.js?v=19';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=20';
-import {campaignStep,news} from './guidance.js?v=20';
+import {standaloneProgress} from './chapter-log.js?v=21';
+import {campaignStep,news} from './guidance.js?v=21';
 import {applicants,joined} from './company.js?v=17';
 import {familyView} from './family.js';
 import {locations,pages} from './atlas.js?v=12';
@@ -11,7 +11,7 @@ import {plans,groups,contract} from './borough.js';
 import {nations} from './neighbors.js';
 import {offers,councils} from './settlement.js?v=19';
 import {prizeAt,site,work} from './field-sites.js?v=17';
-import {activeProject,nextProject} from './board.js?v=20';
+import {activeProject,nextProject,resource} from './board.js?v=21';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
@@ -42,8 +42,8 @@ export function activities(s,training=false){
     const unread=kind?[]:keys.filter(key=>!b.seenActivities?.includes(key));
     rows.push({id,title,line,kind:kind||(unread.length?'new':'ready'),unread});
   }
-  if(b.away)add('return','Read the crew’s report',work[b.away.kind][0]+' · Collect the result.','ready');
-  if(b.run)add('resume',work[b.run.kind][0],'Wisp · Your party and route are saved.','resume');
+  if(b.away)add('return','Read the crew’s report',(b.away.follow?site(b)[1]:work[b.away.kind][0])+' · Collect the result.','ready');
+  if(b.run)add('resume',b.run.follow?site(b)[1]:work[b.run.kind][0],'Wisp · Your party and route are saved.','resume');
   const p=activeProject(b),week=b.week,renew=!!b.built[p.id];
   if(!week.closed){
     const done=week.done.length===p.steps.length;
@@ -53,7 +53,7 @@ export function activities(s,training=false){
   }else if(nextProject(s))add('weekly','Work ahead · '+nextProject(s).name,'Weekly project · Start early if you like.',null,['project-'+nextProject(s).id]);
   if(site(b)&&!b.run?.follow&&!b.away?.follow){
     const prize=prizeAt(b);
-    add('site',site(b)[1],'Wisp · '+prize.name,prize.type==='lunch'?'repeat':null,['site-'+prize.type+'-'+prize.tool]);
+    add('site',site(b)[1],'Lead for '+prize.name+'. A crew can miss.',prize.type==='lunch'?'repeat':null,['site-'+prize.type+'-'+prize.tool]);
   }
   if(s.ending)add('celebrate',(s.almanac.answered?'Replay':'Join')+' the Answering Bell','Festival · Hear the bells answer across the quay.',s.almanac.answered?'repeat':null);
   for(const [id,j] of Object.entries(jobs)){
@@ -101,6 +101,13 @@ export function activities(s,training=false){
     if(p.signed==='freight')add('bo-talk-'+id,p.name,'Freight · Trade '+p.load.n+' '+p.give+' for 2 '+p.get+' per order.','repeat');
   }
   add('daily','Daily requests',b.day.done.length?'Lunch earned · Any remaining favors are optional.':'One favor packs lunch. Check for weekly credit too.','repeat');
+  // A trail pin follows the work through departure and return. Show only
+  // the current action for it until the crew is back.
+  for(const [kind,[title]] of Object.entries(work)){
+    if([b.run,b.away].some(trip=>trip?.kind===kind&&!trip.follow))continue;
+    add('ask-'+kind,title,'Wisp · '+resource(s,kind)+' for the town or its neighbors.'+
+      (b.run?' Finish the open trail to lead another.':''),'repeat');
+  }
   add('wisp','Wisp trails','Free play · Gather supplies, practice or search for clues.','repeat');
   if(Object.keys(r).length)add('chapters','Replay a chapter','Practice · No second chapter reward or change to the original choice.','repeat');
   return rows;

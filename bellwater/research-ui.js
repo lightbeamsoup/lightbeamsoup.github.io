@@ -1,5 +1,5 @@
 import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=12';
-import {studyPreview} from './forecast.js?v=20';
+import {studyPreview} from './forecast.js?v=21';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');
@@ -50,7 +50,7 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
       tag('Tess asks')+para(t.question)+tag('When installed')+para(t.benefit)+
       (rig.ready?btn('rs-prove-'+focus,'Teach Bellwater',studyPreview(s,focus,other?'Replaces '+other.name+'. You keep both designs.':'Install this method.'),'prime'):
         btn('rs-turn-'+focus+'-'+i,'Ask Tess to turn part '+(i+1),'She’ll turn it a quarter turn toward the next connection.','glow'))+
-      btn('pin-goal-study-'+focus,s.board.goals?.includes('study-'+focus)?'Unpin from report':'Pin to report','','plain')+
+      btn('pin-goal-study-'+focus,s.board.goals?.includes('study-'+focus)?'Unpin upgrade':'Pin upgrade to report','','plain')+
       btn('research','All designs','','plain'));
   }
   function inventions(s,b){

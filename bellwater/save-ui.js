@@ -2,8 +2,8 @@ import {localLight} from './clock.js';
 import {makeTown} from './town.js?v=12';
 import {slots,towns,townName} from './towns.js';
 import {snapshot,deletedCopy} from './checkpoint.js?v=13';
-import {archive,download} from './backup.js?v=20';
-import {readDeleted} from './recovery.js?v=20';
+import {archive,download} from './backup.js?v=21';
+import {readDeleted} from './recovery.js?v=21';
 
 function add(parent,tag,cls,text){
   const element=document.createElement(tag);

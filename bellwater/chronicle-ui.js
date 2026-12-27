@@ -1,9 +1,9 @@
 import {festivalAction} from './almanac.js?v=19';
-import {memories,dispatchNotes} from './chronicle.js?v=19';
+import {memories,dispatchNotes} from './chronicle.js?v=21';
 import {paintCompany} from './company-art.js';
-import {paintSite} from './atlas-art.js?v=12';
+import {paintAtlas,paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';
-import {paintFamily} from './family-art.js?v=12';
+import {paintFamily,familyCaptions} from './family-art.js?v=21';
 import {paintPlan} from './borough-art.js';
 import {paintKeepsake,seal} from './chronicle-art.js';
 
@@ -20,6 +20,7 @@ function picture(canvas,s,art,light){
     canvas.dataset.company=art.join(',');
     paintCompany(canvas);
   }else if(art.startsWith('family-'))paintFamily(canvas,art.slice(7),s,light);
+  else if(art==='high-pass')paintAtlas(canvas,s);
   else if(art.startsWith('atlas-')){
     const id=art.slice(6),r=routes.find(r=>r.id===id||r.again===id);
     paintSite(canvas,s,r,id,light);
@@ -34,8 +35,9 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     const all=memories(s),pages=filter==='All'?all:all.filter(p=>p.kind===filter);
     const entry=pages.find(p=>p.id===shown)||pages[0];
     start=entry?Math.floor(pages.indexOf(entry)/count)*count:0;
-    art=entry?.art||'family-bank';
-    const caption=entry?entry.title:'Bellwater · Morning at the mill';
+    art=entry?.art||'family-mill';
+    const title=entry?entry.title:'Bellwater · Morning at the mill';
+    const caption=typeof art==='string'&&art.startsWith('family-')?title+' · '+familyCaptions[art.slice(7)]:title;
     const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
     const home=btn('report','Back to the report','','plain');
     if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,

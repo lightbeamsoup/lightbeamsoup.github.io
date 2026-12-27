@@ -1,57 +1,23 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades} from './upgrades.js?v=20';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=20';
-import {activities,storyAction,markSeen,weeklyTitle} from './activities.js?v=20';
-import {advice,invitation} from './guidance.js?v=20';
+import {upgrades} from './upgrades.js?v=21';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=21';
+import {activityViews} from './activity-ui.js?v=21';
+import {weeklyTitle} from './activities.js?v=21';
+import {advice,invitation} from './guidance.js?v=21';
 import {rateSummary} from './resource-ledger.js?v=19';
 import {festivalAction} from './almanac.js?v=19';
-import {memories} from './chronicle.js?v=19';
+import {memories} from './chronicle.js?v=21';
 import {collectTime,readStats,sources,totals} from './playtime.js';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
-import {paintNia} from './family-art.js?v=12';
-import {nameOf,work,lastField} from './board.js?v=20';
+import {paintNia} from './family-art.js?v=21';
+import {nameOf,work,lastField} from './board.js?v=21';
 
-export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}){
-  const {cols,heading,landscape,tag,small,para,btn,stash,esc,training,light}=ui;
-  let minutes=0,scope='both',filter='all',listed=[];
-  const kinds={resume:'Resume',new:'New',ready:'Ready',repeat:'Repeat'};
-  const summarize=rows=>Object.entries(kinds).map(([key,title])=>{
-    const count=rows.filter(a=>a.kind===key).length;
-    return count?count+' '+title.toLowerCase():'';
-  }).filter(Boolean).join(' · ');
-  function priority(story){
-    return '<section class="bwStory">'+tag('Main story')+jump(story,'prime')+'</section>';
-  }
-  function activityPage(s){
-    listed=activities(s,training(s));
-    const filters={all:'All',...kinds};
-    const group=kind=>listed.filter(a=>kind==='all'||a.kind===kind);
-    const tabs=Object.entries(filters).map(([key,title])=>
-      '<button data-do="activity-'+key+'" aria-pressed="'+(key===filter)+'">'+title+' '+group(key).length+'</button>').join('');
-    const descriptions={
-      new:'New opportunities stay here until you open them. Marking them seen moves them to Ready without starting or claiming anything.',
-      resume:'Saved work you can continue. The main story stays above.',
-      ready:'Choices and reports you can review, including those marked seen. Some require supplies.',
-      repeat:'Recurring jobs, renewals and practice. Each card shows what still counts.'
-    };
-    const panels=Object.entries(kinds).map(([key,title])=>{
-      const rows=group(key);
-      if(filter!=='all'&&filter!==key||filter==='all'&&!rows.length)return '';
-      return '<section class="bwGroup" data-kind="'+key+'">'+tag(title+' · '+rows.length)+small(descriptions[key])+
-        (key==='new'&&rows.length?'<button class="bwSeen" data-do="mark-seen">Mark all new as seen</button>':'')+
-        (rows.length?'<div class="bwCards">'+rows.map(a=>jump(a)).join('')+'</div>':para('Nothing here right now.'))+'</section>';
-    }).join('');
-    return heading(age(s),'Activities')+priority(storyAction(s))+
-      '<div class="bwTimes bwFilters" role="group" aria-label="Filter optional activities">'+tabs+'</div>'+
-      panels+btn('report','Back to report','','plain');
-  }
-  function review(s,id){
-    const rows=listed.filter(a=>a.id===id||id==='mark-seen');
-    return markSeen(s.board,rows);
-  }
+export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
+  const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
+  let minutes=0,scope='both';
+  const tasks=activityViews(ui,age);
   const label=(value,content)=>'<div class="bwSub">'+tag(value)+content+'</div>';
-  const jump=(a,c)=>btn(a.id,a.title,a.line,c);
   function goals(s){
     const all=s.board.goals?.length?pinnedGoals(s,upgrades(s)):[];
     if(!all.length)return btn('up-now','Ready now · Upgrades','See what you can start and pin goals here.');
@@ -64,11 +30,11 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
         '<b>'+esc(item.name)+'</b>'+small(item.done?item.effect:item.next||item.source)+'</button>'+pinControl(item,true,esc)+'</div>';
     };
     const more=active.slice(3);
-    return '<section class="reportGoals">'+tag('Pinned goals · '+active.length+' unfinished')+
+    return '<section class="reportGoals">'+tag('Pinned upgrades · '+active.length+' unfinished')+
       active.slice(0,3).map(line).join('')+
       (more.length?'<details><summary>More goals · '+more.length+'</summary>'+more.map(line).join('')+'</details>':'')+
       (complete.length?'<details><summary>✓ Completed goals · '+complete.length+'</summary>'+complete.map(line).join('')+'</details>':'')+
-      '<div class="bwPair">'+btn('up-tracked','All pins','','plain')+btn('up-now','Ready now','','plain')+'</div></section>';
+      '<div class="bwPair">'+btn('up-tracked','Upgrade pins','','plain')+btn('up-now','Ready now','','plain')+'</div></section>';
   }
   function morning(s,b){
     const {phase,weather}=light(),t=b.last;
@@ -79,31 +45,31 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const shift=t.hours?'Last '+t.hours+'h · '+sign(t.flour)+' flour · '+sign(t.timber)+' timber · '+sign(t.ore)+' ore':
       s.wheel?'The wheel turns on its own.':'Repair the wheel to begin hourly production.';
     const sky=skies[weather];
-    const story=storyAction(s),pick=advice(s,time),guide=invitation(s);
-    listed=activities(s,training(s));
+    const {story,pinned}=tasks.prepare(s),pick=advice(s,time),guide=invitation(s);
+    const pins=new Set(pinned.map(a=>a.id)),pickId=pick.id==='logs'?'ask-timber':pick.id;
+    const shown=id=>pins.has(id)||pickId===id;
     const schedule='<div class="bwTimes" role="group" aria-label="Time to play">'+[3,10,25].map(n=>
       '<button data-do="time-'+n+'" aria-pressed="'+(n===time)+'">'+n+' min</button>').join('')+'</div>';
-    const same=pick.id===guide.id||guide.id===story.id;
+    const same=shown(guide.id)||guide.id===story.id;
     const coach=s.hideGuide?'':(same?'<div class="bwVoice">':'<button class="bwVoice" data-do="'+esc(guide.id)+'">')+
       '<canvas width="42" height="42" aria-hidden="true" data-speaker="'+guide.voice+'"></canvas>'+
       '<span><b>'+({nia:'Nia',mara:'Mara',tess:'Tess'}[guide.voice])+' · '+esc(guide.title)+(same?'':' →')+'</b>'+small(guide.line)+'</span>'+(same?'</div>':'</button>');
     const letter=memories(s)[0],recent=lastField(s);
     const inStory=pick.id===story.id||pick.id==='back-story'&&(!s.age.active||!!s.age.results[s.age.active]||story.id==='episode-'+s.age.active);
-    const status=listed.find(a=>a.id===pick.id)?.kind;
-    const suggestion=inStory?small('Good fit · Continue the main story.') :
-      tag(time+' min pick'+(status?' · '+kinds[status]:''))+jump(pick,'glow');
-    const desk=btn('activities','All activities →',summarize(listed),'glow')+
-      label('How long do you have?',schedule)+suggestion+
-      (pick.id==='return'||pick.id==='resume'?waiting({...b,away:pick.id==='return'?null:b.away,run:pick.id==='resume'?null:b.run}):waiting(b))+
-      (pick.id==='site'?'':discovery(b))+goals(s)+
-      (pick.id==='weekly'?btn('daily',dailyLabel(b),'One favor earns lunch.'):
-        '<div class="bwPair">'+btn('daily',dailyLabel(b),b.day.done.length?'Lunch earned':'One favor helps')+
-        btn('weekly',weeklyTitle(b),projectLabel(b))+'</div>')+
-      (!b.run&&pick.id!=='logs'?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'')+
+    const suggestion=inStory?small('Good fit · Continue the main story.'):
+      pins.has(pickId)?'':tasks.recommendation(s,pick,time);
+    const daily=shown('daily')?'':btn('daily',dailyLabel(b),b.day.done.length?'Lunch earned':'One favor helps');
+    const weekly=shown('weekly')?'':btn('weekly',weeklyTitle(b),projectLabel(b));
+    const desk=tasks.summary()+label('How long do you have?',schedule)+
+      tasks.pins(s,pickId,time)+suggestion+
+      waiting({...b,away:shown('return')?null:b.away,run:shown('resume')?null:b.run})+
+      (shown('site')?'':discovery(b))+goals(s)+
+      (daily&&weekly?'<div class="bwPair">'+daily+weekly+'</div>':daily+weekly)+
+      (!b.run&&!shown('ask-timber')?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'')+
       btn('town','Back to Bellwater','','plain');
-    const overview=heading(age(s),current+' report')+priority(story)+landscape+
+    const overview=heading(age(s),current+' report')+tasks.priority(s)+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+coach+
-      (s.ending&&!s.almanac.answered?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
+      (s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       btn('works','Production & consumption',rateSummary(s))+
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
@@ -151,8 +117,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   }
   const clear=()=>heading('Private statistics','Clear the counters for both ages?')+para('This clears play statistics in this town only. Your chronicle, trail records, characters and town stay intact.')+btn('stats','Keep the counters','','prime')+btn('count-erase','Clear statistics permanently');
   function select(s,id){
-    if(id==='activities'){filter='all';return 'activities'}
-    if(id.startsWith('activity-')){filter=id.slice(9);return 'activities'}
+    if(tasks.select(id))return 'activities';
     if(id==='stats'){collectTime(s);scope='both';return 'stats'}
     if(id==='chronicle')return null;
     if(id==='debrief')return 'debrief';
@@ -169,6 +134,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     return 'stats';
   }
   function paint(s,body){
+    tasks.bind(body,refresh);
     const c=body.querySelector('[data-speaker]');
     if(c){
       if(c.dataset.speaker==='nia')paintNia(c);
@@ -176,8 +142,8 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     }
   }
   function snapshot(){
-    const state=[minutes,scope,filter];
-    return ()=>{[minutes,scope,filter]=state};
+    const state=[minutes,scope],restore=tasks.snapshot();
+    return ()=>{[minutes,scope]=state;restore()};
   }
-  return {snapshot,review,views:{report:morning,activities:activityPage,debrief,stats,clear},select,paint};
+  return {snapshot,review:tasks.review,toggle:tasks.toggle,views:{report:morning,activities:tasks.activityPage,debrief,stats,clear},select,paint};
 }

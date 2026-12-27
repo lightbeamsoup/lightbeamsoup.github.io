@@ -1,9 +1,9 @@
-import {titles,available} from './chapters.js?v=20';
+import {titles,available} from './chapters.js?v=21';
 import {commissions,nextOrder} from './industry.js?v=17';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=17';
 import {locations} from './atlas.js?v=12';
 import {studies} from './research.js?v=12';
-import {site,activeProject,purposes,work} from './board.js?v=20';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=21';
 import {prizeAt,ageOf} from './field-sites.js?v=17';
 
 const job=(id,title,line)=>({id,title,line});
@@ -43,8 +43,7 @@ export function pauseList(s){
   return Object.keys(s.age.files).filter(k=>Object.hasOwn(titles,k)&&k!==s.age.active&&available(s,k));
 }
 export function trailLabel(s,k){
-  const b=s.board,daily=b.day.offers.includes(k)&&!b.day.done.includes(k);
-  const weekly=!b.week.closed&&!b.week.done.includes(k)&&activeProject(b).steps.some(t=>t.kind===k);
+  const b=s.board,{daily,weekly}=requestMatch(s,k);
   if(weekly)return daily?'Daily + weekly':'Weekly step';
   if(daily)return b.day.done.length?'Extra request':'Daily · pack lunch';
   return b.best[ageOf(s)+'-'+k]?'Repeat trail':'Unscored this age';

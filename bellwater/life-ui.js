@@ -1,16 +1,17 @@
+import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=19';
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=19';
 import {ledgerHTML} from './resource-ledger-ui.js?v=20';
-import {policyPreview,agreementPreview} from './forecast.js?v=20';
+import {policyPreview,agreementPreview} from './forecast.js?v=21';
 import {festivalAction} from './almanac.js?v=19';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
   const back=()=>btn('life','Back to town life','','plain');
   const picture=id=>'<canvas data-family="'+esc(id)+'" width="384" height="180" role="img" aria-label="'+
-    (['bench','lesson'].includes(id)?'Tools laid out at the teaching bench':'Mara and Nia beside the river')+'"></canvas>';
+    esc(familyCaptions[id])+'"></canvas>';
   const weather=s=>skies[light().weather||forecast(s)];
   function life(s){
     const family=familyView(s),newStory=family.scenes.find(sc=>!sc.selected);
@@ -29,7 +30,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const f=familyView(s);
     const scene=f.scenes.find(c=>c.id===focus)||f.scenes.find(c=>!c.selected)||f.scenes.at(-1);
     const memories=f.scenes.map(c=>btn('scene-'+c.id,(c.selected?'✓ ':'')+c.title,'',c===scene?'glow':'')).join('');
-    return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'bank')+
+    return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+
       para(f.intro)+(f.legacy?small(f.legacy):'')+
       '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+'</details>',
       (scene?heading('A moment together',scene.title)+para(scene.body)+

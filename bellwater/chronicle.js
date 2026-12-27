@@ -38,7 +38,7 @@ const firstWork={
 };
 const industryArt={
   seam:['pip','ivo'],kiln:['orin','ivo'],gear:['fen','tess'],yard:'town',
-  apprentice:['fen','jo'],shift:['jo','fen'],pass:'family-atlas',convoy:['pip','orin'],trial:'train',exchange:'train'
+  apprentice:['fen','jo'],shift:['jo','fen'],pass:'high-pass',convoy:['pip','orin'],trial:'train',exchange:'train'
 };
 const event=(id,kind,title,story,art,rank=1)=>({id,kind,title,story,art,rank});
 const peopleEvent=(id,...args)=>event(id,'People',...args);
@@ -50,7 +50,7 @@ function chapters(s,add){
   const r=s.age.results;
   if(s.wheel)add(townEvent('mill','The wheel turns alone',
     (s.wheel==='oak'?'The new oak paddles bite the current.':'The patches hold. The wheel completes a turn.')+
-    ' Mara opens her hands. “There,” says Nia. “Now you can hold mine.” '+(r.mill?.summary||''),'family-bank',4));
+    ' Mara opens her hands. “There,” says Nia. “Now you can hold mine.” '+(r.mill?.summary||''),'family-mill',4));
   if(s.orin)add(peopleEvent('orin','Orin takes the oars','Orin sets aside half a loaf for the journey. By the time he pushes off, three children are asking for a ride.',['orin'],3));
   if(s.ending)add(s.ending==='keeper'?
     fieldEvent('bell','Pipkin comes home','When the first bell rings, a little claw rings it again. Someone puts a bowl of river snails beside the ferry steps.','keeper',5):

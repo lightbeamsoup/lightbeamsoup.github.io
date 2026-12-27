@@ -1,28 +1,31 @@
-import {trailLabel} from './guidance.js?v=20';
+import {targetLines} from './activity-ui.js?v=21';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=21';
+import {activityTargets} from './activity-credit.js?v=21';
+import {trailLabel} from './guidance.js?v=21';
 import {prizeAt} from './field-sites.js?v=17';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools} from './field-tools.js?v=20';
+import {compareTools} from './field-tools.js?v=21';
 import {toggleGoal} from './goal-pins.js?v=16';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=20';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,toolEffect,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=21';
 import {devices,studies} from './research.js?v=12';
 import {boroughTool} from './borough.js';
-import {upgradePages} from './upgrades-ui.js?v=20';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=21';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js?v=20';
-import {chroniclePages} from './chronicle-ui.js?v=19';
-import {reportPages} from './report-ui.js?v=20';
+import {chroniclePages} from './chronicle-ui.js?v=21';
+import {reportPages} from './report-ui.js?v=21';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=20';
+import {companyPages} from './company-ui.js?v=21';
 import {atlasPages} from './atlas-ui.js?v=20';
 import {boroughPages} from './borough-ui.js?v=15';
-import {researchPages} from './research-ui.js?v=20';
+import {researchPages} from './research-ui.js?v=21';
 import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
-import {townPages} from './life-ui.js?v=20';
-import {paintFamily} from './family-art.js?v=12';
+import {townPages} from './life-ui.js?v=21';
+import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=19';
-import {elapse} from './campaign.js?v=20';
+import {elapse} from './campaign.js?v=21';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=17';
@@ -32,7 +35,7 @@ import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=20';
+} from './board.js?v=21';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -90,7 +93,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     toolPreview,
     field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
-  const extras={report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel}),
+  const extras={report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
     chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui),
     upgrades:upgradePages(ui,()=>render())};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
@@ -191,9 +194,14 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const choices=leaders(s).map(h=>'<option value="'+h+'"'+(hero===h?' selected':'')+'>'+nameOf(h)+' · '+plan(s,k,h,follow).odds+'% search</option>').join('');
     const role=members[hero]?.role||'Guild crew',skill=kit.specialty;
     const canSend=follow||target.length;
+    const id=follow?'site':'ask-'+k,goals=activityTargets(s,id,hero);
+    const key=activityKey(s,id);
+    const busy=!follow&&[b.run,b.away].some(t=>t?.kind===k&&!t.follow);
+    const pin=busy?'':pinControl({id:key,name:title},b.activityPins.includes(key),esc,'activity');
     return cols(heading(follow?(prizeAt(b).type==='lunch'?'Repeat · Packed lunch':b.source||'Discovered site'):'Wisp · '+trailLabel(s,k),title)+
       (follow?para(site(b)[2]):'')+
-      (target.length?para('Helps '+target.join(' and ')+'.'):'')+
+      '<div class="briefCredit"><div class="activitySection">'+tag(follow?'Lead this search':goals.length?'Finish this outing':'Free outing')+
+      pin+'</div>'+targetLines(s,id,goals,esc)+'</div>'+
       '<label for="leader">Field leader</label><select id="leader">'+choices+'</select>'+
       fieldNote(clueOutlook(s,k,follow))+
       '<div class="crewNotes">'+(atlas?'<details><summary>'+esc(atlas.title)+'</summary>'+small(atlas.detail)+'</details>':'')+
@@ -213,7 +221,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       (b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report','One crew at a time.'):
         canSend&&(follow||b.run?.kind!==k)?btn('send','Send '+nameOf(hero),(follow?odds+'% to recover the find'+(echo?' · One retry on a miss':''):haulLabel(s,k,1)+' · '+odds+'% to find a clue')+'. Read the result anytime.'):'')+
       (!canSend?small('Crews take requests, project work and new discoveries. Free outings are yours to lead.'):'')+
-      (!follow&&donation(s,k)?btn('give','Supply 2 '+k+' from stores',stash(s)):'')+
+      (!follow&&donation(s,k)?btn('give','Supply 2 '+k+' from stores',[stash(s),'Counts toward requests only. No trail or shortcut.']):'')+
       tag(sky.name)+small(sky.detail+' Extra cargo goes to neighbors.')+
       btn('kit',s.orin?'Compare tools & crew kits':'Compare field tools','See the tradeoffs for '+nameOf(hero)+' before leaving.','plain'));
   }
@@ -367,6 +375,12 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   function go(id){
     const s=get(),b=s.board;
     if(page==='upgrades')toolTrip=extras.upgrades.fieldContext();
+    if(id.startsWith('pin-activity-')){
+      const key=id.slice(13);
+      if(page==='brief'?toggleActivity(s,key,activityPlan(s,training(s))):
+        (page==='activities'||page==='report')&&extras.report.toggle(s,key))change(page);
+      return;
+    }
     if((page==='activities'||page==='report')&&extras.report.review(s,id)){
       if(id==='mark-seen')return change(page,'reset');
       save();

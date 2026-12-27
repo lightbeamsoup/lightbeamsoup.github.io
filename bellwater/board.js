@@ -88,6 +88,7 @@ export function readBoard(x={}){
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
   b.goals=readGoalPins(x.goals);
+  b.activityPins=readGoalPins(x.activityPins);
   b.seenActivities=Array.isArray(x.seenActivities)?
     [...new Set(x.seenActivities.filter(key=>typeof key==='string'&&/^[a-z][a-z0-9-]{0,63}$/i.test(key)))].slice(-160):[];
   b.review=readReview(x.review);
@@ -157,6 +158,13 @@ export function moreWork(s){
   startProject(s,b.week.since);
   return true;
 }
+// A first train can change the active project before its flour credit.
+export function industryProject(s){
+  const b=s.board;
+  if(!s.car||!b.week||b.week.closed||b.week.done.length||activeProject(b)?.age!==1||b.away||b.run)return null;
+  const next=nextProject(s);
+  return next?.age===2?next:null;
+}
 export function prepareBoard(s,now=Date.now(),rebase=false){
   const b=s.board??=readBoard(),{day,week}=homeCalendar(s.almanac.zone,now);
   let changed=false;
@@ -177,7 +185,7 @@ export function prepareBoard(s,now=Date.now(),rebase=false){
     changed=true;
   }
   // Industry opens its own civic work. Keep any investment at the riverside.
-  if(s.car&&!b.week.closed&&!b.week.done.length&&activeProject(b).age===1&&nextProject(s)?.age===2&&!b.away&&!b.run){
+  if(industryProject(s)){
     startProject(s,b.week.since);
     changed=true;
   }
@@ -212,12 +220,17 @@ function runRoutine(s,now){
   note(b,nameOf(o.hero)+' · standing order'+credit(s,o.kind,now));
   return true;
 }
+// The planner and the award must agree even after another party has
+// completed a request or the weekly project has rolled over.
+export function requestMatch(s,k){
+  const b=s.board,p=activeProject(b);
+  const daily=b.day?.offers.includes(k)&&!b.day.done.includes(k)?request(s,k)[0]:null;
+  const step=p&&!b.week.closed&&!b.week.done.includes(k)&&p.steps.find(t=>t.kind===k);
+  return {daily,weekly:step?p.name+' · '+step.title:null};
+}
 export function purposes(s,k){
-  const b=s.board,labels=[];
-  if(b.day.offers.includes(k)&&!b.day.done.includes(k))labels.push(request(s,k)[0]);
-  const p=activeProject(b),step=p.steps.find(t=>t.kind===k);
-  if(step&&!b.week.done.includes(k))labels.push(p.name+' · '+step.title);
-  return labels;
+  const {daily,weekly}=requestMatch(s,k);
+  return [daily,weekly].filter(Boolean);
 }
 const thanks={
   timber:['The nets are drying under a new roof.','The first car glides across the soft ground.'],
@@ -230,14 +243,15 @@ const thanks={
 export const outcome=(s,k)=>thanks[k][ageOf(s)-1];
 function credit(s,k,now){
   const b=s.board,{day,week}=homeCalendar(s.almanac.zone,now);
-  const labels=purposes(s,k);
-  if(b.day.offers.includes(k)&&!b.day.done.includes(k)){
+  const {daily,weekly}=requestMatch(s,k);
+  const labels=[daily,weekly].filter(Boolean);
+  if(daily){
     if(!b.day.done.length)b.favor=true;
     b.day.done.push(k);
     labels.push(outcome(s,k));
     if(day>b.day.since)b.day.since=day;
   }
-  if(activeProject(b).steps.some(t=>t.kind===k)&&!b.week.done.includes(k)){
+  if(weekly){
     b.week.done.push(k);
     if(week>b.week.since)b.week.since=week;
   }
@@ -267,12 +281,13 @@ const milestones={
   jobMara:'rescue',jobTess:'repair',jobPip:'survey',jobOrin:'rescue',
   seam:'ore',kiln:'rescue',gear:'repair',yard:'timber',apprentice:'repair',shift:'flour',pass:'survey',convoy:'rescue',trial:'timber',exchange:'flour'
 };
+export const deedKind=id=>milestones[id]||(id.startsWith('send-')?'survey':id.startsWith('copy')?'repair':null);
 export function deed(s,id,now=Date.now()){
   if(s.borough)onMilestone(s,id);
   if(!s.board)return;
   const story=s.company&&onStory(s,id);
   if(story)note(s.board,story);
-  const k=milestones[id]||(id.startsWith('send-')?'survey':id.startsWith('copy')?'repair':null);
+  const k=deedKind(id);
   if(!k)return;
   prepareBoard(s,now);
   const result=credit(s,k,now);

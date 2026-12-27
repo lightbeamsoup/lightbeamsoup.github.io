@@ -1,12 +1,12 @@
 import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=20';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=21';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=17';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=20';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=21';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=17';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=19';
 import {studies} from './research.js?v=12';
-import {scouts,odds} from './campaign.js?v=20';
+import {scouts,odds} from './campaign.js?v=21';
 import {priorities,room} from './settlement.js?v=19';
 import {ledgerHTML} from './resource-ledger-ui.js?v=20';
 import {skies} from './weather.js';
@@ -20,10 +20,10 @@ export function goalLabel(id){
   return destinations[id]||({'ask':'Plan outing',co:'Guild',bo:'Town plan',port:'Trade',scene:'Family',
     at:'Atlas',rs:'Workbench',train:'Training',gear:'Gear'})[id.split('-')[0]]||'View';
 }
-export function pinControl(item,on,esc){
+export function pinControl(item,on,esc,type='goal'){
   const text=on?'Unpin':'Pin to report';
   return '<button class="goalPin" aria-label="'+text+' · '+esc(item.name)+'" aria-pressed="'+on+
-    '" data-do="pin-goal-'+esc(item.id)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>'+text+'</button>';
+    '" data-do="pin-'+type+'-'+esc(item.id)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>'+text+'</button>';
 }
 
 export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){

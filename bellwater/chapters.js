@@ -1,4 +1,4 @@
-import {deed} from './board.js?v=20';
+import {deed} from './board.js?v=21';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
 import {episode as reedbank} from './reedbank.js?v=20';
@@ -8,7 +8,7 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
 import {assignment,jobs} from './assignments.js?v=19';
 import {roster} from './guild.js?v=17';
-import {move} from './campaign.js?v=20';
+import {move} from './campaign.js?v=21';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=19';
