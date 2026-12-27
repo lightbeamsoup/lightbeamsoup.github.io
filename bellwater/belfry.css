@@ -123,6 +123,9 @@
 .sailing #markers {display:none}
 .sailing #actions {opacity:.55}
 #again #reconsider,#again:has(#town) #choose {font-size:13px}
+/* On a retreat the first action is Undo or Retry. Give it the wide row. */
+#stage #again:has(#town:nth-child(2)) button:first-child {grid-column:1/-1}
+#stage #again #town:nth-child(2) {grid-column:auto;font-size:13px}
 #story {line-height:1.35}
 @media(max-width:1030px),(max-height:650px){
   #actions {gap:9px;margin-top:14px}
