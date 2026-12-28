@@ -1,6 +1,6 @@
 // A real hour and a forecast use the same steps, in the same order. Only a
 // forecast asks for the itemized changes. No ledger entries go into a save.
-import {standingOrder,stockChange} from './settlement.js?v=19';
+import {standingOrder,stockChange} from './settlement.js?v=24';
 
 export const HOUR=3600000;
 export const FLOUR=24,TIMBER=48,ORE=24,KIT_FLOUR=4;

@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {paintFamily,familyCaptions} from './family-art.js';
 import {recordChronicle,memories} from './chronicle.js';
 import {readFamily,chooseFamily,familyView,familyLesson} from './family.js';
+import {townPages} from './life-ui.js';
 
 function town(){
   const s=fresh(Date.UTC(2026,0,1),23);
@@ -19,6 +20,66 @@ function industry(){
 }
 const scenes=s=>familyView(s).scenes;
 const moment=(s,id)=>scenes(s).find(m=>m.id===id);
+
+test('The picture, heading and caption change together for every memory and both outcomes',()=>{
+  const headings=new Set(),captions=new Set();
+  const text=(...parts)=>parts.join(' ');
+  const ui=townPages({btn:text,heading:text,tag:text,para:text,done:text,small:text,esc:String,cols:(left,right)=>({left,right})});
+  function show(s,id){
+    const page=ui.select(s,id);
+    assert.equal(page,'family');
+    return ui.views[page](s);
+  }
+  function check(s,action,story){
+    const {left,right}=show(s,action);
+    const {scene,headline,intro}=familyView(s,story);
+    assert.equal(scene?.id,story);
+    const [splash,shared]=left.split('<details>');
+    assert.ok(splash.includes(headline+'<canvas data-family="'+(story||'mill')+'"'));
+    assert.ok(splash.endsWith('</canvas>'+intro));
+    if(scene)assert.ok(right.includes(scene.title));
+    if(s.life.family.atlas)assert.ok(shared.includes(familyView(s).legacy));
+    headings.add(headline);
+    captions.add(intro);
+    return splash;
+  }
+  check(town(),'family',undefined);
+  for(const story of scenes(industry())){
+    const {id}=story;
+    const opening=check(industry(),'scene-'+id,id);
+    for(const choice of story.choices){
+      const s=industry();
+      check(s,'scene-'+id,id);
+      const chosen=check(s,'chooseFamily-'+id+'-'+choice.id,id);
+      assert.notEqual(chosen,opening);
+      const restored=industry();
+      restored.life.family=readFamily(JSON.parse(JSON.stringify(s.life.family)));
+      assert.equal(check(restored,'scene-'+id,id),chosen);
+    }
+  }
+  assert.equal(headings.size,16);
+  assert.equal(captions.size,16);
+});
+
+test('A delayed or revisited Age I memory keeps its own splash after the last mountain crossing',()=>{
+  const s=town();
+  Object.assign(s,{wheel:'oak',ending:'keeper',taught:true});
+  assert.equal(familyView(s,'atlas').scene.id,'bank');
+  chooseFamily(s,'bank','eddies');
+  assert.equal(familyView(s).scene.id,'crossing');
+  const then=familyView(s);
+  const later=industry();
+  later.life.family={bank:'eddies',bench:'notes',lesson:'stop',atlas:'rescue'};
+  assert.equal(familyView(later).headline,then.headline);
+  assert.equal(familyView(later).intro,then.intro);
+  chooseFamily(later,'crossing','tess');
+  assert.equal(familyView(later).scene.id,'atlas');
+  const before=structuredClone(later);
+  assert.match(familyView(later,'crossing').intro,/Tess/);
+  assert.match(familyView(later,'bench').intro,/Lysa/);
+  assert.match(familyView(later,'bank').intro,/boat/);
+  assert.deepEqual(later,before);
+});
 
 test('Every family illustration has its own composition and remembers choices in the chronicle',()=>{
   const s=industry(),all=scenes(s);

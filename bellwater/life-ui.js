@@ -1,10 +1,10 @@
 import {familyCaptions} from './family-art.js?v=21';
-import {familyView,chooseFamily} from './family.js';
-import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=19';
+import {familyView,chooseFamily} from './family.js?v=24';
+import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=24';
 import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=19';
-import {ledgerHTML} from './resource-ledger-ui.js?v=20';
-import {policyPreview,agreementPreview} from './forecast.js?v=22';
+import {rateSummary} from './resource-ledger.js?v=24';
+import {ledgerHTML} from './resource-ledger-ui.js?v=24';
+import {policyPreview,agreementPreview} from './forecast.js?v=24';
 import {festivalAction} from './almanac.js?v=19';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -14,25 +14,25 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     esc(familyCaptions[id])+'"></canvas>';
   const weather=s=>skies[light().weather||forecast(s)];
   function life(s){
-    const family=familyView(s),newStory=family.scenes.find(sc=>!sc.selected);
+    const family=familyView(s);
     const council=councils(s).find(c=>!s.life[c.id]),port=offers(s).find(c=>!s.life[c.key]);
     return cols(heading('Life in Bellwater',s.life.home?'A place called home':'Along the river')+
       landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
       (s.ending?btn('festival',festivalAction(s),'The first bell opened the lantern festival on the quay.','glow'):small('The first bell will bring the lantern festival.')),
       btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
-      btn('family','Family & mentors',newStory?.title||family.headline,'prime')+
+      btn('family','Family & mentors',family.scene?.title||family.headline,'prime')+
       btn('works','Stores & automation',rateSummary(s))+
       btn('council','Homes & council',council?.name||neighbors(s).length+' voices on the waterfront')+
       btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
       btn('walk','Visit Bellwater','','plain'));
   }
   function family(s){
-    const f=familyView(s);
-    const scene=f.scenes.find(c=>c.id===focus)||f.scenes.find(c=>!c.selected)||f.scenes.at(-1);
+    const f=familyView(s,focus);
+    const {scene}=f;
     const memories=f.scenes.map(c=>btn('scene-'+c.id,(c.selected?'✓ ':'')+c.title,'',c===scene?'glow':'')).join('');
-    return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+
-      para(f.intro)+(f.legacy?small(f.legacy):'')+
-      '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+'</details>',
+    return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+para(f.intro)+
+      '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+
+      (f.legacy?tag('Lessons passed on')+small(f.legacy):'')+'</details>',
       (scene?heading('A moment together',scene.title)+para(scene.body)+
         (scene.selected?done(scene.choices.find(c=>c.id===scene.selected).label,scene.result):
           scene.choices.map(c=>btn('chooseFamily-'+scene.id+'-'+c.id,c.label,c.detail+

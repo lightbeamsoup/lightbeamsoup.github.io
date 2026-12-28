@@ -1,17 +1,17 @@
-import {titles,available} from './chapters.js?v=22';
+import {titles,available} from './chapters.js?v=24';
 import {jobs} from './assignments.js?v=19';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=22';
-import {campaignStep,news} from './guidance.js?v=22';
+import {standaloneProgress} from './chapter-log.js?v=24';
+import {campaignStep,news} from './guidance.js?v=24';
 import {applicants,joined} from './company.js?v=17';
-import {familyView} from './family.js';
+import {familyView} from './family.js?v=24';
 import {locations,pages} from './atlas.js?v=12';
 import {studies,questions,evidence,devices,canCraft} from './research.js?v=12';
 import {plans,groups,contract} from './borough.js';
 import {nations} from './neighbors.js';
-import {offers,councils} from './settlement.js?v=19';
+import {offers,councils} from './settlement.js?v=24';
 import {prizeAt,site,work} from './field-sites.js?v=17';
-import {activeProject,nextProject,resource} from './board.js?v=22';
+import {activeProject,nextProject,resource} from './board.js?v=24';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){

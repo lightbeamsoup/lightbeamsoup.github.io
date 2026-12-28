@@ -1,8 +1,8 @@
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=22';
-import {available,titles} from './chapters.js?v=22';
-import {campaignStep} from './guidance.js?v=22';
+import {deedKind,industryProject,requestMatch} from './board.js?v=24';
+import {available,titles} from './chapters.js?v=24';
+import {campaignStep} from './guidance.js?v=24';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=17';
 import {locations,visit} from './atlas.js?v=12';
@@ -10,10 +10,10 @@ import {devices,evidence,hasParts,questions,studies} from './research.js?v=12';
 import {prizeAt,site,work} from './field-sites.js?v=17';
 import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=17';
 import {groups,plans} from './borough.js';
-import {councils,offers} from './settlement.js?v=19';
+import {councils,offers} from './settlement.js?v=24';
 import {relations,nations} from './neighbors.js';
 import {fieldTraining} from './field-training.js?v=22';
-import {familyView} from './family.js';
+import {familyView} from './family.js?v=24';
 
 const target=(label,key=null,request=false)=>({label,key,request});
 const story=(name,id)=>target('Story · '+name,'per-'+id);

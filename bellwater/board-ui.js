@@ -1,33 +1,33 @@
-import {targetLines} from './activity-ui.js?v=22';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=22';
-import {outing} from './activity-credit.js?v=22';
+import {targetLines} from './activity-ui.js?v=24';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=24';
+import {outing} from './activity-credit.js?v=24';
 import {fieldTraining} from './field-training.js?v=22';
 import {trainingPanel} from './training-ui.js?v=22';
-import {trailLabel} from './guidance.js?v=22';
+import {trailLabel} from './guidance.js?v=24';
 import {prizeAt} from './field-sites.js?v=17';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=23';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=24';
 import {toggleGoal} from './goal-pins.js?v=22';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=22';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=24';
 import {devices,studies} from './research.js?v=12';
 import {boroughTool} from './borough.js';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=22';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=24';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js?v=20';
-import {chroniclePages} from './chronicle-ui.js?v=21';
-import {reportPages} from './report-ui.js?v=22';
+import {chroniclePages} from './chronicle-ui.js?v=24';
+import {reportPages} from './report-ui.js?v=24';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=22';
-import {atlasPages} from './atlas-ui.js?v=23';
+import {companyPages} from './company-ui.js?v=24';
+import {atlasPages} from './atlas-ui.js?v=24';
 import {boroughPages} from './borough-ui.js?v=15';
-import {researchPages} from './research-ui.js?v=22';
+import {researchPages} from './research-ui.js?v=24';
 import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
-import {townPages} from './life-ui.js?v=22';
+import {townPages} from './life-ui.js?v=24';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
-import {room} from './settlement.js?v=19';
-import {elapse} from './campaign.js?v=22';
+import {room} from './settlement.js?v=24';
+import {elapse} from './campaign.js?v=24';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=17';
@@ -37,7 +37,7 @@ import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=22';
+} from './board.js?v=24';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -460,8 +460,11 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     }
     const dest=town.select(s,id);
     if(dest){
+      // On stacked screens the memory buttons sit below the illustration.
+      if(id.startsWith('scene-'))return render(dest,'reset');
+      if(id.startsWith('chooseFamily-'))return change(dest,'reset');
       if(id.startsWith('trade-'))takeStock(s,'trade');
-      if(id==='provision'||/^(chooseFamily|priority|trade|vote)-/.test(id))return change(dest);
+      if(id==='provision'||/^(priority|trade|vote)-/.test(id))return change(dest);
       return render(dest);
     }
     if(['daily','weekly','wisp','kit','report'].includes(id))return open(id);

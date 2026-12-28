@@ -1,5 +1,5 @@
 import {festivalAction} from './almanac.js?v=19';
-import {memories,dispatchNotes} from './chronicle.js?v=21';
+import {memories,dispatchNotes} from './chronicle.js?v=24';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';

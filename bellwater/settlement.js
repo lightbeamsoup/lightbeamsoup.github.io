@@ -1,5 +1,5 @@
 // The guild can fix a small shortage. Bulk work is reserved for infrastructure.
-import {readFamily} from './family.js';
+import {readFamily} from './family.js?v=24';
 const choice=(v,ids)=>ids.includes(v)?v:null;
 export function readLife(raw){
   return {

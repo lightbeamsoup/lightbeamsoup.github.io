@@ -1,8 +1,8 @@
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=22';
-import {activityTargets} from './activity-credit.js?v=22';
-import {markSeen} from './activities.js?v=22';
-import {pinControl} from './upgrades-ui.js?v=22';
-import {nameOf} from './board.js?v=22';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=24';
+import {activityTargets} from './activity-credit.js?v=24';
+import {markSeen} from './activities.js?v=24';
+import {pinControl} from './upgrades-ui.js?v=24';
+import {nameOf} from './board.js?v=24';
 import {isCrew,seats,person} from './company.js?v=17';
 
 const initial=()=>({area:'all',kind:'all',multi:false,pinned:false,party:''});

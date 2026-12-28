@@ -4,6 +4,11 @@ const stories=[
   {
     id:'bank',title:'Out for the morning',
     open:s=>!!s.wheel,
+    splash:{
+      open:['A whole morning','Mara takes the last sip of her tea and laughs. “What is it, Mum?” “It’s still hot.”'],
+      eddies:['The long way round','“Here she comes!” Nia’s little boat rounds the willow root. Mara salutes it for the sixth time.'],
+      bread:['Two for the walk','Nia counts out a roll for every house. Two more go into Mara’s pockets, one on each side.']
+    },
     body(s){
       const memory=s.age?.results?.mill?.memory;
       const first=memory==='fishing'?'Nia still has a silver scale on her sleeve.':
@@ -21,6 +26,11 @@ const stories=[
   {
     id:'crossing',title:'A place on the ferry',
     open:s=>!!s.ending,
+    splash:{
+      open:['Between two bells','Nia used to run straight to the bow. Today she stops halfway up the plank to watch the crew.'],
+      orin:['Room in the margin','Orin finds a tiny paw print in the passenger book. “He paid,” Nia says. “One very good stick.”'],
+      tess:['An answer upriver','Nia gives the cord two quick pulls. Far along the quay, Tess rings back the first two notes of a song.']
+    },
     body(s,f){
       const cargo=f.bank==='eddies'?'Nia launches a bark boat from the gangplank.':
         f.bank==='bread'?'Nia passes the last warm roll to the ferryman.':
@@ -37,6 +47,11 @@ const stories=[
   {
     id:'bench',title:'The crooked hinge',
     open:s=>!!(s.taught||s.age?.results?.forge),
+    splash:{
+      open:['The bottom drawer','The drawer sticks halfway out. Lysa gives it a practiced knock with her knee. “I made this too.”'],
+      samples:['A door for two fingers','“Try it with your eyes shut,” Fen tells Lysa. One way the door swings freely. The other way it needs a little lift.'],
+      notes:['A useful smudge','“Shall I copy it out clean?” Fen asks. Lysa shakes her head. “That’s how I find the page.”']
+    },
     body(s){
       const trade=s.age?.results?.forge?.trade;
       const first=trade==='caster'?'Fen’s first casting sits on the windowsill.':
@@ -53,6 +68,11 @@ const stories=[
   {
     id:'lesson',title:'Jo’s first pupil',
     open:s=>!!s.age?.results?.apprentice,
+    splash:{
+      open:['The teacher’s stool','Jo runs a thumb over the nick in the seat. She put it there the day Fen first let her hold a file.'],
+      swap:['Orders for Jo','“Ready when you are,” Jo says. The runner glances at Fen, who is waiting for orders too.'],
+      stop:['A spoon in a cup','The red lamp comes on. In the sudden hush the runner can hear Fen stirring sugar into a cup.']
+    },
     body(s,f){
       const first=f.bench==='samples'?'Jo brings Fen’s little swinging door to the shuttle shed.':
         f.bench==='notes'?'Jo opens Fen’s book at the thumbprint.':
@@ -69,6 +89,11 @@ const stories=[
   {
     id:'atlas',title:'The road home',
     open:s=>!!s.age?.results?.pass,
+    splash:{
+      open:['A mountain on the table','Mara sets her cup down on a snowy peak. “Mind the ridge, Mum. That’s the only way across.”'],
+      survey:['Through a paper window','Mara looks through the two slits. The peaks slide into place. “There,” says Nia. “Now try it from the door.”'],
+      rescue:['One tug for home','Halfway down the kitchen stairs, Mara feels a tug on the red cord. She gives one back.']
+    },
     body(s,f){
       const first=f.crossing==='orin'?'Nia has put a return list like Orin’s on the back of her mountain chart.':
         f.crossing==='tess'?'Nia taps Tess’s two quick beats on the rim of her cup.':
@@ -153,24 +178,23 @@ function visit(s,f){
     'Nia waits beside her mother with two fishing rods.';
 }
 
-export function familyView(s){
+export function familyView(s,focus){
   const f=readFamily(s.life?.family),scenes=[];
   for(const story of stories){
     const {id,title,choices}=story;
     if(!story.open(s)){delete f[id];continue}
     const selected=f[id]||null;
-    scenes.push({id,title,body:story.body(s,f),selected,
+    const [headline,intro]=story.splash[selected||'open'];
+    scenes.push({id,title,headline,intro,body:story.body(s,f),selected,
       choices:choices.map(([id,label,detail])=>({id,label,detail})),
       result:choices.find(([key])=>key===selected)?.[3]||''});
   }
-  const pass=s.age?.results?.pass;
-  const headline=pass?'The next crew':s.car?'A seat by the window':s.wheel?'A morning together':'Two fishing rods';
-  const intro=pass?'Mara adds a small arrow to Nia’s mountain chart. “Our kitchen is here.”':
-    s.car?'Nia draws a line in the mist on the glass. Mara follows it to the edge of the window.':
-    s.wheel?'For years Mara held the wheel with both hands. Now she has one free for her daughter.':
-    'Mara’s hands are busy holding the wheel, so Nia tucks a flower behind her ear.';
+  // A story can be left for later, or revisited long after its age ends.
+  const scene=scenes.find(c=>c.id===focus)||scenes.find(c=>!c.selected)||scenes.at(-1);
+  const headline=scene?.headline||'Two fishing rods';
+  const intro=scene?.intro||'Mara’s hands are busy holding the wheel, so Nia tucks a flower behind her ear.';
   const legacy=[];
   if(f.lesson)legacy.push(f.lesson==='swap'?'Jo’s pupils take turns leading a lesson.':'Jo’s pupils learn to halt a line safely.');
   if(f.atlas)legacy.push(f.atlas==='survey'?'Nia passes her sighting card on to new scouts.':'Nia teaches the red cord drill to rescue crews.');
-  return {headline,intro,bonds:familyBonds(s,f),scenes,visit:visit(s,f),legacy:legacy.join(' ')};
+  return {scene,headline,intro,bonds:familyBonds(s,f),scenes,visit:visit(s,f),legacy:legacy.join(' ')};
 }

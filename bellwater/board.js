@@ -6,8 +6,8 @@ export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sit
 import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
-import {deposit,lunchCost} from './settlement.js?v=19';
-import {familyLesson} from './family.js';
+import {deposit,lunchCost} from './settlement.js?v=24';
+import {familyLesson} from './family.js?v=24';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.

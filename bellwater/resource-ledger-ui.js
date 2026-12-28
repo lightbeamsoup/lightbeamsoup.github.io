@@ -1,5 +1,5 @@
-import {resourceLedger} from './resource-ledger.js?v=19';
-import {lunchCost} from './settlement.js?v=19';
+import {resourceLedger} from './resource-ledger.js?v=24';
+import {lunchCost} from './settlement.js?v=24';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
 export const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
