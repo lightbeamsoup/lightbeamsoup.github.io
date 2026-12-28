@@ -6,12 +6,13 @@ import {
   recipes,
   routes,
   branches,
+  heroKind,
   blades,
   bows,
   wands,
   enchantments,
   materials,
-} from "./game.js?v=7";
+} from "./game.js?v=8";
 
 export const examples = [
   {
@@ -54,7 +55,7 @@ export const examples = [
     name: "Mend",
     icon: "Heart",
     pair: [33, 35],
-    text: "Briar Wand casts Mend for +2 power. This coat adds another +2 when Mend is cast. Wickmage 4 lets Spark cast Mend without the wand.",
+    text: "Briar Wand casts Mend for +2 power. This coat adds another +2 when Mend is cast. Sylva brings Mend on every trip, so she can use a different weapon.",
   },
   {
     name: "Thorns",
@@ -72,7 +73,7 @@ export const examples = [
     name: "Echo",
     icon: "Bell",
     pair: [33, 43],
-    text: "Mirror Bell repeats half the power of the first spell. Mend adds +1 on repeat. With Spark, Wickmage 5 repeats full power. Extra copies never trigger another spell or counter.",
+    text: "Mirror Bell or Lune can echo the first spell at half power. Travel with Sylva to echo Mend for +1. Spark and Wickmage 5 repeat full power. Only one Echo triggers per party.",
   },
 ];
 
@@ -187,7 +188,7 @@ export const partners = [
   null,
   [
     36,
-    "Thornseed turns Mend into Thorns, giving this blade +2. Bring Briar Wand on the other hero to cast Mend.",
+    "Thornseed turns Mend into Thorns, giving this blade +2. Bring Sylva or a partner carrying Briar Wand to cast Mend.",
   ],
   [
     8,
@@ -207,7 +208,7 @@ export const partners = [
   ],
   [
     33,
-    "Mend from the wand grows Thorns. Guard or Duelist 4 with Asa’s blade and Mark enables a +3 counter.",
+    "Mend from Sylva or the wand grows Thorns. Guard or Duelist 4 with Asa’s blade and Mark enables a +3 counter.",
   ],
   [
     34,
@@ -223,7 +224,7 @@ export const partners = [
   ],
   [
     43,
-    "The rod casts Moonbeam for +4. If Moonbeam is first, Mirror Bell repeats it for +2.",
+    "The rod casts Moonbeam for +4. If Moonbeam is first, Lune or a Mirror Bell repeats it for +2.",
   ],
   [
     36,
@@ -266,11 +267,17 @@ export function inspectTrip(s, trip) {
     coast = trip.route >= 5 && trip.route <= 8,
     woods = [2, 3].includes(trip.route);
   const points = (i) => (heroes.includes(i) ? s.heroes[i].points : [0, 0]);
-  const [sentinel, duelist] = points(0),
+  const sylva = heroes.find((i) => s.heroes[i].name === "Sylva");
+  const lune = heroes.find((i) => s.heroes[i].name === "Lune");
+  const training = (hero) => branches[heroKind(s.heroes[hero])];
+  const [sentinel] = points(0),
     [, wick] = points(1);
   const weapon = (i) =>
-    s.items.find((it) => it.id === s.heroes[i]?.gear.weapon)?.rid;
+    heroes.includes(i)
+      ? s.items.find((it) => it.id === s.heroes[i].gear.weapon)?.rid
+      : undefined;
   const blade = blades.includes(weapon(0));
+  const sylvaBlade = blades.includes(weapon(sylva));
   const ignition = has(8) && Spark && (!rain || Shelter);
   const gearName = (item) =>
     item.name
@@ -284,6 +291,7 @@ export function inspectTrip(s, trip) {
   // The preview resolves providers on this specific trip, including the
   // inherited slot. Display a custom name alongside the underlying pattern.
   function provider({ hero, rid, enchant, skill }) {
+    if (skill === s.heroes[hero].name) return skill + " · innate";
     const item = equipped.find(
       (x) => x.hero === hero && x.item.rid === rid,
     )?.item;
@@ -300,6 +308,10 @@ export function inspectTrip(s, trip) {
     if (skill === "Sentinel 5") return "Ward + " + label;
     if (skill === "Duelist 5") return "Blade + Mark + " + label;
     if (skill === "Wickmage 4") return "Spark + " + label;
+    if (skill === "Druid 4" || skill === "Thornweaver 2")
+      return "Mend + " + label;
+    if (skill === "Oracle 2") return "Ward + " + label;
+    if (skill === "Spellweaver 2") return "Spark + " + label;
     if (enchant === 36) return "Mark + Mend + " + label;
     if (rid === 36 && enchant == null) return "Mend + " + label;
     return label;
@@ -311,11 +323,16 @@ export function inspectTrip(s, trip) {
   );
   const needsGuard = "Equip Smith’s Apron or Kiln Plate for Guard.";
   const needsSpark = has(8, 16, 17)
-    ? "Travel with a hero carrying Hearth Wand or Firefly Bow, or equip Bottled Bolt for Spark."
+    ? "Equip Bottled Bolt or Moonlit Pin for Spark, or bring a teammate with Hearth Wand."
     : "Equip Hearth Wand, Firefly Bow or Bottled Bolt for Spark.";
-  const needsMark = "Equip Finch Bow or Cloudwing Pin for Mark.";
+  const needsMark =
+    lune !== undefined
+      ? "Equip Finch Bow or pair Ward with Lune’s Oracle 2 for Mark."
+      : "Equip Finch Bow or Cloudwing Pin for Mark.";
   const needsWard =
-    "Equip Dewglass Rod or pair Guard with Copper Bell for Ward.";
+    sylva !== undefined
+      ? "Train Sylva to Druid 4, equip Dewglass Rod or pair Guard with Copper Bell for Ward."
+      : "Equip Dewglass Rod or pair Guard with Copper Bell for Ward.";
   const needsFire =
     "Rain puts out fire. Bring Storm Lamp or Beacon Saber for Shelter.";
   const needsRain = "Choose a rainy route or equip Raincaller.";
@@ -323,13 +340,21 @@ export function inspectTrip(s, trip) {
     "Split up on the Map. Choose a route that allows solo travel.";
   const needsBlade =
     "Equip Asa with a blade or saber, such as Applewood Blade.";
-  const needsMend = "Cast Mend with Briar Wand or Spark and Wickmage 4.";
+  const needsMend =
+    "Bring Sylva, equip Briar Wand or pair Spark with Wickmage 4 for Mend.";
   const needsThorns =
-    "Grow Thorns with Mend and either Thornseed or Guard with Sentinel 4.";
+    "Grow Thorns with Mend and Thornseed, Thornweaver 2, or Guard with Sentinel 4.";
   const needsEcho =
-    "Equip Mirror Bell or combine Ward with Sentinel 5 for Echo.";
-  const needsSpell = "Add Briar Wand for Mend or Moonlace Rod for Moonbeam.";
-  const routeMaterials = Object.keys(routes[trip.route].reward);
+    "Bring Lune, equip Mirror Bell or pair Ward with Sentinel 5 for Echo.";
+  const needsSpell =
+    lune !== undefined
+      ? "Bring Sylva for Mend, or pair Lune’s Spellweaver 2 with Spark for Moonbeam."
+      : "Bring Sylva or Briar Wand for Mend, or equip Moonlace Rod for Moonbeam.";
+  const routeMaterials = trip.route
+    ? Object.keys(routes[trip.route].reward)
+    : [p.plan.pick];
+  const firstMaterial = routeMaterials[0];
+  const lastMaterial = routeMaterials.at(-1);
   const scoutPick = p.plan.scout || Object.keys(p.reward)[0];
   const firstSpell = p.spells[0]?.name;
   const links = [];
@@ -349,9 +374,24 @@ export function inspectTrip(s, trip) {
     });
   const missing = (title, detail) => add(title, detail, { active: false });
   const perks = {};
+  function coveredTrigger(skill) {
+    if (skill === "Duelist 4" || skill === "Thornweaver 4") {
+      if (p.counterUsing && p.counterUsing !== skill)
+        return (
+          p.counterUsing + " already triggers the counter. Thorns strike once."
+        );
+    }
+    if (skill === "Wickmage 5" || skill === "Spellweaver 5") {
+      if (p.echoUsing && p.echoUsing !== "Half power" && p.echoUsing !== skill)
+        return (
+          p.echoUsing +
+          " already repeats the spell at full power. Echo triggers once."
+        );
+    }
+  }
   function tree(hero, branch, definitions) {
     const count = points(hero)[branch];
-    const name = branches[hero][branch].name;
+    const name = training(hero)[branch].name;
     perks[hero] ??= [];
     perks[hero][branch] = definitions.map(
       ([title, ready, on, off, supplies], i) => {
@@ -359,9 +399,8 @@ export function inspectTrip(s, trip) {
         const skill = name + " " + (i + 1);
         const other =
           supplies && p.sources[supplies]?.find((x) => x.skill !== skill);
-        const redundant = Boolean(
-          ready && (other || (skill === "Duelist 4" && Guard)),
-        );
+        const alternative = coveredTrigger(skill);
+        const redundant = Boolean(ready && (other || alternative));
         const detail =
           ready && skill === "Sentinel 2" && has(5)
             ? "Copper Bell also grants Ward. With Guard and Sentinel 2 you can swap the bell, losing its gear power."
@@ -371,7 +410,7 @@ export function inspectTrip(s, trip) {
                 provider(other) +
                 ". The effect applies once."
               : ready
-                ? on
+                ? alternative || on
                 : off;
         if (learned && !ready) missing(skill, off);
         return {
@@ -548,6 +587,147 @@ export function inspectTrip(s, trip) {
     ]);
   }
 
+  // The roster slot depends on who joined the shop first. Both a weapon
+  // requirement and a shared trait must be checked on this trip alone.
+  function casterRank(i) {
+    const hero = s.heroes[i].name;
+    return [
+      hero + "’s wand, rod or crook gives +1 power",
+      wands.includes(weapon(i)),
+      hero + " carries " + recipes[weapon(i)]?.name + ".",
+      "Give " + hero + " a wand, rod or crook, such as Briar Wand.",
+    ];
+  }
+  if (sylva !== undefined) {
+    tree(sylva, 0, [
+      casterRank(sylva),
+      ["Gather one Herb", true, "+1 Herb on a clear."],
+      [
+        "Ward gives +2 power",
+        Ward,
+        "Ward from " + sources.Ward + ".",
+        needsWard,
+      ],
+      [
+        "Mend also grants Ward",
+        Mend,
+        "Sylva brings Mend on every trip. Ward blocks tower darkness and powers Druid 3.",
+        needsMend,
+        "Ward",
+      ],
+      [
+        "Ward grants the last route material",
+        Ward,
+        "+1 " + materials[lastMaterial] + " on a clear with Ward.",
+        needsWard,
+      ],
+    ]);
+    tree(sylva, 1, [
+      [
+        "Guard gives +1 power",
+        Guard,
+        "Guard from " + sources.Guard + ".",
+        needsGuard,
+      ],
+      [
+        "Mend grows Thorns",
+        Mend,
+        "Sylva’s Mend grows Thorns. Add Guard or pair Thornweaver 4 with Sylva’s blade and Mark for a counter.",
+        needsMend,
+        "Thorns",
+      ],
+      [
+        "Thorns in rain give +2 power",
+        Thorns && rain,
+        "Rain strengthens Thorns from " + sources.Thorns + ".",
+        !Thorns ? needsThorns : needsRain,
+      ],
+      [
+        "Sylva’s blade and Mark enable a Thorns counter",
+        sylvaBlade && Mark && Thorns,
+        "Sylva’s blade and Mark from " +
+          sources.Mark +
+          " let Thorns counter once for +3 without Guard.",
+        !sylvaBlade
+          ? "Equip Sylva with a blade or saber, such as Applewood Blade."
+          : !Mark
+            ? needsMark
+            : needsThorns,
+      ],
+      [
+        "Mark and Thorns give +2 power",
+        Mark && Thorns,
+        "Mark and Thorns add +2 even when there is no counter.",
+        !Mark ? needsMark : needsThorns,
+      ],
+    ]);
+  }
+  if (lune !== undefined) {
+    const needsMoonbeam =
+      "Equip Moonlace Rod or give Lune Spark and Spellweaver 2.";
+    tree(lune, 0, [
+      [
+        "Ward gives +1 power",
+        Ward,
+        "Ward from " + sources.Ward + ".",
+        needsWard,
+      ],
+      [
+        "Ward also grants Mark",
+        Ward,
+        "Ward from " + sources.Ward + " also marks the route.",
+        needsWard,
+        "Mark",
+      ],
+      [
+        "Mark grants one Moonlit dew",
+        Mark,
+        "+1 Moonlit dew on a clear with Mark.",
+        needsMark,
+      ],
+      [
+        "Mark gives +2 power",
+        Mark,
+        "Mark from " + sources.Mark + ".",
+        needsMark,
+      ],
+      [
+        "Ward and Mark grant the first route material",
+        Ward && Mark,
+        "+1 " + materials[firstMaterial] + " on a clear with Ward and Mark.",
+        !Ward ? needsWard : needsMark,
+      ],
+    ]);
+    tree(lune, 1, [
+      casterRank(lune),
+      [
+        "Spark casts Moonbeam",
+        Spark,
+        "Spark casts Moonbeam once for +4 power.",
+        needsSpark,
+        "Moonbeam",
+      ],
+      [
+        "Moonbeam gives +1 power",
+        p.traits.Moonbeam,
+        "Moonbeam comes from " + sources.Moonbeam + ".",
+        needsMoonbeam,
+      ],
+      [
+        "Mend and Moonbeam give +2 power",
+        Mend && p.traits.Moonbeam,
+        "Both spells are active. Echo repeats only the first spell.",
+        !Mend ? needsMend : needsMoonbeam,
+      ],
+      [
+        "Ward lets Echo repeat full power",
+        Boolean(Ward && Echo && firstSpell),
+        "Ward lets Lune repeat " + firstSpell + " at full power, up to +4.",
+        !Ward ? needsWard : !Echo ? needsEcho : needsSpell,
+      ],
+    ]);
+  }
+
   const reasons = {
     "Sentinel · Guard": ["Sentinel 1", "Guard from " + sources.Guard + "."],
     "Sentinel · Ward": ["Sentinel 3", "Ward from " + sources.Ward + "."],
@@ -699,23 +879,41 @@ export function inspectTrip(s, trip) {
     "Scout 4": ["Mark", "Scout 3", "Scout 4"],
     "Scout 5": ["Mark", "Echo", "Scout 5"],
     "Wickmage 1": through("Spark", "Wickmage 1"),
+    "Druid 1": [recipes[weapon(sylva)]?.name, "Druid 1"],
+    "Druid 2": ["Sylva", "Druid 2"],
+    "Druid 3": through("Ward", "Druid 3"),
+    "Druid 5": through("Ward", "Druid 5"),
+    "Thornweaver 1": through("Guard", "Thornweaver 1"),
+    "Thornweaver 3": ["Rain", "Thorns", "Thornweaver 3"],
+    "Thornweaver 5": ["Mark", "Thorns", "Thornweaver 5"],
+    "Oracle 1": through("Ward", "Oracle 1"),
+    "Oracle 3": through("Mark", "Oracle 3"),
+    "Oracle 4": through("Mark", "Oracle 4"),
+    "Oracle 5": ["Ward", "Mark", "Oracle 5"],
+    "Spellweaver 1": [recipes[weapon(lune)]?.name, "Spellweaver 1"],
+    "Spellweaver 3": through("Moonbeam", "Spellweaver 3"),
+    "Spellweaver 4": ["Mend", "Moonbeam", "Spellweaver 4"],
     Ignition: ["Spark", "Coalheart Saber", "Ignition"],
-    Counter: ["Thorns", Guard ? "Guard" : "Duelist 4", "Counter"],
+    Counter: ["Thorns", p.counterUsing, "Counter"],
     Echo:
-      wick >= 5 && Spark
-        ? [firstSpell, "Wickmage 5", "Echo"]
-        : [firstSpell, "Echo"],
+      p.echoUsing && p.echoUsing !== "Half power"
+        ? [firstSpell, p.echoUsing, "Echo"]
+        : lune !== undefined
+          ? [firstSpell, "Lune", "Echo"]
+          : [firstSpell, "Echo"],
   };
   for (const spell of p.spells) {
     const origin =
       p.sources[spell.name].find((x) => x.hero === spell.hero) ||
       p.sources[spell.name][0];
     paths[spell.name] = origin.skill
-      ? [
-          spell.name === "Mend" ? "Spark" : "Blade + Mark",
-          origin.skill,
-          spell.name,
-        ]
+      ? origin.skill === s.heroes[origin.hero].name
+        ? [origin.skill, spell.name]
+        : [
+            origin.skill === "Duelist 5" ? "Blade + Mark" : "Spark",
+            origin.skill,
+            spell.name,
+          ]
       : origin.enchant != null
         ? ["Guard", enchantments[origin.enchant].name, spell.name]
         : [recipes[origin.rid].name, spell.name];
@@ -740,6 +938,25 @@ export function inspectTrip(s, trip) {
         : "";
     add(title, detail + order, { ...b, via });
   }
+  // New gathering perks respect existing loot sources on every route.
+  // A capped material can count once on the trip and still be covered
+  // on the individual training screen.
+  function showCoveredReward(hero, rank, material) {
+    const perk = perks[hero]?.[0][rank - 1];
+    if (!perk?.active) return;
+    const title = training(hero)[0].name + " " + rank;
+    if (links.some((l) => l.title === title && l.material)) return;
+    const paid = links.find((l) => l.material === material);
+    if (!paid) return;
+    perk.redundant = true;
+    perk.detail =
+      paid.title + " already provides the bonus " + materials[material] + ".";
+    add(title, perk.detail, { redundant: true });
+  }
+  showCoveredReward(sylva, 2, "herb");
+  showCoveredReward(sylva, 5, lastMaterial);
+  showCoveredReward(lune, 3, "dew");
+  showCoveredReward(lune, 5, firstMaterial);
   if (trip.route >= 5) {
     // Only one extra unit of a given material can be awarded. When two
     // items or a perk and an item compete, identify the one that paid out.
@@ -794,7 +1011,7 @@ export function inspectTrip(s, trip) {
   function traitLink(hero, branch, rank, via) {
     const perk = perks[hero]?.[branch][rank - 1];
     if (!perk?.active) return;
-    const title = branches[hero][branch].name + " " + rank;
+    const title = training(hero)[branch].name + " " + rank;
     add(title, perk.detail, { via, redundant: perk.redundant });
   }
   traitLink(0, 0, 2, ["Guard", "Sentinel 2", "Ward"]);
@@ -805,6 +1022,18 @@ export function inspectTrip(s, trip) {
     "Wickmage 2",
     "Mark",
   ]);
+  traitLink(sylva, 0, 4, ["Mend", "Druid 4", "Ward"]);
+  traitLink(sylva, 1, 2, ["Mend", "Thornweaver 2", "Thorns"]);
+  traitLink(lune, 0, 2, ["Ward", "Oracle 2", "Mark"]);
+  if (lune !== undefined && !firstSpell) {
+    add(
+      "Innate Echo",
+      "Lune grants Echo even without Mirror Bell. Add a spell to use the repeat.",
+      {
+        via: ["Lune", "Echo"],
+      },
+    );
+  }
   if (Guard && sentinel < 2) {
     const grants = p.sources.Ward?.find(
       (x) => [5, 29].includes(x.rid) || [10, 29].includes(x.enchant),
@@ -821,16 +1050,22 @@ export function inspectTrip(s, trip) {
       );
     }
   }
-  if (Thorns && !(sentinel >= 4 && Guard)) {
+  if (
+    Thorns &&
+    !(sentinel >= 4 && Guard) &&
+    (has(36) || (inherits(36).length && Mark))
+  ) {
     const label = has(36) ? "Thornseed" : "Wild Seed";
     add("Thorns", sources.Thorns + " grows Thorns.", {
       via: ["Mend", label, "Thorns"],
     });
   }
-  if (Thorns && !Guard && !(duelist >= 4 && blade && Mark))
+  if (Thorns && !p.counterUsing)
     missing(
       "Counter",
-      "Thorns need Guard or Duelist 4 with Asa’s blade and Mark.",
+      sylva !== undefined
+        ? "Add Guard or use Thornweaver 4 with Sylva’s blade and Mark."
+        : "Thorns need Guard or Duelist 4 with Asa’s blade and Mark.",
     );
   if (Echo && !firstSpell)
     missing("Repeat a spell", "Echo is ready. " + needsSpell);

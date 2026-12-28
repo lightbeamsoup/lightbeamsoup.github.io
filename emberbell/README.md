@@ -4,6 +4,34 @@
 
 Each login has one private shop. Guest play starts on the first action. Register to keep that shop across devices. Keep credentials safe. There is no email recovery.
 
+## Keeper’s journal
+
+Visit **Shop → Journal** for the four regional stories. Each has an opening scene, two linked expedition challenges and two one-time material rewards. The field report opens newly earned scenes. A green objective on the Map means a successful trip with the displayed effects will count. Check the weather after Clearwater Tea. An Echo needs a spell to repeat.
+
+| Region | Gear tier and unlock | Challenges in order |
+| --- | --- | --- |
+| Valley | I Village at the start, II Cinderweave at Toll Bridge | Mark in Glasswing Wood, then Ward at Bell Tower |
+| Stormglass Coast | III Stormglass at Signal Quay | Spark in rain at Drowned Steps, then Shelter in rain at Crown Lighthouse |
+| Walking Forest | IV Briarheart at Rootway | Mend at Fern Falls, then a Thorns counter at Heartwood Throne |
+| Mirror Abbey | V Moonlace at Silver Road | Echo a spell at Rain Cloister, then cast Mend, Moonbeam and Echo at Mirror Abbey |
+
+**Party → Companion bonds** has a two-part story for each of the six pairs. Clear two different routes together to read both scenes and earn a gift. Repeating the same destination, splitting the pair, resting or suffering a setback gives no additional bond progress. Reading is free. Collect rewards from the journal while the shop is open.
+
+Existing shops unlock the opening scenes and recruitment quests from saved clears. Earlier saves have no record of the exact party or effects on past victories. Challenges and bonds count trips as they resolve after this update. A challenge must be unlocked at departure. Both parties use the same snapshot of chapter progress. No release migration or advance to the next day is required.
+
+## Companions and two parties
+
+Visit **Party** to see both quests or open an available invitation in **Shop**. Either recruit can join first. Show an item from stock, equipped gear or the shelf. The item stays where it is. Joining uses materials and no work, with 10 XP and two unspent points for each recruit.
+
+| Companion | Clear | Show | Bring | Innate effect |
+| --- | --- | --- | --- | --- |
+| Sylva | Fern Falls | Guard coat, such as Smith’s Apron | 1 Heartbriar and 2 Herb | Mend casts once for +2 power |
+| Lune | Mirror Abbey | Direct Ward gear, such as Dewglass Rod, or Mirror Bell | 1 Moonlace and 1 Moonlit dew | Echo repeats the first spell at half power |
+
+Plan one or two trips on the Map. Tap a portrait to swap, rest or add a traveler. Each party takes one or two heroes. Bosses require a pair. When three or four heroes travel, the two parties must take different routes. Two solo travelers can still visit the same route. The draft stays on this device until confirmation. Closing stores the dispatch in the shop save. Travelers gain XP separately. Shop work, daily delivery and dawn are shared.
+
+The [two-party study](tests/parties-study.mjs) continues a synthetic Bell Tower save with normal +0 rolls. Sylva takes spare equipment on solo trips. At the end of the study the parties can earn 6 Moonlace combined from Mirror Abbey and Stillwater Choir, rising to 7 with Oracle 5. One party in the same build earns 4 from Mirror Abbey. These results depend on loadout and training.
+
 ## Run and test
 
 Serve the repository root over HTTP for a visual preview. The production Worker accepts browser requests from the Joshcodes origins only. For local play, use a separate local D1 database, point the frontend endpoint at a local Worker and include the local preview origin only in that development copy. No client build is needed.
@@ -12,6 +40,9 @@ Run these commands from the repository root with Node 24.
 
 ```sh
 node emberbell/tests/engine.mjs
+node emberbell/tests/companions.mjs
+node emberbell/tests/stories.mjs
+node emberbell/tests/parties-study.mjs
 node emberbell/tests/coast.mjs
 node emberbell/tests/backend.mjs
 node emberbell/tests/synergies.mjs
@@ -24,7 +55,7 @@ The engine tests play through the first district. The coast suite continues a sy
 
 ## Production
 
-GitHub Pages serves this directory. Deploy worker.js as the main ES module with game.js as a second ES module to the emberbell Worker under joshcodes-ai.workers.dev. Bind the dedicated emberbell D1 database as DB. The initial tables and indexes are in schema.sql. Deploy future changes to the shared game rules to both the Worker and Pages. Do not reorder recipe, skill branch or route IDs in existing saves.
+GitHub Pages serves this directory. Deploy worker.js as the main ES module with game.js and stories.js as ES modules to the emberbell Worker under joshcodes-ai.workers.dev. Bind the dedicated emberbell D1 database as DB. The initial tables and indexes are in schema.sql. Deploy future changes to the shared game rules to both the Worker and Pages. Do not reorder recipe, skill branch or route IDs in existing saves.
 
 The Worker stores a revisioned shop snapshot with the preceding action and pre-dawn snapshots for recovery. Guest play uses a device token. Registering rotates that token. Login is independent of Starhaul. Server time controls dawn at 00:00 UTC. A closed shop settles only once upon return. No scheduled job needed.
 
@@ -57,7 +88,7 @@ Free Rootway to unlock seven Tier IV patterns. Each can be forged fresh or from 
 | Walking Forest | Rootway 34, Fern Falls 39, Thorn Maze 43, Heartwood Throne 46 | Briar Wand casts Mend for +2. Thornseed grows Thorns. Guard lets Thorns counter once for +3. |
 | Mirror Abbey | Silver Road 46, Rain Cloister 50, Stillwater Choir 53, Mirror Abbey 58 | Moonlace Rod casts Moonbeam for +4. Mirror Bell echoes it for +2 if it is the first spell. |
 
-Each spell fires once. Asa casts before Neri. Mend precedes Moonbeam on the same hero. Echo copies power only. From Signal Quay onward, named effects apply once per expedition and a material can earn at most one bonus unit.
+Each spell fires once. Cast order is Asa, Neri, Sylva, then Lune, regardless of recruitment or dispatch order. Mend precedes Moonbeam on the same hero. Echo copies power only. From Signal Quay onward, named effects apply once per expedition and a material can earn at most one bonus unit.
 
 | Hero and branch | Rank 4 | Rank 5 |
 | --- | --- | --- |
@@ -65,6 +96,10 @@ Each spell fires once. Asa casts before Neri. Mend precedes Moonbeam on the same
 | Asa • Duelist | Asa’s blade and Mark let Thorns counter without Guard | Asa’s blade and Mark cast Moonbeam |
 | Neri • Scout | With Mark, choose the bonus route material on the Map | With Mark and Echo, exchange the staple for a different route material |
 | Neri • Wickmage | Spark casts Mend | Spark lets Echo copy the first spell at full strength |
+| Sylva • Druid | Mend grants Ward | With Ward, find an extra unit of the last route material |
+| Sylva • Thornweaver | Sylva’s blade and Mark let Thorns counter without Guard | +2 power with Mark and Thorns |
+| Lune • Oracle | +2 power with Mark | With Ward and Mark, find an extra unit of the first route material |
+| Lune • Spellweaver | +2 power with Mend and Moonbeam | Ward lets Echo copy the first spell at full strength |
 
 The [balance study](tests/balance-study.mjs) enumerates 19,872 gear, route and training combinations at standard quality and checks the effect of upgrading each piece to Fine. It also plays two paths from a pre-coast save with normal +0 rolls, no purchases and no extra trips. Its output includes equipment, skill choices, XP timing and work spent. These guaranteed clears describe the tested builds. Actual forge rolls vary.
 

@@ -1,7 +1,7 @@
 // Run with Node 24: node emberbell/tests/synergies.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {act, branches, create, power, preview, recipes, routes} from '../game.js'
+import {act, branches, create, heroKind, power, preview, recipes, routes} from '../game.js'
 import {examples, inspectTrip, partners} from '../synergies.js'
 
 // Deterministic loadouts, independent of crafting rolls or player saves.
@@ -40,7 +40,7 @@ function inspect(s,route,heroes=[0,1],pick='iron',extra={}) {
   assert.doesNotMatch(JSON.stringify([view.sources,view.links,view.perks]),/undefined|NaN/)
   for (const hero of heroes) {
     view.perks[hero].forEach((branch,b)=>{
-      assert.equal(branch.length,branches[hero][b].perks.length)
+      assert.equal(branch.length,branches[heroKind(s.heroes[hero])][b].perks.length)
       branch.forEach((perk,i)=>{
         assert.equal(perk.learned,i<s.heroes[hero].points[b])
         assert.equal(perk.active,perk.learned&&perk.ready)
@@ -311,4 +311,151 @@ test('Scout choices show the selected route materials in place of the default bo
   const pin=capped.links.find(l=>l.title==='Magpie Pin')
   assert.ok(pin.redundant && !pin.via && !pin.material)
   assert.match(pin.detail,/Scout 3/)
+})
+
+function companions(sylva=[0,0],lune=[0,0],luneFirst=false) {
+  const s=team()
+  Object.assign(s.mats,{briar:1,herb:2,moonlace:1,dew:1})
+  wear(s,0,3)
+  wear(s,1,10)
+  for(const name of (luneFirst?['Lune','Sylva']:['Sylva','Lune'])){
+    act(s,{type:'recruit',name})
+    const hero=s.heroes.length-1
+    s.heroes[hero].xp=30
+    act(s,{type:'train',hero,points:name==='Sylva'?sylva:lune})
+  }
+  act(s,{type:'unequip',hero:0,slot:'coat'})
+  act(s,{type:'unequip',hero:1,slot:'weapon'})
+  return {s,forest:luneFirst?3:2,abbey:luneFirst?2:3}
+}
+
+test('the new companions supply innate spells to their own party in either recruitment order',()=>{
+  for(const reverse of [true,false]){
+    const {s,forest,abbey}=companions([0,0],[0,0],reverse)
+    const together=inspect(s,16,[abbey,forest])
+    assert.deepEqual(path(together,'Mend'),['Sylva','Mend'])
+    assert.deepEqual(path(together,'Echo'),['Mend','Lune','Echo'])
+    assert.match(together.sources.Mend,/Sylva · innate/)
+    assert.match(together.sources.Echo,/Lune · innate/)
+    assert.equal(together.preview.power,7)
+    const alone=inspect(s,15,[forest])
+    assert.equal(alone.sources.Echo,undefined)
+    const solo=inspect(s,15,[abbey])
+    assert.equal(solo.sources.Mend,undefined)
+    assert.equal(path(solo,'Echo'),undefined)
+    assert.match(text(solo,false),/repeat a spell/i)
+    assert.deepEqual(inspect(s,15,[0,1]).sources,{})
+  }
+})
+
+test('Druid and Oracle show the distinct material gains and identify the capped reward',()=>{
+  const {s,forest,abbey}=companions([5,0],[5,0],true)
+  wear(s,forest,2)
+  const duo=inspect(s,16,[forest,abbey])
+  assert.deepEqual(path(duo,'Druid 4'),['Mend','Druid 4','Ward'])
+  assert.deepEqual(path(duo,'Oracle 2'),['Ward','Oracle 2','Mark'])
+  assert.deepEqual(path(duo,'Druid 1'),['Hearth Wand','Druid 1'])
+  assert.deepEqual(path(duo,'Druid 5'),['Druid 4','Ward','Druid 5'])
+  assert.deepEqual(path(duo,'Oracle 5'),['Ward','Mark','Oracle 5'])
+  assert.equal(duo.perks[abbey][0][2].redundant,true)
+  assert.match(duo.perks[abbey][0][2].detail,/Druid 5/)
+  assert.equal(duo.preview.reward.dew,routes[16].reward.dew+1)
+  assert.equal(duo.preview.reward.moonlace,routes[16].reward.moonlace+1)
+  assert.equal(duo.preview.reward.herb,1)
+  const orchard=inspect(s,0,[forest,abbey],'herb')
+  assert.equal(orchard.preview.reward.herb,4)
+  assert.equal(orchard.perks[abbey][0][4].redundant,true)
+  assert.equal(orchard.perks[forest][0][4].redundant,true)
+  assert.match(orchard.perks[forest][0][4].detail,/Herb/)
+  const solo=inspect(s,15,[abbey])
+  assert.deepEqual(flags(solo,abbey,0),[false,false,false])
+  assert.equal(solo.sources.Ward,undefined)
+})
+
+test('Thornweaver and Spellweaver show the full strength Echo and only the actual counter trigger',()=>{
+  const {s,forest,abbey}=companions([0,5],[0,5])
+  wear(s,abbey,10)
+  wear(s,forest,9)
+  const bow=inspect(s,14,[abbey,forest])
+  assert.equal(path(bow,'Counter'),undefined)
+  assert.equal(bow.perks[forest][1][3].active,false)
+  assert.match(bow.perks[forest][1][3].detail,/Equip Sylva.*blade/)
+  assert.equal(bow.perks[forest][1][4].active,true)
+  wear(s,forest,31)
+  wear(s,forest,44)
+  const duo=inspect(s,14,[abbey,forest])
+  assert.deepEqual(path(duo,'Thornweaver 2'),['Mend','Thornweaver 2','Thorns'])
+  assert.deepEqual(path(duo,'Thornweaver 3'),['Rain','Thorns','Thornweaver 3'])
+  assert.deepEqual(path(duo,'Counter'),['Thorns','Thornweaver 4','Counter'])
+  assert.deepEqual(path(duo,'Moonbeam'),['Spark','Spellweaver 2','Moonbeam'])
+  assert.deepEqual(path(duo,'Echo'),['Mend','Spellweaver 5','Echo'])
+  assert.deepEqual(path(duo,'Spellweaver 1'),['Dewglass Rod','Spellweaver 1'])
+  assert.deepEqual(path(duo,'Spellweaver 4'),['Mend','Moonbeam','Spellweaver 4'])
+  assert.equal(duo.links.find(l=>l.title==='Echo').power,2)
+  assert.equal(duo.perks[forest][1][3].redundant,false)
+  wear(s,forest,34)
+  const guarded=inspect(s,15,[forest,abbey])
+  assert.deepEqual(path(guarded,'Counter'),['Thorns','Guard','Counter'])
+  assert.equal(guarded.perks[forest][1][3].redundant,true)
+  assert.equal(guarded.perks[forest][1][2].active,false)
+  const split=inspect(s,15,[abbey])
+  assert.deepEqual(flags(split,abbey,1),[true,false,false])
+  assert.equal(path(split,'Mend'),undefined)
+  assert.equal(path(split,'Moonbeam'),undefined)
+  assert.equal(split.perks[forest],undefined)
+})
+
+test('competing triggers identify which hero powered the effect and mark the other perk covered',()=>{
+  const {s,forest,abbey}=companions([0,5],[0,5],true)
+  act(s,{type:'train',hero:0,points:[0,4]})
+  act(s,{type:'train',hero:1,points:[0,5]})
+  wear(s,0,0)
+  wear(s,forest,1)
+  const allyBlade=inspect(s,14,[forest,0])
+  assert.equal(allyBlade.perks[forest][1][3].active,false)
+  assert.deepEqual(path(allyBlade,'Counter'),['Thorns','Duelist 4','Counter'])
+  wear(s,forest,31)
+  wear(s,forest,28)
+  wear(s,1,9)
+  wear(s,abbey,10)
+  const first=inspect(s,14,[forest,0])
+  const second=inspect(s,15,[abbey,1])
+  assert.deepEqual(path(first,'Counter'),['Thorns','Duelist 4','Counter'])
+  assert.equal(first.perks[forest][1][3].redundant,true)
+  assert.match(first.perks[forest][1][3].detail,/Duelist 4/)
+  assert.deepEqual(path(second,'Echo'),['Mend','Wickmage 5','Echo'])
+  assert.equal(second.perks[abbey][1][4].redundant,true)
+  assert.match(second.perks[abbey][1][4].detail,/Wickmage 5/)
+  act(s,{type:'train',hero:1,points:[2,0]})
+  act(s,{type:'train',hero:forest,points:[2,0]})
+  const gathering=inspect(s,15,[1,forest],'herb')
+  assert.equal(gathering.preview.reward.herb,1)
+  assert.equal(gathering.perks[forest][0][1].redundant,true)
+  assert.match(gathering.perks[forest][0][1].detail,/Scout 2/)
+})
+
+test('seeded one- and two-hero previews reconcile all four skill trees without modifying the shop',t=>{
+  t.mock.method(Math,'random',()=>assert.fail('Previewing a party must never roll'))
+  let seed=17
+  const select=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)%n
+  const slots=['weapon','coat','charm','supply'].map(slot=>recipes.flatMap((r,i)=>r.slot===slot?[i]:[]))
+  for(let i=0;i<384;i++){
+    const {s}=companions([0,0],[0,0],i%2!==0)
+    for(const hero of s.heroes.keys()){
+      const rank=select(6)
+      act(s,{type:'train',hero,points:[rank,5-rank]})
+      for(const options of slots){
+        if(select(4)===0)continue
+        const rid=options[select(options.length)]
+        wear(s,hero,rid,40+select(61),recipes[rid].tier>=3?recipes[rid].parent:null)
+      }
+    }
+    const a=select(4), b=(a+1+select(3))%4
+    const trip=i%3===0?[a]:[a,b]
+    const v=inspect(s,select(routes.length),trip)
+    assert.equal(Object.keys(v.perks).length,trip.length)
+    for(const [k,entries] of Object.entries(v.preview.sources)){
+      for(const {hero} of entries)assert.ok(trip.includes(hero),k+' crossed between parties')
+    }
+  }
 })

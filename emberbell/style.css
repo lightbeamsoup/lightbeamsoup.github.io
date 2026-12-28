@@ -2792,3 +2792,516 @@ button.equipForecast {
     width: 12px;
   }
 }
+/* Companions & formation */
+.face.companion {
+  background-image: url(assets/companions.webp);
+  background-size: 200% 100%;
+}
+.face.lune {
+  background-position: 100% 0;
+}
+.skillTabs:has(> :nth-child(5)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.skillTabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) button:last-child {
+  grid-column: span 2;
+}
+#formation {
+  max-width: 600px;
+  margin: 14px auto 0;
+  gap: 10px;
+}
+.teams,
+.members {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.teams > div {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff6e2;
+  text-align: center;
+  padding: 9px;
+}
+.teams h4 {
+  margin-bottom: 7px;
+}
+.members {
+  gap: 5px;
+}
+.members button.member {
+  padding: 6px 1px;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #fffdf5;
+}
+.member .face {
+  width: clamp(38px, 11vw, 55px);
+}
+.pairFaces {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pairFaces .face {
+  width: 46px;
+}
+.pairFaces .face + .face {
+  margin-left: -11px;
+}
+#itineraries {
+  scroll-margin-top: 120px;
+}
+#itineraries article {
+  align-self: start;
+}
+#itineraries article > .row:has(.pairFaces) {
+  justify-content: start;
+}
+#itineraries article h3 {
+  font-size: 1.18rem;
+}
+.shopBooks {
+  display: flex;
+  gap: 10px;
+}
+.shopBooks .journalButton {
+  flex: 1 1 42%;
+  margin: 0;
+}
+.shopBooks .journalButton + button {
+  flex: 1 1 58%;
+  margin: 0;
+}
+.shopBooks button {
+  padding-inline: 10px;
+}
+.storyCount {
+  font-size: 0.78rem;
+  background: #903037;
+  color: #ffedc4;
+  padding: 2px 9px;
+  border-radius: 25px;
+}
+.storyHint {
+  text-align: left;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.storyHint span {
+  flex: 1;
+}
+.storyHint.matches {
+  background: #e0f3d8;
+  border-color: #7caa67;
+  color: #245432;
+}
+.storyHint.matches small {
+  color: #385d3e;
+}
+.regionBook.text {
+  margin: 0;
+  padding: 8px 0;
+}
+dialog:has(.journalTabs) {
+  width: min(94vw, 570px);
+}
+.inside:has(.journalTabs) {
+  gap: 12px;
+}
+.journalTabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.journalTabs button {
+  flex-direction: column;
+  font-size: 0.81rem;
+  gap: 4px;
+  padding: 8px 1px;
+}
+.chapterArt {
+  border-radius: 13px;
+  overflow: hidden;
+  background: url(assets/journal.webp);
+  background-size: 200% 200%;
+  aspect-ratio: 16/9;
+  display: grid;
+  align-items: end;
+  box-shadow: inset 0 0 0 1px #64371f55;
+}
+.chapterArt > div {
+  color: #fff9e6;
+  background: linear-gradient(transparent, #1b0c11ec);
+  padding: 34px 17px 15px;
+  text-shadow: 0 2px 3px #130915;
+}
+.chapterArt small {
+  color: #ffde97;
+  margin-bottom: 2px;
+}
+.chapterArt h3 {
+  font-size: 1.58rem;
+}
+.bondHead {
+  padding: 9px 0;
+}
+.bondHead h3 {
+  margin-bottom: 6px;
+}
+.bookPages,
+.pageBody,
+.passage {
+  display: grid;
+  gap: 12px;
+}
+.journalPage {
+  background: #fff9ed;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 3px #6335100b;
+  overflow: hidden;
+  scroll-margin-top: 78px;
+}
+.journalPage[open] {
+  border-color: #be8953;
+}
+.journalPage summary {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--ruby);
+  padding: 15px;
+  cursor: pointer;
+}
+.journalPage summary span:has(b) {
+  flex: 1;
+}
+.journalPage summary::-webkit-details-marker {
+  display: none;
+}
+.journalPage[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.journalPage summary b {
+  display: block;
+  font: 600 1.13rem/1.28 var(--serif);
+  letter-spacing: -0.025em;
+}
+.journalPage summary small {
+  margin-bottom: 3px;
+  font-size: 0.77rem;
+}
+.journalPage.earned summary small,
+.journalPage.earned summary > svg:first-child {
+  color: #346840;
+}
+.journalPage .objective {
+  font-size: 0.92rem;
+  margin: -4px 15px 14px;
+}
+.journalPage .pairFaces .face {
+  width: 36px;
+}
+.pageBody {
+  border-top: 1px dashed var(--line);
+  padding: 16px;
+}
+.passage {
+  font: 500 0.99rem/1.6 var(--serif);
+}
+.quoteLine {
+  display: flex;
+  gap: 11px;
+  background: #f6ebd580;
+  border-radius: 10px;
+  padding: 11px;
+  align-items: start;
+}
+.quoteLine .face {
+  width: 36px;
+}
+.quoteLine b {
+  display: block;
+  font: 900 0.83rem/1.4 var(--body);
+  color: var(--ruby);
+  margin-bottom: 3px;
+}
+.rewardLine {
+  color: #784018;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+@media (max-width: 500px) {
+  .shopBooks .journalButton:has(.storyCount) {
+    flex-flow: column;
+    gap: 3px;
+  }
+  .shopBooks .journalButton:has(.storyCount) > svg {
+    display: none;
+  }
+  .shopBooks button {
+    font-size: 0.85rem;
+  }
+  .shopBooks .journalButton + button svg:last-child {
+    display: none;
+  }
+  .journalTabs button {
+    font-size: 0.75rem;
+  }
+  .journalPage summary {
+    padding: 13px;
+    gap: 9px;
+  }
+  .pageBody {
+    padding: 13px;
+  }
+  .journalPage summary b {
+    font-size: 1.03rem;
+  }
+  .quoteLine {
+    padding: 9px;
+    gap: 9px;
+  }
+  .chapterArt h3 {
+    font-size: 1.35rem;
+  }
+}
+@media (max-width: 360px) {
+  .teams {
+    gap: 6px;
+  }
+  .teams > div {
+    padding: 7px 5px;
+  }
+  .member .face {
+    width: 34px;
+  }
+  .members button.member {
+    font-size: 0.78rem;
+  }
+  .journalTabs {
+    gap: 3px;
+  }
+  .journalTabs button {
+    font-size: 0.69rem;
+  }
+  .journalPage .pairFaces .face {
+    width: 30px;
+  }
+  .journalPage summary {
+    padding: 11px;
+  }
+  .journalPage summary b {
+    font-size: 0.97rem;
+  }
+  .quoteLine .face {
+    width: 30px;
+  }
+}
+/* Companion quest cards and dialogs */
+.recruitCards {
+  gap: 14px;
+}
+.recruitCard,
+.recruitHero {
+  --shade: 13 50 42;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 20px;
+  border-radius: 13px;
+  border: 1px solid #70462f;
+  background:
+    linear-gradient(
+      100deg,
+      rgb(var(--shade) / 0.36),
+      rgb(var(--shade) / 0.94) 29%,
+      rgb(var(--shade) / 0.86) 62%,
+      rgb(var(--shade) / 0.45)
+    ),
+    var(--landscape) center 42% / cover;
+  color: #fff9e7;
+  text-shadow: 0 1px 3px #1e1017aa;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 2px #ffda894f,
+    0 2px 6px #5e361b22;
+}
+:is(.recruitCard, .recruitHero).abbeyView {
+  --shade: 40 32 76;
+}
+:is(.recruitCard, .recruitHero) .face.companion {
+  width: 74px;
+}
+.recruitCopy {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.recruitName,
+.recruitName small,
+.recruitStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recruitName {
+  font: 600 1.45rem/1.3 var(--serif);
+  letter-spacing: -0.025em;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.recruitName small,
+.recruitStatus,
+.recruitHero small {
+  font: 800 0.83rem/1.4 var(--body);
+  color: #ffe09d;
+  letter-spacing: normal;
+}
+.recruitStatus {
+  margin-top: 5px;
+}
+.recruitCard > svg {
+  color: #fff2c9;
+}
+.recruitHero {
+  padding: 14px;
+  gap: 14px;
+}
+.recruitHero p {
+  margin-top: 3px;
+  line-height: 1.32;
+  font-size: 0.9rem;
+}
+.recruitQuote {
+  padding: 0 4px;
+  flex: none;
+  line-height: 1.45;
+}
+.recruitList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recruitList li {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.recruitList li:last-child {
+  padding-bottom: 0;
+}
+.recruitList li > span {
+  display: flex;
+  margin-top: 2px;
+  color: #96532d;
+}
+.recruitList .met > span,
+.recruitList .met strong {
+  color: #32654d;
+}
+.recruitList .tags {
+  gap: 5px;
+}
+.recruitList .tag {
+  font-size: 0.81rem;
+  padding: 3px 8px;
+}
+.recruitList small {
+  margin-top: 3px;
+}
+.recruitList .recruitMake,
+.recruitExample {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recruitList .recruitMake {
+  font-size: 0.88rem;
+  padding: 4px 12px 4px 6px;
+}
+.recruitList .gear {
+  width: 30px;
+}
+.recruitConfirm small {
+  color: #ffebc8;
+  margin-top: 3px;
+  font-weight: 700;
+}
+.recruitConfirm:disabled {
+  opacity: 1;
+  background: #ecdec4;
+  border-color: #d2b997;
+  color: var(--muted);
+}
+.recruitConfirm:disabled small {
+  color: inherit;
+}
+@media (max-width: 480px) {
+  .recruitCard,
+  .recruitHero {
+    padding: 12px;
+    gap: 11px;
+  }
+  .recruitQuote {
+    font-size: 0.93rem;
+  }
+  :is(.recruitCard, .recruitHero) .face.companion {
+    width: 62px;
+  }
+  .recruitConfirm {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .recruitCard,
+  .recruitHero {
+    padding: 11px 9px;
+    gap: 9px;
+  }
+  :is(.recruitCard, .recruitHero) .face.companion {
+    width: 52px;
+  }
+  .recruitList .tag {
+    font-size: 0.77rem;
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 710px) {
+  dialog:has(.recruitHero) {
+    max-height: 94dvh;
+  }
+  dialog:has(.recruitHero) .inside {
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .recruitList li {
+    padding-top: 7px;
+  }
+  .recruitList li:not(:last-child) {
+    padding-bottom: 7px;
+  }
+  .recruitHero,
+  .recruitConfirm {
+    padding-block: 7px;
+  }
+  .recruitConfirm small {
+    font-size: 0.79rem;
+  }
+}

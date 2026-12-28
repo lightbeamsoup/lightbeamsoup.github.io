@@ -1,5 +1,8 @@
-import * as G from "./game.js?v=7";
-import { inspectTrip, examples, partners } from "./synergies.js?v=7";
+import * as G from "./game.js?v=8";
+import { inspectTrip, examples, partners } from "./synergies.js?v=8";
+import { createJournal, tiers } from "./journal.js?v=8";
+import { createRecruit } from "./recruit.js?v=8";
+import { createParties, suggested, practice } from "./parties.js?v=8";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -56,6 +59,12 @@ function sprite(id, portrait = false) {
         : id % 16;
   return `<span aria-hidden="true" class="sprite ${sheet}" style="background-position:${portrait ? (id % 3) * 50 : ((cell % 4) * 100) / 3}% ${portrait ? Math.floor(id / 3) * 100 : (Math.floor(cell / 4) * 100) / 3}%"></span>`;
 }
+function portraitKind(k) {
+  return k < 2
+    ? sprite(k, true)
+    : `<span aria-hidden="true" class="sprite face companion ${k === 2 ? "sylva" : "lune"}"></span>`;
+}
+const face = (h) => portraitKind(G.heroKind(h));
 const matSprite = (k) =>
   k === "stormglass"
     ? '<span class="sprite gear stormgear" style="background-position:100% 100%"></span>'
@@ -185,7 +194,13 @@ async function request(path, body = {}) {
       tier = currentTier(result.state.cleared);
     // Reset stale drafts before rendering the next day. A same-day focus
     // refresh should leave the displayed trip and its dispatch action in sync.
-    if (s.cleared !== result.state.cleared || s.day !== result.state.day) {
+    if (
+      s.cleared !== result.state.cleared ||
+      s.day !== result.state.day ||
+      s.closed !== result.state.closed ||
+      s.heroes.map((h) => h.name).join() !==
+        result.state.heroes.map((h) => h.name).join()
+    ) {
       region = null;
       plans = [];
     }
@@ -386,6 +401,43 @@ function workbenchOffer() {
       btn("Keep my gold", hide, "soft"),
   );
 }
+const ui = {
+  state: () => s,
+  btn,
+  show,
+  action,
+  icon,
+  note,
+  row,
+  sprite,
+  esc,
+  materials,
+  portraitKind,
+  go,
+  train,
+  craft,
+  tag,
+  section,
+};
+const recruits = createRecruit(ui);
+const planner = createParties({
+  ...ui,
+  draft: () => plans,
+  setPlans: (next) => {
+    plans = next;
+    hide();
+    render();
+  },
+});
+const journal = createJournal({
+  ...ui,
+  places,
+  openMap: (route) => {
+    region = route == null ? null : district(route);
+    go(4);
+    if (route != null) routeInfo(route);
+  },
+});
 function render() {
   current = mainActions = [];
   game.innerHTML = `<header><div class="wrap">
@@ -422,15 +474,15 @@ function banner() {
         "The first seal has shattered. Sail to Signal Quay to unlock Stormglass gear.",
         "Choose Storm or Harbor at the forge. The Drowned Steps lie beyond the quay, veiled in rain.",
         "The ferry sails again. Gather supplies at the market and find the missing fleet.",
-        "Send both heroes through the storm to relight Crown Lighthouse.",
+        "Send two heroes through the storm to relight Crown Lighthouse.",
         "The trees have moved overnight. Follow the Rootway to find Heartbriar and unlock seven new patterns.",
         "Brew a little forest magic. Try a Briar Wand and Thornseed on the way to Fern Falls.",
         "Bring Guard to turn Thorns into a counterattack. A path through the maze awaits.",
-        "The forest queen sleeps beyond the thorns. Send both heroes to Heartwood Throne.",
+        "The forest queen sleeps beyond the thorns. Send two heroes to Heartwood Throne.",
         "A silver road leads to Mirror Abbey. Find Moonlace to weave spells into your gear.",
         "The first spell rings twice with a Mirror Bell. Take it to the Rain Cloister.",
         "Even the still water sings. Follow the voices to the choir.",
-        "The king’s reflection bars the abbey doors. Send both heroes to shatter the fourth seal.",
+        "The king’s reflection bars the abbey doors. Send two heroes to shatter the fourth seal.",
         "Every mirror shows a village you freed. Beyond the abbey, the Sky Foundry stirs.",
       ][s.cleared];
   return `<div class="banner ${s.cleared >= 5 ? "coast " + scenes[district(s.cleared)] : ""} ${s.closed ? "night" : ""}"><div class="wrap">
@@ -442,7 +494,8 @@ function banner() {
 }
 function shop() {
   const count = s.orders.filter((o) => o.done).length;
-  return `${s.report.length ? btn(icon("ScrollText") + " Read the latest field report " + icon("ChevronRight"), report, "soft wide") : ""}
+  return `<div class="shopBooks">${journal.button()}${s.report.length ? btn(icon("ScrollText") + " Read the latest field report " + icon("ChevronRight"), report, "soft wide") : ""}
+  </div>${recruits.cards()}
   ${section("Today’s orders", tag(count + " / 3 filled"))}
   <div class="grid">${s.orders.map(orderCard).join("")}</div>
   ${G.tomorrow(s) ? note("Tomorrow’s premium order · " + R[G.tomorrow(s).rid].name) : ""}
@@ -604,7 +657,6 @@ const forgeLock = (r) =>
       ? "Return at dawn"
       : "";
 const finalRoute = () => Math.min(routes.length - 1, s.cleared);
-const both = () => s.heroes.map((_, i) => i);
 const quantity = (k) => s.mats[k] || 0;
 const inherited = (id) => G.enchantments[id];
 function pathTip(rid) {
@@ -936,7 +988,7 @@ function stormCatalog() {
 function compareContext(source, hero = null, route = null) {
   const wearer = source && heroOf(source);
   const index = wearer ? s.heroes.indexOf(wearer) : (hero ?? 0);
-  const plan = plans.find((p) => p.heroes.includes(index));
+  const plan = tripFor(index);
   return { hero: index, route: route ?? plan?.route ?? finalRoute(), wearer };
 }
 function comparisonOptions(ctx) {
@@ -958,10 +1010,17 @@ function wirePreview(redraw) {
 }
 function showPower(rid, opts, ctx, full = false) {
   if (s.cleared < 5) return "";
-  const trip = { route: ctx.route, heroes: both() };
+  const trip = {
+    ...tripFor(ctx.hero),
+    route: ctx.route,
+    fallback: undefined,
+    scout: undefined,
+    exchange: undefined,
+  };
   const { before, low, high } = G.previewCraft(s, rid, opts, trip, ctx.hero);
+  if (low.error) return note(low.error);
   const effectList = (p) => p.effects?.join(" · ") || "No additional effects";
-  return `<div class="forecast"><b>${span(low.power, high.power)} / ${low.target} power</b> ${span(low.chance, high.chance)}% success
+  return `<div class="forecast"><small>${who(trip)}${resting(trip) ? " · Resting" : ""}</small><b>${span(low.power, high.power)} / ${low.target} power</b> ${span(low.chance, high.chance)}% success
     <small>${low.weather === high.weather ? low.weather : low.weather + " or " + high.weather} · Now ${before.power} power (${before.chance}%)</small>
     ${full && low.highlights?.length ? featured({ ...low.highlights[0], title: low.highlights[0].name }, "At Q" + G.quote(s, rid, opts).min) : ""}
     ${full ? `<details><summary>Compare effects</summary>${note("Now · " + esc(effectList(before)))}${note("After · " + esc(effectList(low)))}${effectList(low) !== effectList(high) ? note("Best roll · " + esc(effectList(high))) : ""}</details>` : ""}</div>`;
@@ -1029,7 +1088,7 @@ function compareBranches(
       "</div>" +
       (s.cleared >= 5
         ? note(
-            "Preview with both heroes together. Selecting a path opens the recipe. No work is spent here.",
+            "Preview with the selected adventurer’s party. Selecting a path opens the recipe. No work is spent here.",
           )
         : "") +
       (owned(parent).length
@@ -1128,7 +1187,7 @@ function tryCraft(rid, opts, order, hero, ctx) {
     ${note((opts.name?.trim() && opts.name.trim() !== from.name ? "Renamed to " + esc(opts.name.trim()) + ". " : "") + (wearer ? "Stays equipped on " + wearer.name + ". " : "Stays in inventory. ") + (q.enchant == null ? "Enchantment inactive." : "Inherits " + inherited(q.enchant).name + "."))}
     ${note(materials(q.cost) + " · Save 1 " + M[saved])}
     ${row(tag("+" + span(power({ rid, q: q.min }), power({ rid, q: q.max })) + " power"), tag(q.work + " work" + (q.gold ? " + " + q.gold + " gold" : "")))}
-    <h4>${routes[ctx.route].name} · ${s.heroes[ctx.hero].name} with party</h4>
+    <h4>${routes[ctx.route].name} · ${s.heroes[ctx.hero].name}</h4>
     ${showPower(rid, opts, ctx, true)}
     ${btn("Accept risk & reforge", commit)}${btn("Keep original", back, "soft")}`,
     back,
@@ -1269,7 +1328,7 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
         : "") +
       (q.refund ? note("Specialty returns 1 " + M[q.refund]) : "") +
       (r.tier >= 3 && s.cleared >= 5
-        ? "<h4>Party preview · both heroes</h4>" +
+        ? "<h4>Party preview</h4>" +
           comparisonOptions(ctx) +
           showPower(rid, opts, ctx, true)
         : "") +
@@ -1676,19 +1735,20 @@ function craftPractice(rid, opts, plan) {
 }
 
 // The Map, party and training screens all use the same draft or saved trip.
-// Before a trip is planned, use the next available route with both heroes.
 function skillTrips() {
-  const currentTrips = s.closed ? s.trips : plans;
-  return currentTrips.length
-    ? currentTrips
-    : [{ route: finalRoute(), heroes: both() }];
+  if (s.closed)
+    return s.trips.length
+      ? s.trips
+      : suggested(s).map((t) => ({ ...t, rest: true }));
+  if (!plans.length) plans = suggested(s);
+  return plans;
 }
 const tripFor = (i) =>
   skillTrips().find((t) => t.heroes.includes(i)) || {
-    route: finalRoute(),
-    heroes: [i],
+    ...practice(s, [i]),
+    rest: true,
   };
-const resting = (t) => s.closed && !s.trips.includes(t);
+const resting = (t) => !!t.rest;
 const freePoints = (h) => level(h.xp, s.cleared) - h.points[0] - h.points[1];
 const who = (t) => t.heroes.map((i) => s.heroes[i].name).join(" & ");
 const itinerary = (t) =>
@@ -1698,11 +1758,18 @@ const itinerary = (t) =>
   who(t);
 const bonusText = (n) => (n < 0 ? "−" + Math.abs(n) : "+" + n);
 function skillTabs(active, trip = null) {
-  const tabs = ["Keeper", "Asa", "Neri", "Synergies"];
+  const tabs = [
+    "Keeper",
+    "Asa",
+    "Neri",
+    ...s.heroes.slice(2).map((h) => h.name),
+    "Synergies",
+  ];
   const actions = [
     skills,
     () => train(0),
     () => train(1),
+    ...s.heroes.slice(2).map((_, i) => () => train(i + 2)),
     () => synergies(trip || skillTrips()[0]),
   ];
   return (
@@ -1738,11 +1805,12 @@ function traitTags(view) {
 function synergyNode(label, index) {
   const rid = R.findIndex((r) => r.name === label);
   const effect = examples.find((e) => e.name === label);
-  const hero = /^(Sentinel|Duelist) /.test(label)
-    ? 0
-    : /^(Scout|Wickmage) /.test(label)
-      ? 1
-      : null;
+  const hero = [
+    /^(Asa|Sentinel|Duelist)( |$)/,
+    /^(Neri|Scout|Wickmage)( |$)/,
+    /^(Sylva|Druid|Thornweaver)( |$)/,
+    /^(Lune|Oracle|Spellweaver)( |$)/,
+  ].findIndex((r) => r.test(label));
   const glyph =
     effect?.icon ||
     {
@@ -1753,11 +1821,7 @@ function synergyNode(label, index) {
     }[label] ||
     "Sparkles";
   const image =
-    rid >= 0
-      ? sprite(rid)
-      : hero != null
-        ? sprite(hero, true)
-        : icon(glyph, 18);
+    rid >= 0 ? sprite(rid) : hero >= 0 ? portraitKind(hero) : icon(glyph, 18);
   return `<span class="rune ${effect?.name || ""}" style="--step:${index}"><span>${image}</span>${esc(label)}</span>`;
 }
 function powerLabel(l) {
@@ -1844,7 +1908,12 @@ function gearForecast(it, hero) {
       },
     })),
   };
-  return skillTrips()
+  const trips = skillTrips();
+  return (
+    trips.some((t) => t.heroes.includes(hero))
+      ? trips
+      : [...trips, tripFor(hero)]
+  )
     .filter((t) =>
       t.heroes.some((i) => i === hero || s.heroes[i].gear[slot] === it.id),
     )
@@ -2054,7 +2123,7 @@ function synergies(t = skillTrips()[0]) {
         "Each hero starts with 2 power. Gear includes quality bonuses. " +
           (solo && s.heroes.length > 1
             ? "Only " + who(t) + "’s gear and skills count on this solo trip."
-            : "Travel together to share effects like Guard and Spark. Split up and each hero uses only their own gear and skills."),
+            : "Heroes in the same party share effects like Guard and Spark. Each party uses only its own gear and skills."),
       ) +
       (p.spells.length
         ? '<div class="spellOrder"><b>' +
@@ -2149,12 +2218,33 @@ function branchSummary(h, i) {
 const branchIcon = [
   ["Shield", "Swords"],
   ["Compass", "WandSparkles"],
+  ["Sprout", "Swords"],
+  ["Moon", "Sparkles"],
 ];
+const roles = [
+  "Runaway knight",
+  "Mothwing courier",
+  "Keeper of Fern Falls",
+  "Abbey scribe",
+];
+const innate = (h) =>
+  h.name === "Sylva"
+    ? note("Innate · Mend adds 2 power and can grow Thorns.")
+    : h.name === "Lune"
+      ? note(
+          "Innate · Echo repeats the party’s first spell once at half power. Use Mend or Moonbeam.",
+        )
+      : "";
 function party() {
   return (
     section(
       "Adventurers",
       btn("Map " + icon("ArrowRight", 16), () => go(4), "small soft"),
+    ) +
+    btn(
+      icon("Heart", 17) + " Companion bonds",
+      () => journal.open(4),
+      "soft wide",
     ) +
     '<div class="duo tripList">' +
     skillTrips()
@@ -2166,9 +2256,9 @@ function party() {
       .map(
         (h, i) =>
           `<article class="paper stack heroPaper">
-      <div class="customer">${sprite(i, true)}<div><h3>${h.name}</h3><small>${i ? "Mothwing courier" : "Runaway knight"}</small></div>
+      <div class="customer">${face(h)}<div><h3>${h.name}</h3><small>${roles[G.heroKind(h)]}</small></div>
       ${btn("Skills" + (freePoints(h) ? " ✦" : ""), () => train(i), freePoints(h) ? "small" : "small soft", false, h.name + " skills")}</div>
-      ${pointSummary(h)}${branchSummary(h, i)}
+      ${pointSummary(h)}${branchSummary(h, G.heroKind(h))}${innate(h)}
       ${Object.entries(h.gear)
         .map(([slot, id]) =>
           row(
@@ -2193,7 +2283,8 @@ function party() {
     "</div>" +
     (!s.closed
       ? btn("Plan expedition " + icon("ArrowRight"), () => go(4), "wide gap")
-      : "")
+      : "") +
+    recruits.cards(true)
   );
 }
 function previewPoint(hero, branch, t, view) {
@@ -2257,7 +2348,7 @@ function train(hero) {
       next = view.perks[hero][i][count];
     const ready = left > 0 && next && !s.closed;
     return `<article class="tree ${b.name}"><div class="treeHead">
-        ${icon(branchIcon[hero][i], 21)}<h3>${b.name}</h3><b>${count}/5</b>
+        ${icon(branchIcon[G.heroKind(h)][i], 21)}<h3>${b.name}</h3><b>${count}/5</b>
         ${btn("−", () => adjust(i, -1), "circle", !count || s.closed, "Refund " + b.name)}
         ${btn("+", () => adjust(i, 1), "circle", !ready, "Train " + b.name)}</div>
         ${view.perks[hero][i]
@@ -2295,7 +2386,8 @@ function train(hero) {
     h.name + " · Skills",
     () =>
       skillTabs(h.name, t) +
-      `<div class="trainingHero">${sprite(hero, true)}${pointSummary(h)}</div>` +
+      `<div class="trainingHero">${face(h)}${pointSummary(h)}</div>` +
+      innate(h) +
       note(
         "Earn 2 XP per clear or 1 per setback. Gain points at 4, 10 and 18 XP. Point 4 needs 22 XP and Crown Lighthouse. Point 5 needs 30 XP and Heartwood Throne.",
       ) +
@@ -2309,7 +2401,7 @@ function train(hero) {
         () => synergies(t),
         "showTeam",
       ) +
-      G.branches[hero].map(branch).join("") +
+      G.branches[G.heroKind(h)].map(branch).join("") +
       btn("See party synergies", () => synergies(t), "soft"),
   );
 }
@@ -2398,7 +2490,7 @@ function report() {
       scenes[district(Math.max(0, s.cleared - 1))] +
       '"></div>' +
       reportHighlights() +
-      s.report.map((t) => `<div class="event">${esc(t)}</div>`).join("") +
+      s.report.map((t) => journal.reportLine(t, report)).join("") +
       (s.cleared === 1 && s.day === 1
         ? note(
             "Tip · A blade and a bow give Asa and Neri enough power for Toll Bridge. Equip both before you close.",
@@ -2410,6 +2502,8 @@ function report() {
             go(1);
           })
         : "") +
+      journal.button() +
+      recruits.cards() +
       btn("Visit party", () => go(3)) +
       btn("Back to shop", () => go(0), "soft"),
   );
@@ -2425,23 +2519,17 @@ function routeInfo(i) {
       row(tag(r.target + " power"), r.weather ? weatherBadge(r.weather) : "") +
       note("Clear · " + materials(r.reward)) +
       (regionBoss.includes(i)
-        ? note("Both adventurers must travel together.")
+        ? note("Choose a party of two adventurers.")
         : "") +
       (i < s.cleared ? note(r.first) : "") +
+      journal.goal(i) +
       (locked
         ? note("Clear " + routes[i - 1].name + " first.")
         : s.closed
           ? ""
           : !s.cleared
             ? btn("First expedition", tutorial)
-            : btn("Choose route", () => {
-                hide();
-                plans = [{ heroes: both(), route: i }];
-                render();
-                game
-                  .querySelector(".duo")
-                  ?.scrollIntoView({ block: "nearest" });
-              })),
+            : planner.choose(i)),
   );
 }
 function weatherBadge(weather) {
@@ -2528,7 +2616,8 @@ function mapPage() {
     d = region ?? district(gate),
     start = regionStart[d],
     locked = start > gate;
-  if (!plans.length) plans = [{ route: gate, heroes: both() }];
+  if (!plans.length && !s.closed) plans = suggested(s);
+  const problem = s.closed ? "" : G.dispatchError(s, plans);
   return (
     section("Expeditions", tag(s.cleared + " / " + routes.length + " free")) +
     '<div class="districtTabs">' +
@@ -2545,6 +2634,13 @@ function mapPage() {
       )
       .join("") +
     "</div>" +
+    btn(
+      icon("BookOpen", 16) + tiers[d] + icon("ChevronRight", 15),
+      () => journal.open(d),
+      "text wide regionBook",
+      false,
+      places[d] + " journal · " + tiers[d],
+    ) +
     (d ? districtScene(d) : '<div class="view landscape gap"></div>') +
     (locked
       ? note(
@@ -2589,35 +2685,16 @@ function mapPage() {
           ? btn("View dispatch", dispatch, "wide")
           : !s.cleared
             ? btn("First expedition · Orchard Lane", tutorial, "wide")
-            : row(
-                ...["Travel together", "Split up"].map((k, i) =>
-                  btn(
-                    k,
-                    () => {
-                      const chosen = Math.min(gate, regionBoss[d]);
-                      plans = i
-                        ? [
-                            {
-                              heroes: [0],
-                              route: Math.min(chosen, regionBoss[d] - 1),
-                            },
-                            { heroes: [1], route: 0 },
-                          ]
-                        : [{ heroes: both(), route: chosen }];
-                      render();
-                    },
-                    plans.length === i + 1 ? "" : "soft",
-                  ),
-                ),
-              ) +
-              '<div class="duo gap">' +
+            : planner.controls(Math.min(gate, regionBoss[d])) +
+              '<div class="duo gap" id="itineraries">' +
               plans.map(planCard).join("") +
               "</div>" +
+              (problem ? note(problem) : "") +
               btn(
                 "Dispatch & close shop",
                 () => closeDay(plans),
                 "wide gap",
-                plans.some((t) => G.preview(s, t).error),
+                !!problem,
               )) +
         (!s.closed
           ? row(
@@ -2664,9 +2741,10 @@ function planCard(t, index) {
     plans[index] = { ...t, ...patch };
     render();
   }
-  return `<article class="paper stack">${row(...t.heroes.map((i) => sprite(i, true)), "<h3>" + t.heroes.map((i) => s.heroes[i].name).join(" & ") + "</h3>")}
+  return `<article class="paper stack">${plans.length > 1 ? "<h4>Party " + (index ? "B" : "A") + "</h4>" : ""}${row('<span class="pairFaces">' + t.heroes.map((i) => face(s.heroes[i])).join("") + "</span>", "<h3>" + who(t) + "</h3>")}
     ${routeChoice(t, index)}
     ${!t.route || t.heroes.some((i) => i === 1 && s.heroes[i].points[0] >= 2) ? choice("Preferred staple", ["iron", "ashwood", "linen", "herb"], t.pick || "iron", (pick) => change({ pick, fallback: undefined })) : ""}
+    ${journal.forecast(t, p)}
     ${scoutChoices(t, p)}
     ${rewards(t, true)}
     ${
@@ -2693,7 +2771,15 @@ function closeDay(trips) {
           : "No expeditions. Shelf sales still settle at dawn.",
       ) +
       trips
-        .map((t) => "<h3>" + routes[t.route].name + "</h3>" + rewards(t))
+        .map(
+          (t) =>
+            "<h3>" +
+            routes[t.route].name +
+            "</h3>" +
+            note(who(t)) +
+            rewards(t) +
+            journal.forecast(t, G.preview(s, t)),
+        )
         .join("") +
       tomorrowWork() +
       note(
@@ -2701,11 +2787,17 @@ function closeDay(trips) {
           when(G.nextDawn(Date.now() + offset)) +
           ".",
       ) +
-      btn(trips.length ? "Send party & close" : "Rest & close", () =>
-        action({ type: "close", trips }, () => {
-          plans = [];
-          go(0);
-        }),
+      btn(
+        trips.length === 2
+          ? "Send both parties & close"
+          : trips.length
+            ? "Send party & close"
+            : "Rest & close",
+        () =>
+          action({ type: "close", trips }, () => {
+            plans = [];
+            go(0);
+          }),
       ) +
       btn("Keep playing", hide, "soft"),
   );
@@ -2724,7 +2816,15 @@ function dispatch() {
           )
         : "") +
       s.trips
-        .map((t) => "<h3>" + routes[t.route].name + "</h3>" + rewards(t))
+        .map(
+          (t) =>
+            "<h3>" +
+            routes[t.route].name +
+            "</h3>" +
+            note(who(t)) +
+            rewards(t) +
+            journal.forecast(t, G.preview(s, t)),
+        )
         .join("") +
       btn("Check for returns", load),
   );
@@ -2735,6 +2835,13 @@ function guide() {
     () => `<div class="view"></div>
   <h3>The first royal seal</h3>
   ${note("The king has claimed every forge but Emberbell. Rescue Neri, break the toll and arm your party to defeat the Bell Tower Warden. Then sail for the Stormglass Coast and relight Crown Lighthouse to break the second seal.")}
+  <h4>Routes & stories</h4>
+  ${note("The valley holds Tier I and Tier II. Clear Toll Bridge for II. Clear Signal Quay on the coast for III, Rootway in the forest for IV and Silver Road at the abbey for V. Each region ends with a seal.")}
+  ${note("Find a story at each region’s first stop. Its challenges open in order and check the effects your party actually uses on a successful trip. Two different clears with the same pair unlock both parts of their bond. Collect gifts in the journal.")}
+  ${btn("Keeper’s journal", () => journal.open(), "soft")}
+  <h4>Companions & parties</h4>
+  ${note("Visit Party after Fern Falls for Sylva and Mirror Abbey for Lune. Gifts cost materials. You keep the gear you show them. Each joins with two skill points.")}
+  ${note("Plan up to two trips at once. Each party takes one or two adventurers. Tap a portrait on the Map to swap or rest. A boss needs two heroes. With three or four travelers, choose different routes. Only travelers gain XP.")}
   <h4>One day at a time</h4>
   ${note("Start with the free Orchard Lane rescue. Spend work points on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
   ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
@@ -2752,7 +2859,7 @@ function guide() {
   ${note("Names are optional. Add one while crafting or tap an item to rename it later. After Toll Bridge, open Forge → Reforge or use the Reforge button in Inventory. Take listed pieces off the shelf first. Your item keeps its name, wearer, wins and story. Tier II replaces its old ability, saves one material and protects the original quality plus 2 per victory (up to +10). Dismantling destroys it. Each component returns with a chance of 15% plus 75% of quality rounded down, plus 8% per skill rank, capped at 100%.")}
   <div class="view coastView"></div>
   <h3>Stormglass Coast</h3>
-  ${note("Clear Signal Quay to unlock fifteen recipes. Open Forge → III · Stormglass to compare the Storm and Harbor paths. The preview tries the gear on one adventurer with both heroes traveling together. The Map shows the final odds for each dispatch.")}
+  ${note("Clear Signal Quay to unlock fifteen recipes. Open Forge → III · Stormglass to compare the Storm and Harbor paths. The preview uses the wearer’s selected party. The Map shows the final odds for each dispatch.")}
   <h4>Inheritance</h4>
   ${note("Each Tier II reforge into Tier III saves the last ingredient and learns one enchantment. Keep it active or leave its slot empty. Switch freely on the item in Inventory while the shop is open and the piece is off the shelf. A fresh craft starts with an empty slot. Duplicate effects apply once per party.")}
   <h4>Protecting quality</h4>
@@ -2766,7 +2873,7 @@ function guide() {
   ${note("Briar Wand casts Mend for +2 power. Thornseed grows Thorns from Mend. Guard lets Thorns counter once for +3. Sentinel 4 with Guard frees the charm slot. Wickmage 4 with Spark frees the wand slot.")}
   <div class="view abbeyView"></div>
   <h3>V · Mirror Abbey</h3>
-  ${note("Clear Heartwood Throne to unlock the abbey and a fifth point at 30 XP. Silver Road unlocks Moonlace. Mirror Bell echoes the first spell once for half power. Asa casts before Neri. If one hero casts both, Mend comes first. Echo adds only power.")}
+  ${note("Clear Heartwood Throne to unlock the abbey and a fifth point at 30 XP. Silver Road unlocks Moonlace. Mirror Bell echoes the first spell once for half power. Cast order is Asa, Neri, Sylva, then Lune. If one hero casts both, Mend comes first. Echo adds only power.")}
   ${note("Ward grants Echo with Sentinel 5. Spark strengthens an Echo with Wickmage 5. With Mark, Scout 4 can choose a route reward. Scout 5 can trade the staple for another reward if Echo is present. Choose on the Map before dispatch.")}
   <h4>Teamwork</h4>
   ${note("Guard is an effect shared on a trip. Keep Guard and gain Ward with Copper Bell or Sentinel 2. A Dewglass Rod can grant Ward by itself. Pair Spark with a Coalheart Saber for ignition. Each hero has two base power. Your Map includes every active effect. Heroes return safely even on a setback.")}
