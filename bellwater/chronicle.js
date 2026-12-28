@@ -1,15 +1,15 @@
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=17';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=27';
 import {familyView} from './family.js?v=25';
 import {pages,routes} from './atlas.js?v=12';
-import {studies,devices} from './research.js?v=12';
+import {studies,devices} from './research.js?v=27';
 import {projects} from './projects.js';
 import {peoples} from './neighbors.js?v=26';
-import {industryTitle,beneficiary,isBell,route} from './industry.js?v=17';
+import {industryTitle,beneficiary,isBell,route} from './industry.js?v=27';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=19';
+import {supportName,supportUse} from './gear-guide.js?v=27';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -35,10 +35,6 @@ const firstWork={
   rescue:'A child remembered the golden light. The next morning every window on the bank had one.',
   survey:'The cartographers gathered round a muddy footprint. Until today the whole bend had been blank.',
   repair:'Someone took the long way home just to cross the new boards twice.'
-};
-const industryArt={
-  seam:['pip','ivo'],kiln:['orin','ivo'],gear:['fen','tess'],yard:'town',
-  apprentice:['fen','jo'],shift:['jo','fen'],pass:'high-pass',convoy:['pip','orin'],trial:'train',exchange:'train'
 };
 const event=(id,kind,title,story,art,rank=1)=>({id,kind,title,story,art,rank});
 const peopleEvent=(id,...args)=>event(id,'People',...args);
@@ -89,12 +85,14 @@ function chapters(s,add){
     if(isBell(id)){
       const sponsor=beneficiary(id,receipt.choice);
       if(sponsor)add(townEvent(id,id==='lineBell'?'Industry · '+sponsor[0]:industryTitle(id)+' · '+sponsor[0],
-        sponsor[1]+(id==='lineBell'?' The bell has no tower. It travels with the train.':''),'bell',id==='lineBell'?6:3));
+        sponsor[1]+(id==='lineBell'?' The bell has no tower. It travels with the train.':''),'industry-'+id,id==='lineBell'?6:3));
     }else{
-      const memory=({pass:'Nia signs her atlas',convoy:receipt.freed?'Hallow comes home':'Across the frost',
+      const memory=({apprentice:'Jo takes the hot bench',pass:'Nia signs her atlas',convoy:receipt.freed?'Hallow comes home':'Across the frost',
         gear:'The second drive',exchange:receipt.office,shift:receipt.operator==='ivo'?'Ivo takes the night shift':'Fen takes the night shift'})[id];
       const page=['seam','kiln','pass','convoy','trial'].includes(id)?fieldEvent:townEvent;
-      add(page(id,memory||industryTitle(id),receipt.summary||'The next line goes into the timetable.',industryArt[id],id==='exchange'?5:3));
+      const account=id==='apprentice'?'Fen waits outside for the sound of a missed stroke. It never comes. Jo has '+(receipt.method==='adapt'?'fitted the bypass herself.':'stopped to inspect the belt and started it again.')+' For the first time, Fen goes home before the furnace cools.':
+        id==='shift'?'Before supper, Jo copies her rule into the night book. '+(receipt.operator==='ivo'?'Ivo lays a spare on every bench.':'Fen sets the inspection clock for every third bell.')+' '+receipt.summary:receipt.summary;
+      add(page(id,memory||industryTitle(id),account||'The next line goes into the timetable.','industry-'+id,id==='exchange'?5:3));
     }
   }
 }

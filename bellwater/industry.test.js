@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,move,elapse} from './campaign.js';
 import {equip,signature,outfit,blueprint,issued,receive,relics,standards,supplies} from './equipment.js';
-import {projects,preview,route,chapterReady,delivery,ageComplete,progress,nextOrder} from './industry.js';
+import {projects,preview,shipmentRate,route,chapterReady,delivery,ageComplete,progress,nextOrder} from './industry.js';
 import {dedications} from './bells.js';
 import {lessonsById} from './keepsakes.js';
 import {episode as exchange} from './exchange.js';
@@ -114,20 +114,56 @@ test('Production combinations reach their caps, retain guard provisions, and pre
 test('Delivery costs, discounts and return train goods never create a paid supply loop',()=>{
   for(const car of ['people','freight']){
     const s=ready(car);
-    Object.assign(s,{timber:10,flour:10,ore:10});
-    for(const id of ['kiln','apprentice','trial','exchange']){
+    Object.assign(s,{timber:16,flour:10,ore:10});
+    const prices={
+      kiln:{parts:4,guards:4,scouts:8},
+      apprentice:{parts:4,guards:5,scouts:10},
+      trial:{parts:5,guards:5,scouts:12},
+      exchange:{parts:5,guards:5,scouts:10}
+    };
+    for(const id of Object.keys(prices)){
       for(const key of kinds){
         const offer=preview(s,id,key);
-        assert.equal(offer.cost,key==='parts'&&id!=='kiln'||key==='guards'&&['trial','exchange'].includes(id)||key==='scouts'&&id==='exchange'?2:3);
+        assert.equal(offer.cost,prices[id][key]);
         assert.ok(offer.ok);
         const copy=structuredClone(s);
         copy[offer.stock]-=offer.cost;
         delivery(copy,id);
-        assert.equal(copy.ore+copy.timber+copy.flour,31-offer.cost);
+        assert.equal(copy.ore+copy.timber+copy.flour,37-offer.cost);
       }
       add(s,({kiln:'gear',apprentice:'shift',trial:'trial',exchange:'exchange'})[id]);
     }
   }
+});
+test('Across all nine commissions, specializing strains a full store but mixed shipments fit without a single shift',()=>{
+  const s=ready(),total={parts:0,guards:0,scouts:0},mixed={parts:0,guards:0,scouts:0};
+  const caps={parts:24,guards:24,scouts:48};
+  const {ore,flour,timber}=Object.assign(s,{ore:24,flour:24,timber:48});
+  let paid=0;
+  for(const {bell,ids} of projects.slice(0,3)){
+    add(s,bell,{choice:'parts'});
+    for(const [i,id] of ids.entries()){
+      const chosen=kinds[paid%kinds.length];
+      for(const key of kinds){
+        const offer=preview(s,id,key),rate=shipmentRate(s,id,key);
+        assert.deepEqual(shipmentRate(s,null,key),rate);
+        assert.equal(offer.cost,i===0?0:rate.base-rate.discount);
+        assert.ok(offer.ok);
+        total[key]+=offer.cost;
+        if(key===chosen)mixed[key]+=offer.cost;
+      }
+      if(i)paid++;
+      add(s,id);
+      for(const key of kinds)assert.equal(preview(s,id,key).cost,0);
+    }
+  }
+  assert.equal(paid,6);
+  assert.deepEqual(total,{parts:26,guards:28,scouts:60});
+  for(const key of kinds){
+    assert.ok(total[key]>caps[key]);
+    assert.ok(mixed[key]>0&&mixed[key]<caps[key]);
+  }
+  assert.deepEqual([s.ore,s.flour,s.timber],[ore,flour,timber]);
 });
 test('All 81 combinations of founding promises and every pattern allow a free, bounded deployment',()=>{
   let cases=0;

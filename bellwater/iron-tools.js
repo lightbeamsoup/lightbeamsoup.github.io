@@ -54,6 +54,7 @@ export function briefing(s){
     if(s.seam.oil>=2)notes.push('Oil from two galleries supplies a patch.');
     if(s.seam.vein==='spring')notes.push('Ironfall’s cistern adds four hull.');
     gear('anchor','The dock ring adds one damage to each shot.');
+    gear('reed','The Dawn Reed adds one damage to Arc.');
     gear('charm','The reed charm adds four to every patch.');
     gear('lining','The copper lining adds three hull.');
     gear('lantern','The Last Lantern delays the first volley and adds a valve turn.');
@@ -67,6 +68,7 @@ export function briefing(s){
     gear('anchor','The dock ring adds one hoist turn.');
     gear('hook','The Tidehook adds three hoist turns.');
     gear('seal','The courier seal buys one flux.');
+    gear('gauge','The gauge adds one flux.');
     gear('lantern','The Last Lantern marks a move at every bench.');
   }
   return notes.join('\n\n');

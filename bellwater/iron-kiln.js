@@ -1,7 +1,7 @@
-import {button,primary,spot,screen,range,clues,find,has,finish} from './iron-tools.js';
+import {button,primary,spot,screen,range,clues,find,has,finish} from './iron-tools.js?v=27';
 
 const ruins=[
-  ['flare','Trace a gold flare',72,56,'A yellow ribbon on the post. Three tugs means danger. The crew will have an extra beat before each volley.'],
+  ['flare','Trace a gold flare',72,56,'A yellow ribbon. Three tugs signal danger. One extra beat before the first volley of each fight.'],
   ['net','Mend the nets',176,137,'Tess finds an unbroken cable under the grating. Three more points of hull on this run.'],
   ['tag','Read a brass tag',316,93,'“Tidehook. Draw the flood to the fire.” Orin turns the lettering over in his palm. The hook is gone.']
 ];
@@ -11,7 +11,7 @@ const bridge=[
 ];
 const tower=[
   ['family','Take down the photograph',94,79,'The two people in the photograph have Ivo’s long nose. “They built the first hearth right over that pool.”'],
-  ['shell','Study the shell',292,124,'The soft gold hinge is wide enough for one bolt. Orin marks the spot. Each core hit will deal 2 more.']
+  ['shell','Study the shell',292,124,'The soft gold hinge is wide enough for one bolt. Orin marks the spot. Shots deal 2 more to the heart.']
 ];
 
 export const decks=[
@@ -31,6 +31,7 @@ export function stable(s){
   return s.f.left.every(n=>!n);
 }
 export const blocked=(s,i)=>core(s,i)&&protectedHeart(s);
+const shot=(s,i)=>s.f.blast+Number(has(s,'shell')&&core(s,i))*2;
 const held=(s,i)=>s.round===1&&s.f.hp[i]>0;
 function embark(s,round){
   const d=decks[round],k=s.kit;
@@ -63,7 +64,7 @@ function volley(s,id){
   if(id==='guard'){f.guard=3;note='Tess reflects every strike this beat.'}
   if(id==='patch'){f.hull=Math.min(f.limit,f.hull+f.heal);f.kits--;note='Mara binds the plank with reeds.'}
   if(id.startsWith('hit')){
-    const i=Number(id.at(-1)),strength=f.blast+Number(has(s,'shell')&&core(s,i))*2;
+    const i=Number(id.at(-1)),strength=shot(s,i);
     f.hp[i]=Math.max(0,f.hp[i]-strength);
     note=d.foes[i]+' takes '+strength+'.';
     if(!f.hp[i])note=d.foes[i]+' tumbles from the air.';
@@ -134,7 +135,7 @@ function fightView(s){
       button('guard',f.guard?'Guard · '+f.guard+' beats':'Guard · Reflect '+f.returnHit,'',!!f.guard||!hit),
       button('patch','Patch +'+f.heal+' · '+f.kits,'',!f.kits||f.hull===f.limit),button('orders','Flash, hint or undo')];
   return screen('Ironfall kiln',s.book?'Deck orders':d.title,status,s.note,actions,spots,
-    'Tap a machine to deal '+f.blast+' damage. Numbers above show hits and beats left. Tap a boat or a free wheel below to draw in '+f.pull+' marks. Each order costs one beat. Reaching zero beats triggers a strike. Guard reflects the whole volley, even through armor. Flash delays all hits for free. Pip suggests a move from the orders menu.\n\n'+
+    'Tap a machine to deal '+f.blast+' damage.'+(has(s,'shell')?' The shell reveals a weak spot. Direct shots hit the open heart for '+shot(s,1)+'.':'')+' Numbers above show hits and beats left. Tap a boat or a free wheel below to draw in '+f.pull+' marks. Each order costs one beat. Reaching zero beats triggers a strike. Guard reflects the whole volley, even through armor. Flash delays all hits for free. Pip suggests a move from the orders menu.\n\n'+
     ['Pull every boat to zero. You can ignore the vanes or destroy them first.','Each wheel opens when its vane falls. Turn all four to zero.','When either pincer stands, a shield covers the heart for two beats and drops for one. Break the heart to win.'][round]);
 }
 
@@ -223,7 +224,9 @@ export function kilnView(s){
 export function kilnAct(s,id){
   if(find(s,id,ruins)||find(s,id,bridge)||find(s,id,tower))return;
   if(id==='cargo'){
-    s.note=(s.keeper?'Pipkin adds pulling power.':'The beacon adds a flash.')+' '+(s.saw?'Saw planks add two hull.':'The winch doubles pulls.')+' '+(s.seam.oil>=2?'Spare oil adds a patch.':'');return
+    const help=s.keeper?(s.saw?'Pipkin adds 1 pull.':'Pipkin and the winch share a +1 pull bonus.'):'The beacon adds 1 flash.';
+    const machine=s.saw?' Saw planks add 2 hull.':s.keeper?'':' The winch adds 1 pull.';
+    s.note=help+machine+(s.seam.oil>=2?' Spare oil adds a patch.':'');return
   }
   if(s.phase==='water')return soak(s,id);
   if(s.phase==='fight'){

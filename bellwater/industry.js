@@ -1,6 +1,7 @@
 // A single route table governs unlocks, dispatch, progress and the journal.
 // A first report is also the receipt. It is never consumed by prestige.
 import {outfit,relics,supplies} from './equipment.js';
+import {agreementPlan} from './exchange.js?v=27';
 
 export const projects=[
   {name:'The second drive',bell:'firstBell',ids:['seam','kiln','gear']},
@@ -89,13 +90,21 @@ export function patron(s,id){
   const choice=s.age.results[bell]?.choice;
   return Object.hasOwn(supplies,choice)?{choice,bell,house:beneficiary(bell,choice)[0]}:null;
 }
+// The three projects grow in distance. Timber stores hold twice as much
+// as ore or flour, so scouts cost the same fraction of a full store.
+const lessons={parts:'gear',guards:'shift',scouts:'trial'};
+export function shipmentRate(s,id,k){
+  const project=projectFor(id||nextOrder(s)||'exchange');
+  const units=k==='scouts'?2:1;
+  const base=units*(4+Math.max(0,Math.min(2,project)));
+  const discount=s.age.results[lessons[k]]?units:0;
+  return {stock:supplies[k].stock,base,discount,cost:base-discount};
+}
 export function terms(s,id,k){
-  const r=s.age.results,stock=supplies[k].stock;
-  const base=3;
-  const repeat=!!r[id],opening=phaseOf(id)===0;
-  const learned=k==='parts'?!!r.gear:k==='guards'?!!r.shift:!!r.trial;
-  const cost=repeat||opening?0:base-Number(learned);
-  return {cost,stock,reason:repeat?'Practice':opening?'Traveling bell':learned?'Crew rate':'Town stores'};
+  const rate=shipmentRate(s,id,k);
+  const repeat=!!s.age.results[id],opening=phaseOf(id)===0;
+  return {cost:repeat||opening?0:rate.cost,stock:rate.stock,
+    reason:repeat?'Practice':opening?'Traveling bell':rate.discount?'Crew rate':'Town stores'};
 }
 export function preview(s,id,extra=null){
   const kit=outfit(s),support={parts:0,scouts:0,guards:0};
@@ -125,12 +134,13 @@ export function inheritance(s){
   if(!r.trial)return [];
   const link=r.trial.link==='ironfall'?'Ironfall':'Larkspur';
   return [
-    link+' will be the first high station partner.',
+    link+' holds the first berth. '+(r.trial.link==='ironfall'?'Age III plan · a repair crew for heavy freight.':'Age III plan · a guide for the high pass.'),
     s.car==='people'?'The passenger line feeds relief crews.':'The freight line carries replacement parts.',
     r.gear?.drive==='speed'?'The fast drive favors frequent light services.':'The high torque drive favors heavy freight.',
     (r.shift?.operator==='ivo'?'Ivo':'Fen')+' runs the works. '+(r.yard?.civic==='glass'?'The glasshouses need winter heat.':'The evening baths need a late water shift.'),
     r.signal?.mail?'Ina has a place for mail on the high line.':'Pip can still map a postal route in Connection.',
-    ...(r.exchange?[r.exchange.office+' · '+r.exchange.points[0]+' promises to Ironfall, '+r.exchange.points[1]+' to Larkspur. '+(r.exchange.local?.length||0)+' local trips.']:[]),
+    ...(r.apprentice?['Jo runs the hot bench. '+(r.apprentice.method==='adapt'?'The crew replaces the last part.':'The crew checks the line at service.')]:[]),
+    ...(r.exchange?[r.exchange.office+' · '+r.exchange.points[0]+' promises to Ironfall, '+r.exchange.points[1]+' to Larkspur. '+(r.exchange.local?.length||0)+' local trips. Age III plan · '+agreementPlan(r.exchange.office)]:[]),
     r.lineBell?beneficiary('lineBell',r.lineBell.choice).join(' · '):'Decide which promise goes with the train.'
   ];
 }

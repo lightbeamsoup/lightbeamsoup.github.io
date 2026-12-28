@@ -14,7 +14,7 @@ export const studies={
     benefit:'See whether a risky haul or a copied mark will succeed before committing.',path:[8,9,10,6,2,3]},
   heat:{name:'Waste heat',age:2,color:'#ff9862',question:'Can one fire do two jobs?',
     clue:'Recover the kiln heart or trace the second kiln in the atlas.',proof:'The brick flue stays open. A second loaf rises in the cooling chamber.',
-    benefit:'Automatic lunches cost 1 flour instead of 2 and still leave 3 in store. Save 2 ore on a second heat pipe.',path:[4,0,1,5,9,10,11]},
+    benefit:'Automatic and coaching lunches cost 1 flour instead of 2. Coaching adds 1 flour. Both leave 3 in store. Save 2 ore on a second heat pipe.',path:[4,0,1,5,9,10,11]},
   power:{name:'Brake current',age:2,color:'#d0aaff',question:'Where does the spark go when a wagon stops?',
     clue:'Cast the second drive or find the old pulley.',proof:'The car coasts to a stop. The blue charge lights the waiting platform.',
     benefit:'Save 1 ore when building the freight depot.',path:[8,4,5,1,2,6,10,11]},

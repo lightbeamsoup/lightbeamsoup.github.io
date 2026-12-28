@@ -1,19 +1,19 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=22';
-import {trainField,packTraining,readTraining} from './field-training.js?v=22';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=26';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=26';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=27';
+import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=27';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=27';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=27';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=27';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
-import {boroughBonus,boroughTool,onMilestone} from './borough.js?v=26';
-import {deposit,lunchCost} from './settlement.js?v=25';
+import {boroughBonus,boroughTool,onMilestone} from './borough.js?v=27';
+import {deposit,lunchCost,mealPrice} from './settlement.js?v=27';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=17';
+import {roster,members} from './guild.js?v=27';
 import {projects} from './projects.js';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=19';
 
@@ -467,12 +467,34 @@ export function report(s,now=Date.now()){
   const details=review(s,a,stock,s[stock]-before,mark,found,prior);
   return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,deliveryText,kind:a.kind};
 }
-export function leave(s,k,h,follow=false,now=Date.now()){
+// Coaching changes the specialty for one led trail. The regular settlement
+// still owns all practice and XP. Nothing is learned just by buying lunch.
+export function trainingOffer(s,k,h){
+  if(!s.car||s.board.run||!isCrew(h))return null;
+  const team=crewPlan(s,h,k);
+  if(!team)return null;
+  const trainees=fieldTraining(s,h,k).learners.map(id=>({id,skill:skillFor(s,id)}))
+    .filter(t=>t.skill&&t.skill!==team.specialty);
+  if(!trainees.length)return null;
+  const meal=s.board.favor?0:mealPrice(s),cost=1+meal;
+  return {trainees,meal,cost,ok:s.flour>=cost+3};
+}
+export function leave(s,k,h,follow=false,now=Date.now(),trainee=null){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,false))return false;
   const b=s.board,{kit}=plan(s,k,h,follow,now);
+  let cost=lunchCost(s);
+  if(trainee!==null){
+    const offer=trainingOffer(s,k,h);
+    const guide=offer?.trainees.find(t=>t.id===trainee);
+    if(!guide||!offer.ok)return false;
+    kit.guide=guide.id;
+    kit.specialty=guide.skill;
+    kit.lunch=true;
+    cost=offer.cost;
+  }
   b.run={...createRun(seed(s),k,kit),hero:h,follow};
-  s.flour-=lunchCost(s);
+  s.flour-=cost;
   b.favor=false;
   return true;
 }

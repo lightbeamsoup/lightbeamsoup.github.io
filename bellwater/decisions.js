@@ -15,7 +15,7 @@ const forks={
   reedbank:{depart:'Permanent charter'},
   departure:{people:'Permanent first service'},
   gear:{torque:'Permanent drive'},
-  yard:{glass:'Permanent first hall',open:'Lock the layout'},
+  yard:{glass:'Permanent first hall',open:'Test the layout',finish:'Adopt the layout'},
   apprentice:{pause:'Permanent lesson'},
   shift:{fen:'Permanent shift lead'},
   trial:{ironfall:'Preview offers',sign:'Permanent partner'},

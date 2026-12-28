@@ -54,7 +54,7 @@ function pay(s,offer,assist){
 }
 export function quote(s,id){
   const p=plans[id],b=s.borough,active=s.research?.active;
-  const fee=p.key==='depot'?price(s,'ore',active==='power'?2:3,'ore'):
+  const fee=p.key==='depot'?price(s,'ore',active==='power'?4:5,'ore'):
     price(s,'timber',p.key==='square'?0:active==='masonry'?2:4,'timber');
   const occupied=p.key==='homes'?b.depot:b.homes;
   const blocked=b[p.key]?'Already placed.':!s.landing?'Reopen the landing to build.':
@@ -116,7 +116,7 @@ export const motions={
 };
 export function motion(s,id){
   const b=s.borough,c=census(s);
-  const fee=price(s,'ore',id==='pipe'?(s.research?.active==='heat'?1:3):0,'repair');
+  const fee=price(s,'ore',id==='pipe'?(s.research?.active==='heat'?3:5):0,'repair');
   const votes=[['Mill Row',c.warm||id==='pipe','Heat for the nursery'],
     ['Foundry Bank',c.late||id==='pipe','Baths after the last shift'],
     ['Fen',id==='evening','An evening off']];

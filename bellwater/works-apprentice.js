@@ -136,12 +136,31 @@ function isLocked(s){return same(s.dials,lessons[s.lesson].target)}
 function leverSpot(j){
   return spot('lever'+j,levers[j][0]+' '+levers[j][1].join(', '),52+93*j,140,90,65);
 }
+const blockedHint='A map can’t shield the shuttle from sparks. No map spent. Undo to restore the last safe route.';
+function rewind(s){
+  // Every step on this detour follows the same closure. Once the route
+  // is impossible, further steps cannot restore it. Find the last safe move.
+  if(path(s))return 0;
+  let lo=0,hi=s.history.length;
+  while(lo+1<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(path({...s,...s.history[mid]}))lo=mid;else hi=mid;
+  }
+  return s.history.length-lo;
+}
 function routeView(s){
-  const dots=exits(s).map(n=>spot('go'+n,'Move to '+loc(n,6),45+n%6*56,25+row(n,6)*43,54,42));
-  const actions=[go('hint',s.suggest!==null?'Take that step':'Show next step')];
-  if(s.history.length)actions.push(alt('back','Undo move'));
-  if(s.maps)actions.push(alt('direct','Run route · 1 map'));
+  const undo=rewind(s),map=tiles(s);
+  const dots=exits(s).map(n=>spot('go'+n,'Move to '+loc(n,6)+(map[n]==='!'?' · Costs 1 cover':''),45+n%6*56,25+row(n,6)*43,54,42));
+  const actions=[undo?alt('hint','Why am I stuck?'):go('hint',s.suggest!==null?'Take that step':'Show next step')];
+  if(s.history.length)actions.push(undo?go('back','Undo move'):alt('back','Undo move'));
+  // A previous version allowed a map tap even on a dead end. Keep that
+  // command replayable. It explains the gap and never consumes a map.
+  if(s.maps)actions.push(alt('direct',undo?'Check route · Free':'Run route · 1 map'));
   actions.push(alt('restart','Start this lesson over'));
+  if(undo)return scene(s,(s.repeat?'Jo':'Fen')+' at the lever',
+    'No route with '+s.cover+' cover. Undo '+undo+' move'+(undo===1?'':'s')+' to restore a path.',
+    s.notice===blockedHint?blockedHint:'A red rail costs 1 cover each time. You can rewind for free or restart the lesson.',
+    actions,dots,routeHint);
   const clue=s.suggest!==null?'Tap '+loc(s.suggest,6)+' or use “Take that step”.':s.notice;
   return scene(s,(s.repeat?'Jo':'Fen')+' at the lever',needed(s)+'. Tap a lit square. Stars are optional.',
     clue||'Red track costs 1 cover. The white line records the route. Stars contain old pattern cards.',
@@ -220,7 +239,7 @@ export function act(s,id){
       Object.assign(s,s.history.pop());s.steps.pop();
     }else if(id==='hint'&&suggestion===null||id==='direct'){
       const trail=path(s);
-      if(!trail){s.notice='No way through from here. Undo a move or restart to restore cover.';return}
+      if(!trail){s.notice=blockedHint;return}
       if(id==='direct'){
         s.maps--;
         for(const n of trail)travel(s,n);

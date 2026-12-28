@@ -1,7 +1,7 @@
 import {brushes,ink,shadow,wood,gold,ivory,mint,timber} from './craft-art.js';
-import {projects,melodies,beneficiary,opening,benefits,phaseOf,industryTitle} from './industry.js?v=17';
+import {projects,melodies,beneficiary,opening,benefits,phaseOf,industryTitle} from './industry.js?v=27';
 import {supplies} from './equipment.js';
-import {itemArt} from './keepsakes.js?v=19';
+import {itemArt} from './keepsakes.js?v=27';
 
 const keys=Object.keys(supplies);
 const icons=['rigging','lantern','ward'];
@@ -15,9 +15,9 @@ const flavors={
 function story(id,ctx){
   const r=ctx.results;
   if(id==='firstBell')return opening(ctx.town);
-  if(id==='ironBell')return (r.gear?.drive==='torque'?'Heavy loads move without a tug.':'Light carts deliver more parts on shift.')+' The workshop can repeat known recipes. Parts now cost 2 ore.';
-  if(id==='crewBell')return (r.shift?.operator==='ivo'?'Ivo':'Fen')+' has the maintenance roster. The night crew can prepare guards with just 2 flour.';
-  return (r.trial?.link==='ironfall'?'Ironfall':'Larkspur')+' answers the carriage whistle. With spare parts in every car, scouts need only 2 timber.';
+  if(id==='ironBell')return (r.gear?.drive==='torque'?'Heavy loads move without a tug.':'Light carts deliver more parts on shift.')+' Repeat castings save 1 ore on each paid parts shipment.';
+  if(id==='crewBell')return (r.shift?.operator==='ivo'?'Ivo':'Fen')+' has the maintenance roster. The night crew saves 1 flour on each paid guard shipment.';
+  return (r.trial?.link==='ironfall'?'Ironfall':'Larkspur')+' answers the carriage whistle. Standard spares save 2 timber on paid scout shipments.';
 }
 function dedication(id){
   const [title,source,where,question]=melodies[id];
@@ -31,7 +31,8 @@ function dedication(id){
     if(s.phase==='choose'){
       v.title='Who inherits the tune?';v.body=question;
       v.quote='Permanent help for '+where+'. You can review each petition before you decide.';
-      v.actions=keys.map((k,i)=>({id:k,label:beneficiary(id,k)[0]+' · +1 '+supplies[k].name.toLowerCase()}));
+      const next=projects.flatMap(p=>p.ids).find(job=>projects[phaseOf(job)].bell===id&&!ctx.results[job]);
+      v.actions=keys.map((k,i)=>({id:k,label:beneficiary(id,k)[0]+' · +1 '+k.slice(0,-1),detail:next?benefits[next][i]:'Practice only'}));
       v.spots=keys.map((k,i)=>({id:k,label:beneficiary(id,k)[0],x:103+i*89,y:135,w:70,h:57,bare:true}));
     }
     if(s.phase==='review'){
@@ -41,7 +42,7 @@ function dedication(id){
       const jobs=projects.flatMap(p=>p.ids).filter(k=>phaseOf(k)===stage);
       const effect=k=>benefits[k][keys.indexOf(s.choice)];
       const next=jobs.find(k=>!ctx.results[k])||jobs[0];
-      v.quote='Permanent · +1 '+supplies[s.choice].name.toLowerCase()+' for '+where+'. '+industryTitle(next)+' · '+effect(next)+'.';
+      v.quote='Permanent · +1 '+s.choice.slice(0,-1)+' for '+where+'. '+industryTitle(next)+' · '+effect(next)+'.';
       v.hint+='\n\n'+name+' · '+where+'\n'+jobs.map(k=>industryTitle(k)+' · '+effect(k)).join('\n')+'\nCompleted assignments can only use this benefit in practice.';
       if(ctx.results[id])v.quote='Practice · Your town keeps its original dedication.';
       v.actions=[{id:'ring',label:ctx.results[id]?'Hear the tune':'Ring for '+name,primary:true,
@@ -54,7 +55,7 @@ function dedication(id){
     if(cmd==='listen'||cmd==='back'){s.phase='choose';s.choice=null}
     else if(cmd==='ring'){
       s.done=true;
-      s.result={choice:s.choice,summary:beneficiary(id,s.choice)[0]+' · +1 '+supplies[s.choice].name.toLowerCase()+' for '+where+'.'};
+      s.result={choice:s.choice,summary:beneficiary(id,s.choice)[0]+' · +1 '+s.choice.slice(0,-1)+' for '+where+'.'};
     }else{s.choice=cmd;s.phase='review'}
   }
   return {initial,view,act,paint};

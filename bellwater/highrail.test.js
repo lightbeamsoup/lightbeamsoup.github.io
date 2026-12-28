@@ -5,6 +5,7 @@ import {forecast,open,incoming} from './highrail-convoy.js';
 import {issue,grades,predict,supply} from './highrail-trial.js';
 
 const profile=(full=false)=>({
+  convoyRules:2,
   town:{car:full?'freight':'people'},
   kit:full?{standard:'rigging',gauge:true,hook:true,lantern:true,reed:true}:{},
   results:{gear:{drive:full?'torque':'speed'},yard:{civic:full?'glass':'baths'},shift:{operator:full?'fen':'ivo'}},
@@ -79,13 +80,30 @@ test('Hero orders, telegraphs and attacks obey turn boundaries and item effects'
   play(convoy,ctx,'hero-0 arc on-0',s);
   assert.equal(s.foes[0],0);
 });
+// Alternate lift turns with defense, and spend stored steam between Cranks.
+function escortOrder(c,s,free){
+  const rescue=s.leg===3&&free;
+  if(s.phase==='orders'){
+    if(rescue&&(open(s)||s.name<2)&&!s.crew.includes(3))return 'hero-3';
+    if(!s.crew.includes(2)&&s.lastCrank!==s.round-1)return 'hero-2';
+    if(s.leg===2)return s.crew.includes(3)?'hero-1':'hero-3';
+    if(!s.crew.includes(0)&&s.steam)return 'hero-0';
+    return s.crew.includes(1)?'hero-3':'hero-1';
+  }
+  if(s.phase==='skill'){
+    if(s.actor===3)return rescue?(s.name<2?'learn':'call'):'blind';
+    if(s.actor===2)return 'crank';
+    if(s.actor===1)return s.leg===2&&s.steam>=2?'sweep':'pull';
+    return s.steam>=3&&s.foes.filter(Boolean).length>=2?'storm':'arc';
+  }
+  if(s.phase==='target')return convoy.view(s,c).actions.find(a=>!a.disabled).id;
+  return {brief:'begin',rest:['armor','rescue','read'][s.leg],lost:'reinforce',end:'report'}[s.phase];
+}
 function fight(c,free){
   const s=convoy.initial(c),orders=[];
   while(!s.done&&orders.length<220){
-    const cmd={brief:'begin',rest:['armor','rescue','read'][s.leg],lost:'reinforce',end:'report'}[s.phase]||
-      (s.phase==='orders'?s.leg===3&&free&&(!s.crew.includes(3))&&(open(s)||s.name<2)?'hero-3':
-        !s.crew.includes(2)?'hero-2':s.leg===2?'hero-3':'hero-0':
-        ['storm','pull','crank',s.leg===2?'blind':s.name<2?'learn':'call'][s.actor]);
+    if(s.phase==='brief'&&s.leg===3)assert.match(convoy.view(s,c).body,/Pip.*1 trial sight.*1 safety stop/);
+    const cmd=escortOrder(c,s,free);
     move(convoy,s,c,cmd);orders.push(cmd);
   }
   assert.ok(s.done);
@@ -97,7 +115,7 @@ test('All four escort encounters work with and without clues, rescue or a disabl
   for(const full of [false,true])for(const found of [false,true])for(const free of [false,true]){
     const ctx=profile(full);
     if(found)ctx.results.pass={discoveries:[0,1,2],road:'shelf',bearings:8};
-    fight(ctx,free);
+    assert.ok(fight(ctx,free).defeats<=1);
   }
 });
 test('Retry rewinds a failed escort to the supplies and name at the siding',()=>{
@@ -150,8 +168,8 @@ test('Alternate passenger and cargo tickets earn different support before depart
   assert.equal(heavy.sight,base.sight+1);
   assert.equal(heavy.buffer,base.buffer+1);
 });
-test('The drive supplies steam every turn but has to cool between attacks',()=>{
-  const ctx=profile(false);
+test('Old escort logs still replay consecutive steam-only Cranks',()=>{
+  const ctx=profile(false);delete ctx.convoyRules;
   const s=play(convoy,ctx,'begin hero-2 crank hero-3 blind');
   const hit=s.foes.slice(),steam=s.steam;
   play(convoy,ctx,'hero-2 crank',s);
@@ -180,4 +198,68 @@ test('Both sets of Age I specialties still change the pass and convoy',()=>{
   assert.equal(medic.hull[1],8);
   a.hull=[2,2,2];play(convoy,first,'hero-2 patch',a);
   assert.deepEqual(a.hull,[7,7,7]);
+});
+
+test('Sweep and Crank recharge independently, without blocking another valid order or portrait',()=>{
+  for(const leg of [0,2]){
+    const c=profile(true),s=convoy.initial(c);
+    s.leg=leg;
+    play(convoy,c,'begin hero-2 crank hero-1 sweep',s);
+    assert.equal(s.round,2);
+    if(leg===2)assert.equal(s.lift,6); // Gauge, Rigging and Torque plus automatic rise
+    for(const [hero,order] of [['hero-1','sweep'],['hero-2','crank']]){
+      move(convoy,s,c,hero);
+      const v=convoy.view(s,c),blocked=v.actions.find(a=>a.id===order);
+      assert.ok(blocked.disabled);assert.match(blocked.label,/next turn/);
+      const before=clone(s);
+      convoy.act(s,order,c);assert.deepEqual(s,before);
+      move(convoy,s,c,'cancel');
+    }
+    play(convoy,c,'hero-2 patch hero-1 pull on-0 hero-2 crank',s);
+    if(leg===2)assert.equal(s.phase,'rest');
+    else play(convoy,c,'hero-1 sweep',s);
+  }
+  const c=profile(),s=play(convoy,c,'begin hero-2 crank hero-0 storm');
+  s.parts=0;s.steam=2;
+  const v=convoy.view(s,c);
+  assert.ok(v.actions[2].disabled);
+  assert.ok(!v.spots.some(a=>a.id==='hero-2'));
+  play(convoy,c,'hero-0 mend on-0 hero-2 slam on-1',s);
+  assert.equal(s.round,3);
+});
+test('Pass bearings, the inscription and gear stack without obscuring the Hallow decision',()=>{
+  const c=profile(true);
+  c.results.pass={discoveries:[0,1,2],bearings:8,road:'shelf'};
+  const s=play(convoy,c,'review');
+  assert.equal(s.parts,5);
+  assert.match(convoy.view(s,c).hint,/Hallow’s name/);
+  s.leg=3;
+  play(convoy,c,'begin hero-3',s);
+  assert.ok(convoy.view(s,c).actions.find(a=>a.id==='call').disabled);
+  play(convoy,c,'cancel',s);
+  s.foes=[0,17,0];
+  assert.match(convoy.view(s,c).quote,/Call Hallow.*1 sight.*1 safety stop/);
+  play(convoy,c,'hero-3 call report',s);
+  assert.ok(s.result.freed);
+  for(const relic of ['seal','lantern']){
+    const ctx=profile();ctx.kit[relic]=true;
+    const v=convoy.initial(ctx);v.leg=3;
+    play(convoy,ctx,'begin hero-3 learn',v);
+    assert.equal(v.name,2);
+  }
+});
+
+test('The station book and coal preview show the actual benefit after passenger and inscription bonuses',()=>{
+  const ctx=profile();
+  ctx.kit={lantern:true,standard:'rigging'};
+  ctx.results.pass={road:'shelf'};
+  const s=convoy.initial(ctx);s.phase='rest';s.leg=1;
+  play(convoy,ctx,'rescue',s);
+  s.phase='rest';
+  const v=convoy.view(s,ctx);
+  assert.match(v.actions[0].detail,/Lantern.*spare/);
+  assert.ok(v.actions[1].disabled);
+  play(convoy,ctx,'read review begin',s);
+  assert.equal(s.parts,2);assert.equal(s.name,0);
+  assert.equal(s.steam,8);
 });

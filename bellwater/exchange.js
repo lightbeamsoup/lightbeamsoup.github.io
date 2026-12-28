@@ -40,6 +40,31 @@ function initial(ctx){
 }
 const btn=(id,label,primary=false,disabled=false)=>({id,label,primary,disabled});
 const available=(s,i)=>s.stock[orders[s.day][i][0]]>0||s.partner===i&&s.pass;
+// Four services, each with two bids and one local option. Count the
+// reachable itineraries with this manifest, including the partner waiver.
+export function timetableCount({partner,stock}){
+  const left={...stock};
+  function count(day,pass){
+    if(day===orders.length)return 1;
+    let total=count(day+1,pass);
+    for(let i=0;i<2;i++){
+      const k=orders[day][i][0];
+      if(pass&&partner===i)total+=count(day+1,false);
+      else if(left[k]>0){
+        left[k]--;
+        total+=count(day+1,pass);
+        left[k]++;
+      }
+    }
+    return total;
+  }
+  return count(0,true);
+}
+export function agreementPlan(office){
+  return office==='Shared dispatch office'?'Transfer a booking between lines once per timetable.':
+    office==='Seasonal service'?'Keep the local service and choose which partner to train first.':
+    'The workshop can prepare routine cargo for its own town.';
+}
 function view(s){
   const v={title:'One train, two bids',place:'The exchange',kicker:'Service '+(s.day+1)+' of 4',
     body:'Earn a promise abroad or serve Bellwater. Local trip · '+(localTrips[s.day]?.[0]||'All trips complete')+'.',
@@ -71,7 +96,7 @@ function view(s){
   }
   return v;
 }
-function outcome(s){
+export function outcome(s){
   return s.points[0]>=3?'Ironfall workshop':s.points[1]>=3?'Larkspur workshop':s.points.every(p=>p>=2)?'Shared dispatch office':'Seasonal service';
 }
 function act(s,id,ctx){

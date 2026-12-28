@@ -1,12 +1,12 @@
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
-import {boroughBonus,boroughTool} from './borough.js?v=26';
-import {work,tools} from './field-sites.js?v=26';
-import {equipFieldTool} from './field-tools.js?v=26';
-import {canWork,jobsText as names} from './company.js?v=17';
-import {devices,studies} from './research.js?v=12';
-import {fieldTraining} from './field-training.js?v=22';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=22';
+import {boroughBonus,boroughTool} from './borough.js?v=27';
+import {work,tools} from './field-sites.js?v=27';
+import {equipFieldTool} from './field-tools.js?v=27';
+import {canWork,jobsText as names} from './company.js?v=27';
+import {devices,studies} from './research.js?v=27';
+import {fieldTraining} from './field-training.js?v=27';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=27';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){

@@ -1,0 +1,26 @@
+#pages .packList > .intro {grid-column:1/-1;margin:0}
+#pages .decisionGrid {
+  display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));
+  color:#254639;font:500 15px/1.38 system-ui,sans-serif;text-align:left;
+}
+#pages .decisionGrid section {
+  min-width:0;margin:0;border:1px solid #c4b999;border-radius:10px;padding:11px;background:#fffaf0;
+}
+#pages .decisionGrid section.chosen {background:#e5f2dd;border-color:#336c58;box-shadow:inset 0 0 0 1px #336c58}
+#pages .decisionGrid h3 {margin:0;font:700 17px/1.2 Georgia,serif;color:#16523e}
+#pages .decisionGrid p {color:inherit;white-space:pre-line;font:inherit;margin:7px 0 0}
+#pages .decisionGrid p+p {border-top:1px solid #a7976f88;padding-top:7px}
+#pages .decisionFoot {color:#56553e;font-size:14px;line-height:1.35;margin:9px 0 12px}
+#pages [data-decision],#pages .reconsider {width:100%;min-height:44px;margin:0 0 6px}
+#pages .reconsider {color:#205444;border:1px solid #887c54;border-radius:9px;background:#fffbec}
+#visit.newStories {position:relative;border-color:#ffd979}
+#visit.newStories::after {
+  content:'✦';position:absolute;right:-6px;top:-6px;display:grid;place-items:center;
+  height:16px;width:16px;background:#ffdd80;border:1px solid #152a34;border-radius:50%;
+  color:#203f38;font:700 14px/1 system-ui;
+}
+#journal .industryLedger {color:#194338;text-align:left;font-size:15px}
+#journal .industryLedger details {background:#fffaeb;border:1px solid #c9b993;border-radius:10px}
+#journal .industryLedger summary {padding:12px;min-height:44px;cursor:pointer;color:#165142;font-weight:650}
+#journal .industryLedger p {padding:9px 11px;margin:0;border-top:1px solid #d1c4a6;font:inherit;line-height:1.4}
+#folio:has([data-decision]) > form:last-child {display:none}

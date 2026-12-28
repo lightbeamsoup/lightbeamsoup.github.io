@@ -1,6 +1,6 @@
 // The company owns only field records and choices. Story milestones and the
 // founders' combat techniques stay on the campaign save that earned them.
-import {members,roster} from './guild.js?v=17';
+import {members,roster} from './guild.js?v=27';
 
 export const jobs=['timber','flour','ore','rescue','survey','repair'];
 export const jobsText={timber:'Woodcutting',flour:'Grain',ore:'Salvage',rescue:'Rescue',survey:'Survey',repair:'Repair'};
@@ -105,6 +105,9 @@ const bit=k=>1<<jobs.indexOf(k);
 export const isCrew=id=>typeof id==='string'&&Object.hasOwn(crews,id);
 export const crewName=id=>isCrew(id)?crews[id]:'';
 export const crewIds=s=>s.car?Object.keys(crews):['crewRiver'];
+export const post=(s,h)=>s.age.results.shift?.operator===h?'Night shift lead':
+    h==='fen'&&s.age.results.apprentice?'Forge mentor':
+    h==='jo'&&s.age.results.apprentice?'Independent operator':people[h].roleName;
 export const person=id=>people[id].name;
 
 export function readCompany(raw){
@@ -277,12 +280,13 @@ export function crewOptions(s){
     return {id,name:crewName(id),detail:person(team[0])+' leads · '+team.length+' seats'};
   });
 }
+export const skillFor=(s,h,trained=roster(s))=>h==='fen'&&s.company?.pupil?.stage==='signed'?
+  (s.company.pupil.mentor==='mara'?'track':'start'):people[h].skill||trained[h]?.skill;
 export function crewPlan(s,id,kind){
   if(!isCrew(id)||!validJob(kind)||!canWork(s,id))return null;
   const team=seats(s,id),c=data(s),trained=roster(s);
   const sign=c.pupil?.stage==='signed'&&team.includes('fen');
-  const skills=team.map(h=>sign&&h==='fen'?(c.pupil.mentor==='mara'?'track':'start'):
-    people[h].skill||trained[h]?.skill);
+  const skills=team.map(h=>skillFor(s,h,trained));
   const specialty=skills.find(Boolean)||null;
   const guide=specialty?team[skills.indexOf(specialty)]:null;
   const matches=team.filter(h=>people[h].kind===kind).length;

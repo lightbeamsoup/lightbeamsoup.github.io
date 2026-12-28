@@ -1,4 +1,4 @@
-import {deed} from './board.js?v=26';
+import {deed} from './board.js?v=27';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
 import {episode as reedbank} from './reedbank.js?v=26';
@@ -6,18 +6,18 @@ import {episode as forge} from './forge.js?v=6';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
-import {assignment,jobs} from './assignments.js?v=26';
-import {roster} from './guild.js?v=17';
-import {move} from './campaign.js?v=26';
+import {assignment,jobs} from './assignments.js?v=27';
+import {roster} from './guild.js?v=27';
+import {move} from './campaign.js?v=27';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
-import {lessonsById} from './keepsakes.js?v=19';
-import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=17';
-import {dedications} from './bells.js?v=19';
-import {episodes as iron} from './iron.js?v=19';
-import {episodes as works} from './works.js';
-import {episodes as highrail} from './highrail.js?v=19';
-import {episode as exchange} from './exchange.js';
+import {lessonsById} from './keepsakes.js?v=27';
+import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=27';
+import {dedications} from './bells.js?v=27';
+import {episodes as iron} from './iron.js?v=27';
+import {episodes as works} from './works.js?v=27';
+import {episodes as highrail} from './highrail.js?v=27';
+import {episode as exchange} from './exchange.js?v=27';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,
   ...lessonsById,...dedications,...iron,...works,...highrail,exchange};
@@ -83,6 +83,7 @@ export function openEpisode(s,id,extra=null){
   const ctx=file.ctx;
   // A saved crossing replays the patrol and recharge rules it started with.
   if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=2;
+  if(!prior&&id==='convoy')ctx.convoyRules=2;
   let state;
   try{
     state=module.initial(ctx);

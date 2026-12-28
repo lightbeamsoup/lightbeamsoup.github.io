@@ -73,7 +73,7 @@ test('Methods share one socket and change actual prices, production and provisio
   s.age.results={gear:{},kiln:{},shift:{operator:'fen'}};
   prove(s,'power');
   assert.equal(quote(s,'cottages').n,4);
-  assert.equal(quote(s,'lift').n,2);
+  assert.equal(quote(s,'lift').n,4);
   s.flour=4;s.life.provision=true;
   assert.equal(lunchCost(s),0);
   prove(s,'heat');

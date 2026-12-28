@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {passPaint as paint} from './highrail-atlas.js';
+export {passPaint as paint} from './highrail-atlas.js?v=27';
 
 // Four-neighbor hikes. Gates require two of three independent survey fixes.
 // Dots are level ground, # is impassable. A refuge restores warmth once.
@@ -31,7 +31,7 @@ export const ruins=[
 export const finds=[
   ['Cub','A snow hound scrambles free. It looks back once, then bounds off toward the main line.','One hound stands down in the first fight.'],
   ['Lens','A warm lens drops into Tess’s glove. She can see the shadow of a spark before it lights.','Every wisp starts with 3 less health.'],
-  ['Name','The stamps read HALLOW. A brass tag under the sill reads “Watch of the Last Mile.”','Pip can call Hallow at once.']
+  ['Name','The stamps read HALLOW. A brass tag under the sill reads “Watch of the Last Mile.”','Pip can call Hallow once both clamps are broken. No need to read the name in battle.']
 ];
 export const xy=i=>[30+(i%7)*54,24+Math.floor(i/7)*44];
 export const cell=(s,i)=>areas[s.area].map[Math.floor(i/7)]?.[i%7];
@@ -70,7 +70,7 @@ export function initial(ctx){
 }
 function landmark(s,i){
   const k=cell(s,i);
-  if('ABC'.includes(k))return areas[s.area].landmarks['ABC'.indexOf(k)][0];
+  if('ABC'.includes(k))return (s.fixes.includes(k)?'✓ ':'')+areas[s.area].landmarks['ABC'.indexOf(k)][0];
   if(k==='*')return s.found.includes(s.area)?'Ruin':'Tracks';
   if(k==='v')return cost(s,i)?'Steam':'Quiet vent';
   if(k==='!')return !s.cleared.includes(i)&&s.parts?'Use part':'Gap';
@@ -90,7 +90,8 @@ function mapView(s,common){
     'Warmth '+s.hp+'/'+s.max+'. Spare parts '+s.parts+'. Sight '+s.sight+'. Free ice crossings '+s.ice+'.'+(s.echo?' The Last Lantern marks tracks through fog.':'')+
     '\n\nNia’s sketch\n'+areas[s.area].map.join('\n')+'\nA, B, C mark bearings. * marks the side path. G is the railhead. # is rock. @ is camp.';
   return {...common,title:'Nia’s atlas · '+(s.area+1)+' / 3',
-    body:'Warmth '+s.hp+'/'+s.max+' · Parts '+s.parts+' · Flags '+Math.min(2,s.fixes.length)+'/2\n'+(s.fixes.length<2?'Visit two flags, then the railhead.':'Find tracks or reach the railhead.'),
+    body:'Warmth '+s.hp+'/'+s.max+' · Parts '+s.parts+' · '+(s.fixes.length===3?'Flags 3 · +1 spare':'Flags '+s.fixes.length+'/2')+
+      '\n'+(s.fixes.length<2?'Visit two flags, then the railhead.':s.found.includes(s.area)?'✓ Tracks traced. Railhead ready.':'Optional tracks or railhead.'),
     quote:s.line,actions,spots,hint:hints};
 }
 export const symbol=['HAL','LOW','❄'];

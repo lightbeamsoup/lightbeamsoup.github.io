@@ -87,7 +87,7 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js?v=26';
+import {paintBorough} from './borough-art.js?v=27';
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
@@ -736,15 +736,17 @@ export function makeTown(canvas){
       }
     }
     if(r.yard){
-      const glass=r.yard.civic==='glass';
+      const shared=s.borough?.pipe||s.life?.heat==='share';
+      const grows=second=>(r.yard.civic==='glass')!==!!(shared&&second);
       // A waterfront terrace on pilings. Heat the growing beds or the baths.
       for(const u of [194,204,229,250]){
         box(u,145,5,29,ink);box(u+1,145,2,25,nut);
-        box(u,171,6,2,gold);glow(u,165,12,glass?'#5ad397':'#ed8763','70');
+        box(u,171,6,2,gold);glow(u,165,12,grows(u>224)?'#5ad397':'#ed8763','70');
       }
       box(187,150,75,12,ink);box(189,152,71,6,copper);
       box(190,156,70,3,beam);box(190,153,69,1,corn);
       for(let j=0;j<2;j++){
+        const glass=grows(j);
         const x=207+j*32;
         box(x-16,131,33,21,ink);
         box(x-14,132,29,18,glass?'#33807c':'#b65437');
@@ -773,6 +775,23 @@ export function makeTown(canvas){
         }else box(x,118,1,13,beam);
       }
       for(let j=0;j<7;j++)box(193+j*10,152,1,3,gold);
+      if(shared){
+        line(216,125,231,125,ink,4);line(216,126,231,126,copper,2);
+        box(222,124,4,6,gold);
+      }
+      if(r.apprentice){
+        // Jo hangs her shuttle strip between the roofs. A third lamp
+        // joins it once the crew can run without a founder.
+        const lead=r.shift?.operator,color=lead==='ivo'?'#ff9863':mint;
+        box(221,107,4,25,ink);box(222,108,1,20,copper);
+        box(219,104,9,10,ink);box(221,106,5,6,lead?color:corn);
+        box(218,104,11,2,gold);box(223,102,2,2,corn);
+        glow(223,109,11+sin(t*2)*2,lead?color:gold,'87');
+        if(lead)for(const x of [214,232]){
+          line(223,114,x,117,ink,2);disc(x,118,3,ink);disc(x,118,2,color);
+          glow(x,118,10,color,'80');
+        }
+      }
       if(r.shift)glow(224,140,23,gold,'65');
     }
     if(r.trial){

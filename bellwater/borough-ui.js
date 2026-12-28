@@ -1,6 +1,6 @@
-import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=26';
+import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=27';
 import {nations,peoples,race} from './neighbors.js?v=26';
-import {paintPlan} from './borough-art.js?v=26';
+import {paintPlan} from './borough-art.js?v=27';
 
 export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let group='square',speaker='tide',notice='';

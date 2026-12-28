@@ -1,5 +1,5 @@
 import {equipment,button as b,next,spot,index,range} from './highrail-core.js';
-export {trialPaint as paint} from './highrail-drive.js?v=19';
+export {trialPaint as paint} from './highrail-drive.js?v=27';
 
 export const titles=['Passenger run','Freight run','Joint service'];
 const jobs=[
@@ -34,11 +34,10 @@ function extras(s){
   const stops=Number(heavy)+Number(early&&run===2);
   const sight=Number(late&&run===0);
   const parts=Number(early&&run===0)+Number(late&&run===1);
-  const bonus=[[steam,'steam'],[stops,'stop'],[sight,'sight'],[parts,'spare']].filter(([n])=>n)
-    .map(([n,name])=>'+'+n+' '+name).join(', ');
-  return {steam,stops,sight,parts,bonus};
+  return {steam,stops,sight,parts};
 }
 const conditions=['3 people + 1 parcel','1 person + 3 parcels','2 people + 2 parcels incl. gears'];
+const offers=['Mail +1 spare · Hikers +1 sight','Bread +1 steam · Stone +1 spare','Herbalist +1 stop · Grain +1 steam'];
 export function issue(s){
   const {front,rear,people}=weight(s),run=s.runs[s.run];
   if(s.load.length<4)return 'Choose '+(4-s.load.length)+' more.';
@@ -47,6 +46,43 @@ export function issue(s){
   if(front!==rear)return 'Uneven axles.';
   if(front>5||front<3)return 'Aim for 3–5 per axle.';
   return '';
+}
+// Within each axle the two tickets are interchangeable. Keep a single
+// representative per pair, but accept either picking order in the preview.
+const loads=[];
+function balancedLoads(s){
+  const run=s.runs[s.run];
+  if(!loads[run]){
+    const pairs=jobs[run].flatMap((_,i)=>jobs[run].flatMap((_,j)=>i<j?[[i,j]]:[]));
+    loads[run]=pairs.flatMap(front=>pairs.flatMap(rear=>{
+      const load=front.concat(rear);
+      return new Set(load).size===4&&!issue({...s,load})?[load]:[];
+    }));
+  }
+  return loads[run];
+}
+export function ticketPlan(s){
+  let plans=balancedLoads(s),kept=0;
+  for(const ticket of s.load){
+    const start=kept<2?0:2;
+    const options=plans.filter(load=>load[start]===ticket||load[start+1]===ticket);
+    if(!options.length)break;
+    plans=options;
+    kept++;
+  }
+  const undo=s.load.length-kept;
+  // Preserve the player's own order in the optional hint.
+  const picked=s.load.slice(0,kept);
+  return {count:undo?0:plans.length,undo,example:picked.concat(plans[0].filter(t=>!picked.includes(t)))};
+}
+function benefits(s){
+  const base=provisions(s.k),pack=provisions(s.k,extras(s));
+  const names={steam:'steam',buffer:'stop',sight:'sight',spares:'spare'};
+  const bonus=Object.keys(names).filter(k=>base[k]<pack[k]).map(k=>'+'+(pack[k]-base[k])+' '+names[k]);
+  const gain=bonus.length?bonus.join(', '):'No extra supplies';
+  const stops=pack.buffer+(pack.buffer===1?' stop':' stops');
+  const spares=pack.spares+(pack.spares===1?' spare':' spares');
+  return gain+'. Start with '+pack.steam+' steam · '+stops+' · '+pack.sight+' sight · '+spares+'.';
 }
 // Grade, lowest and highest acceptable speed at the far end of a section.
 const charts=[
@@ -151,14 +187,28 @@ export function view(s){
       actions:[next('board','Open the loading dock','Balance two axles and take the grade.')]};
   }
   if(s.phase==='manifest'){
-    const {front,rear}=weight(s),reason=issue(s);
-    const list=manifest(s);
-    return {...base,title:'Balance two axles',body:conditions[run]+'. Load two per axle. Equal weights. '+reason,
-      quote:!reason&&extras(s).bonus?'Balanced. This load gives '+extras(s).bonus+'. See Hint for the other offers.':'Tap a ticket to add or remove it. Front '+front+' · Rear '+rear+'. Each axle can carry 3 to 5.',
-      actions:[b('run','Take the controls','',true,!!reason),b('undo','Undo last ticket','',false,!s.load.length),b('clear','Empty both cars')],
-      spots:list.map(([name,n,p],j)=>spot('pick-'+j,name+' · '+(p?'person':'parcel')+' · '+n,66+j%3*126,61+Math.floor(j/3)*75,118,65)),
+    const {front,rear,people}=weight(s),reason=issue(s),list=manifest(s),{count,undo,example}=ticketPlan(s);
+    const retry='Undo '+undo+' ticket'+(undo===1?'':'s');
+    const seats=[3,1,2][run];
+    const problem=front<3||front>5?'Front axle out of range.':
+      people>seats?'Too many passengers.':s.load.length-people>4-seats?'Too many parcels.':
+      s.load.length===4?reason:'No matching rear load.';
+    const quote=undo?problem+' '+retry+' to recover, or tap a ticket to remove it.':
+      reason?count+' possible load'+(count===1?'':'s')+'. 3 per axle +1 steam · 5 per axle +1 stop · '+offers[run]+'.':
+      'Balanced · '+benefits(s);
+    return {...base,title:'Balance two axles',body:conditions[run]+'. First two in front. Match 3–5 each. Front '+front+' · Rear '+rear+'.',
+      quote,
+      actions:[b('run','Take the controls','',!undo,!!reason),
+        b('undo','Undo last ticket',s.load.length===4?'New ticket replaces the last.':'Tap a ticket to add or remove it.',!!undo,!s.load.length),
+        b('clear','Empty both cars')],
+      spots:list.map(([name,n,p],j)=>{
+        const slot=s.load.indexOf(j);
+        const where=slot<0?s.load.length===4?'Replace last ticket':'Add ticket':slot<2?'Remove from front':'Remove from rear';
+        return spot('pick-'+j,name+' · '+(p?'person':'parcel')+' · '+n+' · '+where,66+j%3*126,61+Math.floor(j/3)*75,118,65);
+      }),
       hint:'The first two tickets go over the front axle. The next two go over the rear axle. Match the total weight on both. A group travels on one passenger ticket. Tap again to remove a choice. If full, a new ticket replaces the last one.\n\nA light train (3 per axle) saves 1 steam. Heavy axles (5) get another brake stop. '+
-       ['Carry mail for a spare or bring the hikers for extra sight.','Bread fuels one extra steam. Stone earns a spare at the quarry.','The herbalist gives one stop. Grain gives an extra steam.'][run]+'\n\nOne working order is '+list.slice(0,4).map(a=>a[0]).join(', ')+'.'};
+       ['Carry mail for a spare or bring the hikers for extra sight.','Bread fuels one extra steam. Stone earns a spare at the quarry.','The herbalist gives one stop. Grain gives an extra steam.'][run]+' Starting steam tops out at 8.'+
+       '\n\n'+(undo?retry+'. ':'')+'One working order is '+example.map(i=>list[i][0]).join(', ')+'.'};
   }
   if(s.phase==='drive')return driveView(s,base);
   if(s.phase==='stop')return {...base,title:'At the catch siding',body:'The train is safe. Try again, make a repair or let the crew guide the train on foot.',

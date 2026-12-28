@@ -1,7 +1,7 @@
 import {scene,coach,person,track,rose,snow,teal,slate,scarlet,blue} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
 import {drawFighter} from './fighters.js';
-import {forecast,heroes,cars,kind,monsters,incoming,open} from './highrail-convoy.js?v=19';
+import {forecast,heroes,cars,kind,monsters,incoming,open,resting} from './highrail-convoy.js?v=27';
 const {cos,sin,round}=Math;
 
 function keeper(b,x,y,t,awake){
@@ -76,11 +76,11 @@ function fight(b,s,ctx,t){
   }
   box(0,129,384,51,ink);
   for(let i=0;i<4;i++){
-    const x=51+i*94,used=s.crew.includes(i),focus=s.actor===i;
+    const x=51+i*94,idle=resting(s,i),used=s.crew.includes(i)||idle,focus=s.actor===i;
     frame(x-43,133,86,42,used?shadow:focus?sea:teal);
     crew(b,i,x-24,170,used,t);
     label(x+12,148,heroes[i],used?'#aeacc4':ivory,12);
-    label(x+12,163,used?'DONE':focus?'ACTING':'READY',used?'#aeacc4':mint,9);
+    label(x+12,163,idle?'REST':used?'DONE':focus?'ACTING':'READY',used?'#aeacc4':mint,9);
   }
 }
 export function convoyPaint(canvas,s,ctx,t=0){
