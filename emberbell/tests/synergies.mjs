@@ -1,8 +1,8 @@
 // Run with Node 24: node emberbell/tests/synergies.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {act, create, power, preview, recipes, routes} from '../game.js'
-import {inspectTrip} from '../synergies.js'
+import {act, branches, create, power, preview, recipes, routes} from '../game.js'
+import {examples, inspectTrip, partners} from '../synergies.js'
 
 // Deterministic loadouts, independent of crafting rolls or player saves.
 function team(asa = [0,0], neri = [0,0]) {
@@ -10,7 +10,7 @@ function team(asa = [0,0], neri = [0,0]) {
   s.heroes.push({...structuredClone(s.heroes[0]),name:'Neri'})
   s.cleared = routes.length
   for (const [hero,points] of [asa,neri].entries()) {
-    s.heroes[hero].xp = 18
+    s.heroes[hero].xp = 30
     act(s,{type:'train',hero,points})
   }
   return s
@@ -23,8 +23,8 @@ function wear(s,hero,rid,q=40,enchant=null) {
   return id
 }
 
-function inspect(s,route,heroes=[0,1],pick='iron') {
-  const trip = {route,heroes,pick}
+function inspect(s,route,heroes=[0,1],pick='iron',extra={}) {
+  const trip = {route,heroes,pick,...extra}
   const before = structuredClone({s,trip})
   const expected = preview(s,trip)
   const view = inspectTrip(s,trip)
@@ -35,20 +35,29 @@ function inspect(s,route,heroes=[0,1],pick='iron') {
   assert.equal(view.gear,s.items.filter(it=>ids.includes(it.id)).reduce((sum,it)=>sum+power(it),0))
   for (const [trait,enabled] of Object.entries(expected.traits)) {
     assert.equal(Boolean(view.sources[trait]),enabled,trait+' should name its provider only when active')
+    assert.ok(examples.some(e=>e.name===trait),trait+' is visible with an example')
   }
   assert.doesNotMatch(JSON.stringify([view.sources,view.links,view.perks]),/undefined|NaN/)
   for (const hero of heroes) {
-    view.perks[hero].forEach((branch,b)=>branch.forEach((perk,i)=>{
-      assert.equal(perk.learned,i<s.heroes[hero].points[b])
-      assert.equal(perk.active,perk.learned&&perk.ready)
-      assert.ok(perk.detail)
-    }))
+    view.perks[hero].forEach((branch,b)=>{
+      assert.equal(branch.length,branches[hero][b].perks.length)
+      branch.forEach((perk,i)=>{
+        assert.equal(perk.learned,i<s.heroes[hero].points[b])
+        assert.equal(perk.active,perk.learned&&perk.ready)
+        assert.ok(perk.title && perk.detail)
+      })
+    })
   }
   for (const link of view.links) {
     assert.ok(link.title && link.detail)
     assert.equal(typeof link.active,'boolean')
     assert.ok(Number.isInteger(link.power))
     if (!link.active) assert.equal(link.power,0)
+    if (link.via) {
+      assert.ok(link.active && [2,3].includes(link.via.length))
+      assert.ok(link.via.every(part=>typeof part==='string' && part.trim().length),link.title)
+    }
+    if (link.redundant) assert.ok(!link.power && !link.material)
   }
   assert.equal(view.base + view.gear + view.links.reduce((n,l)=>n+l.power,0), expected.power,
     routes[route].name+' · '+expected.effects.join(', '))
@@ -57,7 +66,8 @@ function inspect(s,route,heroes=[0,1],pick='iron') {
   return view
 }
 
-const flags = (view,hero,branch)=>view.perks[hero][branch].map(p=>p.active)
+// Keep the original three-rank scenarios independent of later unlocks.
+const flags = (view,hero,branch)=>view.perks[hero][branch].slice(0,3).map(p=>p.active)
 const text = (view,active)=>view.links.filter(l=>l.active===active).map(l=>l.title+' '+l.detail).join(' ')
 
 test('first trip explains the free escort even before Neri joins',()=>{
@@ -182,9 +192,123 @@ test('every recipe reconciles with expedition power on every route without rolli
   t.mock.method(Math,'random',()=>assert.fail('Viewing a synergy must never roll'))
   for (const [rid,recipe] of recipes.entries()) {
     const s = team([2,1],[1,2])
-    wear(s,0,rid,95,recipe.tier===3 ? recipe.parent : null)
+    if(recipe.slot!=='supply') assert.ok(partners[rid] && recipes[partners[rid][0]] && partners[rid][1])
+    wear(s,0,rid,95,recipe.tier>=3 ? recipe.parent : null)
     // Firefly Bow, Kiln Plate and Copper Bell supply Mark, Spark, Guard and Ward.
     for (const partner of [9,11,5]) wear(s,1,partner)
     for (const route of routes.keys()) inspect(s,route)
   }
+})
+
+const path = (view,title)=>view.links.find(l=>l.active && l.title===title)?.via
+
+test('show the defensive chain and identify overlapping Ward sources without adding power twice',()=>{
+  const s=team([2,0])
+  wear(s,0,8)
+  wear(s,0,11)
+  wear(s,1,9)
+  wear(s,1,4)
+  wear(s,0,5)
+  const covered=inspect(s,4)
+  assert.ok(covered.perks[0][0][1].redundant)
+  assert.match(covered.perks[0][0][1].detail,/Copper Bell/)
+  assert.deepEqual(path(covered,'Sentinel 2'),['Guard','Sentinel 2','Ward'])
+  assert.deepEqual(path(covered,'Darkness dispelled'),['Sentinel 2','Ward','Darkness blocked'])
+  assert.equal(covered.preview.power,22)
+  wear(s,0,6)
+  const swap=inspect(s,4)
+  assert.equal(swap.perks[0][0][1].redundant,false)
+  assert.equal(swap.preview.power,21)
+  assert.equal(swap.preview.reward.stormglass,2)
+  assert.deepEqual(path(swap,'Magpie Pin'),['Firefly Bow','Mark','Magpie Pin'])
+})
+
+test('specialists trace Mend, Thorns, counter and full Echo through the actual traveling party',()=>{
+  const s=team([5,0],[0,5])
+  wear(s,0,34)
+  wear(s,1,32)
+  const together=inspect(s,16)
+  assert.deepEqual(path(together,'Mend'),['Spark','Wickmage 4','Mend'])
+  assert.deepEqual(path(together,'Sentinel 4'),['Mend','Sentinel 4','Thorns'])
+  assert.deepEqual(path(together,'Counter'),['Thorns','Guard','Counter'])
+  assert.deepEqual(path(together,'Sentinel 5'),['Ward','Sentinel 5','Echo'])
+  assert.deepEqual(path(together,'Echo'),['Mend','Wickmage 5','Echo'])
+  assert.equal(together.links.filter(l=>['Mend','Echo','Counter'].includes(l.title)).reduce((n,l)=>n+l.power,0),7)
+  assert.ok(together.perks[1][1][4].active)
+  const solo=inspect(s,13,[0])
+  assert.ok(solo.sources.Echo)
+  assert.equal(path(solo,'Echo'),undefined)
+  assert.equal(solo.perks[0][0][3].active,false)
+  assert.match(text(solo,false),/Mend/)
+})
+
+test('equipment covers a mixed party’s spell sources even with untrained fourth and fifth ranks',()=>{
+  const s=team([2,3],[3,2])
+  for(const id of [31,34,36])wear(s,0,id)
+  for(const id of [33,43])wear(s,1,id)
+  const view=inspect(s,13)
+  assert.match(view.sources.Mark,/Briar Wand.*Wickmage/)
+  assert.match(view.sources.Mend,/Briar Wand/)
+  assert.match(view.sources.Echo,/Mirror Bell/)
+  assert.deepEqual(path(view,'Echo'),['Mend','Echo'])
+  assert.deepEqual(path(view,'Thorns'),['Mend','Thornseed','Thorns'])
+  assert.equal(view.links.filter(l=>['Mend','Echo','Counter'].includes(l.title)).reduce((n,l)=>n+l.power,0),6)
+})
+
+test('Duelist can trigger a counter without Guard and spell order governs Echo',()=>{
+  const s=team([0,5])
+  wear(s,1,33)
+  wear(s,1,43)
+  wear(s,0,39)
+  assert.equal(inspect(s,13).perks[0][1][4].active,false)
+  wear(s,0,31)
+  wear(s,0,37)
+  const beam=inspect(s,13)
+  assert.deepEqual(path(beam,'Moonbeam'),['Blade + Mark','Duelist 5','Moonbeam'])
+  assert.deepEqual(path(beam,'Echo'),['Moonbeam','Echo'])
+  assert.match(beam.links.find(l=>l.title==='Echo').detail,/Asa’s Moonbeam → Neri’s Mend/)
+  wear(s,1,36)
+  const counter=inspect(s,13)
+  assert.deepEqual(path(counter,'Counter'),['Thorns','Duelist 4','Counter'])
+})
+
+test('remembered effects on renamed gear follow the active slot and spell order',()=>{
+  const s=team()
+  const id=wear(s,0,40,80,33)
+  s.items.find(it=>it.id===id).name='Orchard Moon'
+  wear(s,0,44)
+  wear(s,1,41)
+  wear(s,1,43,70,36)
+  const mend=inspect(s,13)
+  assert.match(mend.sources.Mend,/Orchard Moon.*Healing Light/)
+  assert.match(mend.sources.Thorns,/Mark.*Wild Seed/)
+  assert.deepEqual(path(mend,'Mend'),['Guard','Healing Light','Mend'])
+  assert.deepEqual(path(mend,'Thorns'),['Mend','Wild Seed','Thorns'])
+  assert.deepEqual(path(mend,'Echo'),['Mend','Echo'])
+  act(s,{type:'enchant',id,enchant:null})
+  const beam=inspect(s,13)
+  assert.equal(beam.sources.Mend,undefined)
+  assert.equal(beam.sources.Thorns,undefined)
+  assert.deepEqual(path(beam,'Echo'),['Moonbeam','Echo'])
+  assert.match(text(beam,false),/Healing Light/)
+})
+
+test('Scout choices show the selected route materials in place of the default bonuses',()=>{
+  const s=team([0,0],[5,0])
+  wear(s,1,39)
+  wear(s,1,43)
+  const view=inspect(s,13,[0,1],'linen',{scout:'briar',exchange:'dew'})
+  assert.equal(view.perks[1][0][3].active,true)
+  assert.equal(view.perks[1][0][4].active,true)
+  assert.equal(view.preview.reward.linen,undefined)
+  assert.match(view.perks[1][0][2].detail,/Heartbriar/)
+  assert.match(view.perks[1][0][4].detail,/dew/)
+  assert.deepEqual(path(view,'Scout 4'),['Mark','Scout 3','Scout 4'])
+  assert.deepEqual(path(view,'Scout 5'),['Mark','Echo','Scout 5'])
+  wear(s,0,6)
+  const capped=inspect(s,13)
+  assert.equal(capped.preview.reward.moonlace,3)
+  const pin=capped.links.find(l=>l.title==='Magpie Pin')
+  assert.ok(pin.redundant && !pin.via && !pin.material)
+  assert.match(pin.detail,/Scout 3/)
 })

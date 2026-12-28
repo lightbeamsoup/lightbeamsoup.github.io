@@ -1,5 +1,5 @@
-import * as G from "./game.js?v=6";
-import { inspectTrip, examples, partners } from "./synergies.js?v=6";
+import * as G from "./game.js?v=7";
+import { inspectTrip, examples, partners } from "./synergies.js?v=7";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -39,8 +39,50 @@ const esc = (v) =>
 const icon = (key, n = 19) =>
   `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg>`;
 const coin = (n) => `<span class="coin"><i></i>${n}</span>`;
-const sprite = (id, portrait = false) =>
-  `<span class="sprite ${portrait ? "face" : id >= 16 ? "gear stormgear" : "gear"}" style="background-position:${portrait ? (id % 3) * 50 : ((id % 4) * 100) / 3}% ${portrait ? Math.floor(id / 3) * 100 : (Math.floor((id % 16) / 4) * 100) / 3}%"></span>`;
+function sprite(id, portrait = false) {
+  const sheet = portrait
+    ? "face"
+    : id >= 31
+      ? "gear moongear"
+      : id >= 16
+        ? "gear stormgear"
+        : "gear";
+  const cell = portrait
+    ? id
+    : id >= 38
+      ? id - 38 + 8
+      : id >= 31
+        ? id - 31
+        : id % 16;
+  return `<span aria-hidden="true" class="sprite ${sheet}" style="background-position:${portrait ? (id % 3) * 50 : ((cell % 4) * 100) / 3}% ${portrait ? Math.floor(id / 3) * 100 : (Math.floor(cell / 4) * 100) / 3}%"></span>`;
+}
+const matSprite = (k) =>
+  k === "stormglass"
+    ? '<span class="sprite gear stormgear" style="background-position:100% 100%"></span>'
+    : k === "briar" || k === "moonlace"
+      ? `<span class="sprite gear moongear" style="background-position:100% ${k === "briar" ? 100 / 3 : 100}%"></span>`
+      : icon(
+          ["iron", "ashwood", "linen", "herb"].includes(k) ? "Package" : "Gem",
+        );
+const collections = [
+  "",
+  "Village",
+  "Cinderweave",
+  "Stormglass",
+  "Briarheart",
+  "Moonlace",
+];
+const district = (i) => (i >= 13 ? 3 : i >= 9 ? 2 : i >= 5 ? 1 : 0);
+const places = [
+  "The valley",
+  "Stormglass Coast",
+  "Walking Forest",
+  "Mirror Abbey",
+];
+const scenes = ["", "coastView", "forestView", "abbeyView"];
+const regionStart = [0, 5, 9, 13];
+const regionBoss = [4, 8, 12, 16];
+const currentTier = (n) => (n >= 14 ? 5 : n >= 10 ? 4 : n >= 6 ? 3 : 1);
 const item = (id) => s.items.find((it) => it.id === id);
 const title = (it) => esc(it.name || R[it.rid].name);
 const heroOf = (it) =>
@@ -72,6 +114,10 @@ function btn(text, fn, cls = "", disabled = false, aria = "") {
 }
 function toast(t) {
   clearTimeout(timer);
+  toastBox.classList.toggle(
+    "lit",
+    t.includes(" active") || (t.includes("→") && t.includes("power")),
+  );
   toastBox.textContent = t;
   (modal.open ? modal : document.body).append(toastBox);
   toastBox.classList.add("visible");
@@ -133,10 +179,10 @@ async function request(path, body = {}) {
   }
   if (result.state) {
     if (
-      (s.cleared < 6 && result.state.cleared >= 6) ||
+      currentTier(result.state.cleared) !== currentTier(s.cleared) ||
       result.state.cleared < s.cleared
     )
-      tier = result.state.cleared >= 6 ? 3 : 1;
+      tier = currentTier(result.state.cleared);
     // Reset stale drafts before rendering the next day. A same-day focus
     // refresh should leave the displayed trip and its dispatch action in sync.
     if (s.cleared !== result.state.cleared || s.day !== result.state.day) {
@@ -208,11 +254,15 @@ function action(a, after) {
       return;
     }
     if (!token) await request("guest");
-    return request("act", {
+    const before = ["equip", "unequip", "train", "enchant"].includes(a.type)
+      ? skillTrips().map((t) => G.preview(s, t))
+      : null;
+    const message = await request("act", {
       revision,
       requestId: crypto.randomUUID(),
       action: a,
     });
+    return synergyChange(before) || message;
   }, after);
 }
 function load() {
@@ -357,9 +407,9 @@ function banner() {
   let heading = s.closed
     ? "Shop closed"
     : s.cleared === routes.length
-      ? "The beacon shines"
+      ? "Four seals broken"
       : s.cleared >= 5
-        ? "Stormglass Coast"
+        ? places[district(s.cleared)]
         : "The Last Free Shop";
   let text = s.closed
     ? "Dawn is at 00:00 UTC. Next opening · " + when(s.dawn) + "."
@@ -373,9 +423,17 @@ function banner() {
         "Choose Storm or Harbor at the forge. The Drowned Steps lie beyond the quay, veiled in rain.",
         "The ferry sails again. Gather supplies at the market and find the missing fleet.",
         "Send both heroes through the storm to relight Crown Lighthouse.",
-        "The second seal is broken. The ships are home, and the Walking Forest stirs beyond the hills.",
+        "The trees have moved overnight. Follow the Rootway to find Heartbriar and unlock seven new patterns.",
+        "Brew a little forest magic. Try a Briar Wand and Thornseed on the way to Fern Falls.",
+        "Bring Guard to turn Thorns into a counterattack. A path through the maze awaits.",
+        "The forest queen sleeps beyond the thorns. Send both heroes to Heartwood Throne.",
+        "A silver road leads to Mirror Abbey. Find Moonlace to weave spells into your gear.",
+        "The first spell rings twice with a Mirror Bell. Take it to the Rain Cloister.",
+        "Even the still water sings. Follow the voices to the choir.",
+        "The king’s reflection bars the abbey doors. Send both heroes to shatter the fourth seal.",
+        "Every mirror shows a village you freed. Beyond the abbey, the Sky Foundry stirs.",
       ][s.cleared];
-  return `<div class="banner ${s.cleared >= 5 ? "coast" : ""} ${s.closed ? "night" : ""}"><div class="wrap">
+  return `<div class="banner ${s.cleared >= 5 ? "coast " + scenes[district(s.cleared)] : ""} ${s.closed ? "night" : ""}"><div class="wrap">
     <div class="eyebrow">${icon(s.closed ? "Moon" : "Sun", 20)} Day ${s.day}<b>✦</b> ${s.closed ? "Night" : "Morning"}<i></i></div>
     <h1>${heading}</h1><p>${text}</p>
     <div class="heroActions">${btn(icon(s.closed ? "BookOpen" : "Swords", 20) + (s.closed ? "View dispatch" : !s.cleared ? "First expedition" : "Plan expedition") + icon("ChevronRight", 17), () => (s.closed ? dispatch() : !s.cleared ? tutorial() : go(4)), "gold")}
@@ -509,7 +567,7 @@ function market(back) {
       Object.entries(M)
         .map(([key, label], i) =>
           row(
-            key === "stormglass" ? sprite(31) : icon(i < 4 ? "Package" : "Gem"),
+            matSprite(key),
             "<strong>" + label + " × " + quantity(key) + "</strong>",
             G.prices[key] &&
               s.cleared >= ({ dew: 3, copper: 7, thread: 7 }[key] || 0)
@@ -532,11 +590,12 @@ function market(back) {
   );
 }
 // Each child links to a persistent recipe ID. A name is never a key.
-const targets = (rid) => R.flatMap((r, i) => (r.parent === rid ? [i] : []));
+const targets = (rid) =>
+  R.flatMap((r, i) => (r.parents.includes(rid) ? [i] : []));
 const precursor = (rid) => R[rid].parent;
 const owned = (rid) => s.items.filter((it) => it.rid === rid);
 const eligible = (rid) => owned(rid).filter((it) => !listed(it));
-const threshold = (r) => [0, 0, 2, 6][r.tier];
+const threshold = (r) => r.unlock;
 const unlocked = (r) => s.cleared >= threshold(r);
 const forgeLock = (r) =>
   !unlocked(r)
@@ -554,7 +613,7 @@ function pathTip(rid) {
   if (next.length) return "Reforge → " + R[next[0]].name;
   const source = precursor(rid);
   if (source == null) return "Single use · Cannot reforge";
-  return R[rid].path + " · From " + R[source].name;
+  return "From " + R[source].name + " · " + inherited(source).name;
 }
 function forgeTabs() {
   return (
@@ -563,6 +622,8 @@ function forgeTabs() {
       "I · Village",
       "II · Cinderweave",
       "III · Stormglass",
+      "IV · Briarheart",
+      "V · Moonlace",
       icon("Anvil", 17) + " Reforge",
     ]
       .map((label, i) =>
@@ -580,11 +641,12 @@ function forgeTabs() {
   );
 }
 function reforgeList() {
-  const groups = [1, 2];
-  if (s.cleared >= 5) groups.reverse();
+  const groups = [1, 2, 3, 4];
+  const latest = Math.max(1, currentTier(s.cleared) - 1);
+  groups.sort((a, b) => Math.abs(a - latest) - Math.abs(b - latest));
   return (
     note(
-      "Choose a piece to keep its name, wearer and story. Reforging uses one less material. Tier III can also inherit an enchantment.",
+      "Choose a piece to keep its name, wearer and story. Reforging uses one less material. From Tier III on, keep one inherited enchantment active.",
     ) +
     groups
       .map((t) => {
@@ -595,9 +657,7 @@ function reforgeList() {
           (a, b) => Number(!!eligible(b).length) - Number(!!eligible(a).length),
         );
         return (
-          section(
-            t === 1 ? "Village → Cinderweave" : "Cinderweave → Stormglass",
-          ) +
+          section(collections[t] + " → " + collections[t + 1]) +
           '<div class="grid">' +
           selected
             .map((source) => {
@@ -638,12 +698,13 @@ function sourceCard(it, target, fn) {
   );
 }
 function pickSource(target, opts = {}, order = null, hero = null) {
-  const source = precursor(target),
-    items = owned(source),
+  const sources = R[target].parents,
+    names = sources.map((id) => R[id].name).join(" or "),
+    items = sources.flatMap(owned),
     r = R[target];
   const lock = forgeLock(r);
   show(
-    "Reforge " + R[source].name,
+    "Reforge " + (sources.length > 1 ? r.name : names),
     () =>
       `<div class="intro">${sprite(target)}<div><h3>${r.name}</h3>${note(r.effect)}</div></div>` +
       note(
@@ -652,7 +713,7 @@ function pickSource(target, opts = {}, order = null, hero = null) {
       (lock ? note(lock + " to reforge.") : "") +
       (items.length
         ? "<h4>Choose your piece</h4>"
-        : note("Missing item · " + R[source].name)) +
+        : note("Missing item · " + names)) +
       items
         .map((it) =>
           sourceCard(it, target, () =>
@@ -661,7 +722,11 @@ function pickSource(target, opts = {}, order = null, hero = null) {
         )
         .join("") +
       (!items.length
-        ? btn("Craft " + R[source].name, () => craft(source), "soft", s.closed)
+        ? sources
+            .map((id) =>
+              btn("Craft " + R[id].name, () => craft(id), "soft", s.closed),
+            )
+            .join("")
         : "") +
       btn(
         "Craft new " + r.name,
@@ -678,7 +743,7 @@ function pickSource(target, opts = {}, order = null, hero = null) {
 }
 function pathControl(rid, plan, opts, order, hero, update) {
   const r = R[rid],
-    previous = r.parent;
+    previous = (opts.from && item(opts.from)?.rid) ?? r.parent;
   if (previous == null) return "";
   const source = opts.from && item(opts.from);
   const choose = () =>
@@ -688,9 +753,9 @@ function pathControl(rid, plan, opts, order, hero, update) {
       order,
       hero,
     );
-  const pick = eligible(previous);
+  const pick = r.parents.flatMap(eligible);
   const start = () =>
-    pick.length === 1 && owned(previous).length === 1
+    pick.length === 1 && r.parents.flatMap(owned).length === 1
       ? update({ from: pick[0].id, name: undefined, enchant: undefined })
       : choose();
   const buttons = row(
@@ -714,9 +779,11 @@ function pathControl(rid, plan, opts, order, hero, update) {
       buttons +
       note(
         "Creates a separate item. Reforge from " +
-          R[previous].name +
-          (r.tier === 3
-            ? " to inherit " + inherited(previous).name + "."
+          r.parents.map((id) => R[id].name).join(" or ") +
+          (r.tier >= 3
+            ? " to inherit " +
+              r.parents.map((id) => inherited(id).name).join(" or ") +
+              "."
             : " to save one material and keep its story."),
       )
     );
@@ -728,10 +795,10 @@ function pathControl(rid, plan, opts, order, hero, update) {
     buttons +
     `<div class="sourceBox">
     <div class="intro">${sprite(previous)}<div><b>${title(source)} · #${source.id}</b>
-    <small>${source.name ? R[previous].name + " · " : ""}Q${source.q} · ${r.tier === 3 ? G.formWins(source) + " wins in this form" : source.wins + " wins"}${worn ? " · " + worn.name : ""}</small></div>
+    <small>${source.name ? R[previous].name + " · " : ""}Q${source.q} · ${r.tier >= 3 ? G.formWins(source) + " wins in this form" : source.wins + " wins"}${worn ? " · " + worn.name : ""}</small></div>
     ${pick.length > 1 ? btn("Change", choose, "text") : ""}</div>
     <strong>Minimum Q${plan.floor} · Save 1 ${M[saved]}</strong>
-    ${note(r.tier === 3 ? "Keeps its name, history and wearer. Protects 80% of quality, rounded, plus 1 per win in this form (up to 5)." : "The new ability replaces the old one. Each win protects 2 extra quality, up to 10.")}
+    ${note(r.tier >= 3 ? "Keeps its name, history and wearer. Protects 80% of quality, rounded, plus 1 per win in this form (up to 5)." : "The new ability replaces the old one. Each win protects 2 extra quality, up to 10.")}
   </div>`
   );
 }
@@ -745,7 +812,7 @@ function futureControl(rid, back) {
       "small soft",
     );
   return `<div class="future">${sprite(ids[0])}<div><b>Reforge later → ${R[ids[0]].name}</b>
-    <small>${s.cleared < 2 ? "Unlock at Toll Bridge. " : ""}Keep its story, even without a custom name.</small></div></div>`;
+    <small>${!unlocked(R[ids[0]]) ? forgeLock(R[ids[0]]) + ". " : ""}Keep its story, even without a custom name.</small></div></div>`;
 }
 function reforgeLink(it) {
   const ids = targets(it.rid);
@@ -776,6 +843,8 @@ function forge() {
     "Village gear can be reforged after Toll Bridge. Names are optional.",
     "Craft a new piece or reforge Village gear. Equipped items stay equipped.",
     "Choose a path. Reforged pieces can carry one enchantment. New pieces start with an empty slot.",
+    "Reforge either Storm or Harbor gear. Choose one of its memories to carry. Try Mend with Thornseed and Guard.",
+    "Each reforged piece remembers every enchantment it learned. Choose one to keep active. Mirror Bell echoes the first spell.",
   ];
   const recipes = R.map((r, id) => id).filter((id) => R[id].tier === tier);
   const first = R[recipes[0]];
@@ -791,15 +860,16 @@ function forge() {
           quantity(k) ||
           i < 4 ||
           (s.cleared >= 2 && i < 7) ||
-          s.cleared >= 5 ||
-          tier === 3,
+          (i < 10 && (s.cleared >= 5 || tier >= 3)) ||
+          (k === "briar" && (s.cleared >= 9 || tier >= 4)) ||
+          (k === "moonlace" && (s.cleared >= 13 || tier >= 5)),
       )
       .map(([k, label]) => `<span>${label} <b>${quantity(k)}</b></span>`)
       .join(
         "",
       )}${btn(icon("ShoppingBasket") + " Materials", () => market(), "small")}</div>` +
     forgeTabs() +
-    (tier === 4
+    (tier === 6
       ? reforgeList()
       : note(
           !unlocked(first)
@@ -814,7 +884,7 @@ function forge() {
                 const r = R[rid];
                 return btn(
                   sprite(rid) +
-                    `<span><b>${r.name}</b><small>${materials(r.cost)}</small><small class="pathTip">${pathTip(rid)}</small></span>` +
+                    `<span><b>${r.name}</b><small>${materials(r.cost)}</small>${r.tier >= 4 ? `<small>${r.effect}</small>` : ""}<small class="pathTip">${pathTip(rid)}</small></span>` +
                     icon(!unlocked(r) ? "Lock" : "ChevronRight", 17),
                   () => craft(rid),
                   "tile recipe",
@@ -893,6 +963,7 @@ function showPower(rid, opts, ctx, full = false) {
   const effectList = (p) => p.effects?.join(" · ") || "No additional effects";
   return `<div class="forecast"><b>${span(low.power, high.power)} / ${low.target} power</b> ${span(low.chance, high.chance)}% success
     <small>${low.weather === high.weather ? low.weather : low.weather + " or " + high.weather} · Now ${before.power} power (${before.chance}%)</small>
+    ${full && low.highlights?.length ? featured({ ...low.highlights[0], title: low.highlights[0].name }, "At Q" + G.quote(s, rid, opts).min) : ""}
     ${full ? `<details><summary>Compare effects</summary>${note("Now · " + esc(effectList(before)))}${note("After · " + esc(effectList(low)))}${effectList(low) !== effectList(high) ? note("Best roll · " + esc(effectList(high))) : ""}</details>` : ""}</div>`;
 }
 function compareBranches(
@@ -1004,7 +1075,7 @@ function enchantOptions(known, selected, change, active = true) {
     .join("");
 }
 function enchantPanel(it, active) {
-  if (R[it.rid].tier !== 3 || R[it.rid].slot === "supply") return "";
+  if (R[it.rid].tier < 3 || R[it.rid].slot === "supply") return "";
   const change = (enchant) =>
     action({ type: "enchant", id: it.id, enchant }, () => detail(item(it.id)));
   return (
@@ -1021,7 +1092,7 @@ function enchantPanel(it, active) {
 function coastForecast(rid, plan) {
   const r = R[rid];
   const chance = (n) => Number(n.toFixed(2)) + "%";
-  return `<div class="intro">${sprite(rid)}<div><h3>${r.name}</h3><small>${r.path || "Coastal"} · ${r.slot} · Base Q${plan.nominal}</small>
+  return `<div class="intro">${sprite(rid)}<div><h3>${r.name}</h3><small>${r.path || collections[r.tier]} · ${r.slot} · Base Q${plan.nominal}</small>
     <div class="tags">${r.power ? tag("+" + span(power({ rid, q: plan.min }), power({ rid, q: plan.max })) + " power") : ""}${coin(span(price(s, { rid, q: plan.min }), price(s, { rid, q: plan.max })))}</div></div></div>${note(r.effect)}
     <details class="odds tide"><summary><span>Quality ${span(plan.min, plan.max)}</span> · Luck ${plan.luck}<small>${chance(plan.crit - plan.perfect)} critical · ${plan.fail}% failure · ${chance(plan.perfect)} perfect</small></summary>
     ${note("Normal · " + chance(100 - plan.crit - plan.fail) + " at Q" + span(plan.normalMin, plan.normalMax))}
@@ -1152,7 +1223,7 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
       (precursor(rid) != null
         ? pathControl(rid, q, opts, order, hero, update)
         : "") +
-      (r.tier === 3 ? coastForecast(rid, q) : forecast(rid, q)) +
+      (r.tier >= 3 ? coastForecast(rid, q) : forecast(rid, q)) +
       futureControl(rid, () => update({})) +
       (q.loss
         ? '<div class="risk"><b>Q' +
@@ -1197,7 +1268,7 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
           )
         : "") +
       (q.refund ? note("Specialty returns 1 " + M[q.refund]) : "") +
-      (r.tier === 3 && s.cleared >= 5
+      (r.tier >= 3 && s.cleared >= 5
         ? "<h4>Party preview · both heroes</h4>" +
           comparisonOptions(ctx) +
           showPower(rid, opts, ctx, true)
@@ -1268,7 +1339,7 @@ function detail(it, hero = null) {
       (active
         ? `<div class="stack">
     ${s.orders.map((o, i) => (!o.done && matches(it, o) ? btn("Sell to " + o.buyer + " " + coin(price(s, it, 140)), () => sell(it, i)) : "")).join("")}
-    ${listed(it) ? btn("Take off shelf", () => action({ type: "shelf", id, rate: 0 }, () => detail(item(id)))) : s.heroes.map((h, i) => btn(owner === h ? "Unequip from " + h.name : (h.gear[slot] ? "Swap onto " : "Equip ") + h.name, () => action(owner === h ? { type: "unequip", hero: i, slot } : { type: "equip", hero: i, id }, () => go(3)), hero === i ? "" : "soft")).join("")}
+    ${listed(it) ? btn("Take off shelf", () => action({ type: "shelf", id, rate: 0 }, () => detail(item(id)))) : s.heroes.map((h, i) => equipmentOption(it, i, hero, owner)).join("")}
     ${
       stock(it)
         ? row(
@@ -1618,7 +1689,7 @@ const tripFor = (i) =>
     heroes: [i],
   };
 const resting = (t) => s.closed && !s.trips.includes(t);
-const freePoints = (h) => level(h.xp) - h.points[0] - h.points[1];
+const freePoints = (h) => level(h.xp, s.cleared) - h.points[0] - h.points[1];
 const who = (t) => t.heroes.map((i) => s.heroes[i].name).join(" & ");
 const itinerary = (t) =>
   (resting(t) ? "Resting · Preview · " : "") +
@@ -1663,37 +1734,240 @@ function traitTags(view) {
     "</span>"
   );
 }
+// The icon trail explains a resolved bonus. Never use it to calculate power.
+function synergyNode(label, index) {
+  const rid = R.findIndex((r) => r.name === label);
+  const effect = examples.find((e) => e.name === label);
+  const hero = /^(Sentinel|Duelist) /.test(label)
+    ? 0
+    : /^(Scout|Wickmage) /.test(label)
+      ? 1
+      : null;
+  const glyph =
+    effect?.icon ||
+    {
+      Counter: "Swords",
+      Ignition: "Flame",
+      "Darkness blocked": "ShieldCheck",
+      Solo: "UserRound",
+    }[label] ||
+    "Sparkles";
+  const image =
+    rid >= 0
+      ? sprite(rid)
+      : hero != null
+        ? sprite(hero, true)
+        : icon(glyph, 18);
+  return `<span class="rune ${effect?.name || ""}" style="--step:${index}"><span>${image}</span>${esc(label)}</span>`;
+}
+function powerLabel(l) {
+  return l.power
+    ? bonusText(l.power) + " power"
+    : l.material
+      ? "+1 " + M[l.material]
+      : l.redundant
+        ? "Covered"
+        : ["Darkness dispelled", "Darkness blocked"].includes(l.title)
+          ? "4 saved"
+          : "Active";
+}
+function trail(link) {
+  if (!link.via?.length) return "";
+  return `<span class="chain ${link.redundant ? "covered" : ""}">${link.via.map(synergyNode).join('<span class="flow">' + icon("ArrowRight", 15) + "</span>")}</span>`;
+}
+function activeChains(view) {
+  const priority = [
+    "Darkness dispelled",
+    "Echo",
+    "Counter",
+    "Ignition",
+    "Mend",
+    "Moonbeam",
+  ];
+  const score = (l) =>
+    priority.includes(l.title)
+      ? 100 - priority.indexOf(l.title)
+      : l.material
+        ? 80
+        : (l.power ?? 0);
+  return view.links
+    .filter((l) => l.active && l.via?.length && !l.redundant)
+    .sort((a, b) => score(b) - score(a));
+}
+function featured(link, heading) {
+  return `<span class="featured"><span class="signal">${icon("CircleCheck", 15)} ${esc(heading)}${link.name && link.via.length >= 3 ? " · " + esc(link.name) : ""}<strong>${esc(powerLabel(link))}</strong></span>${trail(link.name ? { ...link, via: link.via.length >= 3 ? link.via : [...link.via, link.name] } : link)}</span>`;
+}
 function tripSummary(t, compact = false) {
   const view = inspectTrip(s, t),
     p = view.preview;
-  const highlight =
-    view.links.find((l) => l.power < 0) ||
-    view.links.find(
-      (l) => l.power && !["Orchard escort", "Preparation"].includes(l.title),
-    ) ||
-    view.links.find((l) => l.active && l.material) ||
-    view.links.find((l) => !l.active);
-  const hasTraits = Object.keys(view.sources).length;
-  const first = highlight
-    ? highlight.title +
-      (highlight.power
-        ? " " + bonusText(highlight.power) + " power"
-        : highlight.material
-          ? " +1 " + M[highlight.material]
-          : "") +
-      " · " +
-      highlight.detail
-    : hasTraits
-      ? "See what grants each effect and which skills use it."
-      : "See how equipment and skills work together.";
+  const chains = activeChains(view);
+  const penalty = view.links.find((l) => l.power < 0);
+  const hint = penalty || view.links.find((l) => !l.active);
+  const active = chains.length > 0;
   return btn(
-    `<span class="linkHead">${icon("Sparkles", 17)} ${compact ? "See synergies" : "Party synergies"} ${icon("ChevronRight", 17)}</span>
+    `<span class="linkHead">${icon("Sparkles", 17)} ${compact ? "See synergies" : "Party synergies"}${active ? `<span class="linkCount">${chains.length} active</span>` : ""} ${icon("ChevronRight", 17)}</span>
     ${compact ? "" : `<span class="routeName">${itinerary(t)}</span><span class="linkOdds">${p.power} / ${p.target} power · ${p.error ? "Unavailable" : p.chance + "% success"}</span>`}
-    ${hasTraits ? traitTags(view) : ""}<small>${esc(first)}</small>`,
+    ${active ? featured(chains[0], chains[0].title) : ""}
+    ${Object.keys(view.sources).length ? traitTags(view) : ""}
+    ${penalty || !active ? `<small>${hint ? esc(hint.title + " · " + hint.detail) : "See how gear and training work together."}</small>` : ""}`,
     () => synergies(t),
     "tripSummary" + (compact ? " mini" : ""),
   );
 }
+function reportHighlights() {
+  const highlights = s.highlights || [];
+  if (!highlights.length) return "";
+  return (
+    '<div class="tripRecap">' +
+    highlights
+      .map((l) => featured({ ...l, title: l.name }, routes[l.route].name))
+      .join("") +
+    "</div>"
+  );
+}
+function gearForecast(it, hero) {
+  const h = s.heroes[hero],
+    slot = R[it.rid].slot,
+    remove = h.gear[slot] === it.id;
+  const trial = {
+    ...s,
+    heroes: s.heroes.map((x, i) => ({
+      ...x,
+      gear: {
+        ...x.gear,
+        [slot]:
+          i === hero && !remove
+            ? it.id
+            : x.gear[slot] === it.id
+              ? null
+              : x.gear[slot],
+      },
+    })),
+  };
+  return skillTrips()
+    .filter((t) =>
+      t.heroes.some((i) => i === hero || s.heroes[i].gear[slot] === it.id),
+    )
+    .map((t) => {
+      const before = G.preview(s, t),
+        after = G.preview(trial, t);
+      const reward = (b) =>
+        b.reason +
+        " (" +
+        (b.power ? bonusText(b.power) + " power" : "+1 " + M[b.material]) +
+        ")";
+      const gains = after.bonuses
+        .filter(
+          (x) =>
+            !before.bonuses.some(
+              (y) =>
+                y.reason === x.reason &&
+                y.power === x.power &&
+                y.material === x.material,
+            ),
+        )
+        .map(reward);
+      const lost = before.bonuses
+        .filter(
+          (x) =>
+            !after.bonuses.some(
+              (y) =>
+                y.reason === x.reason &&
+                y.power === x.power &&
+                y.material === x.material,
+            ),
+        )
+        .map(reward);
+      const traitChanges = Object.keys(after.traits)
+        .filter((k) => after.traits[k] !== before.traits[k])
+        .map((k) => (after.traits[k] ? "+" : "−") + k);
+      const changes = [
+        ...traitChanges,
+        ...gains.map((k) => "Gain " + k),
+        ...lost.map((k) => "Lose " + k),
+      ];
+      const odds =
+        before.chance !== after.chance && !after.error
+          ? " · " + before.chance + "% → " + after.chance + "%"
+          : "";
+      const powerChange = before.power + " → " + after.power + " power";
+      return `<small>${esc(itinerary(t))} · ${powerChange}${odds}${changes.length ? "<br>" + esc(changes.join(" · ")) : ""}</small>`;
+    })
+    .join("");
+}
+function equipmentOption(it, i, hero, owner) {
+  const h = s.heroes[i],
+    slot = R[it.rid].slot;
+  const label =
+    (owner === h ? "Unequip from " : h.gear[slot] ? "Swap onto " : "Equip ") +
+    h.name;
+  return btn(
+    `<b>${label}</b>${gearForecast(it, i)}`,
+    () =>
+      action(
+        owner === h
+          ? { type: "unequip", hero: i, slot }
+          : { type: "equip", hero: i, id: it.id },
+        () => go(3),
+      ),
+    "equipForecast " + (hero === i ? "" : "soft"),
+    false,
+    label,
+  );
+}
+function synergyChange(before) {
+  if (!before) return "";
+  const after = skillTrips().map((t) => G.preview(s, t));
+  const changes = [];
+  after.forEach((p, i) => {
+    const prev = before[i];
+    if (!prev || p.plan.route !== prev.plan.route) return;
+    const changed = p.bonuses.filter(
+      (x) =>
+        !prev.bonuses.some(
+          (y) =>
+            y.reason === x.reason &&
+            y.power === x.power &&
+            y.material === x.material,
+        ),
+    );
+    const traits = Object.keys(p.traits).filter(
+      (k) => p.traits[k] && !prev.traits[k],
+    );
+    if (traits.length) changes.push(traits.join(" + ") + " active");
+    if (changed.length)
+      changes.push(
+        changed[0].reason +
+          " " +
+          (changed[0].power
+            ? bonusText(changed[0].power)
+            : "+1 " + M[changed[0].material]),
+      );
+    if (p.power !== prev.power)
+      changes.push(prev.power + " → " + p.power + " power");
+  });
+  return changes.slice(0, 3).join(" · ");
+}
+function synergyBrowser(view) {
+  const chains = activeChains(view);
+  if (!chains.length) return "";
+  let index = 0;
+  const card = () => {
+    const entry = chains[index];
+    return featured(entry, entry.title) + note(esc(entry.detail));
+  };
+  const cycle = (step) => {
+    index = (index + step + chains.length) % chains.length;
+    modal.querySelector(".chainBrowser .reading").innerHTML = card();
+    modal.querySelector(".chainBrowser .position").textContent =
+      index + 1 + " / " + chains.length;
+  };
+  return `<section class="chainBrowser">
+    <div class="browseHead"><b>${icon("Sparkles", 17)} Active ${chains.length > 1 ? "synergies" : "synergy"}</b>
+    ${chains.length > 1 ? btn(icon("ArrowLeft", 15), () => cycle(-1), "circle soft", false, "Previous synergy") + `<span class="position">1 / ${chains.length}</span>` + btn(icon("ArrowRight", 15), () => cycle(1), "circle soft", false, "Next synergy") : ""}
+    </div><div class="reading" aria-live="polite" aria-atomic="true">${card()}</div></section>`;
+}
+
 function examplesList() {
   return (
     '<div class="examplesList">' +
@@ -1709,21 +1983,15 @@ function examplesList() {
   );
 }
 function contribution(l) {
-  const label = l.power
-    ? bonusText(l.power) + " power"
-    : l.material
-      ? "+1 " + M[l.material]
-      : l.active
-        ? "Active"
-        : "";
-  return `<article class="contribution ${l.active ? (l.power < 0 ? "penalty" : "live") : "waiting"}">
-    <div>${icon(l.active ? (l.power < 0 ? "Moon" : "CircleCheck") : "Info", 16)} <b>${esc(l.title)}</b><strong>${label}</strong></div>
-    <small>${esc(l.detail)}</small></article>`;
+  const visual = l.active && l.via?.length;
+  return `<article class="contribution ${l.active ? (l.redundant ? "waiting" : l.power < 0 ? "penalty" : "live") : "waiting"}">
+    <div>${icon(l.active ? (l.power < 0 ? "Moon" : l.redundant ? "Info" : "CircleCheck") : "Info", 16)} <b>${esc(l.title)}</b><strong>${l.active ? powerLabel(l) : ""}</strong></div>
+    ${visual ? trail(l) : ""}<small>${esc(l.detail)}</small></article>`;
 }
 function tripMath(t, view) {
   const { preview: p, base, gear } = view;
   const net = p.power - base - gear;
-  return `<div class="tripMath ${t.route >= 5 ? "coastal" : ""}">
+  return `<div class="tripMath ${t.route >= 5 ? "coastal " + scenes[district(t.route)] : ""}">
       <div class="forecastTitle">${icon(p.weather === "Rain" ? "Cloud" : "Sun", 19)} <b>${routes[t.route].name}</b> · ${p.weather}</div>
       <div class="crew">${who(t)} · ${p.error ? "Unavailable" : p.chance + "% success"} · Target ${p.target}</div>
       <div class="equation">${[
@@ -1781,12 +2049,25 @@ function synergies(t = skillTrips()[0]) {
         ? note(who(t) + " · Resting today. These effects are a preview only.")
         : "") +
       tripMath(t, view) +
+      synergyBrowser(view) +
       note(
         "Each hero starts with 2 power. Gear includes quality bonuses. " +
           (solo && s.heroes.length > 1
             ? "Only " + who(t) + "’s gear and skills count on this solo trip."
             : "Travel together to share effects like Guard and Spark. Split up and each hero uses only their own gear and skills."),
       ) +
+      (p.spells.length
+        ? '<div class="spellOrder"><b>' +
+          icon("WandSparkles", 16) +
+          " Spell order</b>" +
+          p.spells
+            .map(
+              (spell, i) =>
+                `<span>${i + 1} · ${s.heroes[spell.hero].name} · ${spell.name} +${spell.power} ${!i && p.traits.Echo ? "✦ Echo +" + p.bonuses.find((b) => b.reason === "Echo")?.power : ""}</span>`,
+            )
+            .join("") +
+          "</div>"
+        : "") +
       (sourceList
         ? "<h4>Where effects come from</h4>" +
           '<div class="sources">' +
@@ -1794,7 +2075,7 @@ function synergies(t = skillTrips()[0]) {
           "</div>"
         : "") +
       (live.length
-        ? "<h4>On this expedition</h4>" +
+        ? "<h4>All expedition effects</h4>" +
           '<div class="contributions">' +
           live.map(contribution).join("") +
           "</div>"
@@ -1807,7 +2088,7 @@ function synergies(t = skillTrips()[0]) {
         : "") +
       (t.route >= 5
         ? note(
-            "On the coast, each named bonus applies once per party. Extra materials are limited to one of each kind.",
+            "From Signal Quay onward, each named effect applies once per party. Gain at most one extra unit of each material.",
           )
         : "") +
       (!p.error && p.retry
@@ -1836,12 +2117,22 @@ function synergies(t = skillTrips()[0]) {
   );
 }
 function pointSummary(h) {
-  const n = level(h.xp),
+  const n = level(h.xp, s.cleared),
     next = G.levels[n],
-    left = freePoints(h);
+    left = freePoints(h),
+    gate = G.levelGates[n];
+  const needed = next ? Math.max(0, next - h.xp) : 0;
+  const goal = !next
+    ? "All five points earned"
+    : [
+        needed ? needed + " more for " + next + " XP" : "XP ready",
+        s.cleared < gate ? "Clear " + routes[gate - 1].name : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
   return `<div class="pointSummary"><div><b>Level ${n}</b><span>${left} ${left === 1 ? "point" : "points"} available</span></div>
-    <progress aria-label="${h.name} experience" value="${h.xp}" max="${next || h.xp}"></progress>
-    <small>${h.xp} XP · ${next ? next - h.xp + " more for a point at " + next + " XP" : "All three points earned"}</small></div>`;
+    <progress aria-label="${h.name} experience" value="${Math.min(h.xp, next ?? h.xp)}" max="${next || h.xp}"></progress>
+    <small>${h.xp} XP · ${goal}</small></div>`;
 }
 function branchSummary(h, i) {
   return (
@@ -1920,8 +2211,11 @@ function previewPoint(hero, branch, t, view) {
     changes.push(p.power + " → " + after.power + " power");
   if (!p.error && after.chance !== p.chance)
     changes.push(p.chance + "% → " + after.chance + "% success");
-  for (const [k, value] of Object.entries(after.reward)) {
-    const n = value - (p.reward[k] || 0);
+  for (const k of new Set([
+    ...Object.keys(after.reward),
+    ...Object.keys(p.reward),
+  ])) {
+    const n = (after.reward[k] || 0) - (p.reward[k] || 0);
     if (n) changes.push(bonusText(n) + " " + M[k] + " on clear");
   }
   if (after.tonic !== p.tonic)
@@ -1930,7 +2224,7 @@ function previewPoint(hero, branch, t, view) {
     changes.push(
       after.clearwater ? "Uses Clearwater Tea" : "Saves Clearwater Tea",
     );
-  for (const key of ["Mark", "Ward"])
+  for (const key of Object.keys(after.traits))
     if (after.traits[key] && !p.traits[key]) changes.push("Grants " + key);
   return changes.join(" · ") || "No change on this trip";
 }
@@ -1963,20 +2257,32 @@ function train(hero) {
       next = view.perks[hero][i][count];
     const ready = left > 0 && next && !s.closed;
     return `<article class="tree ${b.name}"><div class="treeHead">
-        ${icon(branchIcon[hero][i], 21)}<h3>${b.name}</h3><b>${count}/3</b>
+        ${icon(branchIcon[hero][i], 21)}<h3>${b.name}</h3><b>${count}/5</b>
         ${btn("−", () => adjust(i, -1), "circle", !count || s.closed, "Refund " + b.name)}
         ${btn("+", () => adjust(i, 1), "circle", !ready, "Train " + b.name)}</div>
         ${view.perks[hero][i]
           .map((perk, index) => {
             const up = index === count;
             const state = perk.active
-              ? "Active"
+              ? perk.redundant
+                ? "Covered"
+                : "Active"
               : perk.learned
                 ? "Inactive"
                 : up
                   ? "Next"
                   : "Locked";
-            const hint = perk.learned || up ? perk.detail : "";
+            const gate = G.levelGates[index];
+            const hint =
+              !perk.learned && s.cleared < gate
+                ? "Requires " +
+                  G.levels[index] +
+                  " XP and " +
+                  routes[gate - 1].name +
+                  " cleared."
+                : perk.learned || up
+                  ? perk.detail
+                  : "";
             return `<div class="perk ${state}"><span>${index + 1}</span>
             <div><div class="perkHead"><b>${perk.title}</b><strong>${state}</strong></div>
             ${hint ? `<small>${esc(hint)}</small>` : ""}</div></div>`;
@@ -1991,12 +2297,12 @@ function train(hero) {
       skillTabs(h.name, t) +
       `<div class="trainingHero">${sprite(hero, true)}${pointSummary(h)}</div>` +
       note(
-        "Earn 2 XP per clear or 1 per setback. Gain one point at 4, 10 and 18 XP. Spend all three on one branch or split them.",
+        "Earn 2 XP per clear or 1 per setback. Gain points at 4, 10 and 18 XP. Point 4 needs 22 XP and Crown Lighthouse. Point 5 needs 30 XP and Heartwood Throne.",
       ) +
       note(
         s.closed
           ? "Your shop is closed. Move points freely after dawn."
-          : "Use + to learn and − to refund, free of charge. Changes save immediately. Active perks work on this trip. Inactive perks need a different setup.",
+          : "Use + to learn and − to refund, free of charge. Changes save immediately. Active perks work on this trip. Covered means another source already supplies the effect.",
       ) +
       btn(
         `<span>${itinerary(t)}<small>${p.power} / ${p.target} power · ${p.error ? "Unavailable" : p.chance + "% success"}</small></span>${icon("ChevronRight", 17)}`,
@@ -2044,7 +2350,15 @@ function rewards(trip, explain = false) {
     (explain
       ? tripSummary(trip, true)
       : p.effects.length
-        ? '<div class="tags">' + p.effects.map(tag).join("") + "</div>"
+        ? (p.highlights?.length
+            ? featured(
+                { ...p.highlights[0], title: p.highlights[0].name },
+                "Party synergy",
+              )
+            : "") +
+          '<div class="tags">' +
+          p.effects.map(tag).join("") +
+          "</div>"
         : "") +
     note("Clear · " + materials(p.reward)) +
     (p.error ? note(p.error) : "")
@@ -2081,19 +2395,18 @@ function report() {
     "Field report",
     () =>
       '<div class="view ' +
-      (s.report.some((line) => line.startsWith("Weather ·"))
-        ? "coastView"
-        : "") +
+      scenes[district(Math.max(0, s.cleared - 1))] +
       '"></div>' +
+      reportHighlights() +
       s.report.map((t) => `<div class="event">${esc(t)}</div>`).join("") +
       (s.cleared === 1 && s.day === 1
         ? note(
             "Tip · A blade and a bow give Asa and Neri enough power for Toll Bridge. Equip both before you close.",
           )
         : "") +
-      (s.cleared === 6
-        ? btn("See Stormglass recipes", () => {
-            tier = 3;
+      ([6, 10, 14].includes(s.cleared)
+        ? btn("See " + collections[currentTier(s.cleared)] + " recipes", () => {
+            tier = currentTier(s.cleared);
             go(1);
           })
         : "") +
@@ -2108,10 +2421,10 @@ function routeInfo(i) {
   show(
     r.name,
     () =>
-      (r.weather ? '<div class="view coastView"></div>' : "") +
+      (r.weather ? `<div class="view ${scenes[district(i)]}"></div>` : "") +
       row(tag(r.target + " power"), r.weather ? weatherBadge(r.weather) : "") +
       note("Clear · " + materials(r.reward)) +
-      (i === 4 || i === 8
+      (regionBoss.includes(i)
         ? note("Both adventurers must travel together.")
         : "") +
       (i < s.cleared ? note(r.first) : "") +
@@ -2134,72 +2447,140 @@ function routeInfo(i) {
 function weatherBadge(weather) {
   return `<span class="sky ${weather}">${icon(weather === "Rain" ? "Cloud" : "Sun", 16)} ${weather}</span>`;
 }
-function coastScene() {
-  return (
-    '<div class="view coastView chart">' +
+function districtScene(d) {
+  const pins = [
+    [],
     [
       [15, 48],
       [46, 62],
       [90, 43],
       [68, 19],
-    ]
+    ],
+    [
+      [14, 69],
+      [34, 35],
+      [63, 58],
+      [89, 24],
+    ],
+    [
+      [13, 72],
+      [35, 43],
+      [64, 53],
+      [87, 26],
+    ],
+  ];
+  return (
+    `<div class="view ${scenes[d]} chart">` +
+    pins[d]
       .map(([x, y], n) => {
-        const i = n + 5;
+        const i = n + regionStart[d];
         return `<div style="left:${x}%;top:${y}%">${btn(String(n + 1), () => routeInfo(i), "pin " + (i < s.cleared ? "won" : i > s.cleared ? "locked" : "next"), false, routes[i].name + " details")}</div>`;
       })
       .join("") +
     "</div>"
   );
 }
+function scoutChoices(t, p) {
+  const scout = t.heroes.includes(1) ? s.heroes[1].points[0] : 0;
+  const choices = Object.keys(
+    t.route ? routes[t.route].reward : { [p.plan.pick]: 3 },
+  );
+  if (scout < 4 || choices.length < 2) return "";
+  if (!p.traits.Mark) return note("Scout 4 needs Mark to choose bonus loot.");
+  const selected = p.plan.scout ?? choices[0];
+  const exchange = p.plan.exchange;
+  return (
+    choice("Scout 4 · Bonus on clear", choices, selected, (scout) =>
+      changeTrip(t, { scout, exchange: undefined }),
+    ) +
+    (scout < 5
+      ? ""
+      : !p.traits.Echo
+        ? note("Add Echo to trade the Scout staple for a second route reward.")
+        : '<div><h4>Scout 5 · Keep or exchange the staple</h4><div class="tags">' +
+          btn(
+            "Keep " + M[p.plan.pick],
+            () => changeTrip(t, { exchange: undefined }),
+            exchange ? "small soft" : "small",
+          ) +
+          choices
+            .filter((k) => k !== selected)
+            .map((k) =>
+              btn(
+                "Take " + M[k],
+                () => changeTrip(t, { exchange: k }),
+                exchange === k ? "small" : "small soft",
+              ),
+            )
+            .join("") +
+          "</div></div>")
+  );
+}
+function changeTrip(t, patch) {
+  const index = plans.indexOf(t);
+  if (index >= 0) {
+    plans[index] = { ...t, ...patch };
+    render();
+  }
+}
 function mapPage() {
-  const gate = finalRoute();
-  const coast = region ?? gate >= 5;
+  const gate = finalRoute(),
+    d = region ?? district(gate),
+    start = regionStart[d],
+    locked = start > gate;
   if (!plans.length) plans = [{ route: gate, heroes: both() }];
   return (
     section("Expeditions", tag(s.cleared + " / " + routes.length + " free")) +
-    row(
-      ...["The valley", "Stormglass Coast"].map((name, i) =>
+    '<div class="districtTabs">' +
+    places
+      .map((name, i) =>
         btn(
-          name,
+          icon(["Home", "Compass", "TreePine", "Moon"][i], 16) + name,
           () => {
-            region = !!i;
+            region = i;
             render();
           },
-          !!i === coast ? "" : "soft",
+          i === d ? "small" : "small soft",
         ),
-      ),
-    ) +
-    (coast ? coastScene() : '<div class="view landscape gap"></div>') +
-    (coast && gate < 5
-      ? note("Preview · Free the Bell Tower to reach Signal Quay.")
+      )
+      .join("") +
+    "</div>" +
+    (d ? districtScene(d) : '<div class="view landscape gap"></div>') +
+    (locked
+      ? note(
+          "Preview · Free " +
+            routes[start - 1].name +
+            " to reach " +
+            routes[start].name +
+            ".",
+        )
       : "") +
     '<div class="routes ' +
-    (coast ? "coastRoutes" : "") +
+    (d ? "coastRoutes" : "") +
     '">' +
     routes
       .map((r, i) => {
-        const coastal = i >= 5;
-        if (coast !== coastal) return "";
+        if (district(i) !== d) return "";
         const status = icon(
           i < s.cleared ? "CircleCheck" : i > gate ? "Lock" : "Flag",
           16,
         );
         return btn(
           status +
-            (coast
-              ? `<span>${i - 4} · ${r.name}<small>${r.weather} · ${r.target} power</small></span>`
+            (d
+              ? `<span>${i - start + 1} · ${r.name}<small>${r.weather} · ${r.target} power</small></span>`
               : r.name),
           () => routeInfo(i),
-          "soft small" + (i === gate && i === s.cleared ? " current" : ""),
+          "soft small" + (i === s.cleared ? " current" : ""),
         );
       })
       .join("") +
     "</div>" +
-    (coast && gate < 5
+    (locked
       ? btn(
-          "Return to the valley",
+          "Return to " + (gate < 5 ? "the valley" : places[district(gate)]),
           () => {
-            region = false;
+            region = null;
             render();
           },
           "wide",
@@ -2213,15 +2594,16 @@ function mapPage() {
                   btn(
                     k,
                     () => {
+                      const chosen = Math.min(gate, regionBoss[d]);
                       plans = i
                         ? [
                             {
                               heroes: [0],
-                              route: Math.min(gate, gate >= 5 ? 7 : 3),
+                              route: Math.min(chosen, regionBoss[d] - 1),
                             },
                             { heroes: [1], route: 0 },
                           ]
-                        : [{ heroes: [0, 1], route: gate }];
+                        : [{ heroes: both(), route: chosen }];
                       render();
                     },
                     plans.length === i + 1 ? "" : "soft",
@@ -2245,6 +2627,37 @@ function mapPage() {
           : ""))
   );
 }
+function routeChoice(t, index) {
+  if (s.cleared < 9)
+    return `<h4>Choose route</h4><div class="tags">${routes.map((r, i) => (i <= s.cleared ? btn(r.name, () => changeTrip(t, { route: i, fallback: undefined, scout: undefined, exchange: undefined }), i === t.route ? "small" : "small soft") : "")).join("")}</div>`;
+  const options = places
+    .map((place, d) => {
+      const group = routes
+        .map((r, i) =>
+          i <= s.cleared && district(i) === d
+            ? `<option value="${i}" ${i === t.route ? "selected" : ""}>${r.name} · ${r.target} power</option>`
+            : "",
+        )
+        .join("");
+      return group ? `<optgroup label="${place}">${group}</optgroup>` : "";
+    })
+    .join("");
+  return `<label class="routePicker">Choose route · ${who(t)}<select data-trip="${index}">${options}</select></label>`;
+}
+game.addEventListener("change", (e) => {
+  const select = e.target.closest("[data-trip]");
+  if (!select || busy || s.closed) return;
+  const i = Number(select.dataset.trip),
+    route = Number(select.value);
+  region = district(route);
+  changeTrip(plans[i], {
+    route,
+    fallback: undefined,
+    scout: undefined,
+    exchange: undefined,
+  });
+});
+
 function planCard(t, index) {
   const p = G.preview(s, t);
   function change(patch) {
@@ -2252,8 +2665,9 @@ function planCard(t, index) {
     render();
   }
   return `<article class="paper stack">${row(...t.heroes.map((i) => sprite(i, true)), "<h3>" + t.heroes.map((i) => s.heroes[i].name).join(" & ") + "</h3>")}
-    <h4>Choose route</h4><div class="tags">${routes.map((r, i) => (i <= s.cleared ? btn(r.name, () => change({ route: i, fallback: undefined }), i === t.route ? "small" : "small soft") : "")).join("")}</div>
+    ${routeChoice(t, index)}
     ${!t.route || t.heroes.some((i) => i === 1 && s.heroes[i].points[0] >= 2) ? choice("Preferred staple", ["iron", "ashwood", "linen", "herb"], t.pick || "iron", (pick) => change({ pick, fallback: undefined })) : ""}
+    ${scoutChoices(t, p)}
     ${rewards(t, true)}
     ${
       !p.error && p.chance < 100
@@ -2327,7 +2741,7 @@ function guide() {
   <h4>Work & upgrades</h4>
   ${note("Each day starts with 4 work plus up to 2 unused points from the last day. Missing days never stacks extra work. After Toll Bridge, visit the Forge to buy an improved workbench for 150 gold. It adds 1 work immediately and raises your daily allowance to 5 permanently.")}
   <h4>Skills & synergies</h4>
-  ${note("Your shop skills rank up as you work. Heroes earn points on trips at 4, 10 and 18 XP. Open Party and choose Skills to spend or refund points freely while the shop is open. Only a perk marked Active is working on the current trip.")}
+  ${note("Your shop skills rank up as you work. The first three hero points arrive at 4, 10 and 18 XP. Two more open at 22 and 30 XP in the forest and abbey. Open Party and choose Skills to spend or refund points freely while the shop is open. Only a perk marked Active is working on the current trip.")}
   ${btn("Explore party synergies", () => synergies(), "soft")}
   <h4>Quality & skills</h4>
   ${note("Crafting starts at Q40. Add 5 per skill rank and 5 per previous make up to 15. Careful work and refinement add 10 each. Fine (60), Exceptional (80) and Masterwork (95) add 1, 2 and 3 power. Supplies instead gain strength.")}
@@ -2346,8 +2760,16 @@ function guide() {
   ${note("For a shot at Q100, reach rank 5 and make that exact pattern three times. Then craft with careful work, refinement and a base of Q95 or higher. One in ten qualifying critical successes is perfect, up to a 2.2% chance per craft.")}
   <h4>Weather at sea</h4>
   ${note("Rain strengthens Storm gear and puts out Ignition and Banked Flame. A Beacon Saber or Storm Lamp shelters fire. Raincaller brings rain even in the valley. Clearwater Tea is used only if clearing rain improves the odds. Free the Drowned Steps for coastal orders, Tide Copper and Sailthread at the market.")}
+  <div class="view forestView"></div>
+  <h3>IV · Walking Forest</h3>
+  ${note("Clear Crown Lighthouse to open the forest. A hero with 22 XP can now spend a fourth point. Find Heartbriar at the Rootway. Reforge either Storm or Harbor pieces and choose one active enchantment from their history.")}
+  ${note("Briar Wand casts Mend for +2 power. Thornseed grows Thorns from Mend. Guard lets Thorns counter once for +3. Sentinel 4 with Guard frees the charm slot. Wickmage 4 with Spark frees the wand slot.")}
+  <div class="view abbeyView"></div>
+  <h3>V · Mirror Abbey</h3>
+  ${note("Clear Heartwood Throne to unlock the abbey and a fifth point at 30 XP. Silver Road unlocks Moonlace. Mirror Bell echoes the first spell once for half power. Asa casts before Neri. If one hero casts both, Mend comes first. Echo adds only power.")}
+  ${note("Ward grants Echo with Sentinel 5. Spark strengthens an Echo with Wickmage 5. With Mark, Scout 4 can choose a route reward. Scout 5 can trade the staple for another reward if Echo is present. Choose on the Map before dispatch.")}
   <h4>Teamwork</h4>
-  ${note("Combine Guard with the Copper Bell for Ward. Pair Spark with a Coalheart Saber for ignition. Each hero has two base power. Your Map includes every active effect. Heroes return safely even on a setback.")}
+  ${note("Guard is an effect shared on a trip. Keep Guard and gain Ward with Copper Bell or Sentinel 2. A Dewglass Rod can grant Ward by itself. Pair Spark with a Coalheart Saber for ignition. Each hero has two base power. Your Map includes every active effect. Heroes return safely even on a setback.")}
   ${btn("Shopkeeper skills", skills)}${btn("My account", () => account(), "soft")}`,
   );
 }

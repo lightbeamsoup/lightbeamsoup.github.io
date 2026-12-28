@@ -326,6 +326,62 @@ test("upgrading an old D1 save is idempotent across requests, restores and misse
 // game in e785f4d. Includes a shelf sale, a named heirloom and a pending tower trip.
 const towerSave = () => JSON.parse(readFileSync(new URL("legacy-tower.json",import.meta.url),"utf8"));
 
+test("saved coastal dispatch earns the fourth point at dawn and never auto-spends banked XP", async t => {
+  const {call,sql}=fixture();
+  // A synthetic pre-forest save. No new material keys, highlights or new route prep entries.
+  const pending=towerSave();
+  pending.cleared=8;
+  pending.prep=Array(9).fill(0);
+  pending.shelf=[];
+  pending.trips=[{route:8,heroes:[0,1],pick:"iron",fallback:"stormglass"}];
+  pending.mats.copper=1;
+  pending.mats.thread=2;
+  for(const [id,rid,enchant] of [[1,16,8],[3,18,9],[8,22,11],[7,29,14]]){
+    Object.assign(pending.items.find(it=>it.id===id),{rid,learned:[enchant],enchant,formWins:0});
+  }
+  Object.assign(pending.heroes[0],{xp:30,points:[3,0]});
+  Object.assign(pending.heroes[1],{xp:29,points:[2,1]});
+  t.mock.timers.enable({apis:["Date"],now:pending.dawn-1});
+  const {token}=await call("guest");
+  const raw=JSON.stringify(pending);
+  sql.prepare("UPDATE players SET revision=32,save=?").run(raw);
+  const read=()=>sql.prepare("SELECT * FROM players").get();
+  const row=read();
+  const rng=t.mock.method(Math,"random",()=>.7);
+  const train=(points,revision)=>call("act",{
+    revision,requestId:crypto.randomUUID(),action:{type:"train",hero:0,points}
+  },token);
+  assert.deepEqual((await call("state",{},token)).state,pending);
+  assert.equal((await train([4,0],32)).status,400);
+  assert.deepEqual(read(),row);
+  assert.equal(rng.mock.callCount(),0);
+  t.mock.timers.tick(1);
+  const {revision,state}=await call("state",{},token);
+  assert.equal(revision,33);
+  assert.equal(state.day,pending.day+1);
+  assert.equal(state.cleared,9);
+  assert.equal(state.closed,false);
+  assert.deepEqual(state.heroes.map(h=>h.xp),[32,31]);
+  assert.deepEqual(state.heroes.map(h=>h.points),[[3,0],[2,1]]);
+  assert.equal(state.report.filter(line=>line.includes("earned a new skill point")).length,2);
+  assert.equal(state.mats.stormglass,2);
+  assert.equal(state.mats.copper,3);
+  assert.equal(state.mats.thread,4);
+  assert.equal(state.items[0].name,pending.items[0].name);
+  assert.equal(state.items[0].enchant,8);
+  assert.equal(read().last_dawn_save,raw);
+  t.mock.timers.tick(10*86400000);
+  assert.equal((await train([5,0],revision)).status,400);
+  assert.deepEqual((await call("state",{},token)).state,state);
+  const trained=await train([4,0],revision);
+  assert.equal(trained.status,200);
+  assert.equal(trained.revision,34);
+  assert.deepEqual(trained.state.heroes[0].points,[4,0]);
+  assert.equal(trained.state.day,state.day);
+  assert.equal(read().last_dawn_save,raw);
+  assert.equal(rng.mock.callCount(),1);
+});
+
 test("a pre-coast open shop stays byte-for-byte unchanged on read even across missed days", async t => {
   const {call,sql}=fixture();
   const open={...towerSave(),dawn:0,trips:[],closed:false};

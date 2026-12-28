@@ -1,6 +1,6 @@
 # Emberbell
 
-[Play Emberbell](https://www.joshcodes.ai/emberbell/). The first three tiers are playable through Crown Lighthouse. Clear the Bell Tower to reach the [Stormglass Coast](STORMGLASS.md).
+[Play Emberbell](https://www.joshcodes.ai/emberbell/). The first five tiers are playable across 17 routes. Clear Bell Tower to reach the [Stormglass Coast](STORMGLASS.md), then relight Crown Lighthouse to enter the Walking Forest.
 
 Each login has one private shop. Guest play starts on the first action. Register to keep that shop across devices. Keep credentials safe. There is no email recovery.
 
@@ -15,6 +15,8 @@ node emberbell/tests/engine.mjs
 node emberbell/tests/coast.mjs
 node emberbell/tests/backend.mjs
 node emberbell/tests/synergies.mjs
+node emberbell/tests/skills.mjs
+node emberbell/tests/balance-study.mjs
 node emberbell/tests/quality-study.mjs
 ```
 
@@ -30,7 +32,7 @@ Illustrations and sprite sheets are original generated game art. Interface icons
 
 ## Save compatibility and midnight
 
-The Tier III release requires no production save reads, writes or migrations. Deploying it does not advance a day, reroll gear or settle pending trips. Existing shops keep their equipment, quality, item histories and dispatch odds. Missing coastal materials and route preparation count as zero. Shops that already cleared the Bell Tower can select Signal Quay on their next open day.
+The Tier IV and V release requires no production save reads, writes or migrations. Deploying it does not advance a day, reroll gear or settle pending trips. Existing shops keep their equipment, quality, XP, item histories and dispatch odds. Missing materials and route preparation count as zero. New points remain unspent. Shops that already cleared Crown Lighthouse can select Rootway on their next open day. The morning report records up to three illustrated combinations per expedition at settlement. Old reports remain readable without them.
 
 Existing closed shops due at 05:00 UTC use the next midnight after that deadline on their next read. The usual revision check guards settlement. Open days wait for the keeper.
 
@@ -38,11 +40,33 @@ Existing closed shops due at 05:00 UTC use the next midnight after that deadline
 
 Open **Skills & synergies** in the shop to see how each trade earns XP, what the next rank unlocks and how orders affect luck. The Forge shows the skill and pattern bonuses that go into each craft.
 
-In **Party → Skills**, heroes earn a point at 4, 10 and 18 XP. A clear gives each traveler 2 XP and a setback gives 1. The next point preview shows how training would change the current trip. Learn and refund points for free while the shop is open. Both actions save immediately.
+In **Party → Skills**, heroes earn a point at 4, 10 and 18 XP. The fourth needs 22 XP and Crown Lighthouse cleared. The fifth needs 30 XP and Heartwood Throne cleared. A clear gives each traveler 2 XP and a setback gives 1. The next point preview shows how training would change the current trip. Learn and refund points for free while the shop is open. Both actions save immediately.
 
 Open **Party synergies** or **Map → See synergies** to trace power and extra materials to their sources. Gear effects can cross between heroes traveling together. For example, Neri’s Firefly Bow gives Asa’s Coalheart Saber Spark for +3 power. Wickmage 3 raises that bonus to +5. Rain requires Shelter for this combination. Each split expedition has its own breakdown.
 
 These previews use the current plan or the saved dispatch after closing. Viewing them spends nothing and rolls no outcomes.
+
+Guard is a shared equipment effect. With Guard, Asa’s Sentinel 2 grants Ward and leaves Guard active. Ward blocks the tower’s darkness. A perk marked **Covered** has another source. A Copper Bell can come off if Sentinel 2 and Guard are present. Inspect the equipment first to see the power and loot changes. Use the arrows above the illustrated combination to see each active synergy.
+
+## Briarheart and Moonlace
+
+Free Rootway to unlock seven Tier IV patterns. Each can be forged fresh or from either of the corresponding Storm and Harbor patterns. Free Silver Road to unlock seven Tier V patterns. Reforging keeps the previous memories and adds the departing pattern’s enchantment. Only one memory per item can be active.
+
+| District | Route targets in order | Combination to try |
+| --- | --- | --- |
+| Walking Forest | Rootway 34, Fern Falls 39, Thorn Maze 43, Heartwood Throne 46 | Briar Wand casts Mend for +2. Thornseed grows Thorns. Guard lets Thorns counter once for +3. |
+| Mirror Abbey | Silver Road 46, Rain Cloister 50, Stillwater Choir 53, Mirror Abbey 58 | Moonlace Rod casts Moonbeam for +4. Mirror Bell echoes it for +2 if it is the first spell. |
+
+Each spell fires once. Asa casts before Neri. Mend precedes Moonbeam on the same hero. Echo copies power only. From Signal Quay onward, named effects apply once per expedition and a material can earn at most one bonus unit.
+
+| Hero and branch | Rank 4 | Rank 5 |
+| --- | --- | --- |
+| Asa • Sentinel | With Guard, Mend grows Thorns | Ward grants Echo |
+| Asa • Duelist | Asa’s blade and Mark let Thorns counter without Guard | Asa’s blade and Mark cast Moonbeam |
+| Neri • Scout | With Mark, choose the bonus route material on the Map | With Mark and Echo, exchange the staple for a different route material |
+| Neri • Wickmage | Spark casts Mend | Spark lets Echo copy the first spell at full strength |
+
+The [balance study](tests/balance-study.mjs) enumerates 19,872 gear, route and training combinations at standard quality and checks the effect of upgrading each piece to Fine. It also plays two paths from a pre-coast save with normal +0 rolls, no purchases and no extra trips. Its output includes equipment, skill choices, XP timing and work spent. These guaranteed clears describe the tested builds. Actual forge rolls vary.
 
 ## Forge rolls
 
@@ -54,6 +78,6 @@ A shop starts with four daily work points. Up to two unused points carry into th
 
 ## Reforging
 
-Use **Forge → Reforge** or open a piece in Inventory. A durable Tier II or III recipe can make a separate piece or reforge a compatible item. Take listed gear off the shelf first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves the item’s identity, wearer, chronicle and lifetime wins, replaces its primary ability and saves one ingredient.
+Use **Forge → Reforge** or open a piece in Inventory. A durable Tier II through V recipe can make a separate piece or reforge a compatible item. Take listed gear off the shelf first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves the item’s identity, wearer, chronicle and lifetime wins, replaces its primary ability and saves one ingredient.
 
 Village → Cinderweave protects the previous quality plus a victory bonus, capped at 100. After Signal Quay, each of the seven Cinderweave gear patterns branches into Storm and Harbor. A reforge unlocks an inherited enchantment. The new quality floor protects 80% of the old score, rounded, plus up to five victories in the current form. Confirm any possible loss before spending. See the [coast guide](STORMGLASS.md) for all fifteen recipes, party combinations and Q100 odds.
