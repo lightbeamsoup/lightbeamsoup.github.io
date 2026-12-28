@@ -1,43 +1,43 @@
-import {targetLines} from './activity-ui.js?v=25';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=25';
-import {outing} from './activity-credit.js?v=25';
+import {targetLines} from './activity-ui.js?v=26';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=26';
+import {outing} from './activity-credit.js?v=26';
 import {fieldTraining} from './field-training.js?v=22';
 import {trainingPanel} from './training-ui.js?v=22';
-import {trailLabel} from './guidance.js?v=25';
-import {prizeAt} from './field-sites.js?v=25';
+import {trailLabel} from './guidance.js?v=26';
+import {prizeAt} from './field-sites.js?v=26';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=25';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=26';
 import {toggleGoal} from './goal-pins.js?v=22';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=25';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=26';
 import {devices,studies} from './research.js?v=12';
-import {boroughTool} from './borough.js?v=25';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=25';
+import {boroughTool} from './borough.js?v=26';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=26';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js?v=20';
-import {chroniclePages} from './chronicle-ui.js?v=25';
-import {reportPages} from './report-ui.js?v=25';
+import {chroniclePages} from './chronicle-ui.js?v=26';
+import {reportPages} from './report-ui.js?v=26';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=25';
-import {atlasPages} from './atlas-ui.js?v=25';
-import {boroughPages} from './borough-ui.js?v=25';
-import {researchPages} from './research-ui.js?v=25';
+import {companyPages} from './company-ui.js?v=26';
+import {atlasPages} from './atlas-ui.js?v=26';
+import {boroughPages} from './borough-ui.js?v=26';
+import {researchPages} from './research-ui.js?v=26';
 import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
-import {townPages} from './life-ui.js?v=25';
+import {townPages} from './life-ui.js?v=26';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=25';
-import {elapse} from './campaign.js?v=25';
+import {elapse} from './campaign.js?v=26';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=17';
-import {makeTown} from './town.js?v=25';
+import {makeTown} from './town.js?v=26';
 import {actions,summary} from './wisp.js?v=19';
 import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
-  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=25';
+  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,reward,dispatch,report,leave,step
+} from './board.js?v=26';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -104,7 +104,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const names=['Guild','Expedition','Town'];
     return cols(heading(carried?'Carried request · No deadline':age(s),dailyLabel(b))+
       para(d.done.length?'The guild has what it needs today. Any other requests are optional.':'Help one neighbor for a packed lunch. It adds one stamina on your next outing, even if a project already helps.')+
-      para('Lead with Wisp, assign a crew or finish matching story work. Surplus stores can cover a supply request.')+
+      para('Lead with Wisp, assign a crew or finish matching story work. A supply request can also use '+donationCost(s)+' units from surplus stores.')+
       small('New requests at home midnight after you help. No streak or backlog.')+
       (b.favor?done('Lunch packed','One in reserve'):'')+waiting(b)+discovery(b),
       d.offers.map((k,i)=>{
@@ -208,6 +208,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const choices=leaders(s).map(h=>'<option value="'+h+'"'+(hero===h?' selected':'')+'>'+nameOf(h)+' · '+plan(s,k,h,follow).odds+'% search</option>').join('');
     const role=members[hero]?.role||'Guild crew',skill=kit.specialty;
     const canSend=follow||target.length;
+    const cost=donationCost(s);
     const practice=fieldTraining(s,hero,k);
     const id=follow?'site':'ask-'+k,goals=outing(s,k,follow,hero,practice);
     const rewards=goals.filter(g=>!g.training);
@@ -242,7 +243,10 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       (b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report','One crew at a time.'):
         canSend&&(follow||b.run?.kind!==k)?btn('send','Send '+nameOf(hero),(follow?odds+'% to recover the find'+(echo?' · One retry on a miss':''):haulLabel(s,k,1)+' · '+odds+'% to find a clue')+'. Read the result anytime.'):'')+
       (!canSend?small('Crews take requests, project work and new discoveries. Free outings are yours to lead.'):'')+
-      (!follow&&donation(s,k)?btn('give','Supply 2 '+k+' from stores',[stash(s),'Requests only. No practice or shortcut.']):'')+
+      (!follow&&donation(s,k)?btn('give','Supply '+cost+' '+k+' from stores',[
+        s[k]+' → '+(s[k]-cost)+' '+k+(target.length===2?' · Counts for both daily and weekly work.':''),
+        (cost>2?'The first train cuts the cost to 2. ':'')+'No practice or shortcut.'
+      ]):'')+
       tag(sky.name)+small(sky.detail+' Extra cargo goes to neighbors.')+
       btn('kit',s.orin?'Compare tools & crew kits':'Compare field tools','See the tradeoffs for '+nameOf(hero)+' before leaving.','plain'));
   }

@@ -167,6 +167,10 @@ test('Wisp and weekly readiness distinguish busy crews, the current trail and th
   s.timber=10;
   assert.ok(entry(s,'project-road').ready);
   assert.match(entry(s,'project-road').next,/Supply 2 timber/);
+  s.landing='mill';s.timber=2;
+  assert.equal(entry(s,'project-road').ready,false);
+  s.timber=3;
+  assert.match(entry(s,'project-road').next,/Supply 3 timber/);
   b.away.kind='survey';
   assert.match(entry(s,'project-road').next,/crew report/);
   b.week.done=projects[0].steps.map(t=>t.kind);

@@ -1,10 +1,10 @@
 import {installMusic} from './music.js';
 import {mountSound} from './sound-panel.js?v=15';
-import {gate} from './gate.js?v=25';
+import {gate} from './gate.js?v=26';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
-import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=25';
-import {manageSaves} from './save-ui.js?v=25';
-import {planEdit} from './recovery.js?v=25';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=26';
+import {manageSaves} from './save-ui.js?v=26';
+import {planEdit} from './recovery.js?v=26';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -72,7 +72,7 @@ async function commitTown(job){
     return;
   }
   try{
-    const {fresh}=await import('./campaign.js?v=25');
+    const {fresh}=await import('./campaign.js?v=26');
     const plan=await planEdit(snapshot(localStorage),job,fresh);
     if(paused||!active)return;
     if(!sync.changeTown(plan))throw Error('Save changed');
@@ -211,15 +211,15 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=25');
+      if(entry==='age')await import('./age.js?v=26');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
-        const {townKey,loadTown}=await import('./campaign.js?v=25');
+        const {townKey,loadTown}=await import('./campaign.js?v=26');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=25');
+        await import('./app.js?v=26');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=25');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=26');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();

@@ -164,3 +164,51 @@ test('The lift rejects missing crews and unbalanced loads. Undo frees used baske
   const finish=play(['clear',...lift.slice(1),'pick-2','depart'],ctx,copy(back));
   assert.equal(finish.done,true);
 });
+
+const toLift=()=>play(crossing.slice(0,crossing.indexOf('lift')+1));
+const hooks=weights=>weights.map(w=>'crate-'+[7,3,5,1,4,2,8,6].indexOf(w));
+
+test('Every balanced opening can finish. The lift previews the options and accepts all nine routes',()=>{
+  const start=toLift();
+  assert.match(e.view(start,ctx).actions[0].detail,/3 for 13.*3 for 14/);
+  const routes=[];
+  for(let w=1;w<=4;w++){
+    const first=play(hooks([w,9-w]),ctx,copy(start));
+    const second=play(['send'],ctx,copy(first));
+    const shelf=e.view(second,ctx).spots.map(b=>Number(b.label.split(' · ')[1]));
+    let count=0;
+    for(const a of shelf)for(const b of shelf)for(const c of shelf){
+      if(a>=b||b>=c)continue;
+      const load=[a,b,c];
+      const batch=play(hooks(load),ctx,copy(second));
+      const v=e.view(batch,ctx);
+      valid(v);
+      assert.equal(v.actions[0].disabled,a+b+c!==13);
+      if(a+b+c!==13)continue;
+      const rest=shelf.filter(x=>!load.includes(x));
+      const finish=play(['send',...hooks(rest),'send'],ctx,batch);
+      assert.equal(finish.page,'running');
+      count++;
+    }
+    assert.match(e.view(first,ctx).body,count===1?/Only one load/:new RegExp(count+' ways'));
+    routes.push(count);
+  }
+  assert.deepEqual(routes,[3,2,3,1]);
+});
+
+test('Partial loads warn in time to change hooks, and hints respect viable selections',()=>{
+  const second=play([...hooks([4,5]),'send'],ctx,toLift());
+  const stuck=play(hooks([1]),ctx,copy(second));
+  const v=e.view(stuck,ctx);
+  assert.match(v.body,/can’t work.*unhook.*Keep trip 1/);
+  assert.match(v.hint,/Clear this trip/);
+  assert.match(v.actions[2].detail,/4 \+ 5/);
+  const retry=play(['clear'],ctx,stuck);
+  assert.deepEqual(retry,second);
+  const viable=play(hooks([8]),ctx,retry);
+  assert.match(e.view(viable,ctx).body,/Choose 2 more/);
+  const alt=play([...hooks([1,8]),'send',...hooks([6,5])],ctx,toLift());
+  assert.match(e.view(alt,ctx).hint,/5 \+ 2 \+ 6/);
+  const heavy=play(hooks([7]),ctx,alt);
+  assert.match(e.view(heavy,ctx).body,/5 too heavy/);
+});

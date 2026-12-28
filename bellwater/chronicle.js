@@ -6,7 +6,7 @@ import {familyView} from './family.js?v=25';
 import {pages,routes} from './atlas.js?v=12';
 import {studies,devices} from './research.js?v=12';
 import {projects} from './projects.js';
-import {peoples} from './neighbors.js';
+import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=17';
 import {relics,standards,supplies} from './equipment.js';
 import {supportName,supportUse} from './gear-guide.js?v=19';

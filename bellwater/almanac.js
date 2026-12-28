@@ -59,7 +59,7 @@ export function readAlmanac(raw){
     days:count(raw?.days),weeks:count(raw?.weeks),
     colors:hasColor(raw?.colors)?raw.colors:'ember',
     album:list(raw?.album,new Set(pages.map((_,i)=>i))),
-    daily:null,weekly:null,answered:raw?.answered===true
+    daily:null,weekly:null,answered:raw?.answered===true,readingTipSeen:raw?.readingTipSeen===true
   };
   const d=raw?.daily,w=raw?.weekly;
   if(dated(d)&&Array.isArray(d.targets)&&d.targets.length===2&&
@@ -81,6 +81,11 @@ export function readAlmanac(raw){
 }
 
 export const pageIndex=d=>pages.findIndex(([x,y])=>x===d.targets[0]&&y===d.targets[1]);
+export function explainVisits(a){
+  if(a.readingTipSeen||!Object.values(a.stories||{}).some(keys=>keys.some(k=>k.startsWith('?'))))return false;
+  a.readingTipSeen=true;
+  return true;
+}
 export const ready=w=>!w.hung&&w.seen.length===w.goal;
 export function placeStatus({daily,weekly,stories},id,place){
   const sketch=daily.targets.includes(id)&&!daily.seen.includes(id);

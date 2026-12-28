@@ -1,10 +1,10 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,routeBenefit} from './board.js?v=25';
-import {available,titles} from './chapters.js?v=25';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=26';
+import {available,titles} from './chapters.js?v=26';
 import {projects} from './projects.js';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=25';
-import {nations} from './neighbors.js';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=26';
+import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=25';
 import {familyView} from './family.js?v=25';
 import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=17';
@@ -159,7 +159,7 @@ function civic(s,add){
       canWork=!left.length||relevant(b.run)||relevant(b.away)||canStart||supply;
       if(relevant(b.away))task='Read the crew report for '+work[b.away.kind][0]+'.';
       else if(relevant(b.run))task='Resume '+work[b.run.kind][0]+' with Wisp.';
-      else if(!canStart&&supply)task='Supply 2 '+supply.kind+' from stores in Weekly.';
+      else if(!canStart&&supply)task='Supply '+donationCost(s)+' '+supply.kind+' from stores in Weekly.';
     }
     const blocker=active?'Finish the open trail or read the crew report first.':
       'Finish '+((!week||week.closed?queued:currentProject)?.name||'the earlier projects')+' first.';

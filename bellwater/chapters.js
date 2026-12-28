@@ -1,14 +1,14 @@
-import {deed} from './board.js?v=25';
+import {deed} from './board.js?v=26';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js';
-import {episode as reedbank} from './reedbank.js?v=20';
+import {episode as reedbank} from './reedbank.js?v=26';
 import {episode as forge} from './forge.js?v=6';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js';
-import {assignment,jobs} from './assignments.js?v=19';
+import {assignment,jobs} from './assignments.js?v=26';
 import {roster} from './guild.js?v=17';
-import {move} from './campaign.js?v=25';
+import {move} from './campaign.js?v=26';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=19';
@@ -81,6 +81,8 @@ export function openEpisode(s,id,extra=null){
   if(!plan.ok)return null;
   const file=prior||{ctx:context(s,plan),orders:[]};
   const ctx=file.ctx;
+  // A saved crossing replays the patrol and recharge rules it started with.
+  if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=2;
   let state;
   try{
     state=module.initial(ctx);

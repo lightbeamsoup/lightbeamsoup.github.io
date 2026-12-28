@@ -1,11 +1,11 @@
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=12';
-import {boroughBonus,boroughTool,census} from './borough.js?v=25';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=25';
-import {episodes,available as chapterAvailable} from './chapters.js?v=25';
+import {boroughBonus,boroughTool,census} from './borough.js?v=26';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=26';
+import {episodes,available as chapterAvailable} from './chapters.js?v=26';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=17';
-import {elapse} from './campaign.js?v=25';
+import {elapse} from './campaign.js?v=26';
 import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person} from './company.js?v=17';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=19';
 import {standards,outfit,relics} from './equipment.js';
@@ -14,7 +14,7 @@ import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=12';
 import {lunchCost,room} from './settlement.js?v=25';
-import {permanent} from './permanent.js?v=25';
+import {permanent} from './permanent.js?v=26';
 
 export {standardEffect} from './gear-guide.js?v=19';
 export const skillEffect={

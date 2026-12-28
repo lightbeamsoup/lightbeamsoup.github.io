@@ -58,11 +58,12 @@ export function relations(s,id){
   }[id];
   const known=river(id)?!!s.landing:!!s.car;
   const familiar=ally(s,id)||r.trial?.link===id||!!trust[0];
-  const price=familiar?2:4;
+  const price=familiar?2:river(id)&&!s.car?5:4;
+  const reason=ally(s,id)?'Your standing agreement earns the local rate.':
+    r.trial?.link===id?'Your high station partner offers a local rate.':trust[0]?trust[1]:trust[2];
   return {...p,id,known,step,familiar,price,
     signed:pact(s,id),news:p.stages[step-1]||p.origin,
-    reason:ally(s,id)?'Your standing agreement covers half the demonstration.':
-      r.trial?.link===id?'Your high station partner offers a local rate.':trust[0]?trust[1]:trust[2]};
+    reason:familiar?reason:reason+' This brings the opening shipment down to 2 '+p.give+'.'};
 }
 
 // Rebuild only the known events of a legacy town. Later dealings cannot
