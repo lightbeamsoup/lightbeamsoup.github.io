@@ -1,9 +1,10 @@
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=25';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=25';
-import {makeTown} from './town.js?v=25';
+import {prepareBoard} from './board.js?v=26';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=26';
+import {makeTown} from './town.js?v=26';
+import {sketchbook} from './sketchbook.js?v=26';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -17,6 +18,7 @@ const friendly=zone=>zone.replaceAll('_',' ');
 export function daybook({save,walk,redraw}){
   const book=$('almanac'),button=$('timepiece'),select=$('homeZone');
   let town,places,light,paint,preview;
+  const album=sketchbook();
 
   // Light is presentation only. Even a full day's preview never calls
   // production, changes the quest dates or writes a checkpoint.
@@ -80,22 +82,14 @@ export function daybook({save,walk,redraw}){
       'Visit '+w.goal+' different places. Familiar stories also earn credit once per round.';
     $('swatches').hidden=!ready(w);
     $('walk').textContent=$('stage').classList.contains('visiting')?'Back to the waterfront':'Visit the waterfront';
-    $('album').querySelector('summary').textContent='Field notes · '+a.days+' daily · '+a.weeks+' weekly';
-    const notes=$('album').querySelector('div');
-    notes.replaceChildren();
-    if(!a.album.length)notes.textContent='Visit both of today’s places to add Nia’s first note.';
-    for(const index of [...a.album].reverse()){
-      const [,,label,line]=pages[index];
-      const heading=document.createElement('h3'),text=document.createElement('p');
-      heading.textContent=label;text.textContent=line;
-      notes.append(heading,text);
-    }
+    $('roundTotals').textContent='Finished rounds · '+a.days+' daily · '+a.weeks+' weekly';
   }
 
   function update(s,stops,currentLight,now){
     town=s;places=stops;
     light={...currentLight,weather:currentLight.weather||forecast(s,now)};
     const changed=refresh(s.almanac,places,now);
+    album.update(s,places);
     if(changed)save();
     timepiece(now);
     if(book.open){illustrate();calendar(now);quests(now)}
@@ -106,7 +100,7 @@ export function daybook({save,walk,redraw}){
     preview=null;
     const now=Date.now();
     update(town,places,localLight(town,now),now);
-    $('album').open=$('calendar').open=false;
+    $('calendar').open=false;
     $('zoneNote').textContent='Changing home keeps your current progress.';
     settings();calendar(now);illustrate();quests(now);
     showMenu(book,'almanac',()=>open)();
@@ -129,5 +123,5 @@ export function daybook({save,walk,redraw}){
     $('zoneNote').textContent='Home saved. The waterfront still follows local light.';
     save();redraw();
   };
-  return {update};
+  return {update,completed:album.completed};
 }

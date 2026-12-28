@@ -21,32 +21,49 @@ export const agreements=[
 ];
 const initial=ctx=>({page:'launch',river:newRiver(ctx),...newWork(),keepsake:false,loads:[],selected:[],choice:null});
 const total=ids=>ids.reduce((n,id)=>n+cargo[id],0);
-const open=s=>cargo.map((n,i)=>i).filter(i=>!s.loads.flat().includes(i));
-function solution(ids,n=0){
-  if(n===loads.length)return [];
+const baskets=cargo.map((n,i)=>i);
+// There are only nine full manifests. Match a partial load against all of
+// them so a warning never rules out an alternative to the first solution.
+function manifests(ids,n){
+  if(n===loads.length)return ids.length?[]:[[]];
+  const plans=[];
   const [,len,goal]=loads[n];
   for(let mask=1;mask<1<<ids.length;mask++){
     const batch=ids.filter((v,i)=>mask&(1<<i));
     if(batch.length!==len||total(batch)!==goal)continue;
-    const next=solution(ids.filter(k=>!batch.includes(k)),n+1);
-    if(next)return [batch,...next];
+    for(const next of manifests(ids.filter(k=>!batch.includes(k)),n+1))plans.push([batch,...next]);
   }
-  return null;
+  return plans;
 }
+let routes;
 function liftView(s){
   const n=s.loads.length;
   const [title,size,goal,story]=loads[n],weight=total(s.selected);
-  const good=weight===goal&&size===s.selected.length;
-  const ids=open(s),plan=solution(ids,n);
-  const feedback=good?'Balanced. Ready to send.':s.selected.length===size?(weight>goal?'Too heavy.':'Too light.'):'Choose '+(size-s.selected.length)+' more.';
+  routes??=manifests(baskets,0);
+  const ids=baskets.filter(i=>!s.loads.some(row=>row.includes(i)));
+  const plans=routes.filter(route=>s.loads.every((row,j)=>row.every(i=>route[j].includes(i))));
+  const matches=plans.filter(route=>s.selected.every(i=>route[n].includes(i)));
+  const plan=matches[0]||plans[0],left=size-s.selected.length;
+  const good=!left&&weight===goal&&matches.length>0;
+  let feedback;
+  if(!plans.length)feedback='Undo the last trip to free the baskets you need.';
+  else if(good){
+    if(!n)feedback='Balanced. '+(matches.length===1?'Only one load fits':'There are '+matches.length+' ways to load')+' the grain cart.';
+    else feedback=n===1?'Balanced. The rest fit the last trip.':'Balanced. Ready to send.';
+  }else if(!matches.length){
+    const reason=left?'This mix can’t work.':weight===goal?'Next trip blocked.':Math.abs(weight-goal)+' too '+(weight>goal?'heavy.':'light.');
+    feedback=reason+' Tap a basket to unhook it.'+(n===1?' Keep trip 1.':'');
+  }else if(!s.selected.length)feedback=!n?'Tap baskets. Each travels once.':'The remaining baskets work. Pick three.';
+  else feedback='Choose '+left+' more.';
   return {
     place:'The hillside lift',title,kicker:'Lysa’s test · Trip '+(n+1)+' / 3',
-    body:'Tap baskets to balance the lift. '+s.selected.length+'/'+size+' hooks, '+weight+'/'+goal+' weight. '+feedback,
+    body:s.selected.length+'/'+size+' hooks · '+weight+'/'+goal+' weight. '+feedback,
     quote:story,
-    actions:[{...a('send','Send the lift',true),disabled:!good},a('clear','Clear the hooks'),a(n?'undo':'home',n?'Undo last trip':'Back to the square')],
+    actions:[{...a('send','Send the lift',true,['Next · 3 for 13, then 3 for 14','Next · 3 for 14',''][n]),disabled:!good},
+      a('clear','Clear this trip'),n?a('undo','Undo last trip',false,'Return '+s.loads.at(-1).map(i=>cargo[i]).join(' + ')+' to the hooks'):a('home','Back to the square')],
     spots:ids.map(id=>({id:'crate-'+id,label:'Basket · '+cargo[id]+(s.selected.includes(id)?' · on hook':''),x:44+42*id,y:150,w:42,h:52,bare:true})),
     hint:'Choose baskets on the bottom shelf to match both the number of hooks and the weight. Tapping a basket again removes it. Every basket can travel once.\n\nAll trips · 2 baskets totaling 9, then 3 totaling 13, then 3 totaling 14. Undo a trip to try a different manifest.\n\n'+
-      (plan?'A working load for this trip is '+plan[0].map(id=>cargo[id]).join(' + ')+'.':'Undo the previous trip to free the right baskets.')
+      (plan?(matches.length?'':'Clear this trip. ')+'A working load for this trip is '+plan[n].map(id=>cargo[id]).join(' + ')+'.':'Undo the previous trip to free the right baskets.')
   };
 }
 function mainView(s,ctx){

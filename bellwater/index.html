@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="chapter-log.css?v=20">
   <link rel="stylesheet" href="resource-ledger.css?v=19">
   <link rel="stylesheet" href="waterfront.css?v=25">
+  <link rel="stylesheet" href="sketchbook.css?v=26">
   <link rel="stylesheet" href="forecast.css?v=20">
   <link rel="stylesheet" href="upgrades.css?v=16">
   <script type="module" src="shell.js?v=15"></script>
@@ -57,6 +58,7 @@
           </div>
           <p id="story" aria-live="polite"></p>
           <div id="quayBar" hidden>
+            <button id="viewSketch" hidden aria-haspopup="dialog"><span></span>View sketch</button>
             <button id="visitList" aria-haspopup="dialog" title="Waterfront guide and places"></button>
             <button id="visitGoals" aria-haspopup="dialog"></button>
             <button id="visitFestival" hidden></button>
@@ -110,7 +112,8 @@
     <div id="overviewPage">
       <div id="journalTools">
         <button id="openChronicle">Town chronicle<small>Recorded events</small></button>
-        <button id="openBook" aria-haspopup="dialog">Nia’s almanac<small>Sketches and pennants</small></button>
+        <button id="openBook" aria-haspopup="dialog">Nia’s almanac<small>Light, weather and pennants</small></button>
+        <button id="journalSketches" aria-haspopup="dialog">Nia’s sketchbook<small></small></button>
         <button id="openBoard">Guild report<small>Quests and Wisp outings</small></button>
         <button id="openUpgrades">Stats &amp; upgrades<small>Bonuses and next steps</small></button>
       </div>
@@ -126,6 +129,7 @@
     </div>
     <div id="quayPage" hidden>
       <p id="visitHint"></p>
+      <p id="readingTip" hidden>Stars now track individual stories. Your earlier visits still count. There’s no need to reread anything.</p>
       <button id="journalFestival"></button>
       <div id="quayList"></div>
     </div>
@@ -135,7 +139,8 @@
   <dialog id="almanac" aria-labelledby="bookTitle">
     <form method="dialog"><button aria-label="Close almanac" autofocus>×</button></form>
     <div class="eyebrow" id="localTime"></div>
-    <h2 id="bookTitle">Nia’s almanac</h2>
+    <div class="bookHead"><h2 id="bookTitle">Nia’s almanac</h2>
+      <button id="album" aria-haspopup="dialog">Sketchbook <span></span> ›</button></div>
     <div class="bookSpread">
       <section>
         <canvas width="384" height="180" id="panorama" role="img" aria-label="Bellwater waterfront"></canvas>
@@ -150,6 +155,7 @@
           <div class="eyebrow" id="dayLabel"></div>
           <h3 id="dailyTitle"></h3>
           <p id="dailyNote"></p>
+          <button id="dailyView" hidden aria-haspopup="dialog">View sketch ›</button>
         </div>
         <div>
           <div class="eyebrow" id="weekLabel"></div>
@@ -163,7 +169,7 @@
       </section>
     </div>
     <button class="solid" id="bellFestival" hidden>Join the Answering Bell</button>
-    <details id="album"><summary></summary><div></div></details>
+    <p id="roundTotals"></p>
     <details id="calendar">
       <summary></summary>
       <p id="homeNow"></p>
@@ -180,6 +186,35 @@
     <div id="pages"></div>
     <form method="dialog"><button class="solid">Back to the game</button></form>
   </dialog>
-  <script type="module" src="account.js?v=25" data-entry="age"></script>
+  <dialog id="sketchbook" aria-labelledby="sketchTitle">
+    <form method="dialog"><button aria-label="Close sketchbook" autofocus>×</button></form>
+    <div class="eyebrow" id="sketchLabel">Bellwater · Field notes</div>
+    <div class="bookHead"><h2 id="sketchTitle">Nia’s sketchbook</h2><span id="sketchCount"></span></div>
+    <div id="sketchIndex">
+      <p id="sketchHelp"></p>
+      <div id="sketchGrid"></div>
+    </div>
+    <div id="sketchLeaf" hidden>
+      <div class="leafSpread">
+        <button id="enlargeSketch" aria-label="Enlarge drawing" aria-pressed="false"><span id="printMount"></span></button>
+        <section class="leafNote">
+          <div id="sketchMedium" class="eyebrow"></div>
+          <p id="sketchCaption"></p>
+          <div id="editions" role="group" aria-label="Compare drawings">
+            <button data-edition="1">Age I · Original</button>
+            <button data-edition="2">Age II · Redrawn</button>
+          </div>
+          <p id="niaNote"></p>
+          <div id="sketchPair"></div>
+          <div class="sketchNav">
+            <button id="sketchPrev" aria-label="Previous collected sketch">←</button>
+            <button id="sketchGallery">All pages</button>
+            <button id="sketchNext" aria-label="Next collected sketch">→</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="account.js?v=26" data-entry="age"></script>
 </body>
 </html>

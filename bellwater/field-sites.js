@@ -3,7 +3,7 @@
 import {deviceTools} from './research.js?v=12';
 import {jobsText} from './company.js?v=17';
 import {locations,atlasBonus} from './atlas.js?v=12';
-import {boroughBonus} from './borough.js?v=25';
+import {boroughBonus} from './borough.js?v=26';
 
 export const work={
   timber:['Gather logs','timber','rigging','line'],

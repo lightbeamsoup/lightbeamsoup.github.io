@@ -1,17 +1,17 @@
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=25';
-import {available,titles} from './chapters.js?v=25';
-import {campaignStep} from './guidance.js?v=25';
+import {deedKind,industryProject,requestMatch} from './board.js?v=26';
+import {available,titles} from './chapters.js?v=26';
+import {campaignStep} from './guidance.js?v=26';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=17';
 import {locations,visit} from './atlas.js?v=12';
 import {devices,evidence,hasParts,questions,studies} from './research.js?v=12';
-import {prizeAt,site,work} from './field-sites.js?v=25';
+import {prizeAt,site,work} from './field-sites.js?v=26';
 import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=17';
-import {groups,plans} from './borough.js?v=25';
+import {groups,plans} from './borough.js?v=26';
 import {councils,offers} from './settlement.js?v=25';
-import {relations,nations} from './neighbors.js';
+import {relations,nations} from './neighbors.js?v=26';
 import {fieldTraining} from './field-training.js?v=22';
 import {familyView} from './family.js?v=25';
 

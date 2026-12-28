@@ -23,41 +23,57 @@ function order(town,trip,id){
   assert.ok([...v.actions,...v.spots].some(a=>a.id===id&&!a.disabled),trip.id+' · '+state.stage+' · '+id);
   assert.ok(play(town,trip,id));
 }
-// Use only exposed controls. Hold ground until a warden comes into range,
-// then use each hero's own skill. After the patrol falls, follow the hint.
+// Legal no-damage routes to clear the patrol. From that point the route
+// hint should take us to the remaining stars and the flag on each bank.
+const patrols={
+  jobMara:{
+    start:['guard',7,14,21,22,'cast',23,24,25,26,19,20,13,6,13,20,'cast'],
+    armor:['cast','guard','guard',14,7,0,1,2,'cast',9,16,17,24,25,18,'cast'],
+    ambush:['cast',14,7,14,15,'cast']
+  },
+  jobOrin:{
+    start:['guard',14,'cast',7,0,1,2,'cast'],
+    armor:['guard','cast',14,7,0,1,2,'cast',9,10,11,18,19,20,13,'cast'],
+    ambush:[14,'cast',7,0,1,2,'cast']
+  },
+  jobTess:{
+    start:['cast',7,14,21,14,7,8,9,'cast',16,17,18,11,4,'cast'],
+    armor:['cast','guard',14,7,0,7,14,'cast'],ambush:['cast']
+  },
+  jobPip:{
+    start:[7,'cast',14,21,14,15,'cast'],
+    armor:['cast',14,7,8,9,'cast'],ambush:['cast']
+  }
+};
+const cmd=step=>typeof step==='number'?'go'+step:step;
 function cross(town,trip){
   const s=trip.state;
   const health=s.health;
-  let casts=0;
+  const path=patrols[trip.id][s.camp||'start'];
   for(let n=0;n<100&&s.stage==='travel';n++){
     const turn=s.turn;
+    let action=cmd(path[n]);
     if(s.enemies.length){
-      const attack=threats(s).length&&!s.cd;
-      const count=s.enemies.length;
       if(s.cd)assert.equal(play(town,trip,'cast'),false);
-      order(town,trip,attack?'cast':'guard');
-      if(attack){
-        casts++;
-        assert.ok(s.enemies.length<count);
-      }
     }else{
       order(town,trip,'hint');
       assert.equal(s.turn,turn);
       assert.ok(Number.isInteger(s.suggest));
-      const star=s.goals.includes(s.suggest),count=s.collected;
-      order(town,trip,'go'+s.suggest);
-      if(star){
-        assert.equal(s.collected,count+1);
-        assert.ok(s.text);
-        assert.equal(s.text,jobs[trip.id].lines[count]);
-      }
+      action='go'+s.suggest;
     }
-    assert.equal(s.health,health,'Guarded crossings and rest stops must preserve all starting hearts');
+    const count=s.enemies.length,collected=s.collected;
+    order(town,trip,action);
+    if(action==='cast')assert.equal(s.enemies.length,count-1);
+    if(s.collected!==collected){
+      assert.equal(s.collected,collected+1);
+      assert.equal(s.text,jobs[trip.id].lines[collected]);
+    }
+    assert.equal(s.health,health,'A planned route must preserve all starting hearts');
   }
-  assert.ok(casts>0);
   assert.equal(s.stage,s.round?'return':'camp');
   assert.equal(s.grid[s.at],'E');
   assert.deepEqual(s.goals,[]);
+  assert.deepEqual(s.enemies,[]);
 }
 function embark(town,id,camp){
   const trip=openEpisode(town,id);
@@ -123,3 +139,88 @@ for(const camp of ['armor','ambush']){
     assert.ok(fieldKit(town).anchor);
   });
 }
+
+test('The opening skill preview matches each hero, including empty range',()=>{
+  for(const [id,n] of [['jobMara',0],['jobOrin',0],['jobTess',1],['jobPip',2]]){
+    const town=unlock(id),trip=openEpisode(town,id);
+    order(town,trip,'accept');
+    const first=trip.module.view(trip.state).actions[0],before=trip.state.enemies.length;
+    assert.equal(first.disabled,n===0);
+    if(!n){
+      assert.match(first.label,/Out of range/);
+      assert.equal(play(town,trip,'cast'),false);
+      assert.equal(trip.state.turn,0);
+    }else{
+      assert.match(first.label,n===1?/Clear 1$/:/Clear 1 · Stun 1/);
+      order(town,trip,'cast');
+      assert.equal(trip.state.enemies.length,before-1);
+      assert.equal(trip.state.pinned.length,n-1);
+    }
+  }
+});
+
+test('Arc knocks down one attacker and holds the other through the next turn',()=>{
+  const town=unlock('jobMara'),trip=openEpisode(town,'jobMara'),s=trip.state;
+  for(const step of ['accept',1,2])order(town,trip,cmd(step));
+  assert.match(trip.module.view(s).spots.find(a=>a.id==='go9').label,/Incoming damage 1/);
+  order(town,trip,'go9');
+  assert.equal(s.health,4);
+  assert.deepEqual(threats(s),[10,16]);
+  order(town,trip,'cast');
+  assert.deepEqual(s.enemies,[16]);
+  assert.deepEqual(threats(s),[]);
+  assert.equal(s.health,4);
+  order(town,trip,'guard');
+  assert.deepEqual(threats(s),[16]);
+  assert.equal(s.health,4);
+});
+
+test('Pip can cross under a pinned patrol, but waiting at the dock cannot recharge Decoy',()=>{
+  const town=unlock('jobPip'),trip=openEpisode(town,'jobPip');
+  order(town,trip,'accept');
+  order(town,trip,'cast');
+  assert.deepEqual(trip.state.pinned,[22]);
+  const active=openEpisode(JSON.parse(JSON.stringify(town)),'jobPip');
+  assert.deepEqual(active.state,trip.state);
+  const s=trip.state;
+  assert.deepEqual(s.enemies,[22]);
+  for(let n=0;n<12;n++)order(town,trip,'guard');
+  assert.deepEqual(s.pinned,[]);
+  assert.equal(s.cd,4);
+  assert.equal(s.health,5);
+  assert.deepEqual(s.enemies,[7]);
+  order(town,trip,'go1');
+  assert.equal(s.cd,3);
+});
+
+test('A boxed-in boat can recharge in cover and break out',()=>{
+  const town=unlock('jobTess'),trip=openEpisode(town,'jobTess');
+  for(const step of ['accept','guard',7,8,9,'cast','guard','guard'])order(town,trip,cmd(step));
+  assert.equal(trip.module.view(trip.state).spots.length,0);
+  assert.equal(trip.state.cd,5);
+  assert.match(trip.module.view(trip.state).actions[1].detail,/Boxed in/);
+  order(town,trip,'guard');
+  assert.equal(trip.state.cd,0);
+  order(town,trip,'cast');
+  assert.ok(trip.module.view(trip.state).spots.length);
+});
+
+test('A legacy order log keeps the old Decoy and path hint until the assignment ends',()=>{
+  const town=unlock('jobPip');
+  const {ctx}=openEpisode(town,'jobPip');
+  delete ctx.wardenRules;
+  town.age.files.jobPip.orders=['accept','cast','hint'];
+  const trip=openEpisode(town,'jobPip');
+  assert.deepEqual(trip.state.enemies,[]);
+  assert.ok(Number.isInteger(trip.state.suggest));
+  order(town,trip,'go'+trip.state.suggest);
+  assert.deepEqual(openEpisode(town,'jobPip').state,trip.state);
+});
+
+test('Escaping past the wardens is a viable alternative to clearing them',()=>{
+  const town=unlock('jobOrin'),trip=embark(town,'jobOrin','ambush');
+  for(const i of [14,7,0,1,2,9,10,11,18,19,20,13,6])order(town,trip,'go'+i);
+  assert.equal(trip.state.stage,'return');
+  assert.equal(trip.state.enemies.length,2);
+  assert.equal(trip.state.health,4);
+});

@@ -5,7 +5,7 @@ import {openEpisode,play} from './chapters.js';
 import {roster} from './guild.js';
 import {actions} from './wisp.js';
 import {
-  readBoard,prepareBoard,leave,step,dispatch,report,site,plan,donation,give,acknowledge,packBoard,work
+  readBoard,prepareBoard,leave,step,dispatch,report,site,plan,donation,donationCost,give,acknowledge,packBoard,work
 } from './board.js';
 
 const now=Date.UTC(2026,2,9,8),hour=3600000;
@@ -146,6 +146,45 @@ test('Daily supplies and automatic production respect reserves, losses, home rep
   assert.equal(b.net.flour,s.flour-5);
   assert.equal(b.net.timber,s.timber-12);
   assert.equal(b.away,null);
+});
+test('A ferry delivery pays once for both requests and keeps the third bell’s ore',()=>{
+  const s=setup(),b=s.board;
+  assert.equal(donationCost(s),2);
+  s.landing='mill';
+  s.timber=2;
+  assert.equal(give(s,'timber',now),false);
+  assert.equal(s.timber,2);
+  s.timber=5;
+  assert.ok(give(s,'timber',now));
+  assert.equal(s.timber,2);
+  assert.ok(b.day.done.includes('timber')&&b.week.done.includes('timber'));
+  assert.match(b.log[0],/−3 timber/);
+  assert.equal(give(s,'timber',now),false);
+  b.week={id:'watch',since:b.week.since,done:[],closed:false};
+  s.hauled=true;
+  s.ore=4;
+  assert.equal(give(s,'ore',now),false);
+  s.ore=5;
+  assert.ok(give(s,'ore',now));
+  assert.equal(s.ore,2);
+});
+test('Every opening economy can reach the first train immediately and restore two-unit deliveries',()=>{
+  for(const wheel of ['oak','patch'])for(const machine of ['saw','winch'])
+  for(const landing of ['mill','quay'])for(const train of ['people','freight']){
+    const s=setup();
+    for(const id of [wheel,'loaves','keeper',machine,'work',landing])assert.ok(move(s,id,now),id);
+    assert.deepEqual([s.flour,s.timber,s.ore],[0,0,0]);
+    assert.equal(donationCost(s),3);
+    for(const id of ['teach','cast','haul','lead','plain','power','ring',train])assert.ok(move(s,id,now),id);
+    assert.equal(s.at,now);
+    assert.equal(s.ore,landing==='mill'?0:1);
+    assert.equal(donationCost(s),2);
+    s.board.day={since:s.board.day.since,offers:['flour','survey','ore'],done:[]};
+    s.flour=2;
+    assert.ok(give(s,'flour',now));
+    assert.equal(s.flour,0);
+    assert.match(s.board.log[0],/−2 flour/);
+  }
 });
 test('Two thousand outings keep one site, five log lines, three field XP and one versioned trail',()=>{
   const s=setup(),b=s.board;

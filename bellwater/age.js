@@ -1,28 +1,28 @@
 import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
-import {waterfront,bellCount,firstCar} from './waterfront.js?v=25';
+import {waterfront,bellCount,firstCar} from './waterfront.js?v=26';
 import {chapterChoice} from './decisions.js?v=20';
-import {recordChronicle} from './chronicle.js?v=25';
-import {celebrate} from './chronicle-ui.js?v=25';
+import {recordChronicle} from './chronicle.js?v=26';
+import {celebrate} from './chronicle-ui.js?v=26';
 import {festivalLine} from './settlement.js?v=25';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=25';
 import {ledgerHTML} from './resource-ledger-ui.js?v=25';
-import {offerForecast} from './forecast.js?v=25';
-import {observe,answerBell,festivalAction,placeStatus,ready as pennantsReady} from './almanac.js?v=25';
-import {daybook} from './daybook.js?v=25';
-import {campaignStep} from './guidance.js?v=25';
-import {guildBoard} from './board-ui.js?v=25';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=25';
-import {titles,openEpisode,play,available} from './chapters.js?v=25';
+import {offerForecast} from './forecast.js?v=26';
+import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=26';
+import {daybook} from './daybook.js?v=26';
+import {campaignStep} from './guidance.js?v=26';
+import {guildBoard} from './board-ui.js?v=26';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=26';
+import {titles,openEpisode,play,available} from './chapters.js?v=26';
 import {gearGuide} from './gear-guide.js?v=19';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=17';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=25';
-import {jobs} from './assignments.js?v=19';
-import {makeTown} from './town.js?v=25';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=26';
+import {jobs} from './assignments.js?v=26';
+import {makeTown} from './town.js?v=26';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -323,7 +323,7 @@ function visitInfo(id,p){
   const icon=ring?'♫':story==='new'?'✦':credit?'⚑':visited?'✓':'○';
   const details=[
     ring&&'Ring the Answering Bell',
-    {new:'New story',read:'Read before',unknown:'History unknown'}[story],
+    {new:'New story',read:'Read before',unknown:'Story available'}[story],
     credit?'Weekly credit':visited?'Visited this round':'Pennants full',
     sketch&&'Sketch stop'
   ].filter(Boolean).join(' · ');
@@ -338,7 +338,7 @@ function markGlints(){
   const a=s.almanac,{daily,weekly}=a;
   let checked=0,unread=0;
   $('visitGoals').textContent=pennantsReady(weekly)?'Choose pennants ›':
-    'Sketch '+daily.seen.length+'/2 · Pennants '+weekly.seen.length+'/'+weekly.goal+' ›';
+    (daily.seen.length<2?'Sketch '+daily.seen.length+'/2 · ':'')+'Pennants '+weekly.seen.length+'/'+weekly.goal+' ›';
   const invite=$('visitFestival');
   invite.hidden=!s.ending;
   invite.textContent=festival?(festivalHeard?'Leave festival':'Ring the towers'):festivalAction(s);
@@ -368,6 +368,7 @@ function readPlace(id){
   const a=s.almanac,days=a.days,ring=festival&&id==='towers';
   const before=placeStatus(a,id,place);
   const changed=observe(a,places,id);
+  if(days<a.days)bookView.completed();
   if(ring)festivalHeard=true;
   const first=ring&&answerBell(s);
   if(changed||first)save();
@@ -383,7 +384,6 @@ function visit(){
   const a=s.almanac;
   $('story').textContent=festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
-    Object.entries(places).some(([id,p])=>placeStatus(a,id,p).story==='unknown')?'Your older save has gaps in its reading history. Open Places for details.':
     a.weekly.hung?'Pennants full. Open circles are places you can still visit this round.':
     'Tap a place to read. Familiar stories can earn pennant credit again each week.';
   for(const [id,{x,y,label}] of Object.entries(places)){
@@ -596,6 +596,8 @@ function journal(page='overview'){
     $(button.dataset.journal+'Page').hidden=!active;
   }
   journalStores();
+  $('readingTip').hidden=page!=='quay'||!explainVisits(s.almanac);
+  if(!$('readingTip').hidden)save();
   $('journalInvite').hidden=!s.ending||s.almanac.answered;
   $('journalInvite').textContent='First bell restored · '+festivalAction(s)+'  ›';
   journalPlaces();
@@ -608,8 +610,7 @@ function journalPlaces(){
   stops.sort((a,b)=>priority(a)-priority(b));
   const w=s.almanac.weekly,remaining=w.goal-w.seen.length;
   $('visitHint').textContent='Tap a place to read. Only new stories get a star. Checks last one pennant round. '+
-    (remaining?'Each flag earns weekly credit again. '+remaining+' more '+(remaining===1?'place':'places')+' to go.':'Pennants full. You can still read and sketch.')+
-    (stops.some(o=>o.status.story==='unknown')?' This older save didn’t record which stories you read. Tap a place to mark its story read.':'');
+    (remaining?'Each flag earns weekly credit again. '+remaining+' more '+(remaining===1?'place':'places')+' to go.':'Pennants full. You can still read and sketch.');
   const festivalButton=$('journalFestival');
   festivalButton.disabled=!s.ending;
   festivalButton.textContent=s.ending?festivalAction(s)+' · Tap the towers under the lanterns':'The first bell opens the lantern festival';

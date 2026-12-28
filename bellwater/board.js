@@ -1,11 +1,11 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=22';
 import {trainField,packTraining,readTraining} from './field-training.js?v=22';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=25';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=25';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=26';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=26';
 import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
-import {boroughBonus,boroughTool,onMilestone} from './borough.js?v=25';
+import {boroughBonus,boroughTool,onMilestone} from './borough.js?v=26';
 import {deposit,lunchCost} from './settlement.js?v=25';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -311,17 +311,20 @@ export function deed(s,id,now=Date.now()){
 
 
 export const resource=(s,k)=>work[k][1]==='ore'&&!s.hauled?'timber':work[k][1];
+// The ferry carries larger town orders until the first train shares the run.
+// A single delivery covers every matching request.
+export const donationCost=s=>s.landing&&!s.car?3:2;
 export function donation(s,k){
-  const stock=work[k][1];
   if(!['flour','ore','timber'].includes(k)||!purposes(s,k).length)return false;
-  const reserve=!s.landing?{flour:4,timber:8,ore:0}[stock]:stock==='ore'&&!s.third?2:0;
-  return s[stock]>=reserve+2;
+  const reserve=!s.landing?{flour:4,timber:8,ore:0}[k]:k==='ore'&&!s.third?2:0;
+  return s[k]>=reserve+donationCost(s);
 }
 export function give(s,k,now=Date.now()){
   prepareBoard(s,now);
   if(!donation(s,k))return false;
-  s[k]-=2;
-  note(s.board,'Town stores · −2 '+k+credit(s,k,now));
+  const cost=donationCost(s);
+  s[k]-=cost;
+  note(s.board,'Town stores · −'+cost+' '+k+credit(s,k,now));
   return true;
 }
 

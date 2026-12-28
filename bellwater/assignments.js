@@ -8,7 +8,7 @@ export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',
     ask:'Nia tied a wish to every fishing float. A weed cutter dragged them into the marsh.',
-    talent:'Arc',effect:'Clear every warden within 2 steps.',
+    talent:'Arc',range:'Within 2 steps',effect:'Clear every warden within 2 steps.',
     maps:[
       ['Minnow pools','Find two floats. Keep away from the cutters.','S..#..*','.#..W#.','..+.#..','*..W..E'],
       ['Reed chapel','Recover Nia’s wish and reach the far bank.','E..#..*','.#.W.#.','.W.+...','S.#.*W.']
@@ -21,7 +21,7 @@ export const jobs={
   jobOrin:{
     hero:'orin',job:'The lantern run',prize:'Dock ring',perk:'+1 harpoon damage',
     ask:'A school boat lost its lanterns in the fog. Relight the channel so the children can find their way home.',
-    talent:'Broadside',effect:'Clear wardens in your row and column.',
+    talent:'Broadside',range:'Your row and column',effect:'Clear wardens in your row and column.',
     maps:[
       ['The lee shore','Light the lamps at both ends of the shoal.','*W..#..','.#.W..E','..#..+.','S...#.*'],
       ['Blackwater Cut','Light three lamps along the channel.','..*#..E','W#...#.','*.W#..*','S..+W..']
@@ -36,7 +36,7 @@ export const jobs={
   jobTess:{
     hero:'tess',job:'Little iron feet',prize:'Copper lining',perk:'Ignore the first wisp stall at the generator',
     ask:'A family of clockwork ducks is winding down in the pump house. Tess wants a look at their springs.',
-    talent:'Overload',effect:'Clear within 3 steps. One extra recharge turn.',
+    talent:'Overload',range:'Within 3 steps',effect:'Clear within 3 steps. One extra recharge turn.',
     maps:[
       ['The intakes','Rewind two ducklings near the intakes.','S.#..W*','.W.#...','.#.+.#E','*...W..'],
       ['Hot return','Follow the little copper tracks upstream.','*..W.#E','.#.#...','..W.*#.','S..#.+*']
@@ -51,7 +51,7 @@ export const jobs={
   jobPip:{
     hero:'pip',job:'The summer post',prize:'Courier seal',perk:'+6 percentage points on the station sign search for any scout',
     ask:'Pip finds a bundle of letters returned to sender. Three houses on their labels are missing from every map.',
-    talent:'Decoy',effect:'Clear the two nearest wardens from any tile.',
+    talent:'Decoy',range:'Two nearest, any distance',effect:'Clear the two nearest wardens from any tile.',
     maps:[
       ['Post road','Collect directions from the two old postboxes.','S..W#.*','.#..#..','..+..#E','*W.#...'],
       ['Three chimneys','Visit all three doors before heading back.','E#..W.*','..W##..','*#..+.#','S..#..*']
@@ -70,6 +70,8 @@ const btn=(id,label,primary=false,detail)=>({id,label,primary,detail});
 function neighbors(s,i){
   return dirs.map(([,x,y])=>i+x+7*y).filter(n=>n>=0&&n<28&&dist(n,i)===1&&s.grid[n]!=='#');
 }
+const moves=s=>neighbors(s,s.at).filter(i=>!s.enemies.includes(i));
+const recharge=s=>jobs[s.id].hero==='tess'?5:4;
 function enter(s){
   const map=jobs[s.id].maps[s.round];
   s.grid=map.slice(2).join('');
@@ -78,24 +80,37 @@ function enter(s){
     if(s.grid[i]==='*')s.goals.push(i);
     if(s.grid[i]==='W')s.enemies.push(i);
   }
-  s.heal=s.grid.indexOf('+');s.health=5;s.cd=0;s.turn=0;s.stage='travel';s.off=false;
+  s.heal=s.grid.indexOf('+');s.health=5;s.cd=0;s.turn=0;s.stage='travel';s.pinned=[];
   s.text=map[1];s.collected=s.round?jobs[s.id].maps[0].join('').split('*').length-1:0;
 }
-export function threats(s){
-  return s.enemies.filter(i=>dist(i,s.at)<=1);
+export function threats(s,at=s.at){
+  return s.enemies.filter(i=>!s.pinned.includes(i)&&dist(i,at)===1);
 }
-function useSkill(s){
+function targets(s){
   const sorted=s.enemies.slice().sort((a,b)=>dist(a,s.at)-dist(b,s.at));
   const h=jobs[s.id].hero;
-  const target=sorted.filter(i=>h==='pip'?sorted.indexOf(i)<2:h==='orin'?
+  return sorted.filter((i,n)=>h==='pip'?n<2:h==='orin'?
     i%7===s.at%7||Math.floor(i/7)===Math.floor(s.at/7):dist(i,s.at)<=(h==='tess'?3:2));
-  s.cd=h==='tess'?5:4;s.enemies=s.enemies.filter(i=>!target.includes(i));
+}
+function useSkill(s){
+  const target=targets(s);
+  s.cd=recharge(s);
+  if(!s.legacy){
+    s.enemies.splice(s.enemies.indexOf(target[0]),1);
+    s.pinned=target.slice(1);
+    s.text='One warden falls silent.'+(s.pinned.length?' Blue wardens miss the next turn too.':'');
+    return;
+  }
+  s.enemies=s.enemies.filter(i=>!target.includes(i));
   s.text=target.length?'The path clears. '+target.length+' warden'+(target.length===1?' falls':'s fall')+' silent.':'Out of range. Guard until they come closer.';
 }
 function turn(s,command){
   if(command==='cast')useSkill(s);
   else{
-    if(s.cd)s.cd--;
+    if(s.cd){
+      if(command!=='guard'||s.legacy)s.cd--;
+      else if(!moves(s).length)s.cd=0; // A trapped boat must always have a way out.
+    }
     if(command!=='guard'){
       s.at=Number(command.slice(2));
       s.text=jobs[s.id].maps[s.round][1];
@@ -120,17 +135,20 @@ function turn(s,command){
       path.push(j);steps[j]=steps[i]+1;
     }
     for(const [j,i] of s.enemies.entries()){
-      if(hit.includes(i))continue;
+      if(hit.includes(i)||s.pinned.includes(i))continue;
       const chase=neighbors(s,i).find(n=>!s.enemies.includes(n)&&steps[n]<steps[i]&&n!==s.at);
       if(chase!==undefined)s.enemies[j]=chase;
     }
   }
+  if(command!=='cast')s.pinned=[];
   s.turn++;
 }
 function view(s){
   const j=jobs[s.id],who=members[j.hero].name,map=j.maps[s.round];
+  const skill=s.legacy?'A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect:
+    j.talent+' · '+j.range+'. Clear the nearest target (×). Others in range (II) miss this turn and the next. Walk '+recharge(s)+' steps to recharge. Cover blocks all hits. It only recharges your skill when no step is open.';
   const v={place:map[0],title:j.job,kicker:who+' · Guild work',quote:s.text||j.ask,body:'',
-    hint:'Move one tile by tapping a glowing neighbor. Collect the gold stars and leave at the flag. The green cross restores up to three hearts. Red wardens advance on alternate turns and strike any adjacent square at the end of your action. You can step away, guard, or clear them with a skill. A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect+'\n\nThe exit stays open. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
+    hint:'Tap a lit neighbor to move. Collect the gold stars and leave at the flag. The green cross restores up to three hearts. Red wardens hit adjacent squares after your action, then advance on alternate turns. Red numbers show incoming damage.\n\n'+skill+'\n\nYou can leave wardens behind. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
   if(s.stage==='offer'){
     v.body='Two short crossings with '+who+'. Earn the '+j.prize.toLowerCase()+' and 3 XP. '+j.perk+'.';
     v.actions=[btn('accept','Go with '+who,true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
@@ -151,11 +169,18 @@ function view(s){
   v.kicker=who+' · Bank '+(s.round+1)+' of 2';
   v.title=s.goals.length?'Find '+s.goals.length+' gold star'+(s.goals.length===1?'':'s'):'Reach the green flag';
   v.body='Tap a lit neighbor. '+(s.enemies.length?'Red wardens hit adjacent cells. '+(s.turn%2===0?'They move next.':'They hold position.'):'The path is clear.');
-  v.spots=neighbors(s,s.at).filter(i=>!s.enemies.includes(i)).map(i=>{
+  v.spots=moves(s).map(i=>{
     const [x,y]=point(i);
-    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)};
+    const loss=!s.goals.length&&s.grid[i]==='E'?0:threats(s,i).length;
+    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)+(loss?' · Incoming damage '+loss:'')};
   });
-  if(s.enemies.length){
+  if(s.enemies.length&&!s.legacy){
+    const n=targets(s).length;
+    const ready=n?'Clear 1'+(n>1?' · Stun '+(n-1):''):'Out of range';
+    const status=s.cd?'Walk '+s.cd+' more':ready;
+    v.actions=[{...btn('cast',j.talent+' · '+status,true,j.range+' · '+recharge(s)+' steps to recharge.'),disabled:s.cd>0||!n},
+      btn('guard','Take cover',false,!v.spots.length&&s.cd?'Boxed in · Block hits and recharge now.':'Block hits. Only steps recharge.')];
+  }else if(s.enemies.length){
     v.actions=[{...btn('cast',j.talent+(s.cd?' · '+s.cd+' turns':''),true,j.effect),disabled:s.cd>0},
       btn('guard','Take cover',false,'Block all hits and recover one turn.')];
   }else v.actions=[btn('hint','Show the way',false)];
@@ -190,7 +215,7 @@ function paint(canvas,s,ctx,t){
   const theme=['jobMara','jobOrin','jobTess','jobPip'].indexOf(s.id);
   const blue=['#236378','#2a4662','#5e3840','#486a4e'][theme],green=['#35877d','#405872','#834941','#638547'][theme];
   wash(0,0,384,180,ink,blue);
-  const open=neighbors(s,s.at);
+  const open=neighbors(s,s.at),marked=s.stage==='travel'&&!s.legacy&&!s.cd?targets(s):[];
   for(let i=0;i<28;i++){
     const [x,y]=point(i),block=s.grid[i]==='#',selectable=open.includes(i)&&!s.enemies.includes(i)&&s.stage==='travel';
     box(x-25,y-18,50,38,ink);
@@ -212,9 +237,19 @@ function paint(canvas,s,ctx,t){
     }
     if(s.heal===i){box(x-8,y-2,16,5,mint);box(x-2,y-8,5,16,mint)}
     if(s.grid[i]==='E'){box(x-6,y-11,2,23,ivory);for(let j=0;j<13;j++)box(x-4+j,y-11+j*.35,1,12-j*.7,mint)}
+    if(selectable&&(s.goals.length||s.grid[i]!=='E')){
+      const damage=threats(s,i).length;
+      if(damage)label(x+12,y-8,'−'+damage,'#ffb6a6',11);
+    }
     if(s.enemies.includes(i)){
-      disc(x,y+5,13,ink,7);disc(x,y-1,9,'#9c3941');disc(x,y-3,7,'#ee6257');disc(x,y-3,4,ink);disc(x,y-3,2,ivory);
+      const pinned=s.pinned.includes(i);
+      disc(x,y+5,13,ink,7);disc(x,y-1,9,pinned?'#285496':'#9c3941');disc(x,y-3,7,pinned?'#83cefa':'#ee6257');disc(x,y-3,4,ink);disc(x,y-3,2,ivory);
       for(const d of [-1,1])line(x+6*d,y+5,x+13*d,y-6+Math.sin(t*4)*2,wood,3);
+      if(marked[0]===i)label(x+14,y-9,'×',gold,15);
+      else if(pinned||marked.includes(i)){
+        box(x+10,y-14,10,10,ink);
+        for(const dx of [12,16])box(x+dx,y-12,2,6,'#a9e8ff');
+      }
     }
     if(s.at===i){
       disc(x,y+6,14,ink,7);disc(x,y+4,11,'#c96e3b',5);
@@ -227,5 +262,5 @@ function paint(canvas,s,ctx,t){
 }
 const timberColor='#b57446';
 export function assignment(id){
-  return {initial(){const s={id,round:0,collected:0};enter(s);s.stage='offer';s.text=jobs[id].ask;return s},act,view,paint};
+  return {initial(ctx){const s={id,round:0,collected:0,legacy:ctx!==undefined&&ctx.wardenRules!==2};enter(s);s.stage='offer';s.text=jobs[id].ask;return s},act,view,paint};
 }

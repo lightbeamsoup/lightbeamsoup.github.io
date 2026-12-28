@@ -127,6 +127,34 @@ test('The four societies progress without intervention. Local promises can chang
   assert.ok(deal(old,'ironfall','gear'));
   assert.deepEqual([old.borough.berth,old.borough.lift],['league','hearths']);
 });
+test('Only the first unfamiliar river charter costs more before rail. Deeds and trail help still count',()=>{
+  for(const [id,stock,reserve] of [['tide','flour',3],['orchard','timber',2]]){
+    const s=village();
+    s.landing='mill';
+    const direct=structuredClone(s),helped=structuredClone(s);
+    const p=contract(s,id);
+    assert.equal(p.fee.n,5);
+    assert.match(p.reason,new RegExp('2 '+stock));
+    direct[stock]=reserve+4;
+    assert.equal(deal(direct,id,'freight'),false);
+    direct[stock]++;
+    assert.ok(deal(direct,id,'freight'));
+    assert.equal(direct[stock],reserve);
+    direct.car='freight';
+    assert.equal(deal(direct,id,'gear'),false);
+    assert.equal(contract(direct,id).load.n,p.load.n);
+    helped[stock]=0;
+    helped.board={best:{['1-'+p.kind]:4}};
+    assert.ok(deal(helped,id,'gear',true));
+    assert.equal(helped[stock],0);
+    s.age.results.reedbank={rescued:1,charter:'orchard'};
+    assert.equal(contract(s,id).fee.n,2);
+    s.car='people';
+    assert.equal(contract(s,id).fee.n,2);
+    delete s.age.results.reedbank;
+    assert.equal(contract(s,id).fee.n,4);
+  }
+});
 test('A society shares gear or ships goods. Repeating shipments never creates stock or breaches a reserve',()=>{
   for(const id of nations){
     const s=late(),sister=late();

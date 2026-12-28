@@ -1,4 +1,4 @@
-import {nations,relations,remember,milestone} from './neighbors.js';
+import {nations,relations,remember,milestone} from './neighbors.js?v=26';
 export {milestone as onMilestone};
 const pick=(value,choices)=>choices.includes(value)?value:null;
 const plots=['hill','quay'];
