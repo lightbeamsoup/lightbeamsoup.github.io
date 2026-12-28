@@ -180,12 +180,14 @@ export function residents(s,light={}){
   const night=['night','dusk'].includes(light.phase);
   const list=[];
   if(b.square)list.push({id:'commons',label:'Mina at the commons',x:night?25:14,y:157,
+    story:b.square+(night?'-night':'-day'),
     line:b.square==='market'?(night?'Mina wraps the last warm roll for the boatbuilders.':'Mina sets out tiny loaves stamped with a bell.'):
       (night?'Mina hangs a candle among the willow leaves.':'Mina lays a survey chain under the willow. “Hold this end?”')});
   if(b.homes||b.depot){
     const dock=b.homes==='quay'||b.depot==='quay';
     const here=night&&b.homes?b.homes:dock?'quay':'hill';
     list.push({id:'porter',label:'Kit the carter',x:here==='quay'?371:201,y:here==='quay'?127:78,
+      story:night&&b.homes?'boots':b.depot===here?(b.lift==='joint'?'brake':'cart'):'baskets',
       line:night&&b.homes?'Kit sets muddy boots outside the door. Three little pairs are lined up beside them.':
         b.depot===here?(s.borough.lift==='joint'?'Kit traces the three marks on the lift brake.':'Kit runs a loaded cart over the boards. The wheels barely make a sound.'):
         'Kit stacks empty baskets for the morning boat. Upstairs someone is practicing the flute.'});

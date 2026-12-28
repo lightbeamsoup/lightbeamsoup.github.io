@@ -1,9 +1,9 @@
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=24';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=19';
-import {makeTown} from './town.js?v=12';
+import {prepareBoard} from './board.js?v=25';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=25';
+import {makeTown} from './town.js?v=25';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -73,11 +73,11 @@ export function daybook({save,walk,redraw}){
     const [,,name,note]=pages[pageIndex(d)];
     $('dayLabel').textContent='Optional sketch · '+d.seen.length+' / 2'+(d.since<day?' · Carried over':'');
     $('dailyTitle').textContent=name;
-    $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold stars in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
+    $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold rings in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
     $('weekLabel').textContent='Pennants · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
-    $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay. More visits still get checks.':
+    $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay. Checks reset next round. Read stories stay read.':
       ready(w)?'Pick the colors to hang above the river.':
-      'Visit '+w.goal+' different places. Choose the colors that will fly over the quay.';
+      'Visit '+w.goal+' different places. Familiar stories also earn credit once per round.';
     $('swatches').hidden=!ready(w);
     $('walk').textContent=$('stage').classList.contains('visiting')?'Back to the waterfront':'Visit the waterfront';
     $('album').querySelector('summary').textContent='Field notes · '+a.days+' daily · '+a.weeks+' weekly';

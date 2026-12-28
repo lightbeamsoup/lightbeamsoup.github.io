@@ -1,11 +1,11 @@
 import {familyCaptions} from './family-art.js?v=21';
-import {familyView,chooseFamily} from './family.js?v=24';
-import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=24';
+import {familyView,chooseFamily} from './family.js?v=25';
+import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=25';
 import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=24';
-import {ledgerHTML} from './resource-ledger-ui.js?v=24';
-import {policyPreview,agreementPreview} from './forecast.js?v=24';
-import {festivalAction} from './almanac.js?v=19';
+import {rateSummary} from './resource-ledger.js?v=25';
+import {ledgerHTML} from './resource-ledger-ui.js?v=25';
+import {policyPreview,agreementPreview} from './forecast.js?v=25';
+import {festivalAction} from './almanac.js?v=25';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';

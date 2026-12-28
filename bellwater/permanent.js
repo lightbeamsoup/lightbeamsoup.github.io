@@ -1,12 +1,12 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,routeBenefit} from './board.js?v=24';
-import {available,titles} from './chapters.js?v=24';
+import {work,tools,leaders,nextProject,activeProject,donation,routeBenefit} from './board.js?v=25';
+import {available,titles} from './chapters.js?v=25';
 import {projects} from './projects.js';
-import {census,contract,groups,motion,plans,quote} from './borough.js';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=25';
 import {nations} from './neighbors.js';
-import {offers,councils} from './settlement.js?v=24';
-import {familyView} from './family.js?v=24';
+import {offers,councils} from './settlement.js?v=25';
+import {familyView} from './family.js?v=25';
 import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=17';
 import {supplies} from './equipment.js';
 

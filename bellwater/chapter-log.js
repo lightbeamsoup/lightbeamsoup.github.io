@@ -1,6 +1,6 @@
 // Expedition checkpoints are separate from campaign receipts. A complete
 // notebook, a previewed ending or a new replay can never change a town's bell.
-import {slotKey} from './campaign.js?v=24';
+import {slotKey} from './campaign.js?v=25';
 import {readAtlas,notes} from './expedition.js?v=17';
 
 const total=Object.keys(notes).length;

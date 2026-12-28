@@ -9,6 +9,18 @@
   #stores em {font-size:11px}
 }
 #stage.visiting #legend {gap:9px;padding-block:10px}
+#visitKey {display:none}
+#stage.visiting #visitKey {
+  display:flex;gap:3px clamp(8px,2vw,24px);justify-content:center;flex-wrap:wrap;
+  color:#bfe9df;font:600 14px/1.3 system-ui,sans-serif
+}
+#visitKey span {white-space:nowrap}
+#visitKey span:first-child {color:#fff9e4}
+#visitKey span:last-child {color:#ffda83}
+#stage.visiting .glint[data-icon="⚑"] svg {animation:none;width:clamp(15px,1.8vw,21px);stroke:none}
+#stage.visiting .glint[data-icon="○"]:after {background:#0e393fd9;border:2px solid #a6c9bf;box-shadow:none;width:clamp(16px,1.7vw,24px)}
+#stage.visiting .glint.wanted:not(.ring):after {border:3px solid #ffdb7e;background:#573910;box-shadow:0 0 0 2px #914f16,0 0 13px 3px #ffc244c9}
+#stage.visiting .glint.wanted svg {fill:#fff5c8;stroke:none}
 #quayBar {display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap}
 #quayBar button {
   display:inline-flex;align-items:center;justify-content:center;line-height:1.25;
@@ -49,18 +61,22 @@ body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
 #journal #journalFestival:disabled {opacity:1;background:#f3ead4}
 #journal #journalRates,#journal #openActivities,#journal #openStats {margin-top:9px;color:#fef5db;background:#20574c}
 #journal #storeOrders {width:100%;margin:0}
-#journal #quayList [data-state=sketch] {color:#714007;background:#ffdf95;border-color:#bd882e}
-#journal #quayList [data-state=visited] {color:#225747;background:#e5edda}
+#quayList small {font-weight:500;font-size:13px}
+#journal #quayList [data-story=new] {color:#154d44;background:#d8ede4;border-color:#6a9e8a}
+#journal #quayList [data-sketch=true] {box-shadow:inset 4px 0 #d69623}
+#journal #quayList [data-visited=true]:not([data-story=new]) {background:#f2ebda;color:#515843}
 #journal button:hover:not(:disabled) {filter:brightness(.96)}
 #journal button:focus-visible,#quayBar button:focus-visible {outline:2px solid #cd8e38;outline-offset:2px}
 #journal #guide {line-height:1.14}
 @media (max-width:640px), (max-height:510px) {
   #stage.visiting #legend {gap:5px;padding:5px 6px}
+  #stage.visiting #visitKey {font-size:12px}
   #quayBar {gap:4px}
   #quayBar button {font-size:12px;padding:5px 7px;min-height:36px}
   #journal #journalTools button,#quayList button {font-size:14px;padding:8px 9px}
 }
 @media (max-width:410px) {
+  #stage.visiting #visitKey {font-size:11px;column-gap:6px}
   #journalNav button {font-size:12px;padding-inline:1px}
   #journalTools small {font-size:12px}
   #journal #guide {font-size:22px}

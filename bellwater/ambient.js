@@ -22,8 +22,7 @@ export function waterfrontLife(s,light={}){
     rain:light.weather==='rain',snow:light.weather==='snow',mist:light.weather==='mist'};
 }
 
-export function waterfrontLine(s,light,original){
-  const life=waterfrontLife(s,light);
+export function waterfrontLine(s,light,original,life=waterfrontLife(s,light)){
   if(!life.mara)return life.activity==='lesson'?
     'Tess taps the brass rail. Nia answers twice. “Save that signal for when Mum gets back.”':
     'Mara is out with the guild. Nia draws a little square on her map and writes “Home” so her mother can always find it.';

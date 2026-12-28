@@ -1,13 +1,13 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=22';
 import {trainField,packTraining,readTraining} from './field-training.js?v=22';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=17';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=17';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=25';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=25';
 import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
-import {boroughBonus,boroughTool,onMilestone} from './borough.js';
-import {deposit,lunchCost} from './settlement.js?v=24';
-import {familyLesson} from './family.js?v=24';
+import {boroughBonus,boroughTool,onMilestone} from './borough.js?v=25';
+import {deposit,lunchCost} from './settlement.js?v=25';
+import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.
