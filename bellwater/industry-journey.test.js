@@ -69,14 +69,14 @@ test('An unaffordable dispatch is atomic. Loading the paid one restores the orig
   s.ore=6;
   s.age.skills.mara='arc';
   const c=openEpisode(s,'kiln','parts');
-  assert.equal(c.ctx.cost,3);
-  assert.equal(s.ore,3);
+  assert.equal(c.ctx.cost,4);
+  assert.equal(s.ore,2);
   assert.ok(play(s,c,c.module.view(c.state,c.ctx).spots[0].id));
   assert.ok(equip(s,'ward'));
   s.age.skills.mara='mend';
   assert.ok(saveTown(s));
   const town=loadTown(0),resumed=openEpisode(town,'kiln','scouts');
-  assert.equal(town.ore,3);
+  assert.equal(town.ore,2);
   assert.deepEqual(resumed.state,c.state);
   assert.deepEqual(resumed.ctx,c.ctx);
   assert.equal(resumed.ctx.crew.mara.skill,'arc');
@@ -84,6 +84,13 @@ test('An unaffordable dispatch is atomic. Loading the paid one restores the orig
   assert.equal(resumed.ctx.kit.standard,'field');
   assert.equal(outfit(town).standard,'ward');
   assert.equal(play(town,c,'net'),false);
+  // An earlier version charged 3. Resume the exact order, with no surcharge.
+  resumed.ctx.cost=3;
+  town.ore=3;
+  assert.ok(saveTown(town));
+  const legacy=loadTown(0);
+  assert.equal(openEpisode(legacy,'kiln','guards').ctx.cost,3);
+  assert.equal(legacy.ore,3);
 });
 
 test('Experience can replace a copying lesson. The original stays equipped and a full support type declines a third unit',()=>{

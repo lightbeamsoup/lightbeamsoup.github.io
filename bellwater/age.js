@@ -1,28 +1,30 @@
 import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
-import {waterfront,bellCount,firstCar} from './waterfront.js?v=26';
-import {chapterChoice} from './decisions.js?v=20';
-import {recordChronicle} from './chronicle.js?v=26';
-import {celebrate} from './chronicle-ui.js?v=26';
-import {festivalLine} from './settlement.js?v=25';
+import {waterfront,bellCount,firstCar} from './waterfront.js?v=27';
+import {chapterChoice} from './decisions.js?v=27';
+import {recordChronicle} from './chronicle.js?v=27';
+import {celebrate} from './chronicle-ui.js?v=27';
+import {festivalLine} from './settlement.js?v=27';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
-import {resourceLedger,rateSummary} from './resource-ledger.js?v=25';
-import {ledgerHTML} from './resource-ledger-ui.js?v=25';
-import {offerForecast} from './forecast.js?v=26';
+import {resourceLedger,rateSummary} from './resource-ledger.js?v=27';
+import {ledgerHTML} from './resource-ledger-ui.js?v=27';
+import {offerForecast} from './forecast.js?v=27';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=27';
+import {paintIndustry} from './industry-art.js?v=27';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=26';
-import {daybook} from './daybook.js?v=26';
-import {campaignStep} from './guidance.js?v=26';
-import {guildBoard} from './board-ui.js?v=26';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=26';
-import {titles,openEpisode,play,available} from './chapters.js?v=26';
-import {gearGuide} from './gear-guide.js?v=19';
+import {daybook} from './daybook.js?v=27';
+import {campaignStep} from './guidance.js?v=27';
+import {guildBoard} from './board-ui.js?v=27';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=27';
+import {titles,openEpisode,play,available} from './chapters.js?v=27';
+import {gearGuide} from './gear-guide.js?v=27';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
-import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=17';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=26';
-import {jobs} from './assignments.js?v=26';
-import {makeTown} from './town.js?v=26';
+import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=27';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=27';
+import {jobs} from './assignments.js?v=27';
+import {makeTown} from './town.js?v=27';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -144,9 +146,18 @@ function project(){
       const item=gift&&gearGuide(s,gift);
       const found=item?item.name+' · '+item.state:'';
       const reward=[found,report.delivery].filter(Boolean).join('  ·  ');
+      const story=places[storyStop(id)];
+      const fresh=story&&placeStatus(s.almanac,storyStop(id),story).story==='new';
+      const extra=optionalRecord(id,report);
+      const legacy=isBell(id)?bellLine(s,id):id==='apprentice'?'Jo can run the hot bench alone. Fen is a mentor now. Meet Jo in the guildhall.':report.summary;
+      if(story)$('hall').setAttribute('aria-label',titles[id]+' · '+legacy);
       describe(isBell(id)?'Dedication · Permanent':isAssignment(id)?'Industry · Report':'Guild · Equipment',
-        titles[id],report.summary, reward||(id==='lineBell'?'The two towns will share the work. Nobody has to leave home.':'Nia draws one more mark on the traveling bell.'));
+        titles[id],legacy, reward||(id==='lineBell'?'The two towns will share the work. Nobody has to leave home.':'Nia draws one more mark on the traveling bell.'));
       button('continue',id==='lineBell'?'Finish Industry':'Back to town');
+      if(fresh){
+        const visit=button('readStory','✦ New · '+story.label,extra||'Read the waterfront story','eye','pick');
+        visit.onclick=()=>{promenade();readPlace(storyStop(id))};
+      }
       if(item)button('equipment','Inspect '+item.name,[
         item.owner+' · '+(item.equipped?'':'When equipped · ')+item.personal,
         item.patternLine],'glint','pick').dataset.inspect='signature-'+gift;
@@ -316,6 +327,11 @@ function project(){
 }
 
 
+function storyStop(id){
+  if(isBell(id))return 'traveling';
+  return ({seam:'landing',kiln:'mill',gear:'drive',yard:'yard',apprentice:'workshop',shift:'workshop',
+    pass:'survey',convoy:'watch',trial:'station',exchange:'station'})[id];
+}
 function visitInfo(id,p){
   const status=placeStatus(s.almanac,id,p);
   const {story,sketch,visited,credit}=status;
@@ -397,6 +413,10 @@ function tickClock(){
   music(townMusic({car:s.car,phase:light.phase,weather:light.weather,festival,visiting,tunnel:investigating(),current}));
   places=waterfront(s,light,visiting&&festival);
   bookView.update(s,places,light,now);
+  const news=!current&&!visiting&&Object.entries(places).filter(([id,p])=>placeStatus(s.almanac,id,p).story==='new').length;
+  $('visit').classList.toggle('newStories',!!news);
+  $('visit').title=news?'Visit · '+news+' new '+(news===1?'story':'stories'):'';
+  $('visit').setAttribute('aria-label',$('visit').title||(visiting?'Return':current?'Town':'Visit'));
   desk.update(now);
   if(visiting)markGlints();
   if($('journal').open){
@@ -468,6 +488,7 @@ function show(){
   else if(current)showScene();
   else project();
   if(!visiting)offerForecast(s,current,$('actions'));
+  if(!visiting)offerDecision(s,current,$('actions'));
   $('actions').classList.toggle('compact',$('actions').childElementCount>=3);
   $('tip').textContent=visiting?'Visit · No orders needed':$('tip').textContent;
   draw(performance.now());
@@ -515,7 +536,7 @@ function act(id,focus=null){
 let shownLedger='';
 function journalStores(){
   $('journalRates').textContent=rateSummary(s)+'  ›';
-  const html=ledgerHTML(s);
+  const html=ledgerHTML(s)+industryLedger(s);
   if(html===shownLedger)return;
   const box=$('storeLedger');
   const focused=document.activeElement?.closest('#storeLedger [data-stock]')?.dataset.stock;
@@ -566,14 +587,10 @@ function journal(page='overview'){
   }
   if(s.car){
     const r=s.age.results;
-    note('Industry · Standing orders',[
-      opening(s),'First dispatch of each project · Free shipment from the traveling bell.',
-      'Parts · '+(r.gear?'2 ore with a repeat casting':'3 ore'),
-      'Guards · '+(r.shift?'2 flour with the night crew':'3 flour'),
-      'Scouts · '+(r.trial?'2 timber with standard spares':'3 timber')
-    ].join('\n'));
+    note('Industry · Standing orders',opening(s)+' Survey shipments and practice are free. See Stores for current prices and crew discounts.');
+    note('The traveling bell · Dedications',projects.map(p=>industryTitle(p.bell)+' · '+bellLine(s,p.bell)).join('\n'));
     for(const p of projects){
-      const history=[p.bell,...p.ids].filter(id=>r[id]).map(id=>industryTitle(id)+' · '+r[id].summary);
+      const history=p.ids.filter(id=>r[id]).map(id=>industryTitle(id)+' · '+r[id].summary+' '+optionalRecord(id,r[id]));
       if(history.length)note(p.name,history.join('\n'));
     }
     if(ageComplete(s))note('To Connection',inheritance(s).join('\n'));
@@ -639,15 +656,24 @@ function draw(now){
   if(current&&!visiting){
     const c=$('hall').getContext('2d');c.save();
     try{current.module.paint($('hall'),current.state,current.ctx,t)}finally{c.restore()}
+  }else if(!visiting&&storyStop(s.age.notice)&&s.age.results[s.age.notice]){
+    if(lastPainting!==s.age.results[s.age.notice]){
+      paintIndustry($('hall'),s.age.notice,s);
+      lastPainting=s.age.results[s.age.notice];
+    }
+    return;
   }else if(!visiting&&investigating()){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
   }else town(visiting?{...s,visit:true,festival}:s,t,light);
+  lastPainting=null;
 }
+let lastPainting=null;
 function frame(now){
   if(!document.hidden&&!still.matches&&now-painted>=40){draw(now);painted=now}
   requestAnimationFrame(frame);
 }
 function sync(){
+  if($('folio').open&&$('pages').querySelector('[data-decision]'))$('folio').close();
   s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();

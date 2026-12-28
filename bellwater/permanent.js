@@ -1,13 +1,13 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=26';
-import {available,titles} from './chapters.js?v=26';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=27';
+import {available,titles} from './chapters.js?v=27';
 import {projects} from './projects.js';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=26';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=27';
 import {nations} from './neighbors.js?v=26';
-import {offers,councils} from './settlement.js?v=25';
+import {offers,councils} from './settlement.js?v=27';
 import {familyView} from './family.js?v=25';
-import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=17';
+import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=27';
 import {supplies} from './equipment.js';
 
 export function permanent(s){
@@ -316,7 +316,7 @@ function industry(s,add,bell){
       'Choose +4 hull at the kiln or +2 casting flux. Finish two galleries with oil for an extra patch per kiln fight.',
     kiln:r.kiln?(r.kiln.salvage==='wax'?'Wax · Ivo sets the first stamp on each gear mold.':'Flux · +2 corrections for the gear.'):
       'Rescue the boats and cool the kiln. Save the first stamp on each mold or gain 2 flux for corrections.',
-    gear:'Both drives run each hour. Parts cost 2 ore on paid orders. Unlocks the ore priority and workshop siding. '+
+    gear:'Both drives run each hour. Save 1 ore on paid parts shipments. Unlocks the ore priority and workshop siding. '+
       (r.gear?(r.gear.drive==='torque'?'Torque saves 1 wear on odd press bells.':'Speed gives 1 part on bell 2 and every third bell after.'):'Choose torque to reduce wear or speed for spare parts.'),
     yard:r.yard?(r.yard.civic==='glass'?'Glasshouses · +4 food capacity, +1 part on shift and in the exchange.':
       'Evening baths · +5 repair search points, +1 cover on shift and +1 guard in the exchange.')+
@@ -325,7 +325,7 @@ function industry(s,add,bell){
     apprentice:r.apprentice?(r.apprentice.method==='adapt'?'Jo replaces the last part when stock runs out.':'Jo clears 1 extra wear during service.')+
       (r.apprentice.marks>=4?' +1 part on shift.':'')+(r.apprentice.mail?' +1 map on shift.':''):
       'Teach Jo to replace parts or clear extra wear. Four pattern cards earn a spare. Restoring mail adds a map.',
-    shift:'Guards cost 2 flour on paid orders. Unlocks automatic lunches for +1 Wisp stamina. '+
+    shift:'Save 1 flour on paid guard shipments. Unlocks automatic lunches for +1 Wisp stamina. '+
       (r.shift?(r.shift.operator==='ivo'?'Ivo · +1 convoy Arc damage.':'Fen · +1 starting steam on the convoy.'):'Choose a convoy boost to Arc or steam.'),
     pass:r.pass?(r.pass.road==='gallery'?'Gallery · +2 hull per convoy car.':'Shelf · +2 starting steam on the convoy.')+
       (r.pass.bearings>6?' Extra bearings give '+(r.pass.bearings-6)+' spare parts.':'')+' Opens Nia’s field lesson.':
@@ -333,7 +333,7 @@ function industry(s,add,bell){
     convoy:r.convoy?(r.convoy.freed?'Guide · +1 section of sight during trials.':'Extra brake shoe · +1 safety stop during trials.')+
       (r.convoy.treaty?' Rescue agreement · +1 spare.':''):
       'Protect all three cars. The outcome adds sight or a safety stop to the trial runs.',
-    trial:'Scouts cost 2 timber on paid orders. '+(r.trial?
+    trial:'Save 2 timber on paid scout shipments. '+(r.trial?
       (r.trial.link==='ironfall'?'Ironfall':'Larkspur')+' covers the first trip there during the exchange.':
       'Choose a partner after three runs. Its first trip in the exchange is free.'),
     exchange:r.exchange?(r.exchange.office||'Seasonal service')+' · '+(r.exchange.points?.[0]||0)+' promises to Ironfall and '+(r.exchange.points?.[1]||0)+' to Larkspur.':

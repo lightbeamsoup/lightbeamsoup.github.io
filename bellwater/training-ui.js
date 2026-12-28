@@ -1,4 +1,4 @@
-import {jobsText,person,pairs} from './company.js?v=17';
+import {jobsText,person,pairs} from './company.js?v=27';
 
 const names=ids=>ids.map(person).join(' & ');
 

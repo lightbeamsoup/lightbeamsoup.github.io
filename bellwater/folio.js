@@ -1,17 +1,18 @@
-import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=19';
-import {comparisons,expeditionStats,gearComparison} from './gear-compare.js?v=26';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=27';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=27';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {itemArt} from './keepsakes.js?v=19';
-import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=17';
-import {campaignStep} from './guidance.js?v=26';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=26';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=17';
-import {jobsText} from './company.js?v=17';
-import {tools,work} from './board.js?v=26';
-import {jobs} from './assignments.js?v=26';
-import {available,titles} from './chapters.js?v=26';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=26';
+import {bellLine,optionalRecord} from './industry-choices.js?v=27';
+import {itemArt} from './keepsakes.js?v=27';
+import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=27';
+import {campaignStep} from './guidance.js?v=27';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=27';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=27';
+import {jobsText} from './company.js?v=27';
+import {tools,work} from './board.js?v=27';
+import {jobs} from './assignments.js?v=27';
+import {available,titles} from './chapters.js?v=27';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=27';
 import {townName} from './towns.js';
 import {portrait} from './relics.js';
 
@@ -182,7 +183,8 @@ export function chapters(s,start,returnToTown,unfinished=false){
     add(b,'small','chapterStatus',status);
   }
   function entry(id,hint,current=false){
-    const detail=current?hint:r[id]?.summary||hint;
+    const record=optionalRecord(id,r[id]);
+    const detail=(current?hint:r[id]?.summary||hint)+(record?' '+record:'');
     const unlocked=available(s,id);
     const prior=route.indexOf(id);
     const requires=!unlocked&&prior>0?'Finish '+titles[route[prior-1]]+' first. ':'';
@@ -193,10 +195,10 @@ export function chapters(s,start,returnToTown,unfinished=false){
   if(s.car){
     add(el,'h3','group','Age II · Industry'+(ageComplete(s)?' · ✓ Complete':''));
     const done=progress(s).reduce((a,b)=>a+b,0);
-    add(el,'p','intro',done+' of 9 assignments · '+projects.filter(p=>r[p.bell]).length+' of 4 dedications');
+    add(el,'p','intro',done+' of 9 assignments · '+projects.filter(p=>r[p.bell]).length+' of 4 dedications. Replays let you explore missed paths. Your first choices, rewards and discoveries stand.');
     for(const [i,p] of projects.entries()){
       add(el,'h3','group',(i===3?'Finale':(i+1)+'')+' · '+p.name);
-      entry(p.bell,'Prestige · Choose a permanent benefit without resetting the town.');
+      entry(p.bell,bellLine(s,p.bell),true);
       for(const id of p.ids){
         const key=newlyFound(id),g=key&&gearGuide(s,key);
         entry(id,commissions[id][1]+(g?' Earn '+g.name+' for '+g.owner+'. '+g.personal+' '+g.patternLine:''));
@@ -490,14 +492,14 @@ export function dispatch(s,id,start,save){
   add(el,'p','supportCounts',Object.entries(v.support).map(([k,n])=>supplies[k].name+' '+n+'/2').join('   ·   '));
   if(id==='gear')add(el,'p','intro','Guards, the Reed charm and Copper lining add up to 3 heat tolerance in total.');
   if(id==='trial')add(el,'p','intro','Starting steam is capped at 8, including bonuses from gear.');
-  add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free and gives no extra rewards.':'Choose one shipment or take none. Your choice starts the assignment.'));
-  const box=add(el,'div','packList');
+  add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Discoveries and rewards stay as first recorded.':'Choose one shipment or take none. Your choice starts the assignment. '+optionalRecord(id)));
+  const box=add(el,'div','packList'),before=expeditionStats(s,id);
+  if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip.');
   for(const k of Object.keys(supplies)){
     const name=supplies[k].name,use=supportUse(k,id);
-    const {stock,cost,full,ok,reason}=preview(s,id,k);
-    const title=full?name+' · Full':supportName(k)+' · '+(cost?cost+' '+stock:'Free');
-    const detail=full?'Already supplied':!ok?'Need '+(cost-s[stock])+' more '+stock:cost?s[stock]+' in store · '+reason:reason;
-    const b=row(box,title,use+' · '+detail,ok?()=>start(id,k):null);
+    const {stock,cost,full,capped,ok,detail}=shipmentEffect(s,id,k,before);
+    const title=full||capped?name+(full?' · Full':' · At limit'):supportName(k)+' · '+(cost?cost+' '+stock:'Free');
+    const b=row(box,title,ok||capped?detail:use+' · '+detail,ok?()=>start(id,k):null);
     b.dataset.pack=k;
   }
   const go=row(box,'Use current kit','Start without a shipment.',()=>start(id,null),'achieved');

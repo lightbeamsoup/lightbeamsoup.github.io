@@ -2,7 +2,7 @@ import {brushes,ink,shadow,wood,timber,ivory,gold,mint,sea} from './craft-art.js
 import {keeper} from './sprites.js';
 
 const rust='#b84236',glint='#fff9ea',blue='#184559';
-function bell(b,x,y){
+export function bell(b,x,y){
   const {line,box,disc,glow}=b;
   glow(x,y,30,'#ffd878a0');
   disc(x,y+11,4,ink);disc(x,y+11,3,wood);
@@ -19,7 +19,7 @@ function bell(b,x,y){
     line(x+d*12,y-3,x+d*16,y-4,gold,2);
   }
 }
-function house(b,x,y){
+export function house(b,x,y){
   const {box,line}=b;
   box(x-12,y-13,25,20,ink);box(x-10,y-12,21,17,wood);
   for(let i=0;i<12;i++){
@@ -31,7 +31,7 @@ function house(b,x,y){
     box(x+d*8-2,y-9,5,8,ink);box(x+d*8-1,y-8,3,6,gold);box(x+d*8-1,y-6,3,1,wood);
   }
 }
-function light(b,x,y){
+export function light(b,x,y){
   const {box,glow,disc}=b;
   box(x-2,y+5,5,12,ink);box(x-8,y-10,17,19,ink);
   box(x-6,y-9,13,16,gold);box(x-10,y-11,21,3,timber);
@@ -56,7 +56,7 @@ export function seal(canvas,art){
   stars(b,21,21);
 }
 
-function engine(b,people){
+export function engine(b,people){
   const {box,board,disc,cog,glow,line}=b;
   for(let i=0;i<5;i++)disc(89-i*9,16-i*3,4+i*2,'#fff9d089',4+i);
   for(const x of [84,54,139,166])cog(x,61,8,.2);

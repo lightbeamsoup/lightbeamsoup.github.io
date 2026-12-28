@@ -1,20 +1,17 @@
 import {
-  people,founders,roles,jobs,jobsText,tricks,pairs,person,register,directory,applicants,joined,hire,pin,
+  people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
-} from './company.js?v=17';
-import {roster,thresholds} from './guild.js?v=17';
-import {work,leaders} from './board.js?v=26';
+} from './company.js?v=27';
+import {roster,thresholds} from './guild.js?v=27';
+import {work,leaders} from './board.js?v=27';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=26';
-import {trainingSummary} from './training-ui.js?v=22';
+import {trainingTrips,canPlan} from './training-trips.js?v=27';
+import {trainingSummary} from './training-ui.js?v=27';
 
-import {skillEffect} from './upgrades.js?v=26';
+import {skillEffect} from './upgrades.js?v=27';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
-const skillFor=(s,h)=>h==='fen'&&s.company.pupil?.stage==='signed'?
-  (s.company.pupil.mentor==='mara'?'track':'start'):people[h].skill||roster(s)[h]?.skill;
-
 export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=()=>false}){
   let team='crewRiver',who='mara',pair='steel',role='',page=0,feedback='',drill=null;
   const back=()=>btn('company','Back to the guildhall','','plain');
@@ -25,13 +22,13 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   const member=(h,title,detail='',action='co-person-'+h,style='',disabled=false)=>
     '<button class="sheetAction coMember '+style+'" data-do="'+esc(action)+'"'+(disabled?' disabled':'')+'>'+
     icon(h)+'<span><b>'+esc(title)+'</b>'+(detail?small(detail):'')+'</span></button>';
-  const bio=h=>people[h].roleName+' · '+jobsText[people[h].kind];
+  const bio=(s,h)=>post(s,h)+' · '+jobsText[people[h].kind];
   const log=arr=>arr.map(k=>jobsText[k]).join(' · ');
   const sailing=(s,id)=>busy(s,id)?'Out on duty':'Available';
   const list=(s,h)=>{
     const hero=roster(s)[h];
     const rank=hero?'Level '+hero.level+' · '+hero.xp+' XP':tricks[skillFor(s,h)];
-    return member(h,(s.company.pins.includes(h)?'★ ':'')+person(h)+' · '+people[h].roleName,
+    return member(h,(s.company.pins.includes(h)?'★ ':'')+person(h)+' · '+post(s,h),
       rank+' · '+jobsText[people[h].kind]+' role · '+practice(s,h).length+'/6 practiced · '+(busy(s,h)?'Out on duty':crewName(assignment(s,h))||people[h].home||'Bellwater'));
   };
   const grid=(value,leader='')=>'<div class="coOdds">'+jobs.map(k=>
@@ -106,7 +103,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       '<div class="coRow">'+filters+'</div>'+index.visible.map(h=>list(s,h)).join('')+
       (index.pages>1?'<div class="coRow">'+btn('co-page-prev','Previous','','',!index.page)+btn('co-page-next','More','','',index.page>=index.pages-1)+'</div>':'')+back(),
       tag('At the door · '+offers.length)+
-      (offers.length?offers.map(h=>member(h,person(h)+' · '+bio(h),people[h].line,'co-person-'+h,'glow')).join(''):
+      (offers.length?offers.map(h=>member(h,person(h)+' · '+bio(s,h),people[h].line,'co-person-'+h,'glow')).join(''):
         para('Every current applicant has a place at the hall.'))+
       (next?small('Next · '+people[next].gate+' to meet '+person(next)+'.'):'')+
       small('Recruiting is free. Choose who travels and pin up to four people for easy access.'));
@@ -161,6 +158,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     }).join('');
     return tag('Fieldwork · '+fields.length+'/6 practiced')+
       (missing?small(guide):'')+(missing?(held?btn('report','Check current work'):s.board?.run?openTrail(s):''):'')+
+      (s.car&&missing&&!held?small('On a first practice, a trainee with a different specialty can guide a crew for one trip. Look for the optional coaching lunch before leading.'):'')+
       '<div class="coDrills">'+rows+'</div>'+
       small('Tap a job to inspect it. Each different job covered by the crew adds 2 search points.');
   }
@@ -189,8 +187,12 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const leader=free.includes(teamId)?teamId:inspect;
     const place=p.home||'Bellwater',pins=s.company.pins,pinned=pins.includes(h);
     const trick=skillFor(s,h);
-    const bioCard=heading(place+' · '+p.roleName,p.name)+picture([h])+tag(jobsText[p.kind]+' crew role')+
-      (card?para(p.wish):para(p.line))+
+    const r=s.age.results;
+    const work=h==='jo'&&r.apprentice?'Jo runs the hot bench alone. '+(r.apprentice.method==='adapt'?'On shift she replaces the last part when the bins run dry.':'On shift her inspection clears 1 extra wear at Service.'):
+      h==='fen'&&r.apprentice?'Fen taught Jo to run the shuttle. The forge can stay open while Fen is in the field.':'';
+    const lead=r.shift?.operator===h?(h==='fen'?'Fen’s watch brings 1 extra starting steam to convoys and trials.':'Ivo’s stores give Mara +1 Arc damage on the convoy.'):'';
+    const bioCard=heading(place+' · '+post(s,h),p.name)+picture([h])+tag(jobsText[p.kind]+' crew role')+
+      (card?para(p.wish):para([work,lead].filter(Boolean).join(' ')||p.line))+
       (trick?small('Wisp · '+skillEffect[trick]):'');
     if(!joined(s,h))return cols(bioCard,tag('A place at the hall')+para(p.name+' can lead a saved crew or lend a hand.')+
       btn('co-hire-'+h,'Welcome '+p.name,'Free · choose an assignment later','prime')+btn('co-list','Other members','','plain'));
@@ -275,7 +277,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const ready=group.length>=2,add=ready?[]:suggestions(s,team);
     const recommended=!held&&(!drill||group.includes(drill.member))&&add.length+group.length===2&&add.length?btn('co-form-'+team,'Seat '+join(add),
       'Suggested · '+join([...group,...add])+' can set out together.','prime'):'';
-    const seated=group.map((h,i)=>'<div class="coSeat">'+member(h,(i?'':'Captain · ')+person(h),bio(h))+
+    const seated=group.map((h,i)=>'<div class="coSeat">'+member(h,(i?'':'Captain · ')+person(h),bio(s,h))+
       '<div class="coRow">'+(i?btn('co-captain-'+team+'-'+h,'Lead','','',held):'')+
       btn('co-drop-'+team+'-'+h,'Unseat','','',held)+'</div></div>').join('');
     return cols(heading('Saved crew · '+group.length+'/4',crewName(team))+
@@ -289,7 +291,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       back(),
       (group.length?tag(full?'All seats filled':'Assigned seats')+seated:'')+
       (held?small('Read the report or finish the trail to unlock these seats.'):full?small('Unseat a member to make space. Their craft and memories stay with them.'):
-       tag('Available for duty')+(open.filter(h=>h!==drill?.member).map(h=>member(h,'Seat '+person(h),bio(h)+' · '+(tricks[skillFor(s,h)]||'In training'),
+       tag('Available for duty')+(open.filter(h=>h!==drill?.member).map(h=>member(h,'Seat '+person(h),bio(s,h)+' · '+(tricks[skillFor(s,h)]||'In training'),
          'co-add-'+team+'-'+h,'',held||busy(s,h))).join('')||para('Everyone at the guildhall already has a seat.')))+
       btn('co-list','Members & recruitment',applicants(s).length+' applicants')+
       btn('co-bonds','Pair techniques','See who can learn together.')+
@@ -315,7 +317,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const pupil=s.company.pupil,m=pupil?.mentor||'mara',stage=pupil?.stage;
     let work='';
     if(!s.car||!joined(s,'fen'))work=para('Welcome Fen after the forge. The first train brings a faulty relay and a chance to teach a diagnosis.')+
-      (applicants(s).includes('fen')?btn('co-hire-fen-teach','Welcome Fen','Apprentice smith · Free','prime'):'')+
+      (applicants(s).includes('fen')?btn('co-hire-fen-teach','Welcome Fen',post(s,'fen')+' · Free','prime'):'')+
       btn('co-list','Members & recruitment');
     else if(busy(s,'fen'))work=para('Fen is in the field. Finish that job to continue.')+btn('wisp','Check fieldwork');
     else if(!pupil)work=tag('Permanent · Choose a mentor')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+

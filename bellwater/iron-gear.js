@@ -1,4 +1,4 @@
-import {button,primary,spot,screen,range,clues,find,has,finish} from './iron-tools.js';
+import {button,primary,spot,screen,range,clues,find,has,finish} from './iron-tools.js?v=27';
 const floor=[
   ['stamp','Turn the brass stamp',74,112,'The back of the stamp is covered in names. Some have been struck out, then stamped over in fresh brass.'],
   ['caliper','Measure the shaft',192,54,'A brass caliper lies on the rail. Tess marks a useful starting tooth on the second mold.'],
@@ -63,9 +63,16 @@ function solve(m,layers){
   }
   return null;
 }
+function stampRecovery(s){
+  const m=molds[s.pattern];
+  let keep=s.layers.length-1;
+  while(keep>0&&!solve(m,s.layers.slice(0,keep)))keep--;
+  const n=s.layers.length-keep;
+  return 'Undo '+n+' stamp'+(n===1?'':'s')+' to leave room for all the pieces.';
+}
 function aim(s){
   const next=solve(molds[s.pattern],s.layers);
-  if(!next){s.note='These pieces leave a gap. Undo one stamp and ask again.';s.mark='undo';return}
+  if(!next){s.note=stampRecovery(s);s.mark='undo';return}
   s.piece=next.piece;s.turn=next.turn;s.mark=next.at;
   s.note='Tess turns the next stamp into place. Tap the white dot inside the gold ring.';
 }
@@ -85,10 +92,11 @@ function patternView(s){
       'Tess checks the shaft against the square hole. The next piece will transfer the force to the outer teeth.',
     '“We can use these stamps again,” Fen says. Ivo nods. “That’s the point.”',
     [primary('lift',s.pattern?'Head to the furnace':'Lay out the rim')]);
-  const opts=options(s);
+  const opts=options(s),blocked=!solve(m,s.layers);
   return screen('The mold room',s.pattern?'The toothed rim':'The central hub',
-    'Fill the mold · '+s.layers.length+'/'+m.pieces.length+' stamps. '+(opts.length?'Choose a stamp or tap a bright dot.':'Turn or choose a different stamp.'),
-    s.note,[primary('turn','Quarter turn'),button('aim','Ask Tess to line one up'),button('undo','Undo stamp','',!s.layers.length),button('reset','Start this mold over')],
+    'Fill the mold · '+s.layers.length+'/'+m.pieces.length+' stamps. '+(blocked?stampRecovery(s):opts.length?'Choose a stamp or tap a bright dot.':'Turn or choose a different stamp.'),
+    blocked?'A dot shows where this stamp fits, but the pieces left on the tray can’t fill the gap.':s.note,
+    [blocked?button('turn','Quarter turn'):primary('turn','Quarter turn'),button('aim','Ask Tess to line one up'),blocked?primary('undo','Undo stamp'):button('undo','Undo stamp','',!s.layers.length),button('reset','Start this mold over')],
     [...opts.map(a=>spot('seat'+a.at,'Place at '+(a.at+1),bed(a.at),true,38,38)),
       ...m.pieces.flatMap((_,i)=>placed(s,i)?[]:[spot('stamp'+i,'Choose stamp '+(i+1),tray(i),true,62,52)])],
     'Each stamp must fit into its own four squares. Select one on the right. The white dot marks its uppermost left cell. The dots on the mold show where that cell can go. Turn the stamp for another view.\n\nAsk Tess to show a placement that leaves room for every remaining stamp. Undo if there is no fit.');
@@ -121,14 +129,35 @@ export const charges=[
 export const bar=i=>[55+91*Math.floor(i/2),74+62*(i%2)];
 export const spent=(s,i)=>s.bars.some(n=>Math.floor(i/2)===Math.floor(n/2));
 const within=(s,heat)=>heat>=1-s.buffer&&heat<=9+s.buffer;
-function choices(s,used=s.bars,h=s.heat,c=s.carbon){
+// Each unused trolley can deliver once. Order matters because the heat
+// limit applies after every addition, even if the final pour would be safe.
+export function blend(s,used=s.bars,h=s.heat,c=s.carbon){
   const melt=charges[s.batch];
-  if(used.length===4)return h===melt.target&&c===melt.carbon?'ready':null;
+  if(used.length===4)return {cost:Math.abs(h-melt.target)+Math.abs(c-melt.carbon),next:null};
+  let best={cost:Infinity,next:null};
   for(const [i,[delta,n]] of melt.stock.entries()){
     if(used.some(j=>(j>>1)===(i>>1))||!within(s,h+delta))continue;
-    if(choices(s,[...used,i],h+delta,c+n)!=null)return i;
+    const {cost}=blend(s,[...used,i],h+delta,c+n);
+    if(cost<best.cost)best={cost,next:i};
+    if(!cost)break;
   }
-  return null;
+  return best;
+}
+function furnaceAdvice(s){
+  const {cost,next}=blend(s);
+  if(!cost)return {next,text:'Exact blend possible. Take one bar per column.'};
+  let heat=s.heat,carbon=s.carbon,affordable=0,exact=0;
+  for(let n=1;n<=s.bars.length;n++){
+    const [delta,c]=charges[s.batch].stock[s.bars.at(-n)];
+    heat-=delta;carbon-=c;
+    const plan=blend(s,s.bars.slice(0,-n),heat,carbon);
+    if(!affordable&&plan.cost<=s.flux)affordable=n;
+    if(!plan.cost){exact=n;break}
+  }
+  const undo=n=>'Undo '+n+' bar'+(n===1?'':'s');
+  const need=cost===Infinity?'Heat blocks the pour.':'Needs '+(s.bars.length<4?'at least ':'')+cost+' flux.';
+  const fix=cost>s.flux&&affordable<exact?undo(affordable)+' to fit your flux.':undo(exact)+' for an exact blend.';
+  return {next:cost<=s.flux?next:null,text:need+' '+fix,exact};
 }
 export const heatTolerance=s=>Math.min(3,s.guards+Number(!!s.kit.lining)+Number(!!s.kit.charm));
 export const hoistPulls=s=>1+Number(has(s,'posts'))+2*Number(!!s.spare)+3*Number(!!s.kit.hook)+Number(!!s.kit.anchor)+Number(!s.saw);
@@ -137,7 +166,7 @@ function charge(s,batch){
   s.phase='fire';s.batch=batch;s.mark=null;s.bars=[];s.heat=charges[batch].heat;s.carbon=0;
   s.buffer=heatTolerance(s);
   s.note='Choose one bar per column in any order. Gold changes heat. Blue adds carbon. Match both targets.';
-  if(guidedRounds(s)>batch)s.mark=choices(s);
+  if(guidedRounds(s)>batch)s.mark=blend(s).next;
 }
 function fireView(s){
   const d=charges[s.batch],full=s.bars.length===4;
@@ -147,11 +176,11 @@ function fireView(s){
     ['Bronze runs into the hub mold. Fen makes a sketch of the four bars.','The two parts click together. Cast optional spares, or lift the gear into place.','Two little pinions cool beside the gear. One for the workshop, one for Ivo.'][s.batch],
     '“Leave the measurements on the bench,” Tess calls. “Whoever comes next will thank you.”',
     [primary('cool',s.batch?'Take the gear to the mill':'Pour the rim'),...s.batch===1?[button('spare','Cast spare pinions','Optional · Two free pulls at the mill.')]:[]]);
-  const help=full?(off<=s.flux?'Use flux or undo a bar.':'Undo a bar and try a different mix.'):'Choose one from each column.';
-  const status='Heat '+s.heat+'/'+d.target+' · Carbon '+s.carbon+'/'+d.carbon+' · Flux '+s.flux+'\n'+help;
+  const advice=furnaceAdvice(s);
+  const status='Heat '+s.heat+'/'+d.target+' · Carbon '+s.carbon+'/'+d.carbon+' · Flux '+s.flux+'\n'+advice.text;
   return screen('The furnace',d.name,status,s.note,
     [...full&&off<=s.flux?[primary('flux','Correct with '+off+' flux')]:[],
-      button('hint','Mark the next bar'),button('undo','Take back one bar','',!s.bars.length),button('reset','Empty the ladle')],
+      button('hint',advice.next===null?'How to pour exactly':'Mark the next bar'),button('undo','Take back one bar','',!s.bars.length),button('reset','Empty the ladle')],
     d.stock.flatMap(([h,c],i)=>spent(s,i)||!within(s,s.heat+h)?[]:[spot('bar'+i,'Heat '+h+', carbon '+c,bar(i),true,85,56)]),
     'Each column shares a trolley. Take one bar from each column in any order. Keep heat between '+(1-s.buffer)+' and '+(9+s.buffer)+' while adding bars. Bars outside the safe range turn red.\n\nFinish at both targets. Spend one flux for each point off or undo for free. You can always find an exact blend without flux. Hints include the order and heat limits.');
 }
@@ -166,9 +195,10 @@ function smelt(s,id){
   if(id==='spare'){charge(s,2);return}
   if(id==='reset'){charge(s,s.batch);return}
   if(id==='hint'){
-    s.mark=choices(s);
-    if(s.mark==null){s.mark='undo';s.note='Back up one bar to reach an exact mix. Ask again after you undo.'}
-    else s.note='The marked bar keeps an exact mix possible.';
+    const {next,exact}=furnaceAdvice(s);
+    s.mark=next??'undo';
+    if(next===null)s.note='For zero flux, take back '+exact+' bar'+(exact===1?'':'s')+' and ask for the next bar.';
+    else s.note=exact?'The marked bar keeps the flux cost as low as possible.':'The marked bar keeps an exact mix possible.';
     return
   }
   if(id==='flux'){

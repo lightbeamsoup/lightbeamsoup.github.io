@@ -1,43 +1,43 @@
-import {targetLines} from './activity-ui.js?v=26';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=26';
-import {outing} from './activity-credit.js?v=26';
-import {fieldTraining} from './field-training.js?v=22';
-import {trainingPanel} from './training-ui.js?v=22';
-import {trailLabel} from './guidance.js?v=26';
-import {prizeAt} from './field-sites.js?v=26';
+import {targetLines} from './activity-ui.js?v=27';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=27';
+import {outing} from './activity-credit.js?v=27';
+import {fieldTraining} from './field-training.js?v=27';
+import {trainingPanel} from './training-ui.js?v=27';
+import {trailLabel} from './guidance.js?v=27';
+import {prizeAt} from './field-sites.js?v=27';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=26';
-import {toggleGoal} from './goal-pins.js?v=22';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=26';
-import {devices,studies} from './research.js?v=12';
-import {boroughTool} from './borough.js?v=26';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=26';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=27';
+import {toggleGoal} from './goal-pins.js?v=27';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=27';
+import {devices,studies} from './research.js?v=27';
+import {boroughTool} from './borough.js?v=27';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=27';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
-import {decision} from './decisions.js?v=20';
-import {chroniclePages} from './chronicle-ui.js?v=26';
-import {reportPages} from './report-ui.js?v=26';
+import {decision} from './decisions.js?v=27';
+import {chroniclePages} from './chronicle-ui.js?v=27';
+import {reportPages} from './report-ui.js?v=27';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=26';
-import {atlasPages} from './atlas-ui.js?v=26';
-import {boroughPages} from './borough-ui.js?v=26';
-import {researchPages} from './research-ui.js?v=26';
-import {crewOptions,crewPlan,crewName,jobsText} from './company.js?v=17';
-import {townPages} from './life-ui.js?v=26';
+import {companyPages} from './company-ui.js?v=27';
+import {atlasPages} from './atlas-ui.js?v=27';
+import {boroughPages} from './borough-ui.js?v=27';
+import {researchPages} from './research-ui.js?v=27';
+import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=27';
+import {townPages} from './life-ui.js?v=27';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
-import {room} from './settlement.js?v=25';
-import {elapse} from './campaign.js?v=26';
+import {room} from './settlement.js?v=27';
+import {elapse} from './campaign.js?v=27';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
-import {members,roster} from './guild.js?v=17';
-import {makeTown} from './town.js?v=26';
+import {members,roster} from './guild.js?v=27';
+import {makeTown} from './town.js?v=27';
 import {actions,summary} from './wisp.js?v=19';
 import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
-  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,reward,dispatch,report,leave,step
-} from './board.js?v=26';
+  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,reward,dispatch,report,leave,step,trainingOffer
+} from './board.js?v=27';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -198,6 +198,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         choices.map(swap).join('')+'</details>':'')+
       (pick||choices.length?small('Your choice stays equipped for future trips.'):'')+'</div>';
   }
+  function coaching(s,k,kit){
+    const offer=trainingOffer(s,k,hero);
+    if(!offer)return '';
+    const {trainees,meal,cost,ok}=offer;
+    const price=ok?s.flour+' → '+(s.flour-cost)+' flour':'Need '+(cost+3)+' flour to leave 3 in reserve. You have '+s.flour+'.';
+    return '<details><summary>Let a trainee guide · '+cost+' flour</summary>'+
+      small('Replace '+person(kit.guide)+'’s specialty ('+tricks[kit.specialty]+') for this trail. Finish for the same crew practice as a regular outing.')+
+      small('1 flour for coaching + '+(meal?meal+' for lunch':'your packed lunch')+' · Start at '+(3+Number(kit.bonus))+'/4 stamina. Paid at departure, even if you turn back.')+
+      small(price)+trainees.map(t=>btn('coach-'+t.id,'Lead now with '+person(t.id)+' guiding · '+cost+' flour',skillEffect[t.skill],'',!ok)).join('')+'</details>';
+  }
   function briefing(s,b){
     if(follow&&!site(b))return outings(s,b);
     const k=kind,{kit,odds,points,evidence}=plan(s,k,hero,follow),target=purposes(s,k);
@@ -240,6 +250,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       start.advice.map(([id,line])=>btn(id,line)).join('')+'</details></div>'+taskSlot(s)+
       (b.run?btn('resume','Resume · '+work[b.run.kind][0],'Finish or leave the open trail first.','prime'):
         btn('lead','Lead with '+nameOf(hero),(start.cost?'Spend '+start.cost+' flour · ':'')+haulLabel(s,k)+(follow?' · Guaranteed recovery':' · Choose each stop'),'prime'))+
+      coaching(s,k,kit)+
       (b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report','One crew at a time.'):
         canSend&&(follow||b.run?.kind!==k)?btn('send','Send '+nameOf(hero),(follow?odds+'% to recover the find'+(echo?' · One retry on a miss':''):haulLabel(s,k,1)+' · '+odds+'% to find a clue')+'. Read the result anytime.'):'')+
       (!canSend?small('Crews take requests, project work and new discoveries. Free outings are yours to lead.'):'')+
@@ -269,6 +280,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       (fight||r.phase==='relic'||r.find?fieldNote(clue):'')+
       '<details class="trailHelp"><summary>Started at '+start.total+'/4 · Cargo & clues</summary>'+
       small(start.sources.join(' · ')+'. Rest or slip past to regain stamina.')+
+      (Object.hasOwn(people,r.kit.guide)&&skillEffect[r.kit.specialty]?small(person(r.kit.guide)+' guides · '+skillEffect[r.kit.specialty]):'')+
       (!fight?fieldNote(cargo):'')+small(cargo.storage)+
       small('Defeating a sentry pays in cargo. Taking its core gives the same clue as a cache. Both are optional for job credit.')+
       (!fight&&r.phase!=='relic'&&!r.find?fieldNote(clue):'')+
@@ -490,7 +502,8 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       return render('brief');
     }
     if(id==='again'){follow=false;kind=receipt.kind;id='lead'}
-    if(id==='lead'&&leave(s,kind,hero,follow)){
+    if(id==='lead'||id.startsWith('coach-')){
+      if(!leave(s,kind,hero,follow,Date.now(),id==='lead'?null:id.slice(6)))return render('brief');
       takeStock(s,'trail');return change('run','travel');
     }
     if(id==='send'&&dispatch(s,kind,hero,follow))return change('sent','travel');

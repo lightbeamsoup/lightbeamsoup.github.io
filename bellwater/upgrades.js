@@ -1,22 +1,22 @@
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=12';
-import {boroughBonus,boroughTool,census} from './borough.js?v=26';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=26';
-import {episodes,available as chapterAvailable} from './chapters.js?v=26';
-import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=17';
-import {elapse} from './campaign.js?v=26';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person} from './company.js?v=17';
-import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=19';
+import {boroughBonus,boroughTool,census} from './borough.js?v=27';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=27';
+import {episodes,available as chapterAvailable} from './chapters.js?v=27';
+import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=27';
+import {elapse} from './campaign.js?v=27';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=27';
+import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=27';
 import {standards,outfit,relics} from './equipment.js';
-import {roster,members} from './guild.js?v=17';
+import {roster,members} from './guild.js?v=27';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=12';
-import {lunchCost,room} from './settlement.js?v=25';
-import {permanent} from './permanent.js?v=26';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=27';
+import {lunchCost,mealPrice,room} from './settlement.js?v=27';
+import {permanent} from './permanent.js?v=27';
 
-export {standardEffect} from './gear-guide.js?v=19';
+export {standardEffect} from './gear-guide.js?v=27';
 export const skillEffect={
   arc:'Strikes deal 1 more damage.',mend:'Rest restores up to 3 stamina instead of 2.',
   hook:'Hauling costs no stamina.',guard:'Take 1 less damage from each blow.',
@@ -92,7 +92,7 @@ export function staminaPreview(s,kind,kit,inProgress=false){
   if(!kit.lunch){
     if(!b.day?.done.length)advice.push(['daily','Complete one daily request to pack a lunch for the next trail (+1).']);
     if(s.life.provision&&s.age.results.shift){
-      const price=s.research.active==='heat'?1:2;
+      const price=mealPrice(s);
       advice.push(['works','Automatic lunch needs '+(3+price)+' flour. It spends '+price+' and leaves 3 in reserve.']);
     }else if(s.age.results.shift)advice.push(['works','Enable automatic lunches to pack +1 from surplus flour.']);
     else if(b.day?.done.length)advice.push(['daily','Today’s lunch was used. The next daily request set can supply another +1.']);
@@ -329,9 +329,8 @@ export function upgrades(s){
   }
   for(const [id,p] of Object.entries(people)){
     if(founders.includes(id)||!s.car&&['ida','ivo','jo','vela'].includes(id))continue;
-    const skill=id==='fen'&&s.company.pupil?.stage==='signed'?
-      (s.company.pupil.mentor==='mara'?'track':'start'):p.skill;
-    add('recruit-'+id,available(s,id),'Recruits',p.name,joined(s,id),p.roleName+' · '+jobsText[p.kind]+' crew role. '+skillEffect[skill],
+    const skill=skillFor(s,id);
+    add('recruit-'+id,available(s,id),'Recruits',p.name,joined(s,id),post(s,id)+' · '+jobsText[p.kind]+' crew role. '+skillEffect[skill],
       joined(s,id)?'Joined the guild.':available(s,id)?'Ready to recruit.':p.gate,available(s,id)?'co-person-'+id:'co-list');
   }
   return rows;

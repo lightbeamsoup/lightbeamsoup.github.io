@@ -1,11 +1,11 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=26';
-import {delivery} from './industry.js?v=17';
+import {move} from './campaign.js?v=27';
+import {delivery} from './industry.js?v=27';
 import {charter,agreements} from './reedbank.js?v=26';
-import {priorities,setPriority,trade} from './settlement.js?v=25';
-import {hour,resourceLedger} from './resource-ledger.js?v=25';
-import {signed} from './resource-ledger-ui.js?v=25';
+import {priorities,setPriority,trade} from './settlement.js?v=27';
+import {hour,resourceLedger} from './resource-ledger.js?v=27';
+import {signed} from './resource-ledger-ui.js?v=27';
 import {showMenu} from './menus.js';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
@@ -17,8 +17,8 @@ const changes={
   winch:['Power the winch','Spend 2 flour for 4 timber only when a full load fits and the flour reserve is safe.'],
   mill:['Beside the mill','Pay 4 flour and 8 timber once. Each ferry delivers 2 ore and 1 timber.'],
   quay:['At the quay','Pay 4 flour and 8 timber once. Each ferry delivers 3 ore.'],
-  torque:['High torque','Both drives run with either setting. Torque gives 1 extra heat for the yard and saves wear on odd bells during the night shift.'],
-  speed:['High speed','Both drives run with either setting. Speed gives 1 extra part for the yard and a part every third bell from bell 2 during the night shift.']
+  torque:['High torque','+1 pump strength and opening heat at the yard. Jo gets +1 part. Save 1 wear on odd press bells. Ironfall offers its local rate. Convoy · +1 Hook damage and +1 lift per Crank. Trials · +1 starting steam.'],
+  speed:['High speed','+1 part at the yard. Jo gets +1 map. Gain a part on bell 2 and every third bell after it on shift. Convoy · +1 starting steam per fight (cap 8).']
 };
 const drive=id=>id==='saw'||id==='winch';
 
@@ -157,7 +157,9 @@ function inspect(s,options,id,refresh=false){
   const picker=options.size===1?'':'<div class="shiftPlans" role="group" aria-label="Compare options">'+
     [...options.keys()].map(k=>'<button data-plan="'+k+'" aria-pressed="'+(id===k)+'">'+label(k)+'</button>').join('')+'</div>';
   const apply=ferry?'Bring Lysa home · '+label(id):'Confirm · '+label(id);
-  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+'</p>'+comparison(plan)+
+  const second=id==='torque'||id==='speed';
+  const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III plans favor '+(id==='torque'?'heavy freight.':'frequent light trains.'):'';
+  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+shared+'</p>'+comparison(plan)+
     '<button class="solid" data-commit="'+id+'">'+apply+'</button>';
   for(const pick of pages.querySelectorAll('[data-plan]')){
     pick.onclick=()=>inspect(s,options,pick.dataset.plan);

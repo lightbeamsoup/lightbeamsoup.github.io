@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
 import {actions} from './wisp.js';
 import {arrange,choosePath,hire,lesson,onField,recorded} from './company.js';
-import {prepareBoard,readBoard,packBoard,leave,step,dispatch,report,lastField,atlasSearch} from './board.js';
+import {trainingOffer,prepareBoard,readBoard,packBoard,leave,step,dispatch,report,lastField,atlasSearch} from './board.js';
 import {fieldTraining} from './field-training.js';
 
 const now=Date.UTC(2026,5,3,10),river='crewRiver',rail='crewRail';
@@ -143,4 +143,66 @@ test('Atlas awards practice immediately. Existing solo practice does not prevent
   assert.deepEqual(atlasSearch(s,river,'survey'),pre);
   assert.deepEqual(fieldTraining(s,river,'survey').pairs,[]);
   assert.equal(lastField(s),null);
+});
+
+test('Coaching is an optional Age II guide swap. The paid lunch survives a save and never multiplies practice or XP',()=>{
+  const early=setup(river,'rue','noll');
+  early.flour=24;
+  assert.equal(trainingOffer(early,'timber',river),null);
+  assert.equal(leave(early,'timber',river,false,now,'noll'),false);
+  assert.equal(early.flour,24);
+  const s=setup(rail,'rue','noll','ida','tess');
+  s.flour=6;
+  const free=structuredClone(s),before=structuredClone(s);
+  const offer=trainingOffer(s,'timber',rail);
+  assert.deepEqual(offer.trainees,[{id:'noll',skill:'mend'},{id:'ida',skill:'track'}]);
+  assert.equal(trainingOffer(s,'timber','tess'),null);
+  assert.equal(offer.cost,3);
+  assert.ok(offer.ok);
+  assert.deepEqual(s,before);
+  assert.equal(leave(s,'timber',rail,false,now,'rue'),false);
+  assert.equal(s.flour,6);
+  assert.ok(leave(s,'timber',rail,false,now,'ida'));
+  assert.equal(s.flour,3);
+  assert.equal(leave(s,'timber',rail,false,now,'ida'),false);
+  s.board=roundTrip(s.board);
+  assert.equal(s.board.run.kit.guide,'ida');
+  assert.equal(s.board.run.kit.specialty,'track');
+  assert.equal(s.board.run.stamina,3);
+  assert.deepEqual(s.company,before.company);
+  assert.ok(leave(free,'timber',rail,false,now));
+  assert.equal(free.flour,6);
+  assert.equal(free.board.run.kit.guide,'rue');
+  assert.equal(free.board.run.stamina,2);
+  assert.deepEqual(finish(s).training,finish(free).training);
+  assert.deepEqual(s.company,free.company);
+  assert.deepEqual(s.board.xp,free.board.xp);
+  assert.equal(trainingOffer(s,'timber',rail),null);
+  assert.ok(trainingOffer(s,'ore',rail));
+});
+
+test('Coaching leaves three flour and charges at most one meal, including packed and automatic lunches',()=>{
+  for(const packed of [false,true])for(const heat of [false,true])for(const provision of [false,true]){
+    const s=setup(rail,'rue','noll');
+    s.research.active=heat?'heat':null;
+    s.age.results.shift={};
+    s.life.provision=provision;
+    s.board.favor=packed;
+    const cost=packed?1:heat?2:3;
+    s.flour=2+cost;
+    const quote=trainingOffer(s,'ore',rail);
+    assert.equal(quote.cost,cost);
+    assert.equal(quote.ok,false);
+    assert.equal(leave(s,'ore',rail,false,now,'noll'),false);
+    assert.equal(s.flour,2+cost);
+    assert.equal(s.board.favor,packed);
+    s.flour++;
+    assert.ok(leave(s,'ore',rail,false,now,'noll'));
+    assert.equal(s.flour,3);
+    assert.equal(s.board.favor,false);
+    assert.equal(s.board.run.stamina,3);
+    s.board.run=null;
+    assert.deepEqual(recorded(s.company.fields.noll),[]);
+    assert.equal(s.flour,3);
+  }
 });

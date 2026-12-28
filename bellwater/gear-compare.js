@@ -1,18 +1,19 @@
 // All comparisons are for a fresh start, before taking an optional shipment.
 // Only the loadout is copied. No lesson, search, dispatch or order is saved.
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
-import {isAssignment,route,preview,chapterReady} from './industry.js?v=17';
-import {fieldKit,stats,roster} from './guild.js?v=17';
-import {episodes,titles,available} from './chapters.js?v=26';
-import {scouts,odds} from './campaign.js?v=26';
-import {resources} from './iron-seam.js?v=19';
-import {valveTurns} from './iron-kiln.js?v=19';
-import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=19';
+import {isAssignment,route,preview,chapterReady} from './industry.js?v=27';
+import {fieldKit,stats,roster} from './guild.js?v=27';
+import {episodes,titles,available} from './chapters.js?v=27';
+import {scouts,odds} from './campaign.js?v=27';
+import {resources} from './iron-seam.js?v=27';
+import {valveTurns} from './iron-kiln.js?v=27';
+import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
 import {outside} from './works-flood.js';
 import {equipment} from './highrail-core.js';
-import {forecastTurns,skillbook} from './highrail-convoy.js?v=19';
-import {provisions} from './highrail-trial.js?v=19';
-import {supportName} from './gear-guide.js?v=19';
+import {forecastTurns,skillbook} from './highrail-convoy.js?v=27';
+import {provisions} from './highrail-trial.js?v=27';
+import {supportName} from './gear-guide.js?v=27';
+import {timetableCount} from './exchange.js?v=27';
 
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
@@ -55,18 +56,19 @@ export function comparisons(s,back,choice){
 function convoy(state,ctx){
   const k=equipment(ctx);
   episodes.convoy.act(state,'begin',ctx);
-  // Third-leg Crank raises the lift. Earlier orders can only add steam.
+  // Only the third leg has a lift.
   const book=skillbook({...state,leg:2},k);
   const powers=Object.fromEntries(book.flat().map(([id,,,,,value])=>[id,value]));
   return {'Hull per car':state.max,'Starting steam':state.steam,'Spare parts':state.parts,
-    'Forecast turns':forecastTurns(k),'Arc damage':powers.arc,'Gale per foe':powers.storm,
+    'Forecast turns':forecastTurns(k),...!k.discoveries.includes(2)&&{'Read both halves at once':!!(k.lantern||k.seal)},
+    'Arc damage':powers.arc,'Gale per foe':powers.storm,
     'Mend':powers.mend,'Hook damage':powers.pull,'Wall':powers.wall,'Sweep targets':powers.sweep,
     'Lift per Crank':powers.crank,'Repair per car':powers.patch,'Snow screen':powers.blind};
 }
 
 // Numeric fields have a common direction. Higher means more of that benefit.
 // Qualitative perks use booleans so common effects cancel out cleanly.
-export function expeditionStats(s,id){
+export function expeditionStats(s,id,extra=null){
   if(id==='generator'||id==='belfry'){
     const kit=fieldKit(s),a=stats(kit);
     return {'Guard (s)':a.guard/10,'Mend (HP)':a.mend,'Arc per foe':a.arc,
@@ -75,7 +77,7 @@ export function expeditionStats(s,id){
   }
   if(id==='tunnel')return Object.fromEntries(scouts.map(p=>[p.name+' (%)',odds(p,s)]));
   if(id==='survey')return {};
-  const ctx={town:s,results:s.age.results,crew:roster(s),...isAssignment(id)?preview(s,id):{kit:outfit(s)}};
+  const ctx={town:s,results:s.age.results,crew:roster(s),...isAssignment(id)?preview(s,id,extra):{kit:outfit(s)}};
   const m=episodes[id],v=m.initial(ctx);
   switch(id){
     case 'reedbank':return {'Oar turns per tidal reach':v.river.trims};
@@ -105,7 +107,8 @@ export function expeditionStats(s,id){
       const kit=provisions(v.k);
       return {'Starting steam':kit.steam,'Safety stops':kit.buffer,'Spares':kit.spares,'Sight':kit.sight};
     }
-    case 'exchange':return {Parts:v.stock.parts,Scouts:v.stock.scouts,Guards:v.stock.guards};
+    case 'exchange':return {Parts:v.stock.parts,Scouts:v.stock.scouts,Guards:v.stock.guards,
+      'Possible timetables':timetableCount(v)};
   }
 }
 
@@ -119,6 +122,23 @@ function delta(before,after){
   }
   return {gain,loss};
 }
+// Compare the actual opening state. A spare support slot is no guarantee
+// that another shipment will change a capped stat.
+export function shipmentEffect(s,id,key,before=expeditionStats(s,id)){
+  const order=preview(s,id,key);
+  const projected=order.ok?s:{...s,[order.stock]:order.cost};
+  const after=order.full?null:expeditionStats(projected,id,key);
+  const sameSchedules=id==='exchange'&&after?.['Possible timetables']===before['Possible timetables'];
+  const gain=!after||sameSchedules?[]:delta(before,after).gain;
+  const capped=!order.full&&!gain.length;
+  const limit=sameSchedules?'Extra '+key+' open no new timetables with this kit.':
+    capped&&id==='gear'&&key==='scouts'?'The lantern already guides every pour.':
+    capped&&id==='gear'&&key==='guards'?'Heat tolerance is already at 3.':'No further benefit with this kit.';
+  const {stock,cost,reason}=order;
+  const detail=order.full?'Already supplied · 2/2':capped?limit:gain.join(' · ')+' · '+
+    (!order.ok?'Need '+(cost-s[stock])+' more '+stock:(cost?s[stock]+' → '+(s[stock]-cost)+' '+stock+' · ':'')+reason);
+  return {...order,capped,gain,detail,ok:order.ok&&!capped};
+}
 export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const copy={...s,age:{...s.age,gear:readGear(s.age.gear)}};
   if(!equip(copy,command))return null;
@@ -127,8 +147,11 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const standard=Object.hasOwn(standards,command);
   const previous=pattern?current.pattern:standard?current.standard:signature(s,relics[command][0]);
   const replaces=previous?(pattern?relics[previous][5]:standard?standards[previous].name:relics[previous][1]):'Empty slot';
-  const {gain,loss}=delta(before,expeditionStats(copy,id));
+  const after=expeditionStats(copy,id);
+  const {gain,loss}=delta(before,after);
   const details=[];
+  if(id==='exchange'&&(gain.length||loss.length)&&before['Possible timetables']===after['Possible timetables'])
+    details.push('Same number of possible timetables · '+before['Possible timetables']+'/81.');
   if(pattern){
     const from=supportKey(previous),to=supportKey(next.pattern);
     if(from===to)details.push(from?'Same support · '+supportName(from):'Slot already empty.');

@@ -1,11 +1,12 @@
 import {festivalAction} from './almanac.js?v=26';
-import {memories,dispatchNotes} from './chronicle.js?v=26';
+import {memories,dispatchNotes} from './chronicle.js?v=27';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
-import {paintPlan} from './borough-art.js?v=26';
-import {paintKeepsake,seal} from './chronicle-art.js';
+import {paintPlan} from './borough-art.js?v=27';
+import {paintKeepsake,seal} from './chronicle-art.js?v=27';
+import {paintIndustry} from './industry-art.js?v=27';
 
 const sections=['All','People','Town','Valley'];
 const count=5;
@@ -19,6 +20,9 @@ function picture(canvas,s,art,light){
     canvas.width=240;canvas.height=84;
     canvas.dataset.company=art.join(',');
     paintCompany(canvas);
+  }else if(art.startsWith('industry-')){
+    canvas.width=192;canvas.height=90;
+    paintIndustry(canvas,art.slice(9),s);
   }else if(art.startsWith('family-'))paintFamily(canvas,art.slice(7),s,light);
   else if(art==='high-pass')paintAtlas(canvas,s);
   else if(art.startsWith('atlas-')){

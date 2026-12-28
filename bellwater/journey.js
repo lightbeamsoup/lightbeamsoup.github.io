@@ -1,9 +1,9 @@
-import {loadTown} from './campaign.js?v=26';
+import {loadTown} from './campaign.js?v=27';
 import {sites,notes,destinations,crossing,routeName} from './expedition.js?v=17';
 import {makeRiverMap,ports} from './river-map.js';
 import {makeRiverPlaces} from './river-places.js';
 import {makeTollhouse} from './tollhouse.js';
-import {belfryProgress} from './chapter-log.js?v=26';
+import {belfryProgress} from './chapter-log.js?v=27';
 
 const $=id=>document.getElementById(id);
 const vectors={

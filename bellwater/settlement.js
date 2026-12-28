@@ -29,8 +29,9 @@ export function deposit(s,stock,count){
   const shared=count-stored;
   return [stored?'+'+stored+' '+stock+' in store':'',shared?shared+' for neighbors. '+local[stock]:''].filter(Boolean).join(' · ');
 }
+export const mealPrice=s=>s.research?.active==='heat'?1:2;
 export function lunchCost(s){
-  const cost=s.research?.active==='heat'?1:2;
+  const cost=mealPrice(s);
   return s.age.results.shift&&s.life?.provision&&!s.board?.favor&&s.flour>=3+cost?cost:0;
 }
 export function provision(s){

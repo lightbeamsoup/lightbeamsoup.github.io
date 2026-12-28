@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js?v=19';
+export {convoyPaint as paint} from './highrail-battle.js?v=27';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -21,19 +21,23 @@ const bouts=[
 ];
 export function initial(ctx){
   const k=equipment(ctx);
-  return {phase:'brief',leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
+  return {phase:'brief',legacy:ctx.convoyRules!==2,leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
     name:k.discoveries.includes(2)?2:0,turns:0,crew:[],foes:[],hull:[],steam:0,
     max:12+k.guards*2+2*Number(k.road==='gallery')+2*Number(k.ward)+Number(k.lining)+Number(k.engineer==='insulate'),line:''};
 }
+function startingSteam(s,k){
+  if(s.perks.includes('fuel'))return 8;
+  const bonus=2*Number(k.people&&s.perks.includes('rescue'));
+  return Math.min(8,2+2*Number(k.road==='shelf')+Number(!k.torque)+Number(k.rig)+Number(k.fen)+bonus);
+}
 function start(s,k){
   const d=bouts[s.leg];
-  s.lastCrank=-1;
+  s.lastCrank=-1;s.lastSweep=-1;
   s.hull=Array(3).fill(s.max+s.safety*3);
   s.guard=[0,0,0];s.stun=[false,false,false];s.mark=[0,0,0];
   s.foes=d.enemies.map((type,i)=>!s.leg&&i===1&&k.discoveries.includes(0)?0:
     d.health[i]-(type===1&&k.discoveries.includes(1)?3:0));
-  s.steam=2+2*Number(k.road==='shelf')+Number(!k.torque)+Number(k.rig)+Number(k.fen);
-  if(k.people&&s.perks.includes('rescue'))s.steam=Math.min(8,s.steam+2);
+  s.steam=startingSteam(s,k);
   s.lift=0;s.crew=[];s.round=1;s.phase='orders';s.skill=null;
   s.line=d.goal;s.actor=null;
   s.cache={parts:s.parts,name:s.name};
@@ -58,13 +62,18 @@ export function incoming(s,ahead=0){
   return harm;
 }
 export const forecastTurns=k=>1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch');
+// Old files replay the exact orders that were possible on their first trip.
+function cooling(s,id){
+  return !s.legacy&&(id==='crank'&&s.lastCrank===s.round-1||id==='sweep'&&s.lastSweep===s.round-1);
+}
+export const resting=(s,i)=>i===2&&!s.crew.includes(i)&&cooling(s,'crank')&&!s.parts&&(s.steam<3||!s.foes.some(Boolean));
 export function skillbook(s,k){
   const strike=5+Number(k.mage==='arc')+2*Number(k.reed)+Number(!k.fen);
   const pull=3+Number(k.pilot==='hook')+2*Number(k.anchor)+Number(k.torque);
   const mend=5+Number(k.mage==='mend')+2*Number(k.charm)+Number(!k.glass);
   const wall=7+Number(k.pilot==='guard')+2*Number(k.lining);
   const repair=(k.gauge?6:4)+Number(k.engineer==='start');
-  const hot=s.lastCrank===s.round-1;
+  const hot=s.legacy&&s.lastCrank===s.round-1;
   const crank=2+Number(k.gauge)+Number(k.rig)+Number(k.torque);
   return [
     [
@@ -96,7 +105,20 @@ function notes(s,k){
     k.pilot==='guard'?'River wall training adds 1 block.':k.pilot==='hook'?'Line master adds 1 to Hook.':'',
     k.engineer==='start'?'Quick fit adds 1 to repairs.':k.engineer==='insulate'?'Insulation adds 1 hull per car.':'',
     k.surveyor==='dispatch'?'Signal runner previews one more turn.':'',
+    k.guards?'Guild guards add '+(k.guards*2)+' hull per car.':'',
+    k.scouts?'Guild scouts add '+k.scouts+' forecast turns.':'',
+    k.parts?'Guild supplies add '+k.parts+' spare parts.':'',
     k.extras?'Nia’s extra bearings supplied '+k.extras+' spares.':'',
+    k.discoveries.includes(0)?'The cub sends one hound away at Cinder Steps.':'',
+    k.discoveries.includes(1)?'The lens lowers every wisp’s health by 3.':'',
+    k.discoveries.includes(2)?'Pip already knows Hallow’s name.':'',
+    !k.glass?'The baths add 1 to Mend.':'',
+    k.lantern?'The lantern adds 1 forecast turn.':'',
+    k.road==='shelf'?'The shelf adds 2 starting steam.':'The gallery adds 2 hull per car.',
+    s.perks.includes('armor')?'Extra cladding adds 2 hull per car.':'',
+    s.perks.includes('carry')?'The sled adds 3 hull per car.':'',
+    s.perks.includes('rescue')?'The family adds 1 steam after each turn.'+(k.people?' Passenger car adds 2 starting steam.':''):'',
+    s.perks.includes('fuel')?'Coal fills the engine to 8 starting steam.':'',
     k.reed?'Dawn Reed adds 2 to Arc and 1 to Gale.':k.charm?'Charm adds 2 to Mend.':'',
     k.anchor?'Anchor adds 2 hook damage.':k.hook?'Tidehook can stop three threats.':'',
     k.lining?'Lining adds 1 hull and 2 wall.':k.gauge?'Gauge adds 1 lift and 2 repair.':'',
@@ -111,9 +133,18 @@ function notes(s,k){
     for(let j=0;j<n;j++)future+='\nTurn '+(s.round+j)+' · '+incoming(s,j).map((hit,i)=>cars[i]+' '+hit).join(', ');
   }
   return 'Two different heroes act before the returning blow. Tap a portrait, choose an order and then a target if needed. A stunned foe misses this turn. Blocking expires after the blow. The third blow of every cycle is stronger. A mark weakens the enemy’s attacks by 1 until used up. A car at 0 means a safe retry. The first and last cars are the rear and engine. A hound leaps two cars. Other threats move one. During the lift, all threats shift one more car on even turns.\n\n'+
-    'Predicted damage before shields. Killing or stopping one enemy changes this.'+future+'\n\n'+
-    'Mara uses steam for heavy blows. Orin can cancel a hit with his hook. Tess makes steam or spends a part to repair. Pip marks threats and reads names. A cold crank deals 2 to all. Consecutive cranks only make steam outside the lift.\n\n'+
-    gear.join(' ')+'\n\n'+bouts[s.leg].goal;
+    (future?'Predicted damage before shields. Killing or stopping one enemy changes this.'+future+'\n\n':'')+
+    'Mara uses steam for heavy blows. Orin can cancel a hit with his hook. Tess makes steam or spends a part to repair. Pip marks threats and reads names. '+
+    (s.legacy?'A cold crank deals 2 to all. Consecutive cranks only make steam outside the lift.':
+      'After using Crank or Sweep, let that order rest one turn. Other orders stay ready. Crank hits all foes for 2, except on the incline where it raises the lift instead.')+'\n\n'+
+    gear.join(' ')+'\n\n'+(s.leg===3?watchword(s):bouts[s.leg].goal);
+}
+function spareFromBook(s,k){
+  return s.name===2||!s.legacy&&(k.seal||k.lantern);
+}
+function watchword(s){
+  const steps=s.name===2?'Use Pip’s Call Hallow':'Pip reads both halves, then calls';
+  return 'Break both clamps. '+steps+' for +1 trial sight. Disable for +1 safety stop.';
 }
 function status(s){
   if(s.leg===2)return 'Lift '+s.lift+'/10';
@@ -127,25 +158,35 @@ function battleView(s,k,common){
     body:'Steam '+s.steam+'/8 · '+status(s)+'\n'+(s.crew.length?'One order left before they hit.':'Two heroes act before the hit.')};
   if(s.phase==='orders'){
     const title=s.leg===3&&s.name===2&&open(s)?'Pip can call Hallow':'Defend the train';
-    return {...base,title,actions:heroes.map((who,i)=>b('hero-'+i,who+(s.crew.includes(i)?' ✓':' · '+['Magic','Hook','Drive',s.leg===3?'Name':'Mark'][i]),'',false,s.crew.includes(i))),
-      spots:heroes.flatMap((name,i)=>s.crew.includes(i)?[]:[spot('hero-'+i,name,51+94*i,154,88,49)])};
+    const busy=i=>s.crew.includes(i)||resting(s,i);
+    const roles=['Magic',cooling(s,'sweep')?'Sweep rests':'Hook',cooling(s,'crank')?'Crank rests':'Drive',s.leg===3?'Name':'Mark'];
+    const warning=s.leg===3&&open(s)?'Trial bonus · Call Hallow for +1 sight. Disable the core for +1 safety stop.':s.line;
+    return {...base,title,quote:warning,actions:heroes.map((who,i)=>b('hero-'+i,who+(s.crew.includes(i)?' ✓':' · '+roles[i]),'',false,busy(i))),
+      spots:heroes.flatMap((name,i)=>busy(i)?[]:[spot('hero-'+i,name,51+94*i,154,88,49)])};
   }
   if(s.phase==='skill'){
     const actions=book[hero].map(([id,name,detail,cost])=>{
+      if(cooling(s,id))return b(id,(id==='sweep'?'Sweep':name)+' · Ready next turn','',false,true);
+      if(!s.legacy&&!s.foes.some(Boolean)&&['arc','storm','pull','sweep','slam','paint'].includes(id)){
+        return b(id,name+' · Clear','',false,true);
+      }
       const disabled=cost>s.steam||id==='patch'&&!s.parts||id==='call'&&!open(s);
       const brief={arc:'Arc · '+book[0][0][5]+' hit / 1 steam',storm:'Gale · '+book[0][1][5]+' all / 3 steam',mend:'Mend · +'+book[0][2][5]+' hull / +1 steam',
-        pull:'Hook · '+book[1][0][5]+' hit + stop',wall:'Wall · Block '+book[1][1][5]+' + 2 sides',sweep:'Stop '+book[1][2][5]+' foes / 2 steam',
+        pull:'Hook · '+book[1][0][5]+' hit + stop',wall:'Wall · Block '+book[1][1][5]+' + 2 sides',sweep:'Sweep · Stop '+book[1][2][5]+' / 2 steam',
         crank:s.leg===2?'Lift +'+book[2][0][5]+' · +2 steam':book[2][0][5]?'Crank · +3 steam / 2 all':'Crank · +3 steam only',
-        patch:'Patch +'+book[2][1][5]+' · '+s.parts+' parts',slam:'Vent · 8 hit / 3 steam',
+        patch:'Patch +'+book[2][1][5]+' · '+s.parts+(s.parts===1?' part':' parts'),slam:'Vent · 8 hit / 3 steam',
         paint:'Mark · 3 hit + expose',blind:'Screen · Block '+book[3][1][5]+' all',
-        learn:'Read the name · '+s.name+'/2',call:open(s)?'Call Hallow':'Call · Free both clamps'};
+        learn:k.lantern||k.seal?'Read both halves':'Read the name · '+s.name+'/2',call:open(s)?'Call Hallow':'Call · Free both clamps'};
       return b(id,brief[id]||name,book[hero].length===3?'':detail,id==='call'&&open(s),disabled);
     });
     return {...base,title:label+'’s order',actions:[...actions,b('cancel','Other heroes')],
       quote:[k.reed?'The Dawn Reed crackles. +2 to Arc and +1 to Gale.':'A Gale hits every foe. Mend makes a little steam while healing a damaged car.',
+        !s.legacy?(k.hook?'Tidehook sweeps all 3.':'Sweep stops the 2 hardest hits.')+' Sweep rests one turn. Hook stops one target for free.':
         k.hook?'The Tidehook lets Orin sweep all three foes.':'Hook stops the target’s attack this turn. Wall protects one car and its neighbors.',
+        !s.legacy?'Crank rests one turn. '+(s.leg===2?'The lift also rises 1 per turn.':'Mend can make steam while the drive cools.')+' A spare repairs all cars.':
         s.leg===2?'Tess can crank the lift every turn. A spare restores all three cars.':
           book[2][0][5]?'A cold crank also hits every foe. Rest it for one turn to cool it again.':'Hot drive. Crank for steam alone, or use a different order and let it cool.',
+        s.leg===3?watchword(s):
         'Mark adds 3 to the next two hits and weakens the marked foe. Screen protects every car.'][hero]};
   }
   const [,name,detail,,target]=book[hero].find(a=>a[0]===s.skill);
@@ -169,11 +210,11 @@ export function view(s,ctx){
     const advice=[found.includes(0)?'The cub recognizes Orin. One hound stands aside.':d.story,
       found.includes(1)?'The lens finds a crack in every wisp. Each has 3 less health.':d.story,d.story,
       s.name===2?'HALLOW. Pip holds the name from Nia’s atlas. Free the clamps and he can call the watcher.':d.story][s.leg];
-    return {...common,title:d.title,body:d.goal,quote:advice,hint:notes(s,k),
+    return {...common,title:d.title,body:s.leg===3?watchword(s):d.goal,quote:advice,hint:notes(s,k),
       actions:[next('begin','Take the roof','Two hero orders per turn.'),b('review','Check the train','Inspect crew bonuses and supplies.')]};
   }
   if(s.phase==='review')return {...common,title:'Before the whistle',
-    body:(s.max+s.safety*3)+' hull per car · '+s.parts+' spare parts. '+forecastTurns(k)+' turns of damage forecasts in Hint.',
+    body:(s.max+s.safety*3)+' hull per car · '+startingSteam(s,k)+'/8 steam · '+s.parts+(s.parts===1?' spare.':' spares.')+' Forecast in Hint · '+forecastTurns(k)+(forecastTurns(k)===1?' turn.':' turns.'),
     quote:k.road==='shelf'?'The open shelf sends extra steam into the engine. +2 at every crossing.':'The gallery shields the carriages. +2 hull on every car.',
     hint:notes(s,k),actions:[next('begin','Take the roof'),b('return','Review the danger')]};
   if(s.phase==='lost')return {...common,title:'At the safety siding',body:'The crew get everyone off the line. Begin this encounter again with your starting supplies.',
@@ -185,20 +226,23 @@ export function view(s,ctx){
       ['The steam clears','A family on the platform waves for help. They have a sled and three trunks.'],
       ['The high platform','The train clicks into its new track. An old station key hangs on a red ribbon.']
     ];
+    const spare=spareFromBook(s,k),fuel=8-startingSteam(s,k);
+    const source=s.name===2?'Known name':k.seal?'Seal reads both halves':'Lantern reads both halves';
     const rewards=[
       [b('armor','Extra cladding','+2 hull on every car.'),b('spares','Salvage the hinges','Two extra repair orders.')],
-      [b('rescue','Make room in the cab','A family crosses. +1 steam each turn.'),b('carry','Lend them the sled','The family takes the trail. +3 hull.')],
-      [b('read',s.name===2?'Brief the crew':'Read the station book',s.name===2?'Known name · Earn one spare part.':'Find one half of the watchword.'),b('fuel','Collect the coal','Start the last watch at full steam.')]
+      [b('rescue','Make room in the cab','+1 steam per turn. +1 spare in each trial.'),b('carry','Lend them the sled','The family takes the trail. +3 hull per car.')],
+      [b('read',spare?'Brief the crew':'Read the station book',spare?source+' · Gain one spare.':'Find one half of the watchword.'),
+        b('fuel','Collect the coal',fuel?'+'+fuel+' starting steam for the last watch.':'Already at full steam.',false,!s.legacy&&!fuel)]
     ];
     return {...common,title:events[s.leg][0],body:events[s.leg][1],
-      quote:s.leg===1?(k.people?'A full stove in the passenger car gives another 2 starting steam on the next crossing.':'A space behind the last crates could keep the twins warm.'):
+      quote:s.leg===1?(k.people?'Taking the family adds 2 starting steam from the passenger stove on both remaining legs, up to 8.':'A space behind the last crates could keep the twins warm.'):
       s.leg===2?'“Someone was still stamping tickets up here last winter.”':'Nia counts heads twice. The crew do the same.',
       actions:rewards[s.leg]};
   }
   if(s.phase==='end')return {...common,title:s.spared?'A face at the window':'Quiet at the pass',
     body:s.spared?'Hallow walks beside the train. The watcher offers to guide the crew through the first descent.':'The empty engine folds its arms and powers down. Tess salvages its brake shoes for the carriage trial.',
     quote:s.spared?'“A train full of people,” Hallow says slowly. “I had forgotten what that sounded like.”':'“The crossing is safe,” Mara tells the waiting families. “There’s room for all of you.”',
-    actions:[next('report','Deliver the convoy',s.spared?'A guide for the carriage trials.':'Extra protection on the carriage trials.')]};
+    actions:[next('report','Deliver the convoy',s.spared?'Hallow adds 1 sight on every trial.':'The brakes add 1 safety stop on every trial.')]};
   return battleView(s,k,common);
 }
 function hit(s,j,n){
@@ -221,12 +265,14 @@ function order(s,k,j){
     case 'pull':hit(s,j,power);s.stun[j]=true;break;
     case 'wall':s.guard=s.guard.map((n,i)=>n+(i===j?power:2));break;
     case 'sweep':
+      s.lastSweep=s.round;
       s.foes.map((n,i)=>[i,forecast(s,i).power]).sort((a,b)=>b[1]-a[1]).slice(0,power).forEach(([i])=>s.stun[i]=true);break;
     case 'storm':s.foes.forEach((n,i)=>hit(s,i,power));break;
     case 'crank':
+      s.lastCrank=s.round;
       if(s.leg===2){s.lift+=power;s.steam+=2}
       else{
-        s.steam+=3;s.lastCrank=s.round;
+        s.steam+=3;
         if(power)s.foes.forEach((n,i)=>hit(s,i,power));
       }
       break;
@@ -261,7 +307,6 @@ export function act(s,id,ctx){
     if(id!=='begin'){s.parts=s.cache.parts;s.name=s.cache.name}
     if(id==='reinforce')s.safety++;
     start(s,k);
-    if(s.perks.includes('fuel'))s.steam=8;
     return;
   }
   if(s.phase==='rest'){
@@ -269,7 +314,7 @@ export function act(s,id,ctx){
     if(id==='armor')s.max+=2;
     if(id==='spares')s.parts+=2;
     if(id==='carry')s.max+=3;
-    if(id==='read'){if(s.name===2)s.parts++;else s.name++}
+    if(id==='read'){if(spareFromBook(s,k))s.parts++;else s.name++}
     s.safety=0;s.leg++;s.phase='brief';return;
   }
   if(id==='report'){

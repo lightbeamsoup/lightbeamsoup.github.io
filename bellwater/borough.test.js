@@ -45,9 +45,11 @@ test('A saved plan is free to revise. An occupied parcel is never cleared by the
   assert.equal(build(s,'lofts'),false);
   s.car='people';s.third=true;
   assert.equal(draft(s,'lift'),false);
+  assert.equal(quote(s,'siding').n,5);
   s.research.active='power';
+  assert.equal(quote(s,'siding').n,4);
   place(s,'siding');
-  assert.equal(s.ore,22);
+  assert.equal(s.ore,20);
   assert.equal(boroughBonus(s,'ore'),'Hill siding');
   assert.equal(boroughBonus(s,'rescue'),'Loft watch');
 });
@@ -86,9 +88,12 @@ test('Two votes are required. A failed draft is free and an evening off does not
   assert.deepEqual(s,old);
   assert.ok(decide(s,'evening'));
   assert.equal(boroughBonus(s,'rescue'),'Off-duty apprentices');
-  s.ore=1;
+  s.ore=3;
+  assert.equal(motion(s,'pipe').n,5);
   assert.equal(decide(s,'pipe'),false);
+  assert.equal(s.ore,3);
   s.research={active:'heat'};
+  assert.equal(motion(s,'pipe').n,3);
   assert.equal(decide(s,'pipe'),true);
   assert.equal(s.ore,0);
   assert.equal(s.borough.shift,'evening');

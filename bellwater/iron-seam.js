@@ -1,4 +1,4 @@
-import {button,primary,spot,screen,cell,distance,range,clues,find,has,finish} from './iron-tools.js';
+import {button,primary,spot,screen,cell,distance,range,clues,find,has,finish} from './iron-tools.js?v=27';
 
 const foreland=[
   ['prints','Follow the tiny boots',79,135,'Two sets of boots end here. One small pair runs back to the gate. Ivo has a visitor.'],
@@ -60,9 +60,9 @@ export function guideDig(s){
 }
 function digView(s){
   const floor=shafts[s.level],map=oreGrid(s),done=clear(s);
-  const route=done?'Ascend or look for the journal.':countStars(s)===3?'Dig to the red door.':'Uncover three crystals and the exit.';
-  const body=floor.type+' '+countStars(s)+'/3 · Oil '+Math.max(0,s.oil)+' · Braces '+s.drills+'\n'+route;
   const page=s.dug.includes(map.indexOf('s'));
+  const route=done?(page?'✓ Journal found. Ready to ascend.':'Ascend or find the optional journal.'):countStars(s)===3?'Dig to the red door.':'Uncover three crystals and the exit.';
+  const body=floor.type+' '+countStars(s)+'/3 · Oil '+Math.max(0,s.oil)+' · Braces '+s.drills+'\n'+route;
   const actions=[];
   if(done)actions.push(primary('climb','Take the samples up'));
   if(!done||!page){
@@ -70,6 +70,8 @@ function digView(s){
     if(s.pings)actions.push(button('scan',s.surveying?'Put the horn away':'Sound the rock · '+s.pings));
   }
   if(s.history.length)actions.push(button('undo','Undo the last cut'));
+  if(done&&actions.length<4)actions[0].detail='Oil '+Math.min(2,s.records.filter(r=>r.lit).length+Number(s.oil>0))+
+    '/2 for patch · Journals '+(s.records.filter(r=>r.page).length+Number(page))+'/3';
   const targets=s.surveying?all.filter(i=>!s.dug.includes(i)):reaches(s);
   return screen(floor.name,s.surveying?'Where to sound?':'Cut into the hill',body,s.note||
     'Tap a lit square beside any open tunnel. A star is ore. A rolled scroll holds a piece of the last shift.',
@@ -175,7 +177,7 @@ export function seamView(s){
       pages===3?'“My grandmother was the last one out.” Ivo shuts the journals. “I never knew she counted everybody twice.”':
       '“If you find anybody else’s name in there,” says Ivo, “make sure they get home.”',[primary('agree','Set the terms')]);
     case 'terms':return screen('Ironfall border','Where do we dig?',
-      'Both beds leave the spring clear. The upper vein gives more ore. The lower vein leaves room for another cistern.',
+      'Both beds leave the spring clear. The upper vein gives metal for casting. The lower bed leaves room for a cistern.',
       s.note||'“Our kitchens need water all year,” says Ivo. “Your new foundry will need iron all year, too.”',
       [primary('spring','Cut beside the cistern','Extra water for kiln defenses.'),
         button('yield','Take the higher vein','More metal for the new gear.')]);

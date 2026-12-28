@@ -1,9 +1,9 @@
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
-import {deviceTools} from './research.js?v=12';
-import {jobsText} from './company.js?v=17';
+import {deviceTools} from './research.js?v=27';
+import {jobsText} from './company.js?v=27';
 import {locations,atlasBonus} from './atlas.js?v=12';
-import {boroughBonus} from './borough.js?v=26';
+import {boroughBonus} from './borough.js?v=27';
 
 export const work={
   timber:['Gather logs','timber','rigging','line'],
