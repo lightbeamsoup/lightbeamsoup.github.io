@@ -1,4 +1,4 @@
-import { currentVersion, releases } from "./updates.js?v=13";
+import { currentVersion, releases } from "./updates.js?v=14";
 
 export const topics = [
   {
@@ -166,12 +166,24 @@ export const topics = [
         "Each port sells two goods. A dash under Buy means the port only accepts deliveries of that item. Select it in Trade to see known suppliers. Prices change with each unit, so check the total before buying.",
       ],
       [
+        "Plan a purchase",
+        "Open Trade → Trade routes to compare the top five destinations. Each plan fills as much of your free space as is profitable and affordable, combining both exports when that pays more. Review each item and confirm its purchase separately. The plan updates after each order.",
+      ],
+      [
+        "Read a route estimate",
+        "The planner ranks the extra profit from buying here and selling at one port. It accounts for older units that must sell first and subtracts what you could earn there without buying. It skips goods with unknown costs aboard. Check the report age and plot the route before you fly.",
+      ],
+      [
         "Find the best port",
         "Open Cargo in the dashboard to see the average price paid for each item still aboard. Select a row to rank ports for that item. The top three destinations get numbered map pins. Select a port to preview the route without spending turns.",
       ],
       [
         "Compare profit per turn",
         "Estimates use your latest public port reports. Each port shows the most profitable quantity of each item it can store. Profit uses exact oldest-first costs and changing unit prices, divided by one-way travel turns including wormholes. Sales here take no travel turns. Prices, threats and storage can change.",
+      ],
+      [
+        "Sell for max profit",
+        "In Trade, select a good and choose Sell. Max profit immediately sells the quantity shown for the highest positive gain. If two quantities earn the same, it keeps more cargo aboard. The separate Max button just fills in the largest quantity the port can take.",
       ],
       [
         "Check your profit",

@@ -3,7 +3,7 @@ import { exportsAt } from "./commerce.js?v=10";
 import { observationLabel } from "./intel.js?v=10";
 import { fighterCap, fighterRating } from "./escorts.js?v=10";
 import { reclaimCost } from "./recovery-yard.js?v=11";
-import { wormholeIcon } from "./chart.js?v=12";
+import { wormholeIcon } from "./chart.js?v=14";
 import { hasPort, goods, sectors, ships, lastStandTurns } from "./game.js?v=12";
 import { button, go, img, money } from "./ui.js";
 import { icon } from "./icons.js";

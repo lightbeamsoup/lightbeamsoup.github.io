@@ -1,4 +1,4 @@
-import { currentVersion, releaseNotes } from "./updates.js?v=13";
+import { currentVersion, releaseNotes } from "./updates.js?v=14";
 import { img, button, num, money } from "./ui.js";
 import { icon } from "./icons.js";
 import { cargoCount, capacity, daily, ships } from "./game.js?v=12";

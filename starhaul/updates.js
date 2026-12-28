@@ -4,6 +4,22 @@ import { img } from "./ui.js";
 // Newest first. The same entries power the unread briefing and Help → Update log.
 export const releases = [
   {
+    version: "2.3.0",
+    title: "Trade planner",
+    changes: [
+      [
+        "map-trade",
+        "Plan before buying",
+        "Open Trade → Trade routes to see what fits your budget and hold. Compare loads by profit per turn using your latest port reports.",
+      ],
+      [
+        "cash",
+        "Sell for max profit",
+        "Under Sell, tap Max profit to sell the quantity shown immediately. Keep the rest for a better offer.",
+      ],
+    ],
+  },
+  {
     version: "2.2.0",
     title: "Cargo and routes",
     changes: [

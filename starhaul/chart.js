@@ -1,4 +1,4 @@
-import { rate, loadList } from "./cargo-panel.js?v=12";
+import { rate, loadList } from "./cargo-panel.js?v=14";
 import { defensesAt } from "./defenses.js?v=10";
 import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=12";
 import { planetKeys } from "./colonies.js?v=12";

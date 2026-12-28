@@ -1,4 +1,4 @@
-import { sectors, ships, portCapacity, unitPrices } from "./game.js?v=12";
+import { capacity, cargoCount, sectors, ships, portCapacity, unitPrices } from "./game.js?v=12";
 import { costs } from "./ledger.js?v=12";
 import { courseTree } from "./courses.js?v=12";
 
@@ -34,30 +34,40 @@ function bestSale(item, good, prices) {
   return best;
 }
 
+export function maxSale(state, good) {
+  const { player, markets } = state;
+  const item = markets[player.sector]?.[good];
+  if (!item || state.hostile) return null;
+  return bestSale(item, good, costs(player, good));
+}
+
 export function saleRoutes(state, good = null) {
-  const { player, markets, chart } = state;
+  const { player } = state;
   const loads = [];
   for (const [i, qty] of player.cargo.entries()) {
     if (qty && (good === null || good === i)) loads.push([i, costs(player, i)]);
   }
-  const result = { here: null, routes: [] };
-  if (!loads.length) return result;
+  if (!loads.length) return { here: null, routes: [] };
+  return rankPorts(state, (quotes) =>
+    loads.map(([i, prices]) => quotes[i] && bestSale(quotes[i], i, prices)).filter(Boolean),
+  );
+}
 
+function rankPorts(state, itemsFor, remoteOnly = false) {
+  const { player, markets, chart } = state;
+  const result = { here: null, routes: [] };
   // One traversal for all known ports, including mapped wormhole exits.
   // Read the pilot's own market snapshots only. Never age stock forward.
   const { times, previous } = courseTree(sectors, player.sector, chart, ships[player.ship].turns);
   const threats = new Set(state.threats);
   for (const [id, turns] of times) {
     const quotes = markets[id];
-    if (!quotes) continue;
-    const items = [];
-    for (const [i, prices] of loads) {
-      const sale = quotes[i] && bestSale(quotes[i], i, prices);
-      if (sale) items.push(sale);
-    }
+    if (!quotes || (remoteOnly && !turns)) continue;
+    const items = itemsFor(quotes);
     if (!items.length) continue;
     const profit = items.reduce((sum, sale) => sum + sale.profit, 0);
-    const offer = { id, turns, profit, perTurn: turns ? profit / turns : null, items };
+    const cost = items.reduce((sum, sale) => sum + sale.cost, 0);
+    const offer = { id, turns, profit, cost, perTurn: turns ? profit / turns : null, items };
     if (!turns) result.here = offer;
     else {
       for (let stop = id; stop !== player.sector; stop = previous.get(stop)) {
@@ -71,4 +81,82 @@ export function saleRoutes(state, good = null) {
   }
   result.routes.sort((a, b) => b.perTurn - a.perTurn || b.profit - a.profit || a.id - b.id);
   return result;
+}
+
+const skip = { qty: 0, cost: 0, profit: 0 };
+
+// Old units of this commodity must sell first. Deduct the best profit the
+// pilot could earn there without buying anything, including the option to hold.
+function purchaseChoices({ good, aboard, asks }, destination) {
+  const choices = [skip];
+  if (!destination) return choices;
+  const limit = Math.min(asks.length, portCapacity - destination.stock - aboard.length);
+  if (limit < 1) return choices;
+  const bids = unitPrices(destination, good, aboard.length + limit, false);
+  let total = 0,
+    cost = 0,
+    prior = 0,
+    baseline = 0;
+  for (const [i, paid] of aboard.entries()) {
+    total += bids[i];
+    prior += bids[i] - paid;
+    baseline = Math.max(baseline, prior);
+  }
+  let profit = prior - baseline;
+  for (let i = 0; i < limit; i++) {
+    const bid = bids[aboard.length + i];
+    // Subsequent asks can only increase and bids can only fall.
+    if (bid <= asks[i]) break;
+    total += bid;
+    cost += asks[i];
+    profit += bid - asks[i];
+    if (profit > 0) choices.push({ good, qty: i + 1, cost, profit, total, sellQty: aboard.length + i + 1 });
+  }
+  return choices;
+}
+
+// Every public port exports two goods. Choices increase in both cost and
+// profit. Each larger first order can only shrink the affordable second one.
+function bestLoad([first, second = [skip]], space, credits) {
+  let j = second.length - 1;
+  let best = [],
+    profit = 0,
+    cost = 0;
+  for (const left of first) {
+    while (j >= 0 && (left.qty + second[j].qty > space || left.cost + second[j].cost > credits)) j--;
+    if (j < 0) break;
+    const right = second[j];
+    const gain = left.profit + right.profit;
+    const spend = left.cost + right.cost;
+    if (gain > profit || (gain === profit && spend < cost)) {
+      profit = gain;
+      cost = spend;
+      best = [left, right].filter((item) => item.qty);
+    }
+  }
+  return best;
+}
+
+export function purchaseRoutes(state) {
+  const { player, markets, hostile } = state;
+  const market = markets[player.sector];
+  const space = capacity(player) - cargoCount(player);
+  if (!market || hostile || space < 1) return [];
+  const exports = [];
+  for (const [good, item] of market.entries()) {
+    if (!item || item.buy == null || !item.stock || item.buy > player.credits) continue;
+    const aboard = costs(player, good);
+    if (!aboard.every(Number.isFinite)) continue;
+    const asks = unitPrices(item, good, Math.min(space, item.stock), true);
+    exports.push({ good, aboard, asks });
+  }
+  if (!exports.length) return [];
+  return rankPorts(
+    state,
+    (quotes) => {
+      const options = exports.map((load) => purchaseChoices(load, quotes[load.good]));
+      return bestLoad(options, space, player.credits);
+    },
+    true,
+  ).routes;
 }

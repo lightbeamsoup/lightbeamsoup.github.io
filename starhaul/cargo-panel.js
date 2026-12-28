@@ -1,5 +1,5 @@
 import { capacity, cargoCount, goods, hasPort, sectors } from "./game.js?v=12";
-import { cargoRows } from "./cargo.js?v=12";
+import { cargoRows } from "./cargo.js?v=14";
 import { button, go, money } from "./ui.js";
 import { icon } from "./icons.js";
 import { reportStamp } from "./services.js?v=12";
@@ -112,6 +112,7 @@ export function cargoPanel(state, plan, filter, pins) {
       ${options ? '<p class="muted">Select a port to plot a course. Estimates use the most profitable quantities at last reported prices. Prices can change before arrival.</p>' : button("ship-sensors", "Open sensors", "secondary wide")}`
         : ""
     }
+    ${hasPort(p.sector) && !state.hostile ? button("planner", icon("route", 16) + "Plan a purchase", "secondary wide") : ""}
     ${hasPort(p.sector) && !state.hostile ? button("trade", icon("arrow-left-right", 16) + "Trade at " + sectors[p.sector].name, "secondary wide") : ""}
     ${button("ledger", icon("scroll-text", 16) + "Trade history", "secondary wide")}`;
 }

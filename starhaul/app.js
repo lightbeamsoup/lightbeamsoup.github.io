@@ -1,12 +1,13 @@
-import { currentVersion, releases, unreadReleases } from "./updates.js?v=13";
-import { saleRoutes } from "./cargo.js?v=12";
-import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=12";
+import { currentVersion, releases, unreadReleases } from "./updates.js?v=14";
+import { plannerLink, plannerPanel, maxSaleButton } from "./planner.js?v=14";
+import { saleRoutes, purchaseRoutes, maxSale } from "./cargo.js?v=14";
+import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=14";
 import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=12";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=13";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=14";
 import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=12";
-import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=12";
-import { createManual } from "./manual.js?v=13";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=14";
+import { createManual } from "./manual.js?v=14";
 import {
   combatPanel,
   regionLine,
@@ -15,7 +16,7 @@ import {
   sources,
   escortPanel,
   riskPanel,
-} from "./flight-panel.js?v=12";
+} from "./flight-panel.js?v=14";
 import { escortPreview } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
 import { port, setChartDock } from "./ports.js?v=10";
@@ -45,7 +46,7 @@ import {
   hasPort,
 } from "./game.js?v=12";
 import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=12";
-import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=12";
+import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=14";
 import { button, img, money, num, go } from "./ui.js";
 import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=10";
 import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=12";
@@ -170,6 +171,7 @@ const helpTopics = {
   trade: "trade",
   ledger: "trade",
   cargo: "trade",
+  planner: "trade",
   source: "trade",
   contract: "trade",
   outpost: "trade",
@@ -199,7 +201,7 @@ function help(topic) {
 
 let cargoFilter = null;
 let showPins = read("starhaul.cargoPins") !== false;
-let sales;
+let sales, plans;
 const nav = [
   ["map", "orbit", "Map"],
   ["trade", "arrow-left-right", "Trade"],
@@ -264,7 +266,9 @@ function markActive() {
           ? "help"
           : screen === "coverage" || screen === "transfer"
             ? "colonies"
-            : screen || "map"),
+            : screen === "planner"
+              ? "trade"
+              : screen || "map"),
     );
 }
 function drawChart(focus) {
@@ -276,6 +280,7 @@ function draw(focus = false) {
   const p = state.player;
   if (cargoFilter !== null && (!p.cargo[cargoFilter] || p.cargo.filter(Boolean).length < 2)) cargoFilter = null;
   sales = saleRoutes(state, cargoFilter);
+  plans = undefined;
   setChartDock(state.deepDock);
   $("#stats").innerHTML = instruments(state);
   $("#ticker").innerHTML = ticker(p);
@@ -560,7 +565,7 @@ async function refresh(requested = false) {
       return;
     }
     if (
-      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "cargo", "defense", "outpost"].includes(
+      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "cargo", "planner", "defense", "outpost"].includes(
         screen,
       ) &&
       (!$("dialog form") || (screen === "outpost" && !$("#post-editor[open]")))
@@ -614,7 +619,7 @@ async function action(a, after = "") {
     );
   } catch (err) {
     problem(err);
-    if (err.status === 409 || err.status === 400)
+    if (err.status === 409 || err.status === 400 || (!token && screen === "trade"))
       setTimeout(async () => {
         await refresh();
         if (screen === "trade") show("trade");
@@ -630,7 +635,9 @@ async function action(a, after = "") {
 let good = 0,
   side = "buy",
   qty = 1,
-  order;
+  order,
+  maxOrder,
+  reviewPort;
 function trade() {
   const p = state.player;
   if (!hasPort(p.sector))
@@ -650,10 +657,13 @@ function trade() {
   qty = Math.min(qty, Math.max(1, max));
   const cost = totalPrice(item, good, qty, buy);
   order = { type: side, good, qty, price: item[side], stock: item.stock };
+  maxOrder = !buy && max ? maxSale(state, good) : null;
+  plans ??= purchaseRoutes(state);
   const links = sectors[p.sector].links.filter((id) => state.markets[id]);
   const best = links.sort((a, b) => state.markets[b][good].sell - state.markets[a][good].sell)[0];
   return `
     <div class="row balance">${money(p.credits)} ${button("cargo", "Cargo " + cargoCount(p) + " / " + capacity(p) + icon("chevron-right", 15), "open-hold")}</div>
+    ${plannerLink(plans, reviewPort)}
     ${exportLine(p.sector)}
     <div class="table-head"><span>Goods</span><span>Port</span><span>Buy</span><span>Sell</span><span>Hold</span></div>
     ${items.map((q, i) => button("good-" + i, `${names[i]}<span>${q.stock}</span><span>${q.buy ?? "—"}</span><span>${q.sell}</span><span>${p.cargo[i]}</span>`, "trade-item " + (i === good ? "picked" : ""))).join("")}
@@ -664,10 +674,10 @@ function trade() {
       ${button("max", "Max", "secondary", !max)}
       ${button("confirm", max ? (buy ? "Buy" : "Sell") + " · " + money(cost) : buy ? "Cannot buy" : p.cargo[good] ? "Port full" : "None aboard", "primary", !max)}
     </div>
-    ${!buy && max ? salePreview(p, good, qty, cost) : ""}
+    ${!buy && max ? salePreview(p, good, qty, cost) + maxSaleButton(maxOrder, p, good) : ""}
     ${tradeLink(p)}
     ${item.buy === null ? `<p class="muted">${goods[good]} in storage are reserved for local use. You can sell here.</p>${sources(state, good)}` : ""}
-    <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby report for " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
+    <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby bid for one unit of " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
     ${button("contract", icon("radio", 16) + "Local contract · " + state.job.name, "secondary wide")}`;
 }
 function ferry() {
@@ -905,6 +915,9 @@ function content() {
       return login(screen === "register");
     case "trade":
       return trade();
+    case "planner":
+      plans ??= purchaseRoutes(state);
+      return plannerPanel(state, plans, reviewPort);
     case "cargo":
       return cargoPanel(state, sales, cargoFilter, showPins);
     case "ledger":
@@ -982,6 +995,7 @@ function show(next) {
     log: "Flight log",
     ledger: "Trade history",
     cargo: "Cargo hold",
+    planner: "Trade routes",
     history: "Season history",
     defense: "Planet defenses",
     review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
@@ -1040,7 +1054,23 @@ async function handle(command) {
   }
   if (command === "help") return help();
   if (op === "guide") return help(value);
-  if (command === "cargo") return show("cargo");
+  if (command === "cargo") {
+    reviewPort = undefined;
+    return show("cargo");
+  }
+  if (command === "planner" && hasPort(p.sector)) return show(state.hostile ? "combat" : "planner");
+  if (op === "planbuy" && screen === "planner") {
+    const route = plans?.find((plan) => plan.id === +value);
+    const item = route?.items.find((row) => row.good === +command.split("-")[2]);
+    if (state.hostile) return show("combat");
+    if (!item) return show("planner");
+    if (chosen !== p.sector) select(p.sector);
+    reviewPort = route.id;
+    good = item.good;
+    side = "buy";
+    qty = item.qty;
+    return show("trade");
+  }
   if (op === "focuscargo" || command === "cargopins") {
     if (op === "focuscargo") {
       cargoFilter = value === "all" || cargoFilter === +value ? null : +value;
@@ -1060,6 +1090,7 @@ async function handle(command) {
     if (!item || state.hostile) return show("cargo");
     if (chosen !== p.sector) select(p.sector);
     good = item.good;
+    reviewPort = undefined;
     side = "sell";
     qty = item.qty;
     return show("trade");
@@ -1196,6 +1227,7 @@ async function handle(command) {
   ) {
     if (["colonies", "trade"].includes(command) && chosen !== p.sector) select(p.sector);
     if (command === "trade") {
+      reviewPort = undefined;
       qty = 1;
       side = "buy";
       if (state.markets[p.sector]?.[good]?.buy === null)
@@ -1268,6 +1300,24 @@ async function handle(command) {
     case "max":
       qty = capacity(p);
       break;
+    case "maxprofit": {
+      if (screen !== "trade" || order?.type !== "sell" || !maxOrder) return;
+      // A poll may have replaced state since this particular quote was drawn.
+      // Never substitute a new quantity or margin for the one on the button.
+      const latest = maxSale(state, good);
+      const item = state.markets[p.sector][good];
+      if (
+        latest?.qty !== maxOrder.qty ||
+        latest.profit !== maxOrder.profit ||
+        item.stock !== order.stock ||
+        item.sell !== order.price
+      ) {
+        show(state.hostile ? "combat" : "trade");
+        notify("Sale changed. Review the new quote.");
+        return;
+      }
+      return action({ ...order, qty: maxOrder.qty }, "trade");
+    }
     case "confirm":
       return action(order, "trade");
     default:
@@ -1277,6 +1327,7 @@ async function handle(command) {
         qty = 1;
       } else return mapControl(command);
   }
+  reviewPort = undefined;
   show("trade");
 }
 document.addEventListener("click", (e) => {

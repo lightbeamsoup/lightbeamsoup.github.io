@@ -1,0 +1,139 @@
+.planner-link,
+.max-sale,
+.purchase-plan {
+  margin: 10px 0;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.planner-link {
+  background: #13253b;
+  color: var(--cyan);
+  border: 1px solid #244a66;
+}
+.planner-link:hover,
+.max-sale:hover:not(:disabled) {
+  background: #1c3446;
+  border-color: var(--cyan);
+}
+.planner-link > span,
+.review-buy > span {
+  flex: 1;
+  min-width: 0;
+}
+.planner-link > span > span,
+.plan-heading,
+.plan-footer,
+.max-sale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.planner-link small,
+.review-buy small,
+.purchase-plan .danger {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #c9d3ec;
+}
+.planner-link b,
+.plan-heading,
+.review-buy b,
+.max-sale b {
+  font-size: 14px;
+}
+.planner-link strong,
+.purchase-plan strong,
+.max-sale strong {
+  font: 13px var(--mono);
+  white-space: nowrap;
+  color: var(--mint);
+}
+.purchase-plan {
+  background: #161d32;
+  border: 1px solid #303958;
+  padding-top: 13px;
+  padding-bottom: 4px;
+}
+.purchase-plan:first-of-type,
+.max-sale {
+  border: 1px solid #285a5d;
+  background: #112830;
+}
+.max-sale {
+  min-height: 44px;
+}
+.max-sale b,
+.plan-totals b {
+  color: var(--mint);
+}
+.plan-label {
+  display: block;
+  color: var(--cyan);
+  margin-bottom: 5px;
+}
+.plan-heading .cargo-rank {
+  width: auto;
+  min-width: 20px;
+  padding-inline: 3px;
+}
+.plan-heading > span {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.plan-totals {
+  color: #c9d3ec;
+  margin: 7px 0 10px;
+}
+.review-buy {
+  border-radius: 0;
+  border-top: 1px solid #ffffff20;
+  padding: 10px 0;
+  color: var(--cyan);
+  text-align: left;
+  gap: 3px;
+}
+.review-buy b {
+  color: var(--white);
+}
+.review-buy + .review-buy {
+  margin: 0;
+}
+.review-buy:hover {
+  background: #283854;
+}
+.plan-footer {
+  border-top: 1px solid #ffffff20;
+}
+.plan-footer .stamp {
+  font-size: 11px;
+  margin: 0;
+}
+.plan-footer button {
+  color: var(--cyan);
+  font-size: 13px;
+  gap: 5px;
+}
+.purchase-plan .danger {
+  margin: 0 0 8px;
+  color: var(--pink);
+}
+@media (max-width: 450px) {
+  .planner-link,
+  .max-sale,
+  .purchase-plan {
+    padding-inline: 8px;
+  }
+  .planner-link strong,
+  .purchase-plan strong,
+  .max-sale strong,
+  .plan-totals {
+    font-size: 12px;
+  }
+}

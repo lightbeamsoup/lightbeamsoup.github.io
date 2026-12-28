@@ -1,4 +1,4 @@
-import { cargoSummary } from "./cargo-panel.js?v=12";
+import { cargoSummary } from "./cargo-panel.js?v=14";
 import { relayLink } from "./relay-panel.js?v=12";
 import { button, img, money } from "./ui.js";
 import { icon } from "./icons.js";
@@ -14,7 +14,7 @@ import {
 } from "./game.js?v=12";
 import { fighterCap, fighterRating } from "./escorts.js?v=10";
 import { port } from "./ports.js?v=10";
-import { escortPanel, gates, shipButton } from "./flight-panel.js?v=12";
+import { escortPanel, gates, shipButton } from "./flight-panel.js?v=14";
 import {
   repairPanel,
   isBase,

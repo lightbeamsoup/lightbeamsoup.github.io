@@ -1,5 +1,5 @@
-import { releases, releaseNotes } from "./updates.js?v=13";
-import { topics } from "./manual-topics.js?v=13";
+import { releases, releaseNotes } from "./updates.js?v=14";
+import { topics } from "./manual-topics.js?v=14";
 import { serviceDestination } from "./services.js?v=12";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
@@ -41,7 +41,7 @@ const guides = {
   ],
   trade: [
     "cargo",
-    "sell buy market prices cargo hold contracts money mining trade post average profit per turn",
+    "sell buy market prices cargo hold contracts money mining trade post average profit per turn routes planner max profit",
     ["cargo", "Cargo hold"],
     ["trade", "Open Trade"],
     ["contract", "Local contract"],
