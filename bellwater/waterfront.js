@@ -1,0 +1,57 @@
+import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
+import {residents} from './borough.js?v=25';
+import {familyView} from './family.js?v=25';
+import {festivalLine,neighbors} from './settlement.js?v=25';
+import {stationLife,inheritance,projects} from './industry.js?v=17';
+
+export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
+export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
+
+// A stop earns pennant credit by location. Its story changes only for a
+// distinct scene, independent of its coordinates, weather or copy edits.
+export function waterfront(s,light,festival=false){
+  const map={};
+  const stop=(id,x,y,label,story,line)=>{map[id]={x,y,label,story,line}};
+  stop('mill',86,91,'The mill',s.wheel||'spell',s.wheel?'The '+(s.wheel==='oak'?'oak':'patched')+' paddles turn. Each hour the mill sets one sack of flour aside for the village.':'Mara’s palms are green with light. The minute she looks away, the paddles stop.');
+  const family=familyView(s),life=waterfrontLife(s,light);
+  const scene=!life.mara?'away-'+life.activity:life.activity==='steel'?'steel':family.visitKey;
+  stop('family',35,125,'Mara and Nia',scene,waterfrontLine(s,light,family.visit,life));
+  if(s.life.home){
+    const row=s.life.home==='row';
+    stop('home',row?19:323,row?68:157,'The boatbuilders',s.life.home,neighbors(s).find(([name])=>name.includes('Nell'))[1]);
+  }
+  stop('towers',276,42,'Bell towers','bells-'+bellCount(s),['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bellCount(s)]);
+  if(festival){
+    map.towers.story=['festival',s.ending,s.car?'rail':s.second?'foundry':'spoon',s.life.home||'lantern'].join('-');
+    map.towers.line=festivalLine(s);
+  }
+  const {reedbank,forge,survey}=s.age.results;
+  const sponsors=projects.flatMap(p=>s.age.results[p.bell]?.summary?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
+  if(sponsors.length)stop('traveling',311,83,'The traveling bell','rim-'+sponsors.length,'Names on the rim · '+sponsors.join(' · '));
+  if(reedbank)stop('workshop',283,158,'Lysa’s workshop',forge?(forge.masterwork?'master-':'fen-')+(forge.emblem==='handprint'?'hand':'wheel'):'sorting',forge?(forge.masterwork?'Fen has stamped a little star into every masterwork. ':'Fen is running the furnace. ')+(forge.emblem==='handprint'?'A small palm print marks the clapper.':'A tiny wheel turns in the brass.'):'Lysa is sorting the metal by ear. Each piece rings at a different pitch.');
+  if(survey)stop('survey',353,68,'Pip’s survey',survey.hamlet?'hamlet':survey.both?'routes':'chart',survey.hamlet?'A tiny fern grows out of the corner of the chart. Lowfern has an address again.':survey.both?'Two ways through the valley, all the way to the signal watch.':'Pip hangs a dry chart by the fire and starts another.');
+  if(s.orin)stop('landing',170,145,'The landing',reedbank?.charter||s.landing||(s.ending?'measuring':'loaf'),reedbank?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):s.ending?'Orin is measuring the landing for a ferry. He marks the length of the new boat with his oar.':'Orin has saved half a loaf for the ride to the belfry.');
+  if(s.ending)stop('crossing',335,134,'The crossing',s.ending,s.ending==='keeper'?'Pipkin counts each passenger twice, once with each claw.':'The gold lamp turns river mist into a path of light.');
+  if(s.age.results.departure){
+    const book=s.age.results.departure;
+    const last=book.delivered.at(-1);
+    stop('timetable',218,105,'The timetable',book.ina||'delivery-'+last.from+'-'+last.id,book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):last.line);
+    stop('drawing',244,32,'Nia’s drawing',book.stamp,({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[book.stamp]);
+  }
+  const r=s.age.results;
+  if(r.gear)stop('drive',117,45,'The second drive',r.gear.drive,r.gear.drive==='speed'?'The light carts come in pairs now. Nobody runs to catch one anymore.':'A wagon of ore rolls up the bank. The oxen stand in the shade.');
+  if(r.yard)stop('yard',225,153,'The cinder lots',r.yard.civic,r.yard.civic==='glass'?'There are tomatoes on the vines in winter. Sol breaks one open for you.':'A long row of work boots stands under the eaves of the evening baths.');
+  if(r.exchange?.local?.length)stop('local',103,144,'Local train','train-'+r.exchange.local.at(-1),r.exchange.notes[r.exchange.local.at(-1)].at(-1));
+  if(r.convoy)stop('watch',75,53,'The last watch',r.convoy.freed?'free':'brake',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
+  if(r.trial)stop('station',46,29,r.exchange?.office||'High station',r.lineBell?.choice||r.trial.link,stationLife[r.lineBell?.choice]||inheritance(s)[0]);
+  if(s.sign||s.third)stop('line',153,72,'The old line',s.sign?'sign':s.car||'tracks',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar(s)+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
+  for(const r of residents(s,light))stop(r.id,r.x,r.y,r.label,r.story,r.line);
+  stop('arch',146,108,'River arch',light.phase,{
+    dawn:'The mist gathers beneath the arch. Nia draws the bridge by following the gaps in the white.',
+    morning:'Every swallow that dives through the arch seems to bring another one back.',
+    afternoon:'The current carries a line of leaves under the bridge. One turns back in the eddy.',
+    dusk:'The last sunlight comes all the way through the arch and touches the mill steps.',
+    night:'Nia finds a second moon under the arch. The river takes a bite out of it.'
+  }[light.phase]);
+  return map;
+}

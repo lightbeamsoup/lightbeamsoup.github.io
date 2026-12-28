@@ -1,10 +1,10 @@
-import {festivalAction} from './almanac.js?v=19';
-import {memories,dispatchNotes} from './chronicle.js?v=24';
+import {festivalAction} from './almanac.js?v=25';
+import {memories,dispatchNotes} from './chronicle.js?v=25';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=12';
 import {routes} from './atlas.js?v=12';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
-import {paintPlan} from './borough-art.js';
+import {paintPlan} from './borough-art.js?v=25';
 import {paintKeepsake,seal} from './chronicle-art.js';
 
 const sections=['All','People','Town','Valley'];

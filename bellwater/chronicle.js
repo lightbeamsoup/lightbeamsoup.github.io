@@ -2,7 +2,7 @@
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
 import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=17';
-import {familyView} from './family.js?v=24';
+import {familyView} from './family.js?v=25';
 import {pages,routes} from './atlas.js?v=12';
 import {studies,devices} from './research.js?v=12';
 import {projects} from './projects.js';

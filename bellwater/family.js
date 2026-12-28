@@ -167,15 +167,15 @@ function familyBonds(s,f){
 }
 
 function visit(s,f){
-  if(f.atlas==='survey')return 'Mara holds Nia’s little sighting card while her daughter lines up the bell towers.';
-  if(f.atlas==='rescue')return 'A red cord runs between Mara and Nia, with a knot for each time they found their way home.';
-  if(f.crossing==='orin')return 'Nia calls the ferry roll and Mara answers for the sleepy dog under the bench.';
-  if(f.crossing==='tess')return 'Mara taps twice on the rail and Nia answers from the far end of the quay.';
-  if(f.bank==='eddies')return 'Mara tries to send a bark boat downstream and Nia catches it on its second trip past the willow.';
-  if(f.bank==='bread')return 'Nia breaks a roll so carefully that Mara gets exactly half the crust.';
-  if(s.age?.results?.pass)return 'Nia guides Mara’s finger down the chart from Mirror Tarn to their own doorstep.';
-  return s.wheel?'Mara and Nia watch a silver fish slip back under the wheel.':
-    'Nia waits beside her mother with two fishing rods.';
+  if(f.atlas==='survey')return ['survey','Mara holds Nia’s little sighting card while her daughter lines up the bell towers.'];
+  if(f.atlas==='rescue')return ['rescue','A red cord runs between Mara and Nia, with a knot for each time they found their way home.'];
+  if(f.crossing==='orin')return ['orin','Nia calls the ferry roll and Mara answers for the sleepy dog under the bench.'];
+  if(f.crossing==='tess')return ['tess','Mara taps twice on the rail and Nia answers from the far end of the quay.'];
+  if(f.bank==='eddies')return ['eddies','Mara tries to send a bark boat downstream and Nia catches it on its second trip past the willow.'];
+  if(f.bank==='bread')return ['bread','Nia breaks a roll so carefully that Mara gets exactly half the crust.'];
+  if(s.age?.results?.pass)return ['pass','Nia guides Mara’s finger down the chart from Mirror Tarn to their own doorstep.'];
+  return s.wheel?['fish','Mara and Nia watch a silver fish slip back under the wheel.']:
+    ['rods','Nia waits beside her mother with two fishing rods.'];
 }
 
 export function familyView(s,focus){
@@ -196,5 +196,6 @@ export function familyView(s,focus){
   const legacy=[];
   if(f.lesson)legacy.push(f.lesson==='swap'?'Jo’s pupils take turns leading a lesson.':'Jo’s pupils learn to halt a line safely.');
   if(f.atlas)legacy.push(f.atlas==='survey'?'Nia passes her sighting card on to new scouts.':'Nia teaches the red cord drill to rescue crews.');
-  return {scene,headline,intro,bonds:familyBonds(s,f),scenes,visit:visit(s,f),legacy:legacy.join(' ')};
+  const [visitKey,line]=visit(s,f);
+  return {scene,headline,intro,bonds:familyBonds(s,f),scenes,visit:line,visitKey,legacy:legacy.join(' ')};
 }

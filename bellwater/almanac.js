@@ -32,6 +32,20 @@ export const pages=[
 ];
 
 const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons'));
+// Store the short edition IDs a player has actually opened. Returning to a
+// previous shift or a previous time of day must not announce it again.
+const editions=16;
+const validEdition=v=>typeof v==='string'&&/^[a-z0-9-]{1,48}$/.test(v);
+function readStories(raw){
+  const stories={};
+  for(const id of ids){
+    const saved=raw?.[id];
+    if(!Array.isArray(saved))continue;
+    const keys=saved.filter(k=>validEdition(k)||(typeof k==='string'&&k.startsWith('?')&&validEdition(k.slice(1))));
+    if(keys.length)stories[id]=[...new Set(keys)].slice(-editions);
+  }
+  return stories;
+}
 const hasColor=name=>typeof name==='string'&&Object.hasOwn(colors,name);
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const list=(items,allowed)=>Array.isArray(items)?[...new Set(items.filter(i=>allowed.has(i)))]:[];
@@ -60,14 +74,33 @@ export function readAlmanac(raw){
     const extra=list(w.extra??prior,ids).filter(id=>!seen.includes(id));
     a.weekly={since:w.since,seen,extra,goal:w.goal,hung:seen.length===w.goal&&w.hung===true};
   }
+  // Legacy saves may pass through a battle and be saved again before the
+  // waterfront is built. Keep the missing field until places are available.
+  if(raw?.stories||!(a.daily||a.weekly||a.album.length||a.answered||a.weeks))a.stories=readStories(raw?.stories);
   return a;
 }
 
 export const pageIndex=d=>pages.findIndex(([x,y])=>x===d.targets[0]&&y===d.targets[1]);
 export const ready=w=>!w.hung&&w.seen.length===w.goal;
-export function visitStatus({daily,weekly},id){
-  if(daily.targets.includes(id)&&!daily.seen.includes(id))return 'sketch';
-  return weekly.seen.includes(id)||weekly.extra?.includes(id)?'visited':'story';
+export function placeStatus({daily,weekly,stories},id,place){
+  const sketch=daily.targets.includes(id)&&!daily.seen.includes(id);
+  const visited=weekly.seen.includes(id)||!!weekly.extra?.includes(id);
+  const credit=!visited&&weekly.seen.length<weekly.goal;
+  const versions=stories?.[id]||[];
+  const story=versions.includes(place.story)?'read':versions.includes('?'+place.story)?'unknown':'new';
+  return {story,sketch,visited,credit};
+}
+
+// Older towns recorded locations, not the story playing there. A question
+// mark applies to this edition only. Later changes can still light up.
+function recoverStories(a,places){
+  const prior=new Set([...(a.weekly?.seen||[]),...(a.weekly?.extra||[]),...(a.daily?.seen||[])]);
+  for(const i of a.album)for(const id of pages[i].slice(0,2))prior.add(id);
+  a.stories={};
+  for(const [id,p] of Object.entries(places)){
+    if(!ids.has(id)||!validEdition(p.story))continue;
+    if(prior.has(id)||a.weeks)a.stories[id]=['?'+p.story];
+  }
 }
 
 // An unfinished page stays even after years away. Once finished it can
@@ -75,6 +108,8 @@ export function visitStatus({daily,weekly},id){
 export function refresh(a,places,now=Date.now()){
   const {day,week}=homeCalendar(a.zone,now);
   const {daily:d,weekly:w}=a;
+  const legacy=!a.stories;
+  if(legacy)recoverStories(a,places);
   if(!d||(d.seen.length===2&&day>d.since)||d.targets.some(id=>!places[id])){
     const choices=pages.map((_,i)=>i).filter(i=>places[pages[i][0]]&&places[pages[i][1]]);
     const fresh=choices.find(i=>!a.album.includes(i));
@@ -85,7 +120,7 @@ export function refresh(a,places,now=Date.now()){
   if(!w||w.hung&&week>w.since){
     a.weekly={since:week,seen:[],extra:[],goal:Math.min(5,Object.keys(places).length),hung:false};
   }
-  return a.daily!==d||a.weekly!==w;
+  return legacy||a.daily!==d||a.weekly!==w;
 }
 
 export function changeZone(a,zone,now=Date.now()){
@@ -102,6 +137,12 @@ export function observe(a,places,id,now=Date.now()){
   let changed=refresh(a,places,now);
   const {daily:d,weekly:w}=a;
   if(Object.hasOwn(places,id)&&ids.has(id)){
+    const key=places[id].story;
+    if(validEdition(key)&&!a.stories[id]?.includes(key)){
+      const previous=(a.stories[id]||[]).filter(k=>k!=='?'+key);
+      a.stories[id]=[...previous,key].slice(-editions);
+      changed=true;
+    }
     if(d.targets.includes(id)&&!d.seen.includes(id)){
       changed=true;
       d.seen.push(id);

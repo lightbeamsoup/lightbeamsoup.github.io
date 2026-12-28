@@ -1,4 +1,4 @@
-import {ambientArt,waterfrontLife} from './ambient.js';
+import {ambientArt,waterfrontLife} from './ambient.js?v=25';
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js';
 import {weatherAir,weatherSky} from './weather-art.js';
@@ -87,7 +87,7 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js';
+import {paintBorough} from './borough-art.js?v=25';
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;

@@ -58,13 +58,26 @@ The light changes gradually. The labels use dawn from 5 am, morning from 8 am, a
 
 Nia’s sketches and the quay pennants are collectibles. They have their own calendar and never count toward or gate daily requests, civic projects, gear, XP or either age.
 
-- **Daily sketch** · Tap the two gold glints in Visit in either order. Nia adds the paired observation to her field notes. The first page pairs the mill with Mara and Nia. Sixteen notes are available across the campaign. The book favors unseen pairs at places already open, then revisits familiar ones.
+- **Daily sketch** · Tap the two places with gold rings in Visit in either order. Nia adds the paired observation to her field notes. The first page pairs the mill with Mara and Nia. Sixteen notes are available across the campaign. The book favors unseen pairs at places already open, then revisits familiar ones.
 - **Weekly pennants** · Visit four distinct places on a new waterfront, or five once enough places have opened. The goal stays fixed for the round. Daily stops count toward it. Choose Ember, Tide or Iris in the almanac. Three pennants go up on the quay after the first round, then four, then five. Later rounds can change the colors. The whole round can be finished in one visit.
 - **Returning later** · An unfinished page or an unclaimed color choice stays open. Finishing it makes the current period available without a backlog. There are no streaks, missed-day penalties, or production advantages. These small rewards leave equipment and project costs unchanged.
 
-**Places and checks** · Visit opens the live quay. A white star marks a story you can read. A gold star marks an unfinished sketch stop, even if that place already helped with the pennants. A check marks a visit this round. Tap a check to reread the current scene. **Places** opens the same list as **Journal → Waterfront** so crowded markers have another way in. Choosing a place here reads its story on the quay. Sketch and pennant totals stay separate from the place count. A fresh pennant round clears the checks.
+**Waterfront stories in both ages** · **Visit → Places** and **Journal → Waterfront** open the same guide. It lists new stories first and shows reading history, weekly credit and sketch stops together. Opening the guide leaves stories unread. Tap a marker or choose a place in the guide to read that scene on the quay.
 
-Older saves retain pennant credit and any further visits recorded for the current sketch in this round. Taps beyond the quota that left no record need another visit. Save only the extra place IDs for this round. This keeps the list bounded even when the player comes back often.
+| Marker | What a tap does |
+| --- | --- |
+| ✦ New story | Read a scene this town has never opened. A new scene can appear at a place already visited this round. Only the first visit to a place can earn pennant credit. |
+| ⚑ Weekly credit | Revisit a place to earn credit again. Familiar stories stay read when a new round starts. |
+| ✓ Visited | Reread a story at a place already visited this round. Checks also appear for visits after the quota is full. |
+| ○ Pennants full | Open a familiar or unconfirmed story at a place still unvisited this round. This earns a check without more credit. |
+| Gold ring | Help Nia sketch. The ring can accompany any of the above. |
+| ♫ Answering Bell | Hear the festival reply. This is a separate story at the same towers. |
+
+The Places counter shows distinct places visited this round and the number of new stories currently available. A star takes priority over a flag or check. The festival note takes priority while the towers await an answer. The guide gives the full breakdown in either case. Choosing colors and starting a new round only refresh weekly progress. Sketches and stories keep their own history.
+
+Each town remembers up to 16 short scene IDs per place. A repaired mill, a family decision, a new inscription on the traveling bell or a different time of day under the arch can reveal a story. Returning to a scene already read, changing the weather around it or editing its wording leaves it read. This adds no extra timers, server requests or rewards.
+
+**Existing saves** · Older saves recorded places and sketches without identifying the exact story. Preserve earned pennants, visits, colors and field notes. Mark the current scene at a previously recorded stop **History unknown** until it is read. After a completed round older saves may have lost earlier place lists, so apply this to all current stops. A later scene can still earn a star. Extra visits with no surviving record need another tap for a check.
 
 ## First visits and the chronicle
 

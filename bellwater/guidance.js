@@ -1,10 +1,10 @@
-import {titles,available} from './chapters.js?v=24';
+import {titles,available} from './chapters.js?v=25';
 import {commissions,nextOrder} from './industry.js?v=17';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=17';
 import {locations} from './atlas.js?v=12';
 import {studies} from './research.js?v=12';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=24';
-import {prizeAt,ageOf} from './field-sites.js?v=17';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=25';
+import {prizeAt,ageOf} from './field-sites.js?v=25';
 
 const job=(id,title,line)=>({id,title,line});
 const objectives={
