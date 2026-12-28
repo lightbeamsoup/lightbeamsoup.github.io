@@ -14,10 +14,11 @@ Run these commands from the repository root with Node 24.
 node emberbell/tests/engine.mjs
 node emberbell/tests/coast.mjs
 node emberbell/tests/backend.mjs
+node emberbell/tests/synergies.mjs
 node emberbell/tests/quality-study.mjs
 ```
 
-The engine tests play through the first district. The coast suite continues a synthetic pre-update Bell Tower save and tests both branches, inheritance, forge odds and weather. Backend tests use disposable SQLite databases for sessions, stale requests and dawn. The quality study models five crafting strategies across twelve tiers.
+The engine tests play through the first district. The coast suite continues a synthetic pre-update Bell Tower save and tests both branches, inheritance, forge odds and weather. Backend tests use disposable SQLite databases for sessions, stale requests and dawn. The synergy tests reconcile power, materials and conditions with the expedition forecast for every recipe and route. The quality study models five crafting strategies across twelve tiers.
 
 ## Production
 
@@ -32,6 +33,16 @@ Illustrations and sprite sheets are original generated game art. Interface icons
 The Tier III release requires no production save reads, writes or migrations. Deploying it does not advance a day, reroll gear or settle pending trips. Existing shops keep their equipment, quality, item histories and dispatch odds. Missing coastal materials and route preparation count as zero. Shops that already cleared the Bell Tower can select Signal Quay on their next open day.
 
 Existing closed shops due at 05:00 UTC use the next midnight after that deadline on their next read. The usual revision check guards settlement. Open days wait for the keeper.
+
+## Skills and synergies
+
+Open **Skills & synergies** in the shop to see how each trade earns XP, what the next rank unlocks and how orders affect luck. The Forge shows the skill and pattern bonuses that go into each craft.
+
+In **Party → Skills**, heroes earn a point at 4, 10 and 18 XP. A clear gives each traveler 2 XP and a setback gives 1. The next point preview shows how training would change the current trip. Learn and refund points for free while the shop is open. Both actions save immediately.
+
+Open **Party synergies** or **Map → See synergies** to trace power and extra materials to their sources. Gear effects can cross between heroes traveling together. For example, Neri’s Firefly Bow gives Asa’s Coalheart Saber Spark for +3 power. Wickmage 3 raises that bonus to +5. Rain requires Shelter for this combination. Each split expedition has its own breakdown.
+
+These previews use the current plan or the saved dispatch after closing. Viewing them spends nothing and rolls no outcomes.
 
 ## Forge rolls
 

@@ -405,13 +405,18 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   const shelter=has(17)||has(27)||active(13)
   const fire=!rain||shelter
   const effects=[]
+  // Keep the chronicle text intact. The UI can show each actual contribution
+  // without parsing that text or recalculating stacking, supplies and caps.
+  const bonuses=[]
   let total=party.length*2+gear.reduce((n,it)=>n+power(it),0)
   const boost = (reason,n) => {
+    bonuses.push({reason,power:n})
     effects.push(reason+' '+(n>=0?'+':'−')+Math.abs(n))
     total+=n
   }
   const extra = (reason,mat) => {
     if(coast && reward[mat]>(context.reward[mat]||0)) return
+    bonuses.push({reason,material:mat})
     effects.push(reason+' +1 '+materials[mat])
     add(reward,{[mat]:1})
   }
@@ -493,6 +498,7 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   if(retry) effects.push('Phoenix Tea · '+retry+'% retry')
   const chance=base+(100-base)*retry/100
   return {power:total,target,chance:Math.round(chance*100)/100,effects,reward,error,plan,base,retry,
+    bonuses,traits:{Guard:guard,Ward:ward,Mark:mark,Spark:spark,Shelter:shelter},
     tonic:tonic?.id,tea:tea?.id,clearwater:clearwater?.id,forecast,weather:rain?'Rain':'Dry'}
 }
 

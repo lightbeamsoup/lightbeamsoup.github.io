@@ -1701,3 +1701,683 @@ body.busy dialog[open]:after {
     padding: 9px 4px;
   }
 }
+
+/* Keeper practice and daily specialties */
+.keeperLuck,
+.craftPractice {
+  padding: 10px 12px;
+  border: 1px solid #d7b987;
+  background: #fdf0d5;
+  border-radius: 10px;
+}
+.keeperLuck b,
+.keeperTitle,
+.keeperTrack {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ruby);
+  font-size: 0.88rem;
+}
+.keeperLuck .note,
+.keeperTrade .note,
+.craftPractice .note {
+  font-size: 0.875rem;
+  margin: 6px 0 0;
+}
+.keeperTrade {
+  border-bottom: 1px solid var(--line);
+}
+.keeperTrade summary,
+.craftPractice summary {
+  cursor: pointer;
+  border-radius: 5px;
+}
+.keeperTrade summary:focus-visible,
+.craftPractice summary:focus-visible {
+  outline: 3px solid #c78024;
+  outline-offset: 2px;
+}
+.keeperTrade summary {
+  list-style: none;
+  padding: 11px 1px;
+}
+.keeperTrade summary::-webkit-details-marker {
+  display: none;
+}
+.keeperTitle {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.keeperTitle b {
+  font: 700 1.075rem/1.4 var(--serif);
+  color: var(--ink);
+  margin-right: auto;
+}
+.keeperTrade[open] {
+  padding-bottom: 14px;
+}
+.keeperTrade[open] .keeperTitle svg:last-child {
+  transform: rotate(180deg);
+}
+.keeperTrack {
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.keeperTrack progress {
+  min-width: 0;
+  width: 100%;
+  height: 10px;
+}
+.keeperHint {
+  color: #21605b;
+}
+.keeperTrade h4 {
+  margin: 12px 0 4px;
+}
+.keeperOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 7px;
+  margin: 8px 0;
+}
+.keeperOptions button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 10px;
+}
+.keeperOptions button small {
+  color: inherit;
+  font-weight: 600;
+}
+.keeperOptions .selected {
+  background: #22655b;
+  border-color: #134f48;
+}
+.keeperOptions button:disabled {
+  opacity: 0.84;
+}
+.craftPractice {
+  font-size: 0.9rem;
+}
+.craftPractice summary small {
+  margin-top: 3px;
+}
+
+/* Skills and expedition effects */
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.handbook {
+  min-height: 48px;
+  padding: 11px 16px;
+  color: #ffedcc;
+  background: #291316d6;
+  border: 1px solid #e0b471bc;
+  box-shadow: none;
+}
+.handbook svg {
+  color: #ffce76;
+}
+.skillTabs {
+  display: grid;
+  grid-template-columns: 1.1fr 0.86fr 0.86fr 1.35fr;
+  gap: 5px;
+}
+.skillTabs button {
+  min-height: 41px;
+  padding: 7px 2px;
+  font-size: 0.88rem;
+}
+dialog:has(.skillTabs) {
+  width: min(94vw, 520px);
+}
+.inside:has(.skillTabs) {
+  gap: 12px;
+}
+.skillTabs + .note,
+.trainingHero + .note,
+.inside:has(.skillTabs) > .note {
+  line-height: 1.44;
+  font-size: 0.89rem;
+}
+.keeperTrack {
+  white-space: nowrap;
+}
+.skillTabs .chosen {
+  box-shadow: inset 0 0 0 2px #f7aa7040;
+}
+.tripList {
+  margin: 0 0 18px;
+  gap: 12px;
+}
+.tripSummary,
+.showTeam {
+  border: 1px solid #bc986a;
+  background: linear-gradient(120deg, #fffaf0, #fbebc8);
+  padding: 14px 18px;
+  border-radius: 13px;
+  color: #482b1c;
+  text-align: left;
+  justify-content: space-between;
+  font-size: 0.93rem;
+}
+.tripSummary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 7px;
+  position: relative;
+  box-shadow:
+    inset 0 0 0 3px #ffffff8a,
+    0 2px 5px #78472116;
+}
+.tripSummary .linkHead {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #803322;
+  font-size: 1.06rem;
+  font-family: var(--serif);
+  letter-spacing: -0.02em;
+}
+.linkHead svg:last-child {
+  margin-left: auto;
+}
+.linkOdds {
+  font-size: 0.88rem;
+  color: #126058;
+}
+.tripSummary small,
+.tripSummary .traits {
+  grid-column: 1/-1;
+}
+.tripSummary small {
+  font-size: 0.86rem;
+  line-height: 1.42;
+  color: #694936;
+}
+.tripSummary.mini {
+  padding: 12px;
+}
+.tripSummary.mini .linkHead {
+  font: 900 0.95rem var(--body);
+}
+.traits {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.trait {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font: 800 0.8rem/1.28 var(--body);
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #f4deb5;
+  color: #734a20;
+  border: 1px solid #e4c081;
+}
+.trait.Guard {
+  background: #e2ede4;
+  border-color: #bad8c2;
+  color: #1e6046;
+}
+.trait.Ward {
+  background: #ebe5f5;
+  border-color: #cec4e3;
+  color: #59457c;
+}
+.trait.Mark {
+  background: #f9ded3;
+  border-color: #eac1ad;
+  color: #8f4123;
+}
+.trait.Rain,
+.trait.Shelter {
+  background: #deeff4;
+  border-color: #a9cbd5;
+  color: #1c5970;
+}
+.trait.Spark svg {
+  fill: #f5b343;
+}
+.pointSummary {
+  width: 100%;
+  min-width: 0;
+}
+.pointSummary > div,
+.treeHead,
+.trainingHero,
+.branchSummary,
+.branchSummary span,
+.ifTrained,
+.perkHead,
+.contribution > div,
+.forecastTitle,
+.gearPair,
+.examplesList summary,
+.pairing summary,
+.pairing > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pointSummary > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+  color: #68372a;
+  font-size: 0.89rem;
+}
+.pointSummary > div span {
+  color: #176555;
+  font-weight: 850;
+}
+.pointSummary progress {
+  accent-color: #307666;
+  display: block;
+  width: 100%;
+  margin: 5px 0 2px;
+  height: 11px;
+}
+.branchSummary {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.branchSummary span {
+  color: #734131;
+  font-size: 0.9rem;
+  font-weight: 850;
+  gap: 5px;
+}
+.heroPaper {
+  gap: 12px;
+}
+.heroPaper .customer {
+  gap: 10px;
+}
+.trainingHero {
+  gap: 16px;
+}
+.trainingHero .face {
+  width: 54px;
+}
+.showTeam {
+  min-height: 48px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #e6f0e8;
+  color: #17564a;
+  border-color: #a7cabc;
+}
+.showTeam small {
+  color: #375b56;
+}
+.tree {
+  --tree: #1e665d;
+  --tint: #e5efe4;
+  --edge: #aac7b5;
+  background: #fffdf6;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  padding-bottom: 7px;
+  overflow: hidden;
+}
+.tree.Duelist {
+  --tree: #94382e;
+  --tint: #fae4d3;
+  --edge: #dab394;
+}
+.tree.Scout {
+  --tree: #715019;
+  --tint: #f9ebc5;
+  --edge: #dbc38d;
+}
+.tree.Wickmage {
+  --tree: #69487d;
+  --tint: #efe5f7;
+  --edge: #d1b9e1;
+}
+.treeHead {
+  padding: 9px 12px;
+  gap: 9px;
+  background: var(--tint);
+  color: var(--tree);
+  border-bottom: 1px solid var(--edge);
+}
+.treeHead h3 {
+  font-size: 1.19rem;
+}
+.treeHead b {
+  font-size: 0.88rem;
+  margin-right: auto;
+}
+.treeHead button {
+  border: 1px solid var(--edge);
+  font-size: 1.25rem;
+  background: #fffaf0;
+  color: var(--tree);
+}
+.treeHead button:last-child:enabled {
+  color: white;
+  background: var(--tree);
+  border-color: var(--tree);
+}
+.perk {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 9px;
+  padding: 8px 12px 6px;
+  position: relative;
+}
+.perk:has(+ .perk)::before {
+  content: "";
+  width: 2px;
+  background: var(--edge);
+  position: absolute;
+  left: 23px;
+  top: 24px;
+  bottom: -14px;
+}
+.perk > span {
+  border-radius: 50%;
+  background: var(--tree);
+  color: #fff;
+  text-align: center;
+  font: 900 0.8rem/24px var(--body);
+  height: 24px;
+  position: relative;
+}
+.perk.Next > span,
+.perk.Locked > span {
+  box-shadow: inset 0 0 0 1px var(--edge);
+  background: var(--tint);
+  color: var(--tree);
+}
+.perk.Locked > span {
+  background: #fffaf1;
+}
+.perkHead {
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.905rem;
+  line-height: 1.34;
+  padding: 2px 0;
+}
+.perkHead strong {
+  font-size: 0.78rem;
+  color: var(--tree);
+  font-weight: 900;
+}
+.perk small,
+.contribution small {
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.42;
+}
+.perk.Active strong,
+.contribution.live strong {
+  color: #116352;
+}
+.perk.Inactive strong,
+.penalty strong {
+  color: #9b3232;
+}
+.perk.Locked .perkHead,
+.perk.Locked strong {
+  color: #776456;
+}
+.ifTrained {
+  color: var(--tree);
+  font-size: 0.83rem;
+  background: var(--tint);
+  padding: 7px 9px;
+  margin: 4px 9px 1px;
+  border-radius: 7px;
+  font-weight: 800;
+}
+.tripMath {
+  background:
+    linear-gradient(95deg, #23171bec, #2e1e26bd),
+    url(assets/valley.webp) center 48% / cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px #d0a97480;
+  padding: 14px 17px;
+  color: #fff2dd;
+}
+.tripMath.coastal {
+  background-image:
+    linear-gradient(105deg, #102836ed, #152435c9), url(assets/coast.webp);
+}
+.forecastTitle {
+  color: #ffdb98;
+  font-size: 0.9rem;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.forecastTitle b {
+  font: 700 1.14rem/1.2 var(--serif);
+}
+.tripMath .crew {
+  margin: 5px 0 12px;
+  font-weight: 750;
+  font-size: 0.86rem;
+}
+.tripMath .note {
+  color: #fff2dd;
+  margin-top: 8px;
+}
+.equation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  text-align: center;
+  align-items: center;
+  border-top: 1px solid #fedc915e;
+  padding-top: 10px;
+}
+.equation b {
+  font: 700 1.45rem/1.2 var(--serif);
+}
+.equation i {
+  font: 700 1.1rem var(--body);
+  color: #e9cbab;
+}
+.equation small {
+  color: #f1dcc3;
+  font-size: 0.8rem;
+}
+.equation div:last-child b,
+.equation div:last-child small {
+  color: #ffe08e;
+}
+.sources > div {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 6px;
+  font-size: 0.87rem;
+  font-weight: 750;
+}
+.sources > div + div {
+  margin-top: 6px;
+}
+.contributions {
+  display: grid;
+  gap: 7px;
+}
+.contribution {
+  border-left: 3px solid #4a8b75;
+  background: #e7f0e470;
+  padding: 8px 10px;
+  border-radius: 0 7px 7px 0;
+}
+.contribution.waiting {
+  background: #f4e7c982;
+  border-color: #c59548;
+}
+.contribution.penalty {
+  background: #ffe3ccab;
+  border-color: #a95241;
+}
+.contribution > div {
+  font-size: 0.91rem;
+  margin-bottom: 2px;
+  gap: 6px;
+}
+.contribution svg {
+  color: #1d7760;
+}
+.contribution.waiting svg,
+.contribution.penalty svg {
+  color: #944225;
+}
+.contribution b {
+  margin-right: auto;
+}
+.contribution strong {
+  font-size: 0.84rem;
+  text-align: right;
+}
+.pairing {
+  border: 1px solid #dcc29e;
+  border-radius: 9px;
+  background: #fffaf0;
+  padding: 0 10px;
+}
+.pairing summary,
+.examplesList summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #813826;
+}
+.pairing summary::-webkit-details-marker,
+.examplesList summary::-webkit-details-marker {
+  display: none;
+}
+.pairing summary > svg:last-child,
+.examplesList summary > svg:last-child {
+  margin-left: auto;
+}
+.pairing[open] summary > svg:last-child,
+.examplesList details[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.pairing .note {
+  padding-bottom: 8px;
+  font-size: 0.86rem;
+}
+.pairing .gear {
+  width: 45px;
+}
+.examplesList details {
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.examplesList summary {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 18px;
+  justify-items: start;
+}
+.examplesList details[open] .note {
+  margin: 5px 0;
+}
+.examplesList details > b {
+  font-size: 0.9rem;
+}
+.gearPair {
+  gap: 2px;
+}
+.gearPair .gear {
+  width: 42px;
+}
+@media (max-width: 670px) {
+  .heroActions {
+    gap: 7px;
+  }
+  .heroActions button {
+    font-size: 0.835rem;
+    padding: 9px;
+    gap: 6px;
+    min-height: 43px;
+  }
+  .tripSummary {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 12px 14px;
+  }
+  .tripSummary small {
+    font-size: 0.825rem;
+  }
+  .skillTabs button {
+    font-size: 0.8rem;
+  }
+  .trainingHero {
+    gap: 11px;
+  }
+  .trainingHero .face {
+    width: 45px;
+  }
+  .perkHead {
+    font-size: 0.87rem;
+  }
+  .keeperTrack {
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .heroActions button {
+    font-size: 0.8rem;
+    padding: 8px;
+  }
+  .heroActions button svg:last-child:not(:first-child) {
+    display: none;
+  }
+  .heroActions button svg {
+    width: 15px;
+  }
+  .skillTabs {
+    gap: 3px;
+  }
+  .skillTabs button {
+    font-size: 0.76rem;
+  }
+  .tripMath {
+    padding: 12px 10px;
+  }
+  .treeHead {
+    gap: 6px;
+    padding: 7px;
+  }
+  .perk {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .perk:has(+ .perk)::before {
+    left: 19px;
+  }
+  .heroPaper .customer {
+    flex-wrap: wrap;
+  }
+  .sources > div {
+    grid-template-columns: 85px 1fr;
+  }
+  .trait {
+    font-size: 0.76rem;
+  }
+}

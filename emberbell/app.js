@@ -1,4 +1,5 @@
-import * as G from "./game.js?v=5";
+import * as G from "./game.js?v=6";
+import { inspectTrip, examples, partners } from "./synergies.js?v=6";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -83,6 +84,8 @@ function hide() {
 function show(heading, body, back) {
   current = dialogActions = [];
   modal.innerHTML = `<div class="dialogTop">${back ? btn(icon("ArrowLeft"), back, "circle", false, "Back") : ""}<h2 id="modalTitle">${heading}</h2>${btn(icon("X"), hide, "circle", false, "Close")}</div><div class="inside stack">${body()}</div>`;
+  const selectedTab = modal.querySelector(".skillTabs .chosen");
+  if (selectedTab) selectedTab.setAttribute("aria-current", "true");
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
@@ -375,7 +378,8 @@ function banner() {
   return `<div class="banner ${s.cleared >= 5 ? "coast" : ""} ${s.closed ? "night" : ""}"><div class="wrap">
     <div class="eyebrow">${icon(s.closed ? "Moon" : "Sun", 20)} Day ${s.day}<b>✦</b> ${s.closed ? "Night" : "Morning"}<i></i></div>
     <h1>${heading}</h1><p>${text}</p>
-    ${btn(icon(s.closed ? "BookOpen" : "Swords", 20) + (s.closed ? "View dispatch" : !s.cleared ? "First expedition" : "Plan expedition") + icon("ChevronRight", 17), () => (s.closed ? dispatch() : !s.cleared ? tutorial() : go(4)), "gold")}
+    <div class="heroActions">${btn(icon(s.closed ? "BookOpen" : "Swords", 20) + (s.closed ? "View dispatch" : !s.cleared ? "First expedition" : "Plan expedition") + icon("ChevronRight", 17), () => (s.closed ? dispatch() : !s.cleared ? tutorial() : go(4)), "gold")}
+    ${btn(icon("Sparkles", 17) + " Skills & synergies", skills, "handbook")}</div>
     </div></div>`;
 }
 function shop() {
@@ -1130,9 +1134,15 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
   );
   const redraw = (next, compare = ctx) => {
     const top = modal.scrollTop,
-      open = modal.querySelector(".odds")?.open;
+      open = Array.from(
+        modal.querySelectorAll("details[open]"),
+        (el) => el.classList[0],
+      ).filter(Boolean);
     craft(rid, next, order, hero, compare);
-    if (open) modal.querySelector(".odds").open = true;
+    for (const key of open) {
+      const el = modal.querySelector("details." + key);
+      if (el) el.open = true;
+    }
     if (next.from === opts.from) modal.scrollTop = top;
   };
   const update = (change) => redraw({ ...opts, ...change });
@@ -1159,11 +1169,8 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
           "</h4>" +
           enchantOptions(q.learned, q.enchant, (enchant) => update({ enchant }))
         : "") +
-      row(
-        tag("Tier " + r.tier),
-        tag(r.skill + " " + rank(s.skills[r.skill])),
-        tag("Made " + (s.mastery[rid] || 0)),
-      ) +
+      craftPractice(rid, opts, q) +
+      pairing(rid) +
       row(
         "<h4>Materials</h4>",
         btn("Buy supplies", () => market(() => update({})), "text"),
@@ -1257,6 +1264,7 @@ function detail(it, hero = null) {
       (item(id) ? reforgeLink(it) : "") +
       forgeResult(it) +
       enchantPanel(it, active && !listed(it)) +
+      pairing(it.rid) +
       (active
         ? `<div class="stack">
     ${s.orders.map((o, i) => (!o.done && matches(it, o) ? btn("Sell to " + o.buyer + " " + coin(price(s, it, 140)), () => sell(it, i)) : "")).join("")}
@@ -1357,47 +1365,519 @@ function inventory() {
       : `<div class="paper stack center">${icon(archived ? "History" : "Backpack", 36)}<h3>${archived ? "No stories yet" : "Your bag is empty"}</h3>${btn("Visit the forge", () => go(1))}</div>`)
   );
 }
-function skills() {
-  const descriptions = [
+const keeperTrades = {
+  Smithing: [
+    "Sword",
     "Weapons",
+    "A Finch Bow supplies Mark. Pair it with a Magpie Pin for one extra unit of the first route reward on a clear.",
+  ],
+  Tailoring: [
+    "Shield",
     "Coats",
+    "A Smith’s Apron grants Guard. With Asa’s first Sentinel point, Guard adds 1 party power.",
+  ],
+  Artifice: [
+    "Gem",
     "Charms",
+    "Pair a Copper Bell with the Guard from a Smith’s Apron to gain Ward. Ward removes the Bell Tower’s 4-power penalty.",
+  ],
+  Alchemy: [
+    "Sprout",
     "Supplies",
-    "+2% per rank on sales. Refresh one order at rank 2. Preview tomorrow’s premium order at rank 4.",
-    "+8% per rank to the recovery chance of each material. Practice even on total loss.",
-  ];
+    "At Q60, a Honey Tonic covers a shortage of up to 3 power instead of 2. It’s only consumed when it secures a clear.",
+  ],
+  Commerce: ["Coins", "Orders"],
+  Dismantling: ["Pickaxe", "Recovery"],
+};
+const specialtyNames = { quality: "First craft", refund: "Save a staple" };
+
+function specialtyStatus(skill) {
+  const choice = s.specialty[skill],
+    used = s.used[skill];
+  if (rank(s.skills[skill]) < 2) return "Specialty at rank 2";
+  if (!choice)
+    return s.closed || used ? "Choose at dawn" : "Choose a specialty";
+  const spent = choice === "quality" ? !!used : used === "careful";
+  return (
+    specialtyNames[choice] +
+    " · " +
+    (spent ? "Used today" : s.closed ? "Ready at dawn" : "Ready")
+  );
+}
+
+function keeperSpecialty(skill) {
+  const locked = s.closed || !!s.used[skill];
+  function choose(choice) {
+    if (s.specialty[skill] === choice) return;
+    const open = Array.from(
+      modal.querySelectorAll(".keeperTrade[open]"),
+      (el) => el.dataset.skill,
+    );
+    const top = modal.scrollTop;
+    action({ type: "specialty", skill, choice }, () => {
+      skills();
+      for (const el of modal.querySelectorAll(".keeperTrade"))
+        el.open = open.includes(el.dataset.skill);
+      modal.scrollTop = top;
+    });
+  }
+  return (
+    "<h4>Daily specialty</h4>" +
+    note(
+      locked
+        ? "You can change this at dawn, before your first " + skill + " craft."
+        : "Pick one before your first " +
+            skill +
+            " craft today. It stays selected across days.",
+    ) +
+    '<div class="keeperOptions">' +
+    Object.entries(specialtyNames)
+      .map(([choice, label]) => {
+        const selected = s.specialty[skill] === choice;
+        const benefit =
+          choice === "quality"
+            ? "+5 base quality on the first craft."
+            : "Return one staple on the first careful craft if it spends one.";
+        return btn(
+          `<b>${selected ? "✓ " : ""}${label}</b><small>${benefit}</small>`,
+          () => choose(choice),
+          selected ? "selected" : "soft",
+          locked,
+          skill +
+            " · " +
+            label +
+            (selected ? " · Selected" : "") +
+            " · " +
+            benefit,
+        );
+      })
+      .join("") +
+    "</div>" +
+    note(
+      "Staples are iron, ashwood, linen and herbs. A careful craft with no staple still uses the daily chance.",
+    )
+  );
+}
+
+function keeperTrade(skill) {
+  const [glyph, kind, example] = keeperTrades[skill],
+    xp = s.skills[skill],
+    n = rank(xp),
+    next = G.ranks[n];
+  const bonus = (r) =>
+    example
+      ? "+" + 5 * r + " quality"
+      : skill === "Commerce"
+        ? "+" + 2 * r + "% on sales"
+        : "+" + 8 * r + " pts to recovery chance";
+  const summary = example
+    ? specialtyStatus(skill)
+    : skill === "Commerce"
+      ? n < 2
+        ? "Order refresh at rank 2"
+        : s.refreshed
+          ? "Refresh used"
+          : s.closed
+            ? "Refresh at dawn"
+            : "Order refresh ready"
+      : "Per material unit";
+  const progress = next ? `${xp} / ${next} XP` : `${xp} XP · Max`;
+  const remaining = next
+    ? `${next - xp} more XP for rank ${n + 1} (${bonus(n + 1)}).`
+    : "Rank 5 is the highest rank.";
+  const practice = example
+    ? (skill === "Alchemy"
+        ? "Brew supplies"
+        : "Craft or reforge " + kind.toLowerCase()) + " for 1 XP each."
+    : skill === "Commerce"
+      ? "Fill an order for 1 XP. Shelf sales earn gold only."
+      : "Dismantle one item for 1 XP, even if you recover nothing.";
+  let detail;
+  if (example) {
+    detail =
+      note(
+        "Each rank gives +5 base quality and lowers critical failure by 1 percentage point, to a minimum of 1%. Careful work prevents critical failures.",
+      ) +
+      (n >= 2
+        ? keeperSpecialty(skill)
+        : note(
+            "At rank 2, choose +5 quality on your first daily craft or a staple refund on your first careful craft.",
+          )) +
+      note("<b>Try together</b> · " + example);
+  } else if (skill === "Commerce") {
+    const examplePrice = (q) => price(s, { rid: 0, q }, 140);
+    detail =
+      note(
+        "Each rank adds 2% to all sale prices. Orders pay 140% of value. A Q40 Applewood Blade earns " +
+          examplePrice(40) +
+          " gold on order, or " +
+          examplePrice(60) +
+          " gold at Q60.",
+      ) +
+      note("<b>Rank 2</b> · Replace one open order per day from the shop.") +
+      note(
+        "<b>Rank 4</b> · Preview tomorrow’s premium order." +
+          (n >= 4 ? " Next up · " + R[G.tomorrow(s).rid].name + "." : ""),
+      );
+  } else {
+    const chance = (q) => G.salvage(s, { rid: 0, q }).chance;
+    detail =
+      note(
+        "Each rank adds 8 percentage points to the recovery chance for each ingredient, up to 100%. Better quality helps too.",
+      ) +
+      note(
+        "At your rank, each material has a " +
+          chance(40) +
+          "% chance to return at Q40 and " +
+          chance(80) +
+          "% at Q80. Dismantling destroys the item and archives its story.",
+      );
+  }
+  return `<details class="keeperTrade" data-skill="${skill}"><summary>
+    <span class="keeperTitle">${icon(glyph, 18)}<b>${skill}</b> Rank ${n} ${icon("ChevronDown", 17)}</span>
+    <small>${kind} · ${bonus(n)}</small>
+    <span class="keeperTrack"><progress aria-label="${skill} experience" value="${xp}" max="${next || xp}"></progress>${progress}</span>
+    <small class="keeperHint">${summary}</small>
+    </summary>
+    ${note("<strong>" + practice + "</strong> " + remaining)}${detail}</details>`;
+}
+
+function skills() {
+  const plan = G.quote(s, 0),
+    filled = s.orders.filter((order) => order.done).length;
   show(
     "Shopkeeper skills",
     () =>
-      bench() +
+      skillTabs("Keeper") +
       note(
-        "Each craft, filled order or dismantle adds one practice. Craft ranks grant +5 quality each.",
+        "Earn XP by working in the shop. Ranks improve automatically at " +
+          G.ranks.slice(0, -1).join(", ") +
+          " and " +
+          G.ranks.at(-1) +
+          " XP. Open a skill to see how it works.",
       ) +
-      Object.entries(s.skills)
-        .map(([skill, xp], i) => {
-          const n = rank(xp);
-          return `<div class="skill">${row("<h3>" + skill + "</h3>", tag("Rank " + n))}${meter(xp, G.ranks[n])}${note(descriptions[i])}
-      ${i < 4 && n >= 2 ? note("Specialize before your first craft. Choose +5 quality on the first item or recover one staple on the first careful craft.") + row(...["quality", "refund"].map((choice) => btn(choice, () => action({ type: "specialty", skill, choice }, skills), choice === s.specialty[skill] ? "small" : "small soft", s.closed || s.used[skill]))) : ""}</div>`;
-        })
-        .join(""),
+      `<div class="keeperLuck"><b>${icon("Sparkles", 17)} Luck ${plan.luck} / 8 · ${plan.crit}% critical success</b>
+      ${note("Routes freed · " + s.cleared + " &nbsp; Orders filled today · " + filled + ". Each adds 1 luck. " + (plan.luck < 8 ? "Fill orders before crafting for better odds." : "Luck is at its limit.") + " Only the order bonus resets at dawn.")}</div>` +
+      '<div class="keeperList">' +
+      Object.keys(keeperTrades).map(keeperTrade).join("") +
+      "</div>" +
+      bench(),
   );
 }
-function meter(xp, next) {
-  return `<div class="meter"><progress value="${xp}" max="${next || xp}"></progress>${xp} ${next ? "/ " + next : "· Max"}</div>`;
+
+function craftPractice(rid, opts, plan) {
+  const { tier, skill } = R[rid],
+    n = rank(s.skills[skill]);
+  const made = s.mastery[rid] || 0,
+    mastery = Math.min(3, made);
+  const quality = s.specialty[skill] === "quality" && !s.used[skill];
+  const refund = s.specialty[skill] === "refund" && s.used[skill] !== "careful";
+  const parts = [
+    "40 base",
+    "+" + n * 5 + " from rank",
+    "+" + mastery * 5 + " from this pattern",
+  ];
+  if (quality) parts.push("+5 from specialty");
+  if (opts.careful) parts.push("+10 careful");
+  if (opts.refine) parts.push("+10 refined");
+  const source = opts.from && item(opts.from);
+  const legacy =
+    source && tier === 2
+      ? note(
+          "Use the higher of this total and Q" +
+            source.q +
+            ", then add " +
+            Math.min(source.wins * 2, 10) +
+            " from victories. Quality caps at 100.",
+        )
+      : "";
+  const perk =
+    refund && opts.careful && !plan.refund
+      ? "No staple to return. This uses your daily refund."
+      : specialtyStatus(skill);
+  return `<details class="craftPractice"><summary><b>Tier ${tier} · ${skill} rank ${n}</b>
+    <small>${made} made · +${mastery * 5} quality from mastery</small></summary>
+    ${note(parts.join(" ") + ".")}${legacy}
+    ${note("Base Q" + plan.nominal + " before the roll. " + (plan.q < plan.nominal ? "The base for a normal roll caps at Q" + plan.q + ". " : "") + (mastery < 3 ? "Each of your first 3 makes adds 5 quality to later copies of this exact pattern." : "Pattern mastery is full."))}
+    ${note("<b>Specialty</b> · " + perk + (refund && !opts.careful ? ". Choose Careful on a pattern with a staple to get one back." : ""))}
+    ${note("Making this grants 1 " + skill + " XP." + (G.ranks[n] ? " Currently " + (G.ranks[n] - s.skills[skill]) + " XP to rank " + (n + 1) + "." : " Rank is maxed."))}
+    </details>`;
 }
+
+// The Map, party and training screens all use the same draft or saved trip.
+// Before a trip is planned, use the next available route with both heroes.
+function skillTrips() {
+  const currentTrips = s.closed ? s.trips : plans;
+  return currentTrips.length
+    ? currentTrips
+    : [{ route: finalRoute(), heroes: both() }];
+}
+const tripFor = (i) =>
+  skillTrips().find((t) => t.heroes.includes(i)) || {
+    route: finalRoute(),
+    heroes: [i],
+  };
+const resting = (t) => s.closed && !s.trips.includes(t);
+const freePoints = (h) => level(h.xp) - h.points[0] - h.points[1];
+const who = (t) => t.heroes.map((i) => s.heroes[i].name).join(" & ");
+const itinerary = (t) =>
+  (resting(t) ? "Resting · Preview · " : "") +
+  routes[t.route].name +
+  " · " +
+  who(t);
+const bonusText = (n) => (n < 0 ? "−" + Math.abs(n) : "+" + n);
+function skillTabs(active, trip = null) {
+  const tabs = ["Keeper", "Asa", "Neri", "Synergies"];
+  const actions = [
+    skills,
+    () => train(0),
+    () => train(1),
+    () => synergies(trip || skillTrips()[0]),
+  ];
+  return (
+    '<div class="skillTabs" role="group" aria-label="Skills and synergies">' +
+    tabs
+      .map((label, i) =>
+        btn(label, actions[i], active === label ? "chosen" : "soft"),
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function pairing(rid) {
+  if (!partners[rid]) return "";
+  const [id, description] = partners[rid];
+  return `<details class="pairing"><summary>${icon("Sparkles", 16)} Pairs with ${R[id].name} ${icon("ChevronDown", 16)}</summary>
+    <div>${sprite(id)}${note(description)}</div></details>`;
+}
+function traitTags(view) {
+  return (
+    '<span class="traits">' +
+    examples
+      .filter((e) => view.sources[e.name])
+      .map(
+        (e) =>
+          `<span class="trait ${e.name}">${icon(e.icon, 14)} ${e.name}</span>`,
+      )
+      .join("") +
+    "</span>"
+  );
+}
+function tripSummary(t, compact = false) {
+  const view = inspectTrip(s, t),
+    p = view.preview;
+  const highlight =
+    view.links.find((l) => l.power < 0) ||
+    view.links.find(
+      (l) => l.power && !["Orchard escort", "Preparation"].includes(l.title),
+    ) ||
+    view.links.find((l) => l.active && l.material) ||
+    view.links.find((l) => !l.active);
+  const hasTraits = Object.keys(view.sources).length;
+  const first = highlight
+    ? highlight.title +
+      (highlight.power
+        ? " " + bonusText(highlight.power) + " power"
+        : highlight.material
+          ? " +1 " + M[highlight.material]
+          : "") +
+      " · " +
+      highlight.detail
+    : hasTraits
+      ? "See what grants each effect and which skills use it."
+      : "See how equipment and skills work together.";
+  return btn(
+    `<span class="linkHead">${icon("Sparkles", 17)} ${compact ? "See synergies" : "Party synergies"} ${icon("ChevronRight", 17)}</span>
+    ${compact ? "" : `<span class="routeName">${itinerary(t)}</span><span class="linkOdds">${p.power} / ${p.target} power · ${p.error ? "Unavailable" : p.chance + "% success"}</span>`}
+    ${hasTraits ? traitTags(view) : ""}<small>${esc(first)}</small>`,
+    () => synergies(t),
+    "tripSummary" + (compact ? " mini" : ""),
+  );
+}
+function examplesList() {
+  return (
+    '<div class="examplesList">' +
+    examples
+      .map((e) => {
+        const [a, b] = e.pair;
+        return `<details><summary><span class="trait ${e.name}">${icon(e.icon, 15)} ${e.name}</span>
+        <span class="gearPair">${sprite(a)} + ${sprite(b)}</span>${icon("ChevronDown", 16)}</summary>
+        <b>${R[a].name} + ${R[b].name}</b>${note(e.text)}</details>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function contribution(l) {
+  const label = l.power
+    ? bonusText(l.power) + " power"
+    : l.material
+      ? "+1 " + M[l.material]
+      : l.active
+        ? "Active"
+        : "";
+  return `<article class="contribution ${l.active ? (l.power < 0 ? "penalty" : "live") : "waiting"}">
+    <div>${icon(l.active ? (l.power < 0 ? "Moon" : "CircleCheck") : "Info", 16)} <b>${esc(l.title)}</b><strong>${label}</strong></div>
+    <small>${esc(l.detail)}</small></article>`;
+}
+function tripMath(t, view) {
+  const { preview: p, base, gear } = view;
+  const net = p.power - base - gear;
+  return `<div class="tripMath ${t.route >= 5 ? "coastal" : ""}">
+      <div class="forecastTitle">${icon(p.weather === "Rain" ? "Cloud" : "Sun", 19)} <b>${routes[t.route].name}</b> · ${p.weather}</div>
+      <div class="crew">${who(t)} · ${p.error ? "Unavailable" : p.chance + "% success"} · Target ${p.target}</div>
+      <div class="equation">${[
+        [base, "Base"],
+        [gear, "Gear"],
+        [Math.abs(net), "Effects"],
+        [p.power, "Power"],
+      ]
+        .map(
+          ([v, label], i) =>
+            (i
+              ? "<i>" +
+                (i === 3 ? "=" : i === 2 && net < 0 ? "−" : "+") +
+                "</i>"
+              : "") + `<div><b>${v}</b><small>${label}</small></div>`,
+        )
+        .join("")}</div>
+      ${p.error ? note(p.error) : ""}</div>`;
+}
+function synergies(t = skillTrips()[0]) {
+  const view = inspectTrip(s, t),
+    p = view.preview;
+  const live = view.links.filter((l) => l.active),
+    waiting = view.links.filter((l) => !l.active);
+  const trips = skillTrips();
+  const solo = t.heroes.length === 1;
+  const demo = resting(t);
+  const sourceList = examples
+    .filter((e) => view.sources[e.name])
+    .map(
+      (e) =>
+        `<div><span class="trait ${e.name}">${icon(e.icon, 15)} ${e.name}</span><span>${esc(view.sources[e.name])}</span></div>`,
+    )
+    .join("");
+  const guide =
+    "<h4>Gear combinations</h4>" +
+    note("Open a pair to see how it works. These are examples you can try.") +
+    examplesList();
+  show(
+    "Party synergies",
+    () =>
+      skillTabs("Synergies") +
+      (trips.length > 1
+        ? row(
+            ...trips.map((q) =>
+              btn(
+                who(q),
+                () => synergies(q),
+                q.heroes[0] === t.heroes[0] ? "" : "soft",
+              ),
+            ),
+          )
+        : "") +
+      (demo
+        ? note(who(t) + " · Resting today. These effects are a preview only.")
+        : "") +
+      tripMath(t, view) +
+      note(
+        "Each hero starts with 2 power. Gear includes quality bonuses. " +
+          (solo && s.heroes.length > 1
+            ? "Only " + who(t) + "’s gear and skills count on this solo trip."
+            : "Travel together to share effects like Guard and Spark. Split up and each hero uses only their own gear and skills."),
+      ) +
+      (sourceList
+        ? "<h4>Where effects come from</h4>" +
+          '<div class="sources">' +
+          sourceList +
+          "</div>"
+        : "") +
+      (live.length
+        ? "<h4>On this expedition</h4>" +
+          '<div class="contributions">' +
+          live.map(contribution).join("") +
+          "</div>"
+        : "") +
+      (waiting.length
+        ? "<h4>How to activate</h4>" +
+          '<div class="contributions">' +
+          waiting.map(contribution).join("") +
+          "</div>"
+        : "") +
+      (t.route >= 5
+        ? note(
+            "On the coast, each named bonus applies once per party. Extra materials are limited to one of each kind.",
+          )
+        : "") +
+      (!p.error && p.retry
+        ? note(
+            "First attempt · " +
+              p.base +
+              "%. Retry · " +
+              p.retry +
+              "%. Together they give " +
+              p.chance +
+              "% success.",
+          )
+        : "") +
+      (!sourceList && !waiting.length
+        ? note(
+            "Start with a Smith’s Apron and a Copper Bell. Equip both to gain Guard and Ward.",
+          )
+        : "") +
+      guide +
+      (s.closed
+        ? ""
+        : row(
+            btn("Change gear", () => go(3), "soft"),
+            btn("Plan on Map", () => go(4)),
+          )),
+  );
+}
+function pointSummary(h) {
+  const n = level(h.xp),
+    next = G.levels[n],
+    left = freePoints(h);
+  return `<div class="pointSummary"><div><b>Level ${n}</b><span>${left} ${left === 1 ? "point" : "points"} available</span></div>
+    <progress aria-label="${h.name} experience" value="${h.xp}" max="${next || h.xp}"></progress>
+    <small>${h.xp} XP · ${next ? next - h.xp + " more for a point at " + next + " XP" : "All three points earned"}</small></div>`;
+}
+function branchSummary(h, i) {
+  return (
+    '<div class="branchSummary">' +
+    G.branches[i]
+      .map(
+        (b, j) =>
+          `<span>${icon(branchIcon[i][j], 15)} ${b.name} ${h.points[j]}</span>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+const branchIcon = [
+  ["Shield", "Swords"],
+  ["Compass", "WandSparkles"],
+];
 function party() {
   return (
     section(
       "Adventurers",
       btn("Map " + icon("ArrowRight", 16), () => go(4), "small soft"),
     ) +
-    `<div class="duo">${s.heroes
+    '<div class="duo tripList">' +
+    skillTrips()
+      .map((t) => tripSummary(t))
+      .join("") +
+    "</div>" +
+    '<div class="duo">' +
+    s.heroes
       .map(
-        (h, i) => `<article class="paper stack">
+        (h, i) =>
+          `<article class="paper stack heroPaper">
       <div class="customer">${sprite(i, true)}<div><h3>${h.name}</h3><small>${i ? "Mothwing courier" : "Runaway knight"}</small></div>
-      ${btn("Skills " + (level(h.xp) - h.points[0] - h.points[1] ? "✦" : ""), () => train(i), "small soft")}</div>
-      ${note(i ? "“Nobody knows a shortcut like a moth chasing a lantern.”" : "“I left the king’s guard to protect people like you.”")}
-      ${meter(h.xp, G.levels[level(h.xp)])}
+      ${btn("Skills" + (freePoints(h) ? " ✦" : ""), () => train(i), freePoints(h) ? "small" : "small soft", false, h.name + " skills")}</div>
+      ${pointSummary(h)}${branchSummary(h, i)}
       ${Object.entries(h.gear)
         .map(([slot, id]) =>
           row(
@@ -1415,13 +1895,119 @@ function party() {
         .join("")}
     </article>`,
       )
-      .join("")}
-    ${s.cleared ? "" : `<article class="paper center stack">${sprite(1, true)}<h3>Neri</h3>${note("Meet the mothwing courier on Orchard Lane.")}${btn("First expedition", tutorial, "", s.closed)}</article>`}</div>` +
+      .join("") +
+    (s.cleared
+      ? ""
+      : `<article class="paper center stack">${sprite(1, true)}<h3>Neri</h3>${note("Meet the mothwing courier on Orchard Lane.")}${btn("First expedition", tutorial, "", s.closed)}</article>`) +
+    "</div>" +
     (!s.closed
       ? btn("Plan expedition " + icon("ArrowRight"), () => go(4), "wide gap")
       : "")
   );
 }
+function previewPoint(hero, branch, t, view) {
+  const h = s.heroes[hero];
+  const points = [...h.points];
+  points[branch]++;
+  const trial = {
+    ...s,
+    heroes: s.heroes.map((x, i) => (i === hero ? { ...x, points } : x)),
+  };
+  const p = view.preview,
+    after = G.preview(trial, t);
+  const changes = [];
+  if (after.power !== p.power)
+    changes.push(p.power + " → " + after.power + " power");
+  if (!p.error && after.chance !== p.chance)
+    changes.push(p.chance + "% → " + after.chance + "% success");
+  for (const [k, value] of Object.entries(after.reward)) {
+    const n = value - (p.reward[k] || 0);
+    if (n) changes.push(bonusText(n) + " " + M[k] + " on clear");
+  }
+  if (after.tonic !== p.tonic)
+    changes.push(after.tonic ? "Uses tonic" : "Saves tonic");
+  if (after.clearwater !== p.clearwater)
+    changes.push(
+      after.clearwater ? "Uses Clearwater Tea" : "Saves Clearwater Tea",
+    );
+  for (const key of ["Mark", "Ward"])
+    if (after.traits[key] && !p.traits[key]) changes.push("Grants " + key);
+  return changes.join(" · ") || "No change on this trip";
+}
+function train(hero) {
+  const h = s.heroes[hero];
+  if (!h)
+    return show(
+      "Neri · Skills",
+      () =>
+        skillTabs("Neri") +
+        `<article class="center stack">${sprite(1, true)}<h3>Mothwing courier</h3>
+      ${note("Rescue Neri on Orchard Lane to train her. Scout rewards bows and gathering. Wickmage uses Spark and Mark to help her party.")}</article>` +
+        btn("First expedition", tutorial, "", s.closed),
+    );
+  const t = tripFor(hero),
+    view = inspectTrip(s, t),
+    p = view.preview;
+  const left = freePoints(h);
+  function adjust(i, delta) {
+    const points = [...h.points];
+    points[i] += delta;
+    const top = modal.scrollTop;
+    action({ type: "train", hero, points }, () => {
+      train(hero);
+      modal.scrollTop = top;
+    });
+  }
+  function branch(b, i) {
+    const count = h.points[i],
+      next = view.perks[hero][i][count];
+    const ready = left > 0 && next && !s.closed;
+    return `<article class="tree ${b.name}"><div class="treeHead">
+        ${icon(branchIcon[hero][i], 21)}<h3>${b.name}</h3><b>${count}/3</b>
+        ${btn("−", () => adjust(i, -1), "circle", !count || s.closed, "Refund " + b.name)}
+        ${btn("+", () => adjust(i, 1), "circle", !ready, "Train " + b.name)}</div>
+        ${view.perks[hero][i]
+          .map((perk, index) => {
+            const up = index === count;
+            const state = perk.active
+              ? "Active"
+              : perk.learned
+                ? "Inactive"
+                : up
+                  ? "Next"
+                  : "Locked";
+            const hint = perk.learned || up ? perk.detail : "";
+            return `<div class="perk ${state}"><span>${index + 1}</span>
+            <div><div class="perkHead"><b>${perk.title}</b><strong>${state}</strong></div>
+            ${hint ? `<small>${esc(hint)}</small>` : ""}</div></div>`;
+          })
+          .join("")}
+        ${ready ? `<div class="ifTrained">${icon("Plus", 14)}<span>Next point · ${previewPoint(hero, i, t, view)}</span></div>` : ""}
+      </article>`;
+  }
+  show(
+    h.name + " · Skills",
+    () =>
+      skillTabs(h.name, t) +
+      `<div class="trainingHero">${sprite(hero, true)}${pointSummary(h)}</div>` +
+      note(
+        "Earn 2 XP per clear or 1 per setback. Gain one point at 4, 10 and 18 XP. Spend all three on one branch or split them.",
+      ) +
+      note(
+        s.closed
+          ? "Your shop is closed. Move points freely after dawn."
+          : "Use + to learn and − to refund, free of charge. Changes save immediately. Active perks work on this trip. Inactive perks need a different setup.",
+      ) +
+      btn(
+        `<span>${itinerary(t)}<small>${p.power} / ${p.target} power · ${p.error ? "Unavailable" : p.chance + "% success"}</small></span>${icon("ChevronRight", 17)}`,
+        () => synergies(t),
+        "showTeam",
+      ) +
+      G.branches[hero].map(branch).join("") +
+      btn("See party synergies", () => synergies(t), "soft"),
+  );
+}
+
 function pickGear(i, slot) {
   show(
     "Equip " + slot,
@@ -1440,55 +2026,7 @@ function pickGear(i, slot) {
       ).join(""),
   );
 }
-function train(hero) {
-  const h = s.heroes[hero],
-    n = level(h.xp),
-    left = n - h.points[0] - h.points[1];
-  function adjust(i, delta) {
-    const points = [...h.points];
-    points[i] += delta;
-    action({ type: "train", hero, points }, () => train(hero));
-  }
-  show(
-    h.name + " · Skills",
-    () =>
-      note(
-        "2 XP per clear, 1 per setback. Allocate or refund points freely before dispatch.",
-      ) +
-      meter(h.xp, G.levels[n]) +
-      tag(left + " unspent points") +
-      G.branches[hero]
-        .map(
-          (b, i) =>
-            row(
-              "<h3>" + b.name + "</h3>",
-              btn(
-                "−",
-                () => adjust(i, -1),
-                "circle",
-                !h.points[i] || s.closed,
-                "Refund " + b.name,
-              ),
-              btn(
-                "+",
-                () => adjust(i, 1),
-                "circle",
-                !left || s.closed,
-                "Train " + b.name,
-              ),
-            ) +
-            b.perks
-              .map(
-                (p, j) =>
-                  `<div class="event ${h.points[i] > j ? "learned" : ""}">${h.points[i] > j ? "✓" : j + 1} · ${p}</div>`,
-              )
-              .join(""),
-        )
-        .join(""),
-  );
-}
-
-function rewards(trip) {
+function rewards(trip, explain = false) {
   const p = G.preview(s, trip);
   return (
     row(
@@ -1503,9 +2041,11 @@ function rewards(trip) {
             : "<b>Changed to " + p.weather + "</b>",
         )
       : "") +
-    (p.effects.length
-      ? '<div class="tags">' + p.effects.map(tag).join("") + "</div>"
-      : "") +
+    (explain
+      ? tripSummary(trip, true)
+      : p.effects.length
+        ? '<div class="tags">' + p.effects.map(tag).join("") + "</div>"
+        : "") +
     note("Clear · " + materials(p.reward)) +
     (p.error ? note(p.error) : "")
   );
@@ -1714,7 +2254,7 @@ function planCard(t, index) {
   return `<article class="paper stack">${row(...t.heroes.map((i) => sprite(i, true)), "<h3>" + t.heroes.map((i) => s.heroes[i].name).join(" & ") + "</h3>")}
     <h4>Choose route</h4><div class="tags">${routes.map((r, i) => (i <= s.cleared ? btn(r.name, () => change({ route: i, fallback: undefined }), i === t.route ? "small" : "small soft") : "")).join("")}</div>
     ${!t.route || t.heroes.some((i) => i === 1 && s.heroes[i].points[0] >= 2) ? choice("Preferred staple", ["iron", "ashwood", "linen", "herb"], t.pick || "iron", (pick) => change({ pick, fallback: undefined })) : ""}
-    ${rewards(t)}
+    ${rewards(t, true)}
     ${
       !p.error && p.chance < 100
         ? choice(
@@ -1786,6 +2326,9 @@ function guide() {
   ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
   <h4>Work & upgrades</h4>
   ${note("Each day starts with 4 work plus up to 2 unused points from the last day. Missing days never stacks extra work. After Toll Bridge, visit the Forge to buy an improved workbench for 150 gold. It adds 1 work immediately and raises your daily allowance to 5 permanently.")}
+  <h4>Skills & synergies</h4>
+  ${note("Your shop skills rank up as you work. Heroes earn points on trips at 4, 10 and 18 XP. Open Party and choose Skills to spend or refund points freely while the shop is open. Only a perk marked Active is working on the current trip.")}
+  ${btn("Explore party synergies", () => synergies(), "soft")}
   <h4>Quality & skills</h4>
   ${note("Crafting starts at Q40. Add 5 per skill rank and 5 per previous make up to 15. Careful work and refinement add 10 each. Fine (60), Exceptional (80) and Masterwork (95) add 1, 2 and 3 power. Supplies instead gain strength.")}
   <h4>Luck at the forge</h4>
