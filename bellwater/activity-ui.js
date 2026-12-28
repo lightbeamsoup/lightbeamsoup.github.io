@@ -1,9 +1,11 @@
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=21';
-import {activityTargets} from './activity-credit.js?v=21';
-import {markSeen} from './activities.js?v=21';
-import {pinControl} from './upgrades-ui.js?v=21';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=22';
+import {activityTargets} from './activity-credit.js?v=22';
+import {markSeen} from './activities.js?v=22';
+import {pinControl} from './upgrades-ui.js?v=22';
+import {nameOf} from './board.js?v=22';
+import {isCrew,seats,person} from './company.js?v=17';
 
-const initial=()=>({area:'all',kind:'all',multi:false,pinned:false});
+const initial=()=>({area:'all',kind:'all',multi:false,pinned:false,party:''});
 const descriptions={
   new:'Review a card to move it to Ready. Pinning keeps it new.',
   resume:'Saved work you can continue.',
@@ -13,19 +15,20 @@ const descriptions={
 const count=n=>n+(n===1?' goal':' goals');
 
 // The same credit labels appear in the picker, on the report and before departure.
-export function targetLines(s,id,targets,esc){
-  if(!targets.length)return '';
-  const badge=targets.length>1?'<strong>'+count(targets.length)+(id==='site'?' when led':'')+'</strong>':'';
+export function targetLines(s,id,targets,esc,total=targets.length){
+  if(!targets.length&&total<2)return '';
+  const badge=total>1?'<strong>'+count(total)+(id==='site'?' when led':'')+'</strong>':'';
   const lines=targets.map(({label,key})=>{
     const tracked=key&&s.board.goals.includes(key);
     return '<span'+(tracked?' class="tracksUpgrade"':'')+'>'+esc(label)+(tracked?' <em>Pinned upgrade</em>':'')+'</span>';
   });
-  return '<span class="activityTargets" data-count="'+targets.length+'">'+badge+lines.join('')+'</span>';
+  return '<span class="activityTargets" data-count="'+total+'">'+badge+lines.join('')+'</span>';
 }
 
 export function activityViews({esc,btn,tag,small,para,heading,training},age){
   let filter=initial(),plan,visible=[];
-  const prepare=s=>{plan=activityPlan(s,training(s));visible=plan.rows;return plan};
+  const prepare=(s,party='')=>{plan=activityPlan(s,training(s),party);visible=plan.rows;return plan};
+  const party=id=>plan?.rows.find(a=>a.id===(id==='logs'?'ask-timber':id))?.party;
   function priority(s){
     const a=plan.story;
     return '<section class="bwStory">'+tag('Main story')+'<button class="sheetAction prime" data-do="'+esc(a.id)+'">'+
@@ -43,11 +46,21 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     const label=a.id==='site'?'Marked site':areas[!compact&&a.areas.includes(filter.area)?filter.area:a.areas[0]];
     const meta=[label,compact?kinds[a.kind]:'',pick].filter(Boolean).join(' · ');
     const pin=pinControl({id:a.key,name:a.title},a.pinned,esc,'activity');
-    const targets=a.targets.length>1||a.targets.some(t=>s.board.goals.includes(t.key))||a.id.startsWith('ask-')||a.id==='resume'||a.id==='return'?a.targets:[];
+    const targets=a.party||a.targets.length>1||a.targets.some(t=>s.board.goals.includes(t.key))||a.id.startsWith('ask-')||a.id==='resume'||a.id==='return'?a.targets:[];
+    const leader=a.party?'<span class="tripParty">'+esc(nameOf(a.party))+'</span>':'';
     return '<div class="goalCard activityCard" data-key="'+esc(a.key)+'" data-pinned="'+a.pinned+'">'+
       '<button class="sheetAction goalRow" data-do="'+esc(a.id)+'">'+
-      '<span class="goalMeta">'+esc(meta)+'</span><b>'+esc(a.title)+'</b>'+small(a.line)+
+      '<span class="goalMeta">'+esc(meta)+'</span><span><b>'+esc(a.title)+'</b>'+leader+'</span>'+small((a.note||'')+a.line)+
       targetLines(s,a.id,targets,esc)+'</button>'+pin+'</div>';
+  }
+  function partyPicker(s){
+    if(filter.area!=='training')return '';
+    const options=plan.parties.map(id=>{
+      const group=isCrew(id)?' · '+seats(s,id).map(person).join(', '):' · Solo';
+      return '<option value="'+id+'"'+(filter.party===id?' selected':'')+'>'+esc(nameOf(id)+group)+'</option>';
+    });
+    return '<div class="trainingParty"><label for="trainingParty">Train with</label><select id="trainingParty">'+
+      '<option value="">Best fit for each job</option>'+options.join('')+'</select><button data-do="company">Seats →</button></div>';
   }
   function history(){
     const prior=plan.pinned.filter(a=>!a.id);
@@ -57,20 +70,23 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
         '<span class="goalMeta">'+(a.kind==='finished'?'✓ Finished':'No longer on the board')+'</span><b>'+esc(a.title)+'</b></div>'+
         pinControl({id:a.key,name:a.title},true,esc,'activity')+'</div>').join('')+'</details>';
   }
-  function filterBar(rows){
+  function filterBar(rows,base){
     const controls={all:'All',...kinds};
     const tally=patch=>selectActivities(rows,{...filter,...patch}).length;
     const button=(value,title,on)=>'<button data-do="activity-'+value+'" aria-pressed="'+on+'">'+title+'</button>';
     const tabs=Object.entries(controls).map(([kind,title])=>button(kind,title+' '+tally({kind}),filter.kind===kind));
     const options=Object.entries(areas).map(([area,label])=>
-      '<option value="'+area+'"'+(area===filter.area?' selected':'')+'>'+esc(label)+' ('+tally({area})+')</option>');
+      '<option value="'+area+'"'+(area===filter.area?' selected':'')+'>'+esc(label)+' ('+
+      selectActivities(area==='training'?rows:base,{...filter,area}).length+')</option>');
     const facets='<div class="activityTools"><select id="activityArea" aria-label="Activity area">'+options.join('')+'</select>'+
       button('multi','2+ goals · '+tally({multi:true}),filter.multi)+
       button('pinned','Pinned · '+tally({pinned:true}),filter.pinned)+'</div>';
     return facets+'<div class="bwTimes bwFilters" role="group" aria-label="Activity status">'+tabs.join('')+'</div>';
   }
   function activityPage(s){
-    const {rows}=prepare(s);
+    const drills=filter.area==='training';
+    const {rows,preferred}=prepare(s,drills?filter.party:'');
+    filter.party=preferred;
     visible=selectActivities(rows,filter);
     const limit=filter.multi||filter.pinned||filter.area!=='all';
     const clear=limit||filter.kind!=='all'?'<button data-do="activity-clear">Clear filters</button>':'';
@@ -81,11 +97,16 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
       const seen=kind==='new'?'<button class="bwSeen" data-do="mark-seen">'+
         (limit?'Mark '+group.length+' seen':'Mark all new as seen')+'</button>':'';
       return '<section class="bwGroup" data-kind="'+kind+'"><div class="activitySection">'+tag(title+' · '+group.length)+seen+
-        '</div>'+small(descriptions[kind])+'<div class="bwCards">'+group.map(a=>card(s,a)).join('')+'</div></section>';
+        '</div>'+(drills?'':small(descriptions[kind]))+'<div class="bwCards">'+group.map(a=>card(s,a)).join('')+'</div></section>';
     }).join('');
-    return directoryHeading(s)+filterBar(rows)+info+
-      (filter.multi?small('Only the first activity to finish a shared goal earns that credit.'):'')+
-      (panels||para(filter.pinned?'No active pins match. Use Pin to report on an activity.':'No activities match these filters.'))+
+    const help=drills&&!filter.multi&&!filter.pinned&&filter.kind==='all'?
+      'No new training here. Finish open trips, check the crew’s seats or choose another party.':'No activities match these filters.';
+    const allParties=preferred?activityPlan(s,training(s)).rows:rows;
+    return directoryHeading(s)+filterBar(rows,allParties)+partyPicker(s)+info+
+      (drills?small('Finish a job to train the people listed. Pin it to remember the party.'):
+        filter.multi?small('Only the first activity to finish a shared goal earns that credit.'):'')+
+      (panels||para(filter.pinned?'No active pins match. Use Pin to report on an activity.':help))+
+      (drills?btn('atlas','Scout in the Atlas','Successful scouts also train. Chance-based progress is excluded from these totals.','plain'):'')+
       (filter.pinned?history():'')+btn('report','Back to report','','plain');
   }
   function review(s,id){
@@ -96,6 +117,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
   }
   function select(id){
     if(id==='activities'||id==='activity-clear')filter=initial();
+    else if(id==='view-training')filter={...initial(),area:'training'};
     else if(id==='view-pins')filter={...initial(),pinned:true};
     else if(id==='view-multi')filter={...initial(),multi:true};
     else if(id.startsWith('activity-')){
@@ -106,12 +128,14 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     return 'activities';
   }
   function bind(body,refresh){
-    const selector=body.querySelector('#activityArea');
-    if(selector)selector.onchange=()=>{
-      filter.area=selector.value;
-      refresh();
-      body.querySelector('#activityArea')?.focus({preventScroll:true});
-    };
+    for(const [key,id] of [['area','#activityArea'],['party','#trainingParty']]){
+      const selector=body.querySelector(id);
+      if(selector)selector.onchange=()=>{
+        filter[key]=selector.value;
+        refresh();
+        body.querySelector(id)?.focus({preventScroll:true});
+      };
+    }
   }
   function snapshot(){
     const saved={...filter};
@@ -142,11 +166,12 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     const a=plan.rows.find(a=>a.id===id);
     const status=a?kinds[a.kind]:'';
     const goals=a?.targets||activityTargets(s,pick.id);
-    const hasGoals=goals.length>1||goals.some(t=>s.board.goals.includes(t.key));
+    const hasGoals=goals.length>1||goals.some(t=>t.training||s.board.goals.includes(t.key));
     const line=hasGoals&&id.startsWith('ask-')?'Finish a Wisp outing.':pick.line;
     return tag(time+' min pick'+(status?' · '+status:''))+
-      '<button class="sheetAction glow" data-do="'+esc(pick.id)+'"><b>'+esc(pick.title)+'</b>'+small(line)+
+      '<button class="sheetAction glow" data-do="'+esc(pick.id)+'"><b>'+esc(pick.title)+'</b>'+
+      (a?.party?'<span class="tripParty">'+esc(nameOf(a.party))+'</span>':'')+small(line)+
       (hasGoals?targetLines(s,pick.id,goals,esc):'')+'</button>';
   }
-  return {prepare,toggle,select,review,bind,snapshot,priority,activityPage,pins,summary,recommendation};
+  return {prepare,toggle,select,review,bind,snapshot,priority,activityPage,pins,summary,recommendation,party};
 }

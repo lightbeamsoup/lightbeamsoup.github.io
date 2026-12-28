@@ -5,6 +5,8 @@ import {
   hire,arrange,assignment,seats,onField,onStory,pin,career,choosePath,pairState,choosePair,lesson,founders
 } from './company.js';
 import {companyPages} from './company-ui.js';
+import {fresh} from './campaign.js';
+import {prepareBoard} from './board.js';
 
 const river='crewRiver',rail='crewRail';
 function town(advanced=false){
@@ -258,4 +260,84 @@ test('Crew totals use shared practice once and show active modifiers without unl
   assert.equal(crewPlan(s,river,'ore'),null);
   assert.equal(arrange(s,river,'fen','drop'),false);
   assert.match(visit('co-person-fen'),/Signed relay lesson/);
+});
+
+function traineeTown(industry=false){
+  const now=Date.UTC(2026,5,3,10),s=fresh(now,17);
+  if(industry)Object.assign(s,{wheel:'oak',machine:'saw',ending:'keeper',second:true,orin:true,taught:true,car:'people'});
+  prepareBoard(s,now);
+  s.board.day.offers=['timber','rescue','repair'];
+  return s;
+}
+
+test('Practice now keeps a recruit and job through seating and opens their own crew briefing',()=>{
+  const s=traineeTown(),visit=visitGuild(s);
+  hire(s,'noll');
+  const card=visit('co-hire-rue');
+  assert.match(card,/co-practice-ore-rue/);
+  assert.match(card,/up-inspect-ore/);
+  assert.match(visit('co-practice-ore-rue'),/co-add-crewRiver-rue/);
+  assert.deepEqual(seats(s,river),[]);
+  const alone=visit('co-add-crewRiver-rue');
+  assert.match(alone,/Choose a partner for Rue/);
+  assert.doesNotMatch(alone,/ask-ore-/);
+  const ready=visit('co-add-crewRiver-noll');
+  assert.match(ready,/Train this crew/);
+  assert.ok(ready.indexOf('ask-ore-crewRiver')<ready.indexOf('ask-timber-crewRiver'));
+  assert.match(ready,/Salvage for Rue & Noll/);
+  assert.match(ready,/A floating bakery 1\/2/);
+  assert.match(ready,/Daily · Shore up the boat shed/);
+  assert.match(ready,/Weekly · Lantern Road/);
+  assert.match(visit('co-person-rue'),/ask-ore-crewRiver/);
+  assert.deepEqual(s.company.fields,{});
+  onField(s,river,'ore');
+  assert.doesNotMatch(visit('co-person-rue'),/ask-ore-/);
+  assert.match(visit('co-person-rue'),/up-inspect-ore-crewRiver/);
+  const second=visit('co-crew-crewRiver');
+  assert.match(second,/A floating bakery 2\/2/);
+  assert.doesNotMatch(second,/ask-ore-crewRiver/);
+});
+
+test('Practice shortcuts respect solo founders, a full crew, Age II seats, duty and prior practice',()=>{
+  const s=traineeTown(true),visit=visitGuild(s);
+  assert.match(visit('co-person-mara'),/ask-survey-mara/);
+  seat(s,river,'mara','tess','pip','orin');
+  assert.match(visit('co-person-mara'),/ask-survey-crewRiver/);
+  hire(s,'fen');
+  const choice=visit('co-practice-repair-fen');
+  assert.match(choice,/co-seats-crewRiver/);
+  assert.match(choice,/co-add-crewRail-fen/);
+  assert.match(visit('co-seats-crewRiver'),/Free a seat/);
+  assert.match(visit('co-drop-crewRiver-tess'),/co-add-crewRiver-fen/);
+  assert.equal(assignment(s,'fen'),undefined);
+  visit('co-practice-repair-fen');
+  visit('co-add-crewRail-fen');
+  assert.match(visit('co-practice-repair-fen'),/Choose a partner for Fen/);
+  const ready=visit('co-add-crewRail-tess');
+  assert.match(ready,/ask-repair-crewRail/);
+  assert.match(visit('co-person-fen'),/ask-ore-crewRail/);
+  s.board.away={hero:rail,kind:'ore'};
+  assert.doesNotMatch(visit('co-person-fen'),/ask-ore-|co-practice-/);
+  assert.doesNotMatch(visit('co-crew-crewRail'),/Train this crew/);
+  s.board.away=null;
+  for(const job of ['survey','repair','ore','timber','rescue','flour'])onField(s,rail,job);
+  assert.doesNotMatch(visit('co-person-fen'),/Practice now/);
+  assert.match(visit('co-crew-crewRail'),/No new practice/);
+});
+
+test('An open trail keeps unrelated crew requests available without offering a second personal outing',()=>{
+  const s=traineeTown(),visit=visitGuild(s);
+  hire(s,'rue');hire(s,'noll');
+  seat(s,river,'rue','noll');
+  s.board.run={hero:'mara',kind:'timber'};
+  const card=visit('co-person-rue');
+  assert.match(card,/Resume open trail/);
+  assert.doesNotMatch(card,/ask-timber-crewRiver/);
+  assert.match(card,/ask-rescue-crewRiver/);
+  const crew=visit('co-crew-crewRiver');
+  assert.match(crew,/After trail · Gather logs/);
+  assert.ok(crew.indexOf('ask-rescue-crewRiver')<crew.indexOf('ask-timber-crewRiver'));
+  s.board.away={hero:'tess',kind:'rescue'};
+  assert.doesNotMatch(visit('co-person-rue'),/Practice now/);
+  assert.match(visit('co-crew-crewRiver'),/Read the crew report/);
 });

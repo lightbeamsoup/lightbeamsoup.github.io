@@ -77,7 +77,21 @@
 #desk .briefCredit .goalPin {border:1px solid #a3b8a1;width:auto;border-radius:8px}
 #desk .briefCredit .activityTargets {margin-top:0;border:0;padding:2px 0}
 #desk .briefCredit strong {background:#205750;color:#fff7d6}
+#desk .trainingParty {display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:6px 0 0}
+#desk .trainingParty label {margin:0}
+#desk .trainingParty select {flex:1 1 165px;min-width:0}
+#desk .trainingParty button,#desk .practicePanel button {min-height:42px;color:#115646;font-size:14px;font-weight:650;padding:6px}
+#desk .tripParty {display:inline-block;font-size:13px;font-weight:650;padding:3px 6px;background:#dceade;color:#18554c;border-radius:5px;margin:2px 0 3px 5px}
+#desk .practicePanel,#desk .practiceRepeat {background:#e3efdf;color:#164d42;font-size:14px;line-height:1.4;
+  padding:10px 12px;border:1px solid #adbea0;border-radius:9px;margin:8px 0}
+#desk .practicePanel .eyebrow {margin-bottom:5px}
+#desk .practicePanel small {margin:1px 0 4px}
+#desk .practicePanel button {text-align:left;border-bottom:1px solid #9cbbab;margin-bottom:4px;padding-inline:0}
+#desk .briefCredit :is(.practicePanel,.practiceRepeat) {border:0;border-top:1px solid #a7bca0;background:none;
+  border-radius:0;margin:6px 0 0;padding:7px 0 0}
 @media(max-width:410px){
+  #desk .trainingParty select {order:1;flex-basis:100%}
+  #desk .trainingParty {justify-content:space-between;gap:2px}
   #desk .activityTools select {flex-basis:100%}
   #desk .activityCard .goalRow {padding-inline:10px}
   #desk .activityCard .goalPin {padding:0 7px}

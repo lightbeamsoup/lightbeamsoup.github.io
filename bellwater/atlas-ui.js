@@ -1,8 +1,10 @@
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
 import {boroughBonus} from './borough.js';
-import {jobsText as names} from './company.js?v=17';
+import {canWork,jobsText as names} from './company.js?v=17';
 import {devices,studies} from './research.js?v=12';
+import {fieldTraining} from './field-training.js?v=22';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=22';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){
@@ -11,6 +13,13 @@ function bonus(s,k){
 }
 export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scouts,field,scouted}){
   let focus=null,sending=false,receipt='',report='';
+  // Scout credit happens on return. A later choice, change of seats or
+  // town switch must never reconstruct the old party from today's roster.
+  const earned=new WeakMap();
+  const progress=record=>earned.has(record)?trainingPanel(earned.get(record),esc,'earned'):'';
+  const personal=(s,kind)=>field&&canWork(s,'mara')?fieldTraining(s,'mara',kind):null;
+  const preview=(training,mode)=>trainingSummary(training,mode)||
+    (training.members.length?names[training.kind]+' already practiced.':'No guild practice.');
   const weather=()=>light()?.weather||'sun';
   const chart=()=>btn('atlas','Back to the valley','','plain');
   function study(s,id){
@@ -60,6 +69,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     return cols(heading(r.place,pages[id].title)+art(r.place,'')+para(line),
       done(name,benefit+' · '+names[kind]+' approach learned')+
       small('+5 '+names[kind]+' search points. Matching routes and districts share this bonus.')+
+      progress(s.atlas.log[id])+
       (report?para(report):'')+
       atlasInsights(s,id).map(small).join('')+
       (next?btn('at-site-'+r.again,'Return in Industry',pages[r.again].lead,'prime'):
@@ -85,13 +95,21 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const pins=ways.map((w,i)=>unseen(i)?pin(points[i],'look-'+i,w.label):'').join('')+
       (canTrace?pin(points[2],'trace-'+focus,page.object):'');
     const previous=r.returning?small('First visit · '+pages[r.id].choices[prior][2]):'';
+    const won=a.scout&&a.roll<=a.odds;
+    const choosingScout=sending&&start&&!a.scout;
+    const showLead=!choosingScout&&!won&&field;
+    const lead=showLead&&personal(s,kind);
+    const lesson=lead?preview(lead,'preview'):showLead?'Mara is on duty and won’t practice here.':'';
     const left=heading((r.returning?'Return · ':'')+r.place,page.title)+art(r.place,pins)+
+      progress(a)+(a.scout&&!won?small('No crew practice on a missed search.'):'')+
+      (lesson?small('Lead in person · '+lesson):'')+
       (a.scout?atlasInsights(s,focus).map(small).join(''):'')+
       (start?para(page.lead)+previous:ways.map((w,i)=>unseen(i)?'':done(w.label,w.text)).join(''));
-    if(sending&&start&&!a.scout){
+    if(choosingScout){
       const group=scouts(s,kind);
-      return cols(left,tag('Delegate · '+names[kind])+para('One search. Success opens both approaches. If the crew misses the trail, you can still lead it. You make the final call.')+
-        group.map(h=>btn('at-send-'+h.id,h.name+' · '+h.odds+'%','Search now')).join('')+
+      return cols(left,tag('Delegate · '+names[kind])+para('One search. Success opens both approaches and counts for training. On a miss, you can still lead. You make the final call.')+
+        group.map(h=>btn('at-send-'+h.id,'Send '+h.name+' · '+h.odds+'%',
+          preview(fieldTraining(s,h.id,kind),'scout'))).join('')+
         (!group.length?small('No available scouts. Lead this one yourself.'): '')+
         btn('at-self','Lead instead','','plain')+chart());
     }
@@ -103,7 +121,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone for '+names[choiceKind(a.way)]+'. You can still look across.','prime');
     else if(!start&&!a.open)right+=para('The path stops short. Come around from the other bank.');
     right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice · '+bonus(s,choiceKind(i)):pathDetail(i)):'').join('');
-    if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds before committing.','glow');
+    if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds and who can train.','glow');
     if(start)right+=small(r.returning?'Both clues lead to the remaining route. They change the story you leave on the map.':
       'Inspect both banks to compare both choices. A shortcut lets you reach the site after just one clue.');
     return cols(left,right+chart());
@@ -121,13 +139,20 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       case 'send':
         if(sending&&current&&sendAtlas(s,focus,scouts(s,current.kind).find(h=>h.id===k))){
           const record=s.atlas.log[focus];
-          if(record.roll<=record.odds)scouted?.(s,k,current.kind);
+          if(record.roll<=record.odds){
+            const trained=scouted?.(s,k,current.kind);
+            if(trained)earned.set(record,trained);
+          }
         }
         sending=false;break;
       case 'look':inspect(s,focus,Number(k));sending=false;break;
       case 'trace':if(focus===k)trace(s,focus,weather());break;
       case 'set':
-        if(settleAtlas(s,focus,Number(k),(...args)=>{report=field?.(...args)||''}))receipt=focus;
+        if(settleAtlas(s,focus,Number(k),(town,leader,kind,found)=>{
+          const trained=!leader&&personal(town,kind);
+          report=field?.(town,leader,kind,found)||'';
+          if(trained)earned.set(town.atlas.log[focus],trained);
+        }))receipt=focus;
         break;
       default:return null;
     }

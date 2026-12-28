@@ -1,17 +1,18 @@
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=21';
-import {available,titles} from './chapters.js?v=21';
-import {campaignStep} from './guidance.js?v=21';
+import {deedKind,industryProject,requestMatch} from './board.js?v=22';
+import {available,titles} from './chapters.js?v=22';
+import {campaignStep} from './guidance.js?v=22';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=17';
 import {locations,visit} from './atlas.js?v=12';
 import {devices,evidence,hasParts,questions,studies} from './research.js?v=12';
 import {prizeAt,site,work} from './field-sites.js?v=17';
-import {career,founders,person,pairs,pairState,onField,readCompany,joined} from './company.js?v=17';
+import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=17';
 import {groups,plans} from './borough.js';
 import {councils,offers} from './settlement.js?v=19';
 import {relations,nations} from './neighbors.js';
+import {fieldTraining} from './field-training.js?v=22';
 import {familyView} from './family.js';
 
 const target=(label,key=null,request=false)=>({label,key,request});
@@ -49,27 +50,18 @@ function investigation(s,id){
   const next={...s,atlas:{...s.atlas,log:{...s.atlas.log,[id]:{choice:0}}}};
   return [...requests(s,trip.kind),target('Atlas · '+trip.r.place+(trip.r.returning?' return':''),'atlas-'+id),...research(s,next)];
 }
-// A saved crew cannot be rearranged before it comes back. Use the real
-// field rule on a disposable guild record and assume no optional discovery.
-function practice(s,hero,kind){
-  const next={...s,company:readCompany(s.company)},goals=[];
-  onField(next,hero,kind);
-  for(const h of founders){
-    if(!career(s,h).tried&&career(next,h).tried)goals.push(target('Practice · '+person(h)+'’s wish','craft-'+h));
-  }
-  for(const key of Object.keys(pairs)){
-    const before=pairState(s,key),after=pairState(next,key);
-    if(!before.ready&&after.fields.length>before.fields.length)
-      goals.push(target('Pair · '+before.name+' '+after.fields.length+'/2','pair-'+key));
-  }
-  if(s.company.pupil?.stage==='try'&&next.company.pupil?.stage==='trial')
-    goals.push(target('Guild · Fen’s field trial','fen-lesson'));
-  const patrol=s.board.xp.patrol;
-  if(hero==='patrol'&&patrol.length<3&&!patrol.includes(kind))
-    goals.push(target('River patrol · '+(patrol.length+1)+'/3','patrol'));
-  return goals;
+// Count a practice session once even if every seat is learning. Each
+// relationship, field trial or personal wish has its own progress record.
+export function trainingTargets(t){
+  const goals=[];
+  if(t.learners.length)goals.push(target(jobsText[t.kind]+' · '+t.learners.map(person).join(' & ')));
+  for(const h of t.wishes)goals.push(target('Practice · '+person(h)+'’s wish','craft-'+h));
+  for(const {id,stage} of t.pairs)goals.push(target('Pair · '+pairs[id].name+' '+stage+'/2','pair-'+id));
+  if(t.trial)goals.push(target('Guild · Fen’s field trial','fen-lesson'));
+  return goals.map(goal=>({...goal,training:true}));
 }
-function outing(s,kind,follow=false,hero=null){
+
+export function outing(s,kind,follow=false,hero=null,training=null){
   if(!Object.hasOwn(work,kind))return [];
   const b=s.board,goals=requests(s,kind);
   if(follow&&site(b)){
@@ -79,7 +71,13 @@ function outing(s,kind,follow=false,hero=null){
   const r=locations(s).find(a=>a.kind===kind);
   if(r&&!r.done&&!s.atlas.notes.includes(kind)&&!s.atlas.log[r.page]?.open)
     goals.push(target('Shortcut · '+r.place,'atlas-'+r.page));
-  return hero?goals.concat(practice(s,hero,kind)):goals;
+  if(!hero)return goals;
+  if(hero==='patrol'){
+    const patrol=b.xp.patrol;
+    if(patrol.length<3&&!patrol.includes(kind))goals.push(target('River patrol · '+(patrol.length+1)+'/3','patrol'));
+    return goals;
+  }
+  return goals.concat(trainingTargets(training||fieldTraining(s,hero,kind)));
 }
 function episode(s,id){
   if(!Object.hasOwn(titles,id)||!available(s,id)||s.age.results[id])return [];

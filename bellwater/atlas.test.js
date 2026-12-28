@@ -5,6 +5,11 @@ import {
   exploreCredit,inspect,trace,sendAtlas,settleAtlas
 } from './atlas.js';
 import {atlasPages} from './atlas-ui.js';
+import {fresh as settlement} from './campaign.js';
+import {atlasSearch,atlasField,prepareBoard} from './board.js';
+import {arrange,hire,recorded,crewName} from './company.js';
+import {fieldTraining} from './field-training.js';
+import {trainingSummary,trainingPanel} from './training-ui.js';
 
 const fresh=(seed=123)=>({seed,atlas:readAtlas(),board:{},age:{results:{}}});
 const reload=s=>{s.atlas=readAtlas(JSON.parse(JSON.stringify(s.atlas)))};
@@ -132,4 +137,68 @@ test('Board controls render and route a manual trip, a return trip and a crew vi
   assert.match(press('at-send-orin'),/at-set-0/);
   assert.match(press('at-set-0'),/Thunder jar/);
   assert.deepEqual(atlasFinds(s),['ring','glass']);
+});
+
+function scouting({rail=false,odds=100}={}){
+  const now=Date.UTC(2026,3,17),s=settlement(now,123),team=rail?'crewRail':'crewRiver';
+  if(rail){
+    s.car='people';
+    s.atlas.log.ring={way:0,both:true,open:true,choice:0};
+  }
+  prepareBoard(s,now);
+  for(const id of ['rue','noll']){
+    assert.ok(hire(s,id));
+    assert.ok(arrange(s,team,id,'add'));
+  }
+  const u=(...parts)=>parts.join(' ');
+  const api=atlasPages({btn:u,cols:u,para:u,tag:u,small:u,done:u,heading:u,esc:String,
+    light:()=>({weather:'sun'}),scouts:()=>[{id:team,name:crewName(team),odds}],
+    scouted:atlasSearch,field:(...args)=>atlasField(...args,now)});
+  const press=id=>{assert.equal(api.select(s,id),'atlas');return api.views.atlas(s)};
+  return {s,team,press};
+}
+test('Atlas shows conditional training for the actual job and keeps the original crew on return in both ages',()=>{
+  for(const rail of [false,true]){
+    const {s,team,press}=scouting({rail});
+    const page=rail?'glass':'ring',kind=rail?'repair':'survey';
+    const before=structuredClone(s),expected=fieldTraining(s,team,kind);
+    press('at-site-'+page);
+    const options=press('at-crew'),summary=trainingSummary(expected,'scout');
+    assert.match(summary,/Rue/);
+    assert.match(summary,/Noll/);
+    assert.ok(options.includes(summary));
+    assert.deepEqual(s,before);
+    const returned=press('at-send-'+team),earned=trainingPanel(expected,String,'earned');
+    assert.match(earned,/Rue/);
+    assert.ok(returned.includes(earned));
+    assert.deepEqual(recorded(s.company.fields.rue),[kind]);
+    assert.deepEqual(recorded(s.company.bonds.lunch),[kind]);
+    assert.ok(arrange(s,team,'rue','drop'));
+    assert.ok(arrange(s,team,'tess','add'));
+    assert.ok(press('at-set-0').includes(earned));
+    assert.equal(s.company.fields.tess,undefined);
+    assert.equal(s.company.fields.mara,undefined);
+    reload(s);
+    assert.ok(!press('at-site-'+page).includes(earned));
+  }
+});
+test('A missed atlas search trains nobody. Leading the recovery credits only an available Mara',()=>{
+  for(const busy of [false,true]){
+    const {s,team,press}=scouting({odds:0});
+    if(busy)s.board.away={hero:'mara'};
+    const personal=fieldTraining(s,'mara','survey');
+    const route=press('at-site-ring');
+    if(busy)assert.match(route,/Mara is on duty/);
+    else assert.ok(route.includes('Lead in person · '+trainingSummary(personal,'preview')));
+    press('at-crew');
+    const miss=press('at-send-'+team);
+    assert.match(miss,/No crew practice/);
+    assert.deepEqual(s.company.fields,{});
+    press('at-look-0');press('at-look-1');
+    const result=press('at-set-1');
+    assert.equal(result.includes(trainingPanel(personal,String,'earned')),!busy);
+    assert.deepEqual(recorded(s.company.fields.mara),busy?[]:['survey']);
+    assert.equal(s.company.fields.rue,undefined);
+    assert.equal(s.company.fields.noll,undefined);
+  }
 });

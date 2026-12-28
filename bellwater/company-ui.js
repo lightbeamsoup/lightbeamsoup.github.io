@@ -3,10 +3,12 @@ import {
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
 } from './company.js?v=17';
 import {roster,thresholds} from './guild.js?v=17';
-import {work,leaders} from './board.js?v=21';
+import {work,leaders} from './board.js?v=22';
 import {paintCompany} from './company-art.js';
+import {trainingTrips,canPlan} from './training-trips.js?v=22';
+import {trainingSummary} from './training-ui.js?v=22';
 
-import {skillEffect} from './upgrades.js?v=21';
+import {skillEffect} from './upgrades.js?v=22';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -14,7 +16,7 @@ const skillFor=(s,h)=>h==='fen'&&s.company.pupil?.stage==='signed'?
   (s.company.pupil.mentor==='mara'?'track':'start'):people[h].skill||roster(s)[h]?.skill;
 
 export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=()=>false}){
-  let team='crewRiver',who='mara',pair='steel',role='',page=0,feedback='';
+  let team='crewRiver',who='mara',pair='steel',role='',page=0,feedback='',drill=null;
   const back=()=>btn('company','Back to the guildhall','','plain');
   const picture=ids=>'<canvas data-company="'+esc(ids.join(','))+'" width="240" height="84" role="img" aria-label="'+
     esc(ids.map(person).join(', ')+' at the guildhall')+'"></canvas>';
@@ -86,6 +88,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
       tag('Expedition seats')+small(summary)+all.map(id=>crewButton(s,id)).join('')+
+      btn('view-training','Training activities','Find an outing that advances practice, shared memories and requests.','glow')+
       btn('routes','Standing orders',s.board?.routine?crewName(s.board.routine.hero)+' · '+jobsText[s.board.routine.kind]:'Let a saved crew cover a familiar route.')+
       btn('co-bonds','Shared memories','Two different jobs together unlock a choice.')+
       btn('co-teach','The teaching bench',s.company.pupil?.stage==='signed'?'Fen signs the repair reports.':s.car?'Teach Fen to diagnose a relay.':'Opens with the first train.')+
@@ -137,13 +140,55 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
         tag('To reach +10')+small((tried?'✓ ':'○ ')+'Complete “'+work[k][0]+'”.')+
         small((taught?'✓ ':'○ ')+card.later+' in Age II.'));
   }
+  // A missing skill opens the matching briefing. If a recruit still needs
+  // seats, keep that one intention in menu history until they can set out.
+  const openTrail=s=>btn('resume','Resume open trail','Finish this trail before leading another.'+
+    (s.board.away?' Read the crew report to free up a dispatch.':' A free crew can take a different request.'),'glow');
+  function practiceGrid(s,h,leader,inspector,held){
+    const fields=practice(s,h),missing=fields.length<jobs.length;
+    const guide=held?'Practice resumes when the party returns.':
+      leader?'Plan an outing with '+(crewName(leader)||person(leader)+' alone')+'. Finish it to earn practice.':
+      'Choose a job to set up a crew. Recruits need at least one partner.';
+    const rows=jobs.map(k=>{
+      const complete=fields.includes(k),label=jobsText[k],outing=work[k][0],blocked=!canPlan(s,k);
+      const action=leader?'ask-'+k+'-'+leader:'co-practice-'+k+'-'+h;
+      const inspect='up-inspect-'+k+(inspector?'-'+inspector:'');
+      return '<div><button class="coInspect" data-do="'+inspect+'" aria-label="Inspect '+label+' · '+(complete?'Done':'Open')+'">'+
+        label+' <b>'+(complete?'Done':'Open')+'</b>'+small(outing)+'</button>'+
+        (complete?'<span>✓</span>':held?'<span>On duty</span>':blocked?'<span>After trail</span>':
+          '<button class="coStart" data-do="'+action+'" aria-label="Practice now · '+label+' · '+outing+'">'+
+          'Practice now</button>')+'</div>';
+    }).join('');
+    return tag('Fieldwork · '+fields.length+'/6 practiced')+
+      (missing?small(guide):'')+(missing?(held?btn('report','Check current work'):s.board?.run?openTrail(s):''):'')+
+      '<div class="coDrills">'+rows+'</div>'+
+      small('Tap a job to inspect it. Each different job covered by the crew adds 2 search points.');
+  }
+  function practiceSeats(s){
+    if(!drill||!joined(s,drill.member))return directoryPage(s);
+    const {member:h,kind}=drill,name=person(h);
+    const taken=assignment(s,h);
+    const list=crewIds(s).map(id=>{
+      const group=seats(s,id),label=crewName(id);
+      if(taken&&taken!==id)return '';
+      if(busy(s,id)||taken||group.length===4)
+        return btn('co-seats-'+id,label,busy(s,id)?'On duty · Check current work':taken?'View crew':'Full · Choose a seat to free');
+      return btn('co-add-'+id+'-'+h,'Seat '+name+' with '+label,
+        group.length?join(group)+' · '+group.length+'/4 seated':'Empty · Choose a partner next','prime');
+    }).join('');
+    return cols(heading(jobsText[kind]+' practice',work[kind][0])+picture([h])+
+      para(name+' needs a seat and at least one partner. Everyone aboard practices '+jobsText[kind].toLowerCase()+' on the same trip.')+
+      btn('co-person-'+h,'Back to '+name,'','plain'),
+      tag('Choose a crew')+list+small('Review the expedition before anyone sets out.'));
+  }
   function memberPage(s){
     if(!joined(s,who)&&!applicants(s).includes(who))return directoryPage(s);
     const h=who,p=people[h],card=career(s,h),teamId=assignment(s,h),held=busy(s,h);
     const free=leaders(s);
     const inspect=free.includes(h)?h:free.includes(teamId)?teamId:'';
+    const leader=free.includes(teamId)?teamId:inspect;
     const place=p.home||'Bellwater',pins=s.company.pins,pinned=pins.includes(h);
-    const fields=practice(s,h),trick=skillFor(s,h);
+    const trick=skillFor(s,h);
     const bioCard=heading(place+' · '+p.roleName,p.name)+picture([h])+tag(jobsText[p.kind]+' crew role')+
       (card?para(p.wish):para(p.line))+
       (trick?small('Wisp · '+skillEffect[trick]):'');
@@ -152,7 +197,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const crew=teamId?crewButton(s,teamId):crewIds(s).map(id=>btn('co-add-'+id+'-'+h,'Join '+crewName(id),
       seats(s,id).length+'/4 seats filled','',held||busy(s,id)||seats(s,id).length>=4)).join('');
     const craft=card?tag('Personal craft')+para(card.line)+craftProgress(h,card,held):
-      tag('Crew practice')+para('Recruits improve their crew through fieldwork and shared memories. They travel with a crew and do not earn founder XP.')+
+      tag('Crew practice')+para('Recruits train on Wisp trips with a crew. Every seat gets practice, even when someone else leads. Only founders earn character XP.')+
       (h==='fen'&&s.company.pupil?.stage==='signed'?done('Signed relay lesson','+8 crew search points on repairs.'):'')+
       (h==='fen'?btn('co-teach','The relay lesson'):'');
     const friends=Object.entries(pairs).filter(([,pair])=>pair.ids.includes(h)).map(([key,p])=>{
@@ -162,8 +207,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     }).join('');
     return cols(bioCard+small(sailing(s,h)+((s.company.fields[h]&64)?' · Found a clue':''))+
       (card?founderProgress(s,h):'')+
-      tag('Fieldwork · '+fields.length+'/6 practiced')+grid(k=>fields.includes(k)?'Done':'Open',inspect)+
-      small('Crews gain 2 search points per distinct job practiced across all seats.')+
+      practiceGrid(s,h,leader,inspect,held)+
       btn('co-pin-'+h,pinned?'★ Unpin':'Pin to guildhall',pins.length+'/4 pinned','',!pinned&&pins.length>=4)+
       btn('co-list','Member register','','plain')+back(),
       craft+tag('Assignment')+crew+friends+upgrades(inspect,p.kind));
@@ -194,26 +238,58 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (missing.length?small('+2 per new job · '+log(missing)):small('All six kinds of work practiced.'))+
       upgrades(busy(s,team)?null:team,people[group[0]].kind);
   }
+  function crewPractice(s,group){
+    const focus=drill&&joined(s,drill.member)&&!practice(s,drill.member).includes(drill.kind)?drill:null;
+    if(focus&&!group.includes(focus.member)){
+      const h=focus.member;
+      if(assignment(s,h))return crewButton(s,assignment(s,h));
+      return tag('Practice · '+work[focus.kind][0])+
+        (group.length===4?small('Free a seat below for '+person(h)+'. Skills stay with the person.'):
+          btn('co-add-'+team+'-'+h,'Seat '+person(h),'Join '+crewName(team)+' for '+jobsText[focus.kind].toLowerCase()+' practice.','prime'));
+    }
+    if(group.length<2)return focus?tag('Practice · '+work[focus.kind][0])+
+      small('Choose a partner for '+person(focus.member)+' to review this outing.'):'';
+    const trips=trainingTrips(s,team);
+    // Honor the specific lesson the player chose, even if another trip
+    // would teach more people or advance a weekly project too.
+    const chosen=focus&&trips.find(t=>t.kind===focus.kind);
+    const ordered=trips.sort((a,b)=>Number(canPlan(s,b.kind))-Number(canPlan(s,a.kind)));
+    const ranked=chosen?[chosen,...ordered.filter(t=>t!==chosen)]:ordered;
+    const cards=ranked.map(trip=>{
+      const {kind,targets}=trip;
+      const goals=targets.filter(t=>!t.training).map(t=>t.label);
+      const count=targets.length>1?' · '+targets.length+' goals':'';
+      const blocked=!canPlan(s,kind);
+      return btn('ask-'+kind+'-'+team,(blocked?'After trail · ':'')+work[kind][0]+count,
+        [trainingSummary(trip,'preview'),...goals],trip===chosen?'prime':'',blocked);
+    });
+    return '<div class="coTrain">'+tag('Train this crew')+
+      (cards.length?(s.board.run?openTrail(s):'')+cards.slice(0,2).join('')+
+        (cards.length>2?'<details><summary>More training · '+(cards.length-2)+'</summary>'+cards.slice(2).join('')+'</details>':''):
+        small('No new practice on Wisp trails for this crew.'))+'</div>';
+  }
   function crewPage(s){
     if(!crewIds(s).includes(team))team='crewRiver';
     const group=seats(s,team),held=busy(s,team),full=group.length>=4;
     const open=register(s).filter(h=>!assignment(s,h));
     const ready=group.length>=2,add=ready?[]:suggestions(s,team);
-    const recommended=!held&&add.length+group.length===2&&add.length?btn('co-form-'+team,'Seat '+join(add),
+    const recommended=!held&&(!drill||group.includes(drill.member))&&add.length+group.length===2&&add.length?btn('co-form-'+team,'Seat '+join(add),
       'Suggested · '+join([...group,...add])+' can set out together.','prime'):'';
     const seated=group.map((h,i)=>'<div class="coSeat">'+member(h,(i?'':'Captain · ')+person(h),bio(h))+
       '<div class="coRow">'+(i?btn('co-captain-'+team+'-'+h,'Lead','','',held):'')+
       btn('co-drop-'+team+'-'+h,'Unseat','','',held)+'</div></div>').join('');
     return cols(heading('Saved crew · '+group.length+'/4',crewName(team))+
       (group.length?picture(group):'')+
+      (!held?crewPractice(s,group):'')+
+      recommended+
       (ready&&!held?'<div class="coRow">'+btn('wisp-'+team,'Go with Wisp','','prime')+btn('atlas','Explore')+'</div>':'')+
       (held?para('A member is in the field. These figures apply to the next outing.')+btn('report','Check current work'):'')+
       (ready?crewStats(s,group):
        para('Seat two to four people. A captain adds 4 points on matching searches. One person can belong to one crew.'))+
-      recommended+back(),
+      back(),
       (group.length?tag(full?'All seats filled':'Assigned seats')+seated:'')+
       (held?small('Read the report or finish the trail to unlock these seats.'):full?small('Unseat a member to make space. Their craft and memories stay with them.'):
-       tag('Available for duty')+(open.map(h=>member(h,'Seat '+person(h),bio(h)+' · '+(tricks[skillFor(s,h)]||'In training'),
+       tag('Available for duty')+(open.filter(h=>h!==drill?.member).map(h=>member(h,'Seat '+person(h),bio(h)+' · '+(tricks[skillFor(s,h)]||'In training'),
          'co-add-'+team+'-'+h,'',held||busy(s,h))).join('')||para('Everyone at the guildhall already has a seat.')))+
       btn('co-list','Members & recruitment',applicants(s).length+' applicants')+
       btn('co-bonds','Pair techniques','See who can learn together.')+
@@ -262,13 +338,23 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       para('One lesson. One shared repair. Then a different case for Fen alone.')+
       small('A wrong diagnosis is safe. No supplies are spent and neither person leaves the guild.')+back(),work);
   }
-  const views={company,companyList:directoryPage,companyPerson:memberPage,companyCrew:crewPage,companyBonds:bondsPage,companyTeach:teachPage};
+  const views={company,companyList:directoryPage,companyPerson:memberPage,companyCrew:crewPage,companyPractice:practiceSeats,companyBonds:bondsPage,companyTeach:teachPage};
   function select(s,id){
-    if(id==='company')return 'company';
+    if(id==='company'){drill=null;return 'company'}
     if(!id.startsWith('co-'))return null;
     const [,cmd,key,h]=id.split('-');
     feedback='';
+    if(!['seats','add','form','captain','drop'].includes(cmd))drill=null;
     switch(cmd){
+      case 'practice':{
+        if(!jobs.includes(key)||!joined(s,h)||practice(s,h).includes(key)||busy(s,h))return 'companyList';
+        drill={member:h,kind:key};
+        const assigned=assignment(s,h);
+        if(!assigned)return 'companyPractice';
+        team=assigned;
+        return 'companyCrew';
+      }
+      case 'seats':team=key;return 'companyCrew';
       case 'list':role='';page=0;return 'companyList';
       case 'role':role=Object.hasOwn(roles,key)?key:'';page=0;return 'companyList';
       case 'page':page=Math.max(0,page+(key==='prev'?-1:1));return 'companyList';
@@ -299,8 +385,9 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   }
   function paint(s,body){body.querySelectorAll('[data-company]').forEach(paintCompany)}
   function snapshot(){
-    const state=[team,who,pair,role,page];
-    return ()=>{[team,who,pair,role,page]=state};
+    const state=[team,who,pair,role,page,drill];
+    return ()=>{[team,who,pair,role,page,drill]=state};
   }
-  return {snapshot,key:view=>view==='companyPerson'?view+'-'+who:view==='companyCrew'?view+'-'+team:view,views,select,paint};
+  const key=view=>view==='companyPerson'?view+'-'+who:view==='companyCrew'?view+'-'+team:view;
+  return {snapshot,key,views,select,paint,planning:()=>!!drill};
 }

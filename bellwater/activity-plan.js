@@ -1,19 +1,20 @@
-import {activities,storyAction} from './activities.js?v=21';
-import {activityTargets} from './activity-credit.js?v=21';
-import {readGoalPins} from './goal-pins.js?v=16';
-import {nextProject} from './board.js?v=21';
-import {sites,prizeAt} from './field-sites.js?v=17';
+import {activities,storyAction} from './activities.js?v=22';
+import {activityTargets} from './activity-credit.js?v=22';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=22';
+import {nextProject,leaders,nameOf} from './board.js?v=22';
+import {sites,prizeAt,site} from './field-sites.js?v=17';
+import {bestTraining,canPlan} from './training-trips.js?v=22';
 import {projects} from './projects.js';
 import {groups,plans} from './borough.js';
 import {peoples} from './neighbors.js';
 import {councils,offers} from './settlement.js?v=19';
-import {titles} from './chapters.js?v=21';
+import {titles} from './chapters.js?v=22';
 import {familyView} from './family.js';
 import {pages} from './atlas.js?v=12';
 import {studies} from './research.js?v=12';
-import {people,pairs} from './company.js?v=17';
+import {people,pairs,isCrew} from './company.js?v=17';
 
-export const areas={all:'All areas',guild:'Guild',town:'Town',exploration:'Exploration',workshop:'Workshop',
+export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town',exploration:'Exploration',workshop:'Workshop',
   family:'Family',trade:'Trade',requests:'Daily & weekly'};
 export const kinds={resume:'Resume',new:'New',ready:'Ready',repeat:'Repeat'};
 
@@ -89,9 +90,32 @@ function archived(s,key){
   if(key==='co-list')return entry('Recruitment',false);
 }
 
+// A card always describes one party. Opening the briefing carries that
+// party forward. In-flight work must keep its original seats.
+function fieldPlan(s,id,key,free,preferred){
+  const b=s.board;
+  const trip=id==='resume'?b.run:id==='return'?b.away:null;
+  if(trip)return {party:trip.hero,targets:activityTargets(s,id)};
+  const follow=id==='site';
+  const kind=follow?site(b)[0]:id.startsWith('ask-')?id.slice(4):null;
+  if(!kind)return {targets:activityTargets(s,id)};
+  const saved=b.activityLeaders?.[key];
+  const locked=saved&&!free.includes(saved);
+  const chosen=free.includes(preferred)?preferred:!locked?saved:null;
+  const possible=canPlan(s,kind,follow);
+  const best=!chosen&&bestTraining(s,free,kind,follow);
+  const party=chosen||best?.hero;
+  const targets=best?.targets||activityTargets(s,id,possible?party:null);
+  const note=locked?nameOf(saved)+' unavailable. ':preferred&&saved&&preferred!==saved?'Pinned with '+nameOf(saved)+'. ':'';
+  return {party,targets,note};
+}
+
 // Only known live rows can supply actions. Completed pins are read-only.
-export function activityPlan(s,training=false){
-  const {run,activityPins}=s.board;
+export function activityPlan(s,training=false,preferred=''){
+  const {run,away,activityPins}=s.board;
+  const free=leaders(s).sort((a,b)=>Number(isCrew(b))-Number(isCrew(a)));
+  const parties=[...new Set([...free,run?.hero,away?.hero])].filter(id=>id&&id!=='patrol');
+  if(!parties.includes(preferred))preferred='';
   // Once the crew returns, merge the two bookmarks back into one trail.
   const pins=[...new Set(readGoalPins(activityPins).map(key=>
     run&&!run.follow&&key==='run-'+run.seed?activityKey(s,'resume'):key))];
@@ -99,19 +123,26 @@ export function activityPlan(s,training=false){
   story.targets=activityTargets(s,story.id);
   const rows=activities(s,training).map(a=>{
     const key=activityKey(s,a.id);
-    const targets=activityTargets(s,a.id),areas=categories(a.id);
+    const field=fieldPlan(s,a.id,key,free,preferred);
+    const {targets,party}=field,areas=categories(a.id);
+    const fixed=a.id==='return'||a.id==='resume';
+    if(targets.some(t=>t.training)&&(!preferred||party===preferred)&&
+       (fixed||free.includes(party)))areas.push('training');
     if(!areas.includes('requests')&&targets.some(t=>t.request))areas.push('requests');
-    return {...a,key,areas,targets,pinned:pins.includes(key)};
+    return {...a,key,areas,...field,pinned:pins.includes(key)};
   });
   const index=new Map(rows.map(a=>[a.key,a]));
   const pinned=pins.map(key=>index.get(key)||archived(s,key)).filter(Boolean);
-  return {rows,pinned,story};
+  return {rows,pinned,story,parties,preferred};
 }
-export function toggleActivity(s,key,plan){
+export function toggleActivity(s,key,plan,leader){
   const pins=plan.pinned.map(row=>row.key);
+  const row=plan.rows.find(a=>a.key===key);
   if(pins.includes(key))s.board.activityPins=pins.filter(id=>id!==key);
-  else if(plan.rows.some(a=>a.key===key))s.board.activityPins=[key,...pins];
+  else if(row)s.board.activityPins=[key,...pins];
   else return false;
+  const booked={...s.board.activityLeaders,[key]:leader||row?.party};
+  s.board.activityLeaders=readActivityLeaders(booked,s.board.activityPins);
   return true;
 }
 export function selectActivities(rows,{area='all',kind='all',pinned=false,multi=false}={}){

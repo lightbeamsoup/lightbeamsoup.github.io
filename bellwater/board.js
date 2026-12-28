@@ -1,8 +1,9 @@
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins} from './goal-pins.js?v=16';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=22';
+import {trainField,packTraining,readTraining} from './field-training.js?v=22';
 import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=17';
 export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=17';
-import {crewOptions,crewName,isCrew,seats,canWork,onField,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people} from './company.js?v=17';
 import {atlasBonus,exploreCredit} from './atlas.js?v=12';
 import {boroughBonus,boroughTool,onMilestone} from './borough.js';
 import {deposit,lunchCost} from './settlement.js?v=19';
@@ -77,7 +78,9 @@ function readReview(raw){
   if(!task)return null;
   const visit=raw.version===1?packRun({...task,hero:team.hero,follow:!!raw.follow}):task;
   const outcome=['tool','pattern','lunch','packed','second','duplicate'].includes(raw.outcome)?raw.outcome:null;
-  return {...visit,...team,stock:raw.stock,stored:int(raw.stored,3),outcome,
+  const missed=visit.follow&&visit.roll>visit.odds&&!(visit.retry<=visit.odds);
+  const training=missed?null:packTraining(readTraining(raw.training,team));
+  return {...visit,...team,training,stock:raw.stock,stored:int(raw.stored,3),outcome,
     site:Number.isInteger(raw.site)&&sites[raw.site]?raw.site:null};
 }
 const note=(b,line)=>{b.log=[line,...b.log].slice(0,5)};
@@ -89,6 +92,7 @@ export function readBoard(x={}){
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
   b.goals=readGoalPins(x.goals);
   b.activityPins=readGoalPins(x.activityPins);
+  b.activityLeaders=readActivityLeaders(x.activityLeaders,b.activityPins);
   b.seenActivities=Array.isArray(x.seenActivities)?
     [...new Set(x.seenActivities.filter(key=>typeof key==='string'&&/^[a-z][a-z0-9-]{0,63}$/i.test(key)))].slice(-160):[];
   b.review=readReview(x.review);
@@ -356,25 +360,27 @@ export function scouts(s,kind){
 }
 function recordField(s,h,k,found){
   const b=s.board;
-  const story=onField(s,h,k,found);
+  const {story,training}=trainField(s,h,k,found);
   let gained=false;
   for(const id of isCrew(h)?seats(s,h):[h]){
     if(b.xp[id]&&!b.xp[id].includes(k)&&b.xp[id].length<3){
       b.xp[id].push(k);gained=true;
     }
   }
-  return [gained?(h==='patrol'?'Patrol experience +1.':'Field experience +1 XP.'):null,story].filter(Boolean).join(' ');
+  const xp=gained?(h==='patrol'?'Patrol experience +1.':'Field experience +1 XP.'):'';
+  return {xp,story,training};
 }
 // The scouting party returns immediately. Award practice now, before their
 // captain can change seats while the player considers the permanent outcome.
 export function atlasSearch(s,id,k){
-  const xp=recordField(s,id,k,true);
-  if(xp)note(s.board,'Atlas · '+nameOf(id)+' · '+xp);
+  const {xp,story,training}=recordField(s,id,k,true);
+  if(xp||story)note(s.board,'Atlas · '+nameOf(id)+' · '+[xp,story].filter(Boolean).join(' '));
+  return training;
 }
 export function atlasField(s,id,k,found,now=Date.now()){
   prepareBoard(s,now);
-  const xp=!id&&canWork(s,'mara')?recordField(s,'mara',k,found):'';
-  note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credit(s,k,now)+' '+xp);
+  const {xp,story}=!id&&canWork(s,'mara')?recordField(s,'mara',k,found):{};
+  note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credit(s,k,now)+' '+[xp,story].filter(Boolean).join(' '));
   return s.board.log[0];
 }
 function settle(s,task,count,found,now){
@@ -399,11 +405,13 @@ function settle(s,task,count,found,now){
       result.push('Neighborhood tip · +10 points on the next guild search.');
     }
   }
-  const experience=recordField(s,h,k,found),shortcut=exploreCredit(s,k);
-  if(experience)result.push(experience);
-  // The report has separate follow-up buttons. Preserve the full text for
-  // the town log without repeating the same discovery beside its button.
+  const {xp,story,training}=recordField(s,h,k,found),shortcut=exploreCredit(s,k);
+  prior.training=training;
+  if(xp)result.push(xp);
+  // Story and discovery have their own sections on the field receipt.
+  // Preserve both in the town log alongside any founder XP.
   const deliveryText=result.join(' ');
+  if(story)result.push(story);
   if(shortcut)result.push(shortcut);
   if(follow&&site(b)){
     const [,name,,tool]=site(b);
@@ -484,9 +492,9 @@ function review(s,task,stock,stored,mark,found,prior){
   const visit=task.kit?packRun(task):task;
   const outcome=prior?.prize?(prior.prize.type==='lunch'&&prior.lunch?'packed':prior.prize.type):
     found&&prior?.lead!=null?(prior.hint?'duplicate':'second'):null;
-  s.board.review={...visit,members,stock,stored,outcome,site:follow?mark:found?s.board.lead:null};
-  const {insights,discovery,atlas,route}=fieldNotes(s,prior);
-  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights,discovery,atlas,route};
+  s.board.review={...visit,members,stock,stored,outcome,training:packTraining(prior?.training),site:follow?mark:found?s.board.lead:null};
+  const {insights,discovery,atlas,route,training}=fieldNotes(s,prior);
+  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights,discovery,atlas,route,training};
 }
 export function lastField(s){
   return fieldNotes(s);
@@ -517,5 +525,5 @@ function fieldNotes(s,prior){
     title:(prior?'New route':'Charted route')+' · '+run.load+'/3 cargo',
     detail:routeBenefit(s,a.kind),action:'routes'
   }:null;
-  return {title,insights:[...lines,take,party].filter(Boolean),discovery,atlas,route};
+  return {title,insights:[...lines,take,party].filter(Boolean),discovery,atlas,route,training:readTraining(a.training,a)};
 }

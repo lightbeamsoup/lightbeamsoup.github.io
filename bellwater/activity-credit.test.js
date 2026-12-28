@@ -34,7 +34,7 @@ test('A trail names both open requests and a first shortcut, then drops all thre
   assert.deepEqual(activityCredit(s,'logs'),expected);
   assert.deepEqual(s,prior);
   assert.ok(leave(s,'timber','mara',false,now));
-  assert.deepEqual(activityCredit(s,'resume'),expected);
+  assert.deepEqual(activityCredit(s,'resume'),[...expected,'Woodcutting · Mara']);
   finish(s);
   assert.deepEqual(b.day.done,['timber']);
   assert.deepEqual(b.week.done,['timber']);
@@ -124,7 +124,8 @@ test('A returning crew advances distinct wishes, pair work and a lesson without 
   assert.ok(dispatch(s,'repair','crewRiver',false,now));
   const before=structuredClone(s);
   assert.deepEqual(activityTargets(s,'return'),briefing);
-  assert.deepEqual(keys(s,'return'),[null,'per-project-wire','atlas-span','craft-tess','pair-steel','fen-lesson']);
+  assert.deepEqual(keys(s,'return'),[null,'per-project-wire','atlas-span',null,'craft-tess','pair-steel','fen-lesson']);
+  assert.ok(briefing.some(goal=>goal.training&&goal.label==='Repair · Mara & Tess & Fen'));
   assert.deepEqual(s,before);
   report(s,now);
   assert.equal(career(s,'tess').tried,true);

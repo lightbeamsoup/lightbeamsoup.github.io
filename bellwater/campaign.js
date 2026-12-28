@@ -6,7 +6,7 @@ import {readAtlas} from './atlas.js?v=12';
 import {readResearch} from './research.js?v=12';
 import {readLife} from './settlement.js?v=19';
 import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=19';
-import {readBoard,packBoard,production,deed} from './board.js?v=21';
+import {readBoard,packBoard,production,deed} from './board.js?v=22';
 import {readAlmanac} from './almanac.js?v=19';
 import {storeProgress} from './checkpoint.js?v=13';
 import {townName} from './towns.js';

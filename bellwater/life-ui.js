@@ -4,7 +4,7 @@ import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=19';
 import {ledgerHTML} from './resource-ledger-ui.js?v=20';
-import {policyPreview,agreementPreview} from './forecast.js?v=21';
+import {policyPreview,agreementPreview} from './forecast.js?v=22';
 import {festivalAction} from './almanac.js?v=19';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){

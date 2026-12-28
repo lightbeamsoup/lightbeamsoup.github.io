@@ -1,9 +1,10 @@
-import {pinnedGoals} from './goal-pins.js?v=16';
-import {upgrades} from './upgrades.js?v=21';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=21';
-import {activityViews} from './activity-ui.js?v=21';
-import {weeklyTitle} from './activities.js?v=21';
-import {advice,invitation} from './guidance.js?v=21';
+import {pinnedGoals} from './goal-pins.js?v=22';
+import {upgrades} from './upgrades.js?v=22';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=22';
+import {activityViews} from './activity-ui.js?v=22';
+import {trainingPanel} from './training-ui.js?v=22';
+import {weeklyTitle} from './activities.js?v=22';
+import {advice,invitation} from './guidance.js?v=22';
 import {rateSummary} from './resource-ledger.js?v=19';
 import {festivalAction} from './almanac.js?v=19';
 import {memories} from './chronicle.js?v=21';
@@ -11,7 +12,7 @@ import {collectTime,readStats,sources,totals} from './playtime.js';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=21';
+import {nameOf,work,lastField} from './board.js?v=22';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -84,7 +85,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   function debrief(s){
     const rec=lastField(s);
     return rec?cols(heading('Field notes',rec.title)+landscape,
-      ui.fieldLinks(rec)+rec.insights.map(para).join('')+btn('wisp','Follow Wisp')+btn('report','Back to report','','plain')):morning(s,s.board);
+      trainingPanel(rec.training,esc,'earned')+ui.fieldLinks(rec)+rec.insights.map(para).join('')+btn('wisp','Follow Wisp')+btn('report','Back to report','','plain')):morning(s,s.board);
   }
   function duration(ms){
     if(ms<60000)return Math.floor(ms/1000)+' sec';
@@ -145,5 +146,5 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const state=[minutes,scope],restore=tasks.snapshot();
     return ()=>{[minutes,scope]=state;restore()};
   }
-  return {snapshot,review:tasks.review,toggle:tasks.toggle,views:{report:morning,activities:tasks.activityPage,debrief,stats,clear},select,paint};
+  return {snapshot,review:tasks.review,toggle:tasks.toggle,party:tasks.party,views:{report:morning,activities:tasks.activityPage,debrief,stats,clear},select,paint};
 }
