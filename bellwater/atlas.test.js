@@ -6,7 +6,7 @@ import {
 } from './atlas.js';
 import {atlasPages} from './atlas-ui.js';
 import {fresh as settlement} from './campaign.js';
-import {atlasSearch,atlasField,prepareBoard} from './board.js';
+import {atlasSearch,atlasField,prepareBoard,scouts} from './board.js';
 import {arrange,hire,recorded,crewName} from './company.js';
 import {fieldTraining} from './field-training.js';
 import {trainingSummary,trainingPanel} from './training-ui.js';
@@ -201,4 +201,92 @@ test('A missed atlas search trains nobody. Leading the recovery credits only an 
     assert.equal(s.company.fields.rue,undefined);
     assert.equal(s.company.fields.noll,undefined);
   }
+});
+
+function outfitting(){
+  const s=settlement(Date.UTC(2026,3,17),14);
+  prepareBoard(s,s.at);
+  s.board.tools=['line','lamp','shield'];
+  const u=(...parts)=>parts.flat().join(' ');
+  const api=atlasPages({btn:u,cols:u,para:u,tag:u,small:u,done:u,heading:u,esc:String,
+    light:()=>({weather:'sun'}),scouts});
+  const press=id=>{assert.equal(api.select(s,id),'atlas');return api.views.atlas(s)};
+  return {s,press};
+}
+test('Quick equip a useful atlas tool without taking a clue, resolving the investigation or changing a saved trip',()=>{
+  const {s,press}=outfitting();
+  s.board.tool='line';
+  s.board.run={hero:'tess',kit:{tool:'line'}};
+  const before=structuredClone(s);
+  const blocked=visit(s,'ring').ways.findIndex(w=>!w.via);
+  const view=press('at-site-ring');
+  assert.match(view,/at-tool-lamp/);
+  assert.ok(view.includes(visit(s,'ring').ways[blocked].label));
+  assert.match(view,/both clues for free/);
+  press('at-tool-shield');
+  assert.deepEqual(s,before);
+  assert.match(press('at-tool-lamp'),/at-tool-stow/);
+  before.board.tool='lamp';
+  assert.deepEqual(s,before);
+  assert.match(press('at-look-'+blocked),/at-trace-ring/);
+  assert.doesNotMatch(press('at-tool-stow'),/at-trace-ring/);
+  assert.equal(s.board.tool,null);
+  assert.match(press('at-tool-lamp'),/at-trace-ring/);
+  assert.doesNotMatch(press('at-trace-ring'),/at-tool-/);
+  press('at-tool-stow');
+  assert.equal(s.board.tool,'lamp');
+});
+
+test('Free atlas routes, missing tools and patrol patterns never require equipping',()=>{
+  for(const source of ['shortcut','pattern','open','missing']){
+    const {s,press}=outfitting();
+    if(source==='shortcut')exploreCredit(s,'survey');
+    if(source==='pattern')s.board.patterns=['lamp'];
+    if(source==='missing')s.board.tools=[];
+    const view=press('at-site-ring');
+    if(source==='open'){
+      const bank=visit(s,'ring').ways.findIndex(w=>w.via);
+      assert.doesNotMatch(press('at-look-'+bank),/at-tool-|taskTools/);
+    }else assert.doesNotMatch(view,/at-tool-|taskTools/);
+    press('at-tool-lamp');
+    assert.equal(s.board.tool,null);
+    if(source==='pattern'||source==='missing')assert.doesNotMatch(press('at-crew'),/at-tool-|taskTools/);
+  }
+});
+
+test('Industry return separates the original terrain tool from the new scout job and forecasts each search before sending',()=>{
+  const {s,press}=outfitting();
+  s.car='people';s.ending='keeper';
+  s.atlas.log.chain={way:0,both:true,open:true,choice:0};
+  // Keep the known route and open bank on the same side.
+  assert.equal(valley(s.seed).paths.chain,0);
+  const before=structuredClone(s);
+  assert.match(press('at-site-ferry'),/at-tool-shield/);
+  const group=press('at-crew');
+  assert.match(group,/at-tool-line/);
+  assert.doesNotMatch(group,/at-tool-shield/);
+  assert.deepEqual(s,before);
+  const changed=press('at-tool-line');
+  assert.equal(s.board.tool,'line');
+  for(const h of scouts(s,'timber')){
+    assert.ok(group.includes('With Hauling line · '+h.odds+'%'));
+    assert.ok(changed.includes('Send '+h.name+' · '+h.odds+'%'));
+  }
+  assert.equal(s.atlas.log.ferry,undefined);
+  press('at-send-mara');
+  assert.equal(s.atlas.log.ferry.odds,scouts(s,'timber').find(h=>h.id==='mara').odds);
+});
+
+test('Stow a blocking tool to claim a charter loan for scouting, without lending it for the manual approach',()=>{
+  const {s,press}=outfitting();
+  s.landing='quay';s.borough.accords.orchard='gear';
+  s.board.tool='line';s.board.tools=['line'];
+  assert.doesNotMatch(press('at-site-ring'),/at-tool-/);
+  const delegates=press('at-crew');
+  assert.match(delegates,/at-tool-stow/);
+  assert.match(delegates,/Borrow Prism lamp/);
+  assert.match(press('at-tool-stow'),/Borrowed Prism lamp/);
+  assert.equal(s.board.tool,null);
+  assert.equal(visit(s,'ring').ways.filter(w=>w.via).length,1);
+  assert.equal(s.atlas.log.ring,undefined);
 });

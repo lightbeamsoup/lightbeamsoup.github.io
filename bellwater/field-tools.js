@@ -4,6 +4,66 @@ import {jobs,jobsText} from './company.js?v=17';
 import {standards} from './equipment.js';
 import {trailCosts} from './wisp.js?v=19';
 
+// The persistent slot is shared. Open trails and dispatched orders keep
+// their own snapshots, even when the player changes tools for another job.
+export function equipFieldTool(s,id){
+  const b=s.board;
+  if(id!==null&&(typeof id!=='string'||!Object.hasOwn(tools,id)||!b.tools.includes(id)))return false;
+  b.tool=id;
+  return true;
+}
+
+function ledEffect(kit){
+  const costs=trailCosts(kit);
+  switch(kit.tool){
+    case 'line':return trailCosts({...kit,tool:null}).haul[1]?'Free double hauls.':'Double hauls already free.';
+    case 'lamp':return 'Free caches, immediate access to sentry cores and '+range(costs.risk)+'% on risky moves.';
+    case 'cell':return 'Block one hit and regain 1 stamina.';
+    case 'probe':return '+1 cargo when opening a cache with room.';
+    default:return tools[kit.tool]?.[1]||'';
+  }
+}
+
+// The search match is specific to this job. Trail effects are usable on
+// any led trip, so keep every owned alternative within the same briefing.
+export function taskTools(s,kind,hero,follow,now=Date.now()){
+  const b=s.board,match=work[kind][3],pattern=b.patterns.includes(match);
+  const lead=!b.run,send=!b.away&&(follow||b.run?.kind!==kind&&purposes(s,kind).length>0);
+  const loan=boroughTool(s,kind);
+  if(!lead&&!send||!b.tools.length&&!loan)return null;
+  const {kit,odds}=plan(s,kind,hero,follow,now);
+  const current=kit.tool?(kit.loan?'Loan · ':'')+tools[kit.tool][0]:'Empty';
+  const effect=lead?ledEffect(kit):'';
+  const search=send?(pattern?tools[match][0]+' pattern · +10 search points with any tool.':
+    kit.tool===match?'+10 search points for '+jobsText[kind]+'.':
+    !b.tools.includes(match)&&loan!==match?tools[match][0]+' would add 10 search points.':''):'';
+  const choices=[];
+  let pick=null;
+  for(const id of [...b.tools,null]){
+    if(b.tool===id)continue;
+    const {kit:after,odds:next}=plan({...s,board:{...b,tool:id}},kind,hero,follow,now);
+    const label=id?'Equip '+tools[id][0]:after.loan?'Borrow '+tools[after.tool][0]:'Stow '+current;
+    const lines=[];
+    if(send)lines.push(odds!==next?'Search · '+odds+'% → '+next+'%.':'Search stays at '+odds+'%.');
+    if(lead){
+      if(after.tool===kit.tool)lines.push('Same trail effect.');
+      else if(!after.tool)lines.push(...trail(kit,after));
+      else if(['cell','shield'].includes(kit.tool)&&['cell','shield'].includes(after.tool))
+        lines.push('Lead · '+trail(kit,after)[0]);
+      else lines.push('Lead · '+ledEffect(after));
+    }
+    if(after.loan)lines.push('Uses the empty slot.');
+    if(!lead&&next===odds)continue;
+    const option={id,label,lines};
+    const better=send&&next>odds;
+    const useful=lead&&after.tool===match&&kit.tool!==match&&!(match==='shield'&&kit.tool==='cell')&&
+      (match!=='line'||trailCosts(kit).haul[1]>0);
+    if(!pick&&(better||useful))pick=option;
+    else choices.push(option);
+  }
+  return {current,effect,search,pick,choices};
+}
+
 // Compare only the slot. A preview must never roll a search or pack a lunch.
 // At the workshop the cost of a new tool is already shown on its build button.
 const names=keys=>keys.map(k=>jobsText[k]).join(' and ');

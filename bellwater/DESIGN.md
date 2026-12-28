@@ -256,6 +256,12 @@ Before the first ore boat, iron and repair work return timber so they cannot byp
 
 Optional discoveries also come from rescued pilots, Lowfern, the station sign, Ironfall’s logbook, the potter’s stamp and Nia’s mountain notes. A discovery marks **one** site for a separate decision. The first recovered field tool equips automatically. Carry one shared tool, changeable for free in **Tools**. A line makes hauling free, a prism lamp opens caches and exposes cores, and a buckler absorbs a hit. Recovering a familiar design at an Industry site teaches crews its search bonus even when another tool is carried. Further repeats can replenish lunch. No field tool or sketch is needed to finish an age.
 
+**Equip before departure** · Wisp shows the current field tool above Lead and Send. Tap a highlighted swap to equip the matching tool or borrow one by clearing the slot. **Other tools** or **Change tool** includes the workshop inventions, with their effects when leading. The comparison uses the current leader, weather, patrol patterns, treaties and search cap. Ten search points may buy fewer than ten percentage points. Keep the instant repeat button after an outing, with a separate option to change tools first.
+
+On Nia’s atlas, a matching tool can make a single clue enough to trace a route. Both banks are still free to investigate. The scout picker shows the effect on each scout’s odds. On a return, the physical approach can still use the original tool while scouts search for the remaining route with a different one. Loans help searches but cannot trace a clue.
+
+The shared slot stays equipped until changed. A swap keeps the planned job and leader, costs nothing and starts no trip. Open trails keep their original gear and dispatched searches keep their rolls. Older towns use the same saved slot. No new inventory or per-member equipment.
+
 ### Field deliveries and automation
 
 **Implemented in Ages I and II** · Wisp can always take another trip. The crew brings back one to three units of useful work. Only a small shortage can go into storage. The rest goes directly to neighbors. The limit is an absolute stock level for each resource, shared by every route, leader, patrol, discovery and device using that town. It is never a per-trip payment or a daily allowance. Existing goods above the limit stay in store.
@@ -707,6 +713,8 @@ A later dedication should grant one new action, a standing right or a known duty
 
 
 ## Acceptance and next decisions
+
+**Publishing** · Bellwater work uses the `bellwater/game` branch. The site’s `main` branch still publishes the entire Pages site. Use a separate release worktree based on the latest `origin/main`, bringing over only the tested game commits. Run `node bellwater/check-release.mjs` in that checkout after fetching main and before publishing. The check inspects every outgoing commit and runs the game tests locally. A regular fast-forward push protects against a simultaneous update. If another project publishes first, refresh the release base and recheck. The save Worker is a separate deployment. Use isolated browser profiles with a simulated login and saves for playtests.
 
 **Verification** · Run `node --test --test-isolation=none *.test.js` in this folder on Node 24. The suite includes Age I exploration, both keeper outcomes, production, orders, replays, training and equipment. It also covers the nine Industry activities, both Hallow endings, both partners, the exchange, discounts and the actual chapter loader. The dispatch sweep checks 58,320 combinations of four dedications, eight patterns, three standard kits, ten assignments and three possible shipments from empty stores. All permit leaving without a shipment. Support caps hold.
 

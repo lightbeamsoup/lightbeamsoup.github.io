@@ -1,6 +1,8 @@
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
-import {boroughBonus} from './borough.js';
+import {boroughBonus,boroughTool} from './borough.js';
+import {work,tools} from './field-sites.js?v=17';
+import {equipFieldTool} from './field-tools.js?v=23';
 import {canWork,jobsText as names} from './company.js?v=17';
 import {devices,studies} from './research.js?v=12';
 import {fieldTraining} from './field-training.js?v=22';
@@ -11,6 +13,34 @@ function bonus(s,k){
   const source=atlasBonus(s,k)||boroughBonus(s,k);
   return names[k]+(source?' · +5 already covered by '+source+'.':' · +5 search points.');
 }
+
+// A return can scout a different job, but its physical approach still
+// uses the original site's tool. Charter loans only help the scout roll.
+function toolOffer(s,v,delegate,sky){
+  const b=s.board,{kind,r,record}=v;
+  if(!b||record.open||r.done)return null;
+  const match=work[delegate?kind:r.kind][3],name=tools[match][0];
+  const equipped=b.tool===match,owned=b.tools?.includes(match);
+  if(delegate){
+    const pattern=b.patterns?.includes(match),loan=boroughTool(s,kind)===match;
+    if(pattern)return {info:name+' pattern · +10 search points with any tool.'};
+    if(loan&&!b.tool)return {info:'Borrowed '+name+' · +10 search points with an empty slot.'};
+    if(equipped)return {action:'stow',info:name+' adds 10 search points.',
+      effect:loan?'Keep +10 with a loan.':'Lose 10 search points.'};
+    if(loan)return {action:'stow',borrow:true,effect:'Borrow '+name+' for +10 search points.'};
+    if(owned)return {action:match,effect:'+10 search points before caps.'};
+    return {info:name+' would add 10 search points. You can send a scout without it.'};
+  }
+  const free=visit({...s,board:{...b,tool:null}},r.page,sky).ways;
+  const blocked=record.way===undefined?free.find(w=>!w.via):!free[record.way].via&&free[record.way];
+  if(!blocked)return null;
+  const route='“'+blocked.label+'”';
+  if(equipped)return {action:'stow',info:name+' lets you use '+route+' alone.',effect:'You’ll need both clues for that approach.'};
+  const info='You can always inspect both clues for free.';
+  if(owned)return {action:match,effect:'Use '+route+' as your only clue.',info};
+  return null;
+}
+
 export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scouts,field,scouted}){
   let focus=null,sending=false,receipt='',report='';
   // Scout credit happens on return. A later choice, change of seats or
@@ -22,6 +52,16 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     (training.members.length?names[training.kind]+' already practiced.':'No guild practice.');
   const weather=()=>light()?.weather||'sun';
   const chart=()=>btn('atlas','Back to the valley','','plain');
+  function toolCard(s,offer){
+    if(!offer)return '';
+    const {action,info,effect}=offer;
+    if(!action)return small(info);
+    const current=s.board.tool,slot=current?tools[current][0]:'Empty';
+    const label=action==='stow'?'Stow '+slot:'Equip '+tools[action][0];
+    return '<div class="taskTools">'+tag('Field tool · '+slot)+(info?small(info):'')+
+      btn('at-tool-'+action,label,effect,action==='stow'&&!offer.borrow?'':'glow')+
+      small('Your choice stays equipped for future trips.')+'</div>';
+  }
   function study(s,id){
     const key=evidenceAt[id],t=studies[key];
     const plans=Object.entries(devices).filter(([,d])=>d.finds.includes(id));
@@ -85,7 +125,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       tag('A way in')+para(r.hint+' in the campaign. A guild outing can find the trail earlier.')+
       btn('ask-'+r.kind,'Follow Wisp · '+names[r.kind],'Bring a shortcut back to the atlas.','prime')+chart());
     if(r.done)return memory(s,focus);
-    const v=visit(s,focus,weather()),{page,record:a,ways,kind,prior}=v;
+    const sky=weather(),v=visit(s,focus,sky),{page,record:a,ways,kind,prior}=v;
     const start=a.way===undefined;
     const choiceKind=i=>r.returning?kind:i?r.next:r.kind;
     const path=i=>'at-look-'+i;
@@ -97,6 +137,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const previous=r.returning?small('First visit · '+pages[r.id].choices[prior][2]):'';
     const won=a.scout&&a.roll<=a.odds;
     const choosingScout=sending&&start&&!a.scout;
+    const offer=toolOffer(s,v,choosingScout,sky);
     const showLead=!choosingScout&&!won&&field;
     const lead=showLead&&personal(s,kind);
     const lesson=lead?preview(lead,'preview'):showLead?'Mara is on duty and won’t practice here.':'';
@@ -107,22 +148,32 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       (start?para(page.lead)+previous:ways.map((w,i)=>unseen(i)?'':done(w.label,w.text)).join(''));
     if(choosingScout){
       const group=scouts(s,kind);
+      const switchTo=offer?.action;
+      const next=switchTo?scouts({...s,board:{...s.board,tool:switchTo==='stow'?null:switchTo}},kind):[];
+      const forecast=h=>{
+        const other=next.find(c=>c.id===h.id);
+        if(!other)return '';
+        const delta=switchTo==='stow'?'If stowed':'With '+tools[switchTo][0];
+        return delta+' · '+other.odds+'%'+(other.odds===h.odds?' (unchanged)':'');
+      };
       return cols(left,tag('Delegate · '+names[kind])+para('One search. Success opens both approaches and counts for training. On a miss, you can still lead. You make the final call.')+
+        (group.length?toolCard(s,offer):'')+
         group.map(h=>btn('at-send-'+h.id,'Send '+h.name+' · '+h.odds+'%',
-          preview(fieldTraining(s,h.id,kind),'scout'))).join('')+
+          [forecast(h),preview(fieldTraining(s,h.id,kind),'scout')].filter(Boolean))).join('')+
         (!group.length?small('No available scouts. Lead this one yourself.'): '')+
         btn('at-self','Lead instead','','plain')+chart());
     }
     let right=tag(a.open?'Choose a lasting change':start?'Lead · Tap a glint':'Trace the evidence');
+    right+=toolCard(s,offer);
     if(a.open)right+=page.choices.map(([label,detail],i)=>{
       const k=choiceKind(i);
       return unseen(i)?'':btn('at-set-'+i,label,detail+' · '+bonus(s,k),'prime');
     }).join('')+small(r.returning?'The return secures the other route. Your choice stays on the map.':'Only this route opens now. Industry lets you return for the other.');
     if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone for '+names[choiceKind(a.way)]+'. You can still look across.','prime');
-    else if(!start&&!a.open)right+=para('The path stops short. Come around from the other bank.');
+    else if(!start&&!a.open&&!offer)right+=para('The path stops short. Come around from the other bank.');
     right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice · '+bonus(s,choiceKind(i)):pathDetail(i)):'').join('');
     if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds and who can train.','glow');
-    if(start)right+=small(r.returning?'Both clues lead to the remaining route. They change the story you leave on the map.':
+    if(start&&(r.returning||!offer))right+=small(r.returning?'Both clues lead to the remaining route. They change the story you leave on the map.':
       'Inspect both banks to compare both choices. A shortcut lets you reach the site after just one clue.');
     return cols(left,right+chart());
   }
@@ -136,6 +187,12 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       case 'read':receipt=k;report='';break;
       case 'self':sending=false;break;
       case 'crew':sending=true;break;
+      case 'tool':{
+        const delegate=sending&&current&&current.record.way===undefined&&!current.record.scout;
+        if(!receipt&&current&&k&&toolOffer(s,current,delegate,weather())?.action===k)
+          equipFieldTool(s,k==='stow'?null:k);
+        break;
+      }
       case 'send':
         if(sending&&current&&sendAtlas(s,focus,scouts(s,current.kind).find(h=>h.id===k))){
           const record=s.atlas.log[focus];

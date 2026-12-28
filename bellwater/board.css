@@ -88,6 +88,15 @@
 #desk .staminaCard {margin-top:0;background:#fff8e3;border-color:#b18b47}
 #desk :is(.fieldNote,.staminaCard)>small {margin:3px 0 0}
 #desk .staminaCard summary {padding:10px 0 3px}
+#desk .taskTools {background:#e5eedf;border-radius:9px;padding:10px 13px;margin:8px 0;border:1px solid #a3b79c}
+#desk .taskTools .eyebrow {color:#20584d}
+#desk .taskTools .sheetAction {margin:6px 0 2px;padding:9px 12px}
+#desk .taskTools>small {margin:3px 0}
+#desk .taskTools summary {min-height:42px;display:list-item;color:#165548;padding-bottom:6px}
+#desk .taskTools:focus-visible {outline:2px solid #397567;outline-offset:2px}
+@media(max-height:460px){
+  #desk .taskTools {padding:6px 9px;margin:5px 0}
+}
 #desk .trailHelp summary {padding-block:12px}
 @media(max-width:539px),(max-width:650px) and (min-height:571px){
   #desk .deskCols:has(.crewNotes,.trailNotes) {gap:0}

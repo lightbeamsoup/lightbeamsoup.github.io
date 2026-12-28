@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
-import {plan,prepareBoard} from './board.js';
-import {compareTools} from './field-tools.js';
+import {plan,prepareBoard,dispatch,leave,work} from './board.js';
+import {compareTools,equipFieldTool,taskTools} from './field-tools.js';
 
 const now=Date.UTC(2026,5,1);
 function town(){
@@ -87,4 +87,74 @@ test('A Wisp crew kit compares costs and delegated odds with the selected tool s
   assert.match(compareTools(s,trip,now).kits.find(k=>k.id==='rigging').lines.join(' '),/Double haul stamina/);
   s.orin=false;
   assert.deepEqual(compareTools(s,trip,now).kits,[]);
+});
+
+test('Every Wisp briefing offers the right owned search tool and previews the actual odds without starting the trip',()=>{
+  for(const industry of [false,true])for(const [kind,[,,,match]] of Object.entries(work)){
+    const s=industry?town():fresh(now,123);
+    prepareBoard(s,now);
+    Object.assign(s.board,{tool:'grip',tools:['grip','line','lamp','shield']});
+    s.board.day.offers=[kind];
+    const before=structuredClone(s);
+    const offer=taskTools(s,kind,'mara',false,now);
+    assert.equal(offer.pick.id,match);
+    assert.deepEqual(s,before);
+    assert.ok(equipFieldTool(s,match));
+    const odds=t=>plan(t,kind,'mara',false,now).odds;
+    assert.ok(offer.pick.lines.includes('Search · '+odds(before)+'% → '+odds(s)+'%.'));
+    const active=taskTools(s,kind,'mara',false,now);
+    assert.equal(active.pick,null);
+    assert.match(active.search,/\+10 search points/);
+  }
+});
+
+test('Changing the shared slot never modifies a trail, its costs, or a sent search',()=>{
+  const s=town();
+  assert.ok(leave(s,'ore','mara',false,now));
+  const run=structuredClone(s.board.run);
+  assert.ok(equipFieldTool(s,'lamp'));
+  const pending=taskTools(s,'timber','tess',true,now);
+  assert.equal(pending.pick.id,'line');
+  assert.equal(pending.effect,'');
+  assert.doesNotMatch(pending.pick.lines.join(' '),/Lead/);
+  assert.ok(equipFieldTool(s,'line'));
+  assert.ok(dispatch(s,'timber','tess',true,now));
+  const before=structuredClone(s);
+  assert.equal(taskTools(s,'rescue','orin',false,now),null);
+  for(const invalid of ['probe','missing','constructor','__proto__',undefined,false])
+    assert.equal(equipFieldTool(s,invalid),false);
+  assert.deepEqual(s,before);
+  assert.ok(equipFieldTool(s,null));
+  before.board.tool=null;
+  assert.deepEqual(s,before);
+  assert.deepEqual(s.board.run,run);
+});
+
+test('The slot explains real loans, free hauling, repeat patterns and redundant protection',()=>{
+  const s=town();
+  s.board.tool='lamp';
+  s.board.tools=['lamp','cell','shield','probe'];
+  s.board.lead=4;
+  s.borough.accords.ironfall='gear';
+  const loan=taskTools(s,'ore','mara',true,now);
+  assert.equal(loan.pick.id,null);
+  assert.match(loan.pick.label,/Borrow Hauling line/);
+  assert.ok(equipFieldTool(s,null));
+  assert.match(taskTools(s,'ore','mara',true,now).current,/Loan/);
+  s.board.tools.push('line');
+  s.board.patterns=['line'];
+  s.age.skills.orin='hook';
+  assert.ok(equipFieldTool(s,'lamp'));
+  const pattern=taskTools(s,'ore','orin',true,now);
+  assert.match(pattern.search,/pattern/);
+  assert.equal(pattern.pick,null);
+  assert.match(pattern.choices.find(t=>t.id==='line').lines.join(' '),/Search stays.*already free/);
+  assert.ok(equipFieldTool(s,'cell'));
+  s.board.day.offers=[];
+  s.board.week.closed=true;
+  const free=taskTools(s,'rescue','mara',false,now);
+  assert.equal(free.pick,null);
+  assert.equal(free.search,'');
+  assert.match(free.choices.find(t=>t.id==='shield').lines.join(' '),/Lose the 1 stamina refund/);
+  assert.doesNotMatch(JSON.stringify(free.choices),/Search/);
 });
