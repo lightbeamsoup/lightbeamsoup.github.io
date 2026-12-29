@@ -1,5 +1,5 @@
-import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=32';
-import {studyPreview} from './forecast.js?v=33';
+import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=34';
+import {studyPreview} from './forecast.js?v=34';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');
@@ -59,12 +59,12 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
     const preview=toolPreview(s);
     const cards=Object.entries(devices).filter(([,d])=>s.car||studies[d.study].age===1).map(([id,d])=>{
       if(b.tools.includes(id))return b.tool===id?done(d.name+' · Equipped',d.detail):btn('tool-'+id,'Equip '+d.name,preview.describe(id));
-      const {spend,help}=workshopCost(s,id);
+      const {spend,help,source}=workshopCost(s,id);
       const ready=canCraft(s,id);
       const requirements=[!s.landing?'Open the landing.':'',!s.research.known.includes(d.study)?'Prove '+studies[d.study].name+'.':'',!hasParts(s,id)?d.hint:''].filter(Boolean);
       const available=s[d.stock]-(d.stock==='ore'&&!s.third?2:0);
       if(!help&&available<spend)requirements.push('Gather '+(spend-available)+' more '+d.stock+'.');
-      const price=spend+' '+d.stock+(help&&spend<d.cost?' · Neighbors supply '+(d.cost-spend):'');
+      const price=spend+' '+d.stock+(source?' · '+source:'');
       return btn('rs-craft-'+id,(ready?'Build & equip · ':'')+d.name+' · '+price,
         ready?preview.describe(id):'When equipped · '+d.detail+' To unlock · '+requirements.join(' '),'',!ready);
     }).join('');
@@ -74,6 +74,7 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
       small('Inventions help while equipped. Only tools recovered at sites can teach permanent patrol patterns in Age II.')+
       small(stash(s))+small('Short on supplies? Bring home 2 or more on a timber or iron trail. Neighbors cover a shortage of that material on one-time builds.')+
       (built?done('Made the '+devices[built].name,b.tool===built?'Equipped for your next trail.':'Stored in Tools.'):'')+
+      (Object.keys(b.service?.workshop||{}).length?btn('service','Guild salvage','One part per material. A shortage covered by neighbors leaves the part for later.'):'')+
       btn('kit','Review field tools')+btn('research','All designs','','plain'),
       cards+btn('atlas','Search the atlas','','glow'));
   }

@@ -1,21 +1,22 @@
-import {localSource} from './search-help.js?v=33';
+import {localSource} from './search-help.js?v=34';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
-import {boroughBonus,boroughTool,census} from './borough.js?v=27';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=33';
-import {episodes,available as chapterAvailable} from './chapters.js?v=33';
+import {boroughBonus,boroughTool,census} from './borough.js?v=34';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=34';
+import {episodes,available as chapterAvailable} from './chapters.js?v=34';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=30';
-import {elapse} from './campaign.js?v=33';
+import {elapse} from './campaign.js?v=34';
 import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=33';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=32';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=32';
 import {searchOdds} from './field-summary.js';
-import {projects} from './projects.js';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=32';
+import {projects} from './projects.js?v=34';
+import {currentAge} from './campaign-age.js?v=32';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=34';
 import {lunchCost,mealPrice,room} from './settlement.js?v=33';
-import {permanent} from './permanent.js?v=33';
+import {permanent} from './permanent.js?v=34';
 
 export {standardEffect} from './gear-guide.js?v=32';
 export const skillEffect={
@@ -47,12 +48,12 @@ export function toolGuide(s,id){
     return {...row,source,action:marked&&!waiting&&!occupied?'site':'wisp'};
   }
   const {stock,study,hint}=part,needs=[];
-  const ready=canCraft(s,id),{spend,help}=workshopCost(s,id);
+  const ready=canCraft(s,id),{spend,source:aid,help}=workshopCost(s,id);
   if(!s.landing)needs.push('Reopen the landing.');
   if(!s.research.known.includes(study))needs.push('Prove '+studies[study].name+'.');
   if(!hasParts(s,id))needs.push(hint);
   if(!ready&&!help&&s[stock]<spend+Number(stock==='ore'&&!s.third)*2)needs.push('Save '+spend+' '+stock+' or bring back a load of 2 on a '+jobsText[stock]+' trail.');
-  const price=spend+' '+stock+(help&&spend<part.cost?' with neighbor help':'');
+  const price=spend+' '+stock+(aid?' · '+aid:'');
   return {...row,source:ready?'Ready to build · '+price:needs.join(' '),
     action:!s.landing?'chapters':!s.research.known.includes(study)?'research':!hasParts(s,id)?'atlas':'inventions'};
 }
@@ -79,6 +80,12 @@ export function cargoOutlook(s,r){
   };
 }
 
+function civicOption(s,kind){
+  const age=currentAge(s),b=s.board;
+  const open=projects.filter(p=>p.age<=age&&!b.built[p.id]&&p.choices.some(c=>c.bonus===kind));
+  return open.find(p=>p.id===b.week?.id)||open.find(p=>p.age===age)||open[0];
+}
+
 // A trail freezes both bonuses at departure. The lunch cost has already
 // been paid, and cannot be inferred from the current flour balance.
 export function staminaPreview(s,kind,kit,inProgress=false){
@@ -99,7 +106,7 @@ export function staminaPreview(s,kind,kit,inProgress=false){
     else if(b.day?.done.length)advice.push(['daily','Today’s lunch was used. The next daily request set can supply another +1.']);
   }
   if(!kit.bonus){
-    const p=projects.find(p=>p.age<=(s.car?2:1)&&!b.built[p.id]&&p.choices.some(c=>c.bonus===kind));
+    const p=civicOption(s,kind);
     if(p)advice.push(['weekly',(b.week?.id===p.id?'':'Upcoming project · ')+'Dedicate '+p.name+' to '+p.choices.find(c=>c.bonus===kind).name+' for +1 on '+jobsText[kind]+' trails.']);
   }
   return {sources,total,advice,cost};
@@ -138,7 +145,7 @@ export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
   }
   const project=institutions(b).find(c=>c.bonus===kind);
   if(!project){
-    const p=projects.find(p=>p.age<=(s.car?2:1)&&!b.built[p.id]&&p.choices.some(c=>c.bonus===kind));
+    const p=civicOption(s,kind);
     if(p){
       const upgrade=p.choices.find(c=>c.bonus===kind);
       suggest('weekly',upgrade.name,p.name+' · Permanent choice. +10 points and +1 starting stamina.',

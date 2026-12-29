@@ -28,7 +28,8 @@ function compare(s,id,opts={}){
 test('All civic dedications preview the actual first dispatch, led trail and separate tip without spending them',()=>{
   for(const p of projects){
     const s=town();
-    if(p.age===2)s.car='people';
+    if(p.age>=2)s.car='people';
+    if(p.age===3)s.age.results.exchange={};
     ready(s,p);
     const key='choose-'+p.choices[0].id;
     s.board.week.done.pop();

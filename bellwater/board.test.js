@@ -169,8 +169,8 @@ test('Industry prioritizes its new work while keeping invested projects and comm
   assert.equal(sent.board.week.id,'road');
 });
 
-test('All six projects offer three different kinds of work and three distinct dedications',()=>{
-  assert.deepEqual(projects.map(p=>p.age),[1,1,1,2,2,2]);
+test('All nine projects offer three different kinds of work and three distinct dedications',()=>{
+  assert.deepEqual(projects.map(p=>p.age),[1,1,1,2,2,2,3,3,3]);
   assert.equal(new Set(projects.map(p=>p.id)).size,projects.length);
   for(const p of projects){
     assert.ok(p.story&&p.name);
@@ -183,16 +183,20 @@ test('All six projects offer three different kinds of work and three distinct de
     for(const c of p.choices)assert.ok(work[c.bonus]&&c.id&&c.name&&c.detail);
   }
   for(const k of Object.keys(work)){
-    assert.equal(projects.filter(p=>p.steps.some(t=>t.kind===k)).length,3);
-    assert.equal(projects.filter(p=>p.choices.some(c=>c.bonus===k)).length,3);
+    const valley=projects.filter(p=>p.age<3),regional=projects.filter(p=>p.age===3);
+    assert.equal(valley.filter(p=>p.steps.some(t=>t.kind===k)).length,3);
+    assert.equal(valley.filter(p=>p.choices.some(c=>c.bonus===k)).length,3);
+    assert.ok(regional.some(p=>p.steps.some(t=>t.kind===k)));
+    assert.ok(regional.some(p=>p.choices.some(c=>c.bonus===k)));
   }
 });
 
-test('All 18 dedications persist. Extra work stops at each age cap and renewals preserve choices',()=>{
+test('All 27 dedications persist. Extra work stops at each age cap and renewals preserve choices',()=>{
   for(let i=0;i<3;i++){
     const s=town(),b=s.board,bonuses=new Set();
     for(const [j,p] of projects.entries()){
       if(j===3)s.car='people';
+      if(j===6)s.age.results.exchange={};
       if(j)assert.ok(moreWork(s));
       assert.equal(b.week.id,p.id);
       assert.equal(moreWork(s),false);
@@ -208,7 +212,7 @@ test('All 18 dedications persist. Extra work stops at each age cap and renewals 
       bonuses.add(choice.bonus);
       assert.equal(institutions(b).length,j+1);
       for(const k of Object.keys(work))assert.equal(improved(b,k),bonuses.has(k));
-      if(j===2||j===5){
+      if(j===2||j===5||j===8){
         assert.equal(nextProject(s),undefined);
         assert.equal(moreWork(s),false);
       }

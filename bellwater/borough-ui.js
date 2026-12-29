@@ -1,7 +1,8 @@
-import {searchChange,heatChange} from './search-help.js?v=33';
-import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=27';
+import {latestStory} from './service-stories.js?v=34';
+import {searchChange,heatChange} from './search-help.js?v=34';
+import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=34';
 import {nations,peoples,race} from './neighbors.js?v=26';
-import {paintPlan} from './borough-art.js?v=27';
+import {paintPlan} from './borough-art.js?v=34';
 
 export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let group='square',speaker='tide',notice='';
@@ -38,7 +39,7 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       meters+para(c.waiting+' families waiting. '+c.need)+
       small('A permanent income, warm rooms and a steady food supply bring whole families home. Visitors and guild hires do not change the count.'),
       c.wards.map(w=>tag(w.name+' · '+w.mood)+para(w.why)).join('')+
-      btn('bo-sites','Street plan')+btn('council','Homes & council','Read Nell’s petition and the decision on heat.')+back());
+      btn('service','Guild service','Neighborhood care and shared stories')+btn('bo-sites','Street plan')+btn('council','Homes & council','Read Nell’s petition and the decision on heat.')+back());
   }
   function parcel(s,id){
     const {key,site}=plans[id],k=({green:'survey',market:'flour',lofts:'rescue',siding:'ore',lift:'timber'})[id];
@@ -101,6 +102,7 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
   function valley(s){
     return cols(heading('Diplomacy','Across the valley')+para(race(s,'tide'))+
       (s.car?para(race(s,'ironfall')):small('The first railway will carry letters from the cliff villages.'))+
+      btn('exchanges','Neighbor exchanges',latestStory(s,'neighbor')?.line||'See the guild’s visits and returning guests.')+
       btn('neighbors','Standing agreements','Check the river berth and workshop siding.'),
       nations.map(id=>{
         const p=contract(s,id);
@@ -109,8 +111,9 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
   }
   function embassy(s){
     const p=contract(s,speaker),fee=p.fee;
+    const visitor=latestStory(s,'neighbor',p.id);
     const left=heading(p.name,p.voice)+tag('What matters here')+para(p.ambition)+para(p.news)+
-      detail('First service',para(race(s,p.id)))+small(stash(s));
+      (visitor?btn('exchanges',visitor.title,visitor.line):'')+detail('First service',para(race(s,p.id)))+small(stash(s));
     const home=btn('bo-valley','All four neighbors','','plain')+back();
     if(!p.known)return cols(left,tag('Word from travelers')+para(['tide','orchard'].includes(p.id)?
       'Reopen the ferry landing to send a proposal.':'Open the railway to send a proposal.')+home);

@@ -1,7 +1,7 @@
 // Each invitation belongs to a story occurrence, never to a date. Earlier
 // editions can be played for the first time in a later town.
 import {ageNames,currentAge} from './campaign-age.js?v=32';
-import {answerBell} from './almanac.js?v=33';
+import {answerBell} from './almanac.js?v=34';
 
 const traditions={
   bell:['The Answering Bell','Float a light and ring for an answer.','festival'],

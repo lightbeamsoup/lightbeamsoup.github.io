@@ -1,19 +1,20 @@
-import {activityAge} from './guild-library.js?v=33';
-import {freeRun,tripInfo} from './connection.js?v=33';
-import {activities,storyAction} from './activities.js?v=33';
-import {activityTargets} from './activity-credit.js?v=33';
+import {openDiscovery,completedFinds} from './service-discoveries.js?v=34';
+import {activityAge} from './guild-library.js?v=34';
+import {freeRun,tripInfo} from './connection.js?v=34';
+import {activities,storyAction} from './activities.js?v=34';
+import {activityTargets} from './activity-credit.js?v=34';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';
-import {nextProject,leaders,nameOf} from './board.js?v=33';
-import {sites,prizeAt,site} from './field-sites.js?v=33';
-import {bestTraining,canPlan} from './training-trips.js?v=33';
-import {projects} from './projects.js';
-import {groups,plans} from './borough.js?v=27';
+import {nextProject,leaders,nameOf} from './board.js?v=34';
+import {sites,prizeAt,site} from './field-sites.js?v=34';
+import {bestTraining,canPlan} from './training-trips.js?v=34';
+import {projects} from './projects.js?v=34';
+import {groups,plans} from './borough.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=33';
-import {titles} from './chapters.js?v=33';
+import {titles} from './chapters.js?v=34';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
-import {studies} from './research.js?v=32';
+import {studies} from './research.js?v=34';
 import {people,pairs,isCrew} from './company.js?v=33';
 
 export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town',exploration:'Exploration',workshop:'Workshop',
@@ -35,7 +36,7 @@ function categories(id){
   if(id.startsWith('rs-')||id==='inventions'||id.startsWith('episode-copy'))return ['workshop'];
   if(id==='weekly'||id==='daily')return ['requests','town'];
   if(id==='episode-order')return ['town','workshop'];
-  if(id.startsWith('episode-job')||id.startsWith('ask-')||['wisp','site','resume','return'].includes(id))
+  if(id.startsWith('episode-job')||id.startsWith('ask-')||['wisp','site','resume','return','discoveries'].includes(id))
     return ['exploration','guild'];
   if(id.startsWith('at-site-')||id.startsWith('episode-')||id==='chapters'||id==='archive')return ['exploration'];
   return ['town'];
@@ -45,6 +46,7 @@ function categories(id){
 // across a saved trip or draft, without following a different prize or replay.
 export function activityKey(s,id){
   const b=s.board;
+  if(id==='discoveries')return 'discover-'+openDiscovery(s)?.id;
   if(id==='archive')return 'chapters';
   if(id==='weekly'){
     if(b.week.closed)return 'project-'+nextProject(s)?.id;
@@ -74,6 +76,7 @@ function archived(s,key){
   function entry(title,done=true){
     if(typeof title==='string'&&title)return {key,title,pinned:true,kind:done?'finished':'waiting',targets:[],areas:[]};
   }
+  if(group==='discover')return entry(completedFinds(s).find(d=>d.id===id)?.title);
   if(group==='episode'&&Object.hasOwn(titles,id))return entry(titles[id],id!==freeRun&&!!r[id]);
   if(group==='replay'&&Object.hasOwn(titles,id))return entry('Replay · '+titles[id],false);
   if(group==='project'||group==='renew'){
@@ -136,11 +139,12 @@ export function activityPlan(s,training=false,preferred=''){
     const key=activityKey(s,a.id);
     const field=fieldPlan(s,a.id,key,free,preferred);
     const {targets,party}=field,areas=categories(a.id);
+    if(a.id==='weekly'&&projects.some(p=>p.age===3&&key.endsWith('-'+p.id)))areas.push('region');
     const fixed=a.id==='return'||a.id==='resume';
     if(targets.some(t=>t.training)&&(!preferred||party===preferred)&&
        (fixed||free.includes(party)))areas.push('training');
     if(!areas.includes('requests')&&targets.some(t=>t.request))areas.push('requests');
-    return {...a,key,areas,age:activityAge(a.id),...field,pinned:pins.includes(key)};
+    return {...a,key,areas,age:a.id==='discoveries'?openDiscovery(s).age:activityAge(a.id),...field,pinned:pins.includes(key)};
   });
   const index=new Map(rows.map(a=>[a.key,a]));
   const pinned=pins.map(key=>index.get(key)||archived(s,key)).filter(Boolean);

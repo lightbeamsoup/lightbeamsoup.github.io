@@ -1,9 +1,9 @@
-import {compareStation} from './connection-ui.js?v=33';
-import {nextTrip,tripInfo} from './connection.js?v=33';
+import {compareStation} from './connection-ui.js?v=34';
+import {nextTrip,tripInfo} from './connection.js?v=34';
 import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=30';
 import {supplies,outfit,relics} from './equipment.js';
 import {dedications} from './bells.js?v=32';
-import {bellJobs} from './industry-choices.js?v=33';
+import {bellJobs} from './industry-choices.js?v=34';
 import {showMenu} from './menus.js';
 
 const kinds=Object.keys(supplies);

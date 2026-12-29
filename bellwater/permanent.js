@@ -1,9 +1,11 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=33';
-import {available,titles} from './chapters.js?v=33';
-import {projects} from './projects.js';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=27';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=34';
+import {available,titles} from './chapters.js?v=34';
+import {projects} from './projects.js?v=34';
+import {weeklyHelp} from './service-week.js?v=34';
+import {currentAge} from './campaign-age.js?v=32';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=34';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=33';
 import {familyView} from './family.js?v=25';
@@ -137,25 +139,28 @@ function trails(s,add){
 function civic(s,add){
   const b=s.board,week=b?.week;
   const currentProject=week?activeProject(b):null;
-  const queued=b?nextProject(s):projects.find(p=>p.age===(s.car?2:1));
+  const age=currentAge(s),queued=b?nextProject(s):projects.find(p=>p.age===age);
   const chosen=p=>p.choices.find(c=>c.id===b?.built?.[p.id]);
   const supported=new Set(projects.map(p=>chosen(p)?.bonus));
   for(const p of projects){
-    if(p.age===2&&!s.car)continue;
+    if(p.age>age)continue;
     const won=chosen(p),current=week?.id===p.id;
     const left=p.steps.filter(t=>!current||!week.done.includes(t.kind));
-    const step=left.length?'Jobs left · '+left.map(t=>work[t.kind][0]).join(', ')+'. Then choose a dedication.':'Choose a dedication now.';
+    const help=current&&weeklyHelp(s);
+    const optionsFor=t=>work[t.kind][0]+(help?.active&&help.to===t.kind?' or '+work[help.from][0]:'');
+    const step=left.length?'Jobs left · '+left.map(optionsFor).join(', ')+'. Then choose a dedication.':'Choose a dedication now.';
     const options=p.choices.map(c=>work[c.bonus][0]+(supported.has(c.bonus)?' (covered)':''));
     const effect=won?won.name+' · '+work[won.bonus][0]+'.':'Choose one · '+options.join(', ')+'.';
     const active=current&&!week.closed;
     const nextUp=(!week||week.closed)&&queued?.id===p.id;
     let canWork=false,task=step;
     if(active){
-      const relevant=outing=>left.some(t=>t.kind===outing?.kind);
+      const jobs=help?.active?[...left,{kind:help.from}]:left;
+      const relevant=outing=>jobs.some(t=>t.kind===outing?.kind);
       // Supplying stock also goes through the briefing, which needs a free leader.
       const canBrief=leaders(s).length>0;
       const canStart=canBrief&&(!b.run||!b.away);
-      const supply=canBrief&&b.day&&left.find(t=>donation(s,t.kind));
+      const supply=canBrief&&b.day&&jobs.find(t=>donation(s,t.kind));
       canWork=!left.length||relevant(b.run)||relevant(b.away)||canStart||supply;
       if(relevant(b.away))task='Read the crew report for '+work[b.away.kind][0]+'.';
       else if(relevant(b.run))task='Resume '+work[b.run.kind][0]+' with Wisp.';

@@ -1,7 +1,7 @@
 // Art belongs to the existing field-note IDs. No images, editions or
 // browsing state are stored in a checkpoint.
 import {plates,drawPlate} from './ridge-sketches.js?v=31';
-import {pages,pageIndex,selectStudy} from './almanac.js?v=33';
+import {pages,pageIndex,selectStudy} from './almanac.js?v=34';
 import {versions,pageNo as folio} from './sketch-paths.js?v=32';
 import {returnSketch,returnNotes} from './sketch-returns.js?v=32';
 import {showMenu} from './menus.js';

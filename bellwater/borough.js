@@ -1,3 +1,4 @@
+import {person} from './company.js?v=33';
 import {nations,relations,remember,milestone} from './neighbors.js?v=26';
 export {milestone as onMilestone};
 const pick=(value,choices)=>choices.includes(value)?value:null;
@@ -106,6 +107,17 @@ export function census(s){
         b.pipe?'Both halls have their own heat. Fitters can volunteer again.':b.shift==='evening'?'The late crew can sit down with their families.':
         r.yard?'The last crew can wash after work.':s.taught?'Fen teaches at the forge.':'The workbench closes before supper.'}
   ];
+  const care=s.board?.service?.ward;
+  for(const [i,key] of ['mill','bank'].entries()){
+    const worker=care?.[key]?.member;
+    if(!worker)continue;
+    const ward=wards[i];
+    if(ward.mood==='Settled')ward.mood='Flourishing';
+    const short=ward.mood==='Under strain';
+    if(short)ward.mood='Supported';
+    ward.why+=' '+person(worker)+(i?' set up a hand pump for the late shift.':' opened a covered kitchen.')+
+      (short?' The guild eases the strain. Only heat restores the full service.':'');
+  }
   return {homes,food,jobs,interest,families,people:families*3,waiting:interest-families,need,warm,late,wards};
 }
 

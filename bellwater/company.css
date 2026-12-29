@@ -44,3 +44,15 @@
   #desk .coOdds {gap:0 7px}
   #desk .coOdds,#desk .coOdds b {font-size:12px}
 }
+
+/* Guild service shares the desk's sliding pages and large touch controls. */
+#desk .svcTask {display:flex;align-items:flex-start;gap:12px;margin:12px 0;padding:12px;background:#e7ead7;border:1px solid #b5be95;border-radius:12px;color:#13483f}
+#desk .svcTask canvas {width:44px;height:44px;flex:none;border:2px solid #ceac69;border-radius:50%}
+#desk .svcTask div {min-width:0;overflow-wrap:anywhere}
+#desk .svcTask p {margin:4px 0;font-size:17px;font-family:Georgia,serif}
+#desk .svcTask small {margin:2px 0}
+#desk .svcReport {background:#f1ead5;border:1px solid #ccbc94;border-radius:10px;padding:0 12px;margin:8px 0}
+#desk .svcView {display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+#deskBody:has([data-postcard]) h3 {margin:8px 0;font:normal 22px/1.16 Georgia,serif;color:#17483e}
+#deskBody:has([data-postcard]) article {margin-block:14px}
+#deskBody:has([data-postcard]) details {border-top:1px solid #c7b998}

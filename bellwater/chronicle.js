@@ -1,4 +1,4 @@
-import {festivalMemories} from './festivals.js?v=33';
+import {festivalMemories} from './festivals.js?v=34';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
@@ -6,8 +6,8 @@ import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} 
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=31';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=32';
-import {projects} from './projects.js';
+import {studies,devices} from './research.js?v=34';
+import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=30';
 import {relics,standards,supplies} from './equipment.js';
@@ -175,7 +175,11 @@ function settlement(s,add){
   const b=s.borough;
   for(const p of projects){
     const choice=p.choices.find(o=>o.id===s.board?.built[p.id]);
-    if(choice)add(townEvent('c-'+p.id,p.name+' · '+choice.name,choice.detail,'town',4));
+    if(choice){
+      const memory=townEvent('c-'+p.id,p.name+' · '+choice.name,choice.detail,'town',4);
+      if(p.age===3)memory.projectAge=3;
+      add(memory);
+    }
   }
   if(s.life.home)add(townEvent('home','A place for Nell’s family',s.life.home==='row'?
     'On Mill Row, the boatbuilders leave their kitchen window open. A little sawdust gets into every loaf.':
@@ -249,7 +253,7 @@ export function recordChronicle(s,now=Date.now()){
   const next=[...pages.values()].sort((a,b)=>a.rank-b.rank);
   let stamp;
   for(const page of next){
-    stamp=dateCode(day,page.festivalAge??(/^w[123]$/.test(page.id)?Number(page.id[1]):age));
+    stamp=dateCode(day,page.projectAge??page.festivalAge??(/^w[123]$/.test(page.id)?Number(page.id[1]):age));
     list.push([page.id,stamp]);
   }
   return entry(next.at(-1),stamp);
