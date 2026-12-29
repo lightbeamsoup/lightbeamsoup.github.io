@@ -14,6 +14,8 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 [The regional world](#1-the-regional-world) · [Transport](#2-transport-and-logistics) · [Expeditions](#3-expeditions-and-combat) · [People](#4-guild-chapters-and-families) · [Inventions](#5-technology-and-equipment) · [Campaign](#6-campaign-and-progression)
 
+**Design focus · Dispatch** · [Play through the crossing on paper](#four-bells-at-reedbank) · [Check the cost](#what-the-town-can-afford) · [Hand off a route](#what-the-captain-may-decide) · [Follow it through five ages](#one-service-through-five-ages). The standalone trial uses four sample towns. Drawing a route, council negotiations, training and later ages are still proposals.
+
 ## 1. The regional world
 
 ### A valley with four ways to read a bell
@@ -137,11 +139,46 @@ The final station never requires all four favors. A late player can still visit,
 
 ## 2. Transport and logistics
 
-### Try a working day before you sign
+> “I told Ren I’d bring the children home,” Orin says. “I never said which boat.”
 
-Draw a line between surveyed stops on the atlas. Pick a through service and one rule for exceptions. Watch one simulated working day, stop at a conflict, change a booking and try again for free. Before signing, show the service owner, households affected, cargo accepted, per-trip cost, net change per production shift, remaining reserves, who covers a missed connection and which first rights become permanent.
+**Keep the promise and let the path change.** A service says who needs to arrive, where, by which story event, who is responsible and what must stay available to everyone. A route describes the stops, vehicles and handoffs that fulfill it today. The school can switch to a lift or take a ferry around a washed-out embankment. Its original charter and the name painted on the first boat still matter.
 
-**A worked example** · A light crossing can carry the class or half the iron. A damaged coupling rules out a heavy crossing. The school must get through and the pump must arrive before the last order. Letters can travel with a person. The iron can go in stages. Move the coupling, ask someone else to carry a load or lead a repair. Show the shortest rewind when no remaining sequence works. Undo is free until confirmation.
+### Draw the line on Nia’s atlas
+
+1. **Start from a need.** Tap Ren’s request on the morning report. The atlas frames his class at the school landing, the lesson at Reedbank and the last safe return. The original ferry is highlighted. A list of the same stops works on the folded phone.
+2. **Pick stops.** Tap the origin, a surveyed interchange if needed, then the destination. A finger can trace the same line. Snap to known connections. Tap a segment to change the carrier, inspect the terrain or start an expedition to survey a dashed branch. No freehand track placement or individual engine schedules.
+3. **See what it displaces.** Try the coach. The last wagon of iron fades from the same crossing. Try a ferry transfer. Deck space opens on the train, but the class needs an escort and must make the connection at Reedbank. Highlight the exact segment and people affected. Keep the previous draft one tap away.
+4. **Run the day.** Step through a few orders or jump to the first conflict. Every stop unloads arrivals before accepting the next group. A transfer needs a compatible onward booking after arrival, a staffed handoff and room to return. A seat may be reused beyond the stop where its passenger gets off. No person, berth or crane serves two overlapping journeys.
+5. **Prove it once.** The crew covers familiar travel. Lead the new section, send qualified people or keep planning. A successful journey stamps only those legs and conditions actually traversed. Offer **Use this route again**, **Teach the captain** and **Inspect what changed** on the report. Change the through contract only at its separate, clearly marked signing.
+
+Keep the landscape view to one map beside the current request. Select **Compare** for a before-and-after timetable with identical starting conditions. Folded view stacks the selected stop, its next connection and the action. Touch targets must work without dragging, hover or zoom. The main action always names the consequence. “Try by river” previews. “Give the first freight contract to the League” commits.
+
+| Transport | Best use | Why an older route still earns its place |
+|---|---|---|
+| Ferry or barge | Bulky loads, sheltered landings and rescues | A ferry can reach houses below a broken rail deck. The rescue berth remains public. |
+| Rail | Regular heavy loads or many passengers | It carries the equipment and returning crews that later aircraft cannot carry together. |
+| Cable lift | Reach a cliff school or shorten an ascent | The lift cannot carry a class while its only cable is borrowed for signaling. |
+| Trail | Carry an urgent message, inspect a fault or reopen a path | An expedition can cross ground no vehicle serves. There is always a manual approach. |
+| Relay | Warn another stop and reserve a connection | A message changes what someone knows. It moves no people, cargo or tools. |
+
+### Four bells at Reedbank
+
+The first exercise uses the Old viaduct before the permanent regional contract. Ren has twelve pupils and two letters at the near landing. A cracked coupling limits the freight wagon. The pump must arrive before the night shift and two consignments of iron are due at the works. The people and iron belong to this commission. They never enter the town’s inventory.
+
+**Four orders, no timer.** An order represents one complete out-and-back service or a repair shift. Seat the class with its letters by bell two, deliver the pump by bell three and clear the iron by bell four. A light wagon carries half the iron. A repaired coupling lets one heavy wagon take both. Borrow a suitable car at the landing. The Age II axle test has already qualified the loaders. A captain handles those weights.
+
+| Bell | A town with no help | A town with shared depots |
+|---|---|---|
+| 1 | Take the first light iron load. | Brin fits a coupling during loading. One parts point takes both loads across. |
+| 2 | Take the class and letters. | Take the class and letters. |
+| 3 | Deliver the pump. | Deliver the pump. The service can finish early. |
+| 4 | Take the second light load. | Invite the signal crew to mark the high road or the fitters to heat a rail shelter. |
+
+The free alternative also works in a different order. Repair, class, pump, heavy wagon. Finishing early or bringing a guest changes a later opportunity. Neither earns extra goods. In the full campaign the high road and shelter remain available through subsequent fieldwork.
+
+**Guidance** · Every tentative order checks all remaining obligations. “Class misses bell two” should appear before booking a second freight run. When a guide or ferry is essential for the next order, show that pairing directly. Explain the other available tradeoff. An invalid draft can never be signed. Undo one order freely or return to the last viable point after a route change. Keep a hint for one working next step. Only count mechanically distinct routes in the atlas. Multiple valid orderings of the same journey do not create extra discoveries.
+
+### What your town brings to the crossing
 
 | Saved history | Opening move | Choice left to the player |
 |---|---|---|
@@ -149,13 +186,65 @@ Draw a line between surveyed stops on the atlas. Pick a through service and one 
 | Passenger coach, Larkspur berth, shared office, open charts | The coach provisions relief. Iven’s guide knows a high pass. Spend the scout point to see the detour. Transfer one booking using the spare berth. | Send the pump by the pass and move the class now, or use the transfer for pupils and inspect the span yourself. A transferred berth cannot take another load. |
 | Seasonal service, safe passage, empty stores | Keep the local train. Use the guard point to move a stranded party. A resident shows the crew how to brace the joint. | Lead a free inspection, carry lighter loads in sequence and choose which town to teach first. No paid preparation or production tick required. |
 
-The temporary solution puts everyone in reach. Project II decides who gets the regular through train. Serving both lines eventually remains possible. A freight wagon never has to seat children. A partner lends appropriate rolling stock for the other service.
+The trial bundles these histories for quick comparison. In a real town the first car, berth, agreement and sponsor remain independent. The free example simply declines all assistance. A guard can escort on a locally provided ferry even if the original charter served cargo. The booking transfer into a spare berth is used once. The partner’s free trip in the earlier exchange is already spent.
+
+**Negotiating the regular service** · The temporary fix keeps everyone moving. Project II puts a different question to council. Who owns the through service? At the public landing, show each party’s protected needs first. The classroom launch needs a warm stop and the ore barge needs a crane. Keep the rescue berth clear for both. A carrier with no capacity names the stop it cannot cover and offers a smaller job or a staffed transfer. Compare both bids with the original agreement before signing. The first train and office influence the cost of fulfilling a bid. They cannot silently award it. See the spare hull example above.
 
 **What else carries forward** · A school ferry can take a class, a market charter can clear crates from the platform and produce boats can feed a waiting party. The original saw and winch both run after the second gear. Let the first crew teach either a deck patch or a hauling method. Torque favors a heavy climb, speed a light shuttle. The gallery and shelf retain their different grades. A staffed glasshouse needs winter heat, a late bath shift needs water. Honor shared heat and the second pipe when forecasting those needs.
 
-**Economy** · Keep flour, timber and ore. A seat, a lifting crew and a spare berth are limits on this service, never new currencies. Pay for actual optional shipments once. Protect households and existing commitments before exports, decline a full destination and give the reason. A trial with 8 timber, 2 reserved and 4 already committed has 2 free. An order for 3 can be split or reassigned. A return load cannot pay for its own departure. Never strip a district to satisfy a forecast.
+### What the town can afford
 
-**After the proof** · Captains schedule ordinary work, use proven detours and resupply within the signed budget. Stop at a new destination, an untested hazard, a changed commitment or a forecasted shortfall. Keep existing supply agreements, tool loans, freight rates and the first builders of the berth and lift intact. Ordinary crews can wait safely. A missed session creates no backlog.
+**Three clocks** · Hourly production follows the existing ledger. A working day advances by dispatch orders. Regional votes wait for a confirmed milestone. Running four trains does not create four hours of milling. Closing the game for a month cannot run a timetable, trigger a vote, charge a fare or break an agreement. Keep the current bounded catch-up for production. Adding unattended export drains would invalidate its assumption that stores fill.
+
+**Before dispatch** · Keep flour, timber and ore. Show the one-time charge, next hour and six-hour forecast separately. Protect household needs, committed goods and space at the destination. With 8 timber, 2 reserved and 4 already promised there are 2 free. Split a divisible load of 3, reschedule or decline. An indivisible pump needs a different carrier. A return load cannot finance departure.
+
+The following example uses the existing production code. Take a patched wheel, both drives, a quay landing, school ferry, usual mill order and no active research or partner supplies. Compare an optional two-timber outlay with leaving the stock alone. The outlay is a test amount. No route charges this automatically.
+
+| Checkpoint | Keep the timber · flour / timber / ore | Spend 2 once · flour / timber / ore |
+|---|---|---|
+| At dispatch | 6 / 44 / 8 | 6 / 42 / 8 |
+| After one real shift | 7 / 46 / 11 | 5 / 48 / 11 |
+| After six real shifts | 12 / 48 / 24 | 10 / 48 / 24 |
+
+**Why flour falls** · After sawing, timber reaches 46 in the first case and 44 in the second. Only the second leaves room for a full winch load of four. It consumes two flour. The preview should say “This booking makes room for the winch next shift. Expect two less flour.” Reuse the live ledger on a copy. Show the actual reason whenever a threshold, local priority or capacity limit changes the result.
+
+**A bounded order** · One confirmed consignment gets a single receipt. Recheck the draft against the current town at departure. Charge once when loading. Track cargo in transit until delivery. Resuming, previewing or practicing cannot charge or reward the same delivery twice. A full store keeps an optional order at its origin. Supplies already in transit can wait safely at the receiver. A manual charter still trades three for two, or two for two with joint service, only when both items fit. Never add a second fee for the same trip.
+
+**Keeping purpose at full stores** · A spare slot can serve a household, bring a trainer or move a component. It cannot be sold endlessly. A light Wisp trail still gives practice and clues above its small stock ceiling. Keep existing route evidence from both ages and the six job types. A field order may cover the matching daily request. A dispatch may count toward the same weekly goal. Credit the underlying work once. Neither creates a second stock delivery.
+
+### What the captain may decide
+
+**Routine** · A certified route covers normal bookings with local hands. The captain remembers every taught alternative. Choose one standing instruction for the region, such as “Use the high road,” “Open the shelter” or “Ask me first.” A proven alternative outside that permission needs one approval. Change the permission for future departures freely. Running assignments keep their original terms.
+
+**Disruption** · Test the same storm under both contracts. In the freight town the classroom launch provides shelter and the pump needs a road. In the passenger town the barge can land the pump but passengers need warmth. A signal crew or a guide can prove the high road. Fitters or the escort can prove the shelter. If learned and authorized, the captain covers that problem and signs the report. Otherwise lead the free haul or escort, or approve a proven alternative. The rehearsal lets you switch contracts. The real first contract stays signed.
+
+**New ground** · A washed-out arch affects the post, iron and school. Collapse them into one report about the arch with three affected services. Solve once, preview who still needs help and resume the safe services. A new tunnel remains marked for investigation. Send a trained scout, lead personally or leave it pinned. A detour authorizes no new land claim or promise.
+
+**A morning in a mature region** · “Jo took the high road. Three services arrived. A sealed door surfaced below the bridge.” Show the door as **New** and Jo’s signed route as **Handled**. The player can read the exception, pin it for the evening and leave. Aim for no more than one required decision for a single disruption, one discretionary commitment and zero acknowledgments for ordinary successes. A finite paid order stops at its signed limit. Keep earlier production and guild standing orders distinct.
+
+### One service through five ages
+
+Follow a schoolchild’s letter. Each age should add a new decision and remove familiar handling.
+
+| Age | Decision the player still makes | Work that can stay learned |
+|---|---|---|
+| I · Rediscovery | Which ferry service gets the first sailing? A child gives Orin a letter. | Keep the original crossing, charter and production benefit. The first boat still appears on the quay. |
+| II · Industry | Give the mail a seat, choose a first partner, prove the cars and negotiate an office. | Operators load a proven car. A missed spur leaves a field trip for Pip. No completed timetable is replayed. |
+| III · Connection | Which carrier gets the through line and what can a captain approve? | Captains repeat a tested route and its permitted detour. The letter can arrive before the train. |
+| IV · Ascension | Send a warning by ridge express or transfer it through sheltered stops. Bid for the Orchard Post. | Rail carries bulk and brings crews home. The ferry keeps shelter and rescue access. The flight adds one urgent leg to the same itinerary. |
+| V · Wonders | Where can the post continue through a change in the watershed? | A safe, consented replacement takes over before the old connection closes. Preserve the first postmark and let Nia trace the route from the original mill. |
+
+**Checks for later prototypes** · Run both station dedications against both flight paths. Public passage protects a berth for a crew. Common freight permits a cargo transfer. Neither creates a second physical berth when the shared office already used it. The ridge still needs a weather plan, the river circuit a handoff, and both need a ground fallback. Keep forecast locks and manual landings. A delayed player never misses a flight.
+
+**Orchard Post** · Count distinct villages after ordinary bookings. In a six-village test, the school train reaches four and the barge two. The freight train reaches two and the classroom launch four. Hired riders can extend either rail plan to five. A joint bid can reach all six while committing a public quay. Award first rights to the real carrier. Carry a rail office, floating post and joint office through both wetlands and terraces. Check a dry footpath, a new mooring or a movable gangway respectively. Require continuous passenger access, emergency passage and downstream flow. The first builder’s mark survives. The earlier coin example remains outside the game.
+
+### Trial scope and checks
+
+The standalone design trial covers the four orders, two contract previews and one storm diversion. It compresses training into choosing a standing instruction. It has no save access, payment, route drawing, combat or live clock. Refresh to restart. Run `node design/build-crossing.mjs /path/to/reedbank.html` from the Bellwater folder to produce a portable copy. Run `node design/check-crossing.mjs` for the model checks.
+
+The model checks 851 draft states, including blocked moves, across four sample histories. It finds 28 successful order sequences with shared depots, 92 with a guide, 92 with an escort and 8 without help. Early finishes and extensions count separately. These totals establish reachability within the exercise. They say little about fun or balance. Check whether pairing help is discoverable and whether a player can explain which promise remains at risk. If a veteran town needs to plan every ordinary trip, reduce the number of decisions before adding any new transport type.
+
+**Looking ahead** · The same check runs six illustrative mail bids, 16 combinations of dedication, lane, weather and occupied transfer, and six office relocations. In the sample rules a storm can push a ridge flight onto the sheltered route. With a shared transfer already used, common freight must find a porter instead of double-booking. Removing any one of six requirements from a relocation leaves the old service intact in all 36 incomplete plans. These are checks of proposed rules only. No flight or flood gameplay exists yet.
 
 ## 3. Expeditions and combat
 
@@ -242,7 +331,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-Build one blocked crossing, the competing rail previews, a return visit to the new hull and one later diversion. Reuse the same stops and change the two timetables. Before expanding the map, check the following.
+The standalone trial covers the blocked crossing, competing rail previews and a later diversion. Next, use the same stops in the atlas, let the player visit the new hull and resolve the first expedition. Before expanding the map, check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Four bells at Reedbank · Bellwater</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f5efd9;--gold:#ffd481;--fog:#a8c8bf;--night:#0c2428;--edge:#41645f;--deep:#133136;--green:#9fe2bc;--red:#ffb99a}
+body{margin:0;background:radial-gradient(ellipse at top,#20483e,transparent 96%),#081d22;color:var(--paper);font:16px/1.43 system-ui,sans-serif;min-height:100vh}
+header,main,footer{margin:auto;width:min(1100px,96%)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{padding:14px 5px}
+header span:first-child{font:1.65rem Georgia,serif;color:var(--gold)}
+header small,footer,p,small{color:var(--fog)}
+.eyebrow{font-size:.74rem;letter-spacing:.105em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+main{background:var(--night);border:1px solid #827857;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #030f1444}
+canvas{display:block;width:100%;image-rendering:pixelated;background:var(--night)}
+.pad{padding:clamp(14px,2vw,25px)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.13;text-wrap:balance}
+h1{font-size:clamp(1.75rem,4vw,2.3rem)}
+h2{font-size:1.45rem}
+h3{font-size:1rem;color:var(--gold)}
+.stack{display:grid;gap:12px;align-content:start;min-width:0}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(18px,3vw,34px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.brief{border-bottom:1px solid var(--edge);padding-bottom:16px;margin-bottom:18px}
+.brief p{margin-top:7px;max-width:83ch}
+button,select{background:#1a4142;border:1px solid #527c71;color:var(--paper);border-radius:9px;min-height:46px;padding:10px 13px;font:600 1rem/1.28 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;max-width:100%}
+select{display:block;width:100%;margin-top:6px}
+button{transition:background .15s}
+button:enabled:hover,select:hover{background:#2a5550}
+button[aria-pressed=true]{border-color:var(--gold);background:#32564a}
+button[aria-pressed=true]:before{content:'✓ ';color:var(--gold)}
+button:disabled{background:var(--deep);color:var(--fog);cursor:default;border-color:var(--edge)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button span{display:block;font-weight:400;font-size:.84rem;color:var(--fog);margin-top:.3em}
+.primary,.primary:enabled:hover{background:var(--gold);color:#213e34;border-color:var(--gold)}
+.simple{background:transparent;font-size:.9rem}
+button.warn{border-style:dashed;color:var(--red);background:#342e28}
+.warn span,.bad{color:var(--red)}
+.ok{color:var(--green)}
+.schedule{padding:0;margin:0;list-style:none;counter-reset:bell;display:grid;gap:6px}
+.schedule li{counter-increment:bell;display:flex;gap:10px;align-items:center;padding:9px 12px;min-height:48px;border:1px solid var(--edge);border-radius:8px;background:#102e33}
+.schedule li:before{content:counter(bell);color:var(--gold);font:1.18rem Georgia;min-width:16px}
+.schedule .next{border-color:var(--gold);border-style:dashed;color:var(--gold)}
+.well{background:var(--deep);padding:14px;border-radius:10px}
+.goals{display:flex;gap:6px;flex-wrap:wrap;font-size:.89rem}
+.goals span{padding:.4em .65em;background:var(--deep);border-radius:6px}
+.fill{width:100%}
+details{color:var(--fog)}
+summary{cursor:pointer;min-height:44px;padding:10px 2px;color:var(--gold)}
+footer{padding:16px 4px 24px;font-size:.85rem}
+.detail {font:1.18rem/1.45 Georgia,serif;color:var(--paper)}
+#lab button{text-align:left}
+@media(max-width:740px){.schedule li.empty{display:none}.schedule .next{display:none}.schedule:not(:has(li:not(.empty,.next))){display:none}}
+#lab button.primary,#lab button.simple{text-align:center}
+@media(max-width:740px){.grid{grid-template-columns:minmax(0,1fr)}header small{display:none}header{padding-block:8px}.pad{padding:14px}.two button{font-size:.94rem;padding:10px}.stack{gap:10px}.brief p{font-size:.93rem}.schedule li{padding:6px 9px;min-height:39px}.goals span{padding:.3em .42em}header .eyebrow{font-size:.67rem}canvas{width:125%;margin-left:-12.5%}}
+@media(orientation:landscape) and (max-height:550px){header{padding:5px}canvas{max-height:95px;object-fit:cover}.pad{padding:12px}.grid{grid-template-columns:1fr 1fr}.brief p{display:none}h1{font-size:1.45rem}.brief{padding-bottom:8px;margin-bottom:10px}}
+</style>
+<header><span>Bellwater</span><small>Age III &nbsp; / &nbsp; Connection</small><span class="eyebrow">Dispatch trial</span></header>
+<main>
+<canvas id="bridge" role="img" aria-label="The Old viaduct over the river at Reedbank" width="480" height="96"></canvas>
+<div class="pad">
+  <div class="brief">
+    <div class="row"><h1 id="title">Four bells at Reedbank</h1><span class="eyebrow" id="unit">1 of 3 · Crossing</span></div>
+    <p id="intro"></p>
+  </div>
+  <div id="lab"></div>
+  <div role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden" id="readout"></div>
+</div>
+</main>
+<footer><span>Standalone design trial · No sign-in or saved game</span><span>Pause between orders. Reload to start over.</span></footer>
+<script>
+/* ART */
+/* RULES */
+const $=id=>document.getElementById(id);
+let town='depot',orders=[],page=1,line='freight',policy='ask',along=false,done=false;
+const action=(id,text,cls='',attrs='')=>'<button type="button" data-a="'+id+'" class="'+cls+'" '+attrs+'>'+text+'</button>';
+const toggle=(key,txt,yes)=>action(key,txt,'','aria-pressed="'+yes+'"');
+const names={road:'Use the high road',shelter:'Open the rail shelter',ask:'Ask me first'};
+function preview(){
+  const s=status(orders),hist=histories[town],n=orders.length,blocked=explain(town,orders);
+  const plan=Array.from({length:4},(_,k)=>'<li class="'+(k===n?'next':k<n?'':'empty')+'">'+(k<n?describe(orders[k]):k===n?(s.complete?'Optional crew':'Next order'):'Open')+'</li>').join('');
+  const goal=(met,txt)=>'<span class="'+(met?'ok':'')+'">'+(met?'✓ ':'')+txt+'</span>';
+  const items=offers(town,orders),help=items.some(id=>id.includes('+'));
+  const required=help&&!items.some(id=>!id.includes('+')&&possible(town,[...orders,id]));
+  if(!help)along=false;
+  const choices=items.filter(id=>id.includes('+')===(along||required));
+  const actions=choices.map(id=>{
+    const issue=explain(town,[...orders,id]);
+    const extra={fix:'Use the next freight order for both loads',depot:'One part · both iron loads',signal:'Optional · mark the high road',fitters:'Optional · heat the rail shelter'}[id.split('+')[0]];
+    return action('do-'+id,tasks[id.split('+')[0]]+(issue?'<span>Blocked · '+issue+'</span>':extra?'<span>'+extra+'</span>':''),issue?'warn':'',issue?'disabled':'');
+  }).join('');
+  const history='<label><span class="eyebrow">Sample history · restarts trial</span><select id="history">'+
+    Object.entries(histories).map(([k,v])=>'<option value="'+k+'" '+(k===town?'selected':'')+'>'+v.label+'</option>').join('')+'</select></label>';
+  return '<div class="grid"><section class="stack">'+history+'<p>'+hist.detail+'</p>'+
+    '<div class="goals">'+goal(s.pupils,'Class by 2')+goal(s.pump,'Pump by 3')+goal(s.iron===2,'Iron '+s.iron+'/2 by 4')+'</div>'+
+    '<ol class="schedule">'+plan+'</ol><div class="row">'+action('undo','Undo','simple',n?'':'disabled')+action('reset','Clear orders','simple',n?'':'disabled')+'</div></section>'+
+    '<section class="stack"><h2>'+(s.complete?'Crossing secured':'Bell '+(n+1)+' · Choose one order')+'</h2>'+
+    (required?'<p class="well"><b class="ok">Required this bell · '+hist.method+'</b><br>'+(town==='guide'?'The pump is due now. Both remaining rail orders are needed for iron.':'The class is due now. The remaining rail orders are needed for cargo.')+' Included with your next order.</p>':
+      help?toggle('along',hist.method+'<span>'+(along?'Alongside your next rail order':'Tap to pair with your next rail order')+'</span>',along):'')+
+    (s.complete?'<p class="ok">Class, pump, letters and iron accounted for.'+(n===3?' You can take one optional crew or leave early.':'')+'</p>'+action('regular','Compare regular services →','primary'):'')+
+    (blocked?'<p class="bad">'+blocked+'</p>':'')+
+    '<div class="two">'+actions+'</div>'+
+    (!s.complete?'<details><summary>Show a working next move</summary><p>'+describe(choices.find(id=>possible(town,[...orders,id]))||items.find(id=>possible(town,[...orders,id])))+'.</p></details>':'')+
+    '<small>Every bell includes the return trip. Letters travel with the class. A borrowed coach or wagon is included. A dashed warning explains why an order would strand someone.</small></section></div>';
+}
+function choices(){
+  const choices=Object.entries(through).map(([k,v])=>toggle(k,v.train+'<span>'+v.partner+' · '+v.boat+'</span>',line===k)).join('');
+  const current=through[line],skills=lessons(town,orders),d=diversion(line,town,orders,policy);
+  const buttons=['ask',...Object.keys(skills)].map(k=>toggle('teach-'+k,names[k]+(skills[k]?'<span>'+skills[k]+'</span>':''),k===policy)).join('');
+  return '<div class="grid"><div class="stack"><h2>Who gets the through train?</h2>'+choices+
+    '<div class="well stack"><h3>'+current.boat+'</h3><p class="detail">'+current.storm+'</p><p>'+current.later+'</p></div></div>'+
+    '<section class="stack"><h2>One standing instruction</h2>'+buttons+
+    (!Object.keys(skills).length?'<p>Only the ordinary crossing is proven. Bring the signal crew or the fitters with a spare bell to teach a storm diversion. A free manual rescue is always available.</p>':'')+
+    '<p>'+(d.known?'The captain can cover this diversion.':'The next storm will need a decision from you.')+' The trial lets you try either contract.</p>'+
+    action('storm','Test the storm →','primary')+action('back','Change the crossing','simple')+'</section></div>';
+}
+function report(){
+  const v=through[line],d=diversion(line,town,orders,policy);
+  const resolved=d.known||done;
+  const rescue=line==='freight'?'The pupils shared their heated cabin. The pump reached the station by land.':'The crane landed the pump. Every family reached shelter.';
+  return '<div class="grid"><div class="stack"><h2>'+v.boat+' · '+v.partner+'</h2><p class="detail">'+(resolved?rescue:v.storm)+'</p><p>'+d.reason+'</p><p>'+v.later+'</p></div>'+
+    '<div class="stack"><h2>'+(resolved?'Everyone is safe':'One decision for you')+'</h2>'+
+    (resolved?'<p class="ok">'+(d.known?'Captain’s order':'Your order')+' · '+d.option+'</p><div class="well stack"><h3>New discovery · Old drainage tunnel</h3><p>The usual service is running again. A survey party has found a sealed door. It waits for your orders.</p></div>':action('solve',d.option+' · Free','primary'))+
+    action('regular','Compare the other service','simple')+action('reset','Try a new timetable','simple')+'</div></div>';
+}
+function render(){
+  $('title').textContent=['','Four bells at Reedbank','One train, one spare hull','A storm at High Station'][page];
+  $('intro').textContent=['','The coupling has cracked. Bring the class by bell two, the pump by three and both iron loads by four. Nothing moves until you give an order.','The first crossing is safe. Sella will outfit her spare boat for the other line. The original school tug stays on its rounds.','The viaduct closes. The crew checks its instructions against the routes you proved earlier.'][page];
+  $('unit').textContent=page+' of 3 · '+['','Crossing','Regular service','Diversion'][page];
+  $('lab').innerHTML=page===1?preview():page===2?choices():report();
+  $('readout').textContent=page===1?(status(orders).complete?'Crossing secured':orders.length+' of 4 orders given'):$('title').textContent;
+  paintBridge($('bridge'),{line:page===1?null:line,storm:page===3,order:orders.length});
+}
+$('lab').onchange=e=>{
+  if(e.target.id==='history'){town=e.target.value;orders=[];policy='ask';along=false;line='freight';render();$('history').focus({preventScroll:true})}
+};
+$('lab').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  const id=b.dataset.a,before=page;
+  if(id.startsWith('do-')){orders.push(id.slice(3));along=false;policy='ask'}
+  if(id==='along')along=!along;
+  if(id==='undo'){orders.pop();along=false;policy='ask'}
+  if(id==='reset'){orders=[];along=false;policy='ask';page=1;line='freight'}
+  if(id==='regular')page=2;
+  if(id==='back')page=1;
+  if(id==='freight'||id==='pupils')line=id;
+  if(id.startsWith('teach-'))policy=id.slice(6);
+  if(id==='storm'){page=3;done=false}
+  if(id==='solve')done=true;
+  render();
+  if(page!==before)window.scrollTo(0,0);
+  const next=$('lab').querySelector('[data-a="'+id+'"]')||$('lab').querySelector('.primary,button[data-a^="do-"]:enabled');
+  if(next&&!next.disabled)next.focus({preventScroll:true});
+};
+render();
+</script>
+</html>
