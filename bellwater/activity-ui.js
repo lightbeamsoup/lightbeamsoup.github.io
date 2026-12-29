@@ -1,9 +1,9 @@
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=29';
-import {activityTargets} from './activity-credit.js?v=29';
-import {markSeen} from './activities.js?v=29';
-import {pinControl} from './upgrades-ui.js?v=29';
-import {nameOf} from './board.js?v=28';
-import {isCrew,seats,person} from './company.js?v=27';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=30';
+import {activityTargets} from './activity-credit.js?v=30';
+import {markSeen} from './activities.js?v=30';
+import {pinControl} from './upgrades-ui.js?v=30';
+import {nameOf} from './board.js?v=30';
+import {isCrew,seats,person} from './company.js?v=30';
 
 const initial=()=>({area:'all',kind:'all',multi:false,pinned:false,party:''});
 const descriptions={

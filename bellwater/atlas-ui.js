@@ -1,13 +1,13 @@
-import {localSource as covered} from './search-help.js?v=28';
+import {localSource as covered} from './search-help.js?v=30';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {work,tools} from './field-sites.js?v=28';
-import {equipFieldTool} from './field-tools.js?v=28';
-import {canWork,jobsText as names} from './company.js?v=27';
+import {work,tools} from './field-sites.js?v=30';
+import {equipFieldTool} from './field-tools.js?v=30';
+import {canWork,jobsText as names} from './company.js?v=30';
 import {devices,studies} from './research.js?v=28';
-import {fieldTraining} from './field-training.js?v=27';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=27';
+import {fieldTraining} from './field-training.js?v=30';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=30';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){
@@ -96,7 +96,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       const fresh=kinds.filter(k=>!covered(s,k));
       return fresh.length?'New +5 available · '+fresh.map(k=>names[k]).join(' or '):'Story & evidence · No extra search points';
     };
-    return cols(heading('Nia’s atlas · '+(s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
+    return cols(heading('Nia’s atlas · '+(s.age?.results?.cPostbag||s.age?.files?.cPostbag?'Connection':s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
       small('Tap a place · Gold leads · Blue returns · Green routes')+
       para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
       small('Unfinished visits stay open in Age II. Nia’s sketches are a separate collection.')+

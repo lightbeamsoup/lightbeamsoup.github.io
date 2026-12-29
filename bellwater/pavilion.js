@@ -1,7 +1,9 @@
-import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=27';
+import {compareStation} from './connection-ui.js?v=30';
+import {nextTrip,tripInfo} from './connection.js?v=30';
+import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=30';
 import {supplies,outfit,relics} from './equipment.js';
-import {dedications} from './bells.js?v=27';
-import {bellJobs} from './industry-choices.js?v=29';
+import {dedications} from './bells.js?v=30';
+import {bellJobs} from './industry-choices.js?v=30';
 import {showMenu} from './menus.js';
 
 const kinds=Object.keys(supplies);
@@ -52,9 +54,22 @@ function bellPortrait(button,bell){
 export function openPavilion(s,start,story,focus){
   const {bells,count,current:b,upcoming}=pavilionModel(s,focus);
   const dialog=document.getElementById('folio'),pages=document.getElementById('pages');
-  document.getElementById('folioKicker').textContent='Prestige · '+count+' of 4 dedicated';
+  document.getElementById('folioKicker').textContent='Prestige · '+(count+Number(!!s.age.results.cStation))+' of '+(s.age.results.lineBell?5:4)+' dedicated';
   document.getElementById('folioTitle').textContent='The bell pavilion';
   pages.replaceChildren();
+  if(s.age.results.lineBell){
+    const summary=s.age.results.cStation;
+    const high=add(pages,'details','ridgeBells');
+    high.open=!!(summary||nextTrip(s)==='cStation')&&!focus;
+    add(high,'summary',null,summary?'✓ High Station · '+(summary.dedication==='freight'?'Common freight':'Public passage'):'Age III · Compare the two stations');
+    compareStation(high,summary?.dedication);
+    if(summary)add(high,'p','bellRule',summary.summary);
+    else{
+      const next=nextTrip(s);
+      const visit=add(high,'button','solid',next?'Continue · '+tripInfo(next).title:'Open the exchange');
+      visit.onclick=()=>{dialog.close();start(next||'exchange')};
+    }
+  }
   const grid=add(pages,'div','bellGallery');
   for(const bell of bells){
     const pick=add(grid,'button','bellTile');
@@ -85,7 +100,18 @@ export function openPavilion(s,start,story,focus){
       add(row,'small',null,job.practice?'Practice only':job.done?'✓ Recorded':s.age.files[job.id]?'In progress':job.id===b.next?'Next use':'Later');
     }
     if(b.next&&chapterReady(s,b.next))link((s.age.files[b.next]?'Resume · ':'Open · ')+next,()=>start(b.next));
-    else if(!b.next)add(panel,'p',null,'All first results recorded. Practice keeps your original sponsor.');
+    else if(!b.next){
+      add(panel,'p',null,'This bell’s assignments are complete. Practice keeps your original sponsor.');
+      const teaching={scouts:'cFitting',guards:'cDesk',parts:'cHandoff'};
+      const target=['cPosts','cTransfer',teaching[b.picked.kind],'cCrossing'][bells.indexOf(b)];
+      const {title}=tripInfo(target);
+      const detail={firstBell:{scouts:'Scout checks +8 points',guards:'Cover on the platform',parts:'Cover at the relay'},
+        ironBell:{scouts:'See the grade ahead',guards:'An escort for the coach',parts:'Greater brake tolerance with a passenger car'},
+        crewBell:{scouts:'A spare cord for the line test',guards:'Relief ready at home',parts:'Borrowed repair help'},
+        lineBell:{scouts:'Take the pump by pass',guards:'Ferry the class',parts:'Borrow a coupling'}};
+      add(panel,'p','bellRule','Age III · '+detail[b.id][b.picked.kind]+' · '+title+'.');
+      if(s.age.results[target]||nextTrip(s)===target)link((s.age.results[target]?'Replay · ':'Open · ')+title,()=>start(target));
+    }
     else add(panel,'p',null,'Next use after more story progress · '+next);
   }else if(b.recorded){
     add(panel,'p',null,'The dedication is recorded, but this save has no sponsor listed. Practice keeps the original record.');

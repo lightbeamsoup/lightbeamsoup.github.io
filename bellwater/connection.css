@@ -1,0 +1,42 @@
+#routeStrip{grid-column:1;color:#1d4a42;margin-top:10px}
+#routeStrip[hidden]{display:none}
+.routeMilestones{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.routeMilestones span{height:5px;border-radius:1px;background:#d7caa2}
+.routeMilestones .past{background:#367769}
+.routeMilestones .present{background:#c66b2b}
+.routeStats{display:flex;flex-wrap:wrap;gap:2px 14px;padding:8px 0 4px;font:600 14px/1.35 system-ui}
+.routeStats span{overflow-wrap:anywhere}
+.routeOptions{display:flex;gap:12px}
+.routeOptions button{min-height:40px;font-size:14px;color:#106457;text-decoration:underline;text-underline-offset:4px}
+.routeOptions button:disabled{color:#7c745e;text-decoration:none}
+#stage.connected #actions{grid-row:1/7}
+#stage.connected #heading{overflow-wrap:anywhere}
+#stage.connected #orders #actions .option{min-width:0;min-height:43px}
+#stage.connected #orders #actions .option span{min-width:0}
+#stage.connected #orders #actions .option small{white-space:pre-line}
+#stage.connected #actions .option:disabled small{color:#543e2e}
+#stage.connected #actions .option:disabled{background:#ded2b5;color:#4e4a3e;opacity:.86}
+#stage.connected #story {overflow-wrap:anywhere}
+.cartOptions{display:grid;gap:6px;margin-block:12px}
+.cartOptions button[aria-pressed=true]{background:#e6f2dd;box-shadow:inset 0 0 0 2px #2d705d}
+.cartOptions button[aria-pressed=true] b:before{content:'✓ '}
+.stationPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-block:12px}
+.stationPairs section{border-radius:9px;border:1px solid #b19d74;overflow:hidden;background:#fffaf0}
+.stationPairs .chosen{background:#eaf6df;border-color:#257254}
+.stationPairs canvas,.stationPrint{display:block;image-rendering:pixelated;width:100%;height:auto}
+.stationPairs :is(p,h3){margin:10px 13px;line-height:1.35}
+.stationPairs p{font:14px/1.4 system-ui}
+.routeJournal summary{font-weight:600;color:#12614f;padding:10px 0;cursor:pointer;border-top:1px solid #bcac85}
+.routeJournal details b{display:block;margin-top:6px}
+.routeJournal details p{margin-top:3px}
+@media(max-width:780px),(max-height:620px){
+  .routeStats,.routeOptions button{font-size:12px}
+  #routeStrip{margin-top:6px}
+  .routeOptions button{min-height:36px}
+}
+@media(max-width:555px){
+  .stationPairs{grid-template-columns:1fr}
+  #stage.connected #place h2{font-size:16px;white-space:normal}
+}
+.ridgeBells{margin:10px 0;border-block:1px solid #b09b71;padding:10px 0}
+.ridgeBells summary{cursor:pointer;color:#155045;font-weight:650;min-height:38px;padding:9px 0}

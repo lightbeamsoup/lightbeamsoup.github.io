@@ -1,16 +1,16 @@
-import {heatChange} from './search-help.js?v=28';
+import {heatChange} from './search-help.js?v=30';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
-import {projects,beneficiary,industryTitle,benefits,phaseOf,projectFor,isBell,melodies,shipmentRate,preview} from './industry.js?v=27';
-import {scouts,odds} from './campaign.js?v=28';
-import {fieldKit,stats} from './guild.js?v=27';
+import {projects,beneficiary,industryTitle,benefits,phaseOf,projectFor,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
+import {scouts,odds} from './campaign.js?v=30';
+import {fieldKit,stats} from './guild.js?v=30';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
 import {count as requests} from './works-yard.js';
 import {showMenu} from './menus.js';
 import {beforeLeaving} from './optional-paths.js?v=28';
-import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=27';
+import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
 
 const keys=Object.keys(supplies);
 export const bellJobs=bell=>projects.flatMap(p=>p.ids).filter(id=>projects[phaseOf(id)].bell===bell);
@@ -65,8 +65,8 @@ const choices={
     shelf:['Open shelf','+2 starting steam each fight, up to 8.','The trials drop sharply at section four (+2 speed).']
   }],
   trial:['The first berth',{
-    ironfall:['Ironfall','First trip to Ironfall free in the exchange.','Age III plan · a repair crew for heavy freight.'],
-    larkspur:['Larkspur','First trip to Larkspur free in the exchange.','Age III plan · a guide for the high pass.']
+    ironfall:['Ironfall','First trip to Ironfall free in the exchange.','Age III · a brace for the stone arches and an inspector for High Station.'],
+    larkspur:['Larkspur','First trip to Larkspur free in the exchange.','Age III · a guide for the high switchback.']
   },'Either agreement saves 2 timber on paid scout shipments. You can still trade with both and serve either town.']
 };
 export function optionalRecord(id,r){
@@ -79,7 +79,7 @@ export function optionalRecord(id,r){
     shift:'Three nights required. Try the lantern market for extra service marks.',
     pass:'Optional tracks change the convoy. Each third bearing supplies a spare.',
     convoy:'Pip can find the watchword on the train even without the atlas.',
-    exchange:'Optional epilogue. Ringing the traveling bell completes Industry.'
+    exchange:'Sign the exchange to open Age III. Industry ends at the traveling bell.'
   })[id]||'';
   switch(id){
     case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays are for practice.';
@@ -99,7 +99,7 @@ function passFinds(found,bearings){
 }
 function bellReview(s,id,choice){
   const jobs=bellJobs(id);
-  const plans={parts:'lend a missing coupling',scouts:'reveal a detour',guards:'move a stranded party'};
+  const plans={parts:'lend a missing coupling',scouts:'send the pump over the pass',guards:'escort the class by ferry'};
   const next=jobs.find(job=>!s.age.results[job]);
   const v=next&&preview(s,next);
   const rows=keys.map(k=>{
@@ -111,12 +111,12 @@ function bellReview(s,id,choice){
       run.stock[k]++;
       const end=timetableCount(run);
       stack=(start===end?'No new timetable with this kit.':start+' → '+end+' possible timetables.')+
-        ' Age III plan · '+plans[k]+'.';
+        ' Age III · '+plans[k]+'.';
     }
     return [k,beneficiary(id,k)[0]+' · +1 '+k.slice(0,-1),list.join('\n'),stack];
   });
   return {title:industryTitle(id),rows,choice,command:'ring',note:'Choose one sponsor for '+melodies[id][2]+'. The bonus stacks with a pattern up to 2 per supply. Completed jobs only change in practice.'+
-    (id==='lineBell'?' Ringing completes Industry. The exchange is optional.':'')};
+    (id==='lineBell'?' Ringing completes Industry. Sign the exchange next to open Age III.':'')};
 }
 
 function firstChoices(s,id,state,cmd){
@@ -159,7 +159,7 @@ export function decisionPreview(s,{id,state},cmd){
     return {title:'The first exchange',choice:cmd,command:cmd,rows:[[cmd,outcome(state),
       'Ironfall '+a+' · Larkspur '+b+' · Bellwater '+state.local.length,
       'Three promises to one town open its workshop. Two each open a shared office. Otherwise the service runs at harvest.']],
-      note:'Signing keeps these replies and local journeys. Close to try another timetable with the same supplies for free. Age III plan · '+agreementPlan(outcome(state))};
+      note:'Signing keeps these replies and local journeys. Close to try another timetable with the same supplies for free. Age III · '+agreementPlan(outcome(state))};
   }
   if(id==='yard'&&cmd==='finish'){
     const n=requests(state);

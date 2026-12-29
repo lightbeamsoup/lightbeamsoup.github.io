@@ -1,5 +1,5 @@
 // Reedbank seen from the river. A sketch for the dispatch experiment.
-function paintBridge(canvas,{line=null,storm=false,order=0}={}){
+export function paintBridge(canvas,{line=null,storm=false,order=0}={}){
   canvas.width=480;
   canvas.height=96;
   const g=canvas.getContext('2d'),{round,sqrt,sin}=Math;

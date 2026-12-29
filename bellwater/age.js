@@ -1,30 +1,34 @@
+import {connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=30';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=30';
+import {riverLayers} from './connection-art.js?v=30';
+import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js';
-import {music,chime} from './music.js';
-import {townMusic,memoryMusic} from './score.js';
-import {waterfront,bellCount,firstCar} from './waterfront.js?v=27';
+import {music,chime} from './music.js?v=30';
+import {townMusic,memoryMusic} from './score.js?v=30';
+import {waterfront,bellCount,firstCar} from './waterfront.js?v=30';
 import {chapterChoice} from './decisions.js?v=29';
-import {openPavilion} from './pavilion.js?v=29';
-import {recordChronicle} from './chronicle.js?v=28';
-import {celebrate} from './chronicle-ui.js?v=28';
+import {openPavilion} from './pavilion.js?v=30';
+import {recordChronicle} from './chronicle.js?v=30';
+import {celebrate} from './chronicle-ui.js?v=30';
 import {festivalLine} from './settlement.js?v=27';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {offerForecast} from './forecast.js?v=29';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=29';
+import {offerForecast} from './forecast.js?v=30';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=30';
 import {paintIndustry} from './industry-art.js?v=27';
-import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=26';
-import {daybook} from './daybook.js?v=28';
-import {campaignStep} from './guidance.js?v=29';
-import {guildBoard} from './board-ui.js?v=29';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=28';
-import {titles,openEpisode,play,available} from './chapters.js?v=29';
-import {gearGuide} from './gear-guide.js?v=27';
+import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=30';
+import {daybook} from './daybook.js?v=30';
+import {campaignStep} from './guidance.js?v=30';
+import {guildBoard} from './board-ui.js?v=30';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=30';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=30';
+import {gearGuide} from './gear-guide.js?v=30';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
-import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=27';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=29';
-import {jobs} from './assignments.js?v=27';
+import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=30';
+import {jobs} from './assignments.js?v=30';
 import {makeTown} from './town.js?v=27';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
@@ -96,12 +100,13 @@ function pin(x,y,title,action){
   b.onclick=action;$('markers').append(b);return b;
 }
 function stores(){
-  const pledges=projects.filter(p=>s.age.results[p.bell]).length;
-  const ready=isBell(nextOrder(s));
+  const pledges=projects.filter(p=>s.age.results[p.bell]).length+Number(!!s.age.results.cStation);
+  const total=s.age.results.lineBell?5:4;
+  const ready=isBell(nextOrder(s))||nextTrip(s)==='cStation';
   const pavilion=$('prestige');
   pavilion.classList.toggle('ready',ready);
-  pavilion.querySelector('small').textContent=s.car?pledges+'/4':'';
-  pavilion.title='Bells · Prestige · '+pledges+' of 4 dedications'+(ready?' · Ready to ring':'');
+  pavilion.querySelector('small').textContent=s.car?pledges+'/'+total:'';
+  pavilion.title='Bells · Prestige · '+pledges+' of '+total+' dedications'+(ready?' · Ready to ring':'');
   pavilion.setAttribute('aria-label',pavilion.title);
   const {stock,active}=resourceLedger(s);
   $('stores').innerHTML=stock.map(({id,count,delta})=>{
@@ -138,6 +143,15 @@ function project(){
   }else if(s.age.notice){
     const id=s.age.notice,report=r[id],gift=newlyFound(id);
     const copied=Object.keys(relics).find(k=>blueprint(k)===id);
+    if(report&&connected(id)){
+      const {name,n,total}=tripInfo(id),next=nextTrip(s);
+      describe('Age III · '+name+(n===total?' · ✓ Complete':''),titles[id],report.summary,
+        next?'Up next · '+titles[next]:'The pressure trace shows an answer from above the last stop. The bell rings once more.');
+      button('continue',next?'Return to the quay':'See Bellwater','The report is in your journal.','bell');
+      if(next)launch(next,titles[next],tripInfo(next).goal,'train','pick');
+      if(n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
+      return;
+    }
     if(report&&copied){
       const g=gearGuide(s,copied);
       describe('Workshop · Pattern learned',g.pattern,
@@ -310,13 +324,24 @@ function project(){
       launch(order,'Begin Age II · Industry','Choose a dedication and keep your town.','bell');
       button('equipment','Review equipment','','forge','pick');
     }else if(ageComplete(s)){
-      const partner=r.trial.link==='ironfall'?'Ironfall':'Larkspur';
-      describe('Age II complete · Industry','The high line opens',
-        partner+' is your first partner. '+(r.exchange?r.exchange.office+' will serve the valley.':'Try the first exchange before the next age.'),
-        'The station clock is running. From up here, the river threads every drawing in Nia’s atlas.');
-      if(!r.exchange)launch('exchange','Run the first exchange','Optional · Balance four requests from each town.','train');
-      else button('visit','Visit the new works','See the town your guild built.','eye');
-      button('legacyBook','What carries into Age III','Review the line and your promises.','bell','pick');
+      const next=nextTrip(s);
+      if(!r.exchange){
+        describe('Age II complete · Industry','Letters from two towns',
+          'Industry is complete. To open the regional line, settle the exchange with Ironfall and Larkspur. Your original berth stays in force.',
+          'Ren’s school needs a train. A second letter has no return address.');
+        launch('exchange','Sign the first exchange','Begin the handover to Age III. Survey each offer before signing.','train');
+      }else if(next){
+        const {name,project,n,total,goal}=tripInfo(next);
+        describe('Age III · Connection · '+(project+1)+' / 5',name,goal,
+          connectionSummary(s)||'Ren’s school needs a train. Brin has sent a sealed metal strip.');
+        launch(next,(connectionStarted(s)?'':'Begin Age III · ')+titles[next],'Outing '+n+' of '+total+' · '+r.exchange.office,'train');
+      }else{
+        describe('Age III complete · Connection','The last watch comes home',r.cStation.summary,
+          '“Who tells the last watch it’s safe to come home?” Nia turns the page. “I do.”');
+        button('visit','Visit the quay','Your station now runs without you.','eye');
+        button('stationBook','High Station','Compare both station designs and the signed service.','bell','pick');
+      }
+      button('legacyBook','Your regional line','First car, bell sponsors and promises.','bell','pick');
     }else if(isBell(order)){
       const m=melodies[order];
       describe('Industry · Project complete',m[1],m[3],
@@ -432,6 +457,10 @@ function tickClock(){
 }
 function start(id,extra){
   if(!available(s,id))return;
+  if(connected(id)&&!s.age.files[id]&&extra===undefined){
+    const town=s;
+    if(pack(s,id,cart=>{if(s===town&&!s.age.files[id])start(id,cart)},()=>locker(s,start,save,id)))return;
+  }
   if(isAssignment(id)&&!s.age.files[id]&&extra===undefined){
     dispatch(s,id,start,save);return;
   }
@@ -462,6 +491,13 @@ function showScene(){
   for(const a of v.actions){
     const b=button('step-'+a.id,a.label,a.detail||'',a.primary?'next':'glint',a.primary?'primary':'pick');
     b.disabled=!!a.disabled;
+    if(connected(id)&&a.confirm){
+      const file=current;
+      b.setAttribute('aria-haspopup','dialog');
+      const mark=document.createElement('small');
+      mark.textContent='Review order';b.querySelector('span').append(mark);
+      b.onclick=()=>confirmOrder(file,a,()=>{if(current===file)act('step-'+a.id)});
+    }
   }
   for(const a of v.spots||[]){
     const b=document.createElement('button');
@@ -485,14 +521,18 @@ function show(){
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
-  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?'Bellwater Quay':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
-  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · The riverfront':ageComplete(s)?'Age II complete':s.age.results.firstBell?'Age II · Industry':s.car?'Age I complete':'Age I · Rediscovery';
+  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?'Bellwater Quay':s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
+  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · The riverfront':connectionStarted(s)?'Age III · Connection':ageComplete(s)?'Age II complete':s.age.results.firstBell?'Age II · Industry':s.car?'Age I complete':'Age I · Rediscovery';
   $('hall').setAttribute('aria-label',inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bellCount(s)+' of three bells restored.');
   $('markers').replaceChildren();$('actions').replaceChildren();
   stores();
   if(visiting)visit();
   else if(current)showScene();
   else project();
+  routeStrip(s,visiting?null:current,scene,restart=>{
+    const next=undoTrip(s,current,restart);
+    if(next){current=next;save();show();$('orders').scrollTop=0}
+  });
   if(!visiting)offerForecast(s,current,$('actions'));
   if(!visiting)offerDecision(s,current,$('actions'));
   $('actions').classList.toggle('compact',$('actions').childElementCount>=3);
@@ -511,6 +551,7 @@ function act(id,focus=null){
     if(play(s,current,id.slice(5))){
       if(!s.age.active)current=null;
       save();show();
+      if(connected(current?.id))$('orders').scrollTop=0;
     }
     return;
   }
@@ -520,7 +561,8 @@ function act(id,focus=null){
     locker(s,start,save,null,focus);
     return;
   }
-  if(id==='legacyBook'){info('Age III · Connection',inheritance(s).join('\n\n')+'\n\n'+'Connection is planned. Your saved town stays open for visits, assignments and practice.',[]);return}
+  if(id==='stationBook'){openPavilion(s,start,()=>act('book'));return}
+  if(id==='legacyBook'){info('Age III · Connection',[connectionSummary(s),...inheritance(s)].filter(Boolean).join('\n\n'),[]);return}
   if(id==='training'){guild(s,start,save);return}
   if(id==='book'){chapters(s,start,returnToTown);return}
   if(id==='fresh'){switchTown();return}
@@ -575,7 +617,7 @@ function journal(page='overview'){
   const quick=Object.keys(jobs).find(id=>!s.age.results[id]&&available(s,id));
   const kit=outfit(s);
   const step=campaignStep(s);
-  const brief=step?'Main story · '+step.title+' — '+step.line:'✓ Ages I & II complete · The high line is open.';
+  const brief=step?'Main story · '+step.title+' — '+step.line:s.age.results.cStation?'✓ Age III complete · High Station is open.':'✓ Industry complete · Sign the exchange to open Connection.';
   $('log').innerHTML='<p class="nextjob">'+brief+'</p>'+
     entry('The restoration · '+bellCount(s)+' / 3 bells','1 · '+stage1+'\n2 · '+stage2+'\n3 · '+stage3)+
     entry('Field equipment',[
@@ -592,6 +634,7 @@ function journal(page='overview'){
     const h=document.createElement('h3'),p=document.createElement('p');
     h.textContent=heading;p.textContent=content;block.append(h,p);$('log').append(block);
   }
+  routeJournal($('log'),s,()=>{$('journal').close();act(s.age.results.cStation?'stationBook':'book')});
   if(quick){
     const b=document.createElement('button');
     b.className='solid';b.textContent='Optional · '+(s.age.files[quick]?'Resume · ':'')+jobs[quick].job+' · '+jobs[quick].prize;
@@ -619,7 +662,7 @@ function journal(page='overview'){
   }
   const dialog=$('journal');
   $('guide').textContent=page==='quay'?'Waterfront guide':page==='stores'?'Production & consumption':
-    s.car?'Age II · Industry':'Age I · The three bells';
+    connectionStarted(s)?'Age III · Connection':s.car?'Age II · Industry':'Age I · The three bells';
   for(const button of $('journalNav').children){
     const active=button.dataset.journal===page;
     button.setAttribute('aria-pressed',String(active));
@@ -669,6 +712,12 @@ function draw(now){
   if(current&&!visiting){
     const c=$('hall').getContext('2d');c.save();
     try{current.module.paint($('hall'),current.state,current.ctx,t)}finally{c.restore()}
+  }else if(!visiting&&s.age.notice==='cStation'){
+    if(lastPainting!==s.age.results.cStation){
+      paintStation($('hall'),s.age.results.cStation.dedication==='freight',true);
+      lastPainting=s.age.results.cStation;
+    }
+    return;
   }else if(!visiting&&storyStop(s.age.notice)&&s.age.results[s.age.notice]){
     if(lastPainting!==s.age.results[s.age.notice]){
       paintIndustry($('hall'),s.age.notice,s);
@@ -677,7 +726,10 @@ function draw(now){
     return;
   }else if(!visiting&&investigating()){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
-  }else town(visiting?{...s,visit:true,festival}:s,t,light);
+  }else{
+    town(visiting?{...s,visit:true,festival}:s,t,light);
+    if(s.age.results.cJunction)riverLayers($('hall'),history(s),['night','dusk'].includes(light.phase),t);
+  }
   lastPainting=null;
 }
 let lastPainting=null;
@@ -686,7 +738,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function sync(){
-  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery'))$('folio').close();
+  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery,[data-depart]'))$('folio').close();
   s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();

@@ -1,4 +1,4 @@
-import {titles,preferences} from './score.js';
+import {titles,preferences} from './score.js?v=30';
 
 // Only the on/off switch and level persist. Both belong to this device,
 // independently of game slots, cloud revisions, and campaign backups.

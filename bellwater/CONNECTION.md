@@ -1,6 +1,50 @@
 # Bellwater · Age III — Connection
 
-**Design proposal for the third age** · Ages I and II are playable. The opening history below comes from the game. All new events, abilities, commitments, timings and costs are proposals for playtesting. No existing decision needs to be replayed.
+**Playable through High Station** · Begin after Industry’s traveling bell and first exchange. This section records what the saved game does today. The numbered design studies below keep the broader proposals and their original balance targets for comparison. When a study differs from this section, use the shipped behavior here.
+
+## The campaign in this build
+
+| Project | Outings | What the player does | What changes later |
+|---|---:|---|---|
+| Two Letters, One Train | 3 | Open Ren’s and Brin’s letters, inspect the broken coupling, schedule the class, pump and iron within four bells and test the two stops. | A market landing provides shelter. A workshop spur brings the jig closer. Spare orders can reveal a detour or help the fitters. |
+| The Long Road | 4 | Shore the arches or find a dry bypass, brake down three slopes, read the hottest mark and negotiate the dusk berth. Ride the other carrier. | Freight on the train gives the school a launch. Passengers on the train leave the freight to a barge. The other service comes back in the flood. Neither contract closes the region. |
+| The Voices Between | 4 | Follow the marks on a letter, teach the answering knots, inspect the viaduct, protect both banks and account for six travelers. | The first report keeps a real pair of orders, who proposed them and what changed. Decide whether Eira comes home or keeps watch with relief. Record the state of the lift separately. |
+| A Guild Beyond Home | 5 | Open a borrowed desk, compare a rescue decision, fit a receiver or use a runner, let the teacher leave and hand over the seal. | A named captain and deputy hold one authorization. The lesson, consent, alternate path, route proof and family memory follow them up the hill. Local staff keep an untrained guild viable. |
+| The High Station | 5 | Move the pressure vessel, rehearse a flood, pair refuge and trolley orders during a storm, count twelve pupils and relieve the final operator. Rehearse two regular services. | Public passage protects one passenger place. Common freight preserves one compatible cargo handoff. Arrange a fallback for the other need, then confirm the dedication. The outcome, station portrait and return story are permanent. |
+
+### What counts as help
+
+- The first train, partner berth, drive, cliff route and four sponsors remain separate records. Ironfall can brace the arches and check the vessel. Larkspur can show the fork. A freight wagon and Foundry cover the same extra brake tolerance. A second source cannot add it again.
+- An Ironfall workshop starts the brake cold. Larkspur supplies a spur escort. A shared office gives one more bell to reach the lift. A seasonal contract lets one partner train first. The national contract and the original train can differ.
+- Equipment never gates a story. Compare the actual gains and losses in Gear or at the six relevant departures. For example, switching from the satchel to the coat gives two platform integrity in exchange for scout odds and foresight. A gauge or Pressure dials shorten a stop at the spring once. At the head count, Pass books can check all six tickets or Rescue clips can put a relief runner on the line.
+- Use daylight for inspections or keep it as braces. An unsuccessful delegated check still allows a personal lead. Give either order, ask the captain to fill the other one, or review both before resolving. Enemy forecasts, the name, the state of the drum and the ally’s one call matter separately. The harder storm is voluntary and pays the same.
+- On the last climb, the refuge needs a warning, a reply and warmth. The trolley needs a stopped axle and a brake test. A runner, hand line or quiet buoy can answer. The public hut is safe when the stove goes cold. Hold at the turnout, warm the cabin and try again. Nothing advances on a real-time clock.
+
+### Current costs and checks
+
+The following tuning is provisional. One cart goes on each of five departures. It can carry the free household load, prepared equipment or nothing. The preview shows actual stocks before and after. A paid order must leave at least 3 flour, 2 timber or 2 ore in each store it uses. No order runs production or requires waiting for a new day.
+
+| Outing | Workshop order | Free alternative |
+|---|---|---|
+| One place to change | 6 timber for a walkway | Bring the reading chest and match planks to the supports. |
+| Bring the class back up | 6 ore for a jig | Carry the practice axle and use the fixed jig. |
+| The wrong delivery | 4 flour for the meal | Carry the register and bake along the way. |
+| One pair of posts | 2 timber for a fixed pair | Bring the bench and borrow a frame, or choose a runner. |
+| The third cut | 5 flour, 8 timber and 6 ore for one quiet order with no heat loss | Carry the trunks, then use the public stove, runner or hand line. A family without a return cart can tag luggage or walk home. |
+
+**Measured in tests** · An equipped town with zero stores finished with the classroom launch. A town using the basic kit and all five paid loads spent 9 flour, 16 timber and 12 ore, leaving exactly the reserves. Both timelines reached both dedications in the rules tests. Browser journeys covered both contracts and canceled a final review before signing. These runs establish solvability and save behavior. They give no estimate of first-time human play length.
+
+**Stress cases** · The brake trial sweep covers 2,304 variations. With no prior bell advantage, stops or ally, both captain policies got all 432 tested loadouts through the two posts in normal rain. On the harder setting, Protect succeeded with 430 and Rescue with 397. Those figures describe deterministic equipment combinations, not win probabilities. The optional challenge allows withdrawal, retries and manual intervention. The separate design scripts also exercise hypothetical future rules. Their flight results are projections.
+
+## Remaining gaps in priority order
+
+1. **Pacing and balance** · Time first visits across both contracts and the hardest patrols. The 10–12 hour Connection target is unmeasured. These 21 outings are compact. Check whether the instructions give away too much, whether the free household loads dominate preparation, and whether experienced crews still need to adapt. Avoid adding timers to fill the budget.
+2. **Regional life and delegation** · Local responses and chapter authority currently change authored outings. Autonomous council bargaining, multiple chapters, recurring regional shipping policies and unattended resolution of a new rescue remain proposals. Existing daily, weekly, atlas and Wisp work continues with the valley’s established pool. There is no third set of repeatable jobs.
+3. **Exploration and technology** · The brass threshold yields a rubbing. Its tunnel has no separate expedition yet. The knot board, operator and proven line are regional records. They do not add a universal pattern slot or a general invention tree. Route decisions use orders and marked locations. Freehand route drawing remains a study.
+4. **People and presentation** · Captain handover and the family memory are in the campaign. A full generational roster, six separate family illustrations and every proposed variation of the settlements remain open. Several outings share a location with different props and lighting. Physical iPad and folding phone testing is still needed.
+5. **Later ages** · The first regular service demonstrates the fifth bell. The two Ascension openings, relief flights, weather engine and Wonders are plans. Check that both dedications preserve a playable fallback when those campaigns arrive.
+
+## Original design and longer-term studies
 
 > Nia has drawn the new timetable in ink. A boat passes under the viaduct with the multiplication tables painted on its roof. Behind it comes a second hull carrying a row of little desks.
 >
@@ -14,7 +58,7 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 [The regional world](#1-the-regional-world) · [Transport](#2-transport-and-logistics) · [Expeditions](#3-expeditions-and-combat) · [People](#4-guild-chapters-and-families) · [Inventions](#5-technology-and-equipment) · [Campaign](#6-campaign-and-progression) · [Visit](#7-visiting-bellwater-in-connection) · [Development](#8-content-and-development-roadmap)
 
-**Design focus · Dispatch** · [Play through the crossing on paper](#four-bells-at-reedbank) · [Check the cost](#what-the-town-can-afford) · [Hand off a route](#what-the-captain-may-decide) · [Follow it through five ages](#one-service-through-five-ages). The standalone trial uses four sample towns. Drawing a route, council negotiations, training and later ages are still proposals.
+**Design focus · Dispatch** · [Play through the crossing on paper](#four-bells-at-reedbank) · [Check the cost](#what-the-town-can-afford) · [Hand off a route](#what-the-captain-may-decide) · [Follow it through five ages](#one-service-through-five-ages). The standalone trial uses four sample towns. The campaign now includes orders and a training handoff. Freehand routes, wider council negotiations and later ages remain proposals.
 
 **Design focus · Expeditions** · [Answer the far bank](#the-reply-from-the-far-bank) · [Try the same storm twice](#the-captains-trial) · [Bring the decision home](#after-the-head-count). A second, independent trial lets you lead the search and command either post. It uses a sample guild and leaves campaign saves alone.
 
@@ -741,7 +785,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 The two standalone trials cover the crossing and diversion at Reedbank, then the approach and rescue above the viaduct. Separate checks compare a proposed teaching correction and a signaling choice. Run `node design/check-campaign.mjs` from Bellwater for the production sweep, bookings, diversion permissions and paired relief flights. It checks the numbers above. It does not play the story, simulate the full storm or measure player time.
 
-**Next playable test** · Connect only the first rescue receipt, Jo’s supervised lesson, a changed school run and a single High Station interruption. Let the player ride with Mara while Jo signs the return. Then replay the same interruption with the other commercial contract, an empty store and no approved detour. Can the player tell why Jo acted, what is still theirs to do and what changed at home? Measure the manual and delegated paths before authoring the second host, more equipment or any flying scenes. Also check the following.
+**Original test proposal** · Connect the first rescue receipt, a supervised lesson, a changed school run and a single High Station interruption. Let the player ride with Mara while Jo signs the return. Then replay the same interruption with the other commercial contract, an empty store and no approved detour. Can the player tell why Jo acted, what is still theirs to do and what changed at home? Measure the manual and delegated paths before authoring the second host, more equipment or any flying scenes. Also check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?

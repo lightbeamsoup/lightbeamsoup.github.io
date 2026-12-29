@@ -110,7 +110,7 @@ test('One quick trip can cover two requests. Extra dailies defer to pending week
   b.week.done=[];
   assert.equal(row(s,'weekly').kind,'repeat');
 });
-test('A new age opens a distinct atlas visit. The optional exchange never blocks completion',()=>{
+test('A new age opens a distinct atlas visit. A single handover opens Connection after Industry',()=>{
   const s=town({wheel:'oak',orin:true,ending:'keeper',machine:'saw',landing:'mill',taught:true,second:true,tunnel:true,leader:'self',power:true,third:true});
   const a=locations(s).find(r=>r.known);
   s.atlas.log[a.id]={choice:0};
@@ -119,9 +119,10 @@ test('A new age opens a distinct atlas visit. The optional exchange never blocks
   assert.equal(storyAction(s).id,'episode-firstBell');
   assert.equal(row(s,'at-site-'+a.again).kind,'new');
   for(const id of route)if(id!=='exchange')s.age.results[id]={};
-  assert.equal(campaignStep(s),null);
-  assert.equal(row(s,'episode-exchange').kind,'new');
+  assert.equal(campaignStep(s).id,'episode-exchange');
+  assert.equal(row(s,'episode-exchange'),undefined);
   assert.match(storyAction(s).title,/complete/);
   s.age.results.exchange={};
+  assert.equal(campaignStep(s).id,'episode-cPostbag');
   assert.equal(row(s,'episode-exchange'),undefined);
 });

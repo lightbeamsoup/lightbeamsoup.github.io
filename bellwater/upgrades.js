@@ -1,23 +1,23 @@
-import {localSource} from './search-help.js?v=28';
+import {localSource} from './search-help.js?v=30';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=27';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=28';
-import {episodes,available as chapterAvailable} from './chapters.js?v=29';
-import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=27';
-import {elapse} from './campaign.js?v=28';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=27';
-import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=27';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=30';
+import {episodes,available as chapterAvailable} from './chapters.js?v=30';
+import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=30';
+import {elapse} from './campaign.js?v=30';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=30';
+import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=30';
 import {standards,outfit,relics} from './equipment.js';
-import {roster,members} from './guild.js?v=27';
+import {roster,members} from './guild.js?v=30';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=28';
 import {lunchCost,mealPrice,room} from './settlement.js?v=27';
-import {permanent} from './permanent.js?v=29';
+import {permanent} from './permanent.js?v=30';
 
-export {standardEffect} from './gear-guide.js?v=27';
+export {standardEffect} from './gear-guide.js?v=30';
 export const skillEffect={
   arc:'Strikes deal 1 more damage.',mend:'Rest restores up to 3 stamina instead of 2.',
   hook:'Hauling costs no stamina.',guard:'Take 1 less damage from each blow.',

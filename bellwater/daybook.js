@@ -1,10 +1,10 @@
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=28';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=26';
+import {prepareBoard} from './board.js?v=30';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=30';
 import {makeTown} from './town.js?v=27';
-import {sketchbook} from './sketchbook.js?v=26';
+import {sketchbook} from './sketchbook.js?v=30';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);

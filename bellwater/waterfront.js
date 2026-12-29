@@ -2,7 +2,7 @@ import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
 import {residents} from './borough.js?v=27';
 import {familyView} from './family.js?v=25';
 import {festivalLine,neighbors} from './settlement.js?v=27';
-import {stationLife,inheritance,projects} from './industry.js?v=27';
+import {stationLife,inheritance,projects} from './industry.js?v=30';
 
 export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
 export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
@@ -89,5 +89,11 @@ export function waterfront(s,light,festival=false){
     dusk:'The last sunlight comes all the way through the arch and touches the mill steps.',
     night:'Nia finds a second moon under the arch. The river takes a bite out of it.'
   }[light.phase]);
+  const projectsDone=[r.cJunction,r.cRide,r.cCount,r.cSignature,r.cStation];
+  const step=projectsDone.filter(Boolean).length;
+  if(step){
+    const [x,y,label]=[[53,119,'The junction clock'],[151,94,'The other boat'],[149,30,'The answering line'],[36,13,'Chapter pennant'],[242,140,'The first ordinary return']][step-1];
+    stop('regional',x,y,label,'regional-'+step,projectsDone[step-1].summary);
+  }
   return map;
 }

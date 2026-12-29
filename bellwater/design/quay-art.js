@@ -159,6 +159,7 @@ function chapter(b,school){
     box(30+j,y,1,11-cut,ink);box(30+j,y+1,1,9-cut,'#b73055');box(30+j,y+1,1,1,gold);
   }
   disc(37,12,3,gold);box(36,10,2,4,ivory);line(35,13,39,13,ivory);
+  if(school===null)return;
   const x=school?44:267,y=school?79:80;
   box(x-15,y-9,31,16,ink);box(x-14,y-8,29,14,timber);box(x-13,y-7,27,12,'#123947');
   box(x-14,y-8,29,1,gold);box(x-14,y+5,29,1,wood);
@@ -216,13 +217,27 @@ export function paintQuay(canvas,{stage=5,freight=true,school=true,dusk=false,ma
     board:{built:{road:'public',launch:'tug',watch:'readers',garden:'flax'}}
   };
   makeTown(canvas)(sample,0,{minutes:dusk?1110:820,phase:dusk?'dusk':'afternoon',season:'spring',weather:'sun'});
+  decorateQuay(canvas,{stage,freight,school,dusk,market,common});
+}
+// The game paints its own restored town first. The study above supplies
+// illustrative history only when explicitly called by the offline prototype.
+export function decorateQuay(canvas,{stage,freight,school,dusk,market,common},seconds=0){
   const b=brushes(canvas);
   if(stage>=1){
     timetable(b,market);
     buoy(b,121,130,'#ff6a3e');buoy(b,211,132,'#35cfba');
   }
-  if(stage>=2)newHull(b,freight,dusk);
-  if(stage>=3)relay(b);
+  if(stage>=2){
+    b.c.save();
+    b.c.translate(0,Math.round(Math.sin(seconds*2)));
+    newHull(b,freight,dusk);
+    b.c.restore();
+  }
+  if(stage>=3){
+    relay(b);
+    const x=[135,149,177][Math.floor(seconds*2)%3];
+    b.glow(x,25+Math.round(10*Math.sin((x-117)/81*Math.PI)),9,'#fffaa6aa');
+  }
   if(stage>=4)chapter(b,school);
   if(stage>=5)firstService(b,common);
 }

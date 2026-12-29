@@ -1,6 +1,6 @@
 // Art belongs to the existing field-note IDs. No images, editions or
 // browsing state are stored in a checkpoint.
-import {pages,pageIndex} from './almanac.js?v=26';
+import {pages,pageIndex} from './almanac.js?v=30';
 import {showMenu} from './menus.js';
 
 const studies=[

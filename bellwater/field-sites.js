@@ -1,8 +1,8 @@
-import {localSource} from './search-help.js?v=28';
+import {localSource} from './search-help.js?v=30';
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
 import {deviceTools} from './research.js?v=28';
-import {jobsText} from './company.js?v=27';
+import {jobsText} from './company.js?v=30';
 import {locations} from './atlas.js?v=28';
 
 export const work={

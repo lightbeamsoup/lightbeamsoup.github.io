@@ -1,9 +1,9 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
 // A courier can always drive the wardens away or spend a turn taking cover.
-import {brushes,ink,ivory,gold,mint,wood,shadow} from './craft-art.js';
-import {members} from './guild.js?v=27';
+import {drawBank} from './crossing-art.js?v=30';
+import {members} from './guild.js?v=30';
 import {newlyFound} from './equipment.js';
-import {patternBenefit} from './gear-guide.js?v=27';
+import {patternBenefit} from './gear-guide.js?v=30';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',
@@ -63,6 +63,10 @@ export const jobs={
     gift:'A retired courier pins her seal to Pip’s cloak. Now even the archive doors will open.'
   }
 };
+// Extra patrols live on open, off-objective squares. Normal crossings,
+// including resumed trips, never read these positions or the night bell.
+const watch={jobMara:[15,18],jobOrin:[18,13],jobTess:[16,12],jobPip:[18,12]};
+const cargo={jobMara:'float',jobOrin:'lamp',jobTess:'duck',jobPip:'letter'};
 const dirs=[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]];
 const dist=(a,b)=>Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7));
 const point=i=>[36+52*(i%7),30+40*Math.floor(i/7)];
@@ -80,12 +84,15 @@ function enter(s){
     if(s.grid[i]==='*')s.goals.push(i);
     if(s.grid[i]==='W')s.enemies.push(i);
   }
+  if(s.night)s.enemies.push(watch[s.id][s.round]);
   s.heal=s.grid.indexOf('+');s.health=5;s.cd=0;s.turn=0;s.stage='travel';s.pinned=[];
   s.text=map[1];s.collected=s.round?jobs[s.id].maps[0].join('').split('*').length-1:0;
 }
 export function threats(s,at=s.at){
   return s.enemies.filter(i=>!s.pinned.includes(i)&&dist(i,at)===1);
 }
+const heavy=s=>s.night&&s.turn%3===2;
+const risk=(s,i)=>!s.goals.length&&s.grid[i]==='E'?0:threats(s,i).length*(heavy(s)?2:1);
 function targets(s){
   const sorted=s.enemies.slice().sort((a,b)=>dist(a,s.at)-dist(b,s.at));
   const h=jobs[s.id].hero;
@@ -125,7 +132,7 @@ function turn(s,command){
     s.stage=s.round===1?'return':'camp';return;
   }
   const hit=threats(s);
-  if(command!=='guard')s.health=Math.max(0,s.health-hit.length);
+  if(command!=='guard')s.health=Math.max(0,s.health-hit.length*(heavy(s)?2:1));
   if(!s.health){s.stage='lost';return}
   if(command==='guard')s.text='You take cover. The wardens can’t touch you here.';
   if(s.turn%2===0){
@@ -148,31 +155,47 @@ function view(s){
   const skill=s.legacy?'A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect:
     j.talent+' · '+j.range+'. Clear the nearest target (×). Others in range (II) miss this turn and the next. Walk '+recharge(s)+' steps to recharge. Cover blocks all hits. It only recharges your skill when no step is open.';
   const v={place:map[0],title:j.job,kicker:who+' · Guild work',quote:s.text||j.ask,body:'',
-    hint:'Tap a lit neighbor to move. Collect the gold stars and leave at the flag. The green cross restores up to three hearts. Red wardens hit adjacent squares after your action, then advance on alternate turns. Red numbers show incoming damage.\n\n'+skill+'\n\nYou can leave wardens behind. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
+    hint:'Tap a lit neighbor to move. Collect the gold markers and leave at the flag. The green cross restores up to three hearts. Red wardens hit adjacent squares after your action, then advance on alternate turns. Red numbers show incoming damage.\n\n'+skill+'\n\nYou can leave wardens behind. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
+  if(s.stage==='night'){
+    v.kicker='Optional · Night watch';
+    v.body='One extra warden on each bank. Every third order, each active warden hits adjacent squares for 2.';
+    v.quote='Same reward. Take cover on a bell or move to a safe square. A rescue lets you switch back to daylight.';
+    v.actions=[btn('patrol','Take the night watch',true,'Finish both banks under the bells.'),btn('back','Back to the crossing')];
+    return v;
+  }
   if(s.stage==='offer'){
     v.body='Two short crossings with '+who+'. Earn the '+j.prize.toLowerCase()+' and 3 XP. '+j.perk+'.';
-    v.actions=[btn('accept','Go with '+who,true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
+    v.actions=[btn('accept','Go with '+who,true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];
+    if(!s.legacy)v.actions.push(btn('night','Preview night watch',false,'Harder patrol · Same prize and XP'));
+    return v;
   }
   if(s.stage==='camp'){
     v.body='The first crossing is safe. How will you handle the extra patrol on the way back?';
-    v.quote='A kettle of tea and a quiet stretch on the bank. There’s still daylight.';
+    v.quote=s.night?'A kettle of tea. Across the water, another bell begins to toll.':'A kettle of tea and a quiet stretch on the bank. There’s still daylight.';
     v.actions=[btn('ambush','Scout ahead',true,'Disable a warden on the second bank.'),btn('armor','Reinforce the boat',false,'Start with 3 extra hearts.')];return v;
   }
   if(s.stage==='lost'){
     v.body='The crew pulled you back to shore. Stay beside a warden only when you can guard or use a skill.';
-    v.actions=[btn('retry','Try this crossing again',true)];return v;
+    v.actions=[btn('retry','Try this crossing again',true)];
+    if(s.night)v.actions.push(btn('daybreak','Return to daylight',false,'Easier patrol now. Keep this bank and camp.'));
+    return v;
   }
   if(s.stage==='return'){
+    if(s.night)v.kicker=who+' · Night watch complete';
     v.body=j.gift;v.quote=j.prize+' · '+j.perk+'.';
     v.actions=[btn('finish','Take it home',true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
   }
-  v.kicker=who+' · Bank '+(s.round+1)+' of 2';
-  v.title=s.goals.length?'Find '+s.goals.length+' gold star'+(s.goals.length===1?'':'s'):'Reach the green flag';
-  v.body='Tap a lit neighbor. '+(s.enemies.length?'Red wardens hit adjacent cells. '+(s.turn%2===0?'They move next.':'They hold position.'):'The path is clear.');
+  v.kicker=who+' · Bank '+(s.round+1)+' of 2'+(s.night?' · Night watch':'');
+  v.title=s.goals.length?'Find '+s.goals.length+' '+cargo[s.id]+(s.goals.length===1?'':'s'):'Reach the green flag';
+  const life=s.health+'/'+(s.camp==='armor'?8:5)+' hearts';
+  const next=s.turn%2===0?'Wardens advance.':'Wardens hold.';
+  const bell=heavy(s)?'Bell now · 2 per hit.':'Bell in '+(3-s.turn%3)+' orders.';
+  v.body=life+' · Tap a lit tile.\n'+(s.enemies.length?next+' '+(s.night?bell:'Each adjacent warden hits for 1.'):'The path is clear.');
+  if(s.night)v.hint='Night watch · One extra warden. On every third order the bell doubles each hit. Step clear, use your skill or take cover. Closing this hint takes no time.\n\n'+v.hint;
   v.spots=moves(s).map(i=>{
     const [x,y]=point(i);
-    const loss=!s.goals.length&&s.grid[i]==='E'?0:threats(s,i).length;
-    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)+(loss?' · Incoming damage '+loss:'')};
+    const loss=risk(s,i),landmark=s.goals.includes(i)?cargo[s.id]:s.heal===i?'Rest · Restore up to 3 hearts':s.grid[i]==='E'?'Exit':'';
+    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)+(landmark?' · '+landmark:'')+(loss?' · Incoming damage '+loss:'')};
   });
   if(s.enemies.length&&!s.legacy){
     const n=targets(s).length;
@@ -198,7 +221,11 @@ function act(s,id){
   const j=jobs[s.id];
   if(s.done||![...view(s).actions,...view(s).spots].some(a=>a.id===id&&!a.disabled))return;
   s.suggest=null;
-  if(id==='accept'){enter(s);return}
+  if(id==='night'){s.stage='night';return}
+  if(id==='back'){s.stage='offer';return}
+  if(id==='patrol')s.night=true;
+  if(id==='accept'||id==='patrol'){enter(s);return}
+  if(id==='daybreak'){s.night=false;id='retry'}
   if(id==='retry'||id==='armor'||id==='ambush'){
     if(id!=='retry'){s.round=1;s.camp=id}
     enter(s);
@@ -206,61 +233,15 @@ function act(s,id){
     if(s.camp==='ambush')s.enemies.shift();
     return;
   }
-  if(id==='finish'){s.done=true;s.result={hero:j.hero,job:j.job,summary:j.gift};return}
+  if(id==='finish'){s.done=true;s.result={hero:j.hero,job:j.job,summary:j.gift,...(s.night?{night:true}:{})};return}
   if(id==='hint'){s.suggest=stepTo(s);s.text='Follow the gold tiles toward the next stop.';return}
   turn(s,id);
 }
-function paint(canvas,s,ctx,t){
-  const {box,disc,line,wash,label,frame,glow}=brushes(canvas);
-  const theme=['jobMara','jobOrin','jobTess','jobPip'].indexOf(s.id);
-  const blue=['#236378','#2a4662','#5e3840','#486a4e'][theme],green=['#35877d','#405872','#834941','#638547'][theme];
-  wash(0,0,384,180,ink,blue);
-  const open=neighbors(s,s.at),marked=s.stage==='travel'&&!s.legacy&&!s.cd?targets(s):[];
-  for(let i=0;i<28;i++){
-    const [x,y]=point(i),block=s.grid[i]==='#',selectable=open.includes(i)&&!s.enemies.includes(i)&&s.stage==='travel';
-    box(x-25,y-18,50,38,ink);
-    box(x-24,y-19,48,35,s.suggest===i?gold:selectable?mint:green);
-    box(x-22,y-17,44,31,blue);
-    for(let j=0;j<5;j++)box(x-18+(i*j*13+j*3)%29+Math.sin(t+j)*2,y-9+j*5,5,1,'#e6ffcb42');
-    if(block){
-      for(let j=0;j<4;j++){
-        const u=x+(j%2*16-8),v=y-(j<2?7:-4);
-        disc(u,v+4,10,ink,6);
-        if(theme===2){box(u-7,v-6,15,14,timberColor);box(u-5,v-6,11,3,wood);box(u-4,v+2,8,3,shadow)}
-        else for(let k=0;k<11;k++)box(u-k,v+6-16+k*1.5,2*k+1,2,k===0?gold:k%4===3?'#183849':'#6a9449');
-      }
-    }
-    if(s.goals.includes(i)){
-      glow(x,y,21,'#ffe6a374');
-      for(let j=-10;j<=10;j++){const d=Math.round(36/(Math.abs(j)+3));box(x-d,y+j,2*d+1,1,gold)}
-      disc(x,y,4,ivory);
-    }
-    if(s.heal===i){box(x-8,y-2,16,5,mint);box(x-2,y-8,5,16,mint)}
-    if(s.grid[i]==='E'){box(x-6,y-11,2,23,ivory);for(let j=0;j<13;j++)box(x-4+j,y-11+j*.35,1,12-j*.7,mint)}
-    if(selectable&&(s.goals.length||s.grid[i]!=='E')){
-      const damage=threats(s,i).length;
-      if(damage)label(x+12,y-8,'−'+damage,'#ffb6a6',11);
-    }
-    if(s.enemies.includes(i)){
-      const pinned=s.pinned.includes(i);
-      disc(x,y+5,13,ink,7);disc(x,y-1,9,pinned?'#285496':'#9c3941');disc(x,y-3,7,pinned?'#83cefa':'#ee6257');disc(x,y-3,4,ink);disc(x,y-3,2,ivory);
-      for(const d of [-1,1])line(x+6*d,y+5,x+13*d,y-6+Math.sin(t*4)*2,wood,3);
-      if(marked[0]===i)label(x+14,y-9,'×',gold,15);
-      else if(pinned||marked.includes(i)){
-        box(x+10,y-14,10,10,ink);
-        for(const dx of [12,16])box(x+dx,y-12,2,6,'#a9e8ff');
-      }
-    }
-    if(s.at===i){
-      disc(x,y+6,14,ink,7);disc(x,y+4,11,'#c96e3b',5);
-      disc(x,y-5,8,ink);disc(x,y-6,7,[ivory,'#e16f47',gold,'#78dfa4'][theme]);box(x-5,y-5,11,6,'#ffbf90');
-      for(const u of [-3,3])box(x+u,y-4,2,2,ink);
-      for(let j=0;j<s.health;j++)box(x+3*j-1.5*s.health,y+11,2,3,mint);
-    }
-  }
-  if(s.stage!=='travel'){frame(72,71,240,36,ink);label(192,89,s.stage==='offer'?jobs[s.id].job:s.stage==='lost'?'Back to shore':s.stage==='return'?jobs[s.id].prize:'Safe on the bank',gold,13)}
+function paint(canvas,s,ctx,t=0){
+  const open=s.stage==='travel'?moves(s):[];
+  const preview=s.stage==='night'?{...s,enemies:[...s.enemies,watch[s.id][0]]}:s;
+  drawBank(canvas,preview,t,{open,point,risk,heavy:heavy(s),job:jobs[s.id],marked:s.stage==='travel'&&!s.legacy&&!s.cd?targets(s):[]});
 }
-const timberColor='#b57446';
 export function assignment(id){
   return {initial(ctx){const s={id,round:0,collected:0,legacy:ctx!==undefined&&ctx.wardenRules!==2};enter(s);s.stage='offer';s.text=jobs[id].ask;return s},act,view,paint};
 }

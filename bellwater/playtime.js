@@ -6,7 +6,7 @@ const count=n=>Number.isSafeInteger(n)&&n>=0?Math.min(n,9999999999):0;
 const sum=(n,v)=>Math.min(9999999999,n+v);
 export function readStats(raw){
   const stats={paused:raw?.paused===true};
-  for(const id of ['river','rail']){
+  for(const id of ['river','rail','ridge']){
     const old=raw?.[id];
     const a=stats[id]={stock:{},leads:{}};
     for(const k of ['ms','trails','orders','finds','shared','jobs','atlas'])a[k]=count(old?.[k]);
@@ -17,7 +17,7 @@ export function readStats(raw){
   }
   return stats;
 }
-const age=s=>s.car?'rail':'river';
+const age=s=>s.age?.results?.cPostbag||s.age?.files?.cPostbag?'ridge':s.car?'rail':'river';
 const stock=s=>[s.flour,s.timber,s.ore];
 const marks=new WeakMap();
 export function baseline(s){
@@ -55,7 +55,7 @@ export function takeStock(s,category='story'){
 }
 export function fieldStats(s,order,mode,stored,found){
   if(!order||!s.stats||s.stats.paused)return;
-  const which=order.kit?.age===1?'river':order.kit?.age===2?'rail':age(s);
+  const which=order.kit?.age===1?'river':order.kit?.age===2&&age(s)!=='ridge'?'rail':age(s);
   const a=s.stats[which],h=order.hero;
   if(leaders.includes(h))a.leads[h]=sum(a.leads[h]||0,1);
   tally(s,mode,1,which);
@@ -88,8 +88,9 @@ export function collectTime(s){
 }
 export function totals(s,which){
   const a=readStats()[which==='rail'?'rail':'river'];
-  for(const key of (which==='both'?['river','rail']:[which])){
+  for(const key of (which==='both'?['river','rail','ridge']:[which])){
     const b=s.stats[key];
+    if(!b)continue;
     for(const k of Object.keys(a))if(typeof a[k]==='number')a[k]+=b[k];
     for(const [h,n] of Object.entries(b.leads))a.leads[h]=(a.leads[h]||0)+n;
     for(const [k,arr] of Object.entries(b.stock)){

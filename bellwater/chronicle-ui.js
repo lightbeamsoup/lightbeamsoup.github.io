@@ -1,5 +1,8 @@
-import {festivalAction} from './almanac.js?v=26';
-import {memories,dispatchNotes} from './chronicle.js?v=28';
+import {paintLineMemory} from './connection-art.js?v=30';
+import {history} from './connection.js?v=30';
+import {paintStation} from './design/station-art.js';
+import {festivalAction} from './almanac.js?v=30';
+import {memories,dispatchNotes} from './chronicle.js?v=30';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
@@ -13,10 +16,12 @@ const count=5;
 function dated(entry){
   if(!entry.day)return 'Before dated records';
   const n=new Date(entry.day+'T00:00:00Z');
-  return 'Age '+(entry.age===1?'I':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  return 'Age '+(entry.age===1?'I':entry.age===3?'III':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 }
 function picture(canvas,s,art,light){
-  if(Array.isArray(art)){
+  if(art==='highStation')paintStation(canvas,s.age.results.cStation?.dedication==='freight',false);
+  else if(typeof art==='string'&&art.startsWith('line-'))paintLineMemory(canvas,s,history(s),art);
+  else if(Array.isArray(art)){
     canvas.width=240;canvas.height=84;
     canvas.dataset.company=art.join(',');
     paintCompany(canvas);
