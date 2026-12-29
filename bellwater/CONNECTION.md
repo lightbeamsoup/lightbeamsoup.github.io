@@ -22,6 +22,8 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 **Design focus · Technology** · [Learn the three knots](#three-knots-in-a-schoolroom) · [Pack for the next trip](#one-slot-at-the-first-bell) · [Revisit the original gear](#what-the-originals-still-do) · [See a public service grow](#when-a-whole-valley-can-answer). The chapter’s first test is whether the class can get an answer while Pip is somewhere else.
 
+**Design focus · Campaign** · [Follow one town](#one-town-from-the-quay-to-the-ridge) · [Balance its books](#the-price-of-a-place-on-the-cart) · [Choose a station](#two-dedications-for-the-same-station) · [Fly the relief run](#the-first-relief-flight). Timings, prices and flight rules are proposed. The production check uses the current game.
+
 ## 1. The regional world
 
 ### A valley with four ways to read a bell
@@ -566,9 +568,157 @@ The lasting reward is a **public service** with a known reach. A town can reques
 | IV · A Guild Beyond Home · 2–3 hr | Choose one host, negotiate authority and witness the first independent report. | A chapter handles known disruptions within budget. |
 | V · The High Station · 2–3 hr | Deliver a pressure vessel, shelter the passengers and verify the line during a storm. Use the bells to measure a wind that carries a reply from above the ridge. | Commission regular regional service with one policy and a combined exception report. |
 
-**The last storm** · The warning, reply and safety check are three visible objectives. A graft or a watch crew warns the station. A buoy, a hand line or a courier carries the answer. A collar or a manual inspection certifies the brake. Distinct methods can cover different tasks. Two ways to receive an answer give redundancy, so show which task still needs a local crew. The entire drill can be run by hand. The hull determines which of shelter and pump transport is already covered. A protected charter lets its holder act immediately. A public route always remains.
+### One town from the quay to the ridge
 
-**Prestige without a reset** · Compare both station dedications with the actual timetable. **Public passage** protects one passenger berth and opens a public concourse. It can carry an extra crew to a sheltered flight stop in Ascension. **Common freight** permits one shared cargo transfer and opens a distribution hall. It can move storm equipment between airship stops. Both keep emergency supplies moving. Preserve every line, first service, invention, named guild member and original bell promise. Neither confers ownership of the League’s hull. Give the first station report unique art and a permanent Chronicle page.
+> On the back of Ren’s second letter a child has drawn a person alone in a bell tower.
+>
+> “Who tells the last watch it’s safe to come home?”
+
+Pin that letter to Nia’s atlas. At first we can point to every person who got on a train. By the end we should be able to point to the person who took over the watch, show how the signal got through and ride home beside the person we relieved.
+
+[I · The crossing](#i--two-letters-one-train) · [II · The contract](#ii--the-long-road) · [III · The rescue](#iii--the-voices-between) · [IV · The chapter](#iv--a-guild-beyond-home) · [V · The storm](#v--the-high-station) · [Economy](#the-price-of-a-place-on-the-cart) · [Prestige](#two-dedications-for-the-same-station) · [Age IV](#the-first-relief-flight)
+
+**The town in this telling** · A patched wheel, quay, school ferry and first freight wagon. Both drives turn. Ironfall had the first berth, Larkspur earned the workshop and the traveling bell went to Shared depots. Jo is available. These are independent examples, never defaults for a missing record. The [other opening histories](#what-your-town-brings-to-the-crossing) reach the same five projects. The four earlier bells still give their one relevant advantage on discovery, proving, handoff or exchange. Show the actual sponsor at the affected action.
+
+**Rhythm** · Budget 21 substantial outings averaging half an hour. The numbered beats below are places to stop or combine, with saves after individual orders, discoveries, negotiations and handoffs inside them. Target 5–15 minutes between natural stopping points. The five projects budget 375 minutes for the town and region and 255 for the guild. Allow another 30 minutes for visits and small discoveries, about 11 hours altogether. Four to five evenings a week at that pace fits about five weeks. Someone who plays straight through can leave on the next train immediately. Test these estimates with new players and returning captains. Never extend a short chapter by asking for repeat runs.
+
+**What the report shows** · One current project. Show the next unfinished action, the named service it will unlock, the exact obstacle and a way forward now. For example, “The class arrived. Ironfall still needs a tested return brake. Take Brin down the hill.” Mark first proofs, optional discoveries and familiar trips separately. A single trip can cover a daily, a pinned job and a chapter lesson. The same delivery earns one receipt. A late return preserves the last forecast, the reason for a pause and any accepted promise.
+
+#### I · Two Letters, One Train
+
+**60 minutes regional · 30 guild** · Can you keep a promise when the plan fails?
+
+1. **Open the postbag.** Ren needs twelve pupils and two letters across. The works need a pump and two consignments of iron. Honor the Industry exchange exactly as signed, finish its open draft or offer the original exchange if skipped. Tour the benefit at the station. At the cracked joint under the Old viaduct, Mara lifts a bronze ring with three uneven cuts out of the housing. Rubbing it reveals three different wear marks. Only the first is polished by recent use.
+2. **Run the [four bells](#four-bells-at-reedbank).** I borrow the coupling with Shared depots. Brin fits it during loading. Both iron loads cross on one wagon. Class and letters go by bell two and the pump by three. I give the last run to the signal crew to mark the high road. Fitters would have opened a heated shelter. Without help, run class, pump, half the iron, the rest. A missed guest can be brought on later fieldwork. Preview a missed connection and undo to the last viable order.
+3. **Place the junction.** Walk from the market to the workshops with a school party and a loaded trolley. At the market the class steps straight off and the brake needs a cart. At the spur the brake rolls straight in and the class needs an escort. I choose the market. Sella drops paired buoys below the landing. Osa compares two island shoots to the water mark. Try to get an answer from a passing boat and see why the sound disappears under a working boiler.
+
+**Finish when** the exchange is settled, everyone and both loads arrived on time, and the stop is open. The atlas shows the real transfer. A captain can repeat the safe bookings. Leave the hill detour marked but ask before using it. The class posts a letter to a station for which there is no address.
+
+#### II · The Long Road
+
+**75 minutes regional · 45 guild** · Which service will you let somebody else build?
+
+1. **Go up with the surveyors.** Under the arches expose the joints in order and shore the loaded side before opening the other. Alternatively, follow a watercourse uphill and find level ground for a change of teams. Show a working next move, an undo and a field solution for either route. I repair the arches. They carry the wagon through in one piece, but high water can close them. The bypass stays dry and needs a staffed change on the grade. The other route remains a later survey.
+2. **Bring a brake down and a class up.** At our market I walk the heavy part to the cart, cool the brake and compare its collar with Brin’s control. Time the return coach to meet the lift. At the workshop spur I would plan the escort instead. The earlier axle proof stands. This time the test is whether a traveler or a load can actually make the connection and get home.
+3. **Negotiate at dusk.** Sella needs emergency access. Brin needs a way home for the late shift. Give the public landing a movable crane, borrow the practice winch if free, or carry the load earlier. Compare [both timetables](#the-spare-hull--one-railway-two-histories) including whose contract survives a second branch. I put freight on the through train. Sella and Iven fit the spare hull as a heated classroom. With a passenger train, Brin and Sella fit a barge. Ironfall certifies the brake wherever the actual freight travels.
+4. **Ride the other service.** On the new boat I help a pupil transfer a slate without losing the last lesson. On the barge I would swing a stamped part ashore while keeping the rescue channel open. At Bellwater the old school tug pulls alongside the classroom launch. That is when Nia asks who sent the school. The answer to the letter arrives before either boat. There is no postmark, only three impressions in the paper.
+
+**Finish when** a permanent path and both transfers are proven, the timetable is signed and the other carrier has made its first trip. Regular resupply and approved safe detours leave the desk. Ironfall still holds the first partner berth in this town. This contract awards the regional through service and one lasting commercial rival.
+
+#### III · The Voices Between
+
+**45 minutes regional · 75 guild** · How did the answer beat the boat?
+
+1. **Follow the wrong delivery.** Ina’s spur can take the bag. Otherwise trace the last connection with Pip or a local courier. Lowfern remains a separate discovery. Follow the marks to a classroom where a line of children is answering a second school across a gorge. The Assembly connects the schools. Osa places a warning bed with a steward or sends readings from the island. A warning tells us to stop the next coach. We still need someone to answer from the far platform.
+2. **Learn the reply.** Tune a cord, then let someone else try [Fen’s board](#three-knots-in-a-schoolroom). Turn gaps of two and four into three and six on the longer cord. On wet rope the marks drift. Send a person. The workshop lesson can wait. An instructor and a runner can restore the mail now. The class demonstrates a reply for the first time on a line that shares its housing with the lift. The line suddenly starts drawing itself in.
+3. **Approach [the two posts](#two-stops-before-the-storm).** Spend two daylight among the arch, ford and cabin, or keep each unspent point as a brace. I trace the drum and keep a brace. On another run I might take the porter for Eira’s name or start with the stair unchained. See the joint forecast before locking in either order. One pattern still means giving up another. Delegate one bank, both or neither.
+4. **Decide who gets to leave.** In the hard-weather example I authorize Iven on turn four. His lamp lets the stair open in time. Six safe in five turns. With Protect, eight turns can preserve the invitation. Resolve the keeper and machinery separately. I take Eira home and reverse the drum. A courier covers the gap until the chapter takes over. A manual watch would give an early flight warning. A stalled brake needs inspection. A cut cable leaves a hill path until repair. Both keeper choices stay visible even without her name.
+
+**Finish when** six travelers are safe, the guardian is stopped, three lamps burn, both posts stand and the player has signed the count, keeper decision and a working mail return. The posts handle familiar letters and warnings with their current staff. No public network appears by itself. The brass threshold stays pinned for a real expedition. A call from above the last scheduled stop interrupts the signatures. The report keeps the precise moment a captain needed help.
+
+#### IV · A Guild Beyond Home
+
+**90 minutes regional · 60 guild** · Can a stranger trust the answer when the teacher is away?
+
+1. **Take one desk.** Choose Reedbank, always available, or an invited desk in Ironfall or Larkspur. Compare transfer, inspection and mail expertise and the duties left uncovered at home. I borrow Reedbank’s desk and name Jo and a deputy. A willing host pair can lead without a recruitment requirement. Set one priority, default kit and spending limit under one regional instruction.
+2. **Teach the exception.** Replay the disputed order from the actual rescue. I ask Jo to protect a weak relay before loading again. On the return job I let her show when a strong collar makes the repair wasteful. Someone who taught her to ask for help can use the occupied-wire case. She can choose a preapproved runner without spending an ally’s invitation.
+3. **Choose the first line.** Our fitting crew goes to the school. Its returning pupils can confirm their change while Orin is away. At the yard, an inspector still needs a runner. Yard first reverses those jobs. Use the same supervised trip to demonstrate a copied board and a fallback if eligible. Consent, a qualified chapter and an independent run are still needed before the posts can operate as a public service. The second fitting can ride a later delivery. Both can wait.
+4. **Put Mara on the train.** With the instructor away, the lead slips. Jo uses one authorized pin, gets the class through and receives the deputy’s count. An empty shop can use the practiced hand line. If I take over, the delivery stands and a different case offers the independent proof. Ironfall assigns an inspector or teaches the lift at home. Larkspur lends a teacher or trains a courier. Approve only the services actually demonstrated.
+5. **Read [the first signature](#the-train-with-mara-on-it).** Jo’s report names both towns, the changed method and the cost. Keep her as lead, deputy or teacher. I authorize the marked high road for future departures. Trace the outgoing watch to the last staffed hut and arrange relief. The optional [family scene](#the-name-below-the-line) lets Nia stitch the turn into a map or mark the returning signal at supper. The ordinary route book gives the same information in the field.
+
+**Finish when** the chapter has served both high towns, covered home and handled one familiar disruption independently with a deputy. A qualified crew under orders can act. A discovery, unsanctioned expense or new agreement still comes back. The first morning with the school pegs, a pupil asks whether it’s raining in Bellwater. This time the answer reaches the child while the train is still in sight.
+
+#### V · The High Station
+
+**105 minutes regional · 45 guild** · Can everybody come home, including the person keeping the line open?
+
+1. **Take the pressure vessel uphill.** It is an indivisible vessel for the station instrument. The portable pump clears the approach. Put the vessel on the proven heavy route, keep the passenger return open and send the inspector by another connection. A cut lift can stay cut. Get a hauling team to the switchback and walk the last section. A broken brake requires a physical inspection before that brake can be used. Show both routes before accepting a repair.
+2. **Rehearse the interruption.** The flood will close the low track. On our timetable Sella’s classroom launch takes the displaced passengers. Jo knows the high road and has authority to move the pump. Without permission the player can approve the marked path. Without proof, rig a haul line. In the other town a barge crane lands the pump. Open the heated shelter or walk the party to the inn. Keep the rescue berth clear. Both jobs remain visible even when signed off by someone else.
+3. **Run two posts in motion.** One order at the refuge, one on the climbing inspection trolley. The refuge can heat the cabin, quiet the boiler to hear a buoy, or send a runner. The trolley can climb, brake at a turnout or put a fitter on the axle. Show the next gust, shelter warmth and the last safe turnout. A warm launch can coast quietly for one order. A cold one needs a hand line or an earlier heating order. An occupied cable cannot send a count. Preview both actions together. This time the danger is moving on a false all-clear.
+4. **Complete the three cuts.** Warn with a graft or the watch. Get an answer by buoy, hand line or messenger. Verify at the stopped axle with a collar or a physical brake test, count the passengers and bring the outgoing watch down after relief. Try the all-manual route below. The reply releases Mara’s ward. Only the ground check releases the train. A missed window holds it at the turnout. Replan that leg without paying again, losing a traveler or rerunning the evacuation.
+5. **Sign the first ordinary timetable.** Run one return with the actual chapter, ring and protected services. The report lists who kept each promise. Nia and Tess compare the time between calls with the pressure trace. The last answer traveled against the wind, from higher than the end of the line. When the watch steps off, give the player the child’s letter to answer and [dedicate the station](#two-dedications-for-the-same-station). At the lift refit in Ascension, point the first wind vane along that bearing.
+
+**A manual rehearsal from an empty store** · A watch hand flags the closure while the trolley holds below the turnout. The refuge sends the ring with a runner while the party secures the brake at the turnout. The runner brings the stamped reply while the fitter tests the axle by hand. After the reply and brake test, the deputy counts the party and accepts the watch while the trolley holds. Only then bring the relieved operator down. A dry public hut and a walking path remain available if the launch is occupied. No two jobs take the same hand in an order.
+
+**Finish when** the vessel is installed, the pump is in place, passengers are sheltered, all three cuts are accounted for, relief and return are signed, and the dedication is confirmed. Known regional work folds into one exception report. Show the station celebration in the next report, Visit and Journal. The first crew, methods, carrier and answer stay in the Chronicle with distinct concourse or hall art. Leave the source of the higher reply open.
+
+> On the last page, the child has drawn the tower again. This time there are two coats on the hook and somebody on the steps, buttoning a third. Underneath, in the hand of the deputy who actually took the shift, “I do.”
+
+### The price of a place on the cart
+
+**Decision** · Keep three stocks and the existing hourly ledger. Give the chapter one place for an optional load on each first departure. The player can send a prepared load or use the same space for a local request and do the work on site. A full store still leaves two worthwhile uses for that cart. An empty one still lets a player pick a household to help. The common return trip can take the other request later. The chapter never auto-buys a new preparation. A player who wants neither load can leave the cart at home.
+
+**Prices to test** · All supplies are consumed once when loaded. The other cargo is furnished by its sender. Each preparation changes the opening position or frees one person for another duty. Never sell a proof, extra daylight, an ally call, a new discovery or a second pattern. Unused preparations have no resale value.
+
+| Project | Load from Bellwater | Put something else on board and act locally | Decision that remains |
+|---|---|---|---|
+| I | 6 timber for a prefitted walkway. The stop opens on arrival. | Carry Ren’s reading chest. Fit the landing from the old decking by choosing the sound spans. | Run all four obligations and choose who transfers. No extra bell. |
+| II | 6 ore for a portable jig. Brin’s fitter can stay at the lift. | Take a pupil’s practice axle. Borrow the fixed jig and bring the brake to it by cart. | Test the loaded brake and give one carrier the through contract. |
+| III | 4 flour for the post party. Orin can leave the kitchen to escort the courier. | Take the missing school register. Trace the old oven stop and arrange a meal there. | The mail still needs an answer and the two posts still need a rescue. |
+| IV | 2 timber for the first fixed pair of signal posts. | Deliver the deputy’s bench and bring the practice frame back after class. With no signal project, skip the outlay entirely. | One fitting crew. Prove the service with the teacher away and choose the first stop. |
+| V | 5 flour, 8 timber and 6 ore for a field kitchen. Keep the refuge warm through one quiet order. | Carry a household’s return trunks. Light the hut stove or heat the cabin, then coast for one order. | Keep shelter and pump access, confirm the warning and check the brake. |
+
+**Why take the other load?** · The chest lets the teacher hold a lesson at the market while the cart transfers. The practice axle lets an apprentice compare the brake next to Brin. The register lets the class address the return letter without sending someone to the school. The bench lets the deputy take over the repair at the host instead of going home for tools. Credit real teaching or service when earned. Show the alternate scene and exact duty saved in the load preview. An item by itself never qualifies a person.
+
+**A useful fork** · On the last dispatch the field kitchen lets the attendant silence the boiler as soon as the warning comes. The luggage makes the return a single trip for the last family. With a hand line already rigged I can keep the boiler running and take the trunks. With only the buoy available I might pay for the kitchen and send the trunks on the routine return. Show both consequences before loading. Either way the family gets home. The first trip changes the pier scene. No missed collection or permanent penalty.
+
+**How much is actually scarce?** · The current storage limits are 24 flour, 48 timber and 24 ore. From empty, with both drives running and no extra spending, 864 combinations of wheel, landing, charter, river and rail supplies, standing order and Counterflow fill in 9–34 real hours. 378 configurations are full by hour 12 and 626 by hour 24. These are stress inputs, not frequencies among players. A lively five-week region cannot be balanced by charging wood at every stop.
+
+| Try every paid load in order · flour / timber / ore | What goes on the cart | Stores after the last departure |
+|---|---|---|
+| Empty, no production at all | Five field solutions | 0 / 0 / 0 |
+| 6 / 44 / 8, no production | Walkway, jig and frame. Feeding the post would leave only two flour. | 6 / 36 / 2 |
+| Full, no production | All five, costing 9 / 16 / 12 in total | 15 / 32 / 12 |
+| Empty, six real shifts between projects | Jig, frame and kitchen. Field solutions at the junction and oven. | 9 / 40 / 18 |
+| 6 / 44 / 8, six shifts between projects | All five | 19 / 40 / 18 |
+
+The last two rows use the patched wheel, quay, school ferry and usual mill order with no partner supplies or active study. The gaps are comparison inputs only. Zero shifts deliberately tests the worst case. The real ledger keeps running during play. See [the two-timber example](#what-the-town-can-afford) for why fitting a frame can cost two flour **next hour**. Show the next shift and six-shift forecast before signing, with the standing order named.
+
+**Protect the town** · For new regional orders try leaving 3 flour, 2 timber and 2 ore on the goods actually drawn, plus any outstanding commitments. A kitchen at 8 / 10 / 8 fits exactly. Promise one timber elsewhere and it no longer fits. Never part-charge it. Keep current household heat, water, partner rights, pantry winch threshold and manual charter rules. The new floor does not rewrite older purchases. A draft holds no stock across an idle hour. Recheck and debit the whole load once at departure. Cargo aboard leaves stock and reservations together. Reopening a save, retreating or practicing keeps that receipt. No unattended export bills.
+
+**What pays instead** · A first working trip gives the named service, new authority or a changed piece of town. The return is a real person, place or duty freed on the next job. Standard freight repeats under the captain. A player can always run a short Wisp trail for the usual capped supply, practice or a sign. Show the useful outcome at full stores. Keep unlimited two-for-two exchanges, repeated deliveries and patrols out of campaign proof and prestige. Never add an hourly tax, fourth currency or repeat donation that converts free goods into endless influence.
+
+### Two dedications for the same station
+
+Let the player inspect the station, then preview the same departure twice. It is the first regular connection between a late train and the valley below. A guide needs to get down for relief. A storm winch has to reach the next landing. Which of these gets a guaranteed arrangement every time? Keep the unsigned choice until the player rings. There is no new run, point threshold or bonus for stockpiling. The dedication is permanent for this town.
+
+| | Public passage | Common freight |
+|---|---|---|
+| A physical change | A public concourse. The relief names move down the departures board. Mara can meet a late class here. | A distribution hall. A traveling crane carries crates stamped by two workshops. Fen can trace a parcel from the quay. |
+| The right | Protect one existing passenger place across a proven connection, even under freight pressure. The holder still needs a willing, available traveler and return cover. | Allow one compatible cargo handoff between carriers on the timetable. Check the spare transfer, receiving crew, weight and onward route. |
+| First evening | The guide rides through. Bring the winch up the path or put it on the next ordinary shipment. | The winch changes carriers under seal. Arrange relief locally or escort the guide on the path. |
+| What it gives up | General traffic cannot take the protected place once committed. A personal kit fits. A bulk winch does not. | An office transfer and hall handoff drawing on the same spare place compete. Committing the crane can leave the next shipment on the trail. A seal is never a ticket for a person. |
+| What the player keeps doing | Match specialists to local needs, find cover, decide who comes back and teach a replacement. | Choose where to stage equipment, inspect a landing, find a second use for the load and decide how to get it back. |
+
+**A second decision independent of the first** · Try the four pairings at the station. Freight rail plus Passage lets the teacher ride home from the classroom launch even on an iron day. Freight rail plus Common freight sends a finished brake from wagon to cliff winch. Passenger rail plus Passage carries relief on the crowded school return. Passenger rail plus Common freight takes Brin’s load off the barge to a waiting cart. Preserve the founding carrier’s contract and route home in each case. Neither choice commandeers Sella’s spare hull, doubles a sponsored point or clears a promised stop. Keep prior gear, people, settlements, chapter, studies and dedications. Other passengers and goods can still travel by ordinary means.
+
+### The first relief flight
+
+**One emergency, one trained flight crew** · Ascension’s fourth project. A medicine case must reach a refuge, and the return must be safe. A clear ridge express goes direct. A storm closes the ridge and diverts it to the sheltered river circuit, which can also be chosen in clear weather. At the intermediate mooring the painted marks have washed away. The approach needs a qualified guide with the hand flags or a storm winch for the trained ground party. Protect bulk rail and the river rescue berth. Lock the forecast on departure. A ground order is an immediate playable action. It consumes no real time or stock.
+
+1. **Public passage.** If the guide is keeping watch, arrange a deputy to cover it. Have the school post confirm the name and relief count. If its line is absent, send a runner with the signed list. Bring the guide by the protected connection to the landing. At the mooring, read two flag bearings and signal a safe approach. Decide who takes over before sending the guide home. The berth never creates another pilot.
+2. **Common freight.** Send the winch by the shared transfer. Have the yard confirm the kit and inspector. Without its line, send a runner for the signed docket. If the office has committed the spare place, a porter brings the dismantled kit by trail. At the mooring, select the sound anchor under load and test the brake. Leave the winch at the refuge with consent and arrange its replacement, or book its return.
+3. **Both.** A message only confirms a manifest. It cannot cover a watch or move a winch. The fallback for each missing requirement costs one distinct ground order. Complete those orders before committing the urgent leg. Keep the original bookings. If the air route itself is unsafe, send the medicine by escorted trail, preserve the delivery and resume the flight proof from the landing. Both towns can qualify either corridor and fly relief. A direct ridge trip needs neither extra handoff.
+
+**Example from this town** · School first, guide available, free cargo transfer, storm. Passage has a confirmed guide and can go straight to the flag approach. Freight sends one runner to the yard before the anchor test. Switch only the first installation to the yard and the earlier departure reverses. Add both lines and leave the guide on duty. Freight now goes first. Book the transfer for the office as well and both towns owe one different piece of ground work.
+
+**Balance check** · In 128 matched pairs, Passage needs fewer extra ground orders in 30, Freight in 30 and they tie in 68, including 32 clear direct flights. Cross the two earlier train contracts, two lanes, two forecasts, four signal states, guide busy or free and transfer occupied or free. Each pair keeps the first carrier. The earlier contract changes the world, never acts as a hidden flight discount. The exercise gives the two constraints equal weight by design. A shared office may be rarer than a busy guide in real saves. Measure how often each resource is occupied, minutes to completion, who covers home and whether each scene feels worth replaying. Equal counts alone cannot establish balance.
+
+### The rest of Ascension
+
+| Project | Public passage | Common freight |
+|---|---|---|
+| 1 · Refit the lift | Get an inspector to the headhouse while a local takes the relieved watch home. | Transfer a replacement sheave to the top. Use a local inspector. Repair any outstanding cable first or carry the part up the hill. |
+| 2 · First airship | Seat a visiting rigger. Pick which apprentice shadows the first launch. | Move a test cradle from the works. Choose where to do the loaded trial. |
+| 3 · Chart the corridor | Put a guide at a sheltered mooring and match the flag bearings. | Stage a portable mast, then test the weakest anchor in a crosswind. |
+| 4 · Relief | Bring the guide, keep the return covered and land by flags. | Transfer the winch, test the anchors and retrieve or replace the kit. |
+| 5 · Second crew | Rotate a teacher to an outstation, then prove the pupil can bring a crew home alone. | Loan the same rig to a second landing and prove the receiving crew can work without its maker. |
+| 6 · Weather engine | Take the keeper to the engine while the deputy covers the operating watch. | Route a pressure assembly to the engine without taking heat from homes. |
+| 7 · Rain garden | Rotate relief through the cold shift and get the last observer home. | Stage a pump at the spillway and prove the return of its borrowed parts. |
+
+Both towns can take the other approach through ordinary bookings or fieldwork. Keep one new action per problem and reuse real crews. A missing bearing has an observation walk. Hallow’s guidance and the recovered brake shoes help their own jobs. A manual landing always works. Train a second flying crew only at project five. Let a flight replace a travel duty. The chapter still covers the known ground disruption.
+
+The [Orchard Post](#one-service-through-five-ages) counts distinct reachable villages after bookings. A berth can bring a rider and a transfer can get a bag ashore. Neither awards the bid outright. Keep the first postmark into Wonders. Both routes must protect the rain garden, household warmth and water access before choosing **Stored water** or **Early warnings** on their merits. No Age III dedication preselects the next one.
 
 ### An ordinary week
 
@@ -589,7 +739,9 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. Separate checks compare a proposed teaching correction and a signaling choice. The first chapter prototype should connect the reports, show the changed school run and let the player ride with Mara while Jo signs the return. The next design pass should follow one town through the five projects to High Station. Compare public passage and common freight with the school or yard equipped first, then prove that either choice can launch a relief flight. Before expanding the map, check the following.
+The two standalone trials cover the crossing and diversion at Reedbank, then the approach and rescue above the viaduct. Separate checks compare a proposed teaching correction and a signaling choice. Run `node design/check-campaign.mjs` from Bellwater for the production sweep, bookings, diversion permissions and paired relief flights. It checks the numbers above. It does not play the story, simulate the full storm or measure player time.
+
+**Next playable test** · Connect only the first rescue receipt, Jo’s supervised lesson, a changed school run and a single High Station interruption. Let the player ride with Mara while Jo signs the return. Then replay the same interruption with the other commercial contract, an empty store and no approved detour. Can the player tell why Jo acted, what is still theirs to do and what changed at home? Measure the manual and delegated paths before authoring the second host, more equipment or any flying scenes. Also check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?
