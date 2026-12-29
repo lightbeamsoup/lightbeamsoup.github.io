@@ -1,9 +1,9 @@
+import {localSource} from './search-help.js?v=28';
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
-import {deviceTools} from './research.js?v=27';
+import {deviceTools} from './research.js?v=28';
 import {jobsText} from './company.js?v=27';
-import {locations,atlasBonus} from './atlas.js?v=12';
-import {boroughBonus} from './borough.js?v=27';
+import {locations} from './atlas.js?v=28';
 
 export const work={
   timber:['Gather logs','timber','rigging','line'],
@@ -73,7 +73,8 @@ function description(p){
 export function clueOutlook(s,kind,follow=false,mode='plan'){
   const b=s.board,run=mode==='run'?b.run:null;
   const key=(run?.kit.age||ageOf(s))+'-'+kind;
-  const record=mode==='away'?'':b.best[key]===7?' Perfect trail already recorded.':' A clue with 3/3 cargo earns a perfect trail.';
+  const record=mode==='away'?'':b.best[key]===7?' Perfect trail already recorded.':
+    ' A clue with 3/3 cargo marks a perfect trail. Personal best only.';
   if(follow&&site(b)){
     const p=prizeAt(b);
     const certainty=mode==='away'?'Success recovers the prize. A miss leaves the site marked.':
@@ -154,7 +155,7 @@ function atlasCard(s,kind,phase,follow=false){
   const action=r.known?'at-site-'+r.page:null;
   const prior=s.atlas?.log?.[r.id]?.choice;
   const options=r.returning?[prior?r.kind:r.next]:[r.kind,r.next];
-  const newBonus=options.filter(k=>!atlasBonus(s,k)&&!boroughBonus(s,k));
+  const newBonus=options.filter(k=>!localSource(s,k));
   const effect=newBonus.length?' +5 search points available for '+newBonus.map(k=>jobsText[k]).join(' or ')+'.':
     ' Search bonus already covered.';
   return {title,detail:(open?'Choose a lasting change in the atlas.':text)+effect,action};

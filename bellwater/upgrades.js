@@ -1,20 +1,21 @@
+import {localSource} from './search-help.js?v=28';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
-import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=12';
+import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=27';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=27';
-import {episodes,available as chapterAvailable} from './chapters.js?v=27';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=28';
+import {episodes,available as chapterAvailable} from './chapters.js?v=28';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=27';
-import {elapse} from './campaign.js?v=27';
+import {elapse} from './campaign.js?v=28';
 import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=27';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=27';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=27';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=27';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=28';
 import {lunchCost,mealPrice,room} from './settlement.js?v=27';
-import {permanent} from './permanent.js?v=27';
+import {permanent} from './permanent.js?v=28';
 
 export {standardEffect} from './gear-guide.js?v=27';
 export const skillEffect={
@@ -66,11 +67,11 @@ export function cargoOutlook(s,r){
   if(space>Math.max(1,r.load))benefits.push('Keep up to '+space+' '+stock+'.');
   if(!mapped&&r.load<2)benefits.push('2 cargo charts the route for standing orders'+(s.landing?'':' once the landing opens')+
     (['ore','timber'].includes(k)?' and unlocks workshop help.':'.'));
-  if(!b.tip&&r.load<3)benefits.push('3 cargo earns +10 points on the next guild search.');
-  if(!perfect&&r.load<3&&!benefits.length)benefits.push('3 cargo and a clue set a perfect record.');
+  if(!b.tip&&r.load<3)benefits.push('3 cargo saves a +10 search tip for one Wisp dispatch.');
+  if(!perfect&&r.load<3&&!benefits.length)benefits.push('3 cargo and a clue set a perfect record. No extra reward.');
   return {
     title:r.load===3?'Full load · No room for spoils':benefits.length?'What cargo earns':'No cargo needed',
-    detail:benefits.join(' ')||(r.load===3?'The search tip is '+(b.tip?'already banked.':'secured when you finish.'):
+    detail:benefits.join(' ')||(r.load===3?(b.tip?'Tip already saved. Only one fits.':'Finish to save a +10 search tip for a Wisp dispatch.'):
       'More cargo won’t improve stores, search bonuses or your record.'),
     storage:(stock!==work[k][1]?'Until the first ore delivery, this job brings timber. ':'')+
       (space?'Space for '+space+' '+stock+'. Neighbors take the rest.':'Stores full. All '+stock+' goes to neighbors.')+
@@ -166,7 +167,7 @@ export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
     if(branch)suggest('co-bond-'+id,branch[1],p.name+' · Practice two different jobs together, then choose +8 for '+jobsText[kind]+'.',
       pair.ready?{...s,company:{...s.company,pairing:{...s.company.pairing,[id]:kind}}}:null);
   }
-  if(!b.tip&&!(follow&&b.hint))suggest('wisp','Neighborhood tip','Bring home 3/3 with Wisp for +10 on one guild search.',
+  if(!b.tip&&!(follow&&b.hint))suggest('wisp','Neighborhood tip','Bring home 3/3 with Wisp, even at full stores. Adds 10 search points once when you send the guild on a Wisp job or site.',
     {...s,board:{...b,tip:true}});
   return {...current,hero:chosen,free,changes,project:project?.name,
     atlas:plan(s,kind,chosen,false,now,true).odds,place,district,
@@ -274,7 +275,11 @@ export function upgrades(s){
     for(const id of s.car?[r.id,r.again]:[r.id]){
       const first=id===r.id,done=found.includes(id),initial=found.includes(r.id);
       const kinds=initial?[first?(choice?r.next:r.kind):(choice?r.kind:r.next)]:[r.kind,r.next];
-      add('atlas-'+id,r.known&&(first||initial),'Atlas',r.place+(first?'':' · Return'),done,'+5 search points for '+kinds.map(k=>jobsText[k]).join(' or ')+'. Shares the town bonus.',
+      const effect=kinds.map(k=>{
+        const other=localSource(s,k,id);
+        return jobsText[k]+' · '+(!other?'+5 search points':done?'+5 total shared with '+other:'+0 extra, existing +5 from '+other);
+      }).join(' or ')+'. Delegated searches only.';
+      add('atlas-'+id,r.known&&(first||initial),'Atlas',r.place+(first?'':' · Return'),done,effect,
         done?pages[id].choices[s.atlas.log[id].choice][0]:
           !first&&!initial?'Complete the first visit.':r.known?'Investigate '+pages[id].title+'.':r.hint+' or finish a '+jobsText[r.kind]+' outing.',
         done?'at-read-'+id:'at-site-'+r.page);

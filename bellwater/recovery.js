@@ -1,4 +1,4 @@
-import {archive,readArchive} from './backup.js?v=27';
+import {archive,readArchive} from './backup.js?v=28';
 import {slots,towns,editTown} from './towns.js';
 
 // Save only one slot for recovery. Restoring it must never rewind work

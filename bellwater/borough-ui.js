@@ -1,3 +1,4 @@
+import {searchChange,heatChange} from './search-help.js?v=28';
 import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=27';
 import {nations,peoples,race} from './neighbors.js?v=26';
 import {paintPlan} from './borough-art.js?v=27';
@@ -39,6 +40,12 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       c.wards.map(w=>tag(w.name+' · '+w.mood)+para(w.why)).join('')+
       btn('bo-sites','Street plan')+btn('council','Homes & council','Read Nell’s petition and the decision on heat.')+back());
   }
+  function parcel(s,id){
+    const {key,site}=plans[id],k=({green:'survey',market:'flour',lofts:'rescue',siding:'ore',lift:'timber'})[id];
+    if(!k)return '';
+    if(id==='market'&&s.age.results.yard&&!census(s).warm)return ' The local +5 Grain search bonus needs nursery heat.';
+    return searchChange(s,{...s,borough:{...s.borough,[key]:site}},[k]);
+  }
   function sites(s){
     const b=s.borough;
     const options=Object.entries(plans).filter(([,p])=>p.key===group);
@@ -51,7 +58,7 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       small('Homes and freight share two parcels. The first building fixes the site of the second. Your draft stays until replaced.'),
       tag(placed?'Built':'Choose a plan')+(placed?done(placed[1].title,placed[1].detail):options.map(([id,p])=>{
         const q=quote(s,id);
-        return btn('bo-draft-'+id,(b.draft===id?'Draft · ':'')+p.title,q.detail+' '+(q.blocked||q.price),b.draft===id?'prime':'',!!q.blocked);
+        return btn('bo-draft-'+id,(b.draft===id?'Draft · ':'')+p.title,q.detail+(q.blocked?'':parcel(s,id))+' '+(q.blocked||q.price),b.draft===id?'prime':'',!!q.blocked);
       }).join(''))+
       small(stash(s))+(b.draft?btn('bo-review','Review '+plans[b.draft].title,'Preview changes before building.','glow'):'')+back());
   }
@@ -62,8 +69,8 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
     const preview={...s,borough:{...b,[p.key]:p.site}};
     const before=census(s),after=census(preview);
     const gain=after.people-before.people;
-    return cols(heading('Proposed · '+groups[p.key],p.title)+map()+para(p.detail)+
-      small('Gold marks the draft. The builder waits for your approval.'),
+    return cols(heading('Proposed · '+groups[p.key],p.title)+map()+para(p.detail+parcel(s,id))+
+      small('Gold marks the draft. Atlas routes and districts share one +5 per job on delegated searches.'),
       tag('After construction')+para(gain?gain+' residents can move in together.':after.need)+
       small(stash(s))+btn('bo-build-'+id,'Build · '+p.price,p.reason||'This site is permanent.','prime',!!p.reason)+
       assistance(p,'build',id,'Build')+
@@ -79,14 +86,16 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
     for(const [id,[title,text]] of Object.entries(motions)){
       if((b.shift&&id!=='pipe')||b.pipe)continue;
       const m=motion(s,id);
+      const next={...s,borough:{...b,...(id==='pipe'?{pipe:true}:{shift:id})}};
+      const gain=id==='pipe'?heatChange(s,next):searchChange(s,next,[id==='evening'?'rescue':'ore']);
       const poll=m.votes.map(([ward,yes])=>ward+(yes?' ✓':' ×')).join(' · ');
-      options+=btn('bo-vote-'+id,title+' · '+m.yes+'/3',text+' '+(m.n?m.price+'. ':'')+poll+(m.reason?' · '+m.reason:''),m.yes>=2?'glow':'',!!m.reason);
+      options+=btn('bo-vote-'+id,title+' · '+m.yes+'/3',text+gain+' '+(m.n?m.price+'. ':'')+poll+(m.reason?' · '+m.reason:''),m.yes>=2?'glow':'',!!m.reason);
       options+=assistance(m,'vote',id,'Lay the pipe');
     }
     return cols(heading('Workshop vote','Who gets the spare shift?')+para(b.pipe?'Both halls now have their own heat. The first hall still anchors the square.':intro)+
       (ready?para('Mill Row backs heat for seedlings. Foundry Bank wants late baths. Fen wants an evening off. Two votes carry a motion.')+small(stash(s)):'')+
       (b.pipe?done('The second pipe','Late baths and warm beds keep the volunteer crews coming.'):small('A deferred pipe can still be installed with spare ore.')),
-      ready?saved+options+small('Choose one lasting policy. A rejected draft costs nothing.')+back():
+      ready?saved+options+small('Passing a motion commits this shift. A second pipe can still be added later. Districts and Atlas routes share one +5 per job.')+back():
         btn('council','Homes & council',halls?'Decide who uses the return line first.':'Read today’s petitions.')+back());
   }
   function valley(s){

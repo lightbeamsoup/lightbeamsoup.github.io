@@ -1,12 +1,12 @@
 import {pinnedGoals} from './goal-pins.js?v=27';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=27';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=28';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=27';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes} from './board.js?v=27';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes,searchAid} from './board.js?v=28';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=27';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=27';
-import {studies} from './research.js?v=27';
-import {scouts,odds} from './campaign.js?v=27';
+import {studies} from './research.js?v=28';
+import {scouts,odds} from './campaign.js?v=28';
 import {priorities,room} from './settlement.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
 import {skies} from './weather.js';
@@ -41,6 +41,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     follow=!!(follow&&site(b)?.[0]===job&&!b.run?.follow&&!b.away?.follow);
     const info=fieldPreview(s,job,hero,follow);
     const {odds,kit,evidence,points,stamina,practiced,changes}=info;
+    const aid=searchAid(info);
     const list=crew.map(h=>option(h,nameOf(h)+' · '+plan(s,job,h,follow).odds+'%',hero)).join('');
     const tiles=jobs.map(k=>'<button data-do="up-job-'+k+'" aria-pressed="'+(k===job&&!follow)+'">'+
       esc(jobsText[k])+'<b>'+plan(s,k,hero).odds+'%</b></button>').join('');
@@ -64,7 +65,9 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       '<div class="statJobs" role="group" aria-label="Search chance by job">'+tiles+'</div>'+mark+
       block(tag(jobsText[job]+' · Delegated search')+
         '<div class="statTotal"><strong>'+odds+'%</strong><b>'+points+' points</b></div>'+
-        role+small(cap+help)+small('Atlas scout · '+info.atlas+'%. Tips and second clues apply only to guild orders.'))+
+        role+(aid?small(aid.name+' · '+aid.change+' per roll. '+(aid.tip?
+          'Send spends the tip even on a miss. Lead to save it.':'This clue covers one dispatch to this site.'+(b.tip?' Your tip stays saved.':''))):'')+
+        small(cap+help)+small('Atlas scout · '+info.atlas+'%. Tips and second clues apply only to Wisp dispatches.'))+
       small(hint)+
       (info.place&&info.district?small(info.place+' and '+info.district+' share a single +5 bonus.'):'')+
       btn(follow?'plan-site-'+hero:'ask-'+job+'-'+hero,'Plan · '+(follow?site(b)[1]:work[job][0]),'Review the trip before setting out.','prime'),

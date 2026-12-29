@@ -1,10 +1,11 @@
+import {heatChange} from './search-help.js?v=28';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=27';
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {policyPreview,agreementPreview} from './forecast.js?v=27';
+import {policyPreview,agreementPreview} from './forecast.js?v=28';
 import {festivalAction} from './almanac.js?v=26';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -36,7 +37,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       (scene?heading('A moment together',scene.title)+para(scene.body)+
         (scene.selected?done(scene.choices.find(c=>c.id===scene.selected).label,scene.result):
           scene.choices.map(c=>btn('chooseFamily-'+scene.id+'-'+c.id,c.label,c.detail+
-            (scene.id==='atlas'?' +5 on '+c.id+' searches.':''))).join('')+small('A lasting memory. Leave it for later if you like.'))+
+            (scene.id==='atlas'?' +5 search points for delegated '+c.id+' jobs, on top of local or Atlas help.':''))).join('')+small('A lasting memory. Leave it for later if you like.'))+
         '<div class="moments">'+memories+'</div>':
         tag('Around the mill')+para(f.visit)+small('Restore the wheel to give Mara her first free morning. Family stories unfold as the town grows.'))+
       back());
@@ -60,7 +61,10 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const next=meetings.find(q=>!s.life[q.id]);
     return cols(heading('Homes & council','Around the quay')+landscape+
       '<details open><summary>'+voices.length+' voices on the waterfront</summary>'+voices.map(([name,copy])=>tag(name)+para(copy)).join('')+'</details>',
-      (next?heading('An open seat',next.name)+para(next.story)+next.choices.map(c=>btn('vote-'+next.id+'-'+c.id,c.name,c.detail)).join('')+
+      (next?heading('An open seat',next.name)+para(next.story)+next.choices.map(c=>{
+        const gain=next.id==='heat'&&c.id==='share'?heatChange(s,{...s,life:{...s.life,heat:c.id}}):'';
+        return btn('vote-'+next.id+'-'+c.id,c.name,c.detail+gain);
+      }).join('')+
         small('Your vote lasts. You can decide on a later visit.'):
         para(!s.ending?'The ferry families will bring their first petition after the first bell.':!s.age.results.yard?'The next meeting follows the choice of a civic hall in Industry.':'The council has heard both petitions.'))+
       meetings.filter(q=>s.life[q.id]).map(q=>done(q.name,q.choices.find(c=>c.id===s.life[q.id]).result)).join('')+back());

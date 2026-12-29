@@ -1,10 +1,12 @@
+import {heatChange} from './search-help.js?v=28';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
-import {projects,beneficiary,industryTitle,benefits,phaseOf,isBell,melodies,shipmentRate,preview} from './industry.js?v=27';
+import {projects,beneficiary,industryTitle,benefits,phaseOf,projectFor,isBell,melodies,shipmentRate,preview} from './industry.js?v=27';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
 import {count as requests} from './works-yard.js';
 import {showMenu} from './menus.js';
+import {beforeLeaving} from './optional-paths.js?v=28';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=27';
 
 const keys=Object.keys(supplies);
@@ -12,7 +14,7 @@ export const bellJobs=bell=>projects.flatMap(p=>p.ids).filter(id=>projects[phase
 const effect=(id,key)=>benefits[id][keys.indexOf(key)];
 export function bellLine(s,bell){
   const k=s.age.results[bell]?.choice,stage=melodies[bell][2],jobs=bellJobs(bell);
-  if(!supplies[k])return 'Pending · +1 support for '+stage+' · '+jobs.map(industryTitle).join(', ')+'.';
+  if(!supplies[k])return 'Pending · +1 support for '+stage+' · '+jobs.filter(k=>projectFor(k)>=projectFor(bell)).map(industryTitle).join(', ')+'.';
   const left=jobs.filter(id=>!s.age.results[id]);
   return beneficiary(bell,k)[0]+' · +1 '+k.slice(0,-1)+' for '+stage+'. '+(left.length?
     'Next · '+industryTitle(left[0])+' · '+effect(left[0],k)+'.':'All covered jobs complete. Bonus stays in practice.');
@@ -66,6 +68,7 @@ const choices={
 };
 export function optionalRecord(id,r){
   if(!r)return ({
+    order:'Three village deliveries pay once. Delivering the kit closes them. Building the landing first keeps this chapter open.',
     seam:'Three optional journals tell Ivo’s story. Leave two galleries with oil for a kiln patch.',
     gear:'Optional pinions give two extra hoist pulls on this trip.',
     yard:'Three layout requests earn a shift part. The East Annex holds an optional potter’s stamp.',
@@ -76,6 +79,7 @@ export function optionalRecord(id,r){
     exchange:'Optional epilogue. Ringing the traveling bell completes Industry.'
   })[id]||'';
   switch(id){
+    case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays are for practice.';
     case 'seam':return 'Journals '+(r.pages||0)+'/3 · '+(r.pages===3?'Ivo’s story heard':'optional story')+' · '+(r.oil>=2?'+1 kiln patch':'No bonus patch');
     case 'gear':return r.spares?'Spare pinions · +2 hoist pulls on this trip.':'Skipped the optional pinions.';
     case 'yard':return 'Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped');
@@ -134,6 +138,10 @@ export function decisionPreview(s,{id,state},cmd){
   if(!Object.hasOwn(options,choice)||id==='trial'&&cmd!=='sign'||id==='pass'&&cmd!=='file')return null;
   const rows=Object.entries(options).map(([k,[label,now,later]])=>{
     if(k==='rescue'&&s.car==='people')now+=' Passenger coach adds 2 starting steam (cap 8).';
+    if(id==='yard'){
+      const age={...s.age,results:{...s.age.results,yard:{civic:k}}};
+      now+=heatChange(s,{...s,age});
+    }
     if(id==='trial'){
       const p=relations(s,k);
       later+=p.signed?' Charter already signed.':p.familiar?' Already at the local charter rate.':' Opening charter drops from '+p.price+' to 2 '+p.give+'.';
@@ -141,6 +149,8 @@ export function decisionPreview(s,{id,state},cmd){
     return [k,label,now,later];
   });
   let note=shared;
+  if(id==='yard'&&state.phase==='council'&&state.found.length<5)
+    note='Choosing a hall ends the walk. '+(5-state.found.length)+' homes unvisited. Walk the ward again to hear their requests and collect cover or parts. '+shared;
   if(id==='pass'){
     const b=s.borough,ready=b.depot&&(b.accords.ironfall||b.accords.larkspur);
     note=passFinds(state.found,state.notes.length)+'. '+(ready?
@@ -155,22 +165,34 @@ export function offerDecision(s,current,actions){
   for(const b of actions.children){
     const cmd=b.dataset.act?.slice(5);
     if(b.disabled||!cmd)continue;
-    const view=decisionPreview(s,current,cmd);
+    // The ferry already has a production comparison. It includes its own
+    // departure notice, so leaving the village is a single decision.
+    if(current.id==='reedbank'&&cmd==='depart')continue;
+    const skipped=beforeLeaving(current,cmd);
+    const view=skipped||decisionPreview(s,current,cmd);
     if(!view)continue;
     const apply=b.onclick;
     b.setAttribute('aria-haspopup','dialog');
     const label=b.querySelector('small');
+    if(skipped){
+      b.dataset.closes='true';
+      const sub=label||b.querySelector('span').appendChild(document.createElement('small'));
+      sub.textContent=skipped.short+' · Review';
+      const stay=[...actions.children].find(el=>el.dataset.act==='step-'+skipped.stay);
+      b.onclick=()=>inspect(s,current,{...skipped,command:cmd},apply,stay?.onclick);
+      continue;
+    }
     if(label)label.textContent='Preview · '+label.textContent;
     else b.querySelector('span').append(Object.assign(document.createElement('small'),{textContent:'Review before committing'}));
     b.onclick=()=>inspect(s,current,view,apply);
   }
 }
-function inspect(s,current,view,apply){
+function inspect(s,current,view,apply,stay){
   const $=id=>document.getElementById(id);
   const {title,rows,choice,note}=view;
   const valid=()=>s.age.active===current.id&&s.age.files[current.id]?.ctx===current.ctx&&!s.age.results[current.id];
   if(!valid())return;
-  $('folioKicker').textContent='Permanent choice · Preview';
+  $('folioKicker').textContent=view.short?'Optional work · Last chance':'Permanent choice · Preview';
   $('folioTitle').textContent=title;
   const pages=$('pages');
   pages.replaceChildren();
@@ -178,6 +200,19 @@ function inspect(s,current,view,apply){
     const e=document.createElement(type);
     e.className=cls;e.textContent=text;root.append(e);return e;
   };
+  if(view.short){
+    add(pages,'h3','closingTitle',view.short);
+    for(const line of view.details)add(pages,'p','shiftDetail',line);
+    add(pages,'p','decisionFoot','Replay lets you try missed paths. Only the first run counts for your town.');
+    const back=add(pages,'button','solid',view.back);
+    back.dataset.stay=view.command;
+    back.onclick=()=>{$('folio').close();if(valid()&&stay)stay()};
+    const proceed=add(pages,'button','reconsider','Continue without these extras');
+    proceed.dataset.decision=view.command;
+    proceed.onclick=()=>{$('folio').close();if(valid())apply()};
+    showMenu($('folio'),'chapterExit',()=>()=>inspect(s,current,view,apply,stay),'reset')();
+    return;
+  }
   const list=add(pages,'div','decisionGrid','');
   for(const [k,name,now,later] of rows){
     const card=add(list,'section',k===choice?'chosen':'','');

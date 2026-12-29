@@ -1,18 +1,18 @@
 import {pinnedGoals} from './goal-pins.js?v=27';
-import {upgrades} from './upgrades.js?v=27';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=27';
-import {activityViews} from './activity-ui.js?v=27';
+import {upgrades} from './upgrades.js?v=28';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=28';
+import {activityViews} from './activity-ui.js?v=28';
 import {trainingPanel} from './training-ui.js?v=27';
-import {weeklyTitle} from './activities.js?v=27';
-import {advice,invitation} from './guidance.js?v=27';
+import {weeklyTitle} from './activities.js?v=28';
+import {advice,invitation} from './guidance.js?v=28';
 import {rateSummary} from './resource-ledger.js?v=27';
 import {festivalAction} from './almanac.js?v=26';
-import {memories} from './chronicle.js?v=27';
+import {memories} from './chronicle.js?v=28';
 import {collectTime,readStats,sources,totals} from './playtime.js';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=27';
+import {nameOf,work,lastField} from './board.js?v=28';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;

@@ -17,6 +17,12 @@ const wants=[
 ];
 const cap=(x,n)=>Math.max(0,Math.min(x,n));
 const ready=s=>s.flour>=4&&s.timber>=8;
+export const shipments=s=>wants.flatMap(([name,a,b],i)=>{
+  if(s.sent.includes(i))return [];
+  const need=[a+4-s.flour,b+8-s.timber].map((n,j)=>n>0?n+(j?' timber':' flour'):'').filter(Boolean);
+  const goods=[a&&a+' flour',b&&b+' timber'].filter(Boolean).join(' + ');
+  return [{id:'send'+i,name,goods,need:need.join(' + ')}];
+});
 function initial({town}){
   return {day:0,flour:Math.min(4,town.flour),timber:Math.min(8,town.timber),mills:0,yard:0,person:0,
     stage:'plan',sent:[],active:0,line:'Tess sets five brass weights on the table. “Each weight buys one turn of the shaft.”'};
@@ -39,26 +45,26 @@ function view(s,ctx){
   const v={place:'Tess’s workshop',kicker:'Landing order · Shift '+(s.day+1),quote:s.line,
     title:f.name,body:'Aim for 4 flour and 8 timber. '+(f.trade?'Each tow trades 2 flour for 4 timber.':'The saw cuts 3 timber per batch.'),
     actions:[],spots:[],
-    hint:'Tap each batch to add one. A fourth tap clears that station. Choose a helper to adjust the forecast. The green totals include your starting stock. Stay within the power available and keep flour at zero or higher. Finish the landing first or try the optional village requests.\n\n'+f.weather+'\n\nMara adds 1 flour to a running mill. Orin adds 2 timber when the yard runs. Tess adds 2 power. Three extra village shipments are possible. The landing order can never expire.'};
+    hint:'Tap each batch to add one. A fourth tap clears that station. Choose a helper to adjust the forecast. The green totals include your starting stock. Stay within the power available and keep flour at zero or higher. Fill any village requests before delivering the landing kit. Take as many shifts as you like.\n\n'+f.weather+'\n\nMara adds 1 flour to a running mill. Orin adds 2 timber when the yard runs. Tess adds 2 power. Three extra village shipments are possible. The landing order can never expire.'};
   if(s.stage==='plan'){
     v.actions=[btn('mill','Mill × '+s.mills+'  ·  '+(ctx.town.wheel==='oak'?3:2)+' power each'),btn('yard',(f.trade?'Tow':'Saw')+' × '+s.yard+'  ·  '+(f.trade?2:3)+' power each'),btn('helper',h[s.person]),btn('run',f.valid?'Run this shift':'Check the plan',true)];
     if(f.used===0&&s.day>0)v.quote=f.weather;
   }else if(s.stage==='board'){
+    const left=shipments(s),available=left.filter(job=>!job.need).length;
     v.title=ready(s)?'Landing kit ready':'Ferry storehouse';
     v.kicker=s.day+' shifts · '+s.sent.length+' favors';
-    v.body='Stores · '+s.flour+' flour, '+s.timber+' timber. '+(s.sent.length<3?'There are other orders on the board.':'Four flour and eight timber belong to the landing.');
+    v.body='Stores · '+s.flour+' flour, '+s.timber+' timber. '+(left.length?
+      'Each extra earns 1 flour and 1 timber for town on first delivery, up to storage limits.':'All village orders filled.');
     v.actions=[ready(s)?btn('finish','Deliver the landing kit',true):btn('next','Plan the next shift',true)];
     if(s.sent.length<3){
-      v.actions.push(btn('orders','Village orders · '+s.sent.length+' / 3'));
+      v.actions.push(btn('orders','Village orders · '+available+' ready · '+left.length+' left'));
       if(ready(s))v.actions.push(btn('next','Make extra supplies'));
     }
   }else{
-    v.title='The order board';v.body='Deliver from the surplus above 4 flour and 8 timber. Each favor earns stock for town.';
+    v.title='The order board';v.body='Spare after the kit · '+Math.max(0,s.flour-4)+' flour, '+Math.max(0,s.timber-8)+' timber. Keep making supplies for as many shifts as you like.';
     v.kicker='Extra work · Shift '+s.day;
-    for(let i=0;i<wants.length;i++){
-      const [name,a,b]=wants[i];
-      if(!s.sent.includes(i))v.actions.push(btn('send'+i,name+' · '+a+'F '+b+'T'));
-    }
+    for(const {id,name,goods,need} of shipments(s))
+      v.actions.push({...btn(id,name+' · '+goods),detail:need?'Short by '+need:'Ready to send'});
     v.actions.push(btn('board','Back to the stores',true));
   }
   return v;
