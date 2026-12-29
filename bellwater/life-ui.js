@@ -1,15 +1,16 @@
-import {festivalLabel} from './festivals.js?v=33';
-import {regionalGuide} from './activities.js?v=33';
-import {readShipping} from './council.js?v=32';
-import {heatChange} from './search-help.js?v=33';
+import {festivalLabel} from './festivals.js?v=34';
+import {regionalGuide} from './activities.js?v=34';
+import {readShipping} from './council.js?v=34';
+import {heatChange} from './search-help.js?v=34';
+import {latestStory} from './service-stories.js?v=34';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=33';
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=33';
 import {ledgerHTML} from './resource-ledger-ui.js?v=33';
-import {policyPreview,agreementPreview} from './forecast.js?v=33';
-import {festivalAction} from './almanac.js?v=33';
+import {policyPreview,agreementPreview} from './forecast.js?v=34';
+import {festivalAction} from './almanac.js?v=34';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
@@ -24,6 +25,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
       btn('festivals',festivalLabel(s),'Play any open edition or revisit a keepsake.','glow')+
       (s.ending?btn('festival',festivalAction(s),'Visit the lanterns at the bell towers.'):small('The first bell will bring the lantern festival.')),
+      btn('service','Guild service','Occupations, scouting and exchanges.')+
       btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
       btn('family','Family & mentors',remaining.length?remaining.length+' open · '+remaining[0].title:family.scene?'✓ All current memories recorded':family.headline,remaining.length?'prime':'')+
       btn('works','Stores & automation',rateSummary(s))+
@@ -56,7 +58,8 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       (past.length?'<details><summary>Recorded memories · '+past.length+'</summary>'+past.map(memory).join('')+'</details>':'');
     return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+para(f.intro)+
       '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+
-      (f.legacy?tag('Lessons passed on')+small(f.legacy):'')+'</details>',
+      (f.legacy?tag('Lessons passed on')+small(f.legacy):'')+'</details>'+
+      btn('locals','Around Bellwater',latestStory(s,'local')?.line||'Guild stories from the waterfront.'),
       school(s)+(scene?heading('A moment together',scene.title)+para(scene.body)+
         (scene.selected?done(scene.choices.find(c=>c.id===scene.selected).label,scene.result):
           scene.choices.map(c=>btn('chooseFamily-'+scene.id+'-'+c.id,c.label,c.detail+
@@ -100,7 +103,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     return cols(heading('Neighbors & trade',current.title)+para(stash(s))+
       current.items.map(o=>tag(o.name)+para(chosen&&o.id!==chosen?o.other:o.news)).join('')+
       (other?btn('port-'+other.key,other.title,'View this agreement','glow'):''),
-      dispatchDesk(s)+tag(chosen?'Standing agreement':'Choose one lasting agreement')+
+      btn('exchanges','Neighbor exchanges',latestStory(s,'neighbor')?.line||'Share skills with the valley.')+dispatchDesk(s)+tag(chosen?'Standing agreement':'Choose one lasting agreement')+
       current.items.map(o=>chosen?(o.id===chosen?done(o.name,o.benefit):''):
         agreementPreview(s,current.key,o,btn)).join('')+
       small('One shipment buys ongoing help during shortages. The choice of high station partner stays open.')+

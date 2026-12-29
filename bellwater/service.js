@@ -1,0 +1,277 @@
+// One town-wide plan. No timers, per-person queues or extra worker requests.
+import {currentAge} from './campaign-age.js?v=32';
+import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=33';
+import {projects} from './projects.js?v=34';
+import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=34';
+import {dailyJob,savedDailyJob} from './service-daily.js?v=34';
+import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=34';
+import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=34';
+import {devices,hasParts} from './research.js?v=34';
+import {teachRecruits} from './mentoring.js?v=33';
+
+export const policies={
+  balanced:['Balanced','Help with current requests and share the remaining work across town.'],
+  town:['Bellwater first','Favor neighborhood care, workshop parts and local stories.'],
+  neighbor:['Good neighbors','Offer help across the valley before other work.'],
+  discovery:['Discovery','Look for trails to investigate. One lead stays open at a time.'],
+  school:['Apprenticeship','Teach a known skill when a new chapter returns. Ordinary field lessons continue.']
+};
+export const duties={step:'Weekly contribution',weekly:'Weekly help',daily:'Daily follow-up',ward:'Neighborhood care',
+  workshop:'Workshop salvage',local:'Around Bellwater',neighbor:'Neighbor exchanges',discovery:'Scouting',school:'Teaching'};
+const groups={
+  town:['ward','workshop','local','weekly'],neighbor:['neighbor'],discovery:['discovery'],school:['school']
+};
+const posts={
+  timber:['Bracing the quay','Inspecting sleepers','Fitting freight ramps'],
+  flour:['Baking for the ferry','Running the night oven','Packing lunches for through trains'],
+  ore:['Sorting iron at the mill','Recovering axle pins','Checking the exchange scales'],
+  repair:['Mending the footbridge','Testing brake shoes','Tuning the shared signal'],
+  survey:['Sounding the shallows','Walking the railway','Joining the valley charts'],
+  rescue:['Keeping the ferry watch','Checking mountain shelters','Coordinating relief boats']
+};
+export const care={
+  mill:{title:'Mill Row · A covered kitchen',kinds:['timber','flour','rescue'],
+    line:'A covered bread oven gives the night crew and the mill families a shared table.'},
+  bank:{title:'Foundry Bank · A wash station',kinds:['repair','ore','survey'],
+    line:'A hand pump lets the late shift wash off the foundry dust before going home.'}
+};
+const workshops={
+  timber:{title:'Seasoned offcuts',kinds:['timber','survey'],line:'Save 1 timber on one field invention.'},
+  ore:{title:'A reclaimed spindle',kinds:['ore','repair'],line:'Save 1 ore on one field invention.'}
+};
+const known=h=>typeof h==='string'&&Object.hasOwn(people,h);
+const recruit=h=>known(h)&&!founders.includes(h);
+const token=(type,id)=>type+'-'+id;
+const order=['weekly','discovery','local','neighbor','ward','workshop','school'];
+function validToken(key){
+  if(typeof key!=='string'||key.length>48||!/^([a-z]+)-([a-z]+)$/.test(key))return false;
+  const [type,id]=key.split('-');
+  switch(type){
+    case 'weekly':return projects.some(p=>p.id===id);
+    case 'local':case 'neighbor':return stories.some(t=>t.id===id&&t.type===type);
+    case 'discovery':return discoveries.some(d=>d.id===id);
+    case 'ward':return Object.hasOwn(care,id);
+    case 'workshop':return Object.hasOwn(workshops,id);
+    case 'school':return recruit(id);
+    case 'step':return jobs.includes(id);
+    case 'daily':return jobs.some(k=>savedDailyJob(k,id));
+    default:return false;
+  }
+}
+// Contributions are automatic. Only longer-lived initiatives can be pinned.
+const automatic=key=>key.startsWith('step-')||key.startsWith('daily-');
+export function retirePin(s){
+  const b=s.board,v=b?.service;
+  if(!v?.pin)return false;
+  const [type,id]=v.pin.split('-');
+  const w=b.week;
+  if(type==='weekly'&&(w?.id!==id||w.closed||w.help||w.done.length===3)||
+     type==='school'&&practiced(s,id).length===jobs.length||
+     type==='workshop'&&!Object.entries(devices).some(([key,a])=>a.stock===id&&!b.tools.includes(key))){
+    delete v.pin;return true;
+  }
+  return false;
+}
+export function readService(raw){
+  const out={policy:typeof raw?.policy==='string'&&Object.hasOwn(policies,raw.policy)?raw.policy:'balanced',
+    turn:Number.isInteger(raw?.turn)&&raw.turn>=0?raw.turn%order.length:0,
+    stories:readStories(raw?.stories),finds:readDiscoveries(raw?.finds),ward:{},workshop:{}};
+  if(validToken(raw?.pin)&&!automatic(raw.pin))out.pin=raw.pin;
+  for(const [key,items] of Object.entries({ward:care,workshop:workshops})){
+    for(const [id,item] of Object.entries(items)){
+      const r=raw?.[key]?.[id];
+      if(!known(r?.member)||!item.kinds.includes(r.kind))continue;
+      const entry=out[key][id]={member:r.member,kind:r.kind};
+      if(key==='workshop'&&typeof r.spent==='string'&&Object.hasOwn(devices,r.spent)&&devices[r.spent].stock===id)entry.spent=r.spent;
+    }
+  }
+  if(Array.isArray(raw?.last))out.last=raw.last.slice(0,3).filter(r=>validToken(r?.key)&&known(r.member)&&jobs.includes(r.kind))
+    .map(({key,member,kind})=>({key,member,kind}));
+  return out;
+}
+export const policy=s=>s.board?.service?.policy||'balanced';
+export const slipFor=(s,k)=>dailyJob(s,k,s.board?.day?.slips?.[k])||dailyJob(s,k);
+export function postSlips(s){
+  const day=s.board.day;
+  if(currentAge(s)<2||!day)return false;
+  let changed=false;
+  for(const k of day.offers){
+    if(savedDailyJob(k,day.slips?.[k])||day.done.includes(k))continue;
+    const job=dailyJob(s,k);
+    if(job){(day.slips??={})[k]=job.id;changed=true}
+  }
+  return changed;
+}
+export function restoreContributions(b,d,w){
+  if(b.day){
+    for(const k of b.day.offers){
+      const key=d.slips?.[k];
+      if(savedDailyJob(k,key))(b.day.slips??={})[k]=key;
+    }
+    const r=d.companion,job=savedDailyJob(r?.job,b.day.slips?.[r?.job]);
+    if(job&&b.day.done.includes(job.kind)&&known(r.member))b.day.companion={member:r.member,job:r.job};
+  }
+  const c=w?.companion;
+  if(b.week&&recruit(c?.member)&&b.week.done.length>=2&&b.week.done.includes(c.kind))
+    b.week.companion={member:c.member,kind:c.kind};
+}
+export function dailyNote(s){
+  const r=s.board?.day?.companion,job=r&&slipFor(s,r.job);
+  return job?person(r.member)+' · '+jobsText[job.support]+' · '+job.task+'. '+job.result:'';
+}
+export function weekNote(s){
+  const w=s.board?.week,c=w?.companion;
+  return c?person(c.member)+' handled '+jobsText[c.kind]+' at home. This fills one project step only.':'';
+}
+export function serviceTitle(key){
+  const [type,id]=key.split('-');
+  if(type==='school')return known(id)?'Practice with '+person(id):duties.school;
+  if(type==='step')return 'Complete '+jobsText[id];
+  if(type==='daily')return jobs.map(k=>savedDailyJob(k,id)).find(Boolean)?.task||duties.daily;
+  const list=type==='weekly'?projects:type==='discovery'?discoveries:stories;
+  const item=type==='ward'?care[id]:type==='workshop'?workshops[id]:list.find(x=>x.id===id);
+  return item?.name||item?.title||duties[type];
+}
+const practiced=(s,h)=>recorded(s.company.fields[h]);
+const trained=(s,h,k)=>practiced(s,h).includes(k);
+const eligible=(s,h,k)=>people[h].kind===k||trained(s,h,k);
+const home=(s,away)=>register(s).filter(h=>!busy(s,h)&&!away.includes(h));
+export function stepOptions(s,away=[]){
+  const {week:w,run,away:sent}=s.board,p=projects.find(p=>p.id===w?.id),era=currentAge(s);
+  if(!p||era<2||w.closed||w.companion||w.done.length<(era===3?1:2))return [];
+  const working=[run,sent].filter(Boolean).map(t=>weeklyKind(s,t.kind));
+  return p.steps.filter(t=>!w.done.includes(t.kind)&&!working.includes(t.kind))
+    .map(t=>({...t,member:home(s,away).find(h=>recruit(h)&&trained(s,h,t.kind))})).filter(t=>t.member);
+}
+function proposals(s,away,source){
+  const b=s.board,v=b.service,free=home(s,away),tasks=[];
+  const prefs=storyPreference(s),preferred=Object.values(servicePriorities(s));
+  function add(type,id,job,detail,restrict=()=>true){
+    const qualified=[];
+    for(const h of free)for(const kind of job.kinds){
+      if(!eligible(s,h,kind)||!restrict(h,kind))continue;
+      const weight=8*Number(recruit(h))+4*Number(!assignment(s,h))+2*Number(trained(s,h,kind))+
+        Number(people[h].kind===kind)+2*Number(prefs.includes(kind));
+      qualified.push({member:h,kind,weight});
+    }
+    if(qualified.length)tasks.push({type,key:token(type,id),id,title:job.title,detail,job,
+      candidates:qualified.sort((a,b)=>b.weight-a.weight)});
+  }
+  if(!register(s).some(recruit))return [];
+  // A chapter, a successful outing or a settled Atlas site can have one
+  // practiced recruit complete a separate project step. An order cannot.
+  if(source!=='order')for(const t of stepOptions(s,away)){
+    add('step',t.kind,{...t,kinds:[t.kind]},'Fill one weekly step. No XP, stock or other credit.',
+      (h,k)=>recruit(h)&&trained(s,h,k));
+  }
+  if(!b.day?.companion)for(const k of b.day?.done||[]){
+    const slip=savedDailyJob(k,b.day.slips?.[k]);
+    if(slip)add('daily',slip.id,{...slip,title:slip.task,kinds:[slip.support]},slip.result);
+  }
+  for(const q of weeklyOffers(s))add('weekly',q.id,q,q.line);
+  for(const type of ['local','neighbor'])for(const t of potentialStories(s,type))
+    add(type,t.id,t,type==='local'?'A new story for the waterfront.':'Exchange skills and receive a visit in return.');
+  for(const t of potentialFinds(s))add('discovery',t.id,t,'Mark an optional trail in the Atlas. You decide who goes.');
+  for(const [id,d] of Object.entries(care)){
+    if(v.ward[id]||!(id==='mill'?s.wheel:s.taught))continue;
+    add('ward',id,d,d.line);
+  }
+  for(const [id,d] of Object.entries(workshops)){
+    if(!s.landing||v.workshop[id]||!Object.entries(devices).some(([key,a])=>a.stock===id&&
+       !b.tools.includes(key)&&s.research?.known?.includes(a.study)&&hasParts(s,key)))continue;
+    add('workshop',id,d,d.line+' Neighbor help stays separate.');
+  }
+  // Chapter service uses only knowledge earned before this class. Ordinary
+  // Wisp and standing order lessons keep their separate per-return cap.
+  if(source==='chapter'||source==='plan'){
+    const pupils=free.filter(recruit).sort((a,b)=>practiced(s,a).length-practiced(s,b).length);
+    for(const pupil of pupils){
+      const kinds=jobs.filter(k=>!trained(s,pupil,k)).sort((a,b)=>Number(b===people[pupil].kind)-Number(a===people[pupil].kind));
+      add('school',pupil,{title:'Teach '+person(pupil),kinds},'One home lesson on a new chapter. No field XP.',
+        (h,k)=>h!==pupil&&trained(s,h,k));
+    }
+  }
+  // Keep the next duty in rotation. A featured story can move a later
+  // duty up one place without starving other kinds of work.
+  const rank=t=>{
+    if(v.pin===t.key)return -20;
+    if(t.type==='step')return -12;
+    if(t.type==='daily')return -10;
+    const i=order.indexOf(t.type),rotation=(i-v.turn+order.length)%order.length;
+    return (v.policy!=='balanced'&&groups[v.policy].includes(t.type)?-6:0)+
+      (rotation-(rotation>1&&preferred.includes(t.type)?1.5:0))/order.length;
+  };
+  return tasks.sort((a,b)=>rank(a)-rank(b));
+}
+// At most one lead, story, weekly intervention, etc. per service. Reserve
+// a different person for each, while leaving every actual crew untouched.
+export function servicePlan(s,away=[],source='plan'){
+  const b=s.board,v=b?.service;
+  if(!v||!s.company?.enlisted?.length)return {active:[],options:[]};
+  const list=proposals(s,away,source),active=[],options=[],used=new Set(),types=new Set();
+  for(const t of list){
+    const row={...t,...t.candidates[0]};
+    if(!automatic(t.key)&&!options.some(x=>x.key===t.key))options.push(row);
+    if(active.length===currentAge(s)||types.has(t.type)||t.type==='school'&&used.has(t.id))continue;
+    if((t.type==='step'||t.type==='weekly')&&(types.has('weekly')||types.has('step')))continue;
+    const chosen=t.candidates.find(x=>!used.has(x.member));
+    if(!chosen)continue;
+    active.push({...row,...chosen});
+    used.add(chosen.member);types.add(t.type);
+    if(t.type==='school')used.add(t.id);
+  }
+  return {active,options};
+}
+export function occupation(s,h,plan){
+  if(busy(s,h))return 'Away on field duty. The guild covers the post.';
+  const current=(plan||servicePlan(s)).active.find(x=>x.member===h||x.type==='school'&&x.id===h);
+  if(current?.type==='school'&&current.id===h)return 'Studying '+jobsText[current.kind]+' with '+person(current.member)+'.';
+  return current?jobsText[current.kind]+' · '+current.title:
+    jobsText[people[h].kind]+' · '+posts[people[h].kind][currentAge(s)-1]+'.';
+}
+export function setPolicy(s,id){
+  const v=s.board?.service;
+  if(!v||typeof id!=='string'||!Object.hasOwn(policies,id)||id===v.policy)return false;
+  v.policy=id;return true;
+}
+export function pinService(s,key){
+  const v=s.board?.service;
+  if(!v||!validToken(key)||automatic(key))return false;
+  if(key===v.pin)delete v.pin;
+  else if(servicePlan(s).options.some(t=>t.key===key))v.pin=key;
+  else return false;
+  return true;
+}
+function apply(s,t){
+  const b=s.board,v=b.service,{type,job,id,member,kind}=t;
+  if(type==='discovery')return markDiscovery(s,id,member,kind);
+  if(type==='local'||type==='neighbor')return earnStory(s,id,member,kind);
+  if(type==='weekly')return grantWeekly(s,job,member,kind);
+  if(type==='step'){
+    b.week.done.push(kind);
+    b.week.companion={member,kind};
+  }
+  if(type==='daily')b.day.companion={member,job:job.kind};
+  if(type==='ward'||type==='workshop')v[type][id]={member,kind};
+  if(type==='school')teachRecruits(s,[[id,member,kind]]);
+  return true;
+}
+export function serve(s,source,away=[]){
+  const v=s.board?.service;
+  if(!v||!s.company?.enlisted?.length)return '';
+  retirePin(s);
+  const {active}=servicePlan(s,away,source);
+  if(!active.length)return '';
+  const receipts=[],lines=[];
+  for(const t of active){
+    if(!apply(s,t))continue;
+    const {key,member,kind,type}=t;
+    receipts.push({key,member,kind});
+    lines.push(person(member)+' · '+(type==='step'?'Weekly ✓ ':type==='discovery'?'Atlas · ':'')+t.title);
+    if(key===v.pin)delete v.pin;
+    if(order.includes(type))v.turn=(order.indexOf(type)+1)%order.length;
+  }
+  if(receipts.length)v.last=receipts;
+  retirePin(s);
+  return lines.length?' Guild service · '+lines.join(' / ')+'.':'';
+}

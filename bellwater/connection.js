@@ -1,13 +1,13 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
-import {council} from './council.js?v=32';
+import {council} from './council.js?v=34';
 import {threshold} from './threshold.js?v=32';
 import {hearth} from './hearth.js?v=31';
 import {ridge,ramble} from './ridge-runs.js?v=31';
 import {road} from './connection-road.js?v=31';
 import {voices} from './connection-voices.js?v=33';
 import {summit} from './connection-summit.js?v=31';
-import {paintConnection} from './connection-art.js?v=33';
+import {paintConnection} from './connection-art.js?v=34';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],

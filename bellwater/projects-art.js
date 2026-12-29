@@ -105,6 +105,74 @@ export function civicArt({box,line,disc,glow,star,shadow}){
     if(dark)glow(x,y,11*dark,color,'70');
     star(x,y,1,gold);
   }
+  // Connection gives the hill and both banks a distinct civic landmark.
+  // Their colors and symbols match the permanent dedication in the book.
+  function beacon(id,t,dark){
+    const x=355,color=id==='haven'?red:id==='channel'?blue:gold;
+    const light=.5+.5*sin(t*2.4);
+    for(let i=0;i<21;i++){
+      const half=5+Math.floor(i/5);
+      box(x-half,25+i,half*2+1,1,ink);
+      box(x-half+1,25+i,half*2-1,1,i%9<4?shadow(cream):shadow('#347d84'));
+      box(x+half-3,25+i,3,1,'#15294373');
+    }
+    box(x-8,23,17,4,ink);box(x-7,24,15,1,color);
+    box(x-5,14,11,10,ink);box(x-3,15,7,8,color);
+    box(x-2,16,4,6,cream);
+    for(let n=0;n<5;n++){
+      box(x-7+n,14-n,15-2*n,1,ink);
+      box(x-6+n,14-n,13-2*n,1,color);
+    }
+    line(x,8,x,10,ink);box(x-1,7,3,2,gold);
+    if(id==='haven'){box(x-3,32,7,3,ink);box(x-1,30,3,7,ink);box(x,31,1,5,cream);box(x-2,33,5,1,cream)}
+    else if(id==='channel'){for(const y of [32,36])box(x-3,y,7,1,blue)}
+    else{disc(x,34,3,ink);disc(x,34,2,gold);disc(x,34,1,ink)}
+    glow(x,19,6+light*(9+7*dark),color);
+    star(x,19,1+round(light),cream);
+  }
+  function fair(id,t,dark){
+    const x=58,y=171,cloth=id==='scales'?gold:id==='table'?green:red;
+    box(x-15,y-6,31,14,ink);box(x-14,y-5,29,10,shadow(wood));
+    for(let i=-2;i<=2;i++){
+      const u=x+5*i;
+      box(u-2,y-6,4,6,shadow(copper));
+      box(u-2,y+1,4,3,shadow(wood));
+    }
+    for(let n=0;n<7;n++){
+      const w=11+Math.floor(n/2);
+      box(x-w-1,y-14+n,2*w+3,1,ink);
+      for(let i=-w;i<=w;i++)box(x+i,y-14+n,1,1,round(i/5)%2?cream:cloth);
+    }
+    box(x-16,y-7,33,2,ink);box(x-14,y-7,29,1,cloth);
+    box(x-17,y,35,2,ink);box(x-16,y,33,1,cream);
+    for(let i=-1;i<=1;i++){
+      const u=x+9*i;
+      if(id==='table'){disc(u,y-3,4,shadow(wood),2);box(u-2,y-4,5,1,gold)}
+      else if(id==='crates'){
+        box(u-4,y-5,8,5,ink);box(u-3,y-4,6,3,copper);line(u-3,y-4,u+2,y-2,gold);
+      }else{
+        box(u-3,y-4,7,4,ink);box(u-2,y-3,5,2,gold);box(u-1,y-5,3,2,cream);
+      }
+    }
+    const flag=round(sin(t*2));
+    box(x-1,y-21,2,7,ink);box(x,y-21,7,4,cloth);box(x+6,y-21+flag,2,4,cloth);
+    glow(x-10,y-5,4+5*dark,gold,'74');
+  }
+  function charts(id){
+    const x=261,y=77,color=id==='pilots'?blue:id==='relief'?red:green;
+    box(x-13,y-6,27,13,ink);box(x-12,y-5,25,11,shadow(wood));
+    for(const j of [-11,8])box(x+j,y-4,4,9,cream);
+    for(let n=0;n<7;n++){
+      const w=5+n;
+      box(x-w-2,y-13+n,2*w+5,1,ink);
+      box(x-w,y-13+n,2*w+1,1,n===6?gold:shadow('#267d83'));
+    }
+    disc(x,y-2,8,ink);disc(x,y-2,7,shadow(gold));disc(x,y-2,6,ink);
+    const u=id==='pilots'?3:id==='relief'?-4:0,v=id==='pilots'?4:id==='relief'?3:5;
+    line(x-1,y-2,x+u,y-2-v,color,2);
+    line(x,y-1,x-u,y-2+v,cream);
+    disc(x,y-2,1,gold);
+  }
   function skiff(t){
     const x=126+round(3*sin(t*.55)),y=133+round(sin(t*2.1));
     box(x-1,y-19,2,17,ink);
@@ -134,6 +202,9 @@ export function civicArt({box,line,disc,glow,star,shadow}){
     if(built?.wire)wire(built.wire,t);
     if(built?.launch)launch(built.launch,t,dark);
     if(built?.kite)kite(built.kite,t,dark);
+    if(built?.beacon)beacon(built.beacon,t,dark);
+    if(built?.commons)fair(built.commons,t,dark);
+    if(built?.archive)charts(built.archive);
     if(away)skiff(t);
     if(lead!=null)wisp(t);
   };

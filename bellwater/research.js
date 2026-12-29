@@ -1,5 +1,6 @@
 // Evidence is read from existing receipts, not a second currency. One working
 // model can be installed in town. The workshop keeps every proven design.
+import {person} from './company.js?v=33';
 import {atlasFinds} from './atlas.js?v=28';
 
 export const studies={
@@ -101,18 +102,26 @@ export function workshopCost(s,id){
   const {stock,cost}=devices[id];
   const spare=Math.max(0,s[stock]-(stock==='ore'&&!s.third?2:0));
   const help=[1,2,3].some(age=>s.board.best[age+'-'+stock]>=4);
-  return {help,spend:help?Math.min(spare,cost):cost};
+  const part=s.board.service?.workshop?.[stock];
+  // Keep an unused part when a neighbor would cover the shortfall.
+  const saving=part&&!part.spent&&!(help&&spare<cost)?1:0;
+  const spend=help?Math.min(spare,cost-saving):cost-saving;
+  const source=saving?person(part.member)+' saved 1 '+stock:help&&spend<cost?'Neighbors supply '+(cost-spend):'';
+  return {help,spend,saving,source};
 }
 export function canCraft(s,id){
   if(!Object.hasOwn(devices,id)||!s.board||!s.landing||s.board.tools.includes(id))return false;
-  const {stock,cost,study}=devices[id];
+  const {stock,study}=devices[id];
+  const {spend,help}=workshopCost(s,id);
   return s.research.known.includes(study)&&hasParts(s,id)&&
-    (workshopCost(s,id).help||s[stock]>=cost+(stock==='ore'&&!s.third?2:0));
+    (help||s[stock]>=spend+(stock==='ore'&&!s.third?2:0));
 }
 export function craft(s,id){
   if(!canCraft(s,id))return false;
   const d=devices[id];
-  s[d.stock]-=workshopCost(s,id).spend;
+  const {spend,saving}=workshopCost(s,id);
+  s[d.stock]-=spend;
+  if(saving)s.board.service.workshop[d.stock].spent=id;
   s.board.tools.push(id);
   s.board.tool=id;
   return true;

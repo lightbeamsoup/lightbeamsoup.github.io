@@ -1,9 +1,10 @@
 import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
-import {residents} from './borough.js?v=27';
+import {residents} from './borough.js?v=34';
 import {familyView} from './family.js?v=25';
 import {festivalLine,neighbors} from './settlement.js?v=33';
 import {stationLife,inheritance,projects,beneficiary,isBell,route} from './industry.js?v=30';
-import {placeStatus} from './almanac.js?v=33';
+import {placeStatus} from './almanac.js?v=34';
+import {projects as civicProjects} from './projects.js?v=34';
 
 export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
 export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
@@ -188,6 +189,11 @@ export function waterfront(s,light,festival=false){
       'The library boat docks low in the water. A queue of children waits with books of their own to send back.');
   }
   if(r.cRidge6)stop('contour',205,20,'Wisp’s cairn','snow','Three stones balance on the ridge. A fourth flickers in and out over the snow.');
+  for(const p of civicProjects){
+    if(!p.place)continue;
+    const dedication=p.choices.find(c=>s.board?.built?.[p.id]===c.id);
+    if(dedication)stop(...p.place,dedication.name,dedication.id,dedication.visit);
+  }
   // A newer signed report can replace the story on the same mooring.
   if(r.mill&&s.wheel)map.mill.source='mill';
   if(r.reedbank?.charter&&map.landing&&!r.seam)map.landing.source='reedbank';

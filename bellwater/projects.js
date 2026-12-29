@@ -84,5 +84,56 @@ export const projects=[
       {id:'sails',name:'Mill signal',detail:'A blue kite tells fitters when the sails are safe to mend.',bonus:'repair'},
       {id:'hoist',name:'Hoist signal',detail:'An orange kite marks a calm spell for the ore lifts.',bonus:'ore'}
     ]
+  },
+  {
+    id:'beacon',age:3,name:'The fog beacons',place:['foglight',355,27],
+    story:'A Tide League pilot and an Ironfall engineer both saw one light and turned opposite ways. They sit down at the quay to agree on a signal.',
+    steps:[
+      {kind:'survey',title:'Find a shared sight line',detail:'Climb above the furnace smoke and mark where a pilot can see the ridge.'},
+      {kind:'repair',title:'Couple the shutters',detail:'Fit the same clockwork shutter to the quay light and the hill light.'},
+      {kind:'rescue',title:'Test the call',detail:'Steer a volunteer boat through the fog by the light alone.'}
+    ],
+    choices:[
+      {id:'haven',name:'Harbor of refuge',detail:'A red light holds a berth open for the last rescue boat.',bonus:'rescue',
+        visit:'At the first red flash the pilot runs to the landing. A second flash means everyone made it. She keeps running.'},
+      {id:'channel',name:'Pilot lights',detail:'Blue flashes trace a safe channel between the shoals.',bonus:'survey',
+        visit:'The Tide League pilot lays her chart on the water. One blue flash at a time, the river copies it.'},
+      {id:'shutters',name:'Keepers’ school',detail:'Amber shutters teach new fitters the signal at the ridge workshop.',bonus:'repair',
+        visit:'The hill flashes amber a beat too soon. Jo waits for the apprentice to find the loose spring. This time both lights blink together.'}
+    ]
+  },
+  {
+    id:'commons',age:3,name:'The open market',place:['fair',63,170],
+    story:'An Ironfall pound weighs two apples more than an orchard pound. The children volunteer to settle the difference over supper.',
+    steps:[
+      {kind:'flour',title:'Bake the trial loaves',detail:'Send the same measure of grain to the ovens on both banks.'},
+      {kind:'ore',title:'Cast the weights',detail:'Collect brass for a matched pair of scales.'},
+      {kind:'rescue',title:'Keep a lane clear',detail:'Lead the ferry through a crowd of market skiffs with room for a stretcher.'}
+    ],
+    choices:[
+      {id:'scales',name:'Public scales',detail:'The bronze stall lets every smith check a load before buying.',bonus:'ore',
+        visit:'A porter puts a gear on the public scales. His daughter balances it with apples and pockets the smallest one.'},
+      {id:'table',name:'Common table',detail:'The green stall keeps the first loaf from each oven for a shared meal.',bonus:'flour',
+        visit:'The bakers have stopped comparing the loaves. They are arguing over which jam goes on each half.'},
+      {id:'crates',name:'Borrowers’ shed',detail:'The red stall lends sturdy crates to growers arriving in small boats.',bonus:'timber',
+        visit:'Rue stamps a bell on every crate. A box returns from the orchards with half a dozen carved pears around it.'}
+    ]
+  },
+  {
+    id:'archive',age:3,name:'The chart house',place:['charts',261,87],
+    story:'Larkspur draws the river from the hills. The Tide League draws it from the sea. Nia would like a table wide enough for both maps.',
+    steps:[
+      {kind:'timber',title:'Make a folding table',detail:'Match two planks at the same bend in the grain.'},
+      {kind:'survey',title:'Trace both shores',detail:'Take a bearing from the school and another from the pilot house.'},
+      {kind:'repair',title:'Set the turning frame',detail:'Fit a pivot so a child can turn the whole valley around.'}
+    ],
+    choices:[
+      {id:'pilots',name:'Pilots’ atlas',detail:'A blue compass points toward the routes the pilots teach to visiting scouts.',bonus:'survey',
+        visit:'There is a thumbprint on every bend except one. The youngest pilot asks for a boat.'},
+      {id:'relief',name:'Shelter register',detail:'A red compass points toward a host with a spare bed on either shore.',bonus:'rescue',
+        visit:'The keeper of the last shelter draws a second bed on the map. A child adds a basket for the dog.'},
+      {id:'press',name:'Traveling map press',detail:'A green compass marks the press where fitters copy each chart for Larkspur.',bonus:'repair',
+        visit:'One roller squeaks on every turn. The pupils have learned to sing a whole verse between copies.'}
+    ]
   }
 ];

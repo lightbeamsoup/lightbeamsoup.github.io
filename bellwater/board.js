@@ -1,13 +1,14 @@
-import {localSource} from './search-help.js?v=33';
+import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=34';
+import {localSource} from './search-help.js?v=34';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';
 import {trainField,packTraining,readTraining} from './field-training.js?v=33';
 import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=33';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=33';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=33';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor,firstOuting} from './company.js?v=33';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=34';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=34';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=33';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=27';
+import {boroughTool,onMilestone} from './borough.js?v=34';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=33';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -16,7 +17,8 @@ import {forecast} from './weather.js';
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {roster,members} from './guild.js?v=32';
-import {projects} from './projects.js';
+import {projects} from './projects.js?v=34';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=34';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=32';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
@@ -31,6 +33,8 @@ const entries={
   repair:['The broken footbridge','Tess has a plan to brace the span with salvaged hinges.','A signal goes dark','The night crew are working by hand flag. Reconnect their lamp.']
 };
 export function request(s,k){
+  const slip=slipFor(s,k);
+  if(slip)return [slip.title,slip.line];
   const n=2*(ageOf(s)-1);
   return entries[k].slice(n,n+2);
 }
@@ -92,6 +96,7 @@ export function readBoard(x={}){
     lead:Number.isInteger(x.lead)&&sites[x.lead]?x.lead:null,away:null,run:null,
     seq:int(x.seq,0xffffffff),favor:!!x.favor,read:date(x.read),quiet:!!x.quiet,net:tally(x.net),last:tally(x.last),
     log:Array.isArray(x.log)?x.log.filter(v=>typeof v==='string').slice(0,5).map(v=>v.slice(0,300)):[]};
+  b.service=readService(x.service);
   b.goals=readGoalPins(x.goals);
   b.activityPins=readGoalPins(x.activityPins);
   b.activityLeaders=readActivityLeaders(x.activityLeaders,b.activityPins);
@@ -120,7 +125,9 @@ export function readBoard(x={}){
   if(date(w?.since)&&p){
     const done=list(w.done,p.steps.map(step=>step.kind));
     b.week={since:w.since,id:p.id,done,closed:!!w.closed&&!!b.built[p.id]&&done.length===p.steps.length};
+    restoreWeeklyHelp(b.week,w.help);
   }
+  restoreContributions(b,d,w);
   const a=x.away,r=x.run;
   const order=x.routine;
   b.routine=isCrew(order?.hero)&&kinds.includes(order.kind)?{hero:order.hero,kind:order.kind}:null;
@@ -150,13 +157,14 @@ function seed(s){
   return mix(s.seed+s.board.seq+0x47321);
 }
 export function nextProject(s){
-  const b=s.board,open=projects.filter(p=>p.age<=ageOf(s)&&!b.built[p.id]);
-  return open.find(p=>p.age===ageOf(s))||open[0];
+  const b=s.board,age=trailAge(s),open=projects.filter(p=>p.age<=age&&!b.built[p.id]);
+  return open.find(p=>p.age===age)||open[0];
 }
 function startProject(s,week){
-  const eligible=projects.filter(p=>p.age<=ageOf(s));
+  const eligible=projects.filter(p=>p.age<=trailAge(s));
   const p=nextProject(s)||eligible[(eligible.indexOf(activeProject(s.board))+1)%eligible.length];
   s.board.week={id:p.id,since:week,done:[],closed:false};
+  retirePin(s);
 }
 export function moreWork(s){
   const b=s.board;
@@ -195,6 +203,8 @@ export function prepareBoard(s,now=Date.now(),rebase=false){
     startProject(s,b.week.since);
     changed=true;
   }
+  if(!b.away&&!b.run&&postSlips(s))changed=true;
+  if(retirePin(s))changed=true;
   return runRoutine(s,now)||changed;
 }
 export const charted=(s,k)=>[1,2,3].some(n=>s.board.best[n+'-'+k]>=4);
@@ -231,8 +241,10 @@ function runRoutine(s,now){
   if(!o||!routineReady(s,o.hero,o.kind))return false;
   const receipt=nameOf(o.hero)+' · standing order'+credit(s,o.kind,now);
   const lessons=mentoringPlan(s,o.kind,seats(s,o.hero),true);
+  const service=serve(s,'order',seats(s,o.hero));
   teachRecruits(s,lessons);
-  note(b,receipt+(lessons.length?' · Mentoring · '+lessonNames(lessons):''));
+  retirePin(s);
+  note(b,receipt+(lessons.length?' · Mentoring · '+lessonNames(lessons):'')+service);
   return true;
 }
 // The planner and the award must agree even after another party has
@@ -240,8 +252,20 @@ function runRoutine(s,now){
 export function requestMatch(s,k){
   const b=s.board,p=activeProject(b);
   const daily=b.day?.offers.includes(k)&&!b.day.done.includes(k)?request(s,k)[0]:null;
-  const step=p&&!b.week.closed&&!b.week.done.includes(k)&&p.steps.find(t=>t.kind===k);
-  return {daily,weekly:step?p.name+' · '+step.title:null};
+  const target=weeklyKind(s,k);
+  const step=p&&!b.week.closed&&!b.week.done.includes(target)&&p.steps.find(t=>t.kind===target);
+  const via=k===target?'':' · '+jobsText[target]+' via '+jobsText[k];
+  return {daily,weekly:step?p.name+' · '+step.title+via:null};
+}
+// Project the matching work first, then use the same home roster and priority
+// rules as a return. Changing the party never spends the pin or earns credit.
+export function homePreview(s,k,h,source='field'){
+  if(!s.company?.enlisted?.length)return [];
+  const b=s.board,{daily,weekly}=requestMatch(s,k);
+  const day=daily?{...b.day,done:[...b.day.done,k]}:b.day;
+  const week=weekly?{...b.week,done:[...b.week.done,weeklyKind(s,k)]}:b.week;
+  const projected={...s,board:{...b,day,week}};
+  return servicePlan(projected,party(s,h),source).active;
 }
 export function purposes(s,k){
   const {daily,weekly}=requestMatch(s,k);
@@ -255,19 +279,23 @@ const thanks={
   survey:['Nia draws the bend in permanent ink.','The walkers reach the station before the train.'],
   repair:['Tess and three children jump on the bridge. It holds.','The night watch fold their flags and go inside.']
 };
-export const outcome=(s,k)=>thanks[k][ageOf(s)-1];
+export const outcome=(s,k)=>slipFor(s,k)?.outcome||thanks[k][ageOf(s)-1];
 function credit(s,k,now){
   const b=s.board,{day,week}=homeCalendar(s.almanac.zone,now);
   const {daily,weekly}=requestMatch(s,k);
   const labels=[daily,weekly].filter(Boolean);
   if(daily){
+    postSlips(s);
     if(!b.day.done.length)b.favor=true;
     b.day.done.push(k);
     labels.push(outcome(s,k));
     if(day>b.day.since)b.day.since=day;
   }
   if(weekly){
-    b.week.done.push(k);
+    const target=weeklyKind(s,k);
+    if(target!==k)b.week.help.used=true;
+    b.week.done.push(target);
+    retirePin(s);
     if(week>b.week.since)b.week.since=week;
   }
   return labels.length?' ✓ '+labels.join(' · '):'';
@@ -303,10 +331,11 @@ export function deed(s,id,now=Date.now(),job=null){
   const story=s.company&&onStory(s,id);
   if(story)note(s.board,story);
   const k=job||deedKind(id);
-  if(!k)return;
+  if(!k&&!s.age?.results?.[id])return;
   prepareBoard(s,now);
-  const result=credit(s,k,now);
-  if(result)note(s.board,'Campaign'+result);
+  const result=k?credit(s,k,now):'';
+  const service=serve(s,'chapter');
+  if(result||service)note(s.board,'Campaign'+result+service);
   // These are optional discoveries in the original expeditions. The site
   // adds field equipment, never a substitute for a story relic or key.
   const r=s.age.results[id];
@@ -325,7 +354,7 @@ export function deed(s,id,now=Date.now(),job=null){
 // expedition XP, personal tips, or extra crew-order dispatches.
 export function ridgeDelivery(s,k,n,now=Date.now()){
   prepareBoard(s,now);
-  const text=deposit(s,k,n)+credit(s,k,now);
+  const text=deposit(s,k,n)+credit(s,k,now)+serve(s,'ridge');
   note(s.board,'Wisp · '+text);
   return text;
 }
@@ -418,8 +447,11 @@ export function atlasSearch(s,id,k){
 }
 export function atlasField(s,id,k,found,now=Date.now()){
   prepareBoard(s,now);
+  const credited=credit(s,k,now);
+  const service=found?serve(s,'atlas',party(s,id||'mara')):'';
   const {xp,story}=!id&&canWork(s,'mara')?recordField(s,'mara',k,found):{};
-  note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credit(s,k,now)+' '+[xp,story].filter(Boolean).join(' '));
+  retirePin(s);
+  note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credited+' '+[xp,story].filter(Boolean).join(' ')+service);
   return s.board.log[0];
 }
 function settle(s,task,count,found,now){
@@ -445,11 +477,14 @@ function settle(s,task,count,found,now){
       b.tip=true;
     }
   }
+  const service=serve(s,'field',party(s,h));
   const {xp,story,training}=recordField(s,h,k,found),shortcut=exploreCredit(s,k);
+  retirePin(s);
   prior.training=training;
   if(xp)result.push(xp);
   // Story and discovery have their own sections on the field receipt.
   // Preserve both in the town log alongside any founder XP.
+  if(service)result.push(service.trim());
   const deliveryText=result.join(' ');
   if(story)result.push(story);
   if(shortcut)result.push(shortcut);
@@ -478,7 +513,7 @@ export function outingAccess(s,k,follow=false){
   const b=s.board,{daily,weekly}=requestMatch(s,k);
   const unavailable=follow&&(site(b)?.[0]!==k||b.run?.follow||b.away?.follow);
   const source=follow?'site':daily&&weekly?'both':daily?'daily':weekly?'weekly':
-    b.day?.done.includes(k)||b.week?.done.includes(k)?'fulfilled':'free';
+    b.day?.done.includes(k)||b.week?.done.includes(k)||b.week?.help?.used&&weeklyHelp(s)?.from===k?'fulfilled':'free';
   const block=unavailable?'site':!follow&&b.run?.kind===k?'same':
     !follow&&!daily&&!weekly?'request':b.away?'report':null;
   return {lead:!b.run&&!unavailable,send:!block,source,block};

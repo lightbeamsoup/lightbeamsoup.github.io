@@ -2,15 +2,17 @@ import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=33';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=33';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=34';
 import {roster,thresholds} from './guild.js?v=32';
-import {work,leaders} from './board.js?v=33';
+import {hallLine} from './service-ui.js?v=34';
+import {occupation} from './service.js?v=34';
+import {work,leaders} from './board.js?v=34';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=33';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=33';
+import {trainingTrips,canPlan} from './training-trips.js?v=34';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=34';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=33';
 
-import {skillEffect} from './upgrades.js?v=33';
+import {skillEffect} from './upgrades.js?v=34';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -23,7 +25,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   const icon=h=>'<canvas aria-hidden="true" width="42" height="42" data-company="'+esc(h)+'"></canvas>';
   const member=(h,title,detail='',action='co-person-'+h,style='',disabled=false)=>
     '<button class="sheetAction coMember '+style+'" data-do="'+esc(action)+'"'+(disabled?' disabled':'')+'>'+
-    icon(h)+'<span><b>'+esc(title)+'</b>'+(detail?small(detail):'')+'</span></button>';
+    icon(h)+'<span><b>'+esc(title)+'</b>'+(Array.isArray(detail)?detail.map(small).join(''):detail?small(detail):'')+'</span></button>';
   const bio=(s,h)=>post(s,h)+' · '+jobsText[people[h].kind];
   const log=arr=>arr.map(k=>jobsText[k]).join(' · ');
   function duty(s,h){
@@ -58,13 +60,13 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       small(size===1?'The first train adds a second place and lessons in other skills.':
         'If the class has space, '+(size===2?'one recruit can':'up to two recruits can')+' learn another job the guild knows.')+
       small('The least experienced get first choice. A lesson grants practice only. Pair techniques and Fen’s trial still require working together.')+
-      small('Recruits in reserve keep their posts. Waiting adds no practice or supplies.')+'</details></div>';
+      small('A new chapter can also bring one lesson through Guild service. Choose Apprenticeship to favor teaching. Waiting adds no practice or supplies.')+'</details></div>';
   }
   const list=(s,h)=>{
     const hero=roster(s)[h];
     const rank=hero?'Level '+hero.level+' · '+hero.xp+' XP':tricks[skillFor(s,h)];
     return member(h,(s.company.pins.includes(h)?'★ ':'')+person(h)+' · '+post(s,h),
-      duty(s,h)+' · '+rank+' · '+jobsText[people[h].kind]+' role · '+practice(s,h).length+'/6 practiced');
+      [duty(s,h)+' · '+rank+' · '+jobsText[people[h].kind]+' role · '+practice(s,h).length+'/6 practiced',occupation(s,h)]);
   };
   const grid=(value,leader='')=>'<div class="coOdds">'+jobs.map(k=>
     '<button data-do="up-inspect-'+k+(leader?'-'+leader:'')+'">'+
@@ -140,6 +142,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (face.length?face.map(h=>list(s,h)).join(''):'')+hallPractice(s,members),
       (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
+      btn('service','Guild service',hallLine(s),'glow')+
       (s.company.enlisted.length?coaching(s):'')+
       tag('Expedition seats')+small(summary)+all.map(id=>crewButton(s,id)).join('')+
       btn('view-training','Training activities','Find an outing that advances practice, shared memories and requests.','glow')+
@@ -263,7 +266,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const prior=s.company.mentors?.[h],desk=chapter(s,h);
     const status='<div class="coRank"><b>'+esc(duty(s,h))+'</b>'+
       (!card?small(nextLesson(s,h))+(prior?small('Last lesson · '+jobsText[prior[1]]+' with '+person(prior[0])):''):'')+
-      (desk?small(desk):'')+'</div>';
+      (desk?small(desk):'')+'</div>'+btn('service','Guild service',occupation(s,h));
     const craft=card?tag('Personal craft')+para(card.line)+craftProgress(h,card,held):
       tag('Automatic mentoring')+para('Ready from day one. Recruits learn at home when guild work returns. One person per skill gives your crew the full practice bonus.')+
       (!teamId?small('In reserve, '+p.name+' keeps the '+post(s,h).toLowerCase()+' post. Time alone adds no practice or production.'):'')+
