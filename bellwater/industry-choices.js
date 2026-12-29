@@ -2,6 +2,9 @@ import {heatChange} from './search-help.js?v=28';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
 import {projects,beneficiary,industryTitle,benefits,phaseOf,projectFor,isBell,melodies,shipmentRate,preview} from './industry.js?v=27';
+import {scouts,odds} from './campaign.js?v=28';
+import {fieldKit,stats} from './guild.js?v=27';
+import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
 import {count as requests} from './works-yard.js';
@@ -116,8 +119,40 @@ function bellReview(s,id,choice){
     (id==='lineBell'?' Ringing completes Industry. The exchange is optional.':'')};
 }
 
+function firstChoices(s,id,state,cmd){
+  const view=(title,rows,note)=>rows.some(([key])=>key===cmd)?{title,choice:cmd,command:cmd,rows,note}:null;
+  if(id==='departure'&&state.phase==='choose')return view('The first train',[
+    ['people','Passenger coach','+1 flour per new Age II assignment, up to 24. Each night shift needs 1 extra ward favor.',
+      'Take the family into the cab for +2 starting steam on the next two convoy legs (cap 8). Passenger trial first.'],
+    ['freight','Freight wagon','+1 ore per new Age II assignment, up to 24. Each night shift needs 1 extra rail kit.',
+      '+1 part on the mountain pass. Freight trial first.']
+  ],'Both cars have four spaces and make four stops. Both trials remain available. Return trains only deliver the first time you complete each assignment.');
+  if(id!=='forge')return null;
+  if(state.phase==='mentor')return view('Fen’s first trade',[
+    ['caster','Teach casting','After the trial Fen can mix alloys for free. You run the hammer.',
+      'In Age II Fen can demonstrate casting once on trip 2 or 4 of Jo’s lesson.'],
+    ['smith','Teach smithing','After the trial Fen can shape parts at the hammer for free. You mix alloys.',
+      'In Age II Fen can demonstrate smithing once on trip 1 or 3 of Jo’s lesson.']
+  ],'Complete all three village orders to teach Fen both trades. You can still do the work yourself.');
+  if(state.phase!=='choose'||!['lens','brace'].includes(cmd))return null;
+  // Project both kits through the real equipment rules, including skill and chance caps.
+  const masterwork=grade(state);
+  const kit=tool=>({...s,age:{...s.age,results:{...s.age.results,forge:{tool,masterwork}}}});
+  const lens=kit('lens'),brace=kit('brace');
+  const chances=scouts.map(p=>p.name+' '+odds(p,s)+'% → '+odds(p,lens)+'%').join(' · ');
+  const start=t=>stats(fieldKit(t)).work/10+'s';
+  return view('A gift from Lysa',[
+    ['lens','Survey lens','Delegated tunnel search · +'+(masterwork?16:12)+' points to find the sign (cap 100%). '+chances+'.',
+      'Finding the sign brings up to 2 timber. Reads the first echo on the valley chart. +1 Flash against the vanes.'],
+    ['brace','Brass brace','Generator repair · +'+(masterwork?6:4)+'s head start for Tess. Total with current gear · '+start(s)+' → '+start(brace)+'.',
+      '+3 dry cord on the valley chart. +1 repair against the vanes.']
+  ],(s.leader?'The tunnel search is already underway or complete. The lens cannot change that search. ':'You can lead the search yourself with either gift. ')+
+    (masterwork?'Masterwork earned.':'Finish two village orders before handover to improve the lens to +16 points or the brace to +6s.'));
+}
+
 export function decisionPreview(s,{id,state},cmd){
   if(s.age.results[id])return null;
+  if(id==='forge'||id==='departure')return firstChoices(s,id,state,cmd);
   if(isBell(id))return cmd==='ring'?bellReview(s,id,state.choice):null;
   if(id==='exchange'&&cmd==='sign'){
     const [a,b]=state.points;

@@ -1,7 +1,7 @@
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=28';
-import {activityTargets} from './activity-credit.js?v=28';
-import {markSeen} from './activities.js?v=28';
-import {pinControl} from './upgrades-ui.js?v=28';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=29';
+import {activityTargets} from './activity-credit.js?v=29';
+import {markSeen} from './activities.js?v=29';
+import {pinControl} from './upgrades-ui.js?v=29';
 import {nameOf} from './board.js?v=28';
 import {isCrew,seats,person} from './company.js?v=27';
 

@@ -1,7 +1,7 @@
 import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=27';
 import {supplies,outfit,relics} from './equipment.js';
 import {dedications} from './bells.js?v=27';
-import {bellJobs} from './industry-choices.js?v=28';
+import {bellJobs} from './industry-choices.js?v=29';
 import {showMenu} from './menus.js';
 
 const kinds=Object.keys(supplies);

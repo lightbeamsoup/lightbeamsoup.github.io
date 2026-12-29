@@ -1,5 +1,5 @@
 import {pinnedGoals} from './goal-pins.js?v=27';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=28';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=29';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=27';
 import {work,nameOf,leaders,plan,site,tools,resource,purposes,searchAid} from './board.js?v=28';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=27';

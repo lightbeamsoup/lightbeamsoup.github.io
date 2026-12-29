@@ -248,5 +248,5 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const state=[focus,sending,receipt,report];
     return ()=>{[focus,sending,receipt,report]=state};
   }
-  return {snapshot,key:()=>sending?'scouts':receipt?'note-'+receipt:focus?'site-'+focus:'atlas',views:{atlas},select,paint};
+  return {snapshot,focus:()=>focus,key:()=>sending?'scouts':receipt?'note-'+receipt:focus?'site-'+focus:'atlas',views:{atlas},select,paint};
 }

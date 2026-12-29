@@ -40,7 +40,7 @@ const mainPlace='Lysa’s foundry';
 const assistance='Use “Suggest a move” for one useful step. For hands-off help use the crew’s spare parts. Two wood fit a pipe or mold. Two metal cover a pour or hammer job. Local parts belong to this workshop only.';
 const title=job=>jobs[job][0];
 const active=s=>jobs[s.job][1][s.part];
-const grade=s=>s.commissions.length>=2;
+export const grade=s=>s.commissions.length>=2;
 const tradeName=trade=>trade==='caster'?'Caster':'Smith';
 const change=(s,phase)=>{s.phase=phase;s.tip=''};
 const count=s=>'Wood '+s.wood+'  ·  Metal '+s.metal;
@@ -182,7 +182,7 @@ function view(s,ctx){
       [go('start','Follow the water pipes'),alt('inspect','Walk through the shop')],assistance);
     case 'inspect':return out('Foundry stores',count(s),
       'Use two wood to fit a spare pipe or mold, two metal to cover mixing or hammer work. Suggestions are free.',
-      (t.machine==='saw'?'The saw sends offcuts. ':'The winch brings old chain. ')+(t.landing==='mill'?'The mill dock adds wood.':'The quay adds metal.'),
+      (t.machine==='saw'?'The saw sends offcuts. ':'The winch brings old chain. ')+(t.landing==='mill'?'The mill dock adds wood.':t.landing==='quay'?'The quay adds metal.':'This earlier trip started without dock supplies.'),
       [go('back','Return to the benches')],assistance);
     case 'work':return workshop(s);
     case 'supply':return out('Repair · Under the floor','A box of spares',

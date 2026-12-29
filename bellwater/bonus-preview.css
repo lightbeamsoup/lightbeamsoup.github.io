@@ -1,0 +1,47 @@
+#desk .bonusReview {text-align:left;color:var(--pine);line-height:1.35}
+#desk .bonusHeader {display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+#desk .bonusHeader h2 {margin-bottom:3px}
+#desk .bonusHeader label {display:flex;align-items:center;gap:10px;white-space:nowrap;margin:0;min-width:0}
+#desk .bonusHeader select {min-width:0;width:auto;max-width:240px;font-size:16px;margin:0}
+#desk .bonusNote {margin:12px 0 16px;max-width:80ch}
+.bonusCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}
+#desk .bonusOption {
+  position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:flex-start;
+  min-width:0;gap:8px;padding:14px 15px;border-radius:12px;border:1px solid #baab82;background:#fffaf0;
+  color:#234737;font:400 14px/1.4 system-ui;overflow-wrap:anywhere;
+}
+#desk .bonusOption[aria-pressed=true] {background:#e8f2dc;border-color:#2d6e57;box-shadow:inset 0 0 0 1px #2d6e57}
+#desk .bonusOption:disabled {color:#645538;background:#f3ead3;border-style:dashed;cursor:default}
+#desk .bonusState {font-weight:650;font-size:13px;color:#754420}
+#desk .bonusOption:enabled .bonusState::before {content:'○  Select'}
+#desk .bonusOption[aria-pressed=true] .bonusState::before {content:'✓  Selected';color:#146047}
+#desk .bonusTitle {font:600 20px/1.14 Georgia,serif}
+.bonusDetail+.bonusDetail,.bonusCost {font-weight:550}
+.bonusCost {color:#843a1b}
+.bonusChange {display:grid;gap:5px;border-top:1px solid #9b9f7d;padding-top:10px}
+.bonusOption > :not(.bonusChange) + .bonusChange {margin-top:auto}
+.bonusLine {display:flex;justify-content:space-between;align-items:baseline;gap:3px 6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.bonusLine strong {white-space:nowrap}
+.bonusLine .up {color:#006348}
+.bonusLine .down {color:#9b3818}
+.bonusReason {font-size:13px}
+#desk .bonusHelp {margin:12px 0 5px}
+.bonusFoot {display:flex;gap:10px;align-items:stretch;margin-top:14px}
+#desk .bonusFoot button {flex:1;margin:0;text-align:center;font-weight:650;min-width:0}
+#desk .bonusFoot .prime {flex:2}
+#desk .bonusReview button:focus-visible {outline:3px solid #a25925;outline-offset:2px}
+@media(max-width:720px) {
+  #desk .bonusHeader label {font-size:13px}
+  #desk .bonusOption {padding:11px;gap:6px}
+  .bonusCards:has(>:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #desk .bonusTitle {font-size:18px}
+}
+@media(max-width:575px) {
+  .bonusCards:has(>:nth-child(3)),.bonusCards {grid-template-columns:1fr}
+  #desk .bonusOption {display:grid;grid-template-columns:1fr auto;align-items:start;gap:6px 12px}
+  #desk .bonusTitle {grid-column:1;grid-row:1}
+  #desk .bonusState {grid-column:2;grid-row:1}
+  .bonusDetail,.bonusCost,.bonusChange {grid-column:1/-1}
+  .bonusFoot {flex-direction:column-reverse}
+  #desk .bonusHeader select {max-width:47vw}
+}
