@@ -101,3 +101,7 @@
   #sketchLeaf:not(.large) .leafSpread {align-items:start}
   #sketchLeaf:not(.large) #enlargeSketch {position:sticky;top:49px;max-width:min(100%,calc(150dvh - 185px));margin-inline:auto}
 }
+#sketchAges {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#sketchAges button {padding:7px 11px;border:1px solid #b7a16c;border-radius:8px;min-height:42px;font:650 14px system-ui;background:#fff9ee;color:#285048}
+#sketchAges [aria-pressed=true] {background:#20594c;color:#fff8dc}
+#sketchGrid canvas {width:100%;height:auto;aspect-ratio:1.5}

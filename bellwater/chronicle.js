@@ -3,6 +3,7 @@
 import {homeCalendar} from './clock.js';
 import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=30';
 import {familyView} from './family.js?v=25';
+import {hearth} from './hearth.js?v=31';
 import {pages,routes} from './atlas.js?v=28';
 import {studies,devices} from './research.js?v=28';
 import {projects} from './projects.js';
@@ -108,6 +109,12 @@ function guild(s,add){
   for(const scene of familyView(s).scenes){
     const chosen=scene.choices.find(o=>o.id===scene.selected);
     if(chosen)add(peopleEvent('f-'+scene.id,scene.title,chosen.label+'. '+scene.result,'family-'+scene.id,3));
+  }
+  // Keep the original home visits and the later school outings side by side.
+  // Only a signed lesson gets a page, even when an older town unlocks all six.
+  for(const lesson of hearth){
+    const id='cH'+lesson.id.slice(1),receipt=s.age.results[id];
+    if(receipt?.summary)add(peopleEvent(id,lesson.title,receipt.summary,id,id==='cHearthKey'?6:4));
   }
   for(const h of c.enlisted){
     const p=people[h];

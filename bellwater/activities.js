@@ -1,8 +1,9 @@
-import {titles,available} from './chapters.js?v=30';
-import {jobs} from './assignments.js?v=30';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=31';
+import {titles,available} from './chapters.js?v=31';
+import {jobs} from './assignments.js?v=31';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=30';
-import {campaignStep,news} from './guidance.js?v=30';
+import {standaloneProgress} from './chapter-log.js?v=31';
+import {campaignStep,news} from './guidance.js?v=31';
 import {applicants,joined} from './company.js?v=30';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
@@ -11,12 +12,12 @@ import {plans,groups,contract} from './borough.js?v=27';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=27';
 import {prizeAt,site,work} from './field-sites.js?v=30';
-import {activeProject,nextProject,resource} from './board.js?v=30';
+import {activeProject,nextProject,resource} from './board.js?v=31';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
   const step=campaignStep(s);
-  if(!step)return {id:'chapters',title:'✓ Age III complete',line:s.age.results.cStation.summary};
+  if(!step)return {id:'chapters',title:'✓ Age III main story complete',line:s.age.results.cStation.summary};
   if(step.id!=='back-story')return step;
   const scene=s.age.legacy?null:s.orin&&!s.ending?'belfry':s.tunnel&&!s.power?'generator':null;
   if(scene){
@@ -24,6 +25,35 @@ export function storyAction(s){
     return {id:'story-'+scene,title:paused?'Resume · '+(scene==='belfry'?'Drowned Belfry':'Generator'):step.title,line:detail};
   }
   return {...step,id:'campaign'};
+}
+
+// The report and town pages share the same unlocks as the regional guide.
+// Signed trips and unlimited routes never compete with a first outing.
+export function regionalGuide(s,branch){
+  const r=s.age.results;
+  if(!r.cPostbag)return;
+  const progress=branchProgress(s),group=branches[branch];
+  const ids=group?.ids;
+  const next=progress.ready.find(id=>!ids||ids.includes(id));
+  const done=ids?ids.filter(id=>r[id]).length:progress.done;
+  const total=ids?.length||progress.total;
+  const waiting=ids?.find(id=>!r[id]);
+  const detail=next?(s.age.files[next]?'Resume · ':'Next · ')+titles[next]:
+    waiting?'Opens after '+titles[tripInfo(waiting).after]:
+    done===total?'✓ All reports signed':'Continue the main story for more routes.';
+  return {next,done,total,title:group?.name||'Regional routes',detail};
+}
+
+// A repeat can have both a prior receipt and a different trail in progress.
+// Only the departure file describes the current ridge and its chosen load.
+export function ridgeActivity(s){
+  if(!s.age.results.cPostbag||!available(s,freeRun))return;
+  const file=s.age.files[freeRun],stock=file?.orders?.[0];
+  const load=['timber','flour','ore'].includes(stock)?stock:'';
+  const serial=file?.ctx?.serial??s.age.rambles??0;
+  const detail=file?(load?'Resume the '+load+' delivery.':'Resume at the cargo choice.'):
+    'Choose a load for one new route. Field limits apply.';
+  return {id:'episode-'+freeRun,title:titles[freeRun],line:'Trail '+(serial+1)+' · '+detail,kind:file?'resume':'repeat'};
 }
 
 export function weeklyTitle(b){
@@ -64,6 +94,14 @@ export function activities(s,training=false){
     if(!r[id]&&available(s,id))add('episode-'+id,titles[id],'Workshop · Teach the '+item[1]+' pattern.',s.age.files[id]?'resume':null);
   }
   if(s.machine&&!r.order)add('episode-order',titles.order,'Optional · Help Tess fill extra village orders.',s.age.files.order?'resume':null);
+  if(r.cPostbag){
+    for(const id of branchProgress(s).ready){
+      const {name,n,total,title,goal}=tripInfo(id);
+      add('episode-'+id,title,name+' · '+n+'/'+total+' · '+goal,s.age.files[id]?'resume':null);
+    }
+    const trail=ridgeActivity(s);
+    if(trail)add(trail.id,trail.title,trail.line,trail.kind);
+  }
   for(const id of Object.keys(s.age.files)){
     if(!available(s,id))continue;
     add('episode-'+id,(r[id]?'Resume replay · ':'')+titles[id],r[id]?'Practice · Original result kept.':'Chapter · Continue where you left off.',r[id]?'repeat':'resume');

@@ -1,18 +1,18 @@
 import {pinnedGoals} from './goal-pins.js?v=30';
-import {upgrades} from './upgrades.js?v=30';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=30';
-import {activityViews} from './activity-ui.js?v=30';
+import {upgrades} from './upgrades.js?v=31';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=31';
+import {activityViews} from './activity-ui.js?v=31';
 import {trainingPanel} from './training-ui.js?v=30';
-import {weeklyTitle} from './activities.js?v=30';
-import {advice,invitation} from './guidance.js?v=30';
+import {weeklyTitle,regionalGuide} from './activities.js?v=31';
+import {advice,invitation} from './guidance.js?v=31';
 import {rateSummary} from './resource-ledger.js?v=27';
-import {festivalAction} from './almanac.js?v=30';
-import {memories} from './chronicle.js?v=30';
-import {collectTime,readStats,sources,totals} from './playtime.js?v=30';
+import {festivalAction} from './almanac.js?v=31';
+import {memories} from './chronicle.js?v=31';
+import {collectTime,readStats,sources,totals} from './playtime.js?v=31';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=30';
+import {nameOf,work,lastField} from './board.js?v=31';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -68,7 +68,9 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       (daily&&weekly?'<div class="bwPair">'+daily+weekly+'</div>':daily+weekly)+
       (!b.run&&!shown('ask-timber')?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'')+
       btn('town','Back to Bellwater','','plain');
-    const overview=heading(age(s),current+' report')+tasks.priority(s)+landscape+
+    const region=regionalGuide(s);
+    const regional=region?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
+    const overview=heading(age(s),current+' report')+tasks.priority(s)+regional+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+coach+
       (s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       btn('works','Production & consumption',rateSummary(s))+

@@ -2,7 +2,7 @@ import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
 import {residents} from './borough.js?v=27';
 import {familyView} from './family.js?v=25';
 import {festivalLine,neighbors} from './settlement.js?v=27';
-import {stationLife,inheritance,projects} from './industry.js?v=30';
+import {stationLife,inheritance,projects,beneficiary} from './industry.js?v=30';
 
 export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
 export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
@@ -26,17 +26,27 @@ export function waterfront(s,light,festival=false){
     map.towers.line=festivalLine(s);
   }
   const {reedbank,forge,survey}=s.age.results;
-  const sponsors=projects.flatMap(p=>s.age.results[p.bell]?.summary?[s.age.results[p.bell].summary.split(' · ')[0]]:[]);
+  const sponsors=projects.map(({bell})=>{
+    const note=s.age.results[bell];
+    if(note?.summary)return note.summary.split(' · ')[0];
+    const house=note&&beneficiary(bell,note.choice);
+    return Array.isArray(house)?house[0]:null;
+  }).filter(Boolean);
   if(sponsors.length)stop('traveling',311,83,'The traveling bell','rim-'+sponsors.length,'Names on the rim · '+sponsors.join(' · '));
   if(reedbank)stop('workshop',283,158,'Lysa’s workshop',forge?(forge.masterwork?'master-':'fen-')+(forge.emblem==='handprint'?'hand':'wheel'):'sorting',forge?(forge.masterwork?'Fen has stamped a little star into every masterwork. ':'Fen is running the furnace. ')+(forge.emblem==='handprint'?'A small palm print marks the clapper.':'A tiny wheel turns in the brass.'):'Lysa is sorting the metal by ear. Each piece rings at a different pitch.');
   if(survey)stop('survey',353,68,'Pip’s survey',survey.hamlet?'hamlet':survey.both?'routes':'chart',survey.hamlet?'A tiny fern grows out of the corner of the chart. Lowfern has an address again.':survey.both?'Two ways through the valley, all the way to the signal watch.':'Pip hangs a dry chart by the fire and starts another.');
-  if(s.orin)stop('landing',170,145,'The landing',reedbank?.charter||s.landing||(s.ending?'measuring':'loaf'),reedbank?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):s.ending?'Orin is measuring the landing for a ferry. He marks the length of the new boat with his oar.':'Orin has saved half a loaf for the ride to the belfry.');
+  if(s.orin)stop('landing',170,145,'The landing',reedbank?.charter||s.landing||(s.ending?'measuring':'loaf'),reedbank?.charter?({freight:'The market ferry is low in the water. Una has sent the timber she promised.',orchard:'The first launch smells of pears and warm flour from Sol’s orchard.',school:'Orin helps the youngest pupils count the rings in his rope. Ren calls them in for their lesson.'})[reedbank.charter]:s.landing?'Another skiff unloads ore at the '+(s.landing==='mill'?'mill landing.':'quay.'):s.ending?'Orin is measuring the landing for a ferry. He marks the length of the new boat with his oar.':'Orin has saved half a loaf for the ride to the belfry.');
   if(s.ending)stop('crossing',335,134,'The crossing',s.ending,s.ending==='keeper'?'Pipkin counts each passenger twice, once with each claw.':'The gold lamp turns river mist into a path of light.');
-  if(s.age.results.departure){
-    const book=s.age.results.departure;
-    const last=book.delivered.at(-1);
-    stop('timetable',218,105,'The timetable',book.ina||'delivery-'+last.from+'-'+last.id,book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):last.line);
-    stop('drawing',244,32,'Nia’s drawing',book.stamp,({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[book.stamp]);
+  // Older towns may have the first train but no detailed expedition log.
+  // Keep their sketches reachable without inventing a charter or a booking.
+  if(s.car&&!reedbank)stop('workshop',283,158,'The workshop','forge','A row of tiny brass bells hangs above the door. Fen plays a tune on them with the tip of a nail.');
+  if(s.car&&!survey)stop('survey',353,68,'Pip’s survey','river','Pip marks the high water line. Nia holds a second map beneath it, turned to face the river.');
+  if(s.car||s.age.results.departure){
+    const book=s.age.results.departure||{},last=book.delivered?.at(-1);
+    const delivery=last?.line?'delivery-'+last.from+'-'+last.id:null;
+    stop('timetable',218,105,'The timetable',book.ina||delivery||'first-car',book.ina?'Ina’s post comes by rail now. '+(book.ina==='seat'?'She has a ticket of her own.':'Pip is learning her route.'):last?.line||'The first timetable is still pinned above the steps. Someone has added “Wait for Orin” in green pencil.');
+    const stamp=book.stamp||'first-car';
+    stop('drawing',244,32,'Nia’s drawing',stamp,({wheel:'A waterwheel and a tiny silver fish. “This is where it started.”',bell:'Three bells. Three lines of ripples, all the way to the far bank.',rail:'The railway runs off the edge of the paper. Nia brings another sheet.'})[stamp]||'Mara holds the paper still while Nia draws the first train. Both their thumbs are green with ink.');
   }
   const r=s.age.results;
   // Keep the same sketch and pennant stops. A new first report can change
@@ -69,9 +79,12 @@ export function waterfront(s,light,festival=false){
   if(r.yard&&(s.borough?.pipe||s.life.heat==='share'))stop('yard',225,153,'The two halls',s.borough?.pipe?'two-pipes':'shared-heat',
     s.borough?.pipe?'The new pipe knocks twice as both valves open. The late shift passes the baskets of warm tomatoes along the line of boots.':
       'While the night crew wash, Sol checks the return line. By morning there will be steam under the seedlings again.');
-  if(r.exchange?.local?.length)stop('local',103,144,'Local train','train-'+r.exchange.local.at(-1),r.exchange.notes[r.exchange.local.at(-1)].at(-1));
+  if(r.exchange?.local?.length){
+    const last=r.exchange.local.at(-1);
+    stop('local',103,144,'Local train','train-'+last,r.exchange.notes?.[last]?.at(-1)||'The local train stops by the steps. Orin waves from the ferry.');
+  }
   if(r.convoy)stop('watch',75,53,'The last watch',r.convoy.freed?'free':'brake',r.convoy.freed?'Hallow stands by the empty car. The children have taught the watcher to wave.':'Tess taps the new brake shoes. A glint of blue crosses the iron.');
-  if(r.trial)stop('station',46,29,r.exchange?.office||'High station',r.lineBell?.choice||r.trial.link,stationLife[r.lineBell?.choice]||inheritance(s)[0]);
+  if(r.trial&&!r.exchange)stop('station',46,29,'High station',r.lineBell?.choice||r.trial.link,stationLife[r.lineBell?.choice]||inheritance(s)[0]);
   if(r.exchange){
     const office=r.exchange.office;
     const line=office==='Ironfall workshop'?'Brin files a little brass key at the station bench. The teeth fit the workshop at both ends of the line.':
@@ -90,10 +103,29 @@ export function waterfront(s,light,festival=false){
     night:'Nia finds a second moon under the arch. The river takes a bite out of it.'
   }[light.phase]);
   const projectsDone=[r.cJunction,r.cRide,r.cCount,r.cSignature,r.cStation];
-  const step=projectsDone.filter(Boolean).length;
+  const step=projectsDone.findLastIndex(p=>p?.summary)+1;
   if(step){
     const [x,y,label]=[[53,119,'The junction clock'],[151,94,'The other boat'],[149,30,'The answering line'],[36,13,'Chapter pennant'],[242,140,'The first ordinary return']][step-1];
     stop('regional',x,y,label,'regional-'+step,projectsDone[step-1].summary);
   }
+  if(r.cHearthKey){
+    const chart=r.cHearthKey.hearthHeir==='nia';
+    stop('school',107,128,'The day school',chart?'river':'bench',chart?
+      'Mara has drawn the river upside down. Nia’s pupil is the first to laugh. “Only if you’re going out,” says Mara.':
+      'Jo’s pupil fits a second handle on the school door. Mara tries it from outside and waits for a knock from within.');
+  }
+  if(r.cBrassNetwork){
+    const low=r.cBrassNetwork.brassService==='river';
+    stop('receiver',low?191:300,low?99:39,'The listening post',low?'river':'ridge',low?
+      'The warning reaches the ferry stove. Orin puts out a lantern for the little survey party.':
+      'A copper fan turns before the gust hits. The next trolley clears the exposed track in time.');
+  }
+  if(r.cCouncilExchange){
+    const clinic=r.cCouncilExchange.councilService==='ward';
+    stop('civic',303,143,clinic?'The clinic launch':'The traveling library',clinic?'clinic':'library',clinic?
+      'The nurse unrolls a bandage. A child on the dock holds the other end very still.':
+      'The library boat docks low in the water. A queue of children waits with books of their own to send back.');
+  }
+  if(r.cRidge6)stop('contour',205,20,'Wisp’s cairn','snow','Three stones balance on the ridge. A fourth flickers in and out over the snow.');
   return map;
 }

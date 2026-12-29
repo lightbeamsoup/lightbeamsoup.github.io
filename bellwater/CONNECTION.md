@@ -1,6 +1,6 @@
 # Bellwater · Age III — Connection
 
-**Playable through High Station** · Begin after Industry’s traveling bell and first exchange. This section records what the saved game does today. The numbered design studies below keep the broader proposals and their original balance targets for comparison. When a study differs from this section, use the shipped behavior here.
+**Playable through High Station and four regional routes** · Begin after Industry’s traveling bell and first exchange. This section records what the saved game does today. The numbered design studies below keep the broader proposals and their original balance targets for comparison. When a study differs from this section, use the shipped behavior here.
 
 ## The campaign in this build
 
@@ -12,11 +12,61 @@
 | A Guild Beyond Home | 5 | Open a borrowed desk, compare a rescue decision, fit a receiver or use a runner, let the teacher leave and hand over the seal. | A named captain and deputy hold one authorization. The lesson, consent, alternate path, route proof and family memory follow them up the hill. Local staff keep an untrained guild viable. |
 | The High Station | 5 | Move the pressure vessel, rehearse a flood, pair refuge and trolley orders during a storm, count twelve pupils and relieve the final operator. Rehearse two regular services. | Public passage protects one passenger place. Common freight preserves one compatible cargo handoff. Arrange a fallback for the other need, then confirm the dedication. The outcome, station portrait and return story are permanent. |
 
+### How to take the full route
+
+Finish **The unaddressed letter**, then use **Report → Regional routes**. Chapters, the quay and the Connection journal also lead there. The four landmarks light up one window per first report. The suggestion favors unfinished departures, then the earliest available story. A card names the missing outing when a route is locked. You can pin a regional activity and see which request or weekly step it also advances.
+
+The main line still ends at High Station. Alongside its 21 outings, the region now has **32 more**. The following order mixes short visits with larger expeditions. Time away never advances an outing. Earlier decisions can change a later departure. A crew already on the road keeps the kit, facts and supplies it left with.
+
+| When the town signs | What opens, in addition to the next main outing |
+|---|---|
+| The unaddressed letter | Day school 1, ridge 1 and unlimited one-leg Wisp deliveries |
+| One place to change | Councils 1–3, school 2 and ridge 2 |
+| The other boat | Councils 4–6, school 3 and ridge 3 |
+| The seventh voice | Councils 7–8, school 4, ridge 4 and the eight-part brass expedition |
+| The name below the line | Councils 9–11, school 5 and ridge 5 |
+| The last watch | School 6 and a choice of teacher |
+| Two coats on the hook | Councils 12 and ridge 6, including the new benefits of each station |
+
+Every route plays in its own order. For a first visit, try the school before the bypass survey and the listening posts before the final storm. It is safe to reach High Station first. A completed town can still enter every route. Practice can demonstrate an interaction the player missed without changing a signature. Free trails have their own latest receipt and never advance the main or regional counts.
+
+### The four councils · 12 outings
+
+1. **Sound the river.** Drag a line from the quay through valid stops or tap a stop or its matching button. The return has different promises and a different reserved rescue lane. Crews take a school or nursery call first. Assign pilots in fog, carry living cuttings and choose where the new stock will grow.
+2. **Trade places.** Balance Ironfall’s heat, repair the classroom line and separate oil from passengers in two mixed loads. The through contract decides which deck has five places. The other has four. A rolling forge or a previous sale supplies a spare. Without one, raise the axle and fit a loan.
+3. **Share authority.** Secure four votes. Choose Wren or Tavi for the river and Leni or Kip for the hill. Direct the two simultaneous calls or let both leads divide the work. Local pilots, inspectors, a speaking wire or a quay keeper cover specific missing procedures. Mara remains available. The designated host breaks ties.
+4. **Leave them in charge.** Balance three lock flights, sort two manifests from the top down and reconcile three trade ledgers. The cargo belongs to the commission. The keeper, crane lease and arbitration seal change the final roster problem. Staff the nine watches, then authorize the traveling library or clinic launch. See the result in Visit.
+
+**Life between reports** · Open **The four councils → What the neighbors are doing**. Fog, frost, class day and high water rotate on first returns from the junction onward. Town milestones and actual agreements change how neighbors answer each other. A missing specialist leaves a local alternative. This is a bounded set of authored responses.
+
+**Regional dispatch** · After **The unclaimed return**, choose one policy for up to three successful sends. Preview the policy before confirming. Switching cancels any outstanding balance. A first main or regional report attempts one send. **Send one now** uses one immediately and advances the neighbors. Cancel at any time. Replays, repeat trails, viewing menus and offline hours send nothing. Post, chapter rescues and public visits cost no supplies. The last two require their respective agreements. Captains handle known rescues with the actual skills and help available. New territory stays in the player’s hands.
+
+A freight charter unlocks its established swap. It costs three units for two, or two for two at a joint berth or lift. The preview checks the current balance, space for both units and a reserve of 3 flour, 2 wood or 2 ore in the paying store. A blocked load keeps the order and spends nothing. No recursive dispatch, inventory for each ally or permanent recurring bill.
+
+### The brass threshold · 8 outings
+
+- **The wet stair and the unmarked rooms** · A rubbing from the head count saves one inspection. Make a print on site if it was missed. Pip’s lantern can reveal the hinge. Balance water locks and choose an entrance. Find two proofs as the tide changes with each step. The satchel adds one lamp space. A helmet and flute are optional. Leaving without either prompts a review.
+- **What the bell heard and the keeper of keys** · Filter the three recordings. Give Pip the first filter, Tess another charge or Eira a longer silence. Read three seals on a moving skiff as the bronze heron attacks. Keep it intact or recover its spring. The order preview accounts for hull, charge, strike lane and shielding. The harder storm cuts the limit from 12 to 8 orders. Both give the same story credit.
+- **A plate for other hands and the walk between rollers** · Calibrate three linked drums. Quick release discounts the first outward walk of each trial by two beats, minimum one. Felt damping gives an extra beat and one more heat capacity on each rescue cart. Prove the pattern over three night crossings. The plate stays in service without occupying the player’s shared equipment slot.
+- **The listening posts and When the children ring** · Thread a cable through three districts. Connecting every house gives extra rescue lamps. Move three parties to safety. River service relays the boiler reply, improves cooling and supplies one extra light on ridge trails, overlapping a Prism lamp. Ridge service shelters the climb and carts in gusts. Both are visible on the waterfront. The signed return unlocks Nia’s last print.
+
+### The day school · 6 outings
+
+Mara and Nia guide a bark boat. The chart helps a crossing and shows the high fork on a later survey. A light instead holds a place through one tide change on the practice ferry. Level the school door, carry the school roll and invite Orin or Tess to mentor the class. Arrange the fourth bowl and pass the gifts. Build a lantern, teach a pilot or beacon duty, then cover both posts in fog. Count the pilot too.
+
+Choose Nia to teach a return chart or Jo to teach a working latch. Play that pupil’s first lesson before hanging the key. The other teacher keeps the workshop or ferry and Mara keeps her own key. All six memories have separate illustrations in **Chronicle → People**. Prior family and guild choices can change how the lessons start. No birthdays, forced retirements, roster removals or deadlines. Old family memories remain available.
+
+### Wisp on the ridge · 6 outings and free play
+
+Six expeditions cover sixteen legs. Carry wood above the mist, bring pupils past the watch, assay the tunnel, deliver flour through a reversing tide, fit both spans and finish the snow atlas. Each leg starts with 3 energy, 1 rope and 1 light. Read one column at a time, reach the two gold flags and choose whether to detour for a parcel. Changing the tide spends light. Evade an interception with energy, light or a rope decoy. A hint checks the remaining route and warns when a move needs undoing. Map, energy and tool state survive a pause.
+
+The departure lists the actual effects of the seven field tools. **Public passage** adds 1 energy on Lantern stairs. **Common freight** adds 1 rope in Echo tunnel. A free run offers timber, flour or ore on fresh terrain. Two finds carry two units. The optional parcel makes three. Industry field limits still top the selected store up to one. Neighbors use the excess. One return can match daily and weekly supply requests. It never prints guild XP, clues, paid freight, new sketches or permanent rewards. A town stores one sequence number and its latest receipt.
+
 ### What counts as help
 
 - The first train, partner berth, drive, cliff route and four sponsors remain separate records. Ironfall can brace the arches and check the vessel. Larkspur can show the fork. A freight wagon and Foundry cover the same extra brake tolerance. A second source cannot add it again.
 - An Ironfall workshop starts the brake cold. Larkspur supplies a spur escort. A shared office gives one more bell to reach the lift. A seasonal contract lets one partner train first. The national contract and the original train can differ.
-- Equipment never gates a story. Compare the actual gains and losses in Gear or at the six relevant departures. For example, switching from the satchel to the coat gives two platform integrity in exchange for scout odds and foresight. A gauge or Pressure dials shorten a stop at the spring once. At the head count, Pass books can check all six tickets or Rescue clips can put a relief runner on the line.
+- Equipment never gates a story. Compare the actual gains and losses in Gear or at the six main and three brass departures. For example, switching from the satchel to the coat gives two platform integrity in exchange for scout odds and foresight. A gauge or Pressure dials shorten a stop at the spring once. At the head count, Pass books can check all six tickets or Rescue clips can put a relief runner on the line.
 - Use daylight for inspections or keep it as braces. An unsuccessful delegated check still allows a personal lead. Give either order, ask the captain to fill the other one, or review both before resolving. Enemy forecasts, the name, the state of the drum and the ally’s one call matter separately. The harder storm is voluntary and pays the same.
 - On the last climb, the refuge needs a warning, a reply and warmth. The trolley needs a stopped axle and a brake test. A runner, hand line or quiet buoy can answer. The public hut is safe when the stove goes cold. Hold at the turnout, warm the cabin and try again. Nothing advances on a real-time clock.
 
@@ -36,13 +86,21 @@ The following tuning is provisional. One cart goes on each of five departures. I
 
 **Stress cases** · The brake trial sweep covers 2,304 variations. With no prior bell advantage, stops or ally, both captain policies got all 432 tested loadouts through the two posts in normal rain. On the harder setting, Protect succeeded with 430 and Rescue with 397. Those figures describe deterministic equipment combinations, not win probabilities. The optional challenge allows withdrawal, retries and manual intervention. The separate design scripts also exercise hypothetical future rules. Their flight results are projections.
 
+### First-play pacing and tests
+
+**Target** · Keep 10–12 active hours as the design goal for someone taking the full route. Across 53 first reports that requires roughly 11–14 minutes apiece on average. The school visits and ridge runs are intentionally short. Most thinking time should come from the treaty, crane, guard, rollers, wiring and two-front rescues. Do not include an offline shift, farming, replay or waiting for a daily refresh in that budget.
+
+**Observed in scripted play** · Two interleaved routes completed all 53 reports in 737 and 739 accepted orders, including movement and confirmation steps within encounters. Both skipped the early rubbing. One used empty stores, river service and Public passage. The other used basic gear, five workshop loads, ridge service and Common freight. Each authorized three chapter calls. Neither needed the next hour. A separate finished-town run restored the active scene after every nonfinal order in all 32 new outings and round-tripped a backup. The 256-seed sweep checks 2,304 routes across six jobs and three free loads, including an extra parcel on each leg with no tool. These counts establish coverage. They cannot establish hours of human play.
+
+**Measuring the gap** · Regional routes shows overall active time and a **First outings · time by route** breakdown once play is recorded. It uses the existing private foreground counter, which ignores gaps over 90 seconds and resets its baseline on blur. The five new counters cover activity with an unfinished first outing open, including retries and menus in that outing. They omit practice and free trails. Earlier minutes cannot be reconstructed. Pausing or clearing statistics applies to these totals too. No session log or extra network requests.
+
 ## Remaining gaps in priority order
 
-1. **Pacing and balance** · Time first visits across both contracts and the hardest patrols. The 10–12 hour Connection target is unmeasured. These 21 outings are compact. Check whether the instructions give away too much, whether the free household loads dominate preparation, and whether experienced crews still need to adapt. Avoid adding timers to fill the budget.
-2. **Regional life and delegation** · Local responses and chapter authority currently change authored outings. Autonomous council bargaining, multiple chapters, recurring regional shipping policies and unattended resolution of a new rescue remain proposals. Existing daily, weekly, atlas and Wisp work continues with the valley’s established pool. There is no third set of repeatable jobs.
-3. **Exploration and technology** · The brass threshold yields a rubbing. Its tunnel has no separate expedition yet. The knot board, operator and proven line are regional records. They do not add a universal pattern slot or a general invention tree. Route decisions use orders and marked locations. Freehand route drawing remains a study.
-4. **People and presentation** · Captain handover and the family memory are in the campaign. A full generational roster, six separate family illustrations and every proposed variation of the settlements remain open. Several outings share a location with different props and lighting. Physical iPad and folding phone testing is still needed.
-5. **Later ages** · The first regular service demonstrates the fifth bell. The two Ascension openings, relief flights, weather engine and Wonders are plans. Check that both dedications preserve a playable fallback when those campaigns arrive.
+1. **Human pacing** · Time a first playthrough and compare routes. The 10–12 hours remain unverified. Look for puzzles where hints remove the decision, a run where one tool always wins and carts where the household load dominates. Add a new problem or trim redundant steps based on those observations.
+2. **Regional simulation** · Check how often the three-send policy is used or held. The councils respond to known situations. Open-ended bargaining, player-authored standing policies and resolving discoveries without review remain outside this build.
+3. **Technology and exploration** · The first full invention has a reader, plate, proof and shared service. Test whether these stages feel distinct before offering a second invention. Tracing follows marked stops. Unrestricted terrain drawing and a general research tree remain proposals.
+4. **People and presentation** · The school transfers teaching authority. A multigenerational population and unrestricted succession are future design work. Check marker crowding, large text and touch targets on a physical iPad and folded and unfolded phone. Chromium and WebKit viewport checks cover simulated sizes.
+5. **Later ages** · Both fifth-bell choices now affect Wisp’s ridge. The two Ascension openings, flights, weather engine and Wonders remain planned. Carry forward the signed service, chapter host, teacher and receiver without requiring route completion.
 
 ## Original design and longer-term studies
 

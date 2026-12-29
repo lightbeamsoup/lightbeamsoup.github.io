@@ -3,8 +3,8 @@
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
 import {isAssignment,route,preview,chapterReady} from './industry.js?v=30';
 import {fieldKit,stats,roster} from './guild.js?v=30';
-import {episodes,titles,available} from './chapters.js?v=30';
-import {scouts,odds} from './campaign.js?v=30';
+import {episodes,titles,available} from './chapters.js?v=31';
+import {scouts,odds} from './campaign.js?v=31';
 import {resources} from './iron-seam.js?v=27';
 import {valveTurns} from './iron-kiln.js?v=27';
 import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
@@ -15,7 +15,7 @@ import {provisions} from './highrail-trial.js?v=27';
 import {supportName} from './gear-guide.js?v=30';
 import {timetableCount} from './exchange.js?v=30';
 
-import {regionalKit,regionalStats} from './connection-gear.js?v=30';
+import {regionalKit,regionalStats} from './connection-gear.js?v=31';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];
@@ -54,6 +54,12 @@ export function comparisons(s,back,choice){
   else if(industrial)note='Before extra shipments and choices on the way.'+(id==='trial'?' Starting steam caps at 8 after loading.':'');
   else note='Resumed trips keep the gear they started with.';
   if(regionalKit[id])note=(saved?note+' ':'')+regionalKit[id];
+  if(id==='cBrassWarden'){
+    const a=regionalStats(s,id);
+    note+=' '+(saved?'Next run':'With this kit')+' · '+a.Hull+' hull, '+a['Automatic blocks of 3']+' blocks, '+
+      a['Arc damage']+' Arc (+2 in the marked lane), '+a['Hull per patch']+' per patch and '+a['Starting charge']+' charge.'+
+      (a['First answer free']?' First answer free.':'');
+  }
   const status=saved?'Next run':pending?'Preview':replay?'Replay':'New trip';
   return {id,label,status,note,industrial,options:ids.map(k=>[k,tripTitle(k)])};
 }

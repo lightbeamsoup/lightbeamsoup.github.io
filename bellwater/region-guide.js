@@ -1,0 +1,182 @@
+import {showMenu} from './menus.js';
+import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds} from './connection.js?v=31';
+import {councilOrders,setCouncilOrder} from './council.js?v=31';
+import {bands,totals} from './playtime.js?v=31';
+import {tools} from './board.js?v=31';
+import {equipFieldTool} from './field-tools.js?v=31';
+import {trailTools} from './ridge-runs.js?v=31';
+
+const $=id=>document.getElementById(id);
+function add(root,tag,cls,text){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text)el.textContent=text;
+  root.append(el);
+  return el;
+}
+function row(el,label,detail,go,cls=''){
+  const b=add(el,go?'button':'section','sheetRow '+cls);
+  add(b,'b','',label);
+  add(b,'span','',detail);
+  if(go)b.onclick=go;
+  return b;
+}
+export function guideText(s){
+  const {ready,done,total}=branchProgress(s);
+  return done+'/'+total+' complete · '+(ready.length?'Next up · '+tripInfo(ready[0]).title:done===total?'All four routes covered':'Continue the main line for more routes');
+}
+// One continuous panorama. A window lights on each first report.
+function panorama(canvas,s){
+  canvas.width=432;canvas.height=94;
+  const {disc,box,glow,line,wash,board,cog,label}=brushes(canvas);
+  wash(0,0,432,94,'#182c46','#db8761');
+  glow(285,24,59,'#ffd47b66');disc(285,24,11,ivory);
+  for(let i=0;i<86;i++)box(i*83%431,i*53%56,1,1,ivory);
+  for(let i=0;i<432;i++){
+    const y=47+Math.sin(i*.048)*11+Math.sin(i*.163)*3;
+    box(i,y,1,52,'#42506a');
+    box(i,57+Math.sin(i*.054)*6,1,42,'#213d4b');
+  }
+  wash(0,71,432,24,'#216476','#132736');
+  for(let i=0;i<115;i++)box(i*37%431,71+i*31%21,3+i%9,1,i%7?'#42919a':'#de9c57');
+  for(const [j,b] of branches.entries()){
+    const x=j*108+54,n=b.ids.filter(id=>s.age.results[id]).length;
+    board(x-54,65,108,6);
+    for(let d=-1;d<=1;d+=2)box(x+36*d,56,4,28,ink);
+    if(j===0){
+      for(const i of [-1,1]){
+        const a=x+16*i;
+        box(a,21,2,34,wood);
+        for(let h=0;h<27;h++)box(a-(i<0?h*.6:-2),23+h,1+h*.6,1,i<0?ivory:'#d4684d');
+        for(let h=0;h<9;h++)box(a-18+h,52+h,36-h*2,1,h<2?gold:ink);
+      }
+    }else if(j===1){
+      disc(x,60,35,ink);disc(x,60,31,'#915039');disc(x,60,25,ink);
+      cog(x,46,14,.3);box(x-1,42,3,23,ivory);
+    }else if(j===2){
+      box(x-24,36,48,30,'#914531');
+      for(let i=0;i<24;i++)box(x-i*1.4,14+i,1+i*2.8,1,i<20?'#c05842':ink);
+      for(let i=-1;i<=1;i++){box(x+i*15-5,42,11,19,ink);box(x+i*15-3,44,7,10,ivory)}
+      disc(x,29,5,gold);
+    }else{
+      for(let i=0;i<40;i++)box(x-i,18+i,2*i+2,1,i<10?ivory:'#51476a');
+      line(x-52,52,x+53,24,ink,2);board(x-4,40,19,12);
+      glow(x+6,43,21,gold);disc(x+6,43,5,ivory);box(x+7,41,2,3,ink);
+    }
+    for(let k=0;k<b.ids.length;k++){
+      const u=x+(k-(b.ids.length-1)/2)*7;
+      box(u-3,61,7,9,ink);box(u-2,62,5,6,k<n?gold:'#6e7681');if(k<n)glow(u,64,9,'#ffbb5788');
+    }
+    label(x,82,['Councils','Brass door','School','Ridge'][j]+'  '+n+'/'+b.ids.length,n===b.ids.length?mint:ivory,10);
+  }
+}
+export function regional(s,start,save,index=null,confirm=null){
+  const d=$('folio'),el=$('pages'),b=branches[index],r=s.age.results;
+  const title=b?.name||'Regional routes';
+  $('folioTitle').textContent=title;
+  $('folioKicker').textContent='Age III · Connection';
+  el.replaceChildren();
+  const done=()=>showMenu(d,'routes-'+index,()=>()=>regional(s,start,save,index))();
+  const follow=n=>regional(s,start,save,n);
+  const enter=id=>{$('folio').close();start(id)};
+  const {ready,total,done:count}=branchProgress(s);
+  const trip=(id,suggested=false)=>{
+    const f=tripInfo(id),practice=id!==freeRun&&!!r[id],need=requires(s,id),file=s.age.files[id];
+    const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':suggested?'Suggested · ':need?'Locked · ':'Start · ';
+    const why=need?'Finish '+tripInfo(need).title+' first. ':'';
+    const detail=practice?r[id].summary:f.goal;
+    const item=row(el,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
+    item.dataset.route=id;
+  };
+  if(!b){
+    const canvas=add(el,'canvas','regionPicture');panorama(canvas,s);
+    canvas.setAttribute('aria-label','Lights along the four routes show finished outings.');
+    canvas.setAttribute('role','img');
+    const time=s.stats?Math.floor(totals(s,'ridge').ms/60000):0;
+    add(el,'p','intro',connectionIds.filter(id=>r[id]).length+'/21 main line · '+count+'/'+total+' regional'+
+      (s.stats&&!s.stats.paused?' · '+Math.floor(time/60)+'h '+time%60+'m active in Age III':'')+'. Take these routes as they open or after High Station. No deadlines.');
+    if(s.stats?.firstTrips&&!s.stats.paused){
+      const stats=add(el,'details','dispatchNews');
+      add(stats,'summary','','First outings · time by route');
+      for(const [i,key] of bands.entries()){
+        const ms=s.stats.firstTrips[key];
+        add(stats,'p','',(i?branches[i-1].name:'Main line')+' · '+(ms?ms>=60000?Math.floor(ms/60000)+' min':Math.floor(ms/1000)+' sec':'No time recorded'));
+      }
+      add(stats,'p','','Counts foreground activity up to 90 seconds apart while a first outing is open, including retries. Practice, free runs and earlier play are excluded. Control counting in Play statistics.');
+    }
+    const next=ready[0]||nextTrip(s);
+    if(next)trip(next,true);
+    const cards=add(el,'div','regionGrid');
+    for(const branch of branches){
+      const first=branch.ids.find(id=>!r[id]),n=branch.ids.filter(id=>r[id]).length;
+      const lock=first&&requires(s,first);
+      const note=!first?'✓ Complete':lock?'Opens after '+tripInfo(lock).title:(s.age.files[first]?'Resume · ':'Ready · ')+tripInfo(first).title;
+      const card=row(cards,branch.name+' · '+n+'/'+branch.ids.length,branch.line,()=>follow(branch.branch));
+      add(card,'small','',note);card.dataset.branch=branch.branch;
+    }
+    if(r.cPostbag)trip(freeRun);
+  }else{
+    row(el,'‹ All regional routes',guideText(s),()=>follow(null));
+    add(el,'p','intro',b.line+' Replays leave the signed report in place.');
+    if(index===3){
+      trip(freeRun);
+      add(el,'p','intro','Field tools apply at departure. Paused outings keep the original kit.');
+    }
+    if(index===0&&r.cJunction){
+      const orders=councilOrders(s);
+      add(el,'h3','group',orders.title);
+      if(orders.last)add(el,'p','intro','Last report · '+orders.last);
+      add(el,'p','intro',orders.detail);
+      const news=add(el,'details','dispatchNews');
+      add(news,'summary','','What the neighbors are doing');
+      for(const item of orders.news)add(news,'p','',item);
+      for(const policy of orders.policies){
+        const {id,label,detail,disabled,selected}=policy;
+        const offer=row(el,(selected?'✓ ':'')+label,detail,disabled?null:()=>regional(s,start,save,index,policy));
+        offer.dataset.policy=id;
+        if(id===confirm?.id&&confirm.detail===detail&&!disabled){
+          const btn=add(el,'button','solid','Confirm · '+label);
+          btn.dataset.send=id;
+          btn.onclick=()=>{
+            const latest=councilOrders(s).policies.find(o=>o.id===id);
+            if(latest?.detail===detail&&!latest.disabled&&setCouncilOrder(s,id))save();
+            follow(index);
+          };
+          add(el,'button','reconsider','Cancel').onclick=()=>follow(index);
+        }
+      }
+      add(el,'h3','group','Council outings');
+    }
+    for(const id of b.ids.filter(id=>!r[id]))trip(id);
+    if(r[b.ids[0]])add(el,'h3','group','First reports · replay for practice');
+    for(const id of b.ids.filter(id=>r[id]))trip(id);
+  }
+  done();
+  if(confirm)el.querySelector('[data-send]')?.scrollIntoView({block:'nearest'});
+}
+
+export function ridgePack(s,id,start,save){
+  const el=$('pages'),d=$('folio'),b=s.board;
+  $('folioTitle').textContent=tripInfo(id).title;
+  $('folioKicker').textContent='Wisp · Pack for the ridge';
+  el.replaceChildren();
+  add(el,'p','intro',tripInfo(id).goal+' Each leg starts with 3 energy, 1 rope and 1 light. Move one lane freely, two with rope. Keep both gold finds.');
+  const river=s.age.results.cBrassNetwork?.brassService==='river';
+  if(river)add(el,'p','intro','The river service gives an extra light. A second lamp covers the same need.');
+  if(s.age.results.cStation?.dedication==='passage')add(el,'p','intro','Public passage adds 1 energy on Lantern stairs.');
+  if(s.age.results.cStation?.dedication==='freight')add(el,'p','intro','Common freight adds 1 rope in Echo tunnel.');
+  const choose=k=>{
+    if(equipFieldTool(s,k)){save();ridgePack(s,id,start,save)}
+  };
+  for(const k of [...(b?.tools||[]),null]){
+    const on=(b?.tool??null)===k;
+    const pick=row(el,(on?'Equipped · ':'Take ')+(k?tools[k][0]:'No tool'),k?trailTools[k]:'Travel with the basic kit.',on?null:()=>choose(k),on?'achieved':'');
+    pick.dataset.ridgeTool=k||'none';
+  }
+  add(el,'p','intro','Changing gear equips it for future field jobs. Your other departures keep their original kit.');
+  const depart=add(el,'button','solid','Depart · Free');
+  depart.dataset.depart=id;
+  depart.onclick=()=>{d.close();start(id,'none')};
+  showMenu(d,'ridgePack',()=>()=>ridgePack(s,id,start,save))();
+}

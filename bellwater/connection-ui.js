@@ -1,8 +1,9 @@
-import {regionalKit} from './connection-gear.js?v=30';
+import {guideText} from './region-guide.js?v=31';
+import {regionalKit} from './connection-gear.js?v=31';
 import {rescueKit} from './connection-posts.js?v=30';
 import {showMenu} from './menus.js';
-import {cartOptions,connected,connectionIds,history,regions,tripInfo} from './connection.js?v=30';
-import {rights} from './connection-summit.js?v=30';
+import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo} from './connection.js?v=31';
+import {rights} from './connection-summit.js?v=31';
 import {paintStation} from './design/station-art.js';
 import {outfit,standards,relics} from './equipment.js';
 
@@ -100,7 +101,7 @@ export function confirmOrder(current,a,apply){
       add(card,'p','',option.confirm);
     }
   }else add(el,'p','long',a.confirm);
-  add(el,'p','decisionFoot',ctx.practice?'Replays leave all permanent decisions unchanged.':'Undo is available until the outing is finished. The first report is permanent.');
+  add(el,'p','decisionFoot',id===freeRun?'A fresh route follows each return. No story decision changes.':ctx.practice?'Replays leave all permanent decisions unchanged.':'Undo is available until the outing is finished. The first report is permanent.');
   const yes=add(el,'button','solid','Confirm · '+a.label);
   yes.dataset.decision=a.id;
   yes.onclick=()=>{$('folio').close();apply()};
@@ -115,9 +116,13 @@ export function routeStrip(s,current,view,rewind){
   status.replaceChildren();
   if(!on)return;
   const marks=add(status,'div','routeMilestones');
-  const {project}=tripInfo(id);
-  marks.setAttribute('aria-label','Project '+(project+1)+' of 5');
-  for(const [n,[name]] of regions.entries()){
+  const info=tripInfo(id);
+  const side=info.branch!=null;
+  const project=side?info.n-1:info.project;
+  const steps=side?Array.from({length:info.total},(_,i)=>['Outing '+(i+1)]):regions;
+  marks.style.gridTemplateColumns='repeat('+steps.length+',1fr)';
+  marks.setAttribute('aria-label',(side?'Outing ':'Project ')+(project+1)+' of '+steps.length);
+  for(const [n,[name]] of steps.entries()){
     const label=add(marks,'span',n===project?'present':n<project?'past':'');
     label.title=name;
   }
@@ -147,6 +152,10 @@ export function routeJournal(root,s,go){
       add(group,'b','',tripInfo(k).title);
       add(group,'p','',s.age.results[k].summary||goal);
     }
+  }
+  if(s.age.results.cPostbag){
+    const routes=add(card,'button','reconsider','Regional routes · '+guideText(s));
+    routes.onclick=()=>$('chapters').dispatchEvent(new CustomEvent('region'));
   }
   const b=add(card,'button','solid',f.dedication?'Revisit High Station':'View route in Chapters');
   b.onclick=go;

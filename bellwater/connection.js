@@ -1,9 +1,13 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
-import {road} from './connection-road.js?v=30';
-import {voices} from './connection-voices.js?v=30';
-import {summit} from './connection-summit.js?v=30';
-import {paintConnection} from './connection-art.js?v=30';
+import {council} from './council.js?v=31';
+import {threshold} from './threshold.js?v=31';
+import {hearth} from './hearth.js?v=31';
+import {ridge,ramble} from './ridge-runs.js?v=31';
+import {road} from './connection-road.js?v=31';
+import {voices} from './connection-voices.js?v=31';
+import {summit} from './connection-summit.js?v=31';
+import {paintConnection} from './connection-art.js?v=31';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],
@@ -14,17 +18,49 @@ export const regions=[
 ];
 const stops=[...road,...voices,...summit];
 export const connectionIds=stops.map(m=>'c'+m.id[0].toUpperCase()+m.id.slice(1));
-export const connected=id=>connectionIds.includes(id);
+const sideId=m=>'c'+m.id[0].toUpperCase()+m.id.slice(1);
+export const branches=[
+  {name:'The four councils',line:'Trace a service, negotiate terms and put two chapters on duty.',episodes:council},
+  {name:'The brass threshold',line:'Enter the hidden works and give a new invention to the valley.',episodes:threshold},
+  {name:'The day school',line:'Spend an afternoon with the families and choose who teaches next.',episodes:hearth},
+  {name:'Wisp on the ridge',line:'Plan a route, read the tide and bring a full load past the watch.',episodes:ridge}
+].map((b,branch)=>({...b,branch,ids:b.episodes.map(sideId)}));
+export const branchIds=branches.flatMap(b=>b.ids);
+export const freeRun=sideId(ramble);
+const sideEpisodes=Object.fromEntries([...branches.flatMap(b=>b.episodes),ramble].map(m=>[sideId(m),m]));
+export const connected=id=>connectionIds.includes(id)||Object.hasOwn(sideEpisodes,id);
+export function requires(s,id){
+  const ep=sideEpisodes[id];
+  if(!ep)return;
+  const b=branches.find(b=>b.ids.includes(id));
+  const prev=b?.ids[b.ids.indexOf(id)-1];
+  const r=s.age.results;
+  return prev&&!r[prev]?prev:!r[ep.after]?ep.after:null;
+}
+export function branchProgress(s){
+  const r=s.age.results;
+  const done=branchIds.filter(id=>r[id]).length;
+  const ready=branchIds.filter(id=>!r[id]&&connectionReady(s,id));
+  const n=ready.sort((a,b)=>Number(!!s.age.files?.[b])-Number(!!s.age.files?.[a])||
+    connectionIds.indexOf(sideEpisodes[a].after)-connectionIds.indexOf(sideEpisodes[b].after));
+  return {ready:n,done,total:branchIds.length};
+}
 export const nextTrip=s=>s.car&&s.age.results.lineBell&&s.age.results.exchange?
   connectionIds.find(id=>!s.age.results[id]):null;
 export const connectionReady=(s,id)=>!!(s.car&&s.age.results.lineBell&&s.age.results.exchange&&connected(id)&&
-  connectionIds.slice(0,connectionIds.indexOf(id)).every(k=>s.age.results[k]));
+  (sideEpisodes[id]?!requires(s,id):connectionIds.slice(0,connectionIds.indexOf(id)).every(k=>s.age.results[k])));
 export const connectionStarted=s=>!!(s.age.results[connectionIds[0]]||s.age.files?.[connectionIds[0]]);
 export const regionEnds=[2,6,10,15,20].map(i=>connectionIds[i]);
 export const stage=s=>regionEnds.filter(k=>s.age.results[k]).length;
 export function tripInfo(id){
   const i=connectionIds.indexOf(id);
-  if(i<0)return;
+  if(i<0){
+    const ep=sideEpisodes[id];
+    if(!ep)return;
+    const b=branches.find(b=>b.ids.includes(id));
+    return {i,project:tripInfo(ep.after).project,name:b?.name||'Wisp’s high trails',branch:b?.branch??3,
+      goal:ep.teaser,title:ep.title,n:b?b.ids.indexOf(id)+1:1,total:b?.ids.length||1,job:ep.job,after:ep.after};
+  }
   const project=regionEnds.findIndex(k=>connectionIds.indexOf(k)>=i);
   const [name,goal,total]=regions[project];
   const n=i-connectionIds.indexOf(regionEnds[project])+total;
@@ -34,8 +70,15 @@ export function history(s,until){
   const facts={};
   for(const id of connectionIds){
     if(id===until||!s.age.results[id])break;
-    const {summary,cart,...rest}=s.age.results[id];
+    const {summary,cart,councilHandled,...rest}=s.age.results[id];
     Object.assign(facts,rest);
+  }
+  for(const b of branches){
+    for(const id of b.ids){
+      if(id===until||!s.age.results[id])break;
+      const {summary,cart,councilHandled,...rest}=s.age.results[id];
+      Object.assign(facts,rest);
+    }
   }
   return facts;
 }
@@ -68,7 +111,7 @@ function snapshot(s){
     const {dispatch,summary,notes,shifts,build,tickets,stories,...rest}=r;
     age.results[k]=rest;
   }
-  const board={built:s.board?.built};
+  const board={built:s.board?.built,tool:s.board?.tool};
   for(const k of ['run','away'])if(s.board?.[k])board[k]={hero:s.board[k].hero};
   return structuredClone({seed,ending,sign,wheel,machine,landing,car,borough,company,life,second,third,orin,taught,board,age});
 }
@@ -76,7 +119,9 @@ export function departurePlan(s,id,cart){
   const options=cartOptions(s,id);
   const option=options.find(o=>o.id===cart);
   if(options.length&&(!option||option.disabled)||!options.length&&cart!=='none')return null;
-  return {cost:option?.cost||{},ctx:{town:snapshot(s),facts:history(s,id),cart,practice:!!s.age.results[id]}};
+  const ctx={town:snapshot(s),facts:history(s,id),cart,practice:id!==freeRun&&!!s.age.results[id]};
+  if(id===freeRun)ctx.serial=s.age.rambles||0;
+  return {cost:option?.cost||{},ctx};
 }
 export function connectionSummary(s){
   const f=history(s),parts=[];
@@ -87,14 +132,14 @@ export function connectionSummary(s){
   if(f.dedication)parts.push(f.dedication==='passage'?'Public passage':'Common freight');
   return parts.join('  /  ');
 }
-export const connectionEpisodes=Object.fromEntries(stops.map((m,i)=>{
-  const id=connectionIds[i],{name,project,n,total}=tripInfo(id);
+export const connectionEpisodes=Object.fromEntries([...stops,...Object.values(sideEpisodes)].map((m,i)=>{
+  const id=sideId(m),{name,project,n,total,branch}=tripInfo(id);
   return [id,{
     initial:ctx=>m.initial(ctx),job:m.job,
     view(t,ctx){
       const v=m.view(t,ctx);
-      return {...v,kicker:'Connection · '+(project+1)+'/5  ·  Outing '+n+'/'+total,
-        place:name,quote:v.quote||regions[project][1]};
+      return {...v,kicker:branch!=null?(id===freeRun?'Wisp · Free play':name+' · '+n+'/'+total):'Connection · '+(project+1)+'/5  ·  Outing '+n+'/'+total,
+        place:name,quote:v.quote||m.teaser||regions[project][1]};
     },
     act(t,cmd,ctx){
       m.act(t,cmd,ctx);

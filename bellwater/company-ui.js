@@ -3,12 +3,12 @@ import {
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
 } from './company.js?v=30';
 import {roster,thresholds} from './guild.js?v=30';
-import {work,leaders} from './board.js?v=30';
+import {work,leaders} from './board.js?v=31';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=30';
+import {trainingTrips,canPlan} from './training-trips.js?v=31';
 import {trainingSummary} from './training-ui.js?v=30';
 
-import {skillEffect} from './upgrades.js?v=30';
+import {skillEffect} from './upgrades.js?v=31';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -78,6 +78,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       'Seat two to four people. Partners who finish two different jobs together can learn a technique.';
     return cols(heading((s.car?'Guildhall':'Founding crew')+' · '+members.length+' members','Reclamation Guild')+
       picture(line)+small((face.length?'Pinned · ':'')+join(line))+upgrades()+
+      btn('crossings','Guild crossings · '+['jobMara','jobOrin','jobTess','jobPip'].filter(k=>s.age.results[k]).length*2+'/8','See both banks of every river job in daylight or on night watch.')+
       hallPractice(s,members)+
       (first?member(first,person(first)+' · Choose a craft',career(s,first).line,'co-person-'+first,'glow'):'')+
       (ready?btn('co-bond-'+ready,pairs[ready].name,'A pair has a new technique to choose.','glow'):'')+

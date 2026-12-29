@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
-import {dispatch,leave,packBoard,prepareBoard,readBoard,report} from './board.js';
+import {dispatch,leave,packBoard,prepareBoard,readBoard,report,requestMatch} from './board.js';
 import {activityPlan,selectActivities,toggleActivity} from './activity-plan.js';
-import {markSeen} from './activities.js';
+import {branches,branchProgress,connectionIds,freeRun,tripInfo} from './connection.js';
+import {openEpisode,play} from './chapters.js';
+import {markSeen,regionalGuide,ridgeActivity} from './activities.js';
 import {arrange,hire,onField} from './company.js';
+import {townPages} from './life-ui.js';
+import {reportPages} from './report-ui.js';
 import {trainingTrips} from './training-trips.js';
 
 const now=Date.UTC(2026,5,3,10);
@@ -187,4 +191,132 @@ test('A lead can guarantee marked-site training. A pending search roll cannot re
   }
   assert.equal(report(s,now).training,null);
   assert.ok(trainingList(s,'crewRiver').some(a=>a.id==='site'));
+});
+
+
+function railway(){
+  const s=town({car:'people',landing:'quay',taught:true,power:true,third:true,second:true,tunnel:true,leader:'self'});
+  Object.assign(s.age.results,{lineBell:{},exchange:{}});
+  return s;
+}
+const regionalRows=s=>selectActivities(activityPlan(s).rows,{area:'region'});
+test('The regional guide opens with the postbag. Only signed reports advance its suggested outing.',()=>{
+  const s=railway(),r=s.age.results;
+  assert.equal(regionalGuide(s),undefined);
+  assert.equal(ridgeActivity(s),undefined);
+  assert.deepEqual(regionalRows(s),[]);
+  for(const key of connectionIds){
+    r[key]={};
+    const {ready,done,total}=branchProgress(s);
+    const cards=regionalRows(s);
+    assert.equal(cards.length,ready.length+1);
+    assert.equal(new Set(cards.map(a=>a.key)).size,cards.length);
+    assert.equal(total,branches.flatMap(b=>b.ids).length);
+    assert.equal(done,0);
+    for(const id of ready){
+      const row=cards.find(a=>a.id==='episode-'+id);
+      assert.equal(row.kind,'new');
+      assert.equal(regionalGuide(s,tripInfo(id).branch).next,id);
+    }
+  }
+  const choices=branches.map(b=>b.ids[0]);
+  const areas=['trade','workshop','family','exploration'];
+  for(const [i,id] of choices.entries()){
+    const key='episode-'+id;
+    assert.ok(pin(s,key));
+    assert.ok(selectActivities(regionalRows(s),{area:areas[i],pinned:true}).some(a=>a.key===key));
+    const row=regionalRows(s).find(a=>a.id===key);
+    assert.ok(markSeen(s.board,[row]));
+    assert.equal(regionalRows(s).find(a=>a.id===key).kind,'ready');
+  }
+  const door=choices[1];
+  s.age.files[door]={orders:[]};
+  assert.equal(regionalGuide(s).next,door);
+  assert.match(regionalGuide(s).detail,/Resume/);
+  assert.equal(regionalRows(s).find(a=>a.id==='episode-'+door).kind,'resume');
+  delete s.age.files[door];
+  r[door]={};
+  assert.equal(regionalGuide(s).done,1);
+  assert.equal(regionalGuide(s,1).next,branches[1].ids[1]);
+  assert.equal(activityPlan(s).pinned.find(a=>a.key==='episode-'+door).kind,'finished');
+  assert.equal(regionalRows(s).find(a=>a.id==='episode-'+branches[1].ids[1]).pinned,false);
+});
+
+test('Each regional card forecasts its own job and never credits a replay or promises a ridge delivery',()=>{
+  const s=railway();
+  for(const id of connectionIds)s.age.results[id]={};
+  for(const b of branches)for(const id of b.ids){
+    const key='episode-'+id,kind=tripInfo(id).job;
+    s.board.day.offers=[kind];s.board.day.done=[];
+    const match=requestMatch(s,kind);
+    const card=regionalRows(s).find(a=>a.id===key);
+    assert.ok(card.areas.includes('requests'));
+    assert.ok(card.targets.some(t=>t.label==='Daily · '+match.daily));
+    assert.equal(card.targets.filter(t=>t.request).length,1+Number(!!match.weekly));
+    assert.equal(card.targets.filter(t=>!t.request).length,1);
+    s.age.results[id]={};
+    s.age.files[id]={orders:[]};
+    const replay=regionalRows(s).find(a=>a.id===key);
+    assert.equal(replay.kind,'repeat');
+    assert.deepEqual(replay.targets,[]);
+    delete s.age.files[id];
+  }
+  const remaining=regionalRows(s);
+  assert.equal(remaining.length,1);
+  assert.deepEqual(remaining[0].targets,[]);
+  assert.equal(regionalGuide(s).done,regionalGuide(s).total);
+});
+
+test('A pinned repeat resumes the current cargo even after an earlier Wisp receipt and reload',()=>{
+  const s=railway(),key='episode-'+freeRun;
+  s.age.results.cPostbag={};
+  s.age.results[freeRun]={ridgeStock:'timber'};
+  s.age.rambles=2;
+  assert.ok(pin(s,key));
+  const trail=()=>activityPlan(s).pinned.find(a=>a.key===key);
+  assert.equal(trail().kind,'repeat');
+  const run=openEpisode(s,freeRun);
+  assert.ok(run);
+  assert.equal(trail().kind,'resume');
+  assert.ok(play(s,run,'ore'));
+  s.age.active=null;
+  s.board=readBoard(JSON.parse(JSON.stringify(s.board)));
+  s.age.files=JSON.parse(JSON.stringify(s.age.files));
+  assert.equal(trail().id,key);
+  assert.equal(trail().kind,'resume');
+  assert.match(trail().line,/Trail 3 · Resume the ore delivery/);
+  assert.deepEqual(trail().targets,[]);
+  const again=openEpisode(s,freeRun);
+  assert.equal(again.state.stock,'ore');
+  assert.deepEqual(again.state.map,run.state.map);
+  assert.equal(again.ctx.practice,false);
+  delete s.age.files[freeRun];
+  s.age.active=null;s.age.rambles++;
+  assert.equal(trail().kind,'repeat');
+  assert.match(trail().line,/Trail 4/);
+});
+
+
+test('Report, school and dispatch links reflect the postbag, signed heir and remaining freight orders',()=>{
+  const ui={cols:(a,b)=>a+b,heading:(a,b)=>a+b,btn:(id,title,line)=>id+' · '+title+' · '+line,
+    landscape:'',tag:String,para:String,small:String,esc:String,done:String,stash:()=>'',
+    light:()=>({weather:'sun',season:'spring',phase:'morning'}),training:()=>false};
+  const none=()=>'';
+  const pages=townPages(ui).views;
+  const report=reportPages(ui,{age:none,waiting:none,discovery:none,projectLabel:none,dailyLabel:none,log:none,haulLabel:none}).views.report;
+  const s=railway(),r=s.age.results;
+  assert.doesNotMatch(report(s,s.board),/Regional routes/);
+  assert.doesNotMatch(pages.family(s)+pages.neighbors(s),/region-[02]/);
+  for(const id of connectionIds)r[id]={};
+  const guide=regionalGuide(s);
+  assert.ok(report(s,s.board).includes('Regional routes · 0/'+guide.total+' · '+guide.detail));
+  assert.match(pages.family(s),/region-2 · The day school/);
+  assert.match(pages.neighbors(s),/region-0 · The four councils/);
+  for(const b of [branches[0],branches[2]])for(const id of b.ids)r[id]={};
+  s.age.shipping={policy:'post',left:2};
+  r.cHearthKey.hearthHeir='jo';
+  assert.match(pages.family(s),/Jo teaches at the bench/);
+  r.cHearthKey.hearthHeir='nia';
+  assert.match(pages.family(s),/Nia teaches the river class/);
+  for(const page of [pages.council,pages.neighbors])assert.match(page(s),/Regional dispatch.*2 orders left/);
 });

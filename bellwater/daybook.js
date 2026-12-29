@@ -1,10 +1,12 @@
+import {riverLayers} from './connection-art.js?v=31';
+import {history} from './connection.js?v=31';
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=30';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=30';
+import {prepareBoard} from './board.js?v=31';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=31';
 import {makeTown} from './town.js?v=27';
-import {sketchbook} from './sketchbook.js?v=30';
+import {sketchbook} from './sketchbook.js?v=31';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -18,7 +20,7 @@ const friendly=zone=>zone.replaceAll('_',' ');
 export function daybook({save,walk,redraw}){
   const book=$('almanac'),button=$('timepiece'),select=$('homeZone');
   let town,places,light,paint,preview;
-  const album=sketchbook();
+  const album=sketchbook({save,walk});
 
   // Light is presentation only. Even a full day's preview never calls
   // production, changes the quest dates or writes a checkpoint.
@@ -27,6 +29,7 @@ export function daybook({save,walk,redraw}){
     const canvas=$('panorama');
     paint??=makeTown(canvas);
     paint({...town,visit:true},2,sample);
+    if(town.age.results.cJunction)riverLayers(canvas,history(town),['night','dusk'].includes(sample.phase),2);
     const sky=skies[light.weather];
     $('forecast').textContent=sky.name+' · '+sky.detail;
     $('bellFestival').hidden=!town.ending;
@@ -70,12 +73,16 @@ export function daybook({save,walk,redraw}){
   }
 
   function quests(now){
-    const a=town.almanac,{daily:d,weekly:w}=a;
+    const a=town.almanac,{daily:d,weekly:w,study}=a;
     const {day,week}=homeCalendar(a.zone,now);
     const [,,name,note]=pages[pageIndex(d)];
-    $('dayLabel').textContent='Optional sketch · '+d.seen.length+' / 2'+(d.since<day?' · Carried over':'');
-    $('dailyTitle').textContent=name;
-    $('dailyNote').textContent=d.seen.length===2?note:'Tap the gold rings in Visit. '+d.targets.map(id=>(d.seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
+    const targets=study?pages[study.id].slice(0,2):d.targets,seen=study?study.seen:d.seen;
+    const locations=targets.map(id=>(seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
+    $('dayLabel').textContent=(study?'Catch-up sketch':'Optional sketch')+' · '+seen.length+' / 2'+(!study&&d.since<day?' · Carried over':'');
+    $('dailyTitle').textContent=study?pages[study.id][2]:name;
+    $('dailyNote').textContent=study?'Gold rings in Visit · '+locations+'. Daily · '+name+' '+d.seen.length+'/2. Switch in Sketchbook.':
+      d.seen.length===2?note:'Tap the gold rings in Visit. '+locations;
+    $('dailyView').textContent=study?'View daily sketch ›':'View sketch ›';
     $('weekLabel').textContent='Pennants · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
     $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay. Checks reset next round. Read stories stay read.':
       ready(w)?'Pick the colors to hang above the river.':

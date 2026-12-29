@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {jobs,threats} from './assignments.js';
+import {jobs,threats,paintCrossing} from './assignments.js';
 import {fresh,move} from './campaign.js';
 import {available,openEpisode,play} from './chapters.js';
 import {roster,fieldKit,signBonus} from './guild.js';
@@ -23,6 +23,41 @@ function order(town,trip,id){
   assert.ok([...v.actions,...v.spots].some(a=>a.id===id&&!a.disabled),trip.id+' · '+state.stage+' · '+id);
   assert.ok(play(town,trip,id));
 }
+
+test('The gallery previews all eight distinct banks in both watches and leaves a paused assignment alone',t=>{
+  const old=globalThis.document;
+  t.after(()=>{if(old===undefined)delete globalThis.document;else globalThis.document=old});
+  function surface(){
+    const records=[];
+    const gradient=(...args)=>({args,addColorStop(...mark){args.push(mark)}});
+    const c=new Proxy({
+      createLinearGradient:gradient,createRadialGradient:gradient,
+      drawImage:plate=>records.push(plate.records),
+      fillRect(...args){
+        assert.ok(args.every(Number.isFinite));
+        records.push([c.fillStyle,...args]);
+      }
+    },{get:(o,k)=>o[k]??(()=>{})});
+    return {records,width:384,height:180,getContext:()=>c};
+  }
+  globalThis.document={createElement:surface};
+  const town=unlock('jobMara'),trip=openEpisode(town,'jobMara');
+  for(const cmd of ['night','patrol','guard'])order(town,trip,cmd);
+  const saved=structuredClone(town),catalog=structuredClone(jobs);
+  const pictures=new Set(),canvas=surface();
+  for(const [id,job] of Object.entries(jobs))for(const i of job.maps.keys()){
+    for(const night of [false,true]){
+      canvas.records.length=0;
+      paintCrossing(canvas,id,i,night);
+      assert.ok(canvas.records.length>150);
+      pictures.add(JSON.stringify(canvas.records));
+    }
+  }
+  assert.equal(pictures.size,16);
+  assert.deepEqual(jobs,catalog);
+  assert.deepEqual(town,saved);
+  assert.deepEqual(openEpisode(town,'jobMara').state,trip.state);
+});
 // Legal no-damage routes to clear the patrol. From that point the route
 // hint should take us to the remaining stars and the flag on each bank.
 const patrols={

@@ -106,6 +106,7 @@ function refuge(t,ctx){
     action('graft','Read the warning bed',f.warning==='bed'?'Osa’s graft marks the closure. Keep the stove lit.':'The graft is on the island. Use the watch flag.',f.warning!=='bed')];
   const list=[action('heat','Stoke the boiler','Warmth rises to 3. A noisy bell hides the buoy.')];
   if(t.answer)return [...list,action('rest','Keep watch','Let the fire fall by one.')];
+  if(f.brassService==='river')list.push(action('listen','Listen through the plate','River service · Hear the reply without cooling the boiler.'));
   if(!t.runner)list.push(action('send','Send the brass ring','A runner returns on the following order. The wire stays free.'));
   if(t.runner)list.push(action('read','Read the stamped reply','The runner brings the second cut.'));
   list.push(action('hush','Quiet the boiler','A warm cabin can coast. Listen for Sella’s buoy.',t.warm<1&&!t.stove));
@@ -114,7 +115,7 @@ function refuge(t,ctx){
   return list;
 }
 function trolley(t,ctx){
-  const hard=gust(t);
+  const hard=gust(t),ridge=ctx.facts.brassService==='ridge';
   if(t.position===0)return [action('climb','Climb to the turnout','Stop at the first marker.',hard),
     action('hold','Hold below the rise','Wait for a clear interval.')];
   if(!t.brake)return [action('brake','Set the brake','Clamp the axle before testing.',false,true),
@@ -122,8 +123,8 @@ function trolley(t,ctx){
   if(!t.checked)return [action('test','Test the stopped axle','Tess levers the wheel by hand.'),
     action('collar','Read the collar',t.position&&ctx.facts.checked?'Use the inspected collar to prime the climb.':'Requires a signed brake test on the vessel trip.',!ctx.facts.checked),
     action('hold','Wait on the brake','Keep the line clear.')];
-  const fast=t.collar||gear(ctx)==='rigging';
-  return [action('summit','Pull up to High Station',!t.answer?'First hear the answer from the refuge.':hard&&!fast?'Gust · Hold at the safe turnout.':fast?'The tested collar or rigging anchors the trolley.':'The track is clear.',!t.answer||hard&&!fast),
+  const fast=t.collar||gear(ctx)==='rigging'||ridge;
+  return [action('summit','Pull up to High Station',!t.answer?'First hear the answer from the refuge.':hard&&!fast?'Gust · Hold at the safe turnout.':ridge?'The listening post times the climb between gusts.':fast?'The tested collar or rigging anchors the trolley.':'The track is clear.',!t.answer||hard&&!fast),
     action('hold','Hold at the turnout','Keep the car at the last safe stop.')];
 }
 function resolve(t,cmd,ctx){
@@ -131,10 +132,10 @@ function resolve(t,cmd,ctx){
   if(left==='flag'||left==='graft')t.warning=left;
   if(left==='heat'||left==='graft')t.warm=warmMax;
   else if(left==='hush'&&t.stove){t.stove=false;log.push('The kitchen kept the cabin warm.')}
-  else if(left!=='flag')t.warm=Math.max(0,t.warm-1);
+  else if(left!=='flag'&&left!=='listen')t.warm=Math.max(0,t.warm-1);
   if(left==='line')t.hand=true;
   if(left==='send')t.runner=1;
-  if(left==='read'||left==='tug'||left==='hush')t.answer=left;
+  if(left==='read'||left==='tug'||left==='hush'||left==='listen')t.answer=left;
   if(cmd==='climb')t.position=1;
   if(cmd==='brake')t.brake=true;
   if(cmd==='test'||cmd==='collar'){t.checked=true;t.collar=cmd==='collar'}
@@ -171,7 +172,7 @@ const storm={
     else resolve(t,cmd,ctx);
   },
   result:(t,ctx)=>({trunks:ctx.cart==='local',warned:t.warning,reply:t.answer,verified:t.collar?'collar':'hand',stormBells:t.beat,
-    summary:'Three cuts lit in '+t.beat+' bells. '+(t.warning==='graft'?'Osa’s graft':'The watch')+' warned us. A '+({hush:'buoy',tug:'hand line',read:'runner'})[t.answer]+' answered. Tess verified the stopped axle.'})
+    summary:'Three cuts lit in '+t.beat+' bells. '+(t.warning==='graft'?'Osa’s graft':'The watch')+' warned us. A '+({hush:'buoy',tug:'hand line',read:'runner',listen:'listening plate'})[t.answer]+' answered. Tess verified the stopped axle.'})
 };
 
 const watch={
@@ -209,8 +210,8 @@ const watch={
   result:(t,ctx)=>({party:t.party,relieved:true,summary:relief(ctx)+' signed for the watch. All twelve pupils got home. '+(t.party==='family'?'The family rode down together.':'The family walked down with an escort.')+' The last operator left a coat on the hook.'})
 };
 export const rights={
-  passage:['Public passage','A public concourse protects one passenger place across a proven transfer. The guide rides through.','Bring the winch by trail or on the next shipment. The protected place cannot carry bulk cargo.'],
-  freight:['Common freight','A distribution hall seals one compatible handoff between carriers. The winch travels by crane.','The guide needs local relief or an escort. The seal uses a spare transfer and cannot carry a person.']
+  passage:['Public passage','A public concourse protects one passenger place across a proven transfer. The guide rides through. Add 1 energy on Lantern stairs.','Bring the winch by trail or on the next shipment. The protected place cannot carry bulk cargo.'],
+  freight:['Common freight','A distribution hall seals one compatible handoff between carriers. The winch travels by crane. Add 1 rope in Echo tunnel.','The guide needs local relief or an escort. The seal uses a spare transfer and cannot carry a person.']
 };
 function service(f,id){
   if(id==='passage')return f.train==='freight'?'The teacher rides home from the classroom launch on an iron day.':'The guide keeps a place on the crowded school return.';

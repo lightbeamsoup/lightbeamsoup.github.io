@@ -1,3 +1,5 @@
+import {regionalGuide} from './activities.js?v=31';
+import {readShipping} from './council.js?v=31';
 import {heatChange} from './search-help.js?v=30';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
@@ -5,8 +7,8 @@ import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {policyPreview,agreementPreview} from './forecast.js?v=30';
-import {festivalAction} from './almanac.js?v=30';
+import {policyPreview,agreementPreview} from './forecast.js?v=31';
+import {festivalAction} from './almanac.js?v=31';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
@@ -27,6 +29,22 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
       btn('walk','Visit Bellwater','','plain'));
   }
+  function school(s){
+    const group=regionalGuide(s,2);
+    if(!group)return '';
+    const r=s.age.results.cHearthKey;
+    const detail=r?.hearthHeir==='nia'?'Nia teaches the river class. Jo keeps the workshop.':
+      r?.hearthHeir==='jo'?'Jo teaches at the bench. Nia keeps the school ferry.':group.detail;
+    return btn('region-2',group.title+' · '+group.done+'/'+group.total,detail,'glow');
+  }
+  function dispatchDesk(s){
+    const group=regionalGuide(s,0);
+    if(!group)return '';
+    const open=!!s.age.results.cCouncilCargo;
+    const {left}=readShipping(s.age.shipping);
+    return btn('region-0',(open?'Regional dispatch':group.title)+' · '+group.done+'/'+group.total,
+      (open?(left?left+' orders left. ':'No order active. '):'')+group.detail,'glow');
+  }
   function family(s){
     const f=familyView(s,focus);
     const {scene}=f;
@@ -34,7 +52,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+para(f.intro)+
       '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+
       (f.legacy?tag('Lessons passed on')+small(f.legacy):'')+'</details>',
-      (scene?heading('A moment together',scene.title)+para(scene.body)+
+      school(s)+(scene?heading('A moment together',scene.title)+para(scene.body)+
         (scene.selected?done(scene.choices.find(c=>c.id===scene.selected).label,scene.result):
           scene.choices.map(c=>btn('chooseFamily-'+scene.id+'-'+c.id,c.label,c.detail+
             (scene.id==='atlas'?' +5 search points for delegated '+c.id+' jobs, on top of local or Atlas help.':''))).join('')+small('A lasting memory. Leave it for later if you like.'))+
@@ -61,7 +79,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const next=meetings.find(q=>!s.life[q.id]);
     return cols(heading('Homes & council','Around the quay')+landscape+
       '<details open><summary>'+voices.length+' voices on the waterfront</summary>'+voices.map(([name,copy])=>tag(name)+para(copy)).join('')+'</details>',
-      (next?heading('An open seat',next.name)+para(next.story)+next.choices.map(c=>{
+      dispatchDesk(s)+(next?heading('An open seat',next.name)+para(next.story)+next.choices.map(c=>{
         const gain=next.id==='heat'&&c.id==='share'?heatChange(s,{...s,life:{...s.life,heat:c.id}}):'';
         return btn('vote-'+next.id+'-'+c.id,c.name,c.detail+gain);
       }).join('')+
@@ -72,12 +90,12 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
   function tradePage(s){
     const list=offers(s);
     const current=list.find(o=>o.key===focus)||list.find(o=>!s.life[o.key])||list.at(-1);
-    if(!current)return cols(heading('Trade','The river routes')+landscape,para('Tugs are moving and the orchards are planting on higher ground. Reopen the landing to negotiate a berth.')+back());
+    if(!current)return cols(heading('Trade','The river routes')+landscape,dispatchDesk(s)+para('Tugs are moving and the orchards are planting on higher ground. Reopen the landing to negotiate a berth.')+back());
     const chosen=s.life[current.key],other=list.find(o=>o!==current);
     return cols(heading('Neighbors & trade',current.title)+para(stash(s))+
       current.items.map(o=>tag(o.name)+para(chosen&&o.id!==chosen?o.other:o.news)).join('')+
       (other?btn('port-'+other.key,other.title,'View this agreement','glow'):''),
-      tag(chosen?'Standing agreement':'Choose one lasting agreement')+
+      dispatchDesk(s)+tag(chosen?'Standing agreement':'Choose one lasting agreement')+
       current.items.map(o=>chosen?(o.id===chosen?done(o.name,o.benefit):''):
         agreementPreview(s,current.key,o,btn)).join('')+
       small('One shipment buys ongoing help during shortages. The choice of high station partner stays open.')+

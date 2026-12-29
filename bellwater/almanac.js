@@ -31,7 +31,7 @@ export const pages=[
   ['mill','towers','The measure of a town','Nia measures the towers in waterwheels. She has to tape a strip of paper to the top.']
 ];
 
-const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons','regional'));
+const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons','regional','school','receiver','civic','contour'));
 // Store the short edition IDs a player has actually opened. Returning to a
 // previous shift or a previous time of day must not announce it again.
 const editions=16;
@@ -61,10 +61,32 @@ export function readAlmanac(raw){
     album:list(raw?.album,new Set(pages.map((_,i)=>i))),
     daily:null,weekly:null,answered:raw?.answered===true,readingTipSeen:raw?.readingTipSeen===true
   };
+  const sketch=raw?.study;
+  if(Number.isInteger(sketch?.id)&&pages[sketch.id]&&!a.album.includes(sketch.id)){
+    const seen=list(sketch.seen,new Set(pages[sketch.id].slice(0,2)));
+    if(seen.length<2)a.study={id:sketch.id,seen};
+  }
+  if(raw?.pencil)for(const [id,[first,second]] of pages.entries()){
+    const mark=raw.pencil[id];
+    if(mark!==first&&mark!==second||a.album.includes(id)||a.study?.id===id)continue;
+    (a.pencil??={})[id]=mark;
+  }
   const d=raw?.daily,w=raw?.weekly;
   if(dated(d)&&Array.isArray(d.targets)&&d.targets.length===2&&
      pages.some(([x,y])=>x===d.targets[0]&&y===d.targets[1])){
     a.daily={since:d.since,targets:d.targets.slice(),seen:list(d.seen,new Set(d.targets))};
+    // The previous edition of a town may only have recorded the two
+    // observations. Restore the drawing without paying out a second day.
+    const id=pageIndex(a.daily);
+    if(a.pencil?.[id]){
+      const mark=resumeMark(a,id);
+      if(!a.daily.seen.length)a.daily.seen=mark;
+    }
+    if(a.daily.seen.length===2&&!a.album.includes(id))a.album.push(id);
+    if(a.study?.id===id){
+      if(!a.daily.seen.length)a.daily.seen=a.study.seen;
+      delete a.study;
+    }
   }
   if(dated(w)&&[4,5].includes(w.goal)){
     const seen=list(w.seen,ids).slice(0,w.goal);
@@ -81,14 +103,41 @@ export function readAlmanac(raw){
 }
 
 export const pageIndex=d=>pages.findIndex(([x,y])=>x===d.targets[0]&&y===d.targets[1]);
-export function explainVisits(a){
-  if(a.readingTipSeen||!Object.values(a.stories||{}).some(keys=>keys.some(k=>k.startsWith('?'))))return false;
+export function explainVisits(a,places){
+  // An uncertain night scene or a retired story should not raise a warning
+  // over a daytime list where every visible edition is already accounted for.
+  if(a.readingTipSeen||!Object.entries(a.stories||{}).some(([id,keys])=>places?
+    keys.includes('?'+places[id]?.story)&&!keys.includes(places[id]?.story):
+    keys.some(k=>k.startsWith('?')&&!keys.includes(k.slice(1)))))return false;
   a.readingTipSeen=true;
   return true;
 }
 export const ready=w=>!w.hung&&w.seen.length===w.goal;
-export function placeStatus({daily,weekly,stories},id,place){
-  const sketch=daily.targets.includes(id)&&!daily.seen.includes(id);
+// Switching a half-drawn page out of the rings only costs one saved stop ID.
+function putAside(a){
+  if(!a.study)return;
+  if(a.study.seen.length)(a.pencil??={})[a.study.id]=a.study.seen[0];
+  delete a.study;
+}
+function resumeMark(a,id){
+  const mark=a.pencil?.[id];
+  if(!mark)return [];
+  delete a.pencil[id];
+  if(!Object.keys(a.pencil).length)delete a.pencil;
+  return [mark];
+}
+// A player may finish a missed drawing between daily rounds. Both observations
+// can count on a shared stop. Only the calendar pair increments the daily count.
+export function selectStudy(a,places,id){
+  if(id===null){putAside(a);return true}
+  if(!Number.isInteger(id)||!pages[id]||a.album.includes(id)||!pages[id].slice(0,2).every(k=>places[k]))return false;
+  if(a.study?.id===id)return true;
+  putAside(a);
+  if(!a.daily||pageIndex(a.daily)!==id)a.study={id,seen:resumeMark(a,id)};
+  return true;
+}
+export function placeStatus({daily,weekly,stories,study},id,place){
+  const sketch=study?pages[study.id].slice(0,2).includes(id)&&!study.seen.includes(id):daily.targets.includes(id)&&!daily.seen.includes(id);
   const visited=weekly.seen.includes(id)||!!weekly.extra?.includes(id);
   const credit=!visited&&weekly.seen.length<weekly.goal;
   const versions=stories?.[id]||[];
@@ -99,7 +148,7 @@ export function placeStatus({daily,weekly,stories},id,place){
 // Older towns recorded locations, not the story playing there. A question
 // mark applies to this edition only. Later changes can still light up.
 function recoverStories(a,places){
-  const prior=new Set([...(a.weekly?.seen||[]),...(a.weekly?.extra||[]),...(a.daily?.seen||[])]);
+  const prior=new Set([...(a.weekly?.seen||[]),...(a.weekly?.extra||[]),...(a.daily?.seen||[]),...(a.study?.seen||[])]);
   for(const i of a.album)for(const id of pages[i].slice(0,2))prior.add(id);
   a.stories={};
   for(const [id,p] of Object.entries(places)){
@@ -115,17 +164,20 @@ export function refresh(a,places,now=Date.now()){
   const {daily:d,weekly:w}=a;
   const legacy=!a.stories;
   if(legacy)recoverStories(a,places);
+  const lostStudy=a.study&&pages[a.study.id].slice(0,2).some(id=>!places[id]);
+  if(lostStudy)putAside(a);
   if(!d||(d.seen.length===2&&day>d.since)||d.targets.some(id=>!places[id])){
-    const choices=pages.map((_,i)=>i).filter(i=>places[pages[i][0]]&&places[pages[i][1]]);
+    // A half-finished catch-up page stays independent across midnight.
+    const choices=pages.map((_,i)=>i).filter(i=>i!==a.study?.id&&places[pages[i][0]]&&places[pages[i][1]]);
     const fresh=choices.find(i=>!a.album.includes(i));
     const last=d?pageIndex(d):-1;
     const index=fresh??choices.find(i=>i>last)??choices[0];
-    a.daily={since:day,targets:pages[index].slice(0,2),seen:[]};
+    a.daily={since:day,targets:pages[index].slice(0,2),seen:resumeMark(a,index)};
   }
   if(!w||w.hung&&week>w.since){
     a.weekly={since:week,seen:[],extra:[],goal:Math.min(5,Object.keys(places).length),hung:false};
   }
-  return legacy||a.daily!==d||a.weekly!==w;
+  return legacy||!!lostStudy||a.daily!==d||a.weekly!==w;
 }
 
 export function changeZone(a,zone,now=Date.now()){
@@ -147,6 +199,14 @@ export function observe(a,places,id,now=Date.now()){
       const previous=(a.stories[id]||[]).filter(k=>k!=='?'+key);
       a.stories[id]=[...previous,key].slice(-editions);
       changed=true;
+    }
+    if(a.study&&pages[a.study.id].slice(0,2).includes(id)&&!a.study.seen.includes(id)){
+      changed=true;
+      a.study.seen.push(id);
+      if(a.study.seen.length===2){
+        if(!a.album.includes(a.study.id))a.album.push(a.study.id);
+        delete a.study;
+      }
     }
     if(d.targets.includes(id)&&!d.seen.includes(id)){
       changed=true;

@@ -241,9 +241,9 @@ const survey={
   initial:()=>({path:'',step:0,note:''}),
   view(t,ctx){
     const r=results(ctx),kit=outfit(ctx.town),high=r.pass?.road==='shelf';
-    const mapped=rail(ctx)==='larkspur'||kit.pattern==='lantern'||ctx.facts.road;
+    const mapped=ctx.facts.hearthNia==='chart'||rail(ctx)==='larkspur'||kit.pattern==='lantern'||ctx.facts.road;
     const smith=rail(ctx)==='ironfall'||kit.standard==='rigging'||ctx.town.machine==='winch';
-    const via=ctx.facts.road?'your proven high road':rail(ctx)==='larkspur'?'Iven’s guide from the first berth':'Field lenses';
+    const via=ctx.facts.hearthNia==='chart'?'Nia’s willow chart':ctx.facts.road?'your proven high road':rail(ctx)==='larkspur'?'Iven’s guide from the first berth':'Field lenses';
     const brace=rail(ctx)==='ironfall'?'Brin’s first berth crew':kit.standard==='rigging'?'Rigger’s tools':'the old winch';
     const art=t.path==='bypass'?'approach':'bridge';
     const status=[pathNames[t.path]||'Two routes',t.step+'/4 checks',high?'Open shelf':'Gallery'];
