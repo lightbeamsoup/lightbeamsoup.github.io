@@ -1,8 +1,8 @@
 import {deed} from './board.js?v=28';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
-import {episode as reedbank} from './reedbank.js?v=26';
-import {episode as forge} from './forge.js?v=6';
+import {episode as reedbank} from './reedbank.js?v=29';
+import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
@@ -55,8 +55,8 @@ const inputs={
   pass:['road','discoveries','bearings'],convoy:['treaty','freed'],trial:['link']
 };
 function context(s,plan){
-  const {wheel,flour,timber,ore,ending,machine,car}=s;
-  const town={wheel,flour,timber,ore,ending,machine,car,sign:!!s.sign},results={},crew={};
+  const {wheel,flour,timber,ore,ending,machine,landing,car}=s;
+  const town={wheel,flour,timber,ore,ending,machine,landing,car,sign:!!s.sign},results={},crew={};
   for(const [id,{level,skill}] of Object.entries(roster(s)))crew[id]={level,skill};
   for(const id of route.concat('reedbank','forge','survey','signal')){
     const record=s.age.results[id];

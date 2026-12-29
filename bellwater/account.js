@@ -2,9 +2,9 @@ import {installMusic} from './music.js';
 import {mountSound} from './sound-panel.js?v=15';
 import {gate} from './gate.js?v=27';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
-import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=28';
-import {manageSaves} from './save-ui.js?v=28';
-import {planEdit} from './recovery.js?v=28';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=29';
+import {manageSaves} from './save-ui.js?v=29';
+import {planEdit} from './recovery.js?v=29';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -211,13 +211,13 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=28');
+      if(entry==='age')await import('./age.js?v=29');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
         const {townKey,loadTown}=await import('./campaign.js?v=28');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=28');
+        await import('./app.js?v=29');
       }
       else if(entry==='powerhouse')await import('./powerhouse.js?v=28');
       else throw new Error('Unknown chapter');

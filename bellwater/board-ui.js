@@ -1,29 +1,30 @@
-import {targetLines} from './activity-ui.js?v=28';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=28';
-import {outing} from './activity-credit.js?v=28';
+import {targetLines} from './activity-ui.js?v=29';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=29';
+import {outing} from './activity-credit.js?v=29';
 import {fieldTraining} from './field-training.js?v=27';
 import {trainingPanel} from './training-ui.js?v=27';
-import {trailLabel} from './guidance.js?v=28';
+import {trailLabel} from './guidance.js?v=29';
 import {prizeAt} from './field-sites.js?v=28';
 import {showMenu,leaveFor} from './menus.js';
 import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=28';
 import {toggleGoal} from './goal-pins.js?v=27';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=28';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=29';
 import {devices,studies} from './research.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=28';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=29';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
-import {decision} from './decisions.js?v=27';
+import {compareBonuses} from './bonus-ui.js?v=29';
+import {decision} from './decisions.js?v=29';
 import {chroniclePages} from './chronicle-ui.js?v=28';
-import {reportPages} from './report-ui.js?v=28';
+import {reportPages} from './report-ui.js?v=29';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=28';
-import {atlasPages} from './atlas-ui.js?v=28';
+import {companyPages} from './company-ui.js?v=29';
+import {atlasPages} from './atlas-ui.js?v=29';
 import {boroughPages} from './borough-ui.js?v=28';
-import {researchPages} from './research-ui.js?v=28';
+import {researchPages} from './research-ui.js?v=29';
 import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=27';
-import {townPages} from './life-ui.js?v=28';
+import {townPages} from './life-ui.js?v=29';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=27';
@@ -46,9 +47,10 @@ const heading=(k,t)=>tag(k)+'<h2 tabindex="-1">'+esc(t)+'</h2>';
 const para=t=>'<p>'+esc(t)+'</p>';
 const small=t=>'<small>'+esc(t)+'</small>';
 const row=(t,u='')=>'<b>'+esc(t)+'</b>'+(Array.isArray(u)?u.map(small).join(''):u?small(u):'');
+const permanent=seal=>seal==='Permanent'||seal==='Lasting memory';
 const btn=(id,t,u='',c='',disabled=false)=>{
   const seal=decision(id);
-  const stamp=seal?'<span class="bwSeal'+(seal==='Change anytime'?' free':'')+'">'+seal+'</span>':'';
+  const stamp=seal?'<span class="bwSeal'+(seal==='Change anytime'?' free':'')+'">'+(permanent(seal)?'Preview · ':'')+seal+'</span>':'';
   return '<button class="sheetAction '+c+'" data-do="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+stamp+row(t,u)+'</button>';
 };
 const cols=(a,b)=>'<div class="deskCols"><section>'+a+'</section><section>'+b+'</section></div>';
@@ -409,8 +411,11 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     badge();
     // Even a full warehouse advances the next shift time.
     const stock=stash(s)+' '+s.at;
-    if(!changing&&desk.open&&(changed||weatherChanged||s!==lastTown||page!=='run'&&stock!==lastStock))
-      render(s!==lastTown&&page==='result'?'report':page);
+    if(!changing&&desk.open&&(changed||weatherChanged||s!==lastTown||page!=='run'&&stock!==lastStock)){
+      // Dismiss a quote through menu history so Back never lands on a duplicate.
+      if(body.querySelector('.bonusReview'))$('deskBack').click();
+      else render(s!==lastTown&&page==='result'?'report':page);
+    }
     lastTown=s;
     lastStock=stock;
   }
@@ -569,7 +574,24 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(button.id==='closeDesk')desk.close();
     else if(button.id==='moreDesk'){expanded=true;render();desk.querySelector('[data-tab=research]').focus({preventScroll:true})}
     else if(button.dataset.tab)open(button.dataset.tab,'tab');
-    else if(button.dataset.do)go(button.dataset.do);
+    else if(button.dataset.do){
+      const id=button.dataset.do;
+      if(!permanent(decision(id)))return go(id);
+      const s=get();
+      // A quote is valid for this town and this visit only. If a real shift
+      // passes, render the updated choices before allowing a commitment.
+      const refresh=()=>body.querySelector('.bonusReview')?$('deskBack').click():render(page,'reset');
+      const submit=command=>{
+        if(get()!==s||!desk.open||!body.querySelector('.bonusReview'))return;
+        if(elapse(s)){save();redraw();return}
+        // Pop the comparison first. Back cannot resurrect a spent offer,
+        // even when a signature opens a different view (such as an Atlas receipt).
+        $('deskBack').click();
+        const allowed=[...body.querySelectorAll('[data-do]:enabled')].some(b=>b.dataset.do===command);
+        if(allowed)go(command);
+      };
+      compareBonuses({desk,body,id,town:s,leader:hero,focus:extras.atlas.focus(),submit,restore:refresh});
+    }
   };
   desk.addEventListener('close',()=>{
     if(!desk.open){cancelAnimationFrame(frame);boardScore(null)}

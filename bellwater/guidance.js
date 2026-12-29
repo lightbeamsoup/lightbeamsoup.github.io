@@ -1,4 +1,4 @@
-import {titles,available} from './chapters.js?v=28';
+import {titles,available} from './chapters.js?v=29';
 import {commissions,nextOrder} from './industry.js?v=27';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=27';
 import {locations} from './atlas.js?v=28';

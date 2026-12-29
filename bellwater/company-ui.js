@@ -5,10 +5,10 @@ import {
 import {roster,thresholds} from './guild.js?v=27';
 import {work,leaders} from './board.js?v=28';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=28';
+import {trainingTrips,canPlan} from './training-trips.js?v=29';
 import {trainingSummary} from './training-ui.js?v=27';
 
-import {skillEffect} from './upgrades.js?v=28';
+import {skillEffect} from './upgrades.js?v=29';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -127,7 +127,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     if(!ready)return small(card.first+' or finish two kinds of fieldwork ('+card.fields.length+'/2).')+
       small('Choose one permanent craft for +6 search points. '+milestone)+
       card.branches.map(([,name,k])=>small(name+' · '+jobsText[k])).join('');
-    if(!branch)return small('Choose one permanent craft. Gain 6 search points on matching jobs, alone or with a crew. '+milestone)+
+    if(!branch)return small('Preview each craft. Gain 6 or 10 search points on matching jobs, alone or with a crew. '+milestone)+
       (held?small('Finish the current outing to choose.'):'')+
       card.branches.map(([id,name,k,detail])=>btn('co-path-'+h+'-'+id,name+' · '+jobsText[k],detail,'glow',held)).join('');
     const [,name,k,story]=branch;
@@ -320,7 +320,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (applicants(s).includes('fen')?btn('co-hire-fen-teach','Welcome Fen',post(s,'fen')+' · Free','prime'):'')+
       btn('co-list','Members & recruitment');
     else if(busy(s,'fen'))work=para('Fen is in the field. Finish that job to continue.')+btn('wisp','Check fieldwork');
-    else if(!pupil)work=tag('Permanent · Choose a mentor')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
+    else if(!pupil)work=tag('Permanent · Preview both mentors')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
       member('mara','Mara · Listen','Fen learns to read a vibration. Easier caches instead of impact protection.','co-lesson-mara','',busy(s,'mara'))+
       member('tess','Tess · Mark the shaft','Fen learns quick fitting. Cheaper hauling instead of impact protection.','co-lesson-tess','',busy(s,'tess'));
     else if(stage==='try'){

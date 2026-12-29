@@ -4,7 +4,7 @@ import {localSource} from './search-help.js?v=28';
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=27';
 import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=28';
-import {episodes,available as chapterAvailable} from './chapters.js?v=28';
+import {episodes,available as chapterAvailable} from './chapters.js?v=29';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=27';
 import {elapse} from './campaign.js?v=28';
 import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=27';
@@ -15,7 +15,7 @@ import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=28';
 import {lunchCost,mealPrice,room} from './settlement.js?v=27';
-import {permanent} from './permanent.js?v=28';
+import {permanent} from './permanent.js?v=29';
 
 export {standardEffect} from './gear-guide.js?v=27';
 export const skillEffect={
@@ -157,7 +157,7 @@ export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
     if(!branch||branch[2]!==kind||craft.complete)continue;
     const next=craft.ready&&!craft.branch?{...s,company:{...s.company,paths:{...s.company.paths,[id]:branch[0]}}}:null;
     const goal=craft.branch?'Practice '+jobsText[kind]+' and '+craft.later.toLowerCase()+' for +10 in total.':
-      (craft.ready?'Choose':craft.first+' or try two different jobs, then choose')+' a permanent craft for +6 search points.';
+      (craft.ready?'Choose':craft.first+' or try two different jobs, then choose')+' a permanent craft for +'+(next&&career(next,id).complete?10:6)+' search points.';
     suggest('co-person-'+id,people[id].name+' · '+branch[1],goal,next);
   }
   if(team.length)for(const [id,p] of Object.entries(pairs)){

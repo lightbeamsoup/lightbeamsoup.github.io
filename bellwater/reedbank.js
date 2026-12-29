@@ -15,9 +15,9 @@ const loads=[
 ];
 export const charter=['freight','orchard','school'];
 export const agreements=[
-  ['Market freight','+1 timber per hour','Una reserves the first hold for market freight.'],
-  ['Garden produce','+1 flour per hour','Sol stacks the first hold with meal from the gardens.'],
-  ['School crossing','+1 XP for each guild member','Ren sends the next class of apprentices across with the morning light.']
+  ['Market freight','+1 timber per hour','Una reserves the first hold for market freight.','Una’s lock crew or leather seals take no space on the first train. +1 brace per iron descent.'],
+  ['Garden produce','+1 flour per hour','Sol stacks the first hold with meal from the gardens.','Sol’s gardeners or pear saplings take 1 space instead of 2 on the first train. +1 oil per iron descent. Orchard Keepers’ local rate · 2 timber to sign.'],
+  ['School crossing','+1 XP each for Mara, Orin, Tess and Pip','Ren sends the next class of apprentices across with the morning light.','Ren’s class or school benches take 2 spaces instead of 3 on the first train. +1 sounding per iron descent. Larkspur’s local rate · 2 ore to sign.']
 ];
 const initial=ctx=>({page:'launch',river:newRiver(ctx),...newWork(),keepsake:false,loads:[],selected:[],choice:null});
 const total=ids=>ids.reduce((n,id)=>n+cargo[id],0);
@@ -94,12 +94,12 @@ function mainView(s,ctx){
     body:'The empty cages glide past one another. A child waves two hands in the air. Lysa, free at last, waves back.',
     quote:'“The next load will be here at noon,” she says. “What do people do with a whole morning?”',
     actions:[a('tower','Invite Lysa aboard',true),a('home','Stay in Reedbank')]};
-  if(s.page==='charter')return {...town,title:'The first sailing',body:'Reserve a berth for one neighbor on the new ferry service.',
+  if(s.page==='charter')return {...town,title:'The first sailing',body:'Preview one ferry charter. You can still switch before bringing Lysa home.',
     quote:'“One crossing is easy,” Orin says. “Who will we carry tomorrow?”',
-    actions:[...s.pledges.flatMap((p,j)=>p===null?[]:[a('pick-'+j,agreements[j][0])]),a('home','Stay in Reedbank')],
-    hint:agreements.map((r,i)=>people[i]+' · '+r[0]+' · '+r[1]).join('\n')+'\n\nOnly neighbors you have helped can take a charter. You can still go back and finish another job.'};
-  const [title,effect,line]=agreements[s.choice??0];
-  return {...town,kicker:'A place on the ferry',title,body:line+' '+effect+'.',
+    actions:[...s.pledges.flatMap((p,j)=>p===null?[]:[a('pick-'+j,agreements[j][0]+' · '+['+1 timber/h','+1 flour/h','+1 XP'][j])]),a('home','Stay in Reedbank')],
+    hint:agreements.map((r,i)=>people[i]+' · '+r[0]+' · '+r[1]+'. '+r[3]).join('\n\n')+'\n\nOnly neighbors you have helped can take a charter. You can still go back and finish another job.'};
+  const [title,effect,line,hint]=agreements[s.choice??0];
+  return {...town,kicker:'A place on the ferry',title,body:line+' '+effect+'.',hint,
     quote:'Lysa climbs into Orin’s skiff. She puts her hammer on the bench. “I’d forgotten how the river smells.”',
     actions:[a('depart','Bring Lysa home',true,effect),a('charter','Review the charter')]};
 }

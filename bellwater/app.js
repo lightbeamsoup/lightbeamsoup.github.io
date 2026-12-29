@@ -1,3 +1,4 @@
+import {showMenu} from './menus.js';
 import {music,chime} from './music.js';
 import {fightMusic} from './score.js';
 import {combatControls,focusScene} from './combat-controls.js';
@@ -219,11 +220,23 @@ function choose(){
   $('story').textContent=missed?'The tide falls past the sign. “Pipkin, keeper of the crossing.”':
     s.called?'Pipkin taps the side of the skiff, matching the rhythm of your call.':'The sign reads “Pipkin, keeper of the crossing.” He’s listening.';
   const town=loadTown();
-  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Permanent · Both recover the gears and finish Chapter I. Pipkin can help on the first train.':'Practice · Recruit Orin at the mill first to restore the bell. Nia keeps your notes.';
+  $('invitation').textContent=town.ending?'Replay · Your original choice stays in Bellwater.':town.orin?'Preview both paths · Either recovers the gears to finish Chapter I.':'Practice · Recruit Orin at the mill first to restore the bell. Nia keeps your notes.';
+  for(const el of [$('home'),$('salvage')]){
+    if(town.orin&&!town.ending)el.setAttribute('aria-haspopup','dialog');
+    else el.removeAttribute('aria-haspopup');
+  }
   $('home').querySelector('b').textContent=s.called?'Bring Pipkin home':'Call Pipkin';
   $('home').querySelector('small').textContent=s.called?'Reopen the ferry crossing at Bellwater':'Bring the keeper home to Bellwater';
   $('takeBack').hidden=!beforeCaptain;
   $('tip').textContent='The fight is over · Take your time';
+}
+function previewEnding(id){
+  const town=loadTown();
+  if(town.ending||!town.orin)return land(id);
+  const dialog=$('firstBellPreview'),confirm=$('confirmBell');
+  confirm.textContent='Confirm · '+(id==='keeper'?'Bring Pipkin home':'Light the quay');
+  confirm.onclick=()=>{dialog.close();land(id)};
+  showMenu(dialog,'firstBellPreview',()=>()=>previewEnding(id),'reset')();
 }
 function land(id){
   if(mode!=='choice')return;
@@ -379,8 +392,8 @@ $('voice').onclick=()=>{
   if(!s.known){pause(true);order('read');focusMessage('His name is Pipkin. Call Pipkin to turn his next claw.')}
   else {order('call');focusMessage('Pipkin heard you. His next claw hits the clamp.')}
 };
-$('home').onclick=()=>land('keeper');
-$('salvage').onclick=()=>land('lamp');
+$('home').onclick=()=>previewEnding('keeper');
+$('salvage').onclick=()=>previewEnding('lamp');
 $('takeBack').onclick=undoHandoff;
 combatControls({fighting:()=>mode==='fight',paused:()=>paused,pause,handoff,order,
   firstTarget:'clamp',call:()=>$('voice').click()});
