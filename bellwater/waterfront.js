@@ -1,11 +1,68 @@
 import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
 import {residents} from './borough.js?v=27';
 import {familyView} from './family.js?v=25';
-import {festivalLine,neighbors} from './settlement.js?v=27';
-import {stationLife,inheritance,projects,beneficiary} from './industry.js?v=30';
+import {festivalLine,neighbors} from './settlement.js?v=33';
+import {stationLife,inheritance,projects,beneficiary,isBell,route} from './industry.js?v=30';
+import {placeStatus} from './almanac.js?v=33';
 
 export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
 export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
+
+const main=['cJunction','cRide','cCount','cSignature','cStation'];
+const arrivals={
+  mill:'mill',reedbank:'landing',forge:'workshop',survey:'survey',departure:'timetable',
+  seam:'landing',kiln:'mill',gear:'drive',yard:'yard',apprentice:'workshop',shift:'workshop',
+  pass:'survey',convoy:'watch',trial:'station',exchange:'station',
+  cHearthKey:'school',cBrassNetwork:'receiver',cCouncilExchange:'civic',cRidge6:'contour'
+};
+export function storyStop(id){
+  if(isBell(id))return 'traveling';
+  if(main.includes(id))return 'regional';
+  return Object.hasOwn(arrivals,id)?arrivals[id]:null;
+}
+
+// The mine's first return can be opened even by a town whose original
+// skiff has since joined the regional service. No new stop or reward.
+export function ironfallArrival(s){
+  const seam=s.age.results.seam;
+  if(!seam)return null;
+  const spring=seam.vein==='spring';
+  return {label:'Ironfall landing',source:'seam',story:spring?'cistern':'vein',line:spring?
+    'An empty water cart rolls off the ferry. Ivo has sent the last one back. The cistern fills overnight now.':
+    'Nia rubs the red dust from a casting bar. “Up there it was a whole hill.” Fen saves the cleanest two bars for the new gear.'};
+}
+export const arrivalPending=s=>!!s.age.results.seam&&!s.almanac.lanternArrival;
+export function rememberArrival(s){
+  const id=s.age.notice;
+  if(!storyStop(id)||!s.age.results[id])return;
+  if(id==='seam')delete s.almanac.arrival;
+  else s.almanac.arrival=id;
+}
+export function acknowledgeArrival(s,id='seam'){
+  if(id==='seam'&&arrivalPending(s))s.almanac.lanternArrival=true;
+  else if(id&&id===s.almanac.arrival)delete s.almanac.arrival;
+  else return false;
+  return true;
+}
+export function latestArrival(s,places,unread){
+  if(arrivalPending(s))return 'seam';
+  const id=s.almanac.arrival,stop=storyStop(id);
+  return stop&&places[stop]?.source===id&&unread.includes(stop)?id:null;
+}
+
+// Give one place the lead, never a queue of popups. The active report
+// leads, then named arrivals in reverse order, then ambient observations.
+export function newStories(s,places){
+  const order=Object.keys(s.age.results);
+  const priority=id=>{
+    const {source}=places[id];
+    if(!source)return -1;
+    const rank=source===s.age.notice?order.length:order.indexOf(source);
+    return rank*2+Number(id===storyStop(source));
+  };
+  return Object.keys(places).filter(id=>placeStatus(s.almanac,id,places[id]).story==='new')
+    .sort((a,b)=>priority(b)-priority(a));
+}
 
 // A stop earns pennant credit by location. Its story changes only for a
 // distinct scene, independent of its coordinates, weather or copy edits.
@@ -22,7 +79,7 @@ export function waterfront(s,light,festival=false){
   }
   stop('towers',276,42,'Bell towers','bells-'+bellCount(s),['The towers are silent. Only the bell upriver is ringing.','One bell calls out across the crossing.','Two bells ring. A third note echoes from below.','All three bells ring. The apprentice can hear them even over the sound of the forge.'][bellCount(s)]);
   if(festival){
-    map.towers.story=['festival',s.ending,s.car?'rail':s.second?'foundry':'spoon',s.life.home||'lantern'].join('-');
+    map.towers.story=['festival',s.ending,s.age.results.cCount?'viaduct':s.car?'rail':s.second?'foundry':'spoon',s.life.home||'lantern'].join('-');
     map.towers.line=festivalLine(s);
   }
   const {reedbank,forge,survey}=s.age.results;
@@ -52,10 +109,14 @@ export function waterfront(s,light,festival=false){
   // Keep the same sketch and pennant stops. A new first report can change
   // the story there even after the player has checked it this week.
   if(r.seam){
-    const spring=r.seam.vein==='spring';
-    stop('landing',170,145,'Ironfall landing',spring?'cistern':'vein',spring?
-      'An empty water cart rolls off the ferry. Ivo has sent the last one back. The cistern fills overnight now.':
-      'Nia rubs the red dust from a casting bar. “Up there it was a whole hill.” Fen saves the cleanest two bars for the new gear.');
+    const first=ironfallArrival(s);
+    map.landing={x:170,y:145,...first};
+    if(r.exchange){
+      map.landing.story=first.story+'-exchange';
+      map.landing.line=r.seam.vein==='spring'?
+        'Ironfall’s blue cart returns under the new pennant. The cistern still holds. The cart is full of letters for Larkspur.':
+        'A green cord binds two iron bars under the new pennant. Fen is sending the first set of ferry hinges back to Ironfall.';
+    }
   }
   if(r.kiln)stop('mill',86,91,'The mill',r.kiln.salvage==='wax'?'kiln-wax':'kiln-flux',r.kiln.salvage==='wax'?
     'Ivo has pressed a little wax tooth into the mill door. Everyone coming in puts a thumb beside it for luck.':
@@ -102,7 +163,7 @@ export function waterfront(s,light,festival=false){
     dusk:'The last sunlight comes all the way through the arch and touches the mill steps.',
     night:'Nia finds a second moon under the arch. The river takes a bite out of it.'
   }[light.phase]);
-  const projectsDone=[r.cJunction,r.cRide,r.cCount,r.cSignature,r.cStation];
+  const projectsDone=main.map(id=>r[id]);
   const step=projectsDone.findLastIndex(p=>p?.summary)+1;
   if(step){
     const [x,y,label]=[[53,119,'The junction clock'],[151,94,'The other boat'],[149,30,'The answering line'],[36,13,'Chapter pennant'],[242,140,'The first ordinary return']][step-1];
@@ -127,5 +188,17 @@ export function waterfront(s,light,festival=false){
       'The library boat docks low in the water. A queue of children waits with books of their own to send back.');
   }
   if(r.cRidge6)stop('contour',205,20,'Wisp’s cairn','snow','Three stones balance on the ridge. A fourth flickers in and out over the snow.');
+  // A newer signed report can replace the story on the same mooring.
+  if(r.mill&&s.wheel)map.mill.source='mill';
+  if(r.reedbank?.charter&&map.landing&&!r.seam)map.landing.source='reedbank';
+  if(r.reedbank)map.workshop.source=r.forge?'forge':'reedbank';
+  if(r.survey)map.survey.source='survey';
+  if(r.departure)map.timetable.source=map.drawing.source='departure';
+  for(const id of [...route,...main.slice(0,step),'cHearthKey','cBrassNetwork','cCouncilExchange','cRidge6']){
+    const place=map[storyStop(id)];
+    if(r[id]&&place)place.source=id;
+  }
+  if(r.exchange&&r.seam)map.landing.source='exchange';
+  if(map.local)map.local.source='exchange';
   return map;
 }

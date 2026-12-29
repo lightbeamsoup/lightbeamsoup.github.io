@@ -5,9 +5,9 @@ import {threshold} from './threshold.js?v=32';
 import {hearth} from './hearth.js?v=31';
 import {ridge,ramble} from './ridge-runs.js?v=31';
 import {road} from './connection-road.js?v=31';
-import {voices} from './connection-voices.js?v=32';
+import {voices} from './connection-voices.js?v=33';
 import {summit} from './connection-summit.js?v=31';
-import {paintConnection} from './connection-art.js?v=32';
+import {paintConnection} from './connection-art.js?v=33';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],

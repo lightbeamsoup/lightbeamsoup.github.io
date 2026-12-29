@@ -139,7 +139,7 @@ test('Each tool changes Wisp tactics, optics predicts real draws and all runs re
   }
   assert.equal(hit.size,6);
 });
-test('Crew assignments reserve every seat across reloads. One standing order cannot train members or find sites',()=>{
+test('Crew assignments reserve every seat across reloads. A standing order grants no direct field practice or sites',()=>{
   const s=town();
   assemble(s);
   const b=s.board,k=b.day.offers[0];

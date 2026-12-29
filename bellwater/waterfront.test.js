@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waterfront} from './waterfront.js';
+import {waterfront,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,storyStop,latestArrival,rememberArrival} from './waterfront.js';
 import {answerBell,festivalAction,hang,observe,readAlmanac,refresh,placeStatus,explainVisits,selectStudy,pages} from './almanac.js';
 import {fresh} from './campaign.js';
 import {readBoard} from './board.js';
@@ -137,6 +137,12 @@ test('Festival replies, ordinary bells and Age II additions keep separate readin
   assert.equal(read('traveling'),'new');
   assert.equal(read('station'),'new');
   assert.equal(read('station'),'read');
+  assert.equal(read('towers',true),'new');
+  assert.equal(read('towers',true),'read');
+  r.cCount={keeper:'watch'};
+  assert.equal(read('towers',true),'new');
+  assert.match(waterfront(s,morning,true).towers.line,/Eira’s watchtower/);
+  assert.equal(read('towers',true),'read');
   assert.deepEqual(a.weekly.seen,['towers','traveling','station']);
 });
 
@@ -236,4 +242,110 @@ test('A retired or off-shift story does not raise the older reading tip over unr
   assert.equal(a.readingTipSeen,false);
   assert.ok(explainVisits(a,waterfront(fresh(monday),{phase:'night'})));
   assert.equal(explainVisits(a,quay),false);
+});
+
+test('A first mine receipt offers one persistent arrival even on a town with an old check or completed reading',()=>{
+  for(const vein of ['spring','yield']){
+    const s=fresh(monday,11),a=s.almanac;
+    s.orin=true;
+    assert.equal(ironfallArrival(s),null);
+    assert.equal(acknowledgeArrival(s),false);
+    observe(a,waterfront(s,morning),'landing',monday);
+    s.age.results.seam={vein};
+    const first=ironfallArrival(s),map=waterfront(s,morning);
+    assert.equal(map.landing.story,first.story);
+    assert.match(first.line,vein==='spring'?/cistern/:/casting bar/);
+    assert.equal(newStories(s,map)[0],'landing');
+    assert.ok(arrivalPending(s));
+    assert.ok(status(a,'landing',map).visited);
+    const dismissed={...s,almanac:readAlmanac(a)};
+    assert.ok(acknowledgeArrival(dismissed));
+    assert.equal(status(dismissed.almanac,'landing',map).story,'new');
+    assert.equal(arrivalPending({...dismissed,almanac:readAlmanac(dismissed.almanac)}),false);
+    // Previous versions of the game marked a reading but had no banner.
+    observe(a,map,'landing',monday);
+    s.almanac=readAlmanac(a);
+    assert.ok(arrivalPending(s));
+    assert.equal(newStories(s,map).includes('landing'),false);
+    assert.ok(acknowledgeArrival(s));
+    assert.equal(acknowledgeArrival(s),false);
+    assert.equal(arrivalPending({...s,almanac:readAlmanac(s.almanac)}),false);
+    assert.deepEqual(s.almanac.weekly.seen,['landing']);
+  }
+});
+
+test('A first exchange brings the same ferry back with new cargo and keeps the earlier choice readable',()=>{
+  for(const vein of ['spring','yield']){
+    const s=fresh(monday,11),a=s.almanac;
+    s.orin=true;
+    s.age.results.seam={vein};
+    s.age.results.exchange={office:'Seasonal agreement'};
+    const map=waterfront(s,morning),first=ironfallArrival(s);
+    refresh(a,map,monday);
+    assert.match(map.landing.line,vein==='spring'?/letters/:/hinges/);
+    assert.notEqual(map.landing.story,first.story);
+    assert.equal(map.landing.source,'exchange');
+    assert.ok(observe(a,{...map,landing:first},'landing',monday));
+    assert.equal(status(a,'landing',map).story,'new');
+    assert.ok(observe(a,map,'landing',monday));
+    assert.deepEqual(a.stories.landing,[first.story,map.landing.story]);
+    assert.deepEqual(a.weekly.seen,['landing']);
+  }
+});
+
+test('Visit prioritizes the active report, then the most recent named arrival before ambient changes',()=>{
+  const s=fresh(monday,11);
+  const r=s.age.results;
+  r.seam={vein:'spring'};
+  r.kiln={salvage:'wax'};
+  r.cJunction={summary:'A clock'};
+  r.cStation={summary:'A school'};
+  r.cHearthKey={hearthHeir:'nia'};
+  const map=waterfront(s,morning);
+  refresh(s.almanac,map,monday);
+  assert.equal(storyStop('cStation'),'regional');
+  assert.equal(storyStop('cHearthKey'),'school');
+  assert.equal(map.regional.source,'cStation');
+  assert.equal(map.school.source,'cHearthKey');
+  assert.equal(map.mill.source,'kiln');
+  assert.deepEqual(newStories(s,map).slice(0,4),['school','regional','mill','landing']);
+  s.age.notice='kiln';
+  assert.equal(newStories(s,map)[0],'mill');
+  observe(s.almanac,map,'mill',monday);
+  assert.equal(newStories(s,map)[0],'school');
+});
+
+test('A later arrival replaces the latest notice, never the underlying story or a missing Ironfall invitation',()=>{
+  const s=fresh(monday,11);
+  s.wheel='oak';
+  s.age.notice='mill';
+  s.age.results.mill={wheel:'oak'};
+  rememberArrival(s);
+  function latest(){
+    const map=waterfront(s,morning);
+    refresh(s.almanac,map,monday);
+    return latestArrival(s,map,newStories(s,map));
+  }
+  assert.equal(latest(),'mill');
+  s.age.notice='kiln';
+  s.age.results.kiln={salvage:'wax'};
+  rememberArrival(s);
+  s.almanac=readAlmanac(s.almanac);
+  assert.equal(latest(),'kiln');
+  s.age.results.seam={vein:'yield'};
+  assert.equal(latest(),'seam');
+  assert.ok(acknowledgeArrival(s,'seam'));
+  assert.equal(latest(),'kiln');
+  assert.ok(acknowledgeArrival(s,'kiln'));
+  assert.equal(latest(),null);
+  assert.equal(newStories(s,waterfront(s,morning)).includes('mill'),true);
+  s.age.notice='replay';
+  rememberArrival(s);
+  assert.equal(latest(),null);
+  s.age.notice='cStation';
+  s.age.results.cStation={summary:'A school'};
+  rememberArrival(s);
+  assert.equal(latest(),'cStation');
+  observe(s.almanac,waterfront(s,morning),'regional',monday);
+  assert.equal(latest(),null);
 });

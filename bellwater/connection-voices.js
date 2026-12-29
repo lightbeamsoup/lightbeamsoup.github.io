@@ -3,7 +3,7 @@
 import {posts} from './connection-posts.js?v=32';
 import {paintLetters,paintCord,paintCount} from './connection-signal-art.js?v=32';
 import {outfit} from './equipment.js';
-import {chapter} from './connection-desk.js?v=32';
+import {chapter} from './connection-desk.js?v=33';
 
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const meal=ctx=>ctx.cart==='parts';

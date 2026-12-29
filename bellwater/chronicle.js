@@ -1,7 +1,8 @@
+import {festivalMemories} from './festivals.js?v=33';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=32';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=33';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=31';
 import {pages,routes} from './atlas.js?v=28';
@@ -207,6 +208,7 @@ function catalog(s){
   const pages=new Map();
   const add=e=>pages.set(e.id,e);
   chapters(s,add);guild(s,add);outdoors(s,add);settlement(s,add);
+  festivalMemories(s).forEach(add);
   return pages;
 }
 
@@ -247,7 +249,7 @@ export function recordChronicle(s,now=Date.now()){
   const next=[...pages.values()].sort((a,b)=>a.rank-b.rank);
   let stamp;
   for(const page of next){
-    stamp=dateCode(day,/^w[123]$/.test(page.id)?Number(page.id[1]):age);
+    stamp=dateCode(day,page.festivalAge??(/^w[123]$/.test(page.id)?Number(page.id[1]):age));
     list.push([page.id,stamp]);
   }
   return entry(next.at(-1),stamp);

@@ -1,10 +1,11 @@
-import {ageNames,currentAge} from './guild-library.js?v=32';
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=32';
-import {activityTargets} from './activity-credit.js?v=32';
-import {markSeen} from './activities.js?v=32';
-import {pinControl} from './upgrades-ui.js?v=32';
-import {nameOf} from './board.js?v=32';
-import {isCrew,seats,person} from './company.js?v=32';
+import {ageNames,currentAge} from './guild-library.js?v=33';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=33';
+import {activityTargets} from './activity-credit.js?v=33';
+import {markSeen} from './activities.js?v=33';
+import {pinControl} from './upgrades-ui.js?v=33';
+import {nameOf,site} from './board.js?v=33';
+import {trainingMode,trainingRule} from './training-ui.js?v=33';
+import {isCrew,seats,person} from './company.js?v=33';
 
 const initial=()=>({area:'all',age:'all',kind:'all',multi:false,pinned:false,party:''});
 const descriptions={
@@ -14,6 +15,8 @@ const descriptions={
   repeat:'Recurring jobs and practice. Goal counts update as work gets done.'
 };
 const count=n=>n+(n===1?' goal':' goals');
+const modeFor=(s,id)=>id==='site'&&site(s.board)?trainingMode(s,site(s.board)[0],true):
+  id.startsWith('ask-')?trainingMode(s,id.slice(4)):null;
 
 // The same credit labels appear in the picker, on the report and before departure.
 export function targetLines(s,id,targets,esc,total=targets.length){
@@ -45,7 +48,8 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
   }
   function card(s,a,compact=false,pick=''){
     const label=a.id==='site'?'Marked site':areas[!compact&&a.areas.includes(filter.area)?filter.area:a.areas[0]];
-    const meta=[a.age?ageNames[a.age]:'',label,compact?kinds[a.kind]:'',pick].filter(Boolean).join(' · ');
+    const mode=modeFor(s,a.id);
+    const meta=[a.age?ageNames[a.age]:'',label,compact?kinds[a.kind]:'',pick,mode?.mode].filter(Boolean).join(' · ');
     const pin=pinControl({id:a.key,name:a.title},a.pinned,esc,'activity');
     const targets=a.party||a.targets.length>1||a.targets.some(t=>s.board.goals.includes(t.key))||a.id.startsWith('ask-')||a.id==='resume'||a.id==='return'?a.targets:[];
     const leader=a.party?'<span class="tripParty">'+esc(nameOf(a.party))+'</span>':'';
@@ -118,7 +122,8 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
       'No new training here. Finish open trips, check the crew’s seats or choose another party.':filter.age!=='all'&&filter.age!=='0'?'No matching work. Look in Replay archive for completed outings.':'No activities match these filters.';
     const allParties=preferred?activityPlan(s,training(s)).rows:rows;
     return directoryHeading(s)+filterBar(s,rows,allParties)+partyPicker(s)+info+
-      (drills?small('Finish a job to train the people listed. Pin it to remember the party.'):
+      (drills?small(trainingRule+' At marked sites a sent party trains only on success. Pin a job to remember the party.')+
+        (s.company.enlisted.length?small('These trips target the traveling party. Recruits at home also learn automatically from experienced members. Check the briefing for names.'):''):
         filter.multi?small('Only the first activity to finish a shared goal earns that credit.'):'')+
       (panels||para(filter.pinned?'No active pins match. Use Pin to report on an activity.':help))+
       (drills?btn('atlas','Scout in the Atlas','Successful scouts also train. Chance-based progress is excluded from these totals.','plain'):'')+
@@ -183,7 +188,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     const status=a?kinds[a.kind]:'';
     const goals=a?.targets||activityTargets(s,pick.id);
     const hasGoals=goals.length>1||goals.some(t=>t.training||s.board.goals.includes(t.key));
-    const line=hasGoals&&id.startsWith('ask-')?'Finish a Wisp outing.':pick.line;
+    const line=hasGoals&&id.startsWith('ask-')?modeFor(s,id).label:pick.line;
     return tag(time+' min pick'+(status?' · '+status:''))+
       '<button class="sheetAction glow" data-do="'+esc(pick.id)+'"><b>'+esc(pick.title)+'</b>'+
       (a?.party?'<span class="tripParty">'+esc(nameOf(a.party))+'</span>':'')+small(line)+

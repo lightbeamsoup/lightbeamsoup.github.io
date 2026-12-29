@@ -1,9 +1,9 @@
-import {titles,preferences} from './score.js?v=30';
+import {titles,preferences} from './score.js?v=33';
 
 // Only the on/off switch and level persist. Both belong to this device,
 // independently of game slots, cloud revisions, and campaign backups.
 const key='bellwater.music.1';
-const lengths={mill:60,night:64,rain:60,rail:50,field:40,festival:36,battle:288/7,discovery:1.65,victory:2.28};
+const lengths={mill:60,night:64,rain:60,rail:50,field:40,festival:36,river:20,sparks:20,jubilee:20,rivers:20,invention:21,battle:288/7,discovery:1.65,victory:2.28};
 export function loopWindow(name,duration){
   // WebKit sometimes includes the MP3 encoder's leading and trailing
   // padding. Chromium already removes both. Source masters are 32 kHz.
@@ -16,11 +16,11 @@ function read(){
 }
 
 export function createPlayer(){
-  let pref=read(),base='mill',desk=null,current=null,accent=null;
+  let pref=read(),base='mill',desk=null,festival=null,current=null,accent=null;
   let ctx,master,bed,listener=()=>{},suspendTimer,switchTimer;
   let requested=null,retryAt=0,accentRequest=0,closed=false,unlocked=false;
   const buffers=new Map(),positions=new Map();
-  const target=()=>desk||base;
+  const target=()=>festival||desk||base;
   const audible=()=>!closed&&pref.enabled&&pref.volume>0&&!document.hidden&&!document.querySelector('main').hidden;
   function state(){
     return {...pref,title:titles[accent?.name||current?.name||target()],
@@ -90,7 +90,9 @@ export function createPlayer(){
   }
   function select(name,overlay=false){
     const prior=target();
-    if(overlay)desk=name;else base=name;
+    if(overlay==='festival')festival=name;
+    else if(overlay)desk=name;
+    else base=name;
     if(prior===target())return;
     clearTimeout(switchTimer);
     if(!ctx||!audible())return;
@@ -177,6 +179,7 @@ export function createPlayer(){
 let player;
 export function music(name){player?.select(name)}
 export function boardScore(name){player?.select(name,true)}
+export function festivalScore(name){player?.select(name,'festival')}
 export function chime(name){player?.cue(name)}
 export function installMusic(){
   player=createPlayer();

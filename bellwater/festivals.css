@@ -1,0 +1,77 @@
+#festivals {
+  --ink:#183731;--fe-green:#185349;--fe-border:#c7b68d;
+  width:min(1110px,96vw);max-height:94svh;color:var(--ink);background:#f7efd9;
+  color-scheme:light;overflow-y:auto;overscroll-behavior:contain;
+}
+#festivals button {overflow-wrap:anywhere}
+#festivals h2 {margin:0;font-size:clamp(25px,3vw,33px);line-height:1.16;color:#17413c}
+.feHeading,.feNav {display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.feHeading b,.feChit,.feTop {font:700 12px/1.3 system-ui;letter-spacing:.035em;color:#874520}
+.feIntro {margin:5px 0 15px;color:#4d5e50;font-size:14px}
+.feGallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.feTile {display:flex;flex-direction:column;gap:6px;padding:10px;min-width:0;background:#fff9e9;border:1px solid var(--fe-border);border-radius:12px}
+.feGallery canvas,.feStage canvas {border-radius:7px;outline:1px solid #112f3050}
+.feTile h3 {margin:2px 0 0;font-size:20px;line-height:1.15}
+.feTile p,.feTile small,.feStage small {font:500 13px/1.4 system-ui;color:#506155}
+.feTile.sealed {background:#efe8d5}
+.feTile.sealed canvas {filter:sepia(.7) grayscale(.28);opacity:.66}
+.feTile button,.feActions>button {
+  width:100%;display:flex;flex-direction:column;align-items:start;gap:2px;text-align:left;line-height:1.28;
+  padding:9px 11px;border:1px solid var(--fe-border);background:#efe4c6;border-radius:8px;color:#153f39;
+}
+.feTile button.unplayed {color:#135044;background:#d6ece1;border-color:#74a091}
+.feTile button.kept {color:#334c41;background:#fcf1d6}
+.feToken {width:52px;height:52px;float:right;margin:0 0 6px 8px}
+.feTile button.kept {position:relative;padding-right:48px}
+.feTile button.kept .feToken {width:32px;height:32px;float:none;margin:0;position:absolute;right:9px;top:calc(50% - 16px);outline:none}
+.feTile button small {font-size:12px}
+.feTile>small {padding:4px 1px;color:#705537}
+.fePerformance {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(285px,1fr);gap:clamp(14px,2.5vw,34px);align-items:center}
+.feChit,.feTop {margin-bottom:6px;text-transform:uppercase;letter-spacing:.075em}
+.feStage canvas {margin-top:14px;background:#0d2433}
+.feQuote {font:19px/1.36 Georgia,serif;margin:14px 0 6px}
+.feStage small {display:block}
+.fePrompt {font:600 23px/1.2 Georgia,serif;color:#244038}
+.fePrompt p {font:500 15px/1.4 system-ui;margin:8px 0 0}
+.feActions {display:grid;gap:8px;margin-block:15px 9px}
+.feActions>button {padding:14px;font:650 16px/1.3 system-ui}
+.feActions>button.fePick,.feKeys button {
+  background:var(--fe-green);color:#fff4d5;border:1px solid #114138;box-shadow:0 2px 0 #133837;
+}
+.feActions button small {color:inherit;font:450 14px/1.4 system-ui}
+.feActions .fePlain {font-size:14px;padding:10px 12px;color:#63421c;background:#ffedbb;border-color:#c19c56}
+.feNav {border-top:1px solid var(--fe-border)}
+.feLink {text-decoration:underline;text-underline-offset:4px;color:#336359}
+.feMeter {display:block;margin-top:10px;background:#e5d9b8;border-radius:7px;padding:9px;font:650 15px/1.3 system-ui;text-align:center;color:#314739}
+.feKeys {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.feKeys button {border-radius:8px;padding:7px 4px;min-height:52px}
+#journal #festivalBook,#almanac #almanacFestivals {background:#205a4d;color:#fff5d4;width:100%;padding:9px 14px;margin:9px 0 4px;border-radius:8px}
+@media(hover:hover){
+  .feActions button.fePick:hover,.feKeys button:enabled:hover {background:#257663}
+  .feTile button:hover,.feActions .fePlain:hover {outline:2px solid #976b30}
+}
+@media(max-width:940px){.feGallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px) and (orientation:portrait),(max-width:520px){
+  .fePerformance,.feGallery {grid-template-columns:minmax(0,1fr)}
+  .feTile {gap:5px}
+  .feQuote {font-size:17px;margin-top:8px}
+  .fePrompt {font-size:20px}
+  .feStage canvas {margin-top:8px}
+  .feActions {margin-block:9px 5px}
+}
+@media(max-height:535px) and (orientation:landscape) {
+  #festivals {max-height:98svh;padding-bottom:5px;--gutter:12px}
+  #festivals form.menuBar:first-child {margin-bottom:6px}
+  #festivals .fePerformance h2 {font-size:21px}
+  .fePerformance {grid-template-columns:minmax(0,1.2fr) minmax(235px,1fr);gap:12px;align-items:start}
+  .feStage canvas {margin:5px auto;width:min(100%,80svh)}
+  .feChit,.feTop {margin-bottom:3px;font-size:11px}
+  .feQuote {font-size:15px;margin:6px 0}
+  .feStage small,.feActions button small,.fePrompt p {font-size:12px}
+  .fePrompt {font-size:17px}
+  .feMeter {padding:6px;margin-top:5px;font-size:14px}
+  .feActions {margin:7px 0 4px;gap:5px}
+  .feActions>button,.feActions>button.fePlain {font-size:14px;padding:6px 9px}
+  .feKeys {gap:4px}
+  .feKeys button {font-size:13px}
+}

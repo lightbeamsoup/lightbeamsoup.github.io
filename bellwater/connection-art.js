@@ -1,8 +1,8 @@
 import {paintStation} from './design/station-art.js';
 import {paintCount,paintDesk} from './connection-signal-art.js?v=32';
-import {decorateQuay} from './design/quay-art.js?v=30';
+import {decorateQuay} from './design/quay-art.js?v=33';
 import {paintBridge} from './design/bridge.js?v=30';
-import {makeTown} from './town.js?v=27';
+import {makeTown} from './town.js?v=33';
 import {brushes,ink,timber,wood,gold,ivory,mint} from './craft-art.js';
 
 const {sin,cos,round,PI}=Math;

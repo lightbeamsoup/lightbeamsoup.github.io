@@ -6,7 +6,9 @@ import {
 } from './company.js';
 import {companyPages} from './company-ui.js';
 import {fresh} from './campaign.js';
-import {prepareBoard} from './board.js';
+import {prepareBoard,leave,dispatch,report} from './board.js';
+import {trainingMode,departureNote} from './training-ui.js';
+import {canPlan} from './training-trips.js';
 
 const river='crewRiver',rail='crewRail';
 function town(advanced=false){
@@ -340,6 +342,80 @@ test('An open trail keeps unrelated crew requests available without offering a s
   s.board.away={hero:'tess',kind:'rescue'};
   assert.doesNotMatch(visit('co-person-rue'),/Practice now/);
   assert.match(visit('co-crew-crewRiver'),/Read the crew report/);
+});
+
+test('A fresh recruit sees Lead and Send rules before seating. Finished orders stop offering Send',()=>{
+  const s=traineeTown(),visit=visitGuild(s),now=Date.UTC(2026,5,3,10);
+  const poster=visit('co-person-rue');
+  assert.match(poster,/at least one partner/);
+  assert.match(poster,/open daily request or weekly step/);
+  const recruit=visit('co-hire-rue');
+  assert.match(recruit,/co-practice-ore-rue[^>]*Lead only · No request/);
+  assert.match(recruit,/co-practice-timber-rue[^>]*Lead or send · Daily \+ weekly/);
+  assert.match(recruit,/Standing orders can trigger lessons. Donations give no training/);
+  hire(s,'noll');seat(s,river,'rue','noll');
+  const job=()=>trainingMode(s,'timber');
+  assert.equal(job().source,'both');
+  s.board.day.done=['timber'];
+  assert.equal(job().label,'Lead or send · Weekly step');
+  assert.ok(dispatch(s,'timber',river,false,now));
+  assert.match(visit('co-person-rue'),/Read the crew report/);
+  s.board.away.roll=100;
+  assert.deepEqual(report(s,now).training.learners,['rue','noll']);
+  assert.equal(job().label,'Lead only · Request filled');
+  assert.match(departureNote(job()),/already covered/);
+  assert.equal(dispatch(s,'timber',river,false,now),false);
+  assert.ok(leave(s,'timber',river,false,now));
+});
+
+test('Reserve cards show a real teaching opportunity, the most recent lesson and which other posts stay open',()=>{
+  const now=Date.UTC(2026,5,3,10),s=traineeTown(true),visit=visitGuild(s);
+  s.age.results.exchange={};
+  onField(s,'mara','survey');
+  const card=visit('co-hire-ida');
+  assert.match(card,/Reserve · Available/);
+  assert.match(card,/Next opportunity · Survey with Mara/);
+  assert.match(card,/volunteer at the chapter desk/);
+  assert.match(visit('company'),/Automatic mentoring · 3 places/);
+  assert.match(visit('co-list'),/Nobody needs all six/);
+  s.board.day.offers=['survey','rescue','repair'];
+  assert.ok(dispatch(s,'survey','mara',false,now));
+  assert.match(visit('co-person-mara'),/Survey/);
+  assert.match(visit('co-person-ida'),/No free mentor/);
+  report(s,now);
+  assert.match(visit('co-person-ida'),/Last lesson · Survey with Mara/);
+  assert.match(visit('co-list'),/Last class · Mara → Ida · Survey/);
+});
+
+test('Training labels agree with departure rules for free jobs, open trails, pending reports and marked sites across ages',()=>{
+  const now=Date.UTC(2026,5,3,10);
+  for(const age of [1,2,3]){
+    const s=traineeTown(age>1);
+    if(age===3)s.age.results.exchange={};
+    hire(s,'rue');hire(s,'noll');seat(s,river,'rue','noll');
+    const b=s.board;
+    b.lead=0;
+    function check(k,mode,follow=false){
+      const before=structuredClone(s),access=trainingMode(s,k,follow);
+      assert.equal(access.mode,mode);
+      assert.equal(canPlan(s,k,follow),access.lead||!follow&&access.send);
+      assert.equal(access.lead,leave(structuredClone(s),k,river,follow,now));
+      assert.equal(access.send,dispatch(structuredClone(s),k,river,follow,now));
+      assert.deepEqual(s,before);
+      return departureNote(access);
+    }
+    assert.match(check('flour','Lead only'),/No open daily request/);
+    assert.match(check('repair','Lead or send'),/same practice/);
+    assert.match(check('survey','Lead or send',true),/only on a successful recovery/);
+    assert.ok(leave(s,'timber','mara',false,now));
+    assert.match(check('timber','On hold'),/already leading/);
+    assert.match(check('repair','Send only'),/One led trail/);
+    assert.match(check('survey','Send only',true),/successful recovery/);
+    assert.ok(dispatch(s,'rescue','tess',false,now));
+    assert.match(check('repair','On hold'),/waiting report/);
+    b.run=null;
+    assert.match(check('repair','Lead only'),/waiting report/);
+  }
 });
 
 test('The hall explains only the ages reached and reads the town’s actual lesson and chapter officers',()=>{

@@ -151,7 +151,8 @@ export function neighbors(s){
 }
 export function festivalLine(s){
   const voice=s.ending==='keeper'?'Pipkin taps the shell of a little brass bell.':'The keeper’s lamp catches every paper lantern.';
-  const answer=s.car?'A whistle answers from the high line.':s.second?'The foundry answers over the water.':'A child on the far bank rings a spoon against a cup.';
+  const echoes=s.age?.results?.cCount;
+  const answer=echoes?(echoes.keeper==='home'?'Eira answers with a seventh note from the quay.':'A seventh note travels down from Eira’s watchtower.'):s.car?'A whistle answers from the high line.':s.second?'The foundry answers over the water.':'A child on the far bank rings a spoon against a cup.';
   const hosts=s.life.home==='bank'?'Nell lights the landing.':s.life.home==='row'?'Toy boats float out from Mill Row.':'Nia sets a lantern adrift.';
   return voice+' '+answer+' '+hosts;
 }

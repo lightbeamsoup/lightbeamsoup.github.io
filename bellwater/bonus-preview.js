@@ -1,12 +1,12 @@
 // Each branch uses its own copy of the town. The selected action is the
 // original board command. Only the board can actually issue it.
 import {visit,settleAtlas} from './atlas.js?v=28';
-import {localSource} from './search-help.js?v=32';
-import {crewPlan,jobsText} from './company.js?v=32';
-import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=32';
-import {staminaPreview} from './upgrades.js?v=32';
-import {townForks} from './town-forks.js?v=32';
-import {guildForks} from './guild-forks.js?v=32';
+import {localSource} from './search-help.js?v=33';
+import {crewPlan,jobsText} from './company.js?v=33';
+import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=33';
+import {staminaPreview} from './upgrades.js?v=33';
+import {townForks} from './town-forks.js?v=33';
+import {guildForks} from './guild-forks.js?v=33';
 
 function weekly(s,now){
   const p=activeProject(s.board);

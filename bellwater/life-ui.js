@@ -1,14 +1,15 @@
-import {regionalGuide} from './activities.js?v=32';
+import {festivalLabel} from './festivals.js?v=33';
+import {regionalGuide} from './activities.js?v=33';
 import {readShipping} from './council.js?v=32';
-import {heatChange} from './search-help.js?v=32';
+import {heatChange} from './search-help.js?v=33';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
-import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=27';
+import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=33';
 import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=27';
-import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {policyPreview,agreementPreview} from './forecast.js?v=32';
-import {festivalAction} from './almanac.js?v=31';
+import {rateSummary} from './resource-ledger.js?v=33';
+import {ledgerHTML} from './resource-ledger-ui.js?v=33';
+import {policyPreview,agreementPreview} from './forecast.js?v=33';
+import {festivalAction} from './almanac.js?v=33';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   let focus='';
@@ -21,7 +22,8 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const council=councils(s).find(c=>!s.life[c.id]),port=offers(s).find(c=>!s.life[c.key]);
     return cols(heading('Life in Bellwater',s.life.home?'A place called home':'Along the river')+
       landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
-      (s.ending?btn('festival',festivalAction(s),'The first bell opened the lantern festival on the quay.','glow'):small('The first bell will bring the lantern festival.')),
+      btn('festivals',festivalLabel(s),'Play any open edition or revisit a keepsake.','glow')+
+      (s.ending?btn('festival',festivalAction(s),'Visit the lanterns at the bell towers.'):small('The first bell will bring the lantern festival.')),
       btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
       btn('family','Family & mentors',remaining.length?remaining.length+' open · '+remaining[0].title:family.scene?'✓ All current memories recorded':family.headline,remaining.length?'prime':'')+
       btn('works','Stores & automation',rateSummary(s))+

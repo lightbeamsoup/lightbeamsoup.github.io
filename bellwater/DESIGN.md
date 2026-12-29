@@ -114,6 +114,10 @@ Nia’s sketches and the quay pennants are collectibles. They have their own cal
 
 **Planned for IV and V** · Keep 01–04 across all five ages and 10 and 12 from Industry through Wonders. In Ascension revisit lift, reflection, steering, signals, gearing and listening from above. In Wonders compare what the next teacher sees in the same places. Require a particular flight or handoff that changes the observation. Leave the other pages as single memories unless a new story warrants a return. No future drawings or empty slots count today.
 
+**Finding a change on the quay** · The Visit count tracks unread stories. In Visit, tap **✦ Read** to go straight to the next scene. Hide markers for an unobstructed view, or use Places for the whole list. The latest chapter can introduce its new story with a banner. Dismissing a banner leaves reading history and weekly credit alone. Store just the latest acknowledged chapter and a separate acknowledgment for The Last Lantern.
+
+**The Last Lantern on older saves** · Once the Ironfall journey is complete, show a one-time invitation to read or revisit the first arrival at Ironfall landing. Keep it even if the landing has a check, the week has changed or the exchange is already signed. The skiff carries the chosen cargo. Reading that arrival or dismissing its notice retires the banner. After the exchange, **Journal → Waterfront** retains the original arrival alongside the landing’s newer story.
+
 **Waterfront stories in all three ages** · **Visit → Places** and **Journal → Waterfront** open the same guide. It lists new stories first and shows reading history, weekly credit and sketch stops together. Opening the guide leaves stories unread. Tap a marker or choose a place in the guide to read that scene on the quay.
 
 | Marker | What a tap does |
@@ -141,7 +145,7 @@ Each town remembers up to 16 short scene IDs per place. A repaired mill, a famil
 
 **Consequences** · Show permanence when making a choice, including the wheel, first drive, landing, keeper, first train, Industry forks, mentors, crafts, dedications and agreements. Distinguish a draft, a single search and a changeable policy. Practice keeps the town’s first outcome. A recovered station sign can now go back up at Reedbank on a newly started train trip. Existing trips keep the inputs with which they began.
 
-**Journal** · Overview holds the campaign log, links to Nia’s almanac, guild report, upgrades, play statistics and the illustrated town chronicle. Stores breaks down the coming shift. Waterfront opens a checklist of places and the festival. The almanac holds sketches and pennants. The chronicle holds first accomplishments and their dates.
+**Journal** · Overview holds the campaign log, links to Nia’s almanac, guild report, upgrades, play statistics and the illustrated town chronicle. Stores breaks down the coming shift. Waterfront opens a checklist of places and the festival book. The almanac holds sketches and pennants. The chronicle holds first accomplishments and their dates.
 
 **Memories and life on the quay** · The report and journal open the illustrated chronicle. Filter by People, Town or Valley and turn through five entries at a time. A new first in town gets a brief illustrated announcement that leaves controls usable. The permanent record derives the page from the town, storing only a key, home date and age. The Belfry and generator record a win on its home day even when the player comes back tomorrow. Crew absences, family choices, the apprenticeship, work shifts, light and weather change small waterfront scenes. There are no new attendance rewards. Nia’s sketches remain optional.
 
@@ -172,23 +176,41 @@ Each town remembers up to 16 short scene IDs per place. A repaired mill, a famil
 | Tess | Fit the original gears | Pocket gauge for repair or Second casting for ore | Certifying an apprentice brings news that another village can make its own pins. |
 | Pip | Ring the second bell | Footprints for surveys or Bread post for grain | The pass brings an answer from a new post office. |
 
-**Recruitment** · Rue and Noll are waiting from the start. Sol offers to join after Reedbank and Fen after the forge. The first train brings Ida. Ivo, Jo and Vela offer their services after the galleries, apprenticeship and high pass. Each brings a field specialty and a preferred job. Welcoming someone is free. They wait at home until assigned. All twelve members have names. Filter by occupation and pin up to four favorites.
+**Recruitment** · Rue and Noll are waiting from the start. Sol offers to join after Reedbank and Fen after the forge. The first train brings Ida. Ivo, Jo and Vela offer their services after the galleries, apprenticeship and high pass. Each brings a field specialty and a preferred job. Welcoming someone is free. Reserve members can learn from experienced members and teach other recruits between outings. All twelve members have names. Filter by occupation and pin up to four favorites.
+
+**Recruits and reserves** · Every recruit arrives ready, with a role and a Wisp specialty. Welcoming someone is free. A recruit can learn or teach at home even without a crew seat. Their post and any existing story benefits continue. Unassigned members add no hourly supplies. Guild → Members & recruitment shows who is in reserve, ready, waiting for a partner, on the trail or due back with a report. A recruit's card names an eligible teacher and a possible next skill, along with the last lesson. In Connection it also identifies eligible chapter volunteers.
+
+**Automatic mentoring** · Finish a Wisp job with a founder or crew, complete a successful Atlas outing with a member, or let a standing order cover an open daily request. An available member who already knew the job before this completion can teach it, including a returning traveler or a previously mentored recruit. An unfamiliar job first needs someone to practice it in the field. The guild offers lessons to recruits at home, including reserves and members of idle crews. People currently away on other trips are unavailable. Members returning from fieldwork earn their own direct credit. A standing order leaves its crew at home and eligible to learn.
+
+| Age | Provisional lesson limit per completion | What changes |
+| --- | --- | --- |
+| I · Rediscovery | Up to one | Teach the job just completed. |
+| II · Industry | Up to two | After the first train, one spare place can teach another job the guild knows. |
+| III · Connection | Up to three | After the exchange, up to two spare places can teach other known jobs. |
+
+Teach the returning job first. Prioritize recruits with fewer practiced jobs, then matching roles. Spare places favor each recruit’s role before other missing jobs. Each pupil can learn one skill per completion. The briefing previews the class, with final names based on availability at the return. The Guild and Standing orders show the most recent class. The last Wisp receipt preserves the original lesson alongside the expedition's direct gains.
+
+**Practice and limits** · A crew gains two search points for each distinct job known across the crew, up to twelve for all six, before the existing caps. No one needs to learn all six. A lesson adds basic practice only. It leaves seats, supplies, XP, discoveries, rolls, pair memories, Fen's trial and story progress unchanged. Keep taking partners into the field to unlock their techniques. A cancelled trail, patrol, donation or failed search at a marked site or Atlas location earns no lesson. Missing the optional clue on a completed normal request still counts. Existing towns keep recorded practice and begin teaching on the next eligible completion. No timer, catch-up simulation or backdated classes. Save just the last teacher and job per recruit and up to three references for the last class.
+
+**Lead and Send** · Each briefing and training shortcut shows the live reason for the available modes. Lead plays the Wisp trail even without a request. Send skips the trail for an open daily request, weekly step or marked site. A sent party must recover a marked site to earn practice there. A second trail, pending report or same-job outing points back to the work in progress. The training activity filter targets people actually traveling. Recruits learning at home appear separately on the briefing and receipt.
+
+**Guild standing orders** · Chart a route by leading a trail with at least two cargo, then assign one free crew after the landing opens. A matching open daily request triggers one completion with any matching weekly contribution, the normal lunch if due, and one opportunity to teach. The preview names the class when the order can run immediately. A busy crew waits. Reopening the board, changing orders or reloading cannot grant another class for the same request. The crew earns no direct field credit, stock delivery, XP, discovery or investigation. Production orders remain separate.
+
+**Coaching lunch** · A job marked Mentored gives full practice points. The first real outing on that job still qualifies for the optional Industry coaching lunch if the trainee offers a different specialty. The first field completion removes only that job’s Mentored label. It awards no second practice bonus. A six-bit mask per pupil tracks jobs learned only at home. Older direct field marks stay spent.
 
 **Crews** · Save two to four people in the Riverhands. The train opens a second crew, the High Line. The captain favors their own kind of work. The first member with a trained skill supplies the Wisp ability. Members share a tool and standard. A person may go alone while the team is home. A pending assignment reserves every occupied seat across reloads. One Wisp trail and one board dispatch can coexist with disjoint teams. A story chapter keeps its original cast and equipment.
 
-**Field training in both ages** · Open Guild → Members & recruitment and tap **Practice now** beside a missing job. The skill name still opens its modifiers. The shortcut keeps the job and recruit together while the player picks a seat and partner. No automatic reassignment or departure. A seated recruit opens the correct crew’s briefing. A founder can also go alone. Busy seats and a second personal trail point to the work that needs finishing. An unrelated crew can still take a different eligible request.
+**Field training in all three ages** · Open Guild → Members & recruitment and tap **Practice now** beside a missing job. The skill name still opens its modifiers. The shortcut keeps the job and recruit together while the player picks a seat and partner. No automatic reassignment or departure. A seated recruit opens the correct crew’s briefing. A founder can also go alone. Busy seats and a second personal trail point to the work that needs finishing. An unrelated crew can still take a different eligible request.
 
 **Train this crew** · Both Riverhands and High Line surface two useful trips with the rest tucked under More training. The member’s chosen job comes first when seating. Otherwise, favor available jobs that combine more objectives, then more new learners. A familiar job for one member can teach a new hand. The briefing recalculates the names, pair milestones, chosen wishes and Fen’s field trial when the leader changes. Each job already covered by a crewmate gives its two practice points just once. Teaching it to someone else helps their own record and future crews, without adding points to the current crew again.
 
-**After the outing** · Training gained lists actual learners and newly advanced relationships. Open the shared memory, review the unlocked technique or return to Fen’s bench directly. Report → Last expedition retains the original Wisp party’s gains even after seats change or the town reloads. Store only one bounded receipt with IDs and stages. Older saves keep their field records, with no attempt to reconstruct missing receipts. A normal request earns practice on completion even without a clue. Marked searches and Atlas scouting require success when delegated. Atlas shows each scout’s conditional training, or Mara’s practice when leading in person and available. Atlas shows the immediate result for that visit and keeps lasting progress in the guild. Abandonment, standing orders and donations earn no practice. No new currency, time gate or changes to search odds.
+**After the outing** · Training gained lists actual learners and newly advanced relationships. Open the shared memory, review the unlocked technique or return to Fen’s bench directly. Report → Last expedition retains the original Wisp party’s gains even after seats change or the town reloads. Store only one bounded receipt with IDs and stages. Older saves keep their field records, with no attempt to reconstruct missing receipts. A normal request earns practice on completion even without a clue. Marked searches and Atlas scouting require success when delegated. Atlas shows each scout’s conditional training, or Mara’s practice when leading in person and available. Atlas shows the immediate result for that visit and keeps lasting progress in the guild. Abandonment and donations earn no practice. A matching standing order can teach a class at home. No new currency, time gate or changes to search odds.
 
 **Relationships** · Mara and Tess, Orin and Pip, Rue and Noll, and Fen and Jo each have an authored memory and a choice of two techniques. Earn a memory on one shared job and a technique on the second **different** kind. Repeating the same job gives no extra relationship progress. Both partners must travel to use a technique. There is no daily relationship maintenance.
 
 **Fen’s lesson** · In Industry choose Mara or Tess at the teaching bench. Diagnose a bearing together, finish a repair with both in the crew and let Fen diagnose a slipping belt alone. Signing the report grants eight repair points to Fen’s crew. Fen can lead with Mara’s tracking or Tess’s quick fitting. The mentor can leave the crew. Mistakes cost nothing. This lesson is independent of the main operator exam.
 
 **Delegation** · A saved crew starts at 28 plus two per seat. One matching role adds 12, two or more add 15, and a matching captain adds four. Count each kind of work practiced anywhere on that crew once, at two points each. Add the best matching personal craft, at most one eight-point pair technique and Fen’s repair lesson where applicable. Cap the crew subtotal at 90. Atlas or district assistance shares one five-point slot. Add shared gear, project, family and clue points, then convert the combined score into a chance. The briefing shows the actual chance. Field scores, town policy and gear never multiply each other.
-
-**Standing orders** · A personally led load of at least two unlocks that route in either age. Once the landing opens, assign one free crew to a known route. On checking the board it covers a matching open daily request and corresponding weekly contribution. This can earn the ordinary lunch. A busy crew waits. No back pay, new leads, stock deliveries, training or automatic investigation accrue. Cancel or change the order at any time. Production orders remain separate.
 
 ### The atlas and research
 
@@ -444,7 +466,22 @@ The report, Town, almanac and Wisp briefing share a forecast generated from the 
 - **Rain** loosens a cache latch, reducing the effort to open it by one.
 - **Snowfall** makes double hauls cost one less stamina.
 
-Weather changes tactics and the illustrated river, without changing offline output, blocking a route, hiding essential clues or rerolling a story fight. Restoring the first bell opens **Join the Answering Bell** in town, Visit, the report, the Journal, the almanac and the first bell’s chronicle page. The invitation stays on the report until you hear a reply. Tap the glowing towers under the lanterns or choose **Ring the towers**. The first reply earns a dated Town memory. Replay anytime to hear how the keeper, train and boatbuilders shape the scene. The ceremony awards no currency and has no attendance window. Older towns have no attendance record and get the invitation once, even if the player remembers seeing the lanterns.
+Weather changes tactics and the illustrated river without changing offline output, blocking a route, hiding essential clues or rerolling a story fight. A festival uses the local season for artwork and flavor. The town’s achievements determine who gathers and why.
+
+**Festivals · implemented in Ages I–III** · The restored first bell opens the book. Six traditions have twelve playable editions. Each edition stays available once the town reaches its milestone. Report offers one new invitation and opens the named edition. **Visit → Festivals**, Town life, the almanac and **Journal → Waterfront** keep the whole book accessible. A star is a new invitation. Opening the book acknowledges the invitations, while a check and a keepsake require finishing the celebration.
+
+| Tradition | Age I · Rediscovery | Age II · Industry | Age III · Connection |
+| --- | --- | --- | --- |
+| The Answering Bell | Restore the first bell | Ride the first train | The seventh voice |
+| Riverhome | Bring Lysa home from Reedbank | Dedicate the traveling bell | One place to change |
+| Night of a Thousand Sparks | — | The Last Lantern | The name below the line |
+| Railway Jubilee | — | Two kinds of cargo | High Station |
+| Gathering of Rivers | — | — | The other boat |
+| Festival of Invention | — | — | The listening posts on the brass threshold |
+
+**Playing and returning** · Dress the scene, choose a guest or part, take a turn in the tradition’s activity or let the host finish, then choose the finale. Later editions give different people a voice as the railway and regional routes open. Campaign decisions shape the responses. Each first finale earns a dated Chronicle entry, a unique illustrated keepsake and one stitch on its flag in Visit. The first three choices remain in the save. Replaying can show another outcome without overwriting that memory. Leaving mid-performance starts the short activity over. There is no deadline, expense, resource payout or weekly attendance requirement.
+
+**Existing towns** · Derive invitations from completed chapters on load. A town already past The Last Lantern can go back to Riverhome’s Age I edition, **The first home boat**. For early saves without a detailed Reedbank result, use the ferry teaching record or first train. A recorded reply from the original towers counts as the Age I Answering Bell keepsake and retains its date. Ringing the towers directly still works. Each new first carries the age of its edition and the date when the player actually finished it.
 
 ### Persistence and growth checks
 
@@ -481,7 +518,7 @@ The seasonal art changes foliage, drifting petals, fireflies, leaves and snow. T
 
 **Player controls** · Tap the speaker beside **Cloud** in town, the Drowned Belfry or the generator. The panel shows the current track, a **Soundtrack** switch and a **Volume** slider from 0 to 100%. Opening it pauses a real-time fight. Resume the fight when ready. Turning the soundtrack off silences every cue and remembers the volume for next time.
 
-**Implemented** · Seven original 8-bit loops and two short cues follow the scene. Sound generated the instrumentals. We cut the loops to musical bars, balanced their levels and exported mono MP3s. The day theme changes when the first train runs. Rain takes precedence over evening light in town. Expeditions, danger and special occasions have their own music. A brief visit to the Atlas or a Wisp outing can interrupt a chapter and return to its theme.
+**Implemented** · Twelve original 8-bit loops and two short cues follow the scene. Sound generated the instrumentals. We edited the loops at musical changes, balanced their levels and exported mono MP3s. The day theme changes when the first train runs. Rain takes precedence over evening light in town. Expeditions, danger and special occasions have their own music. A brief visit to the Atlas or a Wisp outing can interrupt a chapter and return to its theme.
 
 | When | Track |
 |---|---|
@@ -492,12 +529,13 @@ The seasonal art changes foliage, drifting petals, fireflies, leaves and snow. T
 | Atlas, Wisp and expeditions | Wisp on the Water |
 | Combat, threats and the cellar flood | Hold the Line |
 | Lantern visits and Industry dedications | The Answering Bell |
+| Other festival performances | Riverhome, Night of a Thousand Sparks, Railway Jubilee, Gathering of Rivers and Festival of Invention each have their own theme. |
 | Discoveries and notable firsts | Mark It on the Map |
 | Victories, bells and major milestones | A Bell Restored |
 
 Loops fade into each other and remember their position on the current page. Short cues lower the background music while they play. Ordinary saves stay quiet. Important events still have visual feedback. Music waits for an interaction on each game page and pauses when the tab is hidden or the cloud menu is open. A browser that blocks playback may need another tap.
 
-**Settings and cost** · The provisional default is on at 25%. The switch and volume stay in this browser across towns, reloads and sign-out. Existing saves, recovery copies, backups and cloud revisions are unchanged. GitHub Pages serves about 3.5 MiB of music in total. Each track loads on demand, so the first transition can take longer on a slow connection. The player caches at most three decoded tracks for reuse. Starting with music off or at zero skips audio downloads. No Cloudflare Worker calls are needed for music.
+**Settings and cost** · The provisional default is on at 25%. The switch and volume stay in this browser across towns, reloads and sign-out. Existing saves, recovery copies, backups and cloud revisions are unchanged. GitHub Pages serves about 4.6 MiB of music in total. Each track loads on demand, so the first transition can take longer on a slow connection. The player caches at most three decoded tracks for reuse. Starting with music off or at zero skips audio downloads. No Cloudflare Worker calls are needed for music.
 
 ## Playing on a tablet or folding phone
 
@@ -807,7 +845,7 @@ Players site landmarks and connections. Stewards handle ordinary buildings, with
 
 Larkspur, Ironfall, the Tide League and the Orchard Keepers now have milestone projects, charters and first services. Extend them with protected reserves and agreements between neighbors. If the railway carries Ironfall ore, the League might run a floating school for Larkspur. Show finite offers, promises and competing bids. New treaties and public rights require a decision.
 
-Seasonal forecasts, locked Wisp weather and the replayable Answering Bell are implemented. Test future weather choices on a longer ridge route while keeping every essential clue accessible in every season.
+Seasonal forecasts, locked Wisp weather and six replayable festivals are implemented. Test future weather choices on a longer ridge route while keeping every essential clue accessible in every season.
 
 ### Campaign forks after Industry · Proposals
 
@@ -883,6 +921,8 @@ A later dedication should grant one new action, a standing right or a known duty
 
 
 ## Acceptance and next decisions
+
+**Mentoring and return visits** · Play through the first train with a mix of reserves and regular travelers. Check how quickly an idle recruit becomes useful on several jobs, how often a standing order teaches someone and whether a player can still explain why to take a pair into the field. Use that evidence before increasing class sizes in later ages. Check a returning town after the exchange for both Ironfall stories and the Age I home boat. Test going straight from a Report invitation to an edition, then back through All festivals. Confirm one keepsake per edition when replaying with a different finale.
 
 Check a short visit in each age. Can a player name the advantage of the next skill, predict which gear discount overlaps, identify an elite worth fighting and find a paused replay? Try a loss with earlier cargo, a night crossing after a daylight signature, both storm assists and an older town missing a first drawing. Compare Age III partner picks at full and low stamina. Leave rewards at the current field caps until first-time play shows a reason to adjust them. Check the new views on physical iPad and folding phone hardware.
 

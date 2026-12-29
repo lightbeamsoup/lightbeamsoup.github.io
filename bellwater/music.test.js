@@ -72,9 +72,10 @@ test('Preferences are bounded and independent of both cloud save slots',()=>{
   assert.ok(!keys.includes('bellwater.music.1'));
 });
 
-test('All nine MP3s have the same musical duration with or without decoder padding',()=>{
+test('All fourteen MP3s have the same musical duration with or without decoder padding',()=>{
   // Seconds observed in WebKit and the length of the unpadded master.
   const tracks={battle:[41.184,288/7],discovery:[1.692,1.65],festival:[36.036,36],
+    river:[20.052,20],sparks:[20.052,20],jubilee:[20.052,20],rivers:[20.052,20],invention:[21.060,21],
     field:[40.068,40],mill:[60.048,60],night:[64.044,64],rail:[50.040,50],
     rain:[60.048,60],victory:[2.340,2.28]};
   assert.deepEqual(Object.keys(titles).sort(),Object.keys(tracks).sort());

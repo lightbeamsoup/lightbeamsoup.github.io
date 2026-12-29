@@ -1,14 +1,14 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {localSource as covered} from './search-help.js?v=32';
+import {localSource as covered} from './search-help.js?v=33';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {work,tools} from './field-sites.js?v=32';
-import {equipFieldTool} from './field-tools.js?v=32';
-import {canWork,jobsText as names} from './company.js?v=32';
+import {work,tools} from './field-sites.js?v=33';
+import {equipFieldTool} from './field-tools.js?v=33';
+import {canWork,jobsText as names} from './company.js?v=33';
 import {devices,studies} from './research.js?v=32';
-import {fieldTraining} from './field-training.js?v=32';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=32';
+import {fieldTraining} from './field-training.js?v=33';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=33';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){

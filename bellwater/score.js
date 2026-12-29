@@ -3,6 +3,8 @@
 export const titles={
   mill:'The Mill Turns', night:'Lanterns in the Mist', rain:'Rain on the Locks',
   rail:'Brass on the Breeze', field:'Wisp on the Water', battle:'Hold the Line',
+  river:'Riverhome',sparks:'Night of a Thousand Sparks',jubilee:'Railway Jubilee',
+  rivers:'Gathering of Rivers',invention:'Festival of Invention',
   festival:'The Answering Bell', victory:'A Bell Restored', discovery:'Mark It on the Map'
 };
 export function townMusic({car,phase,weather,festival,visiting,tunnel,current}){
