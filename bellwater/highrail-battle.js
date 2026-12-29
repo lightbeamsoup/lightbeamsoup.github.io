@@ -1,7 +1,7 @@
 import {scene,coach,person,track,rose,snow,teal,slate,scarlet} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
 import {drawFighter} from './fighters.js';
-import {forecast,gust,heroes,cars,kind,monsters,incoming,open,resting} from './highrail-convoy.js?v=30';
+import {braced,forecast,gust,heroes,cars,kind,monsters,incoming,open,resting} from './highrail-convoy.js?v=32';
 const {sin,round}=Math;
 
 function keeper(b,x,y,t,awake){
@@ -153,6 +153,9 @@ function fight(b,s,ctx,t){
       if(s.mark[i])glow(x,40,40,'#b568ffaf');
       b.c.save();b.c.translate(x,62);b.c.scale(.87,.87);creature(b,k,0,0,t+i,open(s));b.c.restore();
       label(x,11,monsters[k]+' · '+s.foes[i]+' HP',locked?rose:ivory,12);
+      if(braced(s,i)){
+        box(x-55,20,55,15,'#794222');label(x-28,28,'BRACED',gold,10);
+      }
       if(s.mark[i])label(x+39,31,'×'+s.mark[i],mint,11);
       box(x-54,60,108,16,power?'#622f43':teal);
       label(x,69,!power?'STOPPED':locked?'LOCK · '+cars[victim]+' −'+power:cars[victim]+' −'+power,power?'#ffd7aa':mint,12);

@@ -1,6 +1,6 @@
 import {brushes,ink,gold,ivory,mint,wood,timber,shadow,sea} from './craft-art.js';
-import {capacity,rooms,flood,edges,samples,agents,residual} from './threshold-gate.js?v=31';
-import {attack,lanes} from './threshold-watch.js?v=31';
+import {capacity,rooms,flood,edges,samples,agents,residual} from './threshold-gate.js?v=32';
+import {attack,lanes,danger} from './threshold-watch.js?v=32';
 const {sin,cos}=Math;
 export function gallery(c,time){
   const p=brushes(c.canvas),{box,disc,line,glow,wash}=p;
@@ -83,12 +83,14 @@ export function sentinelArt(c,t,ctx,time){
   const a=attack(t),live=t.shell&&!t.quiet;
   const x=192,y=live?50+Math.round(3*sin(time)):68;
   for(let i=0;i<3;i++){
-    const u=64+128*i,danger=live&&i===a.lane;
-    if(danger){line(241,y-17,u,127,'#fb7759',2);glow(u,119,53,'#fa402895')}
+    const u=64+128*i,damage=danger(t,a,i);
+    if(damage){line(241,y-17,u,127,'#fb7759',a.bolt?4:2);glow(u,119,53,'#fa402895')}
     for(const s of [-1,1])box(u+s*21,106,4,44,timber);
     board(u-27,105,54,6);cog(u,96,13,time/5);
     label(u,77,(t.cores>>i&1?'✓ ':'')+lanes[i],t.cores>>i&1?mint:gold);
-    label(u,166,danger?'Hit '+a.damage:t.hard&&live&&Math.abs(i-a.lane)===1?'Spray 2':'Clear',danger?'#ff9984':mint);
+    const kind=a.sweep?'Sweep':a.bolt?'Bolt':i===a.lane?'Hit':'Spray';
+    label(u,166,damage?kind+' '+damage:'Clear',damage?'#ff9984':mint);
+    if(i===a.lane&&t.shell)label(u,91,'Arc +2',gold,10);
   }
   for(let i=0;i<2;i++){
     line(x-7+i*16,y,x-21+i*27,94,wood,4);

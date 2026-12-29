@@ -1,13 +1,14 @@
-import {localSource as covered} from './search-help.js?v=30';
+import {currentAge,ageTitles} from './campaign-age.js?v=32';
+import {localSource as covered} from './search-help.js?v=32';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {work,tools} from './field-sites.js?v=30';
-import {equipFieldTool} from './field-tools.js?v=31';
-import {canWork,jobsText as names} from './company.js?v=30';
-import {devices,studies} from './research.js?v=28';
-import {fieldTraining} from './field-training.js?v=30';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=30';
+import {work,tools} from './field-sites.js?v=32';
+import {equipFieldTool} from './field-tools.js?v=32';
+import {canWork,jobsText as names} from './company.js?v=32';
+import {devices,studies} from './research.js?v=32';
+import {fieldTraining} from './field-training.js?v=32';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=32';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){
@@ -96,16 +97,17 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       const fresh=kinds.filter(k=>!covered(s,k));
       return fresh.length?'New +5 available · '+fresh.map(k=>names[k]).join(' or '):'Story & evidence · No extra search points';
     };
-    return cols(heading('Nia’s atlas · '+(s.age?.results?.cPostbag||s.age?.files?.cPostbag?'Connection':s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
+    return cols(heading('Nia’s atlas · '+ageTitles[currentAge(s)],land.name)+art(land.name,pins)+
       small('Tap a place · Gold leads · Blue returns · Green routes')+
       para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
-      small('Unfinished visits stay open in Age II. Nia’s sketches are a separate collection.')+
+      (s.age.results.cPostbag?btn('region','Age III · Regional routes','Explore the four routes beyond the valley.','glow'):'')+
+      btn('sketches','Nia’s sketchbook','Earlier visits stay open. Draw as many available pages as you like.','plain')+
       small(searchHelp)+
       btn('research','Research & equipment','','plain'),
       tag(open.length?'Follow a lead':'Known routes')+
       open.map(r=>btn('at-site-'+r.page,r.place,[marker(r)+' · '+pages[r.page].title,opportunities(r)],r.returning?'glow':'')).join('')+
       (list.length?tag('Further afield')+list.map(r=>btn('at-site-'+r.page,r.place,r.hint+' or take a '+names[r.kind].toLowerCase()+' trail','locked')).join(''):'')+
-      (finished.length?(open.length?tag('Known routes'):'')+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,'Review · '+pages[r.page].choices[s.atlas.log[r.page].choice][1])).join(''):'')+
+      (finished.length?'<details><summary>✓ Known routes · '+finished.length+'</summary>'+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,'Review · '+pages[r.page].choices[s.atlas.log[r.page].choice][1])).join('')+'</details>':'')+
       btn('wisp','Explore with Wisp','','plain'));
   }
   function memory(s,id){

@@ -2,6 +2,7 @@
 // gets a separate random stream so a redraw never spends a roll on the run.
 import {brushes,ink,shadow,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {drawFighter} from './fighters.js';
+import {patrol,attackLabel} from './wisp-duel.js?v=32';
 import {track} from './highrail-scenes.js';
 import {weatherAir,weatherSky} from './weather-art.js';
 
@@ -258,8 +259,21 @@ function marker(b,n,run,open,current,visited){
   else if(n.type==='threat'){
     sprite(b,sentry,-9,-8);
     for(const d of [-1,1])glow(4*d,0,5,'#ff381873');
+    if(run.kit.combat&&patrol(run,run.nodes.indexOf(n)).elite){
+      line(-6,-9,6,-9,gold,2);
+      for(const x of [-6,0,6])box(x,-12,2,4,gold);
+      box(0,-12,2,2,white);
+    }
   }else if(n.type==='camp')camp(b,0);
   else if(n.type==='home')house(b,run.kit.age);
+  else if(n.type==='duty'){
+    if(run.kit.duty===2){
+      box(-8,-9,3,18,gold);box(-8,-9,16,3,ivory);box(5,-6,1,9,ivory);box(1,2,9,7,gold);
+    }else{
+      box(-1,-11,2,22,ivory);box(-9,-8,13,5,gold);box(-4,0,13,5,mint);
+      line(-12,-6,-8,-9,gold,2);line(12,2,8,5,mint,2);
+    }
+  }
   else {box(-5,-9,2,17,gold);box(-4,-9,12,7,coral);box(-4,-9,12,1,ivory)}
   if(visited){
     disc(0,0,15,'#15243599');line(-6,0,-2,4,mint,2);line(-2,4,6,-5,mint,2);
@@ -346,10 +360,27 @@ function encounter(b,run,t){
   const {c,box,disc,glow,label}=b;
   for(let i=0;i<40;i++)box((i*63+t*11)%384,109+i*79%31,4+i%5,1,'#fff3c375');
   const exposed=run.intent==='wind',slam=run.intent==='slam';
+  const surge=run.intent==='surge',brace=run.intent==='brace';
   const x=slam?283:272;
   glow(x-30,93,62,exposed?'#63ffdd77':'#ff532b99');
   c.save();c.translate(x,143);c.scale(2,2);
-  drawFighter(c,'hound',0,0,exposed?'guard':slam?'idle':'strike',t);c.restore();
+  drawFighter(c,'hound',0,0,exposed||brace?'guard':slam?'idle':'strike',t);c.restore();
+  if(brace){
+    for(let i=0;i<5;i++){
+      const y=79+10*i,u=x-71+Math.abs(i-2)*4;
+      box(u-2,y-2,10,14,ink);box(u,y,6,10,slate);
+      box(u,y,2,10,mint);box(u+2,y+4,4,2,white);
+    }
+  }else if(surge){
+    for(const d of [-1,1]){
+      const u=x+d*39;
+      glow(u,78,32,'#bc92ffb0');
+      for(let j=0;j<6;j++){
+        const v=round(5*sin(t*6+2*j));
+        b.line(u+v,57+6*j,u+round(5*sin(t*6+2*j+2)),63+6*j,'#f7cafa',2);
+      }
+    }
+  }
   disc(90,141,27,'#162c499f',4);
   for(let i=0;i<7;i++)star(b,93+sin(t+i*1.7)*45,91+cos(t*.82+i)*44,1,yellow);
   wisp(b,90,91,t,3);
@@ -357,7 +388,14 @@ function encounter(b,run,t){
     const u=round(x+12*(j-(run.foe-1)/2));
     box(u-5,38,10,6,ink);box(u-4,39,8,4,coral);box(u-4,39,8,1,gold);
   }
-  label(x,25,exposed?'Exposed':slam?'Slam':'Bite',exposed?mint:ivory,13);
+  label(x,25,attackLabel(run),exposed?mint:ivory,13);
+  if(run.kit.combat){
+    const title=patrol(run).elite?'Elite · ':'';
+    label(92,25,title+run.turns+(run.turns===1?' turn left':' turns left'),run.turns===1?gold:ivory,12);
+    for(let i=0;i<3;i++){
+      box(72+i*14,38,12,6,ink);box(73+i*14,39,10,4,i<run.turns?mint:slate);
+    }
+  }
 }
 
 function waypoints(run,open){
@@ -376,12 +414,14 @@ function waypoints(run,open){
   return canvas;
 }
 
+import {paintDuty} from './wisp-duty.js?v=32';
 const cache=new WeakMap();
 export function paintRun(canvas,run,t=0,light={}){
+  if(run.phase==='duty')return paintDuty(canvas,run,t);
   const {nodes,pos}=run,here=nodes[pos],move=run.phase==='travel',open=move?here.next:[];
   const b=brushes(canvas),{c,box}=b;
   let base=cache.get(canvas);
-  const key=[run.seed,run.kind,run.kit.age,run.kit.weather,light.season,light.phase].join('/');
+  const key=[run.seed,run.kind,run.kit.age,run.kit.duty,run.kit.weather,light.season,light.phase].join('/');
   if(base?.key!==key){
     base={key};cache.set(canvas,base);
   }

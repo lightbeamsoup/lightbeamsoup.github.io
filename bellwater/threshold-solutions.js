@@ -1,6 +1,6 @@
 // Reference walks used by tests and the private browser exercise only.
-import {drainPath,route,samples} from './threshold-gate.js?v=31';
-import {tuning,options,cable,nextHaul} from './threshold-service.js?v=31';
+import {drainPath,route,samples} from './threshold-gate.js?v=32';
+import {tuning,options,cable,nextHaul} from './threshold-service.js?v=32';
 
 export function solve(ep,ctx,{hard=false,water=false,reader=0,plate='quick',service='river',extras=true}={}){
   const t=ep.initial(ctx),cmds=[];
@@ -30,7 +30,9 @@ export function solve(ep,ctx,{hard=false,water=false,reader=0,plate='quick',serv
     send('teach');break;
   case 'brassWarden':
     send(hard?'hard':'start');
-    for(const cmd of ['go0','copy','go1','wind','go1','copy','go2','copy','go1','wind','go1','echo','leave'])send(cmd);
+    for(const cmd of ['go0','copy','go1','wind','go1','copy','go2','copy'])send(cmd);
+    if(ctx.combatRules===2){send('go2');send('ward')}
+    for(const cmd of ['go1','wind','go1','echo','leave'])send(cmd);
     break;
   case 'brassBench':
     send('test');

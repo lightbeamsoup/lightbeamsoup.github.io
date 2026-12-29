@@ -1,13 +1,13 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
-import {council} from './council.js?v=31';
-import {threshold} from './threshold.js?v=31';
+import {council} from './council.js?v=32';
+import {threshold} from './threshold.js?v=32';
 import {hearth} from './hearth.js?v=31';
 import {ridge,ramble} from './ridge-runs.js?v=31';
 import {road} from './connection-road.js?v=31';
-import {voices} from './connection-voices.js?v=31';
+import {voices} from './connection-voices.js?v=32';
 import {summit} from './connection-summit.js?v=31';
-import {paintConnection} from './connection-art.js?v=31';
+import {paintConnection} from './connection-art.js?v=32';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],
@@ -66,18 +66,27 @@ export function tripInfo(id){
   const n=i-connectionIds.indexOf(regionEnds[project])+total;
   return {i,name,goal,total,n,project,title:stops[i].title,job:stops[i].job};
 }
+export function stormWon(s,id){
+  const r=s.age.results[id];
+  return id==='cPosts'?!!(r?.rescueCell||r?.stormStar):id==='cBrassWarden'?!!(r?.brassStorm||r?.stormStar):false;
+}
+// A replay can add the award. Translate the medal on its own report so
+// the two guardians cannot accidentally unlock each other's assist.
+function remember(facts,s,id){
+  const {summary,cart,councilHandled,stormStar,...rest}=s.age.results[id];
+  Object.assign(facts,rest);
+  if(stormWon(s,id))facts[id==='cPosts'?'rescueCell':'brassTracing']=true;
+}
 export function history(s,until){
   const facts={};
   for(const id of connectionIds){
     if(id===until||!s.age.results[id])break;
-    const {summary,cart,councilHandled,...rest}=s.age.results[id];
-    Object.assign(facts,rest);
+    remember(facts,s,id);
   }
   for(const b of branches){
     for(const id of b.ids){
       if(id===until||!s.age.results[id])break;
-      const {summary,cart,councilHandled,...rest}=s.age.results[id];
-      Object.assign(facts,rest);
+      remember(facts,s,id);
     }
   }
   return facts;
@@ -120,6 +129,12 @@ export function departurePlan(s,id,cart){
   const option=options.find(o=>o.id===cart);
   if(options.length&&(!option||option.disabled)||!options.length&&cart!=='none')return null;
   const ctx={town:snapshot(s),facts:history(s,id),cart,practice:id!==freeRun&&!!s.age.results[id]};
+  // A paused fight replays orders from its departure. Earlier contests keep
+  // the original strikes, captain decisions and victory conditions.
+  if(id==='cPosts'||id==='cBrassWarden'){
+    ctx.combatRules=2;
+    ctx.stormEarned=stormWon(s,id);
+  }
   if(id===freeRun)ctx.serial=s.age.rambles||0;
   return {cost:option?.cost||{},ctx};
 }

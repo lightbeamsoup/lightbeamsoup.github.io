@@ -1,12 +1,12 @@
-import {riverLayers} from './connection-art.js?v=31';
-import {history} from './connection.js?v=31';
+import {riverLayers} from './connection-art.js?v=32';
+import {history} from './connection.js?v=32';
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=31';
+import {prepareBoard} from './board.js?v=32';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=31';
 import {makeTown} from './town.js?v=27';
-import {sketchbook} from './sketchbook.js?v=31';
+import {sketchbook} from './sketchbook.js?v=32';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -78,10 +78,10 @@ export function daybook({save,walk,redraw}){
     const [,,name,note]=pages[pageIndex(d)];
     const targets=study?pages[study.id].slice(0,2):d.targets,seen=study?study.seen:d.seen;
     const locations=targets.map(id=>(seen.includes(id)?'✓ ':'')+places[id].label).join(' · ');
-    $('dayLabel').textContent=(study?'Catch-up sketch':'Optional sketch')+' · '+seen.length+' / 2'+(!study&&d.since<day?' · Carried over':'');
+    $('dayLabel').textContent=(study?'Chosen sketch':'Daily suggestion')+' · '+seen.length+' / 2'+(!study&&d.since<day?' · Carried over':'');
     $('dailyTitle').textContent=study?pages[study.id][2]:name;
     $('dailyNote').textContent=study?'Gold rings in Visit · '+locations+'. Daily · '+name+' '+d.seen.length+'/2. Switch in Sketchbook.':
-      d.seen.length===2?note:'Tap the gold rings in Visit. '+locations;
+      d.seen.length===2?note+' Draw more in the sketchbook.':'Tap the gold rings in Visit. '+locations;
     $('dailyView').textContent=study?'View daily sketch ›':'View sketch ›';
     $('weekLabel').textContent='Pennants · '+w.seen.length+' / '+w.goal+(w.since<week?' · Carried over':'');
     $('weekNote').textContent=w.hung?colors[a.colors]+' pennants fly over the quay. Checks reset next round. Read stories stay read.':

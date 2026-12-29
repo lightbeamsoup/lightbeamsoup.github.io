@@ -1,28 +1,28 @@
-import {localSource} from './search-help.js?v=30';
+import {localSource} from './search-help.js?v=32';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=27';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=31';
-import {episodes,available as chapterAvailable} from './chapters.js?v=31';
+import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=32';
+import {episodes,available as chapterAvailable} from './chapters.js?v=32';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=30';
-import {elapse} from './campaign.js?v=31';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=30';
-import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=30';
+import {elapse} from './campaign.js?v=32';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=32';
+import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=32';
 import {standards,outfit,relics} from './equipment.js';
-import {roster,members} from './guild.js?v=30';
+import {roster,members} from './guild.js?v=32';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=28';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=32';
 import {lunchCost,mealPrice,room} from './settlement.js?v=27';
-import {permanent} from './permanent.js?v=31';
+import {permanent} from './permanent.js?v=32';
 
-export {standardEffect} from './gear-guide.js?v=30';
+export {standardEffect} from './gear-guide.js?v=32';
 export const skillEffect={
   arc:'Strikes deal 1 more damage.',mend:'Rest restores up to 3 stamina instead of 2.',
-  hook:'Hauling costs no stamina.',guard:'Take 1 less damage from each blow.',
-  start:'Hauling costs 1 less stamina.',insulate:'Take 1 less damage from a heavy blow.',
-  track:'Caches cost 1 less stamina. Risky hauls and copying marks gain 20 percentage points.',
+  hook:'Hauling is free. Save 1 stamina on paid crane lifts and freight transfers.',guard:'Take 1 less damage from each blow.',
+  start:'Save 1 stamina on hauls, paid crane lifts and freight transfers.',insulate:'Dodge and ground for free. Take 1 less damage from heavy blows.',
+  track:'Caches cost 1 less stamina. So do Age III route books. Risky hauls and copying marks gain 20 percentage points.',
   dispatch:'Start with a brass key for a cache or sentry core.'
 };
 export const matchingJobs=id=>jobs.filter(k=>work[k][3]===id).map(k=>jobsText[k]).join(' and ');
@@ -62,7 +62,7 @@ export function toolGuide(s,id){
 export function cargoOutlook(s,r){
   const b=s.board,k=r.kind,stock=resource(s,k),space=Math.min(3,room(s,stock));
   const mapped=charted(s,k);
-  const perfect=b.best[r.kit.age+'-'+k]===7;
+  const perfect=b.best[(r.kit.combat||r.kit.age)+'-'+k]===7;
   const benefits=[];
   if(space>Math.max(1,r.load))benefits.push('Keep up to '+space+' '+stock+'.');
   if(!mapped&&r.load<2)benefits.push('2 cargo charts the route for standing orders'+(s.landing?'':' once the landing opens')+

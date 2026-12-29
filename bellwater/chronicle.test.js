@@ -171,3 +171,19 @@ test('A full crew actually leaves the waterfront and night practice respects off
   assert.equal(evening.teacher,'jo');
   assert.ok(evening.late&&evening.mist&&!evening.fen);
 });
+
+test('The first party on each version of Wisp keeps the age of its orders, even across the exchange',()=>{
+  const s=town();
+  s.car='people';
+  s.age.results.exchange={};
+  for(const age of [1,2,3])s.board.firstRun[age]={kind:'timber',hero:'mara',members:['mara']};
+  recordChronicle(s,now);
+  s.board=readBoard(s.board);
+  s.chronicle=readChronicle(s.chronicle,s);
+  for(const age of [1,2,3]){
+    const page=memories(s).find(e=>e.id==='w'+age);
+    assert.equal(page.age,age);
+    assert.match(page.story,/Mara/);
+  }
+  assert.equal(memories(s).find(e=>e.id==='exchange').age,2);
+});

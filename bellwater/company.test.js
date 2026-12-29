@@ -341,3 +341,18 @@ test('An open trail keeps unrelated crew requests available without offering a s
   assert.doesNotMatch(visit('co-person-rue'),/Practice now/);
   assert.match(visit('co-crew-crewRiver'),/Read the crew report/);
 });
+
+test('The hall explains only the ages reached and reads the town’s actual lesson and chapter officers',()=>{
+  const s=town(),hall=visitGuild(s);
+  assert.match(hall('company'),/level 2.*first trained seat/);
+  assert.doesNotMatch(hall('company'),/Craft and teaching|Chapter leadership/);
+  s.car='people';
+  assert.match(hall('company'),/Craft and teaching.*level 6/);
+  assert.doesNotMatch(hall('company'),/Chapter leadership/);
+  Object.assign(s.age.results,{exchange:{},cPostbag:{},cLesson:{summary:'Brace before loading.'},
+    cSignature:{summary:'Ren leads. Jo keeps the relief key.'}});
+  const text=hall('company');
+  assert.match(text,/Founder levels stop at 8/);
+  assert.match(text,/Brace before loading.*Ren leads. Jo keeps the relief key/);
+  assert.match(text,/Replay archive/);
+});

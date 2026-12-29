@@ -6,11 +6,11 @@ import {benefits,route,industryTitle} from './industry.js?v=30';
 const works={anchor:'+1 part',gauge:'+1 part',lining:'+1 cover',charm:'+1 cover',reed:'+1 cover',lantern:'+1 map',seal:'+1 map',hook:'+1 map'};
 const byChapter={
   seam:{anchor:'+1 brace',charm:'+2 oil per jar',lining:'+1 oil',seal:'+1 sounding'},
-  kiln:{anchor:'+1 shot damage',charm:'+4 hull per patch',lining:'+3 hull',lantern:'delay first volley and +1 valve turn',seal:'+1 patch',reed:'+1 Arc damage'},
+  kiln:{anchor:'+1 shot damage',charm:'+4 hull per patch',lining:'+3 hull and block 3 steam damage',lantern:'delay first volley and +1 valve turn',seal:'+1 patch',reed:'+1 Arc damage'},
   gear:{anchor:'+1 pull',hook:'+3 pulls',charm:'+1 heat tolerance',lining:'+1 heat tolerance',seal:'+1 flux',gauge:'+1 flux',lantern:'bench hints'},
   yard:{...works,hook:'+1 map and stronger pumping'},apprentice:works,shift:works,
   pass:{hook:'one free ice crossing per slope',anchor:'one free ice crossing per slope',charm:'+1 warmth',lantern:'see tracks through fog'},
-  convoy:{anchor:'+2 hook damage',hook:'sweep all foes',charm:'+2 Mend',reed:'+2 Arc and +1 Gale',
+  convoy:{anchor:'+2 hook damage',hook:'sweep up to 3 unbraced foes',charm:'+2 Mend',reed:'+2 Arc and +1 Gale',
     lining:'+1 hull and +2 wall',gauge:'+1 lift per Crank on leg 3 and +2 hull per car repaired',seal:'read both halves at once',lantern:'+1 turn of warning and read both halves at once'},
   trial:{gauge:'+1 starting steam',lining:'+1 stop',charm:'+1 spare',lantern:'+1 sight'},
   exchange:{}
@@ -30,14 +30,14 @@ export function assignmentEffects(id,kit){
 export const chapterPerk=(id,key)=>byChapter[id]?.[key];
 
 export const standardEffect={
-  field:'Caches cost 1 less stamina. Risky hauls and copying marks gain 10 percentage points.',
-  rigging:'Heavy hauls cost 1 less stamina.',
+  field:'Caches cost 1 less stamina. Risky hauls and copying marks gain 10 percentage points. Save 1 stamina on regional route books.',
+  rigging:'Save 1 stamina on heavy hauls, crane lifts and double freight.',
   ward:'Block 1 damage from each sentry hit.'
 };
 const riverKit={
-  field:'Reedbank · +1 oar turn per reach.',
-  rigging:'Foundry · +1 wood.',
-  ward:'Belfry and generator · +0.5s Guard.'
+  field:'Reedbank · +1 oar turn per reach. Crossings · Net a warden.',
+  rigging:'Foundry · +1 wood. Crossings · Strip armor and reset your skill.',
+  ward:'Belfry and generator · +0.5s Guard. Crossings · Block a slam and heal 2.'
 };
 export function crewDetails(s,k,match){
   const jobs=match?' Search · +10 points for '+match+'.':'';

@@ -18,10 +18,13 @@ function town(age=1){
 
 function logs(s,cache){
   assert.ok(leave(s,'timber','mara',false,now));
-  // Same map, same equipment. Swap one bundle for a cache at the second bend.
-  const path=s.car?['go1',cache?'go5':'go4','go7']:['go2',cache?'go4':'go5','go8'];
+  // Same map and equipment. Swap one bundle for the cache on the river
+  // or beyond the hoist. Both paths finish with three logs.
+  const path=s.car?
+    ['go1','take','go4','duty-low','duty-lift2',cache?'go6':'go5',cache?'open':'take','go9',cache?'take':'help','go11']:
+    ['go2','take',cache?'go4':'go5',cache?'open':'take','go8','take','go11',cache?'take':'help','go13'];
   let result;
-  for(const cmd of [path[0],'take',path[1],cache?'open':'take',path[2],'take','go11',cache?'take':'help','go13']){
+  for(const cmd of path){
     result=step(s,cmd,now);
     assert.ok(result);
   }

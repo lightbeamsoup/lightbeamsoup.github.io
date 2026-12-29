@@ -6,7 +6,9 @@ import {archive,readArchive} from './backup.js';
 import {fresh} from './campaign.js';
 import {prepareBoard} from './board.js';
 import {openEpisode,play,undoTrip} from './chapters.js';
-import {cartOptions,connectionIds,history,nextTrip,stage,tripInfo} from './connection.js';
+import {cartOptions,connectionIds,history,nextTrip,stage,tripInfo,stormWon} from './connection.js';
+import {solve} from './threshold-solutions.js';
+import {threshold} from './threshold.js';
 
 function railway(equipped=false){
   const s=Object.assign(fresh(Date.UTC(2026,11,1),25),{
@@ -157,6 +159,38 @@ test('Gear compares regional deliveries, coverage and scout caps without changin
   assert.equal(expeditionStats(town,'cStorm')['Climb in a gust without the collar'],true);
   assert.equal(town.age.gear.pattern,'lantern');
   assert.equal(town.age.gear.standard,'rigging');
+});
+
+test('Storm stars earned in practice carry one assist each without rewriting either signed ending',()=>{
+  const s=railway(),r=s.age.results;
+  for(const id of connectionIds)r[id]={};
+  const original={machine:'cut',summary:'The hill path.'},quiet={brassIntact:false,brassStorm:false,summary:'Salvaged spring.'};
+  Object.assign(r,{cPosts:{...original},cBrassDoor:{},cBrassSoundings:{},cBrassVoice:{brassReader:'Pip'},cBrassWarden:{...quiet}});
+  const old=openEpisode(s,'cBrassWarden');
+  assert.equal(old.ctx.facts.rescueCell,undefined);
+  for(let n=0;n<2;n++){
+    const p=openEpisode(s,'cPosts');
+    assert.equal(p.ctx.stormEarned,!!n);
+    orders(s,p,'drum mark weather storm none');
+    while(!p.state.s.end&&p.state.s.turn<15)orders(s,p,'captain guard go');
+    orders(s,p,'file');
+    assert.deepEqual(r.cPosts,{...original,stormStar:true});
+    assert.ok(stormWon(s,'cPosts'));
+    assert.equal(history(s).brassTracing,n?true:undefined);
+    const q=openEpisode(s,'cBrassWarden');
+    if(!n)assert.equal(q.ctx.facts.rescueCell,undefined);
+    assert.equal(expeditionStats(s,'cBrassWarden')['Starting charge'],2);
+    const cmds=solve(threshold[3],q.ctx,{hard:true});
+    orders(s,q,cmds.join(' '));
+    assert.deepEqual(r.cBrassWarden,{...quiet,stormStar:true});
+    assert.ok(stormWon(s,'cBrassWarden'));
+    assert.equal(history(s).brassTracing,true);
+    assert.equal(history(s).brassIntact,false);
+    assert.equal(history(s).machine,'cut');
+  }
+  r.cBrassWarden={brassStorm:true};
+  assert.equal(history(s).brassTracing,true);
+  assert.deepEqual(r.cBrassWarden,{brassStorm:true});
 });
 test('Dated pages keep their original age when a town starts Connection',()=>{
   const s=railway();

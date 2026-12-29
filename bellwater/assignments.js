@@ -1,9 +1,9 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
-// A courier can always drive the wardens away or spend a turn taking cover.
-import {drawBank} from './crossing-art.js?v=30';
-import {members} from './guild.js?v=30';
-import {newlyFound} from './equipment.js';
-import {patternBenefit} from './gear-guide.js?v=30';
+// The skiff can outrun a patrol, pin it or spend orders breaking through.
+import {drawBank} from './crossing-art.js?v=32';
+import {members} from './guild.js?v=32';
+import {newlyFound,standards} from './equipment.js';
+import {patternBenefit} from './gear-guide.js?v=32';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',
@@ -76,6 +76,14 @@ function neighbors(s,i){
 }
 const moves=s=>neighbors(s,s.at).filter(i=>!s.enemies.includes(i));
 const recharge=s=>jobs[s.id].hero==='tess'?5:4;
+// Saved orders replay against their original rules. Only new boats carry
+// the standard kit and face a bronze ram alongside the red wardens.
+const kitMoves={
+  field:['Cast a net','Pin the ram for two orders, or the nearest red warden if the ram is gone.'],
+  rigging:['Rewire','Recharge your skill and strip the ram’s armor. You can still be hit.'],
+  ward:['Brace','Block all hits, even a slam. Mend up to 2 hearts.']
+};
+const maxHP=s=>s.camp==='armor'?8:5;
 function enter(s){
   const map=jobs[s.id].maps[s.round];
   s.grid=map.slice(2).join('');
@@ -84,15 +92,38 @@ function enter(s){
     if(s.grid[i]==='*')s.goals.push(i);
     if(s.grid[i]==='W')s.enemies.push(i);
   }
+  if(s.standard){
+    s.ram=s.enemies.at(-1);s.shell=true;s.kitReady=false;s.kitUsed=false;
+  }
   if(s.night)s.enemies.push(watch[s.id][s.round]);
   s.heal=s.grid.indexOf('+');s.health=5;s.cd=0;s.turn=0;s.stage='travel';s.pinned=[];
   s.text=map[1];s.collected=s.round?jobs[s.id].maps[0].join('').split('*').length-1:0;
 }
+const slam=s=>s.ram!=null&&s.turn%4===2;
+const exposed=s=>s.ram!=null&&s.turn%4===3;
+const armored=s=>s.shell&&!exposed(s);
+// A slam reaches through open water in straight lines. Islands stop it.
+function inLane(s,i,at){
+  return dist(i,at)===1||dist(i,at)===2&&(i%7===at%7||Math.floor(i/7)===Math.floor(at/7))&&s.grid[(i+at)/2]!=='#';
+}
 export function threats(s,at=s.at){
-  return s.enemies.filter(i=>!s.pinned.includes(i)&&dist(i,at)===1);
+  return s.enemies.filter(i=>!s.pinned.includes(i)&&(i===s.ram?
+    !exposed(s)&&(slam(s)?inLane(s,i,at):dist(i,at)===1):dist(i,at)===1));
 }
 const heavy=s=>s.night&&s.turn%3===2;
-const risk=(s,i)=>!s.goals.length&&s.grid[i]==='E'?0:threats(s,i).length*(heavy(s)?2:1);
+const damage=(s,hit)=>(hit.length+(slam(s)&&hit.includes(s.ram)?1:0))*(heavy(s)?2:1);
+const risk=(s,i)=>!s.goals.length&&s.grid[i]==='E'?0:damage(s,threats(s,i));
+const netTarget=s=>s.ram??s.enemies.slice().sort((a,b)=>dist(a,s.at)-dist(b,s.at))[0];
+// Forecast before an order changes targets, pinning or armor. The turn
+// resolver uses this exact result so lethal warnings include double bells.
+function incoming(s,cmd){
+  const hits=threats(s);
+  if(cmd==='guard')return slam(s)&&hits.includes(s.ram)&&moves(s).length?damage(s,[s.ram]):0;
+  if(cmd==='cast')return damage(s,hits.filter(i=>!targets(s).includes(i)));
+  if(s.standard==='ward')return 0;
+  if(s.standard==='field')return damage(s,hits.filter(i=>i!==netTarget(s)));
+  return damage(s,hits);
+}
 function targets(s){
   const sorted=s.enemies.slice().sort((a,b)=>dist(a,s.at)-dist(b,s.at));
   const h=jobs[s.id].hero;
@@ -103,6 +134,12 @@ function useSkill(s){
   const target=targets(s);
   s.cd=recharge(s);
   if(!s.legacy){
+    if(target[0]===s.ram&&armored(s)){
+      s.shell=false;s.pinned=target;
+      s.text='Bronze splits apart. The ram is pinned through your next order and its armor is gone.';
+      return;
+    }
+    if(target[0]===s.ram){s.ram=null;s.shell=false}
     s.enemies.splice(s.enemies.indexOf(target[0]),1);
     s.pinned=target.slice(1);
     s.text='One warden falls silent.'+(s.pinned.length?' Blue wardens miss the next turn too.':'');
@@ -111,8 +148,25 @@ function useSkill(s){
   s.enemies=s.enemies.filter(i=>!target.includes(i));
   s.text=target.length?'The path clears. '+target.length+' warden'+(target.length===1?' falls':'s fall')+' silent.':'Out of range. Guard until they come closer.';
 }
+function useKit(s){
+  s.kitReady=false;s.kitUsed=true;
+  if(s.standard==='field'){
+    s.pinned=[netTarget(s)];
+    s.text='The net holds the '+(s.ram!=null?'ram':'nearest warden')+' through your next order.';
+  }else if(s.standard==='rigging'){
+    s.cd=0;s.shell=false;
+    s.text=jobs[s.id].talent+' is ready.'+(s.ram!=null?' The ram has no armor left.':'');
+  }else{
+    s.health=Math.min(maxHP(s),s.health+2);
+    s.text='The coat turns every blow and buys time to mend the boat.';
+  }
+}
 function turn(s,command){
+  const walking=command.startsWith('go');
+  const damageNow=s.standard&&!walking?incoming(s,command):0;
+  const held=s.pinned;
   if(command==='cast')useSkill(s);
+  else if(command==='kit')useKit(s);
   else{
     if(s.cd){
       if(command!=='guard'||s.legacy)s.cd--;
@@ -121,8 +175,9 @@ function turn(s,command){
     if(command!=='guard'){
       s.at=Number(command.slice(2));
       s.text=jobs[s.id].maps[s.round][1];
-      if(s.at===s.heal){s.health=Math.min(s.camp==='armor'?8:5,s.health+3);s.heal=-1;s.text='A dry place to rest. Recover up to three hearts.'}
+      if(s.at===s.heal){s.health=Math.min(maxHP(s),s.health+3);s.heal=-1;s.text='A dry place to rest. Recover up to three hearts.'}
       if(s.goals.includes(s.at)){
+        if(s.standard&&!s.kitUsed)s.kitReady=true;
         s.goals.splice(s.goals.indexOf(s.at),1);
         s.text=jobs[s.id].lines[s.collected];s.collected++;
       }
@@ -132,9 +187,14 @@ function turn(s,command){
     s.stage=s.round===1?'return':'camp';return;
   }
   const hit=threats(s);
-  if(command!=='guard')s.health=Math.max(0,s.health-hit.length*(heavy(s)?2:1));
-  if(!s.health){s.stage='lost';return}
-  if(command==='guard')s.text='You take cover. The wardens can’t touch you here.';
+  const loss=s.standard&&!walking?damageNow:command==='guard'?0:damage(s,hit);
+  s.health=Math.max(0,s.health-loss);
+  if(!s.health){
+    s.stage='lost';
+    if(s.standard)s.text=slam(s)&&hit.includes(s.ram)?'The ram smashed through. Step out of its lane or pin it before the next slam.':'The crew pull you ashore. Red numbers show the cost of each step.';
+    return;
+  }
+  if(command==='guard')s.text=loss?'The slam broke through your cover. Lost '+loss+' hearts.':'You take cover. The wardens can’t touch you here.';
   if(s.turn%2===0){
     // Nearest legal next cell on a shortest route toward the crew.
     const path=[s.at],steps={[s.at]:0};
@@ -142,67 +202,109 @@ function turn(s,command){
       path.push(j);steps[j]=steps[i]+1;
     }
     for(const [j,i] of s.enemies.entries()){
-      if(hit.includes(i)||s.pinned.includes(i))continue;
+      if(hit.includes(i)||s.pinned.includes(i)||held.includes(i))continue;
       const chase=neighbors(s,i).find(n=>!s.enemies.includes(n)&&steps[n]<steps[i]&&n!==s.at);
-      if(chase!==undefined)s.enemies[j]=chase;
+      if(chase!==undefined){
+        if(i===s.ram)s.ram=chase;
+        s.enemies[j]=chase;
+      }
     }
   }
-  if(command!=='cast')s.pinned=[];
+  if(command!=='cast'&&!(command==='kit'&&s.standard==='field'))s.pinned=[];
   s.turn++;
+}
+function ramOrder(s){
+  if(s.ram==null)return s.enemies.length?'Red wardens bite adjacent tiles.':'The path is clear.';
+  if(s.pinned.includes(s.ram))return 'Ram pinned this order.';
+  if(exposed(s))return 'Ram cooling · No attack. Clear it in one hit.';
+  if(slam(s))return 'Slam now · '+(heavy(s)?4:2)+' through cover. Dodge or pin.';
+  return 'Ram bites · Slam in '+(2-s.turn%4)+(s.turn%4?' order.':' orders.');
+}
+function price(s,id){
+  const loss=incoming(s,id);
+  return loss?'−'+loss+' ♥'+(loss>=s.health?' · Rescue':''):'Safe';
+}
+function kitName(s){
+  return standards[s.standard].name+' · '+kitMoves[s.standard][0];
 }
 function view(s){
   const j=jobs[s.id],who=members[j.hero].name,map=j.maps[s.round];
-  const skill=s.legacy?'A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect:
+  const skill=s.standard?
+    'The bronze ram bites twice, slams on order three, then cools on four. This repeats. A slam hits up to two tiles in a straight line for 2, even through cover. Land stops it. Step out of the orange lane, pin the ram or break its armor. Cover stops bites and recharges your skill if boxed in.\n\n'+
+    j.talent+' · '+j.range+'. Clear the nearest target (×) or break its armor (◇). The ram loses its armor while cooling. Broken armor stays off. A break or a secondary hit (II) pins through the next order. Walk '+recharge(s)+' steps to recharge.\n\n'+
+    kitName(s)+' · Once per bank after the first gold marker. '+kitMoves[s.standard][1]:
+    s.legacy?'A skill recharges by walking or guarding.\n\n'+j.talent+' · '+j.effect:
     j.talent+' · '+j.range+'. Clear the nearest target (×). Others in range (II) miss this turn and the next. Walk '+recharge(s)+' steps to recharge. Cover blocks all hits. It only recharges your skill when no step is open.';
   const v={place:map[0],title:j.job,kicker:who+' · Guild work',quote:s.text||j.ask,body:'',
-    hint:'Tap a lit neighbor to move. Collect the gold markers and leave at the flag. The green cross restores up to three hearts. Red wardens hit adjacent squares after your action, then advance on alternate turns. Red numbers show incoming damage.\n\n'+skill+'\n\nYou can leave wardens behind. Finish both maps to earn '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
+    hint:'Tap a lit neighbor to move. Collect the gold markers and leave at the flag. The green cross restores up to three hearts. Red wardens hit adjacent squares after your action, then advance on alternate turns. Red numbers show incoming damage.\n\n'+skill+'\n\nYou can leave wardens behind. Your first return earns '+j.prize+' and 3 XP for '+who+'.',actions:[],spots:[]};
+  if(s.standard&&(s.night||s.stage==='night'))v.hint='Night watch · One extra warden. Every third order doubles damage, including slams. Finish under both bells to earn a watch star, even on replay.\n\n'+v.hint;
   if(s.stage==='night'){
     v.kicker='Optional · Night watch';
     v.body='One extra warden on each bank. Every third order, each active warden hits adjacent squares for 2.';
     v.quote='Same reward. Take cover on a bell or move to a safe square. A rescue lets you switch back to daylight.';
+    if(s.standard){
+      v.body='One extra patrol. Every third order doubles hits. A slam on the bell costs 4 hearts through cover. Step aside or pin the ram.';
+      v.quote='Finish both banks at night for a watch star, even on replay. A rescue lets you return to daylight.';
+    }
     v.actions=[btn('patrol','Take the night watch',true,'Finish both banks under the bells.'),btn('back','Back to the crossing')];
     return v;
   }
   if(s.stage==='offer'){
     v.body='Two short crossings with '+who+'. Earn the '+j.prize.toLowerCase()+' and 3 XP. '+j.perk+'.';
     v.actions=[btn('accept','Go with '+who,true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];
-    if(!s.legacy)v.actions.push(btn('night','Preview night watch',false,'Harder patrol · Same prize and XP'));
+    if(s.standard)v.quote+='\n'+kitName(s)+' after your first gold marker.';
+    if(!s.legacy)v.actions.push(btn('night','Preview night watch',false,s.standard?'★ Watch star · Extra patrol and double hits on the bell.':'Harder patrol · Same prize and XP'));
     return v;
   }
   if(s.stage==='camp'){
     v.body='The first crossing is safe. How will you handle the extra patrol on the way back?';
     v.quote=s.night?'A kettle of tea. Across the water, another bell begins to toll.':'A kettle of tea and a quiet stretch on the bank. There’s still daylight.';
-    v.actions=[btn('ambush','Scout ahead',true,'Disable a warden on the second bank.'),btn('armor','Reinforce the boat',false,'Start with 3 extra hearts.')];return v;
+    v.actions=[btn('ambush','Scout ahead',true,'Disable a '+(s.standard?'red ':'')+'warden on the second bank.'),btn('armor','Reinforce the boat',false,'Start with 3 extra hearts.')];return v;
   }
   if(s.stage==='lost'){
-    v.body='The crew pulled you back to shore. Stay beside a warden only when you can guard or use a skill.';
+    v.body=s.standard?'Retry bank '+(s.round+1)+' with full hearts. '+(s.round?'Your first crossing and camp choice are safe.':'No gear or supplies lost.'):'The crew pulled you back to shore. Stay beside a warden only when you can guard or use a skill.';
     v.actions=[btn('retry','Try this crossing again',true)];
-    if(s.night)v.actions.push(btn('daybreak','Return to daylight',false,'Easier patrol now. Keep this bank and camp.'));
+    if(s.night)v.actions.push(btn('daybreak','Return to daylight',false,s.standard?'Keep this bank and camp. No watch star this time.':'Easier patrol now. Keep this bank and camp.'));
     return v;
   }
   if(s.stage==='return'){
     if(s.night)v.kicker=who+' · Night watch complete';
-    v.body=j.gift;v.quote=j.prize+' · '+j.perk+'.';
+    v.body=(s.standard&&s.night?'★ Watch star · Both banks at night.\n':'')+j.gift;v.quote=j.prize+' · '+j.perk+'.';
     v.actions=[btn('finish','Take it home',true,'Fen’s pattern · '+patternBenefit(newlyFound(s.id)))];return v;
   }
   v.kicker=who+' · Bank '+(s.round+1)+' of 2'+(s.night?' · Night watch':'');
   v.title=s.goals.length?'Find '+s.goals.length+' '+cargo[s.id]+(s.goals.length===1?'':'s'):'Reach the green flag';
-  const life=s.health+'/'+(s.camp==='armor'?8:5)+' hearts';
+  const life=s.health+'/'+maxHP(s)+' hearts';
   const next=s.turn%2===0?'Wardens advance.':'Wardens hold.';
   const bell=heavy(s)?'Bell now · 2 per hit.':'Bell in '+(3-s.turn%3)+' orders.';
   v.body=life+' · Tap a lit tile.\n'+(s.enemies.length?next+' '+(s.night?bell:'Each adjacent warden hits for 1.'):'The path is clear.');
-  if(s.night)v.hint='Night watch · One extra warden. On every third order the bell doubles each hit. Step clear, use your skill or take cover. Closing this hint takes no time.\n\n'+v.hint;
+  if(s.standard){
+    const cadence=s.night?(heavy(s)?' · Bell ×2':' · Bell in '+(3-s.turn%3)):'';
+    v.body=life+(s.enemies.length?' · '+next+cadence:'')+'\n'+ramOrder(s);
+  }else if(s.night)v.hint='Night watch · One extra warden. On every third order the bell doubles each hit. Step clear, use your skill or take cover. Closing this hint takes no time.\n\n'+v.hint;
   v.spots=moves(s).map(i=>{
     const [x,y]=point(i);
     const loss=risk(s,i),landmark=s.goals.includes(i)?cargo[s.id]:s.heal===i?'Rest · Restore up to 3 hearts':s.grid[i]==='E'?'Exit':'';
-    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)+(landmark?' · '+landmark:'')+(loss?' · Incoming damage '+loss:'')};
+    const hp=s.heal===i?Math.min(maxHP(s),s.health+3):s.health;
+    return {id:'go'+i,x,y,w:50,h:40,bare:true,label:'Walk to column '+(i%7+1)+', row '+(Math.floor(i/7)+1)+(landmark?' · '+landmark:'')+(loss?' · Incoming damage '+loss+(loss>=hp?' · Rescue':''):'')};
   });
   if(s.enemies.length&&!s.legacy){
-    const n=targets(s).length;
-    const ready=n?'Clear 1'+(n>1?' · Stun '+(n-1):''):'Out of range';
+    const target=targets(s),n=target.length;
+    const crack=armored(s)&&s.ram===target[0];
+    const ready=n?(crack?'Break armor':'Clear 1')+(n>1?' · Stun '+(n-1):''):'Out of range';
     const status=s.cd?'Walk '+s.cd+' more':ready;
     v.actions=[{...btn('cast',j.talent+' · '+status,true,j.range+' · '+recharge(s)+' steps to recharge.'),disabled:s.cd>0||!n},
       btn('guard','Take cover',false,!v.spots.length&&s.cd?'Boxed in · Block hits and recharge now.':'Block hits. Only steps recharge.')];
+    if(s.standard){
+      const [cast,guard]=v.actions;
+      if(!cast.disabled)cast.detail=price(s,'cast')+' · '+(crack?'Pin the ram through your next order.':cast.detail);
+      const trapped=!v.spots.length;
+      guard.detail=trapped?'Boxed in · Block all hits and recharge now.':price(s,'guard')+' · Stops bites. Slams break through.';
+      if(s.kitReady){
+        const [label,detail]=kitMoves[s.standard];
+        v.actions.push(btn('kit',label+' · '+price(s,'kit'),false,standards[s.standard].name+' · Once. '+detail));
+      }
+    }
   }else if(s.enemies.length){
     v.actions=[{...btn('cast',j.talent+(s.cd?' · '+s.cd+' turns':''),true,j.effect),disabled:s.cd>0},
       btn('guard','Take cover',false,'Block all hits and recover one turn.')];
@@ -233,22 +335,35 @@ function act(s,id){
     if(s.camp==='ambush')s.enemies.shift();
     return;
   }
-  if(id==='finish'){s.done=true;s.result={hero:j.hero,job:j.job,summary:j.gift,...(s.night?{night:true}:{})};return}
+  if(id==='finish'){
+    s.done=true;s.result={hero:j.hero,job:j.job,summary:j.gift};
+    if(s.night){
+      s.result.night=true;
+      if(s.standard)s.result.watchStar=true;
+    }
+    return;
+  }
   if(id==='hint'){s.suggest=stepTo(s);s.text='Follow the gold tiles toward the next stop.';return}
   turn(s,id);
 }
 function paint(canvas,s,ctx,t=0){
   const open=s.stage==='travel'?moves(s):[];
   const preview=s.stage==='night'?{...s,enemies:[...s.enemies,watch[s.id][0]]}:s;
-  drawBank(canvas,preview,t,{open,point,risk,heavy:heavy(s),job:jobs[s.id],marked:s.stage==='travel'&&!s.legacy&&!s.cd?targets(s):[]});
+  drawBank(canvas,preview,t,{open,point,risk,heavy:heavy(s),job:jobs[s.id],marked:s.stage==='travel'&&!s.legacy&&!s.cd?targets(s):[],
+    armored:armored(s),lane:i=>slam(s)&&!s.pinned.includes(s.ram)&&(s.goals.length||s.grid[i]!=='E')&&inLane(s,s.ram,i)});
 }
 export function assignment(id){
-  return {initial(ctx){const s={id,round:0,collected:0,legacy:ctx!==undefined&&ctx.wardenRules!==2};enter(s);s.stage='offer';s.text=jobs[id].ask;return s},act,view,paint};
+  return {initial(ctx){
+    const rules=ctx===undefined?3:ctx.wardenRules;
+    const s={id,round:0,collected:0,legacy:rules!==2&&rules!==3};
+    if(rules===3)s.standard=Object.hasOwn(kitMoves,ctx?.kit?.standard)?ctx.kit.standard:'field';
+    enter(s);s.stage='offer';s.text=jobs[id].ask;return s;
+  },act,view,paint};
 }
 
 // The gallery renders a fresh bank without entering a job or touching a saved order.
 export function paintCrossing(canvas,id,round,night=false){
-  const s={id,round,night};
+  const s={id,round,night,standard:'field'};
   enter(s);
-  drawBank(canvas,s,0,{open:[],point,risk,heavy:false,job:jobs[id],marked:[]});
+  drawBank(canvas,s,0,{open:[],point,risk,heavy:false,job:jobs[id],marked:[],armored:true});
 }

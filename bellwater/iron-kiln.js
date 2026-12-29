@@ -22,9 +22,14 @@ export const decks=[
 export const lane=i=>54+92*i;
 const core=(s,i)=>s.round===2&&i===1;
 export const protectedHeart=s=>s.f.hp[0]+s.f.hp[3]>0&&s.f.turn%3!==2;
+// The third lane carries pressure on each deck. Its alternating strike is
+// set in the fight snapshot, so Flash, undo and replay use the same beat.
+const ventLane=2;
+export const jet=(s,i)=>i===ventLane&&s.f.jet&&s.f.hp[i]>0;
+const due=s=>jet(s,ventLane)&&s.f.wait[ventLane]===1;
+export const impact=(s,i)=>decks[s.round].hits[i]+(jet(s,i)?2-(s.kit.lining?3:0):0);
 export function hurt(s){
-  const {f,round}=s;
-  return f.hp.reduce((sum,n,i)=>sum+(n>0&&f.wait[i]===1?decks[round].hits[i]:0),0);
+  return s.f.hp.reduce((sum,n,i)=>sum+(n>0&&s.f.wait[i]===1?impact(s,i):0),0);
 }
 export function stable(s){
   if(s.round===2)return !s.f.hp[1];
@@ -43,6 +48,7 @@ function embark(s,round){
     kits:1+s.parts+Number(!!s.sluice)+Number(s.seam.oil>=2)+Number(!!k.seal),
     slow:1+s.scouts+Number(!s.keeper),blast:4+Number(!!k.anchor),chain:4+Number(!!k.reed),heal:9+Number(!!k.charm)*4,
     pull:1+Number(!s.saw||s.keeper)+Number(s.plan==='hook'),returnHit:3+Number(s.plan==='shield')*2};
+  if(s.pressure){s.f.jet=true;s.f.vented=false}
   s.note=['Tap a boat to haul it in. Tap a flying machine to strike it instead. Each tap advances the fight.',
     'Vanes lock the wheels underneath. Break each machine, then turn the wheel it guards.',
     'Tap the heart when it opens. Destroy both pincers to keep the heart exposed.'][round];
@@ -51,9 +57,17 @@ function volley(s,id){
   const {f,round}=s;
   const d=decks[round];
   s.history.push(structuredClone(f));s.book=false;s.mark=null;
+  const burst=due(s),vent=burst&&(id==='slow'||id==='hit'+ventLane);
+  let bonus='';
+  if(vent){
+    f.jet=false;
+    if(!f.vented){f.vented=true;f.kits++;bonus=' +1 patch this fight.'}
+  }
   if(id==='slow'){
     f.wait=f.wait.map(n=>n+1);f.slow--;
-    s.note='Pip blinds the vanes for one beat. Every strike moves back.';return;
+    if(vent)f.wait[ventLane]=d.period[ventLane];
+    s.note=vent?'Pip vents the jet and delays all other attacks.'+bonus:'Pip blinds the vanes for one beat. Every strike moves back.';
+    return;
   }
   let note='';
   if(id==='arc'){
@@ -61,13 +75,14 @@ function volley(s,id){
     f.hp=f.hp.map((n,i)=>blocked(s,i)?n:Math.max(0,n-f.chain));
     note='Mara’s arc sweeps the kiln.';
   }
-  if(id==='guard'){f.guard=3;note='Tess reflects every strike this beat.'}
+  if(id==='guard'){f.guard=3;note=burst?'The jet pierces Guard. Tess reflects ordinary hits.':'Tess reflects every strike this beat.'}
   if(id==='patch'){f.hull=Math.min(f.limit,f.hull+f.heal);f.kits--;note='Mara binds the plank with reeds.'}
   if(id.startsWith('hit')){
     const i=Number(id.at(-1)),strength=shot(s,i);
     f.hp[i]=Math.max(0,f.hp[i]-strength);
     note=d.foes[i]+' takes '+strength+'.';
     if(!f.hp[i])note=d.foes[i]+' tumbles from the air.';
+    if(vent)note+=' Jet vented.'+bonus;
   }
   if(id.startsWith('haul')){
     const i=Number(id.at(-1));
@@ -78,8 +93,10 @@ function volley(s,id){
   let damage=0;
   if(!stable(s))for(let i=0;i<4;i++){
     if(!f.hp[i]||--f.wait[i]>0)continue;
-    if(id==='guard')f.hp[i]=Math.max(0,f.hp[i]-f.returnHit);
-    else damage+=d.hits[i];
+    if(vent&&i===ventLane){f.wait[i]=d.period[i];continue}
+    if(id==='guard'&&!jet(s,i))f.hp[i]=Math.max(0,f.hp[i]-f.returnHit);
+    else damage+=impact(s,i);
+    if(s.pressure&&i===ventLane)f.jet=!f.jet;
     f.wait[i]=d.period[i];
   }
   f.turn++;
@@ -90,6 +107,11 @@ function volley(s,id){
 export function advice(s){
   const {f,round}=s,d=decks[round];
   const hit=hurt(s);
+  if(due(s)){
+    const other=hit-impact(s,ventLane);
+    if(f.slow&&(other>=4||f.hull<=other))return 'slow';
+    return 'hit'+ventLane;
+  }
   const living=range(4).filter(i=>f.hp[i]&&!blocked(s,i));
   const danger=living.filter(i=>f.wait[i]===1);
   if(!f.arc&&living.length>=2&&(hit<5||danger.every(i=>f.hp[i]<=f.chain)))return 'arc';
@@ -121,21 +143,26 @@ function fightView(s){
     'The dockhands catch the skiff. Try that beat again, or put a stronger hull under the crew.',
     'Any boats you rescued can shelter by the quay while you practice.',
     [primary('undo','Rewind one beat'),button('again','Refit and restart'),button('assist','Call the dockhands')]);
-  const spots=[];
+  const spots=[],burst=due(s),pierce=burst?impact(s,ventLane):0;
   for(let i=0;i<4;i++){
-    if(f.hp[i]&&!blocked(s,i))spots.push(spot('hit'+i,'Shoot '+d.foes[i]+' · '+f.hp[i]+' hull',[lane(i),round===2?88:52],true,84,round===2?130:84));
+    const counter=burst&&i===ventLane?' · Vent jet'+(!f.vented?' for +1 patch':'')+' · Take '+(hit-pierce):'';
+    if(f.hp[i]&&!blocked(s,i))spots.push(spot('hit'+i,'Shoot '+d.foes[i]+' · '+f.hp[i]+' hull'+counter,[lane(i),round===2?88:52],true,84,round===2?130:84));
     if(f.left[i]&&!held(s,i))spots.push(spot('haul'+i,(round?'Seal wheel ':'Pull boat ')+(i+1),[lane(i),136],true,81,74));
   }
   const prompt=round===2?(protectedHeart(s)?'Heart closed · Strike pincers':'Heart open · Strike now'):
     round?'Free and seal all four wheels':'Pull all four boats clear';
-  const status='Hull '+f.hull+'/'+f.limit+' · Incoming '+hit+'\n'+prompt;
-  const actions=s.book?[primary('orders','Back to the fight'),button('slow','Flash · '+f.slow+' left','',!f.slow),
+  const warning='Shoot '+d.foes[ventLane]+(hit>pierce?' (take '+(hit-pierce)+')':'')+(f.slow?' or Flash':'')+' to vent'+(!f.vented?' · +1 patch':'')+'.';
+  const status='Hull '+f.hull+'/'+f.limit+' · Incoming '+hit+'\n'+(burst?warning:prompt);
+  const arc=f.arc?'Arc · '+f.arc+' beats':burst&&f.hp[ventLane]>f.chain?'Arc · '+f.chain+' · Jet hits for '+pierce:
+    round===2&&protectedHeart(s)?'Arc · '+f.chain+' except heart':'Arc · '+f.chain+' to all';
+  const actions=s.book?[primary('orders','Back to the fight'),button('slow',(burst?'Flash · Vent jet · ':'Flash · ')+f.slow+' left','',!f.slow),
     button('undo','Undo last order','',!s.history.length),button('advise','Ask Pip for a move')]:
-    [button('arc',f.arc?'Arc · '+f.arc+' beats':'Arc · '+f.chain+' to all','',!!f.arc),
-      button('guard',f.guard?'Guard · '+f.guard+' beats':'Guard · Reflect '+f.returnHit,'',!!f.guard||!hit),
+    [button('arc',arc,'',!!f.arc),
+      button('guard',f.guard?'Guard · '+f.guard+' beats':burst?'Guard · Jet hits for '+pierce:'Guard · Reflect '+f.returnHit,'',!!f.guard||!hit),
       button('patch','Patch +'+f.heal+' · '+f.kits,'',!f.kits||f.hull===f.limit),button('orders','Flash, hint or undo')];
+  const guardHelp=s.pressure?'Guard reflects ordinary strikes. The third lane alternates between a steam jet and an ordinary hit. Jets pierce Guard. Shoot that machine on its jet beat to stop the burst, or use Flash to vent it and delay all other hits. The first vent per fight supplies one extra patch. Arc stops a jet only on a kill.'+(s.kit.lining?' Copper lining absorbs 3 per jet. The numbers include it.':''):'Guard reflects the whole volley, even through armor.';
   return screen('Ironfall kiln',s.book?'Deck orders':d.title,status,s.note,actions,spots,
-    'Tap a machine to deal '+f.blast+' damage.'+(has(s,'shell')?' The shell reveals a weak spot. Direct shots hit the open heart for '+shot(s,1)+'.':'')+' Numbers above show hits and beats left. Tap a boat or a free wheel below to draw in '+f.pull+' marks. Each order costs one beat. Reaching zero beats triggers a strike. Guard reflects the whole volley, even through armor. Flash delays all hits for free. Pip suggests a move from the orders menu.\n\n'+
+    'Tap a machine to deal '+f.blast+' damage.'+(has(s,'shell')?' The shell reveals a weak spot. Direct shots hit the open heart for '+shot(s,1)+'.':'')+' Numbers above show hits and beats left. Tap a boat or a free wheel below to draw in '+f.pull+' marks. Reaching zero beats triggers a strike. Flash delays attacks without spending a beat. Pip suggests a move from the orders menu.\n\n'+guardHelp+'\n\n'+
     ['Pull every boat to zero. You can ignore the vanes or destroy them first.','Each wheel opens when its vane falls. Turn all four to zero.','When either pincer stands, a shield covers the heart for two beats and drops for one. Break the heart to win.'][round]);
 }
 
@@ -210,7 +237,7 @@ export function kilnView(s){
       'The draft house wheels are stuck. Orin can rig one more line or brace the skiff for boarding.',
       s.note||'“Whatever you tie down now,” Orin says, “we take to the very top.”',
       [primary('hook','Rig a pulling line','Draw in one additional mark.'),
-       button('shield','Hang a steel rail','Guard reflects two more damage.')]);
+       button('shield','Hang a steel rail',s.pressure?'Guard reflects +2 on ordinary hits.':'Guard reflects two more damage.')]);
     case 'tower':return screen('The high locks','Claws of iron',
       'At the top of the stairs, two claws close over a beating iron heart. The hook hangs from its chains.',
       s.note||'Orin uncoils the rest of his line. “I’ll need two hands for that.”',
@@ -236,7 +263,7 @@ export function kilnAct(s,id){
     }
     if(id==='undo'){s.f=s.history.pop();s.mark=null;s.book=false;s.note='Back one order.';return}
     if(id==='again'){s.attempts++;embark(s,s.round);return}
-    if(id==='orders'){s.book=!s.book;s.note=s.book?'Use a flash without spending a beat. You can undo any order here.':'Tap a machine or use the crew’s abilities.';return}
+    if(id==='orders'){s.book=!s.book;s.note=s.book?(due(s)&&s.f.slow?'Flash vents the jet and delays the rest. No beat spent.':'Use a flash without spending a beat. You can undo any order here.'):'Tap a machine or use the crew’s abilities.';return}
     if(id==='advise'){
       s.mark=advice(s);s.note='Pip suggests · '+orderName(s,s.mark);s.book=s.mark==='slow';return
     }

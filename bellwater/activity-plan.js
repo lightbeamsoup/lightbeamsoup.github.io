@@ -1,19 +1,20 @@
-import {freeRun,tripInfo} from './connection.js?v=31';
-import {activities,storyAction} from './activities.js?v=31';
-import {activityTargets} from './activity-credit.js?v=31';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=30';
-import {nextProject,leaders,nameOf} from './board.js?v=31';
-import {sites,prizeAt,site} from './field-sites.js?v=30';
-import {bestTraining,canPlan} from './training-trips.js?v=31';
+import {activityAge} from './guild-library.js?v=32';
+import {freeRun,tripInfo} from './connection.js?v=32';
+import {activities,storyAction} from './activities.js?v=32';
+import {activityTargets} from './activity-credit.js?v=32';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=32';
+import {nextProject,leaders,nameOf} from './board.js?v=32';
+import {sites,prizeAt,site} from './field-sites.js?v=32';
+import {bestTraining,canPlan} from './training-trips.js?v=32';
 import {projects} from './projects.js';
 import {groups,plans} from './borough.js?v=27';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=27';
-import {titles} from './chapters.js?v=31';
+import {titles} from './chapters.js?v=32';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
-import {studies} from './research.js?v=28';
-import {people,pairs,isCrew} from './company.js?v=30';
+import {studies} from './research.js?v=32';
+import {people,pairs,isCrew} from './company.js?v=32';
 
 export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town',exploration:'Exploration',workshop:'Workshop',
   family:'Family',trade:'Trade',region:'Regional routes',requests:'Daily & weekly'};
@@ -36,7 +37,7 @@ function categories(id){
   if(id==='episode-order')return ['town','workshop'];
   if(id.startsWith('episode-job')||id.startsWith('ask-')||['wisp','site','resume','return'].includes(id))
     return ['exploration','guild'];
-  if(id.startsWith('at-site-')||id.startsWith('episode-')||id==='chapters')return ['exploration'];
+  if(id.startsWith('at-site-')||id.startsWith('episode-')||id==='chapters'||id==='archive')return ['exploration'];
   return ['town'];
 }
 
@@ -44,6 +45,7 @@ function categories(id){
 // across a saved trip or draft, without following a different prize or replay.
 export function activityKey(s,id){
   const b=s.board;
+  if(id==='archive')return 'chapters';
   if(id==='weekly'){
     if(b.week.closed)return 'project-'+nextProject(s)?.id;
     return (b.built[b.week.id]?'renew-':'project-')+b.week.id;
@@ -138,7 +140,7 @@ export function activityPlan(s,training=false,preferred=''){
     if(targets.some(t=>t.training)&&(!preferred||party===preferred)&&
        (fixed||free.includes(party)))areas.push('training');
     if(!areas.includes('requests')&&targets.some(t=>t.request))areas.push('requests');
-    return {...a,key,areas,...field,pinned:pins.includes(key)};
+    return {...a,key,areas,age:activityAge(a.id),...field,pinned:pins.includes(key)};
   });
   const index=new Map(rows.map(a=>[a.key,a]));
   const pinned=pins.map(key=>index.get(key)||archived(s,key)).filter(Boolean);
@@ -154,8 +156,8 @@ export function toggleActivity(s,key,plan,leader){
   s.board.activityLeaders=readActivityLeaders(booked,s.board.activityPins);
   return true;
 }
-export function selectActivities(rows,{area='all',kind='all',pinned=false,multi=false}={}){
-  return rows.filter(a=>(area==='all'||a.areas.includes(area))&&(kind==='all'||a.kind===kind)&&
+export function selectActivities(rows,{area='all',kind='all',age='all',pinned=false,multi=false}={}){
+  return rows.filter(a=>(age==='all'||String(a.age)===age)&&(area==='all'||a.areas.includes(area))&&(kind==='all'||a.kind===kind)&&
     (!multi||a.targets.length>=2)&&(!pinned||a.pinned))
     .sort((a,b)=>b.targets.length-a.targets.length);
 }

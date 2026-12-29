@@ -19,15 +19,15 @@
   <link rel="stylesheet" href="board.css?v=23">
   <link rel="stylesheet" href="company.css?v=22">
   <link rel="stylesheet" href="research.css">
-  <link rel="stylesheet" href="report.css?v=22">
+  <link rel="stylesheet" href="report.css?v=32">
   <link rel="stylesheet" href="chronicle.css">
   <link rel="stylesheet" href="sound-panel.css">
-  <link rel="stylesheet" href="menus.css">
+  <link rel="stylesheet" href="menus.css?v=32">
   <link rel="stylesheet" href="gear-details.css?v=20">
-  <link rel="stylesheet" href="chapter-log.css?v=20">
+  <link rel="stylesheet" href="chapter-log.css?v=32">
   <link rel="stylesheet" href="resource-ledger.css?v=19">
   <link rel="stylesheet" href="waterfront.css?v=25">
-  <link rel="stylesheet" href="sketchbook.css?v=31">
+  <link rel="stylesheet" href="sketchbook.css?v=32">
   <link rel="stylesheet" href="forecast.css?v=20">
   <link rel="stylesheet" href="upgrades.css?v=16">
   <link rel="stylesheet" href="industry.css?v=27">
@@ -96,12 +96,7 @@
       <button data-tab="atlas">Atlas</button>
       <button data-tab="wisp">Wisp</button>
       <button data-tab="upgrades" aria-label="Stats and upgrades" title="Stats &amp; upgrades">Stats</button>
-      <button data-tab="research">Research</button>
-      <button data-tab="life">Town</button>
-      <button data-tab="daily">Daily</button>
-      <button data-tab="weekly">Weekly</button>
-      <button data-tab="kit">Tools</button>
-      <button id="moreDesk" hidden>More</button>
+      <button id="moreDesk" aria-label="More · All menus">More</button>
       </div>
       <button id="closeDesk" aria-label="Close and return to the game" autofocus>×</button>
     </div>
@@ -121,6 +116,7 @@
         <button id="openChronicle">Town chronicle<small>Recorded events</small></button>
         <button id="openPavilion">Bell pavilion<small>Prestige &amp; sponsors</small></button>
         <button id="openBook" aria-haspopup="dialog">Nia’s almanac<small>Light, weather and pennants</small></button>
+        <button id="openArchive" aria-haspopup="dialog">Replay archive<small>Past outings by age</small></button>
         <button id="journalSketches" aria-haspopup="dialog">Nia’s sketchbook<small></small></button>
         <button id="openBoard">Guild report<small>Quests and Wisp outings</small></button>
         <button id="openUpgrades">Stats &amp; upgrades<small>Bonuses and next steps</small></button>
@@ -181,7 +177,7 @@
     <details id="calendar">
       <summary></summary>
       <p id="homeNow"></p>
-      <p>The light follows your device. Seasons follow the story. Your home calendar offers a new sketch at midnight and new pennants on Mondays. Finish older collections whenever you like. The guild board uses the same home calendar.</p>
+      <p>The light follows your device. Seasons follow the story. Your home calendar suggests one sketch at midnight and renews pennants on Mondays. Draw as many pages as you like in the sketchbook. The guild board uses the same home calendar.</p>
       <label for="homeZone">Home time zone for this town</label>
       <div class="zoneRow"><select id="homeZone"></select><button class="solid" id="setHome">Set home</button></div>
       <p id="zoneNote" role="status"></p>
@@ -209,11 +205,9 @@
         <section class="leafNote">
           <div id="sketchMedium" class="eyebrow"></div>
           <p id="sketchCaption"></p>
-          <div id="editions" role="group" aria-label="Compare drawings">
-            <button data-edition="1">Age I · Original</button>
-            <button data-edition="2">Age II · Redrawn</button>
-          </div>
+          <div id="editions" role="group" aria-label="Compare drawings"></div>
           <p id="niaNote"></p>
+          <div id="sketchMemory"></div>
           <div id="sketchPair"></div>
           <div class="sketchNav">
             <button id="sketchPrev" aria-label="Previous collected sketch">←</button>
@@ -224,6 +218,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=31" data-entry="age"></script>
+  <script type="module" src="account.js?v=32" data-entry="age"></script>
 </body>
 </html>

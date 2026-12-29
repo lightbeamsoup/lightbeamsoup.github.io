@@ -1,7 +1,7 @@
 import {brushes,ink,shadow,timber,wood,gold,mint,ivory,sea} from './craft-art.js';
 import {cell,range} from './iron-tools.js?v=27';
 import {oreGrid,reaches,visible,tile,relief,lineRuns,castPattern} from './iron-seam.js?v=27';
-import {lane,decks,blocked,pipes,dye,flood,tap} from './iron-kiln.js?v=27';
+import {lane,decks,blocked,pipes,dye,flood,tap,jet,impact} from './iron-kiln.js?v=32';
 import {molds,bed,tray,options,placed,bar,spent,charges,axle} from './iron-gear.js?v=27';
 import {scenery} from './iron-land.js';
 
@@ -141,9 +141,16 @@ function fight(p,s,t){
       const closed=blocked(s,i);
       firefly(p,x,y,d.foes[i],t,f.wait[i]===1?hot:mint,closed);
       plaque(p,x,round===2?38:13,closed?'Shield '+f.hp[i]:d.foes[i]+' '+f.hp[i],81,closed?silver:ivory);
-      const due=f.wait[i]===1;
-      plaque(p,x,round===2?135:82,d.hits[i]+' in '+f.wait[i],62,due?hot:mint);
-      if(s.mark==='hit'+i)target(p,x,y,76,57,t);
+      const due=f.wait[i]===1,steam=jet(s,i);
+      if(steam){
+        for(let n=0;n<6;n++){
+          const rise=(t*21+n*5)%14;
+          disc(x+24*(n%2?1:-1)+sin(t*4+n)*2,y-5-rise,2,due?ivory:cool);
+        }
+      }
+      const count=steam&&due?' now':' in '+f.wait[i];
+      plaque(p,x,round===2?135:82,(steam?'Jet ':'')+impact(s,i)+count,steam?84:62,due?hot:steam?cool:mint);
+      if(s.mark==='hit'+i||steam&&due)target(p,x,y,76,57,t);
     }else if(round===2)plaque(p,x,83,'Quiet',53,mint);
     else plaque(p,x,44,'Clear',49,mint);
     if(!f.left.length)continue;

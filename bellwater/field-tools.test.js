@@ -158,3 +158,46 @@ test('The slot explains real loans, free hauling, repeat patterns and redundant 
   assert.match(free.choices.find(t=>t.id==='shield').lines.join(' '),/Lose the 1 stamina refund/);
   assert.doesNotMatch(JSON.stringify(free.choices),/Search/);
 });
+
+test('Industry previews the two-load hoist with the current standard, lifting aid and trained leader',()=>{
+  const s=town(),trip={kind:'timber',hero:'mara',follow:true};
+  const current=()=>compareTools(s,trip,now);
+  assert.match(current().current,/Two-load hoist · 0–1 stamina with Hauling line/);
+  assert.match(current().describe('lamp').join(' '),/hoist · 0–1 → 0–2 stamina/);
+  assert.match(current().describe('sail').join(' '),/far lane.*hoist stays at 0–1 stamina/);
+  assert.match(current().kits.find(k=>k.id==='rigging').lines.join(' '),/hoist stays.*Hauling line/);
+  s.board.tool='shield';
+  assert.match(current().kits.find(k=>k.id==='rigging').lines.join(' '),/hoist · 0–2 → 0–1 stamina with Rigging/);
+  s.age.skills.orin='hook';
+  const offer=taskTools(s,'timber','orin',false,now);
+  assert.match(offer.effect,/0–1 stamina with Line master/);
+  assert.match([offer.pick,...offer.choices].find(a=>a?.id==='line').lines.join(' '),/hoist stays.*Line master/);
+});
+test('Connection replaces the catwalk lane bonus with two distinct partner costs, including overlapping discounts',()=>{
+  const s=town(),trip={kind:'ore',hero:'mara',follow:false};
+  s.age.results.exchange={office:'shared'};
+  s.age.gear.standard='ward';
+  s.board.tool='shield';
+  const compare=()=>compareTools(s,trip,now);
+  const catwalk=compare().describe('sail').join(' ');
+  assert.match(catwalk,/Ironfall freight · 1–2 → 0–1 stamina with Folding catwalk/);
+  assert.match(catwalk,/Larkspur clue · 2 → 1 stamina with Folding catwalk/);
+  assert.doesNotMatch(catwalk,/lane/);
+  s.board.tool='sail';
+  const back=compare().describe('lamp').join(' ');
+  assert.match(back,/Ironfall freight · 0–1 → 1–2 stamina/);
+  assert.match(back,/Larkspur clue stays at 1 stamina/);
+  assert.doesNotMatch(back,/lane/);
+  assert.match(compare().kits.find(k=>k.id==='field').lines.join(' '),/Larkspur clue stays.*Folding catwalk/);
+  const info=taskTools(s,'ore','mara',false,now);
+  assert.match(info.effect,/Ironfall freight · 0–1 stamina.*Larkspur clue · 1 stamina/);
+  assert.doesNotMatch(info.effect,/lane/);
+  assert.match(info.choices.find(a=>a.id==='lamp').lines.join(' '),/Ironfall freight.*Larkspur clue stays/);
+  s.board.tool=null;
+  const kit=compare().kits.find(k=>k.id==='field').lines.join(' ');
+  assert.match(kit,/Larkspur clue · 2 → 1 stamina with Survey satchel/);
+  assert.doesNotMatch(kit,/Ironfall/);
+  const general=compareTools(s,null,now).describe('sail').join(' ');
+  assert.match(general,/Ironfall freight.*Larkspur clue/);
+  assert.doesNotMatch(general,/lane/);
+});

@@ -4,6 +4,7 @@ import {brushes,ink,gold,mint,ivory,timber,wood,shadow} from './craft-art.js';
 import {paintApproach} from './design/approach-art.js?v=30';
 import {paintPlatform} from './design/platform-art.js?v=30';
 import {paintRelay} from './design/relay-art.js?v=30';
+import {incoming} from './design/far-bank.js?v=32';
 
 const {round,sin,cos}=Math;
 const layers=new WeakMap();
@@ -50,11 +51,18 @@ export function paintBanks(c,t,ctx,time=0){
   }
   const {west,east}=atelier(c),info={...s,pulse:pulse(time),done:s.end==='count'};
   paintPlatform(west,info);paintRelay(east,info);
-  // Adjacent post meters stay visible even while the action list is scrolled.
+  // Keep intent visible while the player scrolls through both order lists.
+  const hit=incoming(s);
   for(const [i,scene,title,hp,max,foe,foeHP,foeMax] of [[0,west,'PLATFORM',s.L,s.maxL,'Guardian',s.hp,12],[1,east,'RELAY',s.R,s.maxR,'Echo',s.echo,8]]){
     const x=i?190:0,xc=i?288:96;
     box(x,0,194,89,ink);
     c.drawImage(scene,i?23:10,0,236,108,x,0,194,89);
+    if(!s.end&&foeHP){
+      const name=i?hit.surge?'Surge':'Echo':hit.pull?'Winch pull':hit.slam?'Slam':hit.left?'Strike':'Wedged';
+      const damage=i?hit.right:hit.left;
+      box(xc-51,71,102,18,ink);
+      label(xc,80,name+' · '+damage,damage?'#ffb186':mint,11);
+    }
     label(xc,101,title+'   '+hp+' / '+max,mint,11);
     strip(b,x+12,110,168,hp,max,mint);
     label(xc,125,foe+'   '+(foeHP||'quiet'),foeHP?gold:ivory);

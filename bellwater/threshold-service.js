@@ -1,5 +1,5 @@
 import {button as B,mark,promise,paper,episode,shortest} from './threshold-common.js?v=31';
-import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=31';
+import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=32';
 
 // Three drums share a shaft. The gear ratios change with the recording.
 // All operations are cyclic, so every reachable state has a route home.
@@ -32,7 +32,8 @@ export const bench=episode('Bench','A plate for other hands','ore','Calibrate a 
       f.brassIntact?'The heron gives a stiff bow. Fen copies the first joint as it moves. One turn of the left pin is already set.':
         'Fen presses the salvaged spring into a block of clay. Slip it into the testing notch to remove a turn on each drum assembly.',
       '“I can hear the last two taps,” says '+f.brassReader+'. “How will they hear them when I’m gone?”',
-      [B('test','Try the first plate','Turn the linked drums until all three read zero.')]);
+      [B('test','Try the first plate','Turn the linked drums until all three read zero.'+
+        (f.brassTracing?' The storm tracing guides two turns on the last plate.':''))]);
     if(t.phase==='choose')return paper('One pattern for the traveling press',
       'Fen has made a plate that anyone can read. The press has one spare die. The apprentices will take it on the night walk.',
       'Both patterns read the same call. The reader keeps their personal technique.',
@@ -46,6 +47,8 @@ export const bench=episode('Bench','A plate for other hands','ore','Calibrate a 
       ok?[B('pass',t.k===2?'Choose the die':'Mount the next record','Seal this impression.',false,true)]:
         [...ratios[t.k].map((g,i)=>B('pin'+i,gearNames[i],pins(g)+' → '+setting(t.v,g).join(' '))),
         ...(!f.brassIntact?[B('spring','Test the spring','Use one working pin automatically.',!!t.used)]:[]),
+        ...(f.brassTracing&&t.k===2?[B('trace','Read the storm tracing',t.traced?'Already used on this plate.':
+          'Fen turns up to two pins · '+path.slice(0,2).map(id=>gearNames[+id[3]]).join(' then ')+'.',!!t.traced)]:[]),
         B('reset','Start this plate again','Keep every earlier impression.',!t.turn)],
       drums.map((name,i)=>name+' '+t.v[i]),ok?'Ready for the press.':'Try '+gearNames[+path[0][3]]+'. '+path.length+' turns to zero.');
   },
@@ -53,7 +56,12 @@ export const bench=episode('Bench','A plate for other hands','ore','Calibrate a 
     if(cmd==='test'){t.phase='turn';return}
     if(t.phase==='choose'){t.plate=cmd;t.done=true;return}
     if(cmd==='pass'&&t.k===2){t.phase='choose';return}
-    if(cmd==='reset'||cmd==='pass'){Object.assign(t,record(t.k+Number(cmd==='pass'),ctx.town.seed,ctx.facts.brassIntact),{used:false});return}
+    if(cmd==='reset'||cmd==='pass'){Object.assign(t,record(t.k+Number(cmd==='pass'),ctx.town.seed,ctx.facts.brassIntact),{used:false,traced:false});return}
+    if(cmd==='trace'){
+      t.traced=true;
+      for(const pin of tuning(t).slice(0,2)){t.v=setting(t.v,ratios[t.k][+pin[3]]);t.turn++}
+      return;
+    }
     if(cmd==='spring'){cmd=tuning(t)[0];t.used=true}
     t.v=setting(t.v,ratios[t.k][+cmd[3]]);t.turn++;
   },

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {threshold} from './threshold.js';
 import {solve} from './threshold-solutions.js';
 import {route,samples,residual} from './threshold-gate.js';
-import {cable,grid,nextHaul} from './threshold-service.js';
+import {cable,grid,nextHaul,tuning} from './threshold-service.js';
 
 const context=(seed=0,standard='ward',facts={})=>({
-  town:{seed,age:{gear:{standard,slots:{},pattern:null},results:{}}},facts,cart:'none'
+  town:{seed,age:{gear:{standard,slots:{},pattern:null},results:{}}},facts,cart:'none',combatRules:2
 });
 function play(ep,t,ctx,cmds){
   for(const cmd of cmds){
@@ -128,4 +128,63 @@ test('The storm allows both outcomes in eight orders with ordinary kit and no di
   const u=ep.initial(ctx);
   play(ep,u,ctx,solve(ep,ctx,{hard:true}));
   assert.equal(ep.result(u,ctx).brassIntact,true);
+});
+
+test('The skiff catches a sweep anywhere, interrupts a bolt or steers clear, and can fail from hull loss',()=>{
+  const ep=threshold[3],ctx=context(0,'field',{brassReader:'Pip'});
+  const t=ep.initial(ctx),send=(...cmds)=>play(ep,t,ctx,cmds),view=()=>ep.view(t,ctx);
+  send('hard','go0','copy');
+  assert.match(view().body,/Wing sweep · all lanes 4/);
+  assert.ok(view().actions.every(a=>a.disabled||a.detail.includes('incoming 4')));
+  send('go1');
+  const direct=structuredClone(t);
+  send('ward');
+  assert.equal(t.hp,10);assert.equal(t.charge,1);
+  assert.match(view().body,/Charged bolt · Door · 10/);
+  assert.match(view().actions.find(a=>a.id==='go1').detail,/clear/);
+  send('go2');
+  const inspect=id=>view().actions.find(a=>a.id===id);
+  assert.match(inspect('copy').confirm,/hull will break/);
+  assert.match(inspect('arc').detail,/Stop the bolt.*Hull 10/);
+  send('arc');
+  assert.equal(t.hp,10);assert.equal(t.shell,13);
+  Object.assign(t,direct);
+  send('wind','go2');
+  assert.match(inspect('ward').detail,/Hull 1/);
+  send('copy');
+  assert.equal(t.hp,0);assert.equal(t.phase,'return');
+  send('again');
+  assert.equal(t.hp,12);assert.equal(t.cores,0);
+});
+
+test('Storm prizes carry forward once. A departure without the new rules keeps the former bolt pattern',()=>{
+  const ep=threshold[3],ctx=context(1,'field',{brassReader:'Tess',rescueCell:true});
+  const t=ep.initial(ctx);
+  const plain=ep.initial(ctx);
+  play(ep,plain,ctx,solve(ep,ctx).slice(0,-1));
+  assert.match(ep.view(plain,ctx).actions.find(a=>a.id==='leave').detail,/Replay in a storm/);
+  play(ep,t,ctx,['hard']);assert.equal(t.charge,3);
+  assert.equal(t.turn,0);assert.equal(t.cores,0);assert.equal(t.shell,18);
+  const steps=solve(ep,ctx,{hard:true});
+  play(ep,t,ctx,steps.slice(1));
+  Object.assign(ctx.facts,ep.result(t,ctx));
+  assert.equal(ctx.facts.brassTracing,true);
+  const bench=threshold[4],plate=bench.initial(ctx);
+  play(bench,plate,ctx,['test']);
+  for(let i=0;i<2;i++){
+    assert.ok(!bench.view(plate,ctx).actions.find(a=>a.id==='trace'));
+    play(bench,plate,ctx,[...tuning(plate),'pass']);
+  }
+  const n=tuning(plate).length;
+  play(bench,plate,ctx,['trace']);
+  assert.equal(tuning(plate).length,n-2);
+  assert.ok(bench.view(plate,ctx).actions.find(a=>a.id==='trace').disabled);
+  play(bench,plate,ctx,[...tuning(plate),'pass','quick']);
+  assert.ok(plate.done);
+  const old=context(0,'field',{brassReader:'Pip'});
+  delete old.combatRules;
+  const prior=ep.initial(old);
+  play(ep,prior,old,'hard go0 copy go1 wind go1 copy go2 copy go1 wind go1 echo leave'.split(' '));
+  assert.equal(ep.result(prior,old).brassTracing,undefined);
+  assert.ok(prior.done&&prior.preserved);
 });

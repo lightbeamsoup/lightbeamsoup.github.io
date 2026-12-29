@@ -1,3 +1,5 @@
+import {dutyView,dutyAct} from './wisp-duty.js?v=32';
+import * as duel from './wisp-duel.js?v=32';
 import {skies} from './weather.js';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
@@ -100,17 +102,23 @@ function roll(seed,key){
   x=Math.imul(x^x>>>15,0x846ca68b);
   return (x^x>>>16)>>>0;
 }
-function course(seed,kind,age,wide){
+function course(seed,kind,age,wide,duty){
   const salt=roll(seed,age*12+Object.keys(jobs).indexOf(kind));
   const draw=(key,n)=>roll(salt,key)%n;
   const nodes=[{x:28,y:91,row:1,col:0,type:'start'}];
-  const cache=2+draw(1,2);
+  const cache=duty?3:2+draw(1,2);
   for(let col=1;col<=4;col++){
+    // Later crews meet at the hoist or partner platforms. Funnel the path
+    // through the center, then fan out to a cache, cargo and a sentry.
+    if(duty&&(col===2||duty===3&&col===4)){
+      nodes.push({x:92+66*(col-1),y:91,row:1,col,type:'duty',variant:0});
+      continue;
+    }
     // Every fork has cargo and a way around combat. The two middle forks
     // have a cache and a sentry between them. Every lane is reachable.
     const feature=col===cache?'relic':col===1?'camp':'threat';
     const extra=feature==='threat'?'camp':'threat';
-    const types=['cargo',feature,col<4&&draw(col+1,2)?extra:'cargo'];
+    const types=['cargo',feature,duty&&col===3||col<4&&draw(col+1,2)?extra:'cargo'];
     let cargoVariant=draw(5+col,2);
     for(let row=0;row<3;row++){
       const i=nodes.length*10;
@@ -131,17 +139,19 @@ function course(seed,kind,age,wide){
   return nodes;
 }
 
-export function createRun(seed,kind,kit={}){
+export function createRun(seed,kind,kit={},replay=false){
   if(!Object.hasOwn(jobs,kind))throw new RangeError('Unknown Wisp outing');
   seed=seed>>>0;
   const {age=1,standard='field',tool=null,specialty=null,bonus=false,lunch=false}=kit;
   const equipment={age,standard,tool,specialty,bonus,lunch};
+  if(!replay||kit.combat!==undefined)equipment.combat=kit.combat??age;
+  if([2,3].includes(kit.duty))equipment.duty=kit.duty;
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
   if(kit.loan===true&&tool)equipment.loan=true;
   if(specialty&&typeof kit.guide==='string'&&/^[a-z]{1,16}$/.test(kit.guide))equipment.guide=kit.guide;
   if(kit.weather!==undefined)equipment.weather=kit.weather;
-  return {seed,kind,kit:equipment,nodes:course(seed,kind,age,tool==='sail'),
+  return {seed,kind,kit:equipment,nodes:course(seed,kind,age,tool==='sail',equipment.duty),
     pos:0,trail:[0],phase:'travel',orders:[],stamina:2+Number(bonus)+Number(lunch),load:0,
     clue:specialty==='dispatch',shield:tool==='shield'||tool==='cell',foe:0,intent:null,parried:false,
     find:false,done:false,yield:0,line:''};
@@ -206,12 +216,21 @@ function route(s){
     switch(n.type){
       case 'home':step=option('go'+i,'Return to Bellwater',
         (s.load?units(s,s.load):'Shore crew supplies 1')+(s.follow?' · recover site reward':s.find?' · bring clue home':''),true);break;
+      case 'duty':step=s.kit.duty===2?
+        option('go'+i,'Direct the hoist','Two orders · Align the load for the crew',true):
+        n.col===2?option('go'+i,'Choose a partner','Your orders change the final transfer',true):
+          option('go'+i,'Meet the partner crew','Complete the transfer before returning home',true);break;
       case 'cargo':step=option('go'+i,lane+bank(s,n)[0],s.load===3?'Help another crew':
         s.load===2?'Fill the last space':cost(s,n)?'1 free · 2 for '+price(cost(s,n)):'Take 2 for free');break;
       case 'camp':step=option('go'+i,lane+'Camp','Rest'+(keyUseful(s)?' · key':'')+(canCharge(s)?' · shield':''));break;
       case 'relic':step=option('go'+i,lane+'Hidden cache',s.find?'No new clue · '+spare(s):
         findLabel(s)+' · '+price(cost(s,n))+(cost(s,n)>s.stamina?' or try for free':''));break;
       case 'threat':{
+        if(s.kit.combat){
+          const {title,detail}=duel.preview(s,i,units);
+          step=option('go'+i,lane+title,detail);
+          break;
+        }
         const encounter={...s,foe:strength(s),intent:openingIntent(n),parried:false};
         const hit=clash(encounter),haul=attainable(encounter,hit);
         const prize=s.find?' · clue held':(haul?' or ':' · ')+(s.follow?'record clue':'core clue');
@@ -252,6 +271,8 @@ function relic(s,n,clueLabel){
   if(effort||rain)steps.push(option('pass','Take the dry path','Leave cache · '+escape(s)));
   return steps;
 }
+// Keep the combat rules for pre-Connection saves. Older trails and
+// receipts must replay with exactly the same rewards.
 function clash(s){
   const {specialty,standard}=s.kit;
   const strike=2+Number(s.intent==='wind')+Number(specialty==='arc');
@@ -291,6 +312,7 @@ export function actions(s,clueLabel=findLabel(s)){
   const n=s.nodes[s.pos];
   switch(s.phase){
     case 'travel':return route(s);
+    case 'duty':return dutyView(s).actions;
     case 'camp':return [
       option('rest','Share a meal',recover(s)?'Recover '+recover(s)+' stamina':'Already rested',true),
       ...(keyUseful(s)?[option('key','Take the brass key','Free cache or immediate core on this trip')]:[]),
@@ -298,7 +320,7 @@ export function actions(s,clueLabel=findLabel(s)){
     ];
     case 'cargo':return cargo(s,n);
     case 'relic':return relic(s,n,clueLabel);
-    case 'threat':return battle(s,clueLabel);
+    case 'threat':return s.kit.combat?duel.moves(s,units,clueLabel):battle(s,clueLabel);
   }
   return [];
 }
@@ -315,6 +337,7 @@ function enter(s,node){
   }
   s.phase=n.type;
   if(n.type==='threat'){
+    if(s.kit.combat)return duel.face(s);
     s.foe=strength(s);
     s.intent=openingIntent(n);
   }
@@ -353,7 +376,12 @@ export function act(s,id){
   }
   const n=s.nodes[s.pos],j=job(s);
   const lucky=roll(s.seed,500+s.pos)%100<chance(s,n);
-  switch(id){
+  if(s.phase==='duty'){
+    if(!dutyAct(s,id))return true;
+  }else if(s.kit.combat&&s.phase==='threat'){
+    duel.resolve(s,id,units);
+    if(s.foe>0)return true;
+  }else switch(id){
     case 'hit':case 'block':case 'core':
       fight(s,id);
       if(s.foe>0&&id!=='core')return true;
@@ -405,9 +433,17 @@ function threatText(s){
 export function summary(s){
   const n=s.nodes[s.pos],j=job(s);
   const quote=s.stamina+'/4 stamina · '+s.load+'/3 '+j.unit+(s.find?' · '+findLabel(s)+' ✓':s.clue?' · Key':'')+(s.shield?' · Shield':'');
+  if(s.phase==='threat'&&s.kit.combat){
+    const v=duel.describe(s,units);
+    return {...v,quote:v.quote+' · '+quote};
+  }
   switch(s.phase){
+    case 'duty':{
+      const {title,body}=dutyView(s);
+      return {title,body,quote};
+    }
     case 'travel':return {title:n.col===4?'Homeward':'Bend '+(n.col+1)+' of 4',
-      body:n.col===0?j.call+(s.follow?' Finish to recover the find. Extra clues are optional and only improve your record.':
+      body:n.col===0?j.call+(s.kit.duty===3?' Reserve a partner at the relay.':s.kit.duty===2?' The shift needs your orders at the hoist.':'')+(s.follow?' Finish to recover the find. Extra clues are optional and only improve your record.':
         ' Take a sentry core or search a cache for the same clue. One clue per trip.'):s.line,quote};
     case 'cargo':return {title:bank(s,n)[0],body:bank(s,n)[1],quote};
     case 'camp':return {title:'The keeper’s fire',body:s.kit.age===2?'The keeper stirs the soup as a line of small blue cells charges by the stove.':'A pot bubbles on the fire. Wisp settles in the warm ashes.',quote};
@@ -415,7 +451,7 @@ export function summary(s){
       s.follow?'Site reward guaranteed. The mark only counts toward your trail record.':
       'The maker’s mark gives the same clue as a sentry core. Opening the cache guarantees it.',quote};
     case 'threat':return {title:'Sentry · '+s.foe+' HP',body:threatText(s),quote};
-    case 'done':return {title:'Back at the quay',body:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
+    case 'done':return {title:'Back at the quay',body:s.kit.duty===3?s.line:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
       quote:units(s,s.yield)+(s.follow?' · Site reward secured':s.find?' · Discovery clue':' · Delivered')};
   }
 }
@@ -423,7 +459,7 @@ export function summary(s){
 // Replay up to 21 orders against the original kit. Explain effects when
 // they actually happen. A shield left unused earns no credit for a block.
 export function trailInsights(run,guide){
-  const s=createRun(run.seed,run.kind,run.kit);
+  const s=createRun(run.seed,run.kind,run.kit,true);
   const {tool,specialty,standard,weather,bonus,lunch,loan,optics}=s.kit;
   const skill=(guide?guide+'’s ':'');
   const lines=[];
@@ -435,6 +471,13 @@ export function trailInsights(run,guide){
   for(const id of run.orders){
     const n=s.nodes[s.pos],bend='Bend '+n.col+' · ';
     const detail=[];
+    if(s.phase==='duty'){
+      const armed=s.shield;
+      if(!act(s,id))return [];
+      if(!armed&&s.shield)shield=id==='duty-lark'?'Larkspur shield':'Shift shield';
+      if(s.phase==='travel')lines.push(bend+s.line);
+      continue;
+    }
     if(s.phase==='travel'){
       const next=s.nodes[Number(id.slice(2))];
       if(tool==='sail'&&Math.abs(next.row-n.row)>1){
@@ -470,6 +513,8 @@ export function trailInsights(run,guide){
       detail.push((optics?'Split light preview · ':'')+die+' against '+odds+'%'+
         (die>odds?' missed':id==='try'?' copied the clue':' won 2 cargo'));
       if(aids.length)detail.push(aids.join(' · '));
+    }else if(s.kit.combat&&(id==='hit'||id==='block')){
+      detail.push(...duel.insight(s,id,units,{skill,shield,follow:run.follow}));
     }else if(id==='hit'){
       const {loss,mist,strike,haul,pay}=clash(s);
       const damage=Math.min(s.foe,strike)-Math.min(s.foe,strike-1);
@@ -495,7 +540,7 @@ export function trailInsights(run,guide){
       detail.push('parried '+states[s.intent]+' for free and dealt 1 damage');
       if(sentryHaul(s,true)<sentryHaul(s,s.parried))detail.push('possible haul fell to 1');
     }else if(id==='take')safe++;
-    else if(id==='pass'&&s.stamina<4)skip++;
+    else if(id==='pass'&&s.stamina<4&&(!s.turns||s.turns===3))skip++;
     else if(id==='salvage'){
       if(s.load<3)detail.push('the side drawer held '+units(s,1)+' after the sentry clue');
       else if(s.stamina<4)detail.push('tea restored '+Math.min(2,4-s.stamina)+' stamina');
@@ -532,10 +577,12 @@ export function validRun(s){
      typeof s.kind!=='string'||!Object.hasOwn(jobs,s.kind)||!Array.isArray(s.orders)||s.orders.length>21)return false;
   const k=s.kit;
   if(!k||![1,2].includes(k.age)||!['field','rigging','ward'].includes(k.standard)||
+     (k.duty!==undefined&&(k.age!==2||![2,3].includes(k.duty)||k.duty!==k.combat))||
+     (k.combat!==undefined&&![1,2,3].includes(k.combat))||
      ![null,'line','lamp','shield','sail','grip','probe','cell'].includes(k.tool)||typeof k.bonus!=='boolean'||typeof k.lunch!=='boolean'||
      (k.weather!==undefined&&(typeof k.weather!=='string'||!Object.hasOwn(skies,k.weather)))||
      !(k.specialty===null||typeof k.specialty==='string'&&k.specialty.length<=32))return false;
-  const expected=createRun(s.seed,s.kind,k);
+  const expected=createRun(s.seed,s.kind,k,true);
   return s.orders.every(id=>typeof id==='string'&&act(expected,id))&&
     Object.keys(expected).every(key=>matches(expected[key],s[key]));
 }

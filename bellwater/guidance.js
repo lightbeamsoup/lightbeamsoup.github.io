@@ -1,11 +1,11 @@
-import {nextTrip,tripInfo,branchProgress} from './connection.js?v=31';
-import {titles,available} from './chapters.js?v=31';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=32';
+import {titles,available} from './chapters.js?v=32';
 import {commissions,nextOrder} from './industry.js?v=30';
-import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=30';
+import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=32';
 import {locations} from './atlas.js?v=28';
-import {studies} from './research.js?v=28';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=31';
-import {prizeAt,ageOf} from './field-sites.js?v=30';
+import {studies} from './research.js?v=32';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=32';
+import {prizeAt,trailAge} from './field-sites.js?v=32';
 
 const job=(id,title,line)=>({id,title,line});
 const objectives={
@@ -54,7 +54,7 @@ export function trailLabel(s,k){
   const b=s.board,{daily,weekly}=requestMatch(s,k);
   if(weekly)return daily?'Daily + weekly':'Weekly step';
   if(daily)return b.day.done.length?'Extra request':'Daily · pack lunch';
-  return b.best[ageOf(s)+'-'+k]?'Repeat trail':'Unscored this age';
+  return b.best[trailAge(s)+'-'+k]?'Repeat trail':'Unscored this age';
 }
 export function advice(s,minutes){
   const b=s.board,trail=b.run&&job('resume','Finish the trail',work[b.run.kind][0]+' · The same banks, weather and party await.'),

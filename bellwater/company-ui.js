@@ -1,14 +1,15 @@
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
-} from './company.js?v=30';
-import {roster,thresholds} from './guild.js?v=30';
-import {work,leaders} from './board.js?v=31';
+} from './company.js?v=32';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=32';
+import {roster,thresholds} from './guild.js?v=32';
+import {work,leaders} from './board.js?v=32';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=31';
-import {trainingSummary} from './training-ui.js?v=30';
+import {trainingTrips,canPlan} from './training-trips.js?v=32';
+import {trainingSummary} from './training-ui.js?v=32';
 
-import {skillEffect} from './upgrades.js?v=31';
+import {skillEffect} from './upgrades.js?v=32';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -36,6 +37,21 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     esc(jobsText[k])+' <b>'+esc(value(k))+'</b></button>').join('')+'</div>';
   const upgrades=(leader,job)=>btn(leader?'up-inspect-'+job+'-'+leader:'upgrades',
     'Stats & upgrades','Check search chances, bonuses and what to improve.','glow');
+  function growth(s,era){
+    const r=s.age.results;
+    return '<details class="coPractice"><summary>How guild skills grow · '+ageNames[era]+'</summary>'+
+      tag('Age I · Founders and crews')+
+      small('At level 2 choose a free, retrainable specialty. It adds 6 search points solo. On Wisp trails the first trained seat supplies one skill. Check each member for its effect.')+
+      small('Recruits bring their own skill. Each different job practiced across the crew adds 2 search points. Two different jobs together unlock a partner technique for +8 on its chosen job.')+
+      (era>=2?tag('Age II · Craft and teaching')+
+        small('Permanent founder crafts rise from +6 to +10 on matching work with practice and a story milestone. Only the best matching craft counts. At level 6, the owner can demonstrate a workshop pattern in one step.')+
+        small('A trainee can guide a first practice over lunch. After a signed lesson, Fen adds 8 crew search points on repairs.'): '')+
+      (era>=3?tag('Age III · Chapter leadership')+
+        small('Founder levels stop at 8. Scouting the two posts gets +5 points each for the scout’s training and craft. The chapter learns from your rescue. Your home crews keep their seats.')+
+        [r.cDesk,r.cLesson,r.cSignature,r.cHearthKey].filter(x=>x?.summary).map(x=>small(x.summary)).join('')+
+        btn('chapters','Chapter reports',r.cSignature?'Review the handoff.':'Reach the fourth regional project to hand over the seal.'):'')+
+      '</details>';
+  }
   function hallPractice(s,members){
     const records=members.map(h=>[h,practice(s,h)]);
     const practiced=k=>records.filter(([,fields])=>fields.includes(k)).map(([id])=>id);
@@ -76,13 +92,18 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const line=face.length?face:crew?seats(s,crew):members.slice(0,4);
     const summary=crew?'Use the same crew on Wisp trails, in the atlas or on guild orders. Founders can also go alone.':
       'Seat two to four people. Partners who finish two different jobs together can learn a technique.';
-    return cols(heading((s.car?'Guildhall':'Founding crew')+' · '+members.length+' members','Reclamation Guild')+
-      picture(line)+small((face.length?'Pinned · ':'')+join(line))+upgrades()+
-      btn('crossings','Guild crossings · '+['jobMara','jobOrin','jobTess','jobPip'].filter(k=>s.age.results[k]).length*2+'/8','See both banks of every river job in daylight or on night watch.')+
-      hallPractice(s,members)+
+    const era=currentAge(s),banks=crossingStatus(s);
+    const archive=btn('archive','Replay archive','Completed outings by age · Guild crossings '+banks.done+'/'+banks.total,'plain');
+    return cols(heading(ageNames[era]+' · '+(s.car?'Guildhall':'Founding crew')+' · '+members.length+' members','Reclamation Guild')+
+      picture(line)+small((face.length?'Pinned · ':'')+join(line))+
+      btn('view-guild','Guild activities','Find new jobs, saved outings and training by age.','glow')+
+      (s.age.results.cPostbag?btn('region','Regional routes','Councils, the brass threshold, the school and the ridge.'):
+        era===2?btn('chapters','Industry assignments','Review the railway projects and bell dedications.'):'')+
+      (era===1||banks.active?btn('crossings','Guild crossings · '+banks.done+'/'+banks.total,'Age I · See both banks or choose a watch.'):'')+
+      growth(s,era)+archive+upgrades()+
       (first?member(first,person(first)+' · Choose a craft',career(s,first).line,'co-person-'+first,'glow'):'')+
       (ready?btn('co-bond-'+ready,pairs[ready].name,'A pair has a new technique to choose.','glow'):'')+
-      (face.length?face.map(h=>list(s,h)).join(''):''),
+      (face.length?face.map(h=>list(s,h)).join(''):'')+hallPractice(s,members),
       (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
       tag('Expedition seats')+small(summary)+all.map(id=>crewButton(s,id)).join('')+
@@ -116,7 +137,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     return '<div class="coRank"><b>'+level+'</b>'+
       (next?'<meter aria-label="XP toward level '+(hero.level+1)+'" min="'+thresholds[hero.level-1]+'" max="'+next+'" value="'+hero.xp+'"></meter>'+
         small((next-hero.xp)+' XP to level '+(hero.level+1)) : small('Highest level'))+'</div>'+
-      small('Fieldwork · '+earned+'/3 XP. '+(earned<3?'Each of the first three different jobs earns 1 XP. A crew seat counts.':'Further XP comes from story milestones.'))+
+      small('Fieldwork · '+earned+'/3 XP. '+(earned<3?'Each of the first three different jobs earns 1 XP. A crew seat counts.':next?'Further XP comes from Age I and II milestones.':'Level cap reached.'))+
       (s.board?.xp?.[h]?.some(k=>!practice(s,h).includes(k))?small('Earlier fieldwork counts for XP and crafts. Crew practice tracks trips made since the guild opened.'):'')+
       (specialty?small(specialty[1]+' · '+specialty[2]):'')+
       btn('train-'+h,specialty?'Change specialty':'Combat training',hero.level<2?'Unlock a specialty at level 2.':

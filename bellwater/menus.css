@@ -52,17 +52,15 @@ dialog :is(.menuBar,.deskBar) button:focus-visible {outline:2px solid #ffcd7d;ou
   .deskTabs button {padding:0 2px}
 }
 @media(max-width:660px){
-  #desk:not(.compactDesk) .deskTabs {display:grid;grid-template-columns:1.22fr .94fr .88fr .97fr 1fr}
   .deskTabs button {min-height:40px;font-size:13px}
   #deskBack,#closeDesk {min-width:38px;width:38px}
 }
 @media(max-width:445px){
   .menuBack span {display:none}
   dialog form.menuBar .menuBack {padding:0}
-  #desk.compactDesk .deskTabs {display:grid;grid-template-columns:repeat(3,1fr)}
+  #desk .deskTabs {display:grid;grid-template-columns:repeat(3,1fr)}
   .deskTabs button {font-size:clamp(11.5px,3.45vw,14px);padding:0 1px}
   .deskBar {padding:0}
-  #desk:not(.compactDesk):has(#deskBack:not([hidden])) .deskTabs {grid-template-columns:1.26fr .84fr .87fr 1.04fr .9fr}
 }
 @media(max-height:470px){
   #desk .deskTabs button {min-height:40px}

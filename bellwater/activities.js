@@ -1,18 +1,18 @@
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=31';
-import {titles,available} from './chapters.js?v=31';
-import {jobs} from './assignments.js?v=31';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=32';
+import {titles,available} from './chapters.js?v=32';
+import {jobs} from './assignments.js?v=32';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=31';
-import {campaignStep,news} from './guidance.js?v=31';
-import {applicants,joined} from './company.js?v=30';
+import {standaloneProgress} from './chapter-log.js?v=32';
+import {campaignStep,news} from './guidance.js?v=32';
+import {applicants,joined} from './company.js?v=32';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
-import {studies,questions,evidence,devices,canCraft} from './research.js?v=28';
+import {studies,questions,evidence,devices,canCraft} from './research.js?v=32';
 import {plans,groups,contract} from './borough.js?v=27';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=27';
-import {prizeAt,site,work} from './field-sites.js?v=30';
-import {activeProject,nextProject,resource} from './board.js?v=31';
+import {prizeAt,site,work} from './field-sites.js?v=32';
+import {activeProject,nextProject,resource} from './board.js?v=32';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
@@ -146,7 +146,7 @@ export function activities(s,training=false){
       (b.run?' Finish the open trail to lead another.':''),'repeat');
   }
   add('wisp','Wisp trails','Free play · Gather supplies, practice or search for clues.','repeat');
-  if(Object.keys(r).length)add('chapters','Replay a chapter','Practice · No second chapter reward or change to the original choice.','repeat');
+  if(b.activityPins?.includes('chapters'))add('archive','Replay archive','Practice · Keep your original choices.','repeat');
   return rows;
 }
 export function markSeen(b,rows){

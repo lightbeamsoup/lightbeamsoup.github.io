@@ -1,6 +1,6 @@
 import {
   founders,jobs,pairs,readCompany,isCrew,seats,joined,career,recorded,pairState,onField
-} from './company.js?v=30';
+} from './company.js?v=32';
 
 // Compare the actual field records before and after one job. A crew can
 // practice together even when every member has already tried the job solo.

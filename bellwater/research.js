@@ -24,9 +24,9 @@ export const studies={
 };
 export const devices={
   grip:{name:'Ratchet hook',study:'masonry',finds:['yard','chain'],stock:'timber',cost:3,
-    hint:'Find the chain or visit the yard.',detail:'Keep both units of sentry salvage after parrying.'},
+    hint:'Find the chain or visit the yard.',detail:'Keep both units of salvage when defending. Dodge and ground for free. Hooks help at the crane and freight car.'},
   sail:{name:'Folding catwalk',study:'optics',finds:['ring','orchard'],stock:'timber',cost:4,
-    hint:'Find the ring or the orchard.',detail:'Reach the far lane from either edge at every fork.'},
+    hint:'Find the ring or the orchard.',detail:'Cross two lanes at open forks. Save 1 stamina at the crane or on either regional transfer.'},
   cell:{name:'Thunder jar',study:'power',finds:['pulley','signal','glass'],stock:'ore',cost:3,
     hint:'Return to the pulley, signal or glass site in Industry.',detail:'Carry a shield, then recover 1 stamina when it absorbs a hit.'},
   probe:{name:'Furnace probe',study:'heat',finds:['kiln','seed','ferry'],stock:'ore',cost:3,
@@ -100,7 +100,7 @@ export function hasParts(s,id){
 export function workshopCost(s,id){
   const {stock,cost}=devices[id];
   const spare=Math.max(0,s[stock]-(stock==='ore'&&!s.third?2:0));
-  const help=[1,2].some(age=>s.board.best[age+'-'+stock]>=4);
+  const help=[1,2,3].some(age=>s.board.best[age+'-'+stock]>=4);
   return {help,spend:help?Math.min(spare,cost):cost};
 }
 export function canCraft(s,id){

@@ -10,7 +10,7 @@ import {deploy,plan,resolve} from './design/far-bank.js';
 function trip(cart='none',seed=9){
   const town=fresh(1,seed);
   Object.assign(town,{car:'people',orin:true,second:true,taught:true});
-  return {town,facts:{stop:'market',road:false,launch:true,buoys:true,collar:true,reader:'Pip',warning:'bed'},cart};
+  return {town,facts:{stop:'market',road:false,launch:true,buoys:true,collar:true,reader:'Pip',warning:'bed'},cart,combatRules:2};
 }
 function play(ctx,id,steps=''){
   const episode=voices.find(m=>m.id===id),t=episode.initial(ctx),copy=structuredClone(ctx);
@@ -79,6 +79,55 @@ test('Two stops only. A failed inspection can be led without gaining daylight or
   assert.ok(end(p).heardName);
 });
 
+test('A winch pull holds Cross unless the crew braces the platform or finds a way round',()=>{
+  const ctx=trip(),p=play(ctx,'posts','weather rain none');
+  assert.match(p.view().body,/Winch pull/);
+  const s=p.t.s;
+  const held=resolve(s,'move','mark');
+  assert.equal(held.caught,true);
+  assert.equal(held.after.saved,0);
+  assert.equal(resolve(s,'move','ward').after.saved,1);
+  for(const ally of ['brin','osa']){
+    const help=deploy({...s.kit,ally});
+    assert.equal(resolve(help,'move','mark',true).after.saved,1);
+  }
+  for(const [kit,finds,n] of [[{},['steps'],2],[{pattern:'tow'},[],2],[{signatures:['anchor']},[],1],[{},['shoe'],1]]){
+    const u=deploy({...s.kit,...kit},finds);
+    assert.equal(resolve(u,'move','mark').after.saved,n);
+  }
+  p.send('L pick-move R pick-mark');
+  assert.match(p.view().body,/Winch held/);
+  p.send('go L pick-move R pick-ward go');
+  assert.match(p.view().body,/Slam/);
+  const exposed=resolve(p.t.s,'move','wire'),arc=resolve(p.t.s,'arc','wire');
+  assert.deepEqual([exposed.l,arc.l],[6,3]);
+  p.send('L pick-move R pick-wire');
+  const after=p.view().actions.find(a=>a.id==='go');
+  assert.match(after.detail,new RegExp('Platform '+exposed.after.L));
+  p.send('go');
+  assert.deepEqual(p.t.s,exposed.after);
+});
+
+test('Pre-update posts keep their order log, while a new storm loss lets you regroup with discoveries',()=>{
+  const ctx=trip(),s=ctx.town;
+  s.age.results={lineBell:{},exchange:{}};
+  for(const id of connectionIds.slice(0,connectionIds.indexOf('cPosts')))s.age.results[id]={};
+  let q=openEpisode(s,'cPosts');
+  assert.equal(q.ctx.combatRules,2);
+  const file=s.age.files.cPosts;
+  delete file.ctx.combatRules;
+  file.orders='weather rain none L pick-move R pick-mark go'.split(' ');
+  q=openEpisode(s,'cPosts');
+  assert.equal(q.state.s.saved,1);
+  const p=play(ctx,'posts','ford porter cabin light weather storm none L pick-move R pick-mark go L pick-move R pick-wire');
+  assert.match(p.view().actions.find(a=>a.id==='go').confirm,/retry/);
+  p.send('go');assert.equal(p.t.s.end,'retreat');
+  p.send('map weather rain none');
+  assert.deepEqual(p.t.s.finds,['porter','light']);
+  assert.equal(p.t.s.turn,1);
+  assert.equal(end(p).rescueCell,undefined);
+});
+
 test('The last two lamps can turn a fatal pair into a rescue. Save the actual intervention for teaching',()=>{
   const ctx=trip();
   const a=ctx.town.age;
@@ -93,6 +142,7 @@ test('The last two lamps can turn a fatal pair into a rescue. Save the actual in
   p.send('call captain rescue');
   assert.ok(!go().confirm);p.send('go');
   const r=end(p,'rescue');
+  assert.equal(r.rescueCell,true);
   assert.deepEqual([r.rescueCall,r.rescueTurn,r.rescueTurns],['iven',4,5]);
   assert.match(r.rescueEvidence,/without call retreat/);
   const desk=play(ctx,'desk','reedbank local local guild key off pin');
@@ -101,6 +151,15 @@ test('The last two lamps can turn a fatal pair into a rescue. Save the actual in
   assert.match(q.view().body,/without call retreat/);
   q.send('compare');assert.match(q.view().quote,/Rehearsal/);q.send('record ask travel direct assist cart assist direct');
   assert.equal(q.sign().lesson,'ask');
+});
+
+test('The rescue shows a replay route for the storm cell until one is earned',()=>{
+  for(const stormEarned of [false,true]){
+    const p=play({...trip(),stormEarned,practice:true},'posts','ford steps weather rain osa');
+    while(!p.t.s.end&&p.t.s.turn<=12)p.send('captain guard go');
+    assert.equal(p.t.s.end,'count');
+    assert.match(p.view().actions.find(a=>a.id==='file').detail,stormEarned?/already earned/:/Replay in a storm/);
+  }
 });
 
 test('A captain may complete the pair, but cannot spend an invitation, sever the lift or choose Eira’s future',()=>{

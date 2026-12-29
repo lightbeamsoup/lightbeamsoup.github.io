@@ -181,3 +181,93 @@ test('Every linkage has a short path to alignment after detours',()=>{
     }
   }
 });
+
+function pressureLeg(round,lining=false){
+  const s=episodes.kiln.initial({pressure:true,kit:{lining}});
+  if(round===1)s.phase='platform';
+  if(round===2)s.phase='tower';
+  for(const cmd of [['launch','haul0','haul0','haul1'],['hook','hit0','hit0','hit0'],['boss']][round])play(s,cmd);
+  return s;
+}
+for(const [round,name] of ['Boiler','Clinker','Bellows'].entries()){
+  test(name+' telegraphs the burst before Guard. Shooting and Flash both vent it, and undo restores the reward',()=>{
+    const s=pressureLeg(round),f=structuredClone(s.f),damage=[8,9,5][round];
+    const view=episodes.kiln.view(s);
+    assert.match(view.body,new RegExp('Shoot '+name+' or Flash to vent · \\+1 patch'));
+    assert.match(view.actions.find(a=>a.id==='guard').label,new RegExp('Jet hits for '+damage));
+    assert.match(view.spots.find(a=>a.id==='hit2').label,/Vent jet/);
+    assert.equal(advice(s),'hit2');
+    assert.equal(hurt(s),damage);
+    assert.equal(hurt(pressureLeg(round,true)),damage-3);
+    play(s,'guard');
+    assert.equal(s.f.hull,f.hull-damage);
+    assert.equal(s.f.hp[2],f.hp[2]);
+    assert.equal(s.f.jet,false);
+    play(s,'orders');play(s,'undo');assert.deepEqual(s.f,f);
+    play(s,'hit2');
+    assert.equal(s.f.hull,f.hull);
+    assert.equal(s.f.hp[2],f.hp[2]-f.blast);
+    assert.equal(s.f.jet,false);
+    assert.equal(s.f.kits,f.kits+1);
+    assert.equal(s.f.turn,f.turn+1);
+    play(s,'orders');play(s,'undo');assert.deepEqual(s.f,f);
+    play(s,'orders');play(s,'slow');
+    assert.equal(s.f.turn,f.turn);
+    assert.equal(s.f.wait[0],f.wait[0]+1);
+    assert.equal(s.f.jet,false);
+    assert.equal(s.f.kits,f.kits+1);
+    assert.equal(s.f.slow,f.slow-1);
+    play(s,'orders');play(s,'undo');assert.deepEqual(s.f,f);
+  });
+}
+test('Steam attacks alternate, Flash protects a crowded deck and spare patches stay on this leg',()=>{
+  const s=pressureLeg(2);
+  s.f.wait[0]=1;
+  assert.equal(advice(s),'slow');
+  play(s,'orders');play(s,'slow');
+  assert.equal(s.f.kits,2);
+  play(s,'hit0');play(s,'guard');
+  assert.equal(s.f.jet,true);
+  play(s,'hit0');
+  assert.match(episodes.kiln.view(s).body,/to vent\./);
+  play(s,'hit2');assert.equal(s.f.kits,2);
+  s.f.hull=1;s.f.wait[1]=1;
+  play(s,'hit0');assert.equal(s.f.hull,0);
+  play(s,'again');
+  assert.equal(s.f.kits,1);
+  assert.equal(s.f.vented,false);
+  assert.equal(s.f.limit,28);
+  s.f.hull=1;play(s,'guard');
+  play(s,'assist');
+  assert.equal(s.phase,'salvage');
+  assert.equal(s.helped,1);
+});
+for(const standard of ['field','ward','rigging']){
+  test('Pip can lead an unassisted pressure run with '+standard+' and no optional finds',()=>{
+    const ctx={pressure:true,kit:{standard},town:{ending:'keeper',machine:'saw'}};
+    for(const alt of [false,true])assert.equal(journey(ctx,'kiln',alt,false).helped,0);
+  });
+}
+
+test('The kiln marks a due steam jet on the canvas and the tappable target on every deck',t=>{
+  const old=globalThis.document;
+  t.after(()=>{if(old===undefined)delete globalThis.document;else globalThis.document=old});
+  const labels=[];
+  const gradient=()=>({addColorStop(){}});
+  const surface=(overlay=false)=>{
+    const c=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,
+      fillRect(...args){if(overlay===true)assert.ok(args.every(Number.isFinite))},
+      fillText(text){labels.push(text)}
+    },{get:(o,k)=>o[k]??(()=>{})});
+    return {width:384,height:180,getContext:()=>c};
+  };
+  globalThis.document={createElement:surface};
+  const canvas=surface(true);
+  for(const round of [0,1,2]){
+    const s=pressureLeg(round);
+    labels.length=0;
+    episodes.kiln.paint(canvas,s,{},0.5);
+    assert.ok(labels.includes('Jet '+hurt(s)+' now'));
+    assert.match(episodes.kiln.view(s).spots.find(a=>a.id==='hit2').label,/Vent jet/);
+  }
+});

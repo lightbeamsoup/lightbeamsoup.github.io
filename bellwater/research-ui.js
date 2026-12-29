@@ -1,5 +1,5 @@
-import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=28';
-import {studyPreview} from './forecast.js?v=31';
+import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=32';
+import {studyPreview} from './forecast.js?v=32';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');
@@ -36,7 +36,9 @@ export function researchPages({btn,cols,heading,tag,para,small,stash,done,toolPr
       (current?done(current.name,current.benefit)+btn('rs-use-idle','Take the design offline',studyPreview(s,'idle',''),'plain'):small('The workbench is open.'))+
       btn('inventions','Build a rare tool','Use a proven design and an atlas find.','prime')+
       btn('atlas','Open Nia’s atlas','Explore the valley for clues.'),
-      tag('Age I · Rediscovery')+group(1)+(s.car?tag('Age II · Industry')+group(2):small('Three more designs open with the first train.')));
+      (s.age.results.cPostbag?btn('region-1','Age III · The brass threshold','Field trials and shared technology.','glow'):'')+
+      (s.car?tag('Age II · Industry')+group(2):'')+
+      tag('Age I · Rediscovery')+group(1)+(!s.car?small('Three more designs open with the first train.'):''));
   }
   function model(s){
     if(!focus||!evidence(s,focus))return research(s);
