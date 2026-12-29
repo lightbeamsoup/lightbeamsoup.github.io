@@ -107,7 +107,7 @@ test('Strike quickly for two, parry to save stamina, or recover a core instead o
   play(s,'hit','hit');
   assert.deepEqual([s.stamina,s.load],[0,2]);
   play(duel,'block','block','hit');
-  assert.deepEqual([duel.stamina,duel.load],[2,1]);
+  assert.deepEqual([duel.stamina,duel.load],[1,1]);
   play(salvage,'hit','core');
   assert.deepEqual([salvage.find,salvage.load],[true,0]);
   play(avoid,'pass');
@@ -177,33 +177,35 @@ test('Resume replays legal orders and rejects fabricated state without losing bo
 
 test('Sentry previews match the exact stamina, load and clue trade before and after parrying',()=>{
   const s=testKit(3);
-  assert.match(action(s,'go3').detail,/up to 2 logs or core clue/);
+  assert.match(action(s,'go3').detail,/Slam.*up to 2 logs or core for clue/);
   play(s,'go3');
   assert.match(summary(s).body,/Win for 2 logs.*core.*clue/);
   assert.match(action(s,'hit').detail,/Spend 2 stamina.*core opens/);
-  assert.match(action(s,'block').detail,/Free block.*drops to 1 log/);
+  assert.equal(action(s,'block').label,'Dodge');
+  assert.match(action(s,'block').detail,/Spend 1 stamina.*Next Bite.*drops to 1 log/);
   assert.match(action(s,'pass').detail,/regain 1 stamina/);
-  assert.match(action(s,'core').detail,/2 HP or during windup/);
+  assert.match(action(s,'core').detail,/2 HP or when exposed/);
   play(s,'block');
   assert.equal(has(s,'core'),false);
-  assert.match(action(s,'block').detail,/core opens/);
+  assert.equal(action(s,'block').label,'Parry');
+  assert.match(action(s,'block').detail,/Free.*core opens/);
   play(s,'block');
-  assert.match(action(s,'hit').detail,/Win.*\+1 log.*Free/);
+  assert.match(action(s,'hit').detail,/Free.*Win.*\+1 log/);
   assert.match(action(s,'core').detail,/Clue.*Free.*no cargo/);
   assert.match(actions(s,'Site search +10').find(o=>o.id==='core').detail,/Site search \+10.*no cargo/);
   const clue=roundTrip(s);
   play(s,'hit');
   play(clue,'core');
-  assert.deepEqual([s.load,s.stamina,s.find],[1,2,false]);
-  assert.deepEqual([clue.load,clue.stamina,clue.find],[0,2,true]);
-  assert.match(trailInsights(s).join(' '),/parried.*defeated the sentry for 1 log/);
+  assert.deepEqual([s.load,s.stamina,s.find],[1,1,false]);
+  assert.deepEqual([clue.load,clue.stamina,clue.find],[0,1,true]);
+  assert.match(trailInsights(s).join(' '),/Parry.*defeated the sentry.*1 log/);
   assert.match(trailInsights(clue).join(' '),/for a clue.*no sentry cargo/);
 });
 
 test('Preview accounts for spare space, ratchet hook, a charged shield and finding the same clue twice',()=>{
   const full=testKit(59);
   play(full,'go2','take','go5','open','go9');
-  assert.match(summary(full).body,/already have this clue/);
+  assert.match(summary(full).body,/clue already held/);
   assert.equal(action(full,'core'),undefined);
   play(full,'hit','hit','go11');
   assert.equal(full.load,3);
@@ -216,10 +218,10 @@ test('Preview accounts for spare space, ratchet hook, a charged shield and findi
   const tired=testKit(13);
   play(tired,'go1','haul','go5','barter');
   assert.equal(tired.load,1);
-  assert.match(action(tired,'go9').detail,/\+1 log/);
+  assert.match(action(tired,'go9').detail,/up to 1 log/);
   play(tired,'go9');
-  assert.ok(action(tired,'hit').disabled);
-  assert.match(summary(tired).body,/Parry first.*Win for 1 log/);
+  assert.match(action(tired,'hit').detail,/Need 2 stamina.*retreat/);
+  assert.match(summary(tired).body,/Dodge.*Win for 1 log/);
   play(tired,'block','block','hit');
   assert.equal(tired.load,2);
   const gear=testKit(3,{tool:'grip'});
@@ -244,7 +246,7 @@ test('One clue per trail, including record-only clues at guaranteed sites and se
   assert.match(action(ore,'core').label,/core.*Lamp/);
   const s={...testKit(3),follow:true};
   play(s,'go2','key','go5');
-  assert.match(summary(s).body,/only counts toward your trail record/);
+  assert.match(summary(s).body,/core for record only/);
   assert.match(action(s,'core').label,/core.*Key/);
   assert.match(action(s,'core').detail,/Record clue/);
   play(s,'core');

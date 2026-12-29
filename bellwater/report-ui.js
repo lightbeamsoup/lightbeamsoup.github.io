@@ -1,18 +1,18 @@
-import {pinnedGoals} from './goal-pins.js?v=30';
-import {upgrades} from './upgrades.js?v=31';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=31';
-import {activityViews} from './activity-ui.js?v=31';
-import {trainingPanel} from './training-ui.js?v=30';
-import {weeklyTitle,regionalGuide} from './activities.js?v=31';
-import {advice,invitation} from './guidance.js?v=31';
+import {pinnedGoals} from './goal-pins.js?v=32';
+import {upgrades} from './upgrades.js?v=32';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=32';
+import {activityViews} from './activity-ui.js?v=32';
+import {trainingPanel} from './training-ui.js?v=32';
+import {weeklyTitle,regionalGuide} from './activities.js?v=32';
+import {advice,invitation} from './guidance.js?v=32';
 import {rateSummary} from './resource-ledger.js?v=27';
 import {festivalAction} from './almanac.js?v=31';
-import {memories} from './chronicle.js?v=31';
-import {collectTime,readStats,sources,totals} from './playtime.js?v=31';
+import {memories} from './chronicle.js?v=32';
+import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=31';
+import {nameOf,work,lastField} from './board.js?v=32';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;

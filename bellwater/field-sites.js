@@ -1,8 +1,9 @@
-import {localSource} from './search-help.js?v=30';
+import {currentAge as trailAge} from './campaign-age.js?v=32';
+import {localSource} from './search-help.js?v=32';
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
-import {deviceTools} from './research.js?v=28';
-import {jobsText} from './company.js?v=30';
+import {deviceTools} from './research.js?v=32';
+import {jobsText} from './company.js?v=32';
 import {locations} from './atlas.js?v=28';
 
 export const work={
@@ -20,6 +21,8 @@ export const tools={
 };
 export const kinds=Object.keys(work);
 export const ageOf=s=>s.car?2:1;
+// Industry and Connection share the railway sites, but have distinct duties and records.
+export {trailAge};
 export const sites=[
   ['survey','The shuttered lens house','A line of mirrors still follows the sun through the weeds.','lamp'],
   ['timber','A sunken crane','One cable still runs from the riverbed to the winding shed.','line'],
@@ -72,7 +75,7 @@ function description(p){
 
 export function clueOutlook(s,kind,follow=false,mode='plan'){
   const b=s.board,run=mode==='run'?b.run:null;
-  const key=(run?.kit.age||ageOf(s))+'-'+kind;
+  const key=(run?.kit.combat||run?.kit.age||trailAge(s))+'-'+kind;
   const record=mode==='away'?'':b.best[key]===7?' Perfect trail already recorded.':
     ' A clue with 3/3 cargo marks a perfect trail. Personal best only.';
   if(follow&&site(b)){
@@ -99,8 +102,8 @@ export function clueOutlook(s,kind,follow=false,mode='plan'){
     p.type==='pattern'?'A follow-up adds a search bonus without occupying the tool slot.':
       'A follow-up unlocks a field tool.';
   const detail=run?.find?'Current lead · '+sites[lead][1]+' → '+p.name+'.':
-    run&&p.type!=='lunch'?'A cache or core marks a site. Follow it for '+p.name+'. '+description(p):
-      (mode==='away'?'A successful search marks one site. ':'A cache or core marks one site. ')+effect;
+    run&&p.type!=='lunch'?'A clue marks a site. Follow it for '+p.name+'. '+description(p):
+      (mode==='away'?'A successful search marks one site. ':'One clue marks one site. ')+effect;
   const purpose=p.type==='lunch'?'Repeat · Lunch':p.type==='pattern'?'Pattern lead':'Tool lead';
   return {title,purpose,detail:detail+(p.type==='lunch'?record:'')+(overlap?' Another result can change this lead.':'')};
 }

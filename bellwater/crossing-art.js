@@ -166,7 +166,7 @@ function pilot(b,x,y,h,hp,t){
   box(x-hp*2-1,y+11,hp*4+2,6,ink);
   for(let j=0;j<hp;j++)box(x-hp*2+j*4,y+12,3,4,hp>1?mint:'#ffaba2');
 }
-function warden(b,x,y,pinned,marked,bell,t){
+function warden(b,x,y,pinned,marked,bell,t,ram,armored){
   const {box,disc,line,label,glow}=b;
   const tint=pinned?sky:bell?gold:'#ff736b';
   disc(x,y+5,13,ink,7);
@@ -174,18 +174,28 @@ function warden(b,x,y,pinned,marked,bell,t){
     line(x+5*d,y+5,x+12*d,y-5+sin(t*4)*2,ink,4);
     box(x+12*d,y-7+sin(t*4)*2,4,6,tint);
   }
-  disc(x,y-1,10,ink);disc(x,y-2,8,pinned?night:'#9c3941');
+  disc(x,y-1,10,ink);disc(x,y-2,8,pinned?night:ram?'#bc6e37':'#9c3941');
+  if(ram){
+    for(const d of [-1,1]){
+      line(x+5*d,y-6,x+9*d,y-11,ink,4);
+      line(x+6*d,y-6,x+10*d,y-12,gold,2);
+    }
+    if(armored){
+      box(x-6,y+2,13,7,ink);box(x-5,y+3,11,4,gold);
+      line(x,y+2,x,y+7,wood,1);
+    }
+  }
   box(x-6,y-5,13,6,ink);box(x-5,y-4,11,3,tint);disc(x,y-3,2,ivory);
   for(const d of [-1,1])box(x+d*4,y+4,2,4,wood);
   if(bell&&!pinned){glow(x,y-3,16,'#ffe47f55');label(x,y+10,'×2',gold,10)}
-  if(marked===0)label(x+15,y-10,'×',gold,15);
+  if(marked===0)label(x+15,y-10,ram&&armored?'◇':'×',gold,15);
   else if(pinned||marked>0){
     box(x+10,y-14,10,10,ink);
     for(const dx of [12,16])box(x+dx,y-12,2,6,sky);
   }
 }
-export function drawBank(canvas,s,t,{open,point,risk,heavy,job,marked}){
-  const b=brushes(canvas),{box,label,glow,disc,frame,c}=b;
+export function drawBank(canvas,s,t,{open,point,risk,heavy,job,marked,armored,lane}){
+  const b=brushes(canvas),{box,line,label,glow,disc,frame,c}=b;
   const h=job.hero,dark=!!s.night||s.stage==='night';
   c.drawImage(bank(canvas,s,point,h,dark),0,0);
   for(let i=0;i<28;i++){
@@ -195,6 +205,11 @@ export function drawBank(canvas,s,t,{open,point,risk,heavy,job,marked}){
     if(active){
       const k=s.suggest===i?gold:loss?'#ffb18c':mint;
       box(x-25,y-19,50,38,ink);box(x-24,y-18,48,36,k);box(x-22,y-16,44,32,loss?'#643247':'#184a57');
+    }
+    if(lane?.(i)){
+      box(x-21,y-15,42,30,'#e14a224f');
+      for(let j=0;j<4;j++)line(x-20+j*10,y+14,x-10+j*10,y-14,'#ffaf6d80',2);
+      label(x-16,y-8,'!',gold,12);
     }
     for(let j=0;j<3;j++)box(x-18+(i*j*13+j*3)%29+sin(t+j)*2,y-9+j*9,5,1,'#e6ffcb42');
     const occupied=s.enemies.includes(i);
@@ -211,7 +226,7 @@ export function drawBank(canvas,s,t,{open,point,risk,heavy,job,marked}){
     }
     if(s.goals.includes(i))prize(b,u,y+(occupied?5:0),h,t);
     if(loss)label(x+13,y-8,'−'+loss,'#ffcfb6',12);
-    if(occupied)warden(b,x+(landmark?6:0),y,s.pinned.includes(i),marked.indexOf(i),heavy,t);
+    if(occupied)warden(b,x+(landmark?6:0),y,s.pinned.includes(i),marked.indexOf(i),heavy,t,i===s.ram,armored);
     if(s.at===i){glow(x,y,28,effects[h]+'65');pilot(b,x,y,h,s.health,t)}
   }
   if(s.stage!=='travel'){

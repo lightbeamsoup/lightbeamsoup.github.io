@@ -1,10 +1,10 @@
 import {showMenu} from './menus.js';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds} from './connection.js?v=31';
-import {councilOrders,setCouncilOrder} from './council.js?v=31';
-import {bands,totals} from './playtime.js?v=31';
-import {tools} from './board.js?v=31';
-import {equipFieldTool} from './field-tools.js?v=31';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds} from './connection.js?v=32';
+import {councilOrders,setCouncilOrder} from './council.js?v=32';
+import {bands,totals} from './playtime.js?v=32';
+import {tools} from './board.js?v=32';
+import {equipFieldTool} from './field-tools.js?v=32';
 import {trailTools} from './ridge-runs.js?v=31';
 
 const $=id=>document.getElementById(id);
@@ -81,12 +81,12 @@ export function regional(s,start,save,index=null,confirm=null){
   const follow=n=>regional(s,start,save,n);
   const enter=id=>{$('folio').close();start(id)};
   const {ready,total,done:count}=branchProgress(s);
-  const trip=(id,suggested=false)=>{
+  const trip=(id,suggested=false,parent=el)=>{
     const f=tripInfo(id),practice=id!==freeRun&&!!r[id],need=requires(s,id),file=s.age.files[id];
     const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':suggested?'Suggested · ':need?'Locked · ':'Start · ';
     const why=need?'Finish '+tripInfo(need).title+' first. ':'';
     const detail=practice?r[id].summary:f.goal;
-    const item=row(el,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
+    const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
   if(!b){
@@ -149,8 +149,13 @@ export function regional(s,start,save,index=null,confirm=null){
       add(el,'h3','group','Council outings');
     }
     for(const id of b.ids.filter(id=>!r[id]))trip(id);
-    if(r[b.ids[0]])add(el,'h3','group','First reports · replay for practice');
-    for(const id of b.ids.filter(id=>r[id]))trip(id);
+    const signed=b.ids.filter(id=>r[id]);
+    if(signed.length){
+      const done=add(el,'details','archiveGroup');
+      done.open=signed.some(id=>s.age.files[id]);
+      add(done,'summary','','First reports · '+signed.length+' replays');
+      for(const id of signed)trip(id,false,done);
+    }
   }
   done();
   if(confirm)el.querySelector('[data-send]')?.scrollIntoView({block:'nearest'});

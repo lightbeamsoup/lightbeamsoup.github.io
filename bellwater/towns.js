@@ -1,3 +1,4 @@
+import {currentAge} from './campaign-age.js?v=32';
 // Work on flat checkpoint snapshots. Slot labels travel inside the town
 // record, so older towns and unnamed saves need no new storage keys.
 import {keys} from './checkpoint.js?v=13';
@@ -29,7 +30,7 @@ export function towns(data){
     try{
       const s=readTown(data[key]),reports=s.age.results;
       item.name=townName(s.name)||item.name;
-      const stage=reports.cStation?'Age III · Connection complete':reports.cPostbag||s.age.files?.cPostbag?'Age III · Connection':reports.lineBell?'Age II · Industry complete':s.car?'Age II · Industry':s.wheel?'Age I · Rediscovery':'Age I · New town';
+      const stage=reports.cStation?'Age III · Connection complete':currentAge(s)===3?'Age III · Connection':reports.lineBell?'Age II · Industry complete':s.car?'Age II · Industry':s.wheel?'Age I · Rediscovery':'Age I · New town';
       const steps=s.age.files?.[s.age.active]?.orders?.length||0;
       const pending=s.board?.run?'Wisp on trail':s.board?.away?'Crew out':s.age.active?'Chapter · '+steps+' moves':'';
       const fights=battles.filter(k=>JSON.parse(data[k]||'null')?.mode==='fight').length;

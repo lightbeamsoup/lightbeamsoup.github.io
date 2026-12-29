@@ -1,7 +1,7 @@
-import {tally,takeStock} from './playtime.js?v=31';
-import {councilAdvance} from './council.js?v=31';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=31';
-import {deed,ridgeDelivery} from './board.js?v=31';
+import {tally,takeStock} from './playtime.js?v=32';
+import {councilAdvance} from './council.js?v=32';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=32';
+import {deed,ridgeDelivery} from './board.js?v=32';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=29';
@@ -9,17 +9,17 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=31';
-import {roster} from './guild.js?v=30';
-import {move} from './campaign.js?v=31';
+import {assignment,jobs} from './assignments.js?v=32';
+import {roster} from './guild.js?v=32';
+import {move} from './campaign.js?v=32';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
-import {lessonsById} from './keepsakes.js?v=30';
+import {lessonsById} from './keepsakes.js?v=32';
 import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
-import {dedications} from './bells.js?v=30';
-import {episodes as iron} from './iron.js?v=27';
+import {dedications} from './bells.js?v=32';
+import {episodes as iron} from './iron.js?v=32';
 import {episodes as works} from './works.js?v=27';
-import {episodes as highrail} from './highrail.js?v=30';
+import {episodes as highrail} from './highrail.js?v=32';
 import {episode as exchange} from './exchange.js?v=30';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,
@@ -89,8 +89,9 @@ export function openEpisode(s,id,extra=null){
   const file=prior||{ctx:regional?departure.ctx:context(s,plan),orders:[]};
   const ctx=file.ctx;
   // A saved crossing replays the patrol and recharge rules it started with.
-  if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=2;
-  if(!prior&&id==='convoy'){ctx.convoyRules=2;ctx.watchReview=true}
+  if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=3;
+  if(!prior&&id==='kiln')ctx.pressure=true;
+  if(!prior&&id==='convoy'){ctx.convoyRules=2;ctx.watchReview=true;ctx.braced=true}
   let state;
   try{
     state=module.initial(ctx);
@@ -151,7 +152,13 @@ export function play(s,current,cmd){
     const convoy=councilAdvance(s,id);
     if(convoy)r.summary+=' Dispatch · '+convoy;
     s.age.notice=id;
-  }else s.age.notice='replay';
+  }else{
+    // Replays may earn challenge marks and their assists. Keep the first decision.
+    if(Object.hasOwn(jobs,id)&&state.result.watchStar)s.age.results[id].watchStar=true;
+    if(id==='convoy'&&state.result.crosswind)s.age.results[id].windStar=true;
+    if(id==='cPosts'&&state.result.rescueCell||id==='cBrassWarden'&&state.result.brassStorm)s.age.results[id].stormStar=true;
+    s.age.notice='replay';
+  }
   return true;
 }
 

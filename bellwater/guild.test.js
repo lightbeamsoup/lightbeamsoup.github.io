@@ -146,3 +146,9 @@ test('Scouting combines the lens, courier seal and Pip training. A 100% roll is 
   assert.equal(s.roll,100);
   assert.equal(s.sign,true);
 });
+
+test('Older crossing reports without a title still give a readable training milestone',()=>{
+  const s=fresh(0,3);
+  s.age.results.jobMara={hero:'mara'};
+  assert.deepEqual(roster(s).mara.work,[{name:'Guild crossings · Mara',xp:3}]);
+});

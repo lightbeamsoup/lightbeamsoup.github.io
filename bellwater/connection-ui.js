@@ -1,8 +1,8 @@
-import {guideText} from './region-guide.js?v=31';
-import {regionalKit} from './connection-gear.js?v=31';
-import {rescueKit} from './connection-posts.js?v=30';
+import {guideText} from './region-guide.js?v=32';
+import {regionalKit} from './connection-gear.js?v=32';
+import {rescueKit} from './connection-posts.js?v=32';
 import {showMenu} from './menus.js';
-import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo} from './connection.js?v=31';
+import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=32';
 import {rights} from './connection-summit.js?v=31';
 import {paintStation} from './design/station-art.js';
 import {outfit,standards,relics} from './equipment.js';
@@ -35,7 +35,12 @@ export function pack(s,id,depart,equip){
   if(!opts.length&&!regionalKit[id])return false;
   const review=()=>{
     const practice=!!s.age.results[id];
-    const el=open(tripInfo(id).title,practice?'Practice · No cost or new rewards':'Age III · Departure');
+    const storm=id==='cPosts'||id==='cBrassWarden';
+    const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Practice · No cost or new rewards'):'Age III · Departure');
+    if(storm){
+      const prize=id==='cPosts'?'Relay cell · +1 starting charge against the brass heron.':'Storm tracing · Fen can turn two pins on the final plate.';
+      add(el,'p','long',(stormWon(s,id)?'★ Storm won · ':'Win in a storm on any visit · ')+prize);
+    }
     if(regionalKit[id]){
       add(el,'h3','group',issue(s));
       if(id==='cPosts')for(const text of rescueKit(s))add(el,'p','long',text);

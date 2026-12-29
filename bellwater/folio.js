@@ -1,21 +1,23 @@
-import {guideText} from './region-guide.js?v=31';
-import {regions,connectionIds,tripInfo,connected} from './connection.js?v=31';
-import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=30';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=31';
+import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=32';
+import {guideText} from './region-guide.js?v=32';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=32';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=32';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=32';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {bellLine,optionalRecord} from './industry-choices.js?v=31';
-import {itemArt} from './keepsakes.js?v=30';
+import {bellLine,optionalRecord} from './industry-choices.js?v=32';
+import {itemArt} from './keepsakes.js?v=32';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
-import {campaignStep} from './guidance.js?v=31';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=31';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=30';
-import {jobsText} from './company.js?v=30';
-import {tools,work} from './board.js?v=31';
-import {jobs,paintCrossing} from './assignments.js?v=31';
-import {available,titles} from './chapters.js?v=31';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=31';
-import {townName} from './towns.js?v=30';
+import {campaignStep} from './guidance.js?v=32';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=32';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=32';
+import {skillEffect} from './upgrades.js?v=32';
+import {jobsText} from './company.js?v=32';
+import {tools,work} from './board.js?v=32';
+import {jobs,paintCrossing} from './assignments.js?v=32';
+import {available,titles} from './chapters.js?v=32';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=32';
+import {townName} from './towns.js?v=32';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -44,16 +46,75 @@ function row(root,title,copy,fn,cls=''){
   return el;
 }
 function bankLink(el,s,start){
-  const count=Object.keys(jobs).filter(id=>s.age.results[id]).length*2;
+  const {done:count}=crossingStatus(s);
   const b=add(el,'button','sheetRow');
   b.dataset.crossings='all';
   add(b,'b','', 'Guild crossings · '+count+'/8 complete');
   add(b,'span','', 'Browse both banks of each job or return with the crew.');
   b.onclick=()=>crossings(s,start);
 }
+function archiveLink(el,s,start){
+  const link=add(el,'button','sheetRow archiveLink');
+  link.dataset.archive='open';
+  add(link,'b','','Replay archive →');
+  add(link,'span','','Guild crossings and completed outings by age');
+  link.onclick=()=>archive(s,start);
+}
+function ageTabs(root,numbers,selected,select,caption){
+  const tabs=add(root,'div','chapterFilters');
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label',caption);
+  for(const n of numbers){
+    const b=add(tabs,'button','',ageNames[n]);
+    b.dataset.period=n;
+    b.setAttribute('aria-pressed',String(n===selected));
+    b.onclick=()=>{select(n);tabs.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.period===n)))};
+  }
+}
+function replayEncounter(id){
+  leaveFor(id==='belfry'?'./belfry.html?sail=again':'./generator.html?play=again');
+}
+export function archive(s,start,period){
+  const groups=replayGroups(s);
+  const ages=[1,2,3].filter(n=>n<=currentAge(s));
+  const paused=groups.find(g=>g.entries.some(e=>e.paused));
+  period=period||paused?.age||groups.filter(g=>ages.includes(g.age)).at(-1)?.age||1;
+  const el=open('Guild records','Replay archive',()=>archive(s,start,period));
+  add(el,'p','intro','Replay without changing choices or collecting XP twice. Earn watch marks and, in Age III, storm assists. Resume with the crew you sent.');
+  const count=n=>groups.filter(g=>g.age===n).reduce((sum,g)=>sum+g.entries.length,0);
+  const panels=add(el,'div','archivePanels');
+  function draw(n){
+    period=n;
+    panels.replaceChildren();
+    const total=count(n);
+    add(panels,'h3','group',ageTitles[n]+' · '+total+(total===1?' replay':' replays'));
+    if(n===1)bankLink(panels,s,start);
+    if(!total)add(panels,'p','intro','Completed outings will appear here. Open Chapters to start one.');
+    for(const group of groups.filter(g=>g.age===n)){
+      const d=add(panels,'details','archiveGroup');
+      d.open=group.entries.some(e=>e.paused)||group.name==='Guild crossings'||total<=4;
+      add(d,'summary','',(group.name==='Guild crossings'?'Replay paired banks':group.name)+' · '+group.entries.length+(group.entries.some(e=>e.paused)?' · Resume':''));
+      for(const item of group.entries){
+        const btn=row(d,item.title,item.line,()=>startReplay(item.id),'achieved');
+        btn.dataset.replay=item.id;
+        add(btn,'small','chapterStatus',(item.paused?'Resume':'Replay')+(item.reward?' · '+item.reward:''));
+      }
+    }
+    if(n===1&&s.almanac.answered)row(panels,'The Answering Bell','Replay the festival on the quay.',()=>$('journalFestival').click());
+    row(panels,'Open Chapters','See the story and unfinished work.',()=>$('chapters').click());
+  }
+  function startReplay(id){
+    if(id==='generator'||id==='belfry')replayEncounter(id);
+    else start(id);
+  }
+  const bar=add(el,'div','');
+  el.insertBefore(bar,panels);
+  ageTabs(bar,ages,period,draw,'Replay age');
+  draw(period);
+}
 export function crossings(s,start,night=false){
   const el=open('Guild assignments · Age I','Eight river crossings',()=>crossings(s,start,night));
-  add(el,'p','intro','Two banks per job. Finish the job to check off both. Preview either watch here. Replays keep the first prize and XP.');
+  add(el,'p','intro','Finish a job to check off both banks. Preview the art here, then choose your watch at departure. Finish both at night for a star, even on replay.');
   const tabs=add(el,'div','chapterFilters');
   for(const [on,title] of [[false,'Daylight'],[true,'Night watch']]){
     const b=add(tabs,'button','',title);
@@ -62,7 +123,7 @@ export function crossings(s,start,night=false){
   }
   for(const [key,job] of Object.entries(jobs)){
     const result=s.age.results[key],paused=s.age.files[key];
-    add(el,'h3','group',heroNames[job.hero]+' · '+job.job+(result?' · ✓ 2/2':''));
+    add(el,'h3','group',heroNames[job.hero]+' · '+job.job+(result?' · ✓ 2/2':'')+(result?.watchStar||result?.night?' · ★ Night watch':''));
     const grid=add(el,'div','stationPairs');
     for(const [i,[name,goal]] of job.maps.entries()){
       const card=add(grid,'section','');
@@ -75,7 +136,7 @@ export function crossings(s,start,night=false){
     }
     const b=row(el,available(s,key)?(paused?'Resume':result?'Replay both banks':'Start both banks')+' · '+job.job:'Locked · '+job.job,
       !available(s,key)?({jobMara:'Recruit Orin.',jobOrin:'Recruit Orin.',jobTess:'Fit the gears.',jobPip:'Ring the second bell.'})[key]:
-      paused?'Return with the saved difficulty.':(result?.night?'Night watch recorded. ':'')+'Choose your watch at departure. '+job.prize+(result?' earned.':' on first return.'),
+      paused?'Return with the saved difficulty.':(result?.watchStar||result?.night?'Night watch recorded. ':'')+'Choose your watch at departure. '+job.prize+(result?' earned.':' on first return.'),
       available(s,key)?()=>start(key):null);
     b.dataset.crossing=key;
   }
@@ -106,7 +167,8 @@ export function guild(s,start,save,focus){
   const el=open('Reclamation Guild · Training','The river crew',()=>guild(s,start,save));
   add(el,'p','intro','Distinct milestones earn experience. At level 2, choose a specialty. You can retrain for free before a new assignment.');
   overview(el);
-  bankLink(el,s,start);
+  if(currentAge(s)===1||crossingStatus(s).active)bankLink(el,s,start);
+  archiveLink(el,s,start);
   if(s.orin)row(el,'Quartermaster · '+standards[outfit(s).standard].name,'Choose the standard kit, signatures and a workshop pattern.',()=>locker(s,start,save),'achieved');
   row(el,'Guild hall · People and crews','Recruit, form a team, choose a path or teach an apprentice.',()=>$('board').dispatchEvent(new Event('company')));
   row(el,'Field assignments · Guild board','Lead an outing or dispatch a crew. The first three kinds of fieldwork each earn 1 XP.',()=>$('board').click());
@@ -153,9 +215,10 @@ export function guild(s,start,save,focus){
         b.focus({preventScroll:true});
       };
       add(b,'b','',title);add(b,'small','',text);
+      add(b,'small','','Wisp · '+skillEffect[key]);
     }
     const job=Object.keys(jobs).find(key=>jobs[key].hero===id);
-    jobLink(card,s,job,start);
+    if(!s.age.results[job]||s.age.files[job])jobLink(card,s,job,start);
     if(person.work.length){
       const detail=add(card,'details','');
       add(detail,'summary','','Experience · '+person.work.length+(person.work.length===1?' milestone':' milestones'));
@@ -187,13 +250,13 @@ export function info(title,copy,spots,choose){
     for(const spot of spots)row(el,spot.label,'',spot.disabled?null:()=>choose(spot.id));
   }
 }
-export function chapters(s,start,returnToTown,unfinished=false){
-  const el=open(s.car?'Bellwater · Campaign':'Age I · Rediscovery',s.car?'The three ages':'The three bells',()=>chapters(s,start,returnToTown,unfinished));
+export function chapters(s,start,returnToTown,unfinished=false,period=currentAge(s)){
+  const el=open(s.car?'Bellwater · Campaign':'Age I · Rediscovery',s.car?'Campaign chapters':'The three bells',()=>chapters(s,start,returnToTown,unfinished,period));
   const r=s.age.results;
   const completed=riverChapters(s);
   const encounters=standaloneProgress(s);
   const sail=()=>leaveFor('./belfry.html'+(s.ending?'?sail=again':''));
-  const defend=()=>leaveFor('./generator.html');
+  const defend=()=>s.power?replayEncounter('generator'):leaveFor('./generator.html');
   const step=campaignStep(s);
   const next=step?.id.startsWith('episode-')?step.id.slice(8):'';
   if(step){
@@ -205,12 +268,16 @@ export function chapters(s,start,returnToTown,unfinished=false){
     const link=row(el,'Next in the story · '+title,fight?.detail||step.line,go);
     link.id='chapterNext';
   }
-  bankLink(el,s,start);
+  archiveLink(el,s,start);
+  const eras=Array.from({length:currentAge(s)},(_,i)=>i+1);
+  if(eras.length>1)ageTabs(el,eras,period,n=>{period=n;filter(unfinished)},'Chapter age');
   const filters=add(el,'div','chapterFilters');
-  const all=add(filters,'button','','All chapters');
+  const all=add(filters,'button','','All in this age');
   const openNow=add(filters,'button','','Unfinished');
   const hint=add(el,'p','intro');
   const firstRow=el.children.length;
+  const bands=[];
+  function band(n){bands.push({n,from:el.children.length-firstRow})}
   function header(index,title){
     const done=completed[index-1],active=completed.indexOf(false)===index-1;
     const h=add(el,'h3','group chapterHeading',title);
@@ -233,7 +300,8 @@ export function chapters(s,start,returnToTown,unfinished=false){
     b.dataset.open=id;
     add(b,'small','chapterStatus',episodeStatus(s,id,unlocked,next===id));
   }
-  if(ageComplete(s)){
+  if(currentAge(s)===3){
+    band(3);
     add(el,'h3','group','Age III · Connection'+(r.cStation?' · ✓ Main line complete':''));
     add(el,'p','intro',connectionIds.filter(k=>r[k]).length+' of 21 outings · '+(r.cStation?'The chapter keeps your first timetable.':'Keep your town and its four bell dedications. A free field route is always available.'));
     if(r.cPostbag){
@@ -252,6 +320,7 @@ export function chapters(s,start,returnToTown,unfinished=false){
     }
   }
   if(s.car){
+    band(2);
     add(el,'h3','group','Age II · Industry'+(ageComplete(s)?' · ✓ Complete':''));
     const done=progress(s).reduce((a,b)=>a+b,0);
     add(el,'p','intro',done+' of 9 assignments · '+projects.filter(p=>r[p.bell]).length+' of 4 dedications. Replays let you explore missed paths. Your first choices, rewards and discoveries stand.');
@@ -264,8 +333,11 @@ export function chapters(s,start,returnToTown,unfinished=false){
       }
     }
     if(ageComplete(s))add(el,'p','long',inheritance(s).join('\n'));
-    add(el,'h3','group','Age I · Rediscovery · ✓ Complete');
+    patterns(2);
   }
+  band(1);
+  if(s.car)add(el,'h3','group','Age I · Rediscovery · ✓ Complete');
+  bankLink(el,s,start);
   add(el,'p','intro',completed.filter(Boolean).length+' of 5 chapters complete · '+Object.keys(jobs).filter(k=>r[k]).length+' of 4 guild jobs');
   header(1,'I · The river wakes');
   entry('mill','Trace a fault, restore the drive and give Mara a morning off.');
@@ -284,9 +356,12 @@ export function chapters(s,start,returnToTown,unfinished=false){
   if(s.car)add(el,'p','intro','Age I complete · '+(s.car==='people'?'Passenger service':'Freight service'));
   add(el,'h3','group','Guild assignments');
   for(const id of Object.keys(jobs))jobLink(el,s,id,start,true);
-  if(s.taught&&Object.keys(relics).some(k=>issued(s,k))){
+  patterns(1);
+  function patterns(n){
+    const keys=Object.keys(relics).filter(k=>issued(s,k)&&episodeAge(relics[k][2])===n);
+    if(!s.taught||!keys.length)return;
     add(el,'h3','group','Pattern book');
-    for(const k of Object.keys(relics))if(issued(s,k)){
+    for(const k of keys){
       const g=gearGuide(s,k);
       entry(g.lesson,g.name+' · '+g.benefit+'. '+g.next,true);
     }
@@ -294,6 +369,8 @@ export function chapters(s,start,returnToTown,unfinished=false){
   // Keep headings for matching rows only. The next story action remains
   // available even when it belongs in town, outside the episode list.
   const list=[...el.children].slice(firstRow);
+  for(const [i,{n,from}] of bands.entries())
+    for(const item of list.slice(from,bands[i+1]?.from))item.dataset.era=n;
   const remaining=list.filter(item=>{
     const id=item.dataset.open;
     if(!id||item.tagName!=='BUTTON')return false;
@@ -304,16 +381,17 @@ export function chapters(s,start,returnToTown,unfinished=false){
     unfinished=on;
     all.setAttribute('aria-pressed',String(!on));
     openNow.setAttribute('aria-pressed',String(on));
-    hint.textContent=on?(remaining.length?'Available first runs and saved trips, including replays in progress.':'No open trips or new jobs here.'):
+    const left=remaining.filter(item=>+item.dataset.era===period).length;
+    openNow.textContent='Unfinished · '+left;
+    hint.textContent=on?(left?'Available first runs and saved trips in '+ageNames[period]+'.':'No unfinished chapters available in '+ageNames[period]+'.'):
       'Replays keep the first outcome. Optional jobs and atlas notes never block the next chapter.';
     let heading;
     for(const item of list){
       if(item.tagName==='H3')heading=item;
-      item.hidden=on&&!remaining.includes(item);
+      item.hidden=+item.dataset.era!==period||on&&!remaining.includes(item);
       if(on&&!item.hidden&&heading)heading.hidden=false;
     }
   }
-  openNow.textContent+=' · '+remaining.length;
   all.onclick=()=>filter(false);
   openNow.onclick=()=>filter(true);
   filter(unfinished);
@@ -354,8 +432,15 @@ function comparePanel(el,trip,back,change){
     label.htmlFor='gearTrip';
     const select=add(head,'select','');
     select.id='gearTrip';
+    const groups=new Map();
     for(const [key,title] of trip.options){
-      const option=add(select,'option','',title);
+      const era=episodeAge(key);
+      if(!groups.has(era)){
+        const group=add(select,'optgroup','');
+        group.label=ageNames[era]+' · '+ageTitles[era];
+        groups.set(era,group);
+      }
+      const option=add(groups.get(era),'option','',title);
       option.value=key;
     }
     select.value=trip.id;

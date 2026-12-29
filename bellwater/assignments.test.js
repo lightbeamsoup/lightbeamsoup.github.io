@@ -57,7 +57,20 @@ test('The gallery previews all eight distinct banks in both watches and leaves a
   assert.deepEqual(jobs,catalog);
   assert.deepEqual(town,saved);
   assert.deepEqual(openEpisode(town,'jobMara').state,trip.state);
+  // The live board telegraphs the same unblocked lanes used by the hint.
+  order(town,trip,'guard');
+  assert.match(trip.module.view(trip.state).body,/Slam now/);
+  canvas.records.length=0;
+  trip.module.paint(canvas,trip.state,trip.ctx);
+  assert.ok(canvas.records.some(([color])=>color==='#e14a224f'));
 });
+// Reconstruct an order file started before rams were introduced. It must
+// still reach the same camp and prize even after many saved turns.
+function pausedV2(town,id){
+  const {ctx}=openEpisode(town,id);
+  ctx.wardenRules=2;
+  return openEpisode(town,id);
+}
 // Legal no-damage routes to clear the patrol. From that point the route
 // hint should take us to the remaining stars and the flag on each bank.
 const patrols={
@@ -111,7 +124,7 @@ function cross(town,trip){
   assert.deepEqual(s.enemies,[]);
 }
 function embark(town,id,camp){
-  const trip=openEpisode(town,id);
+  const trip=pausedV2(town,id);
   assert.equal(play(town,trip,'finish'),false);
   order(town,trip,'accept');
   assert.equal(play(town,trip,'hint'),false);
@@ -200,7 +213,7 @@ test('Arc knocks down one attacker and holds the other through the next turn',()
   assert.match(trip.module.view(s).spots.find(a=>a.id==='go9').label,/Incoming damage 1/);
   order(town,trip,'go9');
   assert.equal(s.health,4);
-  assert.deepEqual(threats(s),[10,16]);
+  assert.deepEqual(threats(s),[10]); // The ram is cooling.
   order(town,trip,'cast');
   assert.deepEqual(s.enemies,[16]);
   assert.deepEqual(threats(s),[]);
@@ -222,7 +235,7 @@ test('Pip can cross under a pinned patrol, but waiting at the dock cannot rechar
   for(let n=0;n<12;n++)order(town,trip,'guard');
   assert.deepEqual(s.pinned,[]);
   assert.equal(s.cd,4);
-  assert.equal(s.health,5);
+  assert.equal(s.health,1); // Two slams passed through cover.
   assert.deepEqual(s.enemies,[7]);
   order(town,trip,'go1');
   assert.equal(s.cd,3);
@@ -285,8 +298,8 @@ const watches={
   }
 };
 for(const [id,paths] of Object.entries(watches))for(const camp of ['armor','ambush']){
-  test('Night watch · '+id+' · '+camp+' can complete without damage or extra rewards',()=>{
-    const town=unlock(id),trip=openEpisode(town,id),s=trip.state;
+  test('Saved night watch · '+id+' · '+camp+' can complete without damage or extra rewards',()=>{
+    const town=unlock(id),trip=pausedV2(town,id),s=trip.state;
     const xp=()=>roster(town)[jobs[id].hero].xp;
     const before=xp();
     for(const cmd of ['night','back','night','patrol'])order(town,trip,cmd);
@@ -304,6 +317,7 @@ for(const [id,paths] of Object.entries(watches))for(const camp of ['armor','ambu
     }
     order(town,trip,'finish');
     assert.equal(town.age.results[id].night,true);
+    assert.equal(town.age.results[id].watchStar,undefined);
     assert.equal(xp(),before+3);
   });
 }
@@ -319,4 +333,152 @@ test('The bell telegraphs double damage, cover blocks it and a rescue can return
   e.act(s,'daybreak');
   assert.equal(s.night,false);assert.equal(s.health,5);
   assert.equal(s.enemies.length,initial-1);
+});
+
+// Fresh routes, with no standard-kit action. Every watch, pilot and camp
+// still has a safe solution even without changing equipment.
+const ramRoutes={
+  jobMaraDay:{
+    start:'7 14 guard 21 22 15 cast 16 17 10 11 4 5 6 13 20 27',
+    ambush:'cast 22 15 16 9 16 17 24 cast 25 26 27 20 cast 13 6 5 4 11 10 9 2 1 0',
+    armor:'guard 14 7 0 1 cast 2 9 16 9 cast 10 11 18 25 26 19 20 13 6 cast 5 4 11 10 9 2 1 0'
+  },
+  jobMaraNight:{
+    start:'7 cast 14 21 22 15 cast 16 17 10 11 4 5 6 13 20 27',
+    ambush:'guard 14 7 0 1 cast 2 9 16 9 cast 10 11 18 25 26 19 20 13 6 cast 5 4 11 10 9 2 1 0',
+    armor:'cast 22 21 14 7 cast 0 7 guard 14 15 cast 16 17 18 25 26 19 cast 20 13 6 5 4 11 10 9 2 1 0'
+  },
+  jobOrinDay:{
+    start:'14 cast 7 0 7 14 15 22 23 24 17 18 19 20 27 20 13',
+    ambush:'14 7 0 1 2 cast 9 10 11 18 19 20 13 6',
+    armor:'guard cast 14 7 0 1 2 cast 9 10 11 18 19 20 13 6'
+  },
+  jobOrinNight:{
+    start:'14 cast 7 0 7 14 15 cast 22 23 24 17 18 19 20 27 20 13',
+    ambush:'14 cast 15 16 guard 9 2 cast 9 16 23 24 25 26 27 20 13 6',
+    armor:'cast 14 7 0 guard 7 cast guard guard 0 1 2 9 10 guard cast 11 18 19 20 13 6'
+  },
+  jobTessDay:{
+    start:'cast 7 14 21 14 7 8 9 cast 16 17 18 11 12 13 6 13 20',
+    ambush:'14 7 0 1 2 3 4 11 18 25 26 27 20 13 6',
+    armor:'14 7 0 cast 1 2 3 4 11 18 25 26 27 20 13 6'
+  },
+  jobTessNight:{
+    start:'guard 7 cast 14 7 14 guard 21 22 cast 23 24 25 26 27 20 13 6 13 20',
+    ambush:'14 7 0 1 2 9 16 17 18 25 26 27 20 13 6',
+    armor:'14 7 guard cast 0 7 14 15 16 17 18 25 26 27 20 13 6'
+  },
+  jobPipDay:{
+    start:'7 guard guard cast 14 21 22 23 16 17 18 25 26 27 20 13 6 13 20',
+    ambush:'14 21 22 23 16 17 18 19 26 27 26 19 12 13 6 5 4 3 2 9 8 7 0',
+    armor:'14 21 22 cast 23 16 17 18 19 26 27 26 19 12 13 6 5 4 3 2 9 8 7 0'
+  },
+  jobPipNight:{
+    start:'7 guard guard cast 0 7 14 21 22 cast 23 16 17 18 25 26 27 20 13 6 13 20',
+    ambush:'14 21 22 23 16 17 cast 18 19 26 27 26 19 12 13 6 5 4 3 2 9 8 7 0',
+    armor:'cast 14 guard 21 22 23 cast 16 17 18 19 26 27 26 19 12 13 6 5 4 3 2 9 8 7 0'
+  }
+};
+for(const [id,job] of Object.entries(jobs))for(const camp of ['armor','ambush']){
+  test('Ram · '+job.job+' · '+camp+' · both watches preserve health and the first reward',()=>{
+    const town=unlock(id);
+    const xp=()=>roster(town)[job.hero].xp;
+    const before=xp();
+    for(const watch of ['Day','Night']){
+      const trip=openEpisode(town,id),s=trip.state;
+      assert.equal(trip.ctx.wardenRules,3);
+      for(const cmd of watch==='Night'?['night','patrol']:['accept'])order(town,trip,cmd);
+      const route=ramRoutes[id+watch];
+      for(const bank of ['start',camp]){
+        if(bank===camp)order(town,trip,camp);
+        const hp=s.health;
+        assert.ok(s.enemies.includes(s.ram));
+        for(const token of route[bank].split(' ')){
+          order(town,trip,Number.isInteger(+token)?'go'+token:token);
+          assert.equal(s.health,hp);
+        }
+        assert.equal(s.stage,bank===camp?'return':'camp');
+        assert.deepEqual(openEpisode(structuredClone(town),id).state,s);
+      }
+      order(town,trip,'finish');
+      assert.equal(xp(),before+3);
+      assert.equal(town.age.results[id].watchStar,watch==='Night'?true:undefined);
+      assert.equal(town.age.results[id].night,undefined,'Practice keeps first result');
+    }
+  });
+}
+function slamTurn(standard){
+  const town=unlock('jobMara');
+  town.age.gear.standard=standard;
+  const trip=openEpisode(town,'jobMara');
+  for(const step of ['accept',7,14,'guard'])order(town,trip,cmd(step));
+  assert.equal(play(town,trip,'kit'),false);
+  for(const step of [21,22,'guard'])order(town,trip,cmd(step));
+  return {town,trip,s:trip.state,e:trip.module};
+}
+test('A slam can be dodged, interrupted or suffered through cover. Cooling opens the shell',()=>{
+  const {town,trip,s,e}=slamTurn('field');
+  assert.match(e.view(s).body,/Slam now/);
+  assert.match(e.view(s).actions[1].detail,/−2/);
+  const dodge=structuredClone(s);
+  e.act(dodge,'go15');
+  assert.equal(dodge.health,5);
+  const hit=structuredClone(s);
+  e.act(hit,'guard');
+  assert.equal(hit.health,3);
+  assert.match(e.view(hit).body,/cooling/);
+  e.act(hit,'cast');
+  assert.equal(hit.ram,null);
+  assert.match(e.view(s).actions[0].label,/Break armor/);
+  order(town,trip,'cast');
+  assert.equal(s.health,5);
+  assert.equal(s.shell,false);
+  assert.ok(s.pinned.includes(s.ram));
+  assert.deepEqual(openEpisode(structuredClone(town),'jobMara').state,s);
+});
+test('The bell doubles slams. A boxed-in boat can always block and recharge',()=>{
+  const {s,e}=slamTurn('field');
+  s.night=true;s.turn=2;s.health=4;
+  assert.match(e.view(s).actions[1].detail,/−4 ♥ · Rescue/);
+  const trapped=structuredClone(s);
+  trapped.cd=3;trapped.enemies=[21,23,15];
+  assert.equal(e.view(trapped).spots.length,0);
+  e.act(trapped,'guard');
+  assert.equal(trapped.cd,0);
+  assert.equal(trapped.health,4);
+  e.act(s,'guard');
+  assert.equal(s.stage,'lost');
+  e.act(s,'daybreak');
+  assert.equal(s.night,false);
+  assert.equal(s.health,5);
+  assert.equal(s.shell,true);
+  assert.equal(s.kitReady,false);
+});
+for(const standard of ['field','rigging','ward']){
+  test('A single '+standard+' tactic per bank uses the departure kit with an exact damage preview',()=>{
+    const {town,trip,s,e}=slamTurn(standard);
+    town.age.gear.standard=standard==='ward'?'field':'ward';
+    const action=e.view(s).actions.find(a=>a.id==='kit');
+    assert.match(action.label,standard==='rigging'?/−2/:/Safe/);
+    order(town,trip,'kit');
+    assert.equal(s.health,standard==='rigging'?3:5);
+    assert.equal(s.shell,standard!=='rigging');
+    assert.equal(s.pinned.includes(s.ram),standard==='field');
+    assert.equal(play(town,trip,'kit'),false);
+    assert.deepEqual(openEpisode(structuredClone(town),'jobMara').state,s);
+  });
+}
+test('Brace restores lost hearts and Rewire readies the next skill without extending a prior stun',()=>{
+  const coat=slamTurn('ward');
+  order(coat.town,coat.trip,'guard');
+  assert.equal(coat.s.health,3);
+  order(coat.town,coat.trip,'kit');
+  assert.equal(coat.s.health,5);
+  const tools=slamTurn('rigging');
+  order(tools.town,tools.trip,'cast');
+  assert.ok(tools.s.pinned.length);
+  assert.equal(tools.s.cd,4);
+  order(tools.town,tools.trip,'kit');
+  assert.equal(tools.s.cd,0);
+  assert.deepEqual(tools.s.pinned,[]);
 });

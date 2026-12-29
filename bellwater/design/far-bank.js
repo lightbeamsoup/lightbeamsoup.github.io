@@ -64,9 +64,14 @@ function deploy(kit,finds=[],daylight=2){
 function incoming(s,next=0){
   const i=(s.turn-1+next)%6;
   const extra=2*Number(!!s.kit.storm)+Math.floor((s.turn-1+next)/6);
-  return {left:s.hp&&(!s.shoe||next)?[2,4,3,5,2,4][i]+extra:0,right:s.echo?[3,2,4,2,4,3][i]+extra:0,
-    surge:!!s.echo&&i%3===1};
+  const live=s.hp&&(!s.shoe||next),swing=live&&s.kit.combatRules===2;
+  const pull=!!swing&&i%3===0,slam=!!swing&&i%3===2;
+  return {left:live?[2,4,3,5,2,4][i]+extra+(slam?3:0):0,right:s.echo?[3,2,4,2,4,3][i]+extra:0,
+    surge:!!s.echo&&i%3===1,pull,slam,snag:pull&&snagged(s)};
 }
+// The relay resolves first. Lighting the last lamp, stopping the drum or
+// covering the platform can all free a crossing before Orin starts to pull.
+const snagged=s=>!s.stairs&&!s.rings&&!equipped(s.kit,'anchor');
 function strength(s){
   const spark=4+Number(s.kit.pattern==='pins');
   return {spark,arc:spark+2*Number(equipped(s.kit,'reed')),heal:2+Number(s.kit.pattern==='dress')+Number(equipped(s.kit,'charm'))};
@@ -75,9 +80,14 @@ function orders(s,side){
   const {arc,spark,heal}=strength(s),list=[];
   const add=(id,hero,title,detail,why='')=>list.push({id,hero,title,detail,why});
   if(side==='L'){
-    if(s.saved<6)add('move','Orin','Cross',Math.min(6-s.saved,1+Number(s.stairs)+Number(s.rings))+' to safety'+(s.rings?' · Tow rings':'')+(s.stairs?' · stair':''));
+    const hit=incoming(s);
+    if(s.saved<6){
+      add('move','Orin','Cross',hit.snag?'Winch pull · use Split ward or open the stair.':
+        Math.min(6-s.saved,1+Number(s.stairs)+Number(s.rings))+' to safety'+(s.rings?' · Tow rings':'')+
+        (s.stairs?' · stair':hit.pull&&equipped(s.kit,'anchor')?' · Dock ring':''));
+    }
     if(s.hp){
-      add('arc','Mara','Arc',(arc+2*Number(s.marked))+' hit'+(s.marked?' · marked':'')+' · cools',s.lastL==='arc'?'Cooling for this turn':'');
+      add('arc','Mara','Arc',(arc+2*Number(s.marked))+' hit'+(s.marked?' · marked':'')+(hit.slam?' · soften Slam by 3':'')+' · cools',s.lastL==='arc'?'Cooling for this turn':'');
       add('guard','Orin','River wall','Block 5 · hit 2'+(equipped(s.kit,'hook')&&s.saved<6?' · save 1':''),s.lastL==='guard'?'Cooling for this turn':'');
     }
     if(s.L<s.maxL||s.R<s.maxR)add('heal','Mara','Mend','+'+heal+' both · cools',s.lastL==='heal'?'Cooling for this turn':'');
@@ -134,15 +144,20 @@ function resolve(s,left,right,call=false){
     if(t.echo){log.push('Three lamps quieted the echo');t.echo=0}
   }
   if(t.stairs&&!s.stairs)log.push('Maintenance stair opened');
+  const caught=left==='move'&&threat.snag&&!!t.hp&&!wardL&&!t.stairs;
   if(left==='move'){
-    t.saved+=1+Number(t.stairs)+Number(t.rings)+Number(right==='guide');
+    if(caught)log.push('Winch held the crossing');
+    else t.saved+=1+Number(t.stairs)+Number(t.rings)+Number(right==='guide');
     t.rings=false;
   }
   if(left==='guard'){
     wardL+=5;t.hp=Math.max(0,t.hp-2);
     if(equipped(t.kit,'hook'))t.saved++;
   }
-  if(left==='arc')t.hp=Math.max(0,t.hp-arc-2*Number(t.marked));
+  if(left==='arc'){
+    t.hp=Math.max(0,t.hp-arc-2*Number(t.marked));
+    if(t.hp&&threat.slam){wardL+=3;log.push('Arc softened the slam by 3')}
+  }
   if(left==='heal'){t.L=Math.min(t.maxL,t.L+heal);t.R=Math.min(t.maxR,t.R+heal)}
   if(left==='cover')wardR+=3;
   if(left==='cut'){t.hp=0;t.cut=true;log.push('Lift severed · return on foot')}
@@ -172,7 +187,7 @@ function resolve(s,left,right,call=false){
   if(s.hp>t.hp&&!t.cut&&!t.reversed)log.push('Guardian −'+(s.hp-t.hp));
   if(s.echo>t.echo&&t.link<3)log.push('Echo −'+(s.echo-t.echo));
   if(l||r)log.push('Hits taken '+l+' / '+r);
-  return {after:t,log,l,r};
+  return {after:t,log,l,r,caught};
 }
 function pairOK(l,r){
   return !(r==='reverse'&&(l==='arc'||l==='cut'));

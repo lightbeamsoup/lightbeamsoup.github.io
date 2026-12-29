@@ -1,20 +1,20 @@
-import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=31';
-import {readChronicle,recordChronicle} from './chronicle.js?v=31';
+import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=32';
+import {readChronicle,recordChronicle} from './chronicle.js?v=32';
 import {readBorough,onMilestone} from './borough.js?v=27';
-import {readCompany} from './company.js?v=30';
+import {readCompany} from './company.js?v=32';
 import {readAtlas} from './atlas.js?v=28';
-import {readResearch} from './research.js?v=28';
+import {readResearch} from './research.js?v=32';
 import {readLife} from './settlement.js?v=27';
 import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=27';
-import {readBoard,packBoard,production,deed} from './board.js?v=31';
+import {readBoard,packBoard,production,deed} from './board.js?v=32';
 import {readAlmanac} from './almanac.js?v=31';
 import {storeProgress} from './checkpoint.js?v=13';
-import {townName} from './towns.js?v=30';
+import {townName} from './towns.js?v=32';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-import {readShipping} from './council.js?v=31';
+import {readShipping} from './council.js?v=32';
 import {readGear} from './equipment.js';
-import {signBonus} from './guild.js?v=30';
+import {signBonus} from './guild.js?v=32';
 export const profileKey='bellwater.profile';
 export function profile(){
   try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}

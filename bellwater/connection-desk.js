@@ -1,7 +1,7 @@
 // One appointment. A signed allowance covers a single borrowed fitting from the
 // host bench. It never makes a purchase or reserves the town's night operator.
-import {busy,joined,person} from './company.js?v=30';
-import {paintDesk} from './connection-signal-art.js?v=30';
+import {busy,joined,person} from './company.js?v=32';
+import {paintDesk} from './connection-signal-art.js?v=32';
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const choice=(id,label,detail,confirm)=>({...A(id,label,detail),confirm});
 const hosts={reedbank:'Reedbank',ironfall:'Ironfall',larkspur:'Larkspur'};

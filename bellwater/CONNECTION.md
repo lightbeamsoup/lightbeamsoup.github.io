@@ -30,6 +30,27 @@ The main line still ends at High Station. Alongside its 21 outings, the region n
 
 Every route plays in its own order. For a first visit, try the school before the bypass survey and the listening posts before the final storm. It is safe to reach High Station first. A completed town can still enter every route. Practice can demonstrate an interaction the player missed without changing a signature. Free trails have their own latest receipt and never advance the main or regional counts.
 
+### Guardian fights and storm rewards
+
+**The reply from the far bank** · In The Voices Between, save six people, light three lamps and stop the guardian with both posts standing. Read the incoming hit above each post. The satchel also shows the next attacks. A captain can propose one order or a pair. Review the actual result before committing, including any call, cooldown, lost crossing or retreat. The relay acts first. Only the player can spend a partner’s call, cut the cable or confirm withdrawal. A fallen post sends the party back with its discoveries and kit. Retry the same fight or change the weather and partner for free.
+
+| Intent | What to try |
+|---|---|
+| Winch pull | An exposed **Cross** carries nobody. Pair it with **Split ward**, stop the drum or light the last lamp to open the stair. Osa can shield the platform and Brin can stop the attack. The bronze shoe cancels the opening pull. Taking the stair at the ford or wearing the Dock ring protects every crossing. Tow rings cover the first Cross and carry one extra traveler. |
+| Echo surge | On turns 2, 5, 8 and so on, the live echo jams an unprotected **Signal**. A brace or lining can cover it. Insulated cuffs keep the signal once while leaving the incoming damage to the crew. The rescued porter gives Pip **Call “Eira”** once to light a lamp and stop the echo’s hit. |
+| Slam | The forecast already includes the extra 3 damage. **Arc** removes that extra force if the guardian survives. **River wall** blocks 5 and hits for 2. With Tidehook, Orin also pulls one traveler clear. Both moves need a turn to cool. |
+
+**The keeper of keys** · The brass expedition turns the same choice between safety and progress into a three-lane skiff fight. Save one seal per lane and leave while the heron is quiet or grounded. A direct strike charges a raised mirror. A wing sweep hits all three lanes and can charge the mirror anywhere. A charged bolt can break through the mirror’s 5 protection. Steer clear or use Mara’s Arc on the marked lane to cancel it and deal 2 extra shell damage. The forecast shows hull, charge, shell and any forced withdrawal. Hull loss or running out of orders costs only the attempt. Keeping the heron intact sets one pin on Fen’s first plate. Breaking the shell gives a testing spring for one assisted turn per plate.
+
+**Guild → Replay archive → Age III** groups these fights under **The Voices Between** and **The brass threshold**. A first report signs the outcome. The lift, keeper, rescue lesson and fate of the heron keep their original records through practice. A storm victory on a first visit or replay can earn each of the two stars once. **Try Storm** becomes **★ Storm**. No story, sketch or dedication requires a star.
+
+| Storm victory | Help on a later departure |
+|---|---|
+| The reply from the far bank · each live attacker hits for 2 more | A relay cell adds 1 starting charge against the heron. Starting charge is 1, plus 1 for Tess as reader and 1 for the cell, up to 3. |
+| The keeper of keys · 8 orders instead of 12, ordinary strikes +2 with 2 adjacent spray, sweeps +1 and charged bolts +2 | A storm tracing lets Fen turn up to two pins automatically on the final plate of **A plate for other hands**. The player chooses when to use it. It works with either the intact heron or the spring. |
+
+New departures read the earned assists once. Repeat victories never stack them, award stock or trigger dispatch. A saved outing retains its departure rules and equipment. Older brass reports that recorded a storm win already qualify. Older viaduct reports did not record the weather, so a storm replay can earn the cell without replacing the original rescue.
+
 ### The four councils · 12 outings
 
 1. **Sound the river.** Drag a line from the quay through valid stops or tap a stop or its matching button. The return has different promises and a different reserved rescue lane. Crews take a school or nursery call first. Assign pilots in fog, carry living cuttings and choose where the new stock will grow.
@@ -67,7 +88,7 @@ The departure lists the actual effects of the seven field tools. **Public passag
 - The first train, partner berth, drive, cliff route and four sponsors remain separate records. Ironfall can brace the arches and check the vessel. Larkspur can show the fork. A freight wagon and Foundry cover the same extra brake tolerance. A second source cannot add it again.
 - An Ironfall workshop starts the brake cold. Larkspur supplies a spur escort. A shared office gives one more bell to reach the lift. A seasonal contract lets one partner train first. The national contract and the original train can differ.
 - Equipment never gates a story. Compare the actual gains and losses in Gear or at the six main and three brass departures. For example, switching from the satchel to the coat gives two platform integrity in exchange for scout odds and foresight. A gauge or Pressure dials shorten a stop at the spring once. At the head count, Pass books can check all six tickets or Rescue clips can put a relief runner on the line.
-- Use daylight for inspections or keep it as braces. An unsuccessful delegated check still allows a personal lead. Give either order, ask the captain to fill the other one, or review both before resolving. Enemy forecasts, the name, the state of the drum and the ally’s one call matter separately. The harder storm is voluntary and pays the same.
+- Use daylight for inspections or keep it as braces. An unsuccessful delegated check still allows a personal lead. Give either order, ask the captain to fill the other one, or review both before resolving. Enemy forecasts, the name, the state of the drum and the ally’s one call matter separately. Both weather settings give the same story credit. The [storm rewards](#guardian-fights-and-storm-rewards) are optional.
 - On the last climb, the refuge needs a warning, a reply and warmth. The trolley needs a stopped axle and a brake test. A runner, hand line or quiet buoy can answer. The public hut is safe when the stove goes cold. Hold at the turnout, warm the cabin and try again. Nothing advances on a real-time clock.
 
 ### Current costs and checks
@@ -90,7 +111,7 @@ The following tuning is provisional. One cart goes on each of five departures. I
 
 **Target** · Keep 10–12 active hours as the design goal for someone taking the full route. Across 53 first reports that requires roughly 11–14 minutes apiece on average. The school visits and ridge runs are intentionally short. Most thinking time should come from the treaty, crane, guard, rollers, wiring and two-front rescues. Do not include an offline shift, farming, replay or waiting for a daily refresh in that budget.
 
-**Observed in scripted play** · Two interleaved routes completed all 53 reports in 737 and 739 accepted orders, including movement and confirmation steps within encounters. Both skipped the early rubbing. One used empty stores, river service and Public passage. The other used basic gear, five workshop loads, ridge service and Common freight. Each authorized three chapter calls. Neither needed the next hour. A separate finished-town run restored the active scene after every nonfinal order in all 32 new outings and round-tripped a backup. The 256-seed sweep checks 2,304 routes across six jobs and three free loads, including an extra parcel on each leg with no tool. These counts establish coverage. They cannot establish hours of human play.
+**Observed in scripted play before the guardian changes** · Two interleaved routes completed all 53 reports in 737 and 739 accepted orders, including movement and confirmation steps within encounters. Both skipped the early rubbing. One used empty stores, river service and Public passage. The other used basic gear, five workshop loads, ridge service and Common freight. Each authorized three chapter calls. Neither needed the next hour. A separate finished-town run restored the active scene after every nonfinal order in all 32 new outings and round-tripped a backup. The 256-seed sweep checks 2,304 routes across six jobs and three free loads, including an extra parcel on each leg with no tool. These counts establish coverage. They cannot establish hours of human play.
 
 **Measuring the gap** · Regional routes shows overall active time and a **First outings · time by route** breakdown once play is recorded. It uses the existing private foreground counter, which ignores gaps over 90 seconds and resets its baseline on blur. The five new counters cover activity with an unfinished first outing open, including retries and menus in that outing. They omit practice and free trails. Earlier minutes cannot be reconstructed. Pausing or clearing statistics applies to these totals too. No session log or extra network requests.
 
@@ -365,6 +386,8 @@ Use the same seeded terrain. In Pine Gorge, rig a fallen cedar to reach the far 
 **Lead or send** · Inspecting the relay in person uses the approach that could have taken the crew under the span. Show what the other path might change. A qualified scout can investigate a new siding with visible odds, useful kit comparisons and a saved result. A miss leaves a manual inspection available. A captain follows known tracks and reports a new tunnel. Nobody claims a discovery, chooses a treaty or resolves a rescue’s ending without the player.
 
 ### The reply from the far bank
+
+This study and the captain comparisons below use the original portable trial. The [current campaign](#guardian-fights-and-storm-rewards) adds winch pulls, slams and two storm rewards. Its gear and scouting checks use the actual town.
 
 > “Six tickets,” Orin says. “There are six people here.”
 >

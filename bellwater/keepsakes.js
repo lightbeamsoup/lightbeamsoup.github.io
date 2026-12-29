@@ -1,5 +1,5 @@
 import {brushes,ink,gold,ivory,mint,wood,shadow,timber} from './craft-art.js';
-import {supportName} from './gear-guide.js?v=30';
+import {supportName} from './gear-guide.js?v=32';
 import {blueprint,heroNames,relics} from './equipment.js';
 
 // The same silhouettes hang above Fen's bench and in the equipment drawer.

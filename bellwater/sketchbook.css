@@ -105,3 +105,7 @@
 #sketchAges button {padding:7px 11px;border:1px solid #b7a16c;border-radius:8px;min-height:42px;font:650 14px system-ui;background:#fff9ee;color:#285048}
 #sketchAges [aria-pressed=true] {background:#20594c;color:#fff8dc}
 #sketchGrid canvas {width:100%;height:auto;aspect-ratio:1.5}
+#sketchGrid small {display:block;font:650 12px/1.4 system-ui;color:#874716;margin-top:3px}
+#sketchMemory:not(:empty) {margin:0 0 10px;padding:7px 10px;border-left:3px solid #b07b42;background:#ead7b75c;font-size:14px;line-height:1.4;color:#4d4a34}
+#editions button {min-height:42px}
+#editions button:first-child {flex:1.4}

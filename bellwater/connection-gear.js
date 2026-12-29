@@ -1,13 +1,13 @@
 import {outfit} from './equipment.js';
-import {postStats} from './connection-posts.js?v=30';
-import {move as skiffOrder} from './threshold-watch.js?v=31';
-import {history,connectionEpisodes} from './connection.js?v=31';
+import {postStats} from './connection-posts.js?v=32';
+import {move as skiffOrder} from './threshold-watch.js?v=32';
+import {history,connectionEpisodes} from './connection.js?v=32';
 
 export const regionalKit={
   cSurvey:'Rigger’s tools brace the arch. Field lenses mark the high path. An existing brace or guide covers the same ground.',
   cTransfer:'The satchel shows all slopes. Tess’s gauge or Pressure dials show them and save one bell at the spring. These effects do not stack.',
   cPost:'The Courier seal identifies the postmark. You can always walk to the school and ask who signed.',
-  cPosts:'The satchel adds 15 scout points up to 95% and an extra turn of warning. The coat adds 2 platform integrity. Rigger’s tools add 2 to the relay.',
+  cPosts:'The satchel adds 15 scout points up to 95% and an extra turn of warning. The coat adds 2 platform integrity. Rigger’s tools add 2 to the relay. The Dock ring beats winch pulls. Tow rings protect just the first crossing.',
   cCount:'Pass books check all six tickets for you. Rescue clips let a relief runner take the mail instead.',
   cStorm:'Rigger’s tools anchor the final climb in a gust. A signed brake test also lets you use the collar at the turnout.',
   cBrassDoor:'Pip’s Last Lantern reveals the hinge on arrival. Field lenses do not light it. You can always find the hinge by hand.',
@@ -29,7 +29,7 @@ export function regionalStats(s,id){
   if(id==='cBrassDoor'||id==='cBrassSoundings'||id==='cBrassWarden'){
     // Use a throwaway departure and the encounter's own orders. The first
     // strike targets the middle lane, so both side-lane probes are safe.
-    const ctx={town:s,facts:history(s,id)},ep=connectionEpisodes[id],t=ep.initial(ctx);
+    const ctx={town:s,facts:history(s,id),combatRules:2},ep=connectionEpisodes[id],t=ep.initial(ctx);
     if(id==='cBrassDoor')return {'Hinge revealed on arrival':t.hinge};
     if(id==='cBrassSoundings')return {'Lamp capacity':t.lamp};
     ep.act(t,'start',ctx);

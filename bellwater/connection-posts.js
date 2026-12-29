@@ -1,15 +1,15 @@
 // The live relay and the portable rehearsal use the same resolver and forecast.
 // Only these orders can authorize a call, sever the lift or sign a return.
-import {sites,issue,labels,deploy,incoming,strength,orders,pairOK,canCall,plan,resolve,receipt,scout} from './design/far-bank.js?v=30';
+import {sites,issue,labels,deploy,incoming,strength,orders,pairOK,canCall,plan,resolve,receipt,scout} from './design/far-bank.js?v=32';
 import {outfit,relics} from './equipment.js';
-import {paintBanks} from './connection-signal-art.js?v=30';
+import {paintBanks} from './connection-signal-art.js?v=32';
 
 const action=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const openings={field:'bag',rigging:'rig',ward:'coat'};
 const patterns={gauge:'dial',anchor:'tow',charm:'dress',reed:'pins',lining:'cuffs'};
 const signatureUse={
   hook:'River wall saves one',reed:'Arc +2',lining:'first echo hit −3',lantern:'drum marked',
-  anchor:'ford scout +8',charm:'Mend +1 at both posts',seal:'cabin scout +8',gauge:'arch scout +8'
+  anchor:'ford scout +8 and Cross ignores winch pulls',charm:'Mend +1 at both posts',seal:'cabin scout +8',gauge:'arch scout +8'
 };
 const patternUse={lining:'Keep the first exposed Signal in a surge. Damage still gets through.',
   lantern:'Find a signal trail. +8 points on all three inspections.',
@@ -17,9 +17,10 @@ const patternUse={lining:'Keep the first exposed Signal in a surge. Damage still
   hook:'No battle bonus. Issue again for the head count to clip in a relief runner.'};
 const callName=k=>issue.ally[k][0].split(' · ')[0];
 const sponsor=s=>s.age.results.firstBell?.choice;
-export function rescueKit(s){
+export function rescueKit(s,current=true){
   const gear=outfit(s),p=gear.pattern;
-  const signature=Object.keys(signatureUse).filter(id=>gear[id]).map(id=>relics[id][1]+' · '+signatureUse[id]);
+  const signature=Object.keys(signatureUse).filter(id=>gear[id]).map(id=>relics[id][1]+' · '+
+    (id==='anchor'&&!current?'ford scout +8':signatureUse[id]));
   const pattern=p?relics[p][5]+' · '+(patternUse[p]||issue.pattern[patterns[p]][1]):'The shared pattern slot is empty.';
   return [signature.join('. ')||'No signature equipped.',pattern];
 }
@@ -31,7 +32,9 @@ function kit(t,s){
     ally:t.ally,storm:t.storm,coverL:sponsor(s)==='guards',coverR:sponsor(s)==='parts'};
 }
 function prepare(t,ctx){
-  return deploy(kit(t,ctx.town),Object.values(t.visits).filter(Boolean),2-Object.keys(t.visits).length);
+  const packed=kit(t,ctx.town);
+  if(ctx.combatRules===2)packed.combatRules=2;
+  return deploy(packed,Object.values(t.visits).filter(Boolean),2-Object.keys(t.visits).length);
 }
 function scoutPlan(t,ctx,id){
   const s=ctx.town,gear=outfit(s),site=sites[id],h=site.who.toLowerCase();
@@ -49,7 +52,7 @@ function approach(t,ctx){
   const status=[s.cover+' daylight · '+s.cover+' braces',s.L+' platform · '+s.R+' relay',
     t.storm?'Hard storm · +2 per hit':'River rain · normal'];
   if(t.phase==='kit'){
-    const [signatures,pattern]=rescueKit(ctx.town);
+    const [signatures,pattern]=rescueKit(ctx.town,ctx.combatRules===2);
     return {art,title:'What the four brought',status,
       body:issue.standard[s.kit.standard].join(' · ')+' '+pattern,
       quote:signatures,
@@ -59,15 +62,16 @@ function approach(t,ctx){
   if(t.phase==='site'){
     const id=t.spot,site=sites[id],retry=id in t.visits,check=scoutPlan(t,ctx,id);
     const choices=site.choices.map(([key,label,detail])=>action(key,label,key==='mark'&&s.marked?
-      'Already marked by Last Lantern. Choose the shoe for extra protection.':detail));
+      'Already marked by Last Lantern. Choose the shoe for extra protection.':
+      key==='steps'&&ctx.combatRules===2?'Carry two per crossing now. Avoid every winch pull. Normally the third lamp opens the stair.':detail));
     return {art,title:site.name,status,body:site.scene,quote:retry?'The scout missed. Lead either way with the same daylight.':'Lead one way or send '+site.who+' to try the first.',
       actions:[...choices,...(retry?[]:[action('send','Send '+site.who+' · '+check.chance+'%',check.detail+' · cap 95%. A miss keeps both manual paths open.')]),
         action('map','Back to the map','Reading costs no daylight.')],
       hint:'Spend one daylight here or keep a brace for the fight. The same scout always rolls the same number.'};
   }
-  if(t.phase==='weather')return {art,title:'When to climb',status,body:'The wind is rising. Choose your challenge. Both journeys earn the same credit. The storm waits for each pair of orders.',
-    actions:[action('rain','Follow the river','Normal attacks. A new surge every third turn.',true),
-      action('storm','Take the exposed stair','Hard storm · both attackers hit for 2 more. No additional rewards.'),
+  if(t.phase==='weather')return {art,title:'When to climb',status,body:'The wind is rising. If either post falls, everyone withdraws. Retry for free with the same discoveries.',
+    actions:[action('rain','Follow the river','Normal hits. The echo surges every third turn.',true),
+      action('storm','Take the exposed stair','Hard storm · both enemies hit for 2 more. '+(ctx.stormEarned?'★ Relay cell already earned.':ctx.combatRules===2?'Win a relay cell · +1 starting charge against the brass heron.':'Same reward.')),
       action('map','Check the other banks')]};
   if(t.phase==='ally'){
     const access={sella:ctx.facts.buoys&&ctx.facts.launch,osa:ctx.facts.warning,brin:ctx.facts.collar,iven:ctx.facts.reader};
@@ -92,7 +96,8 @@ function approach(t,ctx){
 
 const title=(s,side,key)=>orders(s,side).find(o=>o.id===key)?.title||'Choose';
 const names={L:'Platform',R:'Relay'};
-const forecast=p=>'Platform '+p.after.L+' · relay '+p.after.R+' · '+p.after.saved+' safe · '+p.after.link+' lit';
+const forecast=p=>'Platform '+p.after.L+' · relay '+p.after.R+' · '+p.after.saved+' safe · '+p.after.link+' lit'+
+  (p.after.end==='retreat'?' · withdraw':p.after.end==='count'?' · rescue complete':'');
 // Keep a worked comparison with the original loadout. This survives reissuing
 // the gear between the two posts and the first supervised trip.
 function rehearse(s,left,right,call){
@@ -118,17 +123,23 @@ function advise(t,style,side){
   if(!left)pick(t,'L',p.left,style);
   if(!right)pick(t,'R',p.right,style);
 }
-function review(t){
+function review(t,ctx){
   const s=t.s,hit=incoming(s),next=incoming(s,1);
   const status=['Platform '+s.L+'/'+s.maxL+' · Guardian '+s.hp+(s.marked?' marked':''),
     'Relay '+s.R+'/'+s.maxR+' · Echo '+s.echo,
     s.saved+'/6 safe · '+s.link+'/3 lit · '+s.cover+' braces'];
-  const threat='Incoming · platform '+hit.left+' / relay '+hit.right+(hit.surge?' · Surge jams an exposed Signal.':'')+
-    (s.kit.standard==='bag'?' Next · '+next.left+' / '+next.right+(next.surge?' surge':'')+'.':'');
-  const hint='Get six across, light three lamps and stop the guardian while both posts stand. Signal resolves first. Three lights silence the echo and open the stair. Mark boosts Arc this turn. Reverse needs a mark and a lamp at the start. Captains never cut the lift, authorize a call or order a retreat.';
+  const warning=hit.surge?'Surge jams an exposed Signal.':hit.slam?'Slam · Arc softens 3, River wall blocks 5.':
+    hit.pull&&s.saved<6?(hit.snag?'Winch pull stops Cross. Use Split ward, stop the drum or open the stair.':'Winch pull · your crossing is secure.'):'';
+  const threat='Incoming · platform '+hit.left+' / relay '+hit.right+'. '+warning+
+    (s.kit.standard==='bag'?' Next · '+next.left+' / '+next.right+(next.surge?' surge':next.pull?' pull':next.slam?' slam':'')+'.':'');
+  const hint='Get six across, light three lamps and stop the guardian. Zero at either post forces retreat. The relay acts first. Three lamps silence the echo and open the stair. Mark boosts Arc now. Reverse needs a mark and a lamp at the start. Only Reverse keeps the lift running. Captains never cut the lift, spend a call or order a retreat.';
   const base={art:'platform',status,hint};
-  if(s.end==='count')return {...base,title:'One answer too many',body:'All six have crossed. A seventh shadow moves behind the glass. Take the head count and decide who will stand the watch.',
-    quote:t.note,actions:[action('file','Bring Orin the tickets',receipt(s,'release').route,true)]};
+  if(s.end==='count'){
+    const reward=ctx.stormEarned?' ★ Relay cell already earned.':s.kit.storm?' ★ Relay cell · +1 charge against the brass heron.':' Replay in a storm to earn the relay cell.';
+    const route=ctx.practice?'The original rescue and mail route stay unchanged.':receipt(s,'release').route;
+    return {...base,title:'One answer too many',body:'All six have crossed. A seventh shadow moves behind the glass. Take the head count and decide who will stand the watch.',
+      quote:t.note,actions:[action('file','Bring Orin the tickets',route+(ctx.combatRules===2?reward:''),true)]};
+  }
   if(s.end==='retreat')return {...base,title:'Regroup below the viaduct',body:'A post gave way. The party pulled back with the same gear and discoveries. Try another pair or take the sheltered approach.',
     actions:[action('retry','Return to the first turn','Same weather and partner'),action('map','Regroup at the arch','Keep discoveries and choose conditions again.')]};
   if(t.phase==='L'||t.phase==='R'){
@@ -136,8 +147,10 @@ function review(t){
     const choices=orders(s,side).map(o=>{
       const left=side==='L'?o.id:t.L,right=side==='R'?o.id:t.R;
       const why=o.why||(!pairOK(left,right)?'Change the other order before reversing.':'');
-      const effect=!why&&left&&right?' · '+forecast(resolve(s,left,right,t.call)):'';
-      return action('pick-'+o.id,o.hero+' · '+o.title,why||o.detail+effect,false,!!why);
+      const pair=!why&&left&&right?resolve(s,left,right,t.call):null;
+      const effect=pair?' · '+forecast(pair):'';
+      const detail=pair&&o.id==='move'?pair.caught?'Winch held the crossing':'+'+(pair.after.saved-s.saved)+' safe this turn':o.detail;
+      return action('pick-'+o.id,o.hero+' · '+o.title,why||detail+effect,false,!!why);
     });
     return {...base,title:names[side]+' · '+s.turn,body:threat,quote:names[other]+' · '+title(s,other,t[other]),
       actions:[...choices,action('battle','Back to both posts')]};
@@ -178,7 +191,7 @@ function act(t,cmd,ctx){
   if(t.s){
     if(cmd==='file'){t.done=true;return}
     if(cmd==='retry'||cmd==='map'){
-      t.s=cmd==='retry'?prepare(t,ctx):null;t.note='';t.record=null;t.called='';t.calledName=false;
+      t.s=cmd==='map'?null:prepare(t,ctx);t.note='';t.record=null;t.called='';t.calledName=false;
       reset(t);if(cmd==='map')t.phase='map';
     }else if(cmd==='call')t.call=!t.call;
     else if(cmd.startsWith('pick-')){pick(t,t.phase,cmd.slice(5));t.phase='battle'}
@@ -222,13 +235,16 @@ function act(t,cmd,ctx){
 export const posts={
   id:'posts',title:'The reply from the far bank',job:'rescue',
   initial:()=>({visits:{},spot:'',phase:'map',storm:false,ally:'none',called:'',calledName:false,note:''}),
-  view:(t,ctx)=>t.s?review(t):approach(t,ctx),act,
+  view:(t,ctx)=>t.s?review(t,ctx):approach(t,ctx),act,
   paint:paintBanks,
   result(t){
     const s=t.s,r=t.record;
+    const cell=s.kit.storm&&s.kit.combatRules===2;
     return {summary:'All six crossed in '+(s.turn-1)+' turns. '+receipt(s,'release').route+
         ' Turn '+r.turn+' · '+r.orders+' ('+r.authors+'). '+(r.called?callName(t.called)+' answered. '+
-          (r.miss?'Without that call the crew would have withdrawn.':''):'The crew used no call.'),
+          (r.miss?'Without that call the crew would have withdrawn.':''):'The crew used no call.')+
+          (cell?' Storm relay cell · +1 charge against the brass heron.':''),
+      ...(cell?{rescueCell:true}:{}),
       machine:s.cut?'cut':s.reversed?'reversed':'stalled',rescueCall:t.called,heardName:t.calledName,
       rescueTurns:s.turn-1,seenPorter:s.finds.includes('porter'),rescueStair:s.stairs,
       rescueTurn:r.turn,rescueOrders:r.orders,rescueAuthors:r.authors,rehearsal:r.rehearsal,
@@ -239,14 +255,14 @@ export const posts={
 
 // The quartermaster sees the same limits, allies and scout caps as the map.
 export function postStats(town){
-  const ctx={town},t={visits:{},ally:'none',storm:false};
+  const ctx={town,combatRules:2},t={visits:{},ally:'none',storm:false};
   const s=prepare(t,ctx),gear=outfit(town);
   const chance=id=>scoutPlan(t,ctx,id).chance;
   const {arc,spark,heal}=strength(s);
   return {Platform:s.maxL,Relay:s.maxR,'Next attacks visible':gear.standard==='field',
     'Arch (%)':chance('drum'),'Ford (%)':chance('ford'),'Cabin (%)':chance('cabin'),
     'Arc hit':arc+2*Number(s.marked),'Drum marked':s.marked,'Discharge hit':spark,
-    'Mend each':heal,'Wall rescues one':gear.hook,
+    'Mend each':heal,'Wall rescues one':gear.hook,'Cross ignores every winch pull':gear.anchor,
     'First echo hit −3':s.lining,'First Signal +1':s.dials,'First crossing +1':s.rings,
     'Protect Signal once in a surge':s.cuffs};
 }

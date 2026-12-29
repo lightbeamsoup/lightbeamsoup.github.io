@@ -4,8 +4,8 @@
 import {
   assignment,canWork,career,choosePair,choosePath,crewName,crewPlan,heroPlan,
   jobsText,lesson,pairs,person,seats,skillFor
-} from './company.js?v=30';
-import {skillEffect} from './upgrades.js?v=31';
+} from './company.js?v=32';
+import {skillEffect} from './upgrades.js?v=32';
 
 function together(s,ids){
   const team=assignment(s,ids[0]);
@@ -76,8 +76,8 @@ function teaching(s,signing){
     return eligible?{id,label,detail,after,stats:[]}:
       {id,label,detail,stats:[],disabled:true,extra:person(cmd)+' is unavailable.'};
   });
-  const note=signing?'Fen can work without the mentor. The new Wisp skill replaces protection against heavy blows.':
-    'Choose a mentor now. Finish the diagnoses and a shared repair, then sign for +8 Repair search points on crews with Fen. Either skill replaces protection against heavy blows at signing.';
+  const note=signing?'Fen can work without the mentor. The new Wisp skill replaces free dodging and grounding plus protection against heavy blows.':
+    'Choose a mentor now. Finish the diagnoses and a shared repair, then sign for +8 Repair search points on crews with Fen. Either skill replaces free dodging and grounding plus protection against heavy blows at signing.';
   return {title:signing?'Fen’s handoff':'Fen’s mentor',note,options};
 }
 

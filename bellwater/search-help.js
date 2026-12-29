@@ -2,7 +2,7 @@
 // actual availability after a proposal, including service lost as heat moves.
 import {atlasBonus} from './atlas.js?v=28';
 import {boroughBonus} from './borough.js?v=27';
-import {jobsText} from './company.js?v=30';
+import {jobsText} from './company.js?v=32';
 
 export const localSource=(s,k,except)=>atlasBonus(s,k,except)||boroughBonus(s,k);
 export function searchChange(s,next,keys){

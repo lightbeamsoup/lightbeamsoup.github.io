@@ -320,3 +320,18 @@ test('Report, school and dispatch links reflect the postbag, signed heir and rem
   assert.match(pages.family(s),/Nia teaches the river class/);
   for(const page of [pages.council,pages.neighbors])assert.match(page(s),/Regional dispatch.*2 orders left/);
 });
+
+test('Age and area filters separate earlier work from shared jobs, with saved pins intact',()=>{
+  const s=railway();
+  s.age.results.cPostbag={};
+  assert.ok(pin(s,'episode-jobMara'));
+  assert.ok(pin(s,'ask-timber'));
+  const {rows}=activityPlan(s);
+  const view=age=>selectActivities(rows,{age,pinned:true,area:'guild'}).map(a=>a.id);
+  assert.deepEqual(view('1'),['episode-jobMara']);
+  assert.deepEqual(view('0'),['ask-timber']);
+  assert.deepEqual(view('3'),[]);
+  assert.ok(selectActivities(rows,{area:'region',age:'3'}).length);
+  assert.ok(!selectActivities(rows,{area:'region',age:'2'}).length);
+  assert.ok(!rows.some(a=>a.id==='chapters'));
+});

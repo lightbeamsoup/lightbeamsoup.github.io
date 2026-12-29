@@ -1,16 +1,16 @@
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=30';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=32';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=31';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=28';
+import {studies,devices} from './research.js?v=32';
 import {projects} from './projects.js';
 import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=30';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=30';
+import {supportName,supportUse} from './gear-guide.js?v=32';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -140,12 +140,12 @@ function guild(s,add){
 
 function outdoors(s,add){
   const b=s.board;
-  for(const age of [1,2]){
+  for(const age of [1,2,3]){
     const trip=b?.firstRun?.[age];
     if(!trip)continue;
     const group=(trip.members||[]).filter(h=>Object.hasOwn(people,h)),names=group.map(person);
     const who=names.length?runNames(names):crewName(trip.hero)||'The river patrol';
-    add(fieldEvent('w'+age,age===1?'First trail with Wisp':'Wisp beyond the railway',who+' followed Wisp. '+firstWork[trip.kind],group.length?group:'wisp',3));
+    add(fieldEvent('w'+age,age===1?'First trail with Wisp':age===2?'Wisp beyond the railway':'Wisp and the return train',who+' followed Wisp. '+firstWork[trip.kind],group.length?group:'wisp',3));
   }
   for(const r of routes){
     for(const id of [r.id,r.again]){
@@ -240,9 +240,16 @@ export function recordChronicle(s,now=Date.now()){
   const pages=catalog(s);
   for(const [id] of list)pages.delete(id);
   if(!pages.size)return null;
-  const stamp=dateCode(homeCalendar(s.almanac.zone,now).day,s.age.results.cPostbag||s.age.files?.cPostbag?3:s.car?2:1);
+  // The exchange itself is Industry’s last signature. A Wisp party can
+  // finish after that handoff, so date its record by its departure kit.
+  const day=homeCalendar(s.almanac.zone,now).day;
+  const age=s.age.results.cPostbag||s.age.files?.cPostbag?3:s.car?2:1;
   const next=[...pages.values()].sort((a,b)=>a.rank-b.rank);
-  for(const page of next)list.push([page.id,stamp]);
+  let stamp;
+  for(const page of next){
+    stamp=dateCode(day,/^w[123]$/.test(page.id)?Number(page.id[1]):age);
+    list.push([page.id,stamp]);
+  }
   return entry(next.at(-1),stamp);
 }
 export function memories(s){

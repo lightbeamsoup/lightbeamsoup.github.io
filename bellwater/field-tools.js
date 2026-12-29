@@ -1,8 +1,10 @@
-import {leaders,nameOf,plan,purposes,site,tools,work} from './board.js?v=31';
+import {leaders,nameOf,plan,purposes,site,tools,work} from './board.js?v=32';
 import {boroughTool} from './borough.js?v=27';
-import {jobs,jobsText} from './company.js?v=30';
-import {standards} from './equipment.js';
-import {trailCosts} from './wisp.js?v=19';
+import {jobs,jobsText} from './company.js?v=32';
+import {standards,outfit} from './equipment.js';
+import {trailAge} from './field-sites.js?v=32';
+import {dutyRates} from './wisp-duty.js?v=32';
+import {trailCosts} from './wisp.js?v=32';
 
 // The persistent slot is shared. Open trails and dispatched orders keep
 // their own snapshots, even when the player changes tools for another job.
@@ -20,8 +22,28 @@ function ledEffect(kit){
     case 'lamp':return 'Free caches, immediate access to sentry cores and '+range(costs.risk)+'% on risky moves.';
     case 'cell':return 'Block one hit and regain 1 stamina.';
     case 'probe':return '+1 cargo when opening a cache with room.';
+    case 'sail':return kit.duty===3?'Covers either transfer.':kit.duty===2?'Reach the far lane at the last fork.':tools.sail[1];
+    case 'grip':return 'Keep both salvage units when defending. Dodge and ground for free.';
     default:return tools[kit.tool]?.[1]||'';
   }
+}
+
+function dutySummary(kit){
+  return dutyRates(kit).map(r=>r.name+' · '+r.stamina+' stamina'+(r.aid?' with '+r.aid:'')+'.').join(' ');
+}
+// Compare the selected slot twice. Removing the other sources on the
+// second pass reveals a discount that this hero or another slot covers.
+function dutyChange(before,after,crew=false){
+  const current=dutyRates(before),next=dutyRates(after);
+  const isolated=kit=>dutyRates({duty:kit.duty,...(crew?{standard:kit.standard}:{tool:kit.tool})});
+  const solo=isolated(before),swap=isolated(after);
+  const lines=[];
+  current.forEach((old,i)=>{
+    const n=next[i];
+    if(old.stamina!==n.stamina)lines.push(old.name+' · '+old.stamina+' → '+n.stamina+' stamina'+(n.aid?' with '+n.aid:'')+'.');
+    else if(solo[i].aid!==swap[i].aid)lines.push(old.name+' stays at '+n.stamina+' stamina · '+(swap[i].aid?old.aid:n.aid)+' also covers it.');
+  });
+  return lines;
 }
 
 // The search match is specific to this job. Trail effects are usable on
@@ -33,7 +55,7 @@ export function taskTools(s,kind,hero,follow,now=Date.now()){
   if(!lead&&!send||!b.tools.length&&!loan)return null;
   const {kit,odds}=plan(s,kind,hero,follow,now);
   const current=kit.tool?(kit.loan?'Loan · ':'')+tools[kit.tool][0]:'Empty';
-  const effect=lead?ledEffect(kit):'';
+  const effect=lead?[ledEffect(kit),dutySummary(kit)].filter(Boolean).join(' '):'';
   const search=send?(pattern?tools[match][0]+' pattern · +10 search points with any tool.':
     kit.tool===match?'+10 search points for '+jobsText[kind]+'.':
     !b.tools.includes(match)&&loan!==match?tools[match][0]+' would add 10 search points.':''):'';
@@ -51,6 +73,7 @@ export function taskTools(s,kind,hero,follow,now=Date.now()){
       else if(['cell','shield'].includes(kit.tool)&&['cell','shield'].includes(after.tool))
         lines.push('Lead · '+trail(kit,after)[0]);
       else lines.push('Lead · '+ledEffect(after));
+      if(after.tool&&after.tool!==kit.tool)lines.push(...dutyChange(kit,after));
     }
     if(after.loan)lines.push('Uses the empty slot.');
     if(!lead&&next===odds)continue;
@@ -78,7 +101,8 @@ function general(s,tool){
     const before=aid(s,k,now),after=aid(s,k,tool);
     if(before!==after)(after?gain:loss).push(k);
   }
-  const lines=trail({tool:now},{tool});
+  const kit={duty:trailAge(s),standard:outfit(s).standard};
+  const lines=trail({...kit,tool:now},{...kit,tool});
   if(!now||!tool){
     const loans=jobs.filter(k=>boroughTool(s,k));
     if(loans.length)lines.push((tool?'Pauses':'Restores')+' loans for '+names(loans)+'.');
@@ -92,7 +116,7 @@ function general(s,tool){
 const lostEffect={
   line:'free hauling',lamp:'free caches, up to 15 percentage points on risky moves and immediate access to sentry cores',
   shield:'one blocked hit',cell:'one blocked hit and its stamina refund',
-  grip:'extra salvage after parrying',sail:'access to the far lane',probe:'extra cargo at caches'
+  grip:'extra salvage when defending and free dodging and grounding',sail:'access to the far lane',probe:'extra cargo at caches'
 };
 function trail(before,after){
   const from=before.tool,to=after.tool;
@@ -102,9 +126,10 @@ function trail(before,after){
   if(from==='cell'&&to==='shield')return ['Keep the shield. Lose the 1 stamina refund.'];
   const lines=[];
   const freeHauls=trailCosts({...before,tool:null}).haul[1]===0;
-  if(to&&!(to==='line'&&freeHauls))lines.push((after.loan?'Borrow '+tools[to][0]:'Gain')+' · '+tools[to][1]);
-  if(from&&!(from==='line'&&freeHauls))lines.push('Lose · '+tools[from][0]+' · '+lostEffect[from]+'.');
+  if(to&&!(to==='line'&&freeHauls)&&!(to==='sail'&&after.duty===3))lines.push((after.loan?'Borrow '+tools[to][0]:'Gain')+' · '+(['sail','grip'].includes(to)?ledEffect(after):tools[to][1]));
+  if(from&&!(from==='line'&&freeHauls)&&!(from==='sail'&&before.duty===3))lines.push('Lose · '+tools[from][0]+' · '+lostEffect[from]+'.');
   if(freeHauls&&(from==='line'||to==='line'))lines.push('Hauling is already free without the line.');
+  lines.push(...dutyChange(before,after));
   return lines;
 }
 
@@ -117,6 +142,7 @@ function crewChange(before,after){
   if(range(old.haul)!==range(next.haul))lines.push('Double haul stamina · '+range(old.haul)+' → '+range(next.haul)+'.');
   else if([before.standard,after.standard].includes('rigging'))lines.push('Double hauls stay free.');
   if(range(old.risk)!==range(next.risk))lines.push('Risky moves · '+range(old.risk)+'% → '+range(next.risk)+'%.');
+  lines.push(...dutyChange(before,after,true));
   return lines;
 }
 
@@ -132,7 +158,7 @@ export function compareTools(s,trip,now=Date.now()){
   const action=follow?'plan-site-'+hero:'ask-'+kind+'-'+hero;
   const canSend=!b.away&&(follow||b.run?.kind!==kind&&purposes(s,kind).length>0);
   const active=before.kit.tool;
-  const current=active?(before.kit.loan?'Loan · ':'')+tools[active][0]+' · '+tools[active][1]:'No field tool.';
+  const current=[active?(before.kit.loan?'Loan · ':'')+tools[active][0]+' · '+ledEffect(before.kit):'No field tool.',dutySummary(before.kit)].filter(Boolean).join(' ');
   const delegated=canSend?'Search when sent · '+before.odds+'%'+(follow&&s.research.active==='relay'?' per attempt with one retry.':'.'):
     b.away?'Guild order already sent. Its odds are fixed.':'Lead in person. No delegated search on this outing.';
   function compare(next,crew){

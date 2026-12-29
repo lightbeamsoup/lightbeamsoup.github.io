@@ -4,9 +4,9 @@ import {chooseFamily,familyView} from './family.js?v=25';
 import {councils,offers,trade,vote} from './settlement.js?v=27';
 import {nations,relations} from './neighbors.js?v=26';
 import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,quote} from './borough.js?v=27';
-import {searchChange} from './search-help.js?v=30';
-import {tools,work} from './field-sites.js?v=30';
-import {jobsText} from './company.js?v=30';
+import {searchChange} from './search-help.js?v=32';
+import {tools,work} from './field-sites.js?v=32';
+import {jobsText} from './company.js?v=32';
 import {resourceLedger} from './resource-ledger.js?v=27';
 import {signed} from './resource-ledger-ui.js?v=27';
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {episodes} from './highrail.js';
-import {forecast,open,incoming} from './highrail-convoy.js';
+import {forecast,open,incoming,braced} from './highrail-convoy.js';
 import {issue,grades,predict,supply} from './highrail-trial.js';
 
 const profile=(full=false)=>({
@@ -287,7 +287,7 @@ test('Crosswind leaves a rotating gust after Sweep, Screen blocks it and shelter
 test('Crosswind works with both outcomes and all gear and clue profiles, with bounded retries',()=>{
   for(const full of [false,true])for(const found of [false,true])for(const free of [false,true]){
     const c=profile(full);
-    c.watchReview=true;
+    c.watchReview=true;c.braced=true;
     c.results.pass={discoveries:found?[0,1,2]:[],road:'shelf'};
     const commands=['weather','crosswind'],s=play(convoy,c,commands.join(' '));
     while(!s.done&&commands.length<300){
@@ -325,17 +325,40 @@ test('Hallow gets a last chance even on a marked hit or an area attack. Old orde
   }
 });
 test('A bare passenger train can rescue Hallow in crosswind without clues, spares or safety struts',()=>{
-  const c=profile(false);
-  c.watchReview=true;
-  c.results.pass={discoveries:[],road:'shelf'};
-  const s=play(convoy,c,[
-    'weather crosswind hero-2 slam on-1 hero-1 wall on-0 hero-2 crank hero-0 arc on-2 hero-2 slam on-0',
-    'armor begin hero-0 storm hero-2 crank hero-0 storm hero-3 blind hero-2 crank hero-0 storm',
-    'rescue begin hero-2 crank hero-1 wall on-2 hero-1 wall on-0 hero-3 blind hero-2 crank hero-1 sweep',
-    'hero-0 mend on-0 hero-1 wall on-1 hero-2 crank',
-    'read begin hero-2 slam on-0 hero-1 wall on-0 hero-2 slam on-2 hero-1 wall on-1 hero-2 crank',
-    'hero-1 wall on-0 hero-0 mend on-2 hero-1 wall on-1 hero-1 wall on-2 hero-3 learn hero-3 call report'
-  ].join(' '));
-  assert.equal(s.parts,1);assert.equal(s.defeats,0);
-  assert.ok(s.result.crosswind&&s.result.freed);
+  for(const brace of [true,false]){
+    const c=profile(false);
+    c.braced=brace;
+    c.watchReview=true;
+    c.results.pass={discoveries:[],road:'shelf'};
+    const s=play(convoy,c,[
+      'weather crosswind hero-2 slam on-1 hero-1 wall on-0 hero-2 crank hero-0 arc on-2 hero-2 slam on-0',
+      'armor begin hero-0 storm hero-2 crank hero-0 storm hero-3 blind hero-2 crank hero-0 storm',
+      'rescue begin hero-2 crank hero-1 wall on-2 hero-1 wall on-0 hero-3 blind hero-2 crank',
+      brace?'hero-1 wall on-0 hero-1 wall on-2 hero-3 blind hero-2 crank':'hero-1 sweep hero-0 mend on-0 hero-1 wall on-1 hero-2 crank',
+      'read begin hero-2 slam on-0 hero-1 wall on-0 hero-2 slam on-2 hero-1 wall on-1 hero-2 crank',
+      'hero-1 wall on-0 hero-0 mend on-2 hero-1 wall on-1 hero-1 wall on-2 hero-3 learn hero-3 call report'
+    ].join(' '));
+    assert.equal(s.parts,1);assert.equal(s.defeats,0);
+    assert.ok(s.result.crosswind&&s.result.freed);
+  }
+});
+
+test('Mirror Tarn braces against Sweep. A direct Hook earns steam and Pip can strip the brace',()=>{
+  const c={...profile(true),braced:true};
+  const s=convoy.initial(c);
+  s.leg=1;
+  play(convoy,c,'begin',s);
+  s.steam=4;
+  assert.ok(braced(s,0));
+  const sweep=play(convoy,c,'hero-1 sweep',clone(s));
+  assert.deepEqual(sweep.stun,[false,true,true]);
+  const hook=play(convoy,c,'hero-1 pull on-0',clone(s));
+  assert.equal(hook.steam,5);
+  assert.equal(hook.stun[0],true);
+  const repeat=play(convoy,c,'hero-1 pull on-0',{...clone(s),counter:true});
+  assert.equal(repeat.steam,4);
+  const paint=play(convoy,c,'hero-3 paint on-0',clone(s));
+  assert.equal(braced(paint,0),false);
+  const legacy=play(convoy,c,'hero-1 sweep',{...clone(s),braced:false});
+  assert.deepEqual(legacy.stun,[true,true,true]);
 });

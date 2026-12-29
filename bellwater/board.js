@@ -1,10 +1,10 @@
-import {localSource} from './search-help.js?v=30';
+import {localSource} from './search-help.js?v=32';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=30';
-import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=30';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=30';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=30';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=30';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=32';
+import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=32';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=32';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=32';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=32';
 import {exploreCredit} from './atlas.js?v=28';
 import {boroughTool,onMilestone} from './borough.js?v=27';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=27';
@@ -14,9 +14,9 @@ import {forecast} from './weather.js';
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=30';
+import {roster,members} from './guild.js?v=32';
 import {projects} from './projects.js';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=19';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=32';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
@@ -52,7 +52,7 @@ export function packBoard(b){
 function resume(r,finished=false){
   if(!r||r.version!==1||!kinds.includes(r.kind)||!r.kit||!Number.isInteger(r.seed)||
     !Array.isArray(r.orders)||r.orders.length>21)return null;
-  const run=createRun(r.seed,r.kind,r.kit);
+  const run=createRun(r.seed,r.kind,r.kit,true);
   if(!validRun(run))return null;
   for(const id of r.orders)if(typeof id!=='string'||!act(run,id))return null;
   return run.done===finished?run:null;
@@ -98,12 +98,12 @@ export function readBoard(x={}){
     [...new Set(x.seenActivities.filter(key=>typeof key==='string'&&/^[a-z][a-z0-9-]{0,63}$/i.test(key)))].slice(-160):[];
   b.review=readReview(x.review);
   b.firstRun={};
-  for(const age of [1,2]){
+  for(const age of [1,2,3]){
     const first=readParty(x.firstRun?.[age]);
     if(first)b.firstRun[age]=first;
   }
   b.best={};
-  for(const age of [1,2])for(const k of kinds){
+  for(const age of [1,2,3])for(const k of kinds){
     const key=age+'-'+k,n=int(x.best?.[key],7);
     if(n)b.best[key]=n;
   }
@@ -196,7 +196,7 @@ export function prepareBoard(s,now=Date.now(),rebase=false){
   }
   return runRoutine(s,now)||changed;
 }
-export const charted=(s,k)=>[1,2].some(n=>s.board.best[n+'-'+k]>=4);
+export const charted=(s,k)=>[1,2,3].some(n=>s.board.best[n+'-'+k]>=4);
 export const mapped=(s,k)=>s.landing&&charted(s,k);
 export function routeBenefit(s,k){
   const help={
@@ -358,6 +358,8 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const place=localSource(s,k);
   const trained=team?.specialty||hero?.skill||null,bonus=improved(b,k),field=gear.standard===work[k][2];
   const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
+  kit.combat=trailAge(s);
+  if(kit.age===2)kit.duty=kit.combat;
   if(s.research?.active==='optics')kit.optics=true;
   if(team?.guide)kit.guide=team.guide;
   if(tool&&!b.tool)kit.loan=true;
@@ -417,8 +419,9 @@ function settle(s,task,count,found,now){
   const receipts=credit(s,k,now);
   const result=[nameOf(h)+' · '+delivery+receipts];
   if(task.kit){
-    b.firstRun[task.kit.age]??={kind:k,hero:h,members:party(s,h)};
-    const key=task.kit.age+'-'+k;
+    const age=task.kit.combat||task.kit.age;
+    b.firstRun[age]??={kind:k,hero:h,members:party(s,h)};
+    const key=age+'-'+k;
     // Follow-up sites guarantee a prize. Only a clue actually sought on
     // the trail counts as a find for the personal record.
     const score=task.load*2+Number(task.find);

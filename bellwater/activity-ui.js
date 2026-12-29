@@ -1,11 +1,12 @@
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=31';
-import {activityTargets} from './activity-credit.js?v=31';
-import {markSeen} from './activities.js?v=31';
-import {pinControl} from './upgrades-ui.js?v=31';
-import {nameOf} from './board.js?v=31';
-import {isCrew,seats,person} from './company.js?v=30';
+import {ageNames,currentAge} from './guild-library.js?v=32';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=32';
+import {activityTargets} from './activity-credit.js?v=32';
+import {markSeen} from './activities.js?v=32';
+import {pinControl} from './upgrades-ui.js?v=32';
+import {nameOf} from './board.js?v=32';
+import {isCrew,seats,person} from './company.js?v=32';
 
-const initial=()=>({area:'all',kind:'all',multi:false,pinned:false,party:''});
+const initial=()=>({area:'all',age:'all',kind:'all',multi:false,pinned:false,party:''});
 const descriptions={
   new:'Review a card to move it to Ready. Pinning keeps it new.',
   resume:'Saved work you can continue.',
@@ -44,7 +45,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
   }
   function card(s,a,compact=false,pick=''){
     const label=a.id==='site'?'Marked site':areas[!compact&&a.areas.includes(filter.area)?filter.area:a.areas[0]];
-    const meta=[label,compact?kinds[a.kind]:'',pick].filter(Boolean).join(' · ');
+    const meta=[a.age?ageNames[a.age]:'',label,compact?kinds[a.kind]:'',pick].filter(Boolean).join(' · ');
     const pin=pinControl({id:a.key,name:a.title},a.pinned,esc,'activity');
     const targets=a.party||a.targets.length>1||a.targets.some(t=>s.board.goals.includes(t.key))||a.id.startsWith('ask-')||a.id==='resume'||a.id==='return'?a.targets:[];
     const leader=a.party?'<span class="tripParty">'+esc(nameOf(a.party))+'</span>':'';
@@ -70,7 +71,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
         '<span class="goalMeta">'+(a.kind==='finished'?'✓ Finished':'No longer on the board')+'</span><b>'+esc(a.title)+'</b></div>'+
         pinControl({id:a.key,name:a.title},true,esc,'activity')+'</div>').join('')+'</details>';
   }
-  function filterBar(rows,base){
+  function filterBar(s,rows,base){
     const controls={all:'All',...kinds};
     const tally=patch=>selectActivities(rows,{...filter,...patch}).length;
     const button=(value,title,on)=>'<button data-do="activity-'+value+'" aria-pressed="'+on+'">'+title+'</button>';
@@ -78,7 +79,10 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     const options=Object.entries(areas).map(([area,label])=>
       '<option value="'+area+'"'+(area===filter.area?' selected':'')+'>'+esc(label)+' ('+
       selectActivities(area==='training'?rows:base,{...filter,area}).length+')</option>');
-    const facets='<div class="activityTools"><select id="activityArea" aria-label="Activity area">'+options.join('')+'</select>'+
+    const ages=['all',...Array.from({length:currentAge(s)},(_,i)=>String(currentAge(s)-i)),'0'];
+    const periods=currentAge(s)>1?'<select id="activityAge" aria-label="Activity age">'+ages.map(age=>
+      '<option value="'+age+'"'+(filter.age===age?' selected':'')+'>'+(age==='all'?'All ages':ageNames[age])+' ('+tally({age})+')</option>').join('')+'</select>':'';
+    const facets='<div class="activityTools"><select id="activityArea" aria-label="Activity area">'+options.join('')+'</select>'+periods+
       button('multi','2+ goals · '+tally({multi:true}),filter.multi)+
       button('pinned','Pinned · '+tally({pinned:true}),filter.pinned)+'</div>';
     return facets+'<div class="bwTimes bwFilters" role="group" aria-label="Activity status">'+tabs.join('')+'</div>';
@@ -88,21 +92,32 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     const {rows,preferred}=prepare(s,drills?filter.party:'');
     filter.party=preferred;
     visible=selectActivities(rows,filter);
-    const limit=filter.multi||filter.pinned||filter.area!=='all';
+    const limit=filter.age!=='all'||filter.multi||filter.pinned||filter.area!=='all';
     const clear=limit||filter.kind!=='all'?'<button data-do="activity-clear">Clear filters</button>':'';
-    const info='<div class="activityInfo" aria-live="polite"><b>'+visible.length+' of '+rows.length+' optional activities</b>'+clear+'</div>';
+    const info='<div class="activityInfo" aria-live="polite"><b>'+visible.length+' of '+rows.length+' optional activities</b>'+clear+'<button data-do="archive">Replay archive →</button></div>';
     const panels=Object.entries(kinds).map(([kind,title])=>{
       const group=visible.filter(a=>a.kind===kind);
       if(!group.length)return '';
       const seen=kind==='new'?'<button class="bwSeen" data-do="mark-seen">'+
-        (limit?'Mark '+group.length+' seen':'Mark all new as seen')+'</button>':'';
-      return '<section class="bwGroup" data-kind="'+kind+'"><div class="activitySection">'+tag(title+' · '+group.length)+seen+
-        '</div>'+(drills?'':small(descriptions[kind]))+'<div class="bwCards">'+group.map(a=>card(s,a)).join('')+'</div></section>';
+        (limit?'Mark '+group.length+' seen':'Mark all '+group.length+' new as seen')+'</button>':'';
+      const cards=items=>'<div class="bwCards">'+items.map(a=>card(s,a)).join('')+'</div>';
+      const groups=filter.age!=='all'||currentAge(s)===1?cards(group):[currentAge(s),0,2,1].filter((n,i,all)=>all.indexOf(n)===i).map(n=>{
+        const items=group.filter(a=>a.age===n);
+        if(!items.length)return '';
+        const label=ageNames[n]+' · '+items.length;
+        if(!limit&&filter.kind==='all'&&kind!=='resume'&&n&&n<currentAge(s)&&!items.some(a=>a.pinned||a.key.startsWith('replay-')))
+          return '<details class="pastJobs"><summary>'+label+' · Earlier work</summary>'+cards(items)+'</details>';
+        return '<h3 class="jobBand">'+label+'</h3>'+cards(items);
+      }).join('');
+      const contents=(drills?'':small(descriptions[kind]))+groups;
+      if(kind==='repeat'&&!limit&&filter.kind==='all'&&!group.some(a=>a.pinned||a.key.startsWith('replay-')))
+        return '<details class="bwGroup pastJobs" data-kind="repeat"><summary>Repeat · '+group.length+' · Free play & practice</summary>'+contents+'</details>';
+      return '<section class="bwGroup" data-kind="'+kind+'"><div class="activitySection">'+tag(title+' · '+group.length)+seen+'</div>'+contents+'</section>';
     }).join('');
     const help=drills&&!filter.multi&&!filter.pinned&&filter.kind==='all'?
-      'No new training here. Finish open trips, check the crew’s seats or choose another party.':'No activities match these filters.';
+      'No new training here. Finish open trips, check the crew’s seats or choose another party.':filter.age!=='all'&&filter.age!=='0'?'No matching work. Look in Replay archive for completed outings.':'No activities match these filters.';
     const allParties=preferred?activityPlan(s,training(s)).rows:rows;
-    return directoryHeading(s)+filterBar(rows,allParties)+partyPicker(s)+info+
+    return directoryHeading(s)+filterBar(s,rows,allParties)+partyPicker(s)+info+
       (drills?small('Finish a job to train the people listed. Pin it to remember the party.'):
         filter.multi?small('Only the first activity to finish a shared goal earns that credit.'):'')+
       (panels||para(filter.pinned?'No active pins match. Use Pin to report on an activity.':help))+
@@ -117,6 +132,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
   }
   function select(id){
     if(id==='activities'||id==='activity-clear')filter=initial();
+    else if(id==='view-guild')filter={...initial(),area:'guild'};
     else if(id==='view-training')filter={...initial(),area:'training'};
     else if(id==='view-pins')filter={...initial(),pinned:true};
     else if(id==='view-multi')filter={...initial(),multi:true};
@@ -128,7 +144,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     return 'activities';
   }
   function bind(body,refresh){
-    for(const [key,id] of [['area','#activityArea'],['party','#trainingParty']]){
+    for(const [key,id] of [['age','#activityAge'],['area','#activityArea'],['party','#trainingParty']]){
       const selector=body.querySelector(id);
       if(selector)selector.onchange=()=>{
         filter[key]=selector.value;

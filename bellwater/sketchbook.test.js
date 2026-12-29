@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {versions,returnPage} from './sketch-paths.js';
 import {drawing,shelf} from './sketchbook.js';
 import {plates,drawPlate} from './ridge-sketches.js';
 import {pages,pageIndex,placeStatus,readAlmanac,observe,refresh,explainVisits,selectStudy} from './almanac.js';
@@ -211,4 +212,32 @@ test('Six full regional plates and matching thumbnail compositions render at sep
     prints.add(JSON.stringify(thumb.marks));
   }
   assert.equal(prints.size,6);
+});
+
+
+test('Six subjects grow with signed reports even if the original is collected later. Versions never earn extra pages',()=>{
+  const s={car:'people',age:{results:{}},almanac:readAlmanac({album:[]})};
+  const subjects=[0,1,2,3,9,11],notes=new Set();
+  for(const [i,id] of subjects.entries()){
+    const [key]=plates[i];
+    s.age.results[key]={summary:'Signed'};
+    assert.equal(returnPage(s,key),'');
+    assert.equal(drawing(s,id,3),null);
+    s.almanac.album.push(id);
+    assert.deepEqual(versions(s,id).ages,id<4?[1,2,3]:[2,3]);
+    assert.ok(returnPage(s,key).includes(String(id+1).padStart(2,'0')));
+    const original=drawing(s,id),regional=drawing(s,id,3);
+    assert.ok(regional.regional&&regional.alt!==original.alt&&regional.note!==original.note);
+    notes.add(regional.note);
+    assert.equal(shelf(s).flatMap(g=>g.owned).length,2*(i+1));
+    const copy=structuredClone(s);
+    delete copy.age.results[key];
+    assert.match(versions(copy,id).tip,/Age III/);
+    assert.equal(drawing(copy,id,3).regional,undefined);
+  }
+  assert.equal(notes.size,6);
+  s.almanac.album=originals;
+  assert.deepEqual(originals.filter(id=>drawing(s,id).compare),subjects);
+  assert.equal(s.almanac.days,0);
+  assert.equal(shelf(s).flatMap(g=>g.owned).length,22);
 });

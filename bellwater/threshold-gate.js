@@ -1,5 +1,5 @@
 import {button as B,mark,promise,paper,episode,shortest} from './threshold-common.js?v=31';
-import {gateArt,mapArt,soundArt} from './threshold-art.js?v=31';
+import {gateArt,mapArt,soundArt} from './threshold-art.js?v=32';
 import {outfit} from './equipment.js';
 
 const names=['Drum','Bell','Cup'];

@@ -1,6 +1,6 @@
 import {brushes,ink,gold,ivory,mint,wood,timber,shadow,sea} from './craft-art.js';
-import {gallery} from './threshold-art.js?v=31';
-import {drums,passengers,figures,grid,anchors,weather} from './threshold-service.js?v=31';
+import {gallery} from './threshold-art.js?v=32';
+import {drums,passengers,figures,grid,anchors,weather} from './threshold-service.js?v=32';
 const {sin,cos}=Math;
 const storm='#fda389';
 

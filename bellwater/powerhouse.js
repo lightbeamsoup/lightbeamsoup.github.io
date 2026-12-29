@@ -2,11 +2,11 @@ import {music,chime} from './music.js?v=30';
 import {fightMusic} from './score.js?v=30';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
-import {fieldKit,effect,kitText} from './guild.js?v=30';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=31';
-import {makeHall} from './clash.js?v=30';
+import {fieldKit,effect,kitText} from './guild.js?v=32';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=32';
+import {makeHall} from './clash.js?v=32';
 import {portrait,paintRelic} from './relics.js';
-import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=30';
+import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=32';
 
 const $=id=>document.getElementById(id);
 const townAtStart=loadTown(),mission=townAtStart.tunnel,kit=fieldKit(townAtStart);
@@ -287,5 +287,10 @@ combatControls({fighting:()=>mode==='fight',paused:()=>paused,pause,handoff,orde
 prepareKit();
 prepareBattle();
 load();
+if(new URLSearchParams(location.search).get('play')==='again'){
+  // Preserve a paused wave and the previous report until a new fight starts.
+  if(townAtStart.power&&mode==='report'){s=begin(s.gear,newSeed(),kit);mode='kit';orders=[];beforeCaptain=null}
+  history.replaceState(null,'',location.pathname);
+}
 show();
 requestAnimationFrame(frame);

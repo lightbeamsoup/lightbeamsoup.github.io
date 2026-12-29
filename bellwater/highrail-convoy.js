@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js?v=30';
+export {convoyPaint as paint} from './highrail-battle.js?v=32';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -21,7 +21,7 @@ const bouts=[
 ];
 export function initial(ctx){
   const k=equipment(ctx);
-  return {phase:'brief',legacy:ctx.convoyRules!==2,watchReview:!!ctx.watchReview,leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
+  return {phase:'brief',braced:!!(ctx.braced&&ctx.convoyRules===2),legacy:ctx.convoyRules!==2,watchReview:!!ctx.watchReview,leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
     name:k.discoveries.includes(2)?2:0,turns:0,crew:[],foes:[],hull:[],steam:0,
     max:12+k.guards*2+2*Number(k.road==='gallery')+2*Number(k.ward)+Number(k.lining)+Number(k.engineer==='insulate'),line:''};
 }
@@ -32,6 +32,7 @@ function startingSteam(s,k){
 }
 function start(s,k){
   const d=bouts[s.leg];
+  s.counter=false;
   s.lastCrank=-1;s.lastSweep=-1;
   s.hull=Array(3).fill(s.max+s.safety*3);
   s.guard=[0,0,0];s.stun=[false,false,false];s.mark=[0,0,0];
@@ -70,6 +71,19 @@ export function incoming(s,ahead=0){
   if(wind)harm[wind.victim]+=wind.power;
   return harm;
 }
+// The marked lane is fixed for the turn. Clearing it never transfers its
+// brace to another foe. A direct hook can still interrupt a braced blow.
+export function braced(s,i){
+  return !!(s.braced&&s.leg&&i===(s.leg+s.round-2)%3&&s.foes[i]&&!s.mark[i]&&!s.stun[i]);
+}
+const bracedLane=s=>s.foes.findIndex((_,i)=>braced(s,i));
+const braceHelp='From Mirror Tarn, one lane braces each turn. A braced foe resists Sweep. Hook it directly, block its car, or use Pip’s Mark before a Sweep. The first direct Hook on a braced foe per leg earns 1 steam if there’s space.';
+function braceCall(s){
+  const i=bracedLane(s);
+  if(i<0)return '';
+  const locked=s.leg===3&&i===1&&!open(s);
+  return 'Lane '+(i+1)+' resists Sweep. '+(locked?'Hallow is clamped. Use Wall or Screen.':'Mark first or Hook directly'+(!s.counter&&s.steam<8?' for +1 steam.':'.'));
+}
 export const forecastTurns=k=>1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch');
 // Old files replay the exact orders that were possible on their first trip.
 function cooling(s,id){
@@ -93,7 +107,7 @@ export function skillbook(s,k){
     [
       ['pull','Throw the hook',pull+' to one · Stop its attack',0,'foe',pull],
       ['wall','River wall','Block '+wall+' · 2 on other cars',0,'car',wall],
-      ['sweep','Sweep the deck',k.hook?'Stop all foes · Costs 2 steam':'Stop 2 foes · Costs 2 steam',2,'all',k.hook?3:2]
+      ['sweep','Sweep the deck',k.hook?'Sweep up to 3 · Costs 2 steam':'Sweep up to 2 · Costs 2 steam',2,'all',k.hook?3:2]
     ],
     [
       ['crank','Crank',s.leg===2?'Lift +'+crank+' · Steam +2':hot?'Steam +3 · Cooling':'Steam +3 · 2 to all foes',0,'all',s.leg===2?crank:hot?0:2],
@@ -111,7 +125,7 @@ export function skillbook(s,k){
 const windHint='Crosswind · A gust hits one car each turn, rotating from rear to cabin to engine. It strikes for 3, or 5 every third turn. Wall and Screen block wind. Sweep and Hook stop enemies only. End the leg before the blow to escape it. Safety struts still work.';
 function notes(s,k){
   const gear=[
-    s.crosswind?windHint:'',
+    s.crosswind?windHint:'',s.braced?braceHelp:'',
     k.mage==='arc'?'Stormcaller adds 1 to Arc.':k.mage==='mend'?'Lifebinder adds 1 to Mend.':'',
     k.pilot==='guard'?'River wall training adds 1 block.':k.pilot==='hook'?'Line master adds 1 to Hook.':'',
     k.engineer==='start'?'Quick fit adds 1 to repairs.':k.engineer==='insulate'?'Insulation adds 1 hull per car.':'',
@@ -178,7 +192,7 @@ function battleView(s,k,common){
     const title=s.leg===3&&s.name===2&&open(s)?'Pip can call Hallow':'Defend the train';
     const busy=i=>s.crew.includes(i)||resting(s,i);
     const roles=['Magic',cooling(s,'sweep')?'Sweep rests':'Hook',cooling(s,'crank')?'Crank rests':'Drive',s.leg===3?'Name':'Mark'];
-    const warning=s.leg===3&&open(s)?'Trial bonus · Call Hallow for +1 sight. Disable the core for +1 safety stop.':s.line;
+    const warning=s.leg===3&&open(s)?'Trial bonus · Call Hallow for +1 sight. Disable the core for +1 safety stop.':braceCall(s)||s.line;
     return {...base,title,quote:warning,actions:heroes.map((who,i)=>b('hero-'+i,who+(s.crew.includes(i)?' ✓':' · '+roles[i]),'',false,busy(i))),
       spots:heroes.flatMap((name,i)=>busy(i)?[]:[spot('hero-'+i,name,51+94*i,154,88,49)])};
   }
@@ -189,7 +203,7 @@ function battleView(s,k,common){
         return b(id,name+' · Clear','',false,true);
       }
       const disabled=cost>s.steam||id==='patch'&&!s.parts||id==='call'&&!open(s);
-      const total=Math.min(s.foes.filter(Boolean).length,book[1][2][5]);
+      const total=Math.min(s.foes.filter((hp,i)=>hp&&!s.stun[i]&&!braced(s,i)).length,book[1][2][5]);
       const steam=steamGain(s,s.leg===2?2:3);
       const brief={arc:'Arc · '+book[0][0][5]+' hit / 1 steam',storm:'Gale · '+book[0][1][5]+' all / 3 steam',mend:'Mend · +'+book[0][2][5]+' hull / +'+steamGain(s,1)+' steam',
         pull:'Hook · '+book[1][0][5]+' hit + stop',wall:'Wall · Block '+book[1][1][5]+' + 2 sides',sweep:'Sweep · Stop '+total+' / 2 steam',
@@ -199,11 +213,12 @@ function battleView(s,k,common){
         learn:k.lantern||k.seal?'Read both halves':'Read the name · '+s.name+'/2',call:open(s)?'Call Hallow':'Call · Free both clamps'};
       if(disables(s,id,power))brief[id]=name+' · Disables Hallow';
       if(id==='patch'&&s.parts&&s.hull.every(n=>n===s.max+s.safety*3))brief[id]='Patch · Hull already full';
+      if(id==='sweep'&&!total&&s.braced)return b(id,'Sweep · Braced','',false,true);
       return b(id,brief[id]||name,book[hero].length===3?'':detail,id==='call'&&open(s),disabled);
     });
     return {...base,title:label+'’s order',actions:[...actions,b('cancel','Other heroes')],
-      quote:[k.reed?'The Dawn Reed crackles. +2 to Arc and +1 to Gale.':'A Gale hits every foe. Mend makes a little steam while healing a damaged car.',
-        !s.legacy?(k.hook?'Tidehook sweeps all 3.':'Sweep stops the 2 hardest hits.')+' Sweep rests one turn. Hook stops one target for free.':
+      quote:braceCall(s)||[k.reed?'The Dawn Reed crackles. +2 to Arc and +1 to Gale.':'A Gale hits every foe. Mend makes a little steam while healing a damaged car.',
+        !s.legacy?(k.hook?'Tidehook sweeps up to 3.':'Sweep stops up to 2 blows.')+' Sweep rests one turn. Hook stops one target for free.':
         k.hook?'The Tidehook lets Orin sweep all three foes.':'Hook stops the target’s attack this turn. Wall protects one car and its neighbors.',
         !s.legacy?'Crank rests one turn. '+(s.leg===2?'The lift also rises 1 per turn.':'Mend can make steam while the drive cools.')+' A spare repairs all cars.':
         s.leg===2?'Tess can crank the lift every turn. A spare restores all three cars.':
@@ -226,7 +241,7 @@ function battleView(s,k,common){
     actions.push(b(id,choice,'',false,protectedCore));
     if(!protectedCore)spots.push(spot(id,choice,64+128*j,enemy?44:109,110,enemy?76:45));
   }
-  return {...base,title:name+' · '+label,body:detail+'. Choose '+(enemy?'a threat.':'a car.')+incomingWind,actions:[...actions,b('cancel','Other heroes')],spots};
+  return {...base,title:name+' · '+label,quote:braceCall(s)||s.line,body:detail+'. Choose '+(enemy?'a threat.':'a car.')+incomingWind,actions:[...actions,b('cancel','Other heroes')],spots};
 }
 export function view(s,ctx){
   const k=equipment(ctx);
@@ -238,7 +253,7 @@ export function view(s,ctx){
     actions:[next('cancel','Keep fighting','Choose another order.'),b('disable','Disable Hallow','Take the brakes · Close rescue')]};
   if(s.phase==='wind')return {...common,title:'A crosswind rises',
     body:'Harder escort · Gusts rotate between cars. Block 3 with Wall or Screen, 5 every third turn.',
-    quote:ctx.results?.convoy?'Practice keeps your first report. You can still take shelter after a setback.':'Finish all four legs in wind for a free High Station brake inspection. Other routes stay open.',
+    quote:ctx.results?.convoy?'Finish in wind for an archive star. Practice keeps your first report and inspection rights.':'Finish all four legs in wind for a free High Station brake inspection. Other routes stay open.',
     hint:windHint+'\n\nFirst trip only · A crosswind report can help at High Station. The same trial rewards and both outcomes stay open either way. Practice preserves the original.',
     actions:[next('crosswind','Ride the crosswind','All four legs · Same trial rewards'),b('return','Back to the regular escort')]};
   if(s.phase==='brief'){
@@ -246,7 +261,7 @@ export function view(s,ctx){
     const advice=[found.includes(0)?'The cub recognizes Orin. One hound stands aside.':d.story,
       found.includes(1)?'The lens finds a crack in every wisp. Each has 3 less health.':d.story,d.story,
       s.name===2?'HALLOW. Pip holds the name from Nia’s atlas. Free the clamps and he can call the watcher.':d.story][s.leg];
-    return {...common,title:d.title,body:s.leg===3?watchword(s):d.goal,quote:advice,hint:notes(s,k),
+    return {...common,title:d.title,body:s.leg===3?watchword(s):d.goal,quote:s.braced&&s.leg===1?'One lane braces against Sweep. Hook it for +1 steam once per leg or Mark it first.':advice,hint:notes(s,k),
       actions:[next('begin','Take the roof','Two hero orders per turn.'),b('review','Check the train','Inspect crew bonuses and supplies.'),
         ...(!s.leg&&!s.legacy?[b('weather','Preview crosswind','Optional · Harder route')]:[])]};
   }
@@ -305,11 +320,13 @@ function order(s,k,j){
   switch(id){
     case 'arc':case 'slam':hit(s,j,power);break;
     case 'mend':s.hull[j]=Math.min(cap,s.hull[j]+power);s.steam++;break;
-    case 'pull':hit(s,j,power);s.stun[j]=true;break;
+    case 'pull':
+      if(braced(s,j)&&!s.counter&&s.steam<8){s.steam++;s.counter=true}
+      hit(s,j,power);s.stun[j]=true;break;
     case 'wall':s.guard=s.guard.map((n,i)=>n+(i===j?power:2));break;
     case 'sweep':
       s.lastSweep=s.round;
-      s.foes.map((n,i)=>[i,forecast(s,i).power]).sort((a,b)=>b[1]-a[1]).slice(0,power).forEach(([i])=>s.stun[i]=true);break;
+      s.foes.map((n,i)=>[i,forecast(s,i).power]).filter(([i])=>!braced(s,i)).sort((a,b)=>b[1]-a[1]).slice(0,power).forEach(([i])=>s.stun[i]=true);break;
     case 'storm':s.foes.forEach((n,i)=>hit(s,i,power));break;
     case 'crank':
       s.lastCrank=s.round;

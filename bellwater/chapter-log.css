@@ -22,3 +22,13 @@
   #pages .chapterStatus {grid-column:1;grid-row:auto}
   #pages .sheetRow .chapterStatus {grid-row:1}
 }
+#pages .archiveLink {background:#f1e7cb;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#pages .archiveGroup,#journal .journalPast {border:1px solid #cebe99;background:#fffaf0;border-radius:9px;padding:0 10px;margin-block:9px}
+#pages .archiveGroup>summary,#journal .journalPast>summary {padding:13px 0;cursor:pointer;color:#184f45;font:650 15px/1.3 system-ui}
+#pages .archiveGroup[open],#journal .journalPast[open] {padding-bottom:8px}
+#pages .archiveGroup .sheetRow span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pages .archiveGroup .sheetRow {grid-template-columns:minmax(0,1fr) minmax(25%,auto)}
+#pages .archiveGroup .chapterStatus {color:#6c451b}
+@media (max-width:460px){
+  #pages .archiveGroup .sheetRow {grid-template-columns:1fr}
+}

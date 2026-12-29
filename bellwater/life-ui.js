@@ -1,13 +1,13 @@
-import {regionalGuide} from './activities.js?v=31';
-import {readShipping} from './council.js?v=31';
-import {heatChange} from './search-help.js?v=30';
+import {regionalGuide} from './activities.js?v=32';
+import {readShipping} from './council.js?v=32';
+import {heatChange} from './search-help.js?v=32';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=27';
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {policyPreview,agreementPreview} from './forecast.js?v=31';
+import {policyPreview,agreementPreview} from './forecast.js?v=32';
 import {festivalAction} from './almanac.js?v=31';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -17,13 +17,13 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     esc(familyCaptions[id])+'"></canvas>';
   const weather=s=>skies[light().weather||forecast(s)];
   function life(s){
-    const family=familyView(s);
+    const family=familyView(s),remaining=family.scenes.filter(c=>!c.selected);
     const council=councils(s).find(c=>!s.life[c.id]),port=offers(s).find(c=>!s.life[c.key]);
     return cols(heading('Life in Bellwater',s.life.home?'A place called home':'Along the river')+
       landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
       (s.ending?btn('festival',festivalAction(s),'The first bell opened the lantern festival on the quay.','glow'):small('The first bell will bring the lantern festival.')),
       btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
-      btn('family','Family & mentors',family.scene?.title||family.headline,'prime')+
+      btn('family','Family & mentors',remaining.length?remaining.length+' open · '+remaining[0].title:family.scene?'✓ All current memories recorded':family.headline,remaining.length?'prime':'')+
       btn('works','Stores & automation',rateSummary(s))+
       btn('council','Homes & council',council?.name||neighbors(s).length+' voices on the waterfront')+
       btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
@@ -48,7 +48,10 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
   function family(s){
     const f=familyView(s,focus);
     const {scene}=f;
-    const memories=f.scenes.map(c=>btn('scene-'+c.id,(c.selected?'✓ ':'')+c.title,'',c===scene?'glow':'')).join('');
+    const memory=c=>btn('scene-'+c.id,(c.selected?'✓ ':'')+c.title,['lesson','atlas'].includes(c.id)?'Age II':'Age I',c===scene?'glow':'');
+    const past=f.scenes.filter(c=>c.selected);
+    const memories=f.scenes.filter(c=>!c.selected).map(memory).join('')+
+      (past.length?'<details><summary>Recorded memories · '+past.length+'</summary>'+past.map(memory).join('')+'</details>':'');
     return cols(heading('Family & mentors',f.headline)+picture(scene?.id||'mill')+para(f.intro)+
       '<details><summary>Shared memories</summary>'+f.bonds.map(b=>tag(b.name)+para(b.detail)).join('')+
       (f.legacy?tag('Lessons passed on')+small(f.legacy):'')+'</details>',

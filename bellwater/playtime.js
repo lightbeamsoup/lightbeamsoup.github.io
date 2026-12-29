@@ -1,3 +1,4 @@
+import {currentAge} from './campaign-age.js?v=32';
 // Small per-town counters. Never record gestures, timestamps, or a list of
 // sessions. The private save already has a place to store the totals.
 export const sources={shifts:'Automated shifts',trail:'Led outings',guild:'Guild deliveries',trade:'Town trade',story:'Story & projects'};
@@ -27,7 +28,7 @@ function band(s){
   return id.startsWith('cCouncil')?'council':id.startsWith('cBrass')?'brass':
     id.startsWith('cHearth')?'hearth':id.startsWith('cRidge')?'trails':'main';
 }
-const age=s=>s.age?.results?.cPostbag||s.age?.files?.cPostbag?'ridge':s.car?'rail':'river';
+const age=s=>['','river','rail','ridge'][currentAge(s)];
 const stock=s=>[s.flour,s.timber,s.ore];
 const marks=new WeakMap();
 const outcomes=s=>Object.keys(s.age.results).length-Number(!!s.age.results.cRidgeRamble);
@@ -66,7 +67,7 @@ export function takeStock(s,category='story'){
 }
 export function fieldStats(s,order,mode,stored,found){
   if(!order||!s.stats||s.stats.paused)return;
-  const which=order.kit?.age===1?'river':order.kit?.age===2&&age(s)!=='ridge'?'rail':age(s);
+  const which=order.kit?.combat===3?'ridge':order.kit?.age===1?'river':order.kit?.age===2?'rail':age(s);
   const a=s.stats[which],h=order.hero;
   if(leaders.includes(h))a.leads[h]=sum(a.leads[h]||0,1);
   tally(s,mode,1,which);
