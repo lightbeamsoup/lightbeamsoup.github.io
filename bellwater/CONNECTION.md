@@ -18,6 +18,8 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 **Design focus · Expeditions** · [Answer the far bank](#the-reply-from-the-far-bank) · [Try the same storm twice](#the-captains-trial) · [Bring the decision home](#after-the-head-count). A second, independent trial lets you lead the search and command either post. It uses a sample guild and leaves campaign saves alone.
 
+**Design focus · People** · [Teach from the rescue](#what-jo-remembers) · [Try the first independent shift](#the-train-with-mara-on-it) · [Follow the families home](#the-name-below-the-line) · [Find a job for a founder](#why-bring-mara). These are proposed scenes and rules. The two trials do not share a roster or remember a player’s decisions between sessions.
+
 ## 1. The regional world
 
 ### A valley with four ways to read a bell
@@ -326,18 +328,121 @@ Record the lift separately. Reversal preserves immediate access. Stalling the gu
 
 ## 4. Guild chapters and families
 
-**One chapter by invitation** · Reedbank offers a standing invitation. A demonstrated service can also earn a place at Ironfall’s works or a Larkspur school. Choose one host. Reedbank specializes in transfers, Ironfall in inspections, Larkspur in rerouting lessons and mail. Every location can serve both high towns. The others remain partner stops. A host keeps its own laws, buildings, residents and stores.
+### The empty seat
 
-**Teach, observe, step away** · Appoint a willing captain and a deputy. Pick one priority, an equipment default and a spending ceiling. Demonstrate a real job, supervise a change, then send the original mentor elsewhere. To qualify, the chapter must have served both partners and must handle one familiar disruption on its own. See the captain’s reasoning in a signed report. If a step fails, link directly to the missing practice or cover. Provide a trained local stand-in if the favorite mentor is busy.
+> Mara puts her bag under the bench at Reedbank. Jo picks it up and carries it onto the train.
+>
+> “The relay’s slipping,” Mara says.
+>
+> “I know. I signed for it.” Jo pushes the bag into the rack. “You’re in the window seat.”
 
-| Person | A moment to play | Work someone else can take over |
+**The promise of A Guild Beyond Home** · In Rediscovery the wheel kept turning when Mara let go. In Connection she can ride a train through a disruption that once would have called her back. Let the player see both ends of that journey. Keep the moment when the apprentice signs in her own hand.
+
+### What Jo remembers
+
+At the end of *The Voices Between*, sign the head count and the keeper’s future first. A quiet **Teach from this rescue** action stays on the first report. The chapter opens in the next project. Someone who joins later can work from the record without suddenly appearing in the original party.
+
+**Example from the captain’s trial** · Suppose you authorized Iven’s call on turn four. Two people were safe. The relay had one integrity and one lamp. Cross and Signal alone would have lost the post. With Iven the third lamp silenced the echo, the stair opened and two people crossed together. All six got home on turn five. Both captains issued the orders. The call was yours.
+
+Jo sets two brass washers beside the drawing of the drum. “You borrowed a voice when we had one lamp left. Do I send for Iven the next time?”
+
+Offer two answers and **Leave it in the book**. Preview one changed decision before accepting. The questions depend on the trip. No secret personality score and no automatic change to orders.
+
+| Your answer | What the captain tries next time | Where the captain waits |
 |---|---|---|
-| Mara and Nia | Add a strip of cloth to the atlas. Read the ridge or count the boats home according to Nia’s lesson. | An apprentice marks a proven refuge. Mara is free to go beyond it. |
-| Tess, Fen and Jo | Jo uses the saved hinges or repair book to teach a pupil. Her earlier lesson shapes a role swap or an emergency stop. | The pupil handles a known fault. Jo can inspect a new one or stay at the hot bench with cover arranged. |
-| Orin and Pip | Exchange a pupil’s question and the first reply faster than the train. | Teachers and couriers run known stops without borrowing a founder. |
-| Vela and the night crew | Vela opens the hut without a keeper. Fen or Ivo leaves instructions for the works. | The chapter can shelter a delayed party without abandoning the home shift. |
+| “Show me when one answer gets them across.” | Compare an available call with the same orders unassisted. Flag the first point where the call opens the stair and prevents a retreat. Show who benefits and which invitation would be spent. | Ask for the call. With no reply, show a safe local option or hold at the siding. |
+| “Look back two turns. Could we have kept the line ourselves?” | Revisit the reversal. In the same storm, Mend with Reverse leaves four relay integrity. Cross with Reverse leaves two. Try the repair first when the post would be exposed. One person waits an extra turn. | If the crew lacks that protection, choose another legal response or ask. No borrowing Mara or her equipment. |
+| “Leave it in the book.” | Keep Rescue or Protect as set. Revisit the decision later or teach from an ordinary job. | No new permission or penalty. |
 
-One person can hold one active assignment. Keep Riverhands and High Line. Group ordinary chapter hands under the captain, with one roster, four pinned favorites and exceptions on the existing report. Try **25–35 total members** only if the chapter reduces taps with twelve. No hiring quota. Preserve voluntary, reversible handoffs. Nia remains a child, a mapmaker and a storyteller. No combat slot, forced retirement, births on timers or required time jump. Every family scene has a local equivalent for a town without that memory.
+**Other rescues lead to other questions.** If you brought the porter back, Pip can ask a returning witness before committing a signal. A stranger must supply their own evidence. Calling Eira by name never becomes a universal command. If you cut the lift, show the walk home and ask which return to prove while the cable is repaired. A captain can plan for a lost lift, never sever one. If Protect brought everyone through unaided, ask which turn bought time. A retreat can be reviewed and retried. Nobody graduates on a failed crossing.
+
+**Keep the history honest** · Re-evaluate the relevant pair with the same forecast, equipment and available actions. Attribute each side to the person, a suggestion they accepted or a captain. A player can endorse a delegated solution. For an alternative they never used, label it **Try in rehearsal** and demonstrate it before teaching it. Display the first outcome beside the rehearsal. Keep the first report intact. Coaches can correct or shelve a lesson for future work at any time.
+
+#### A check against the rescue rules
+
+Run `node design/check-chapter.mjs` from the Bellwater folder. This is a design check on the original four heroes using the trial’s combat rules. Jo is learning to direct a team. She has no copy of Mara’s spell. On a local shift she needs a real fitter and a proven way to brace that relay.
+
+**Provisional rule** · Start with Rescue. When Cross with Reverse would leave a live echo and fewer than four relay integrity, compare Mend with Reverse if available. Substitute it only if it safely leaves at least four. Check this at reversal alone. The captain sees the current forecast. Four is a tuning value, not another bar for the player to maintain.
+
+| Same problem | Decision at the drum | Outcome without a player call |
+|---|---|---|
+| Trial kit · usual Rescue | Move a second traveler, leaving two integrity. | Pause before turn four. The player can still authorize Iven and finish in five. |
+| Trial kit · taught correction | Mend, leaving four. Just one traveler is across. | Finish in eight with three integrity. Keep the invitation. |
+| Replace Watch coat with Rigger’s tools | Cross already leaves four. Jo lets the second traveler through. | Finish in eight with three integrity. Same result with or without coaching. |
+| Rigger’s tools, Tidehook, no pattern, porter only | The dangerous reversal now comes on turn four. Mend helps. | On turn six, five are safe but the sixth crossing would lose the relay. Pause for help. |
+
+Across the same 1,900 starting combinations per weather setting, the correction changed no standard runs and 82 hard runs. Of those 82, 68 reached the count instead of pausing, 12 finished either way and two still needed help. No previous completion became a pause. The check spends no calls automatically. This is one example of a narrow lesson. For ordinary play, prove a useful change in a working shift so a player can feel it without choosing hard weather.
+
+### The train with Mara on it
+
+**One chapter by invitation** · Reedbank always offers a desk at the junction. Proving a service can also earn space in Ironfall’s works or a Larkspur school. Reedbank teaches transfers, Ironfall teaches inspection and Larkspur teaches rerouting mail and classes. Each can serve both high towns. Keep the hosts’ laws, stores and existing crews. The other stops remain partners. Show who is lending space, the first job and the home post that will need cover.
+
+**One appointment** · Give the seal to a willing member with a deputy. Jo might recognize the brake from a shuttle, Vela a warm refuge or Ida a return path. Their specialties change the first suggestion. Offer a host signaller and relief hand if nobody has joined or everyone is busy. No hiring gate. A named character who stayed home can still exchange letters. An invitation alone never adds someone to the roster.
+
+Play through this sequence with Jo if she joined. The actual teaching job changes with the report. These are short scenes within regular passenger and freight work, with a stopping point after each one.
+
+1. **Show her · the return mail.** Carry an Ironfall inspection slip. At the first weak pulse, let Mara identify which line is failing. A fitter braces the live line before loading the return car. Jo has to say what would go wrong without it. With the lift cut, carry the same slip on foot to the relay. An inspection or repair remains outstanding until actually done. An experienced local can demonstrate if Mara is away.
+2. **Let her disagree · the school run.** Take the Larkspur class through with a stronger fitting. Jo leaves the toolbox shut. “The collar holds this load. Opening it would cost the class their connection.” Inspect the prediction, approve her plan or take over. A pupil who saves a spare for the right reason has understood the lesson. If the forecast is wrong, rewind the decision safely. An intervention keeps the delivery and offers another supervised case. It never grants independent credit.
+3. **Give her the keys for one trip.** Send Mara on the train to survey the ridge or give her the afternoon at home. On the known approach a lead slips under load. The trained fitter can use one unreserved pin within the signed allowance. Jo protects the line, sends the class on and records the part. Her deputy takes the return count. An empty workshop can demonstrate the same principle with a proven hand line and an extra transfer. Keep both methods available without waiting for production.
+4. **Read her first signature.** Check that this chapter served Ironfall and Larkspur and handled a familiar disruption independently with the instructor off duty. Offer **Keep Jo in charge**, **Keep her as deputy** or **Train another lead**. The first signed relief trip stays hers either way. Let the player inspect it again from her name in the Guild.
+
+**If you taught her to ask** · Stage the independent job with a known occupied wire. Jo identifies that one answer would help, sees the rival lift already using the line and sends an authorized runner instead. The runner takes an extra transfer. If only an ally could save that particular job, asking is right and the party waits safely. Offer a different, solvable case for the independent test. Never make a player train away a sensible caution to pass.
+
+**What changes at each stage** · The handbook keeps the lesson and its author. A person earns the right to lead it through supervised practice. The chapter gains ongoing authority for familiar work after the independent test. The seal carries one regional priority, a default kit and a spending limit under the [existing route instruction](#what-the-captain-may-decide). A new lesson can change which legal action the captain recommends. It cannot change that limit or authorize a different route. Keep one current teaching focus in the briefing. Older lessons stay in the book. Replace a conflicting preference explicitly and show the next trip before signing.
+
+**When the student improves the lesson** · After her first signature Jo asks to add a line in her own hand. “Check the collar before you open the toolbox.” Accept it and later pupils see the strong fitting on their first supervised run. Keep Mara’s original note beside Jo’s. A new lead still has to show they can tell the two faults apart. If Vela taught the return instead, her addition is to check the relief key before sending anyone uphill. Let the player read a method’s history from the work it changed, without collecting teaching points.
+
+**Who covers home** · The first seat in Riverhands or High Line still leads that outing. The night lead remains Fen or Ivo. A chapter appointment does not reorder a crew, qualify a new operator or replace Fen’s optional field lesson. Before Jo travels, name the person covering her bench. Before a captain travels, let a qualified deputy accept the seal for that trip. Without cover, keep the incumbent in place and offer **Practice now**, a local relief hand or a different traveler. A second booking sees the first reservation even after reload. A qualified substitute follows the same budget.
+
+> **Handled · Jo, Reedbank** · “We fitted one pin. The class and both mailbags went through. Vela counted the crew home.”
+>
+> **New · Beneath the stair** · “The water dropped again. There are boot marks on the dry side of that brass door. I left it shut.”
+
+Vela appears only if assigned. Show the actual deputy. Keep the discovery pinned for tonight, send a qualified scout or lead. If three services share a fault, give them one decision. A solved job requires no acknowledgment. A request outside the budget displays the safe hold, protected supplies and the cheapest legal alternative. Apply changed orders at the next departure. Never spend twice for one fault.
+
+### The name below the line
+
+At the kitchen table Nia lays the original six tickets beside the first independent return slip. One line below the count is empty.
+
+> “You brought everyone home,” says Mara.
+>
+> “Who brings home the person who counts them?”
+
+If Nia rode with Orin, she turns over his passenger list. He left his own name off once. If she learned with Tess, two tugs come through the kitchen latch. If neither memory exists, the relief hand delivers the blank slip. Keep the six travelers, the keeper and the current duty crew distinct. All six were safe.
+
+**An optional decision for Mara and Nia** · Let Nia choose what to draw. The player offers a place to spend the afternoon together.
+
+- **Walk the last stretch.** Carry the cloth map out to meet the relief hand. Nia stitches the point where the next person takes over. At High Station the player can follow the outgoing watch back to a sheltered turn. The first flight guide in Ascension opens on that ground approach.
+- **Invite the watch to supper.** Leave one place set until the last person comes in. Eira can visit if released. A staffed tower sends a reply with the relief hand instead. Nia stitches the return signal beside the kitchen. At High Station, ask for an answer from the hut. The flight guide opens on the staffed fallback.
+
+Both are ways to find an approach early. A public walk or a signaller’s demonstration still reveals the other. A map mark never counts as a tested route. Use the existing ridge sight or paired red cord where earned. Show bark boats or warm rolls when that memory exists. Pick one callback for the scene and keep the rest to inspect. No additional search points, required sketch or family prerequisite. Show the result in Visit, the atlas and a distinct Family & mentors caption. Missing scenes stay available in any order. A later choice cannot rewrite an earlier event.
+
+**The people at the other table** · Lysa’s two hinges or the thumbmarked repair book reach Reedbank with Jo. Without either, she still has Fen’s tin strip. A pupil who once traded places with Jo can give the order during supervision. A pupil who practiced stopping the line can call the first halt. Without that memory the host demonstrates the check. After qualification let the pupil teach the next person. Fen can hear the whistle at the works and carry on with the pour.
+
+**Let other households grow** · If Rue and Noll have their floating bakery memory, their next visit can ask where to put a second bread basket, aboard the school boat or beside the night oven. The decision changes who brings the next letter and where to find them. Preserve their learned field technique. One shared job opens a memory, a different job can teach a technique and the later visit follows a real service. Keep friendship, kinship, apprenticeship and partnership distinct. People offer their own invitations. The player can make room or postpone. A repeated route never assigns a spouse, child or heir.
+
+### Why bring Mara
+
+Passing on a method frees a founder to tackle the part nobody has learned yet. Each founder gets one reason to come, a different solution when absent and a visible result at home. Respect the chosen craft. Show an ordinary inspection if it was never chosen.
+
+| Founder | What the player can do on new ground | What continues while they travel |
+|---|---|---|
+| Mara | At the brass door, **Trace** follows the ward through stone to a dry ledge. **Still water** finds a pocket where the group can listen between surges. Choose where to enter. A survey party can sound the wall from the stairs. | Jo’s fitter holds the familiar line. Nia can add the ledge or pool to the cloth map when Mara gets home. |
+| Tess | **Pocket gauge** tests a foreign pin against a Bellwater pattern. **Second casting** sorts a cracked bell by sound. A host smith can run a test pour. Decide whether to adapt the part or teach a replacement. | Fen and a covered bench can handle the known repair. The new maker’s stamp appears on the next car. |
+| Orin | **Low landing** puts a temporary gangway under the school boat. **School bell** calls pupils out of the fog. A pilot can ferry them in pairs. Pick the landing to keep open. | Local pilots run the proven stop. The class sends a new report card from its first trip without him. |
+| Pip | **Footprints** traces the messenger coming the other way. **Bread post** follows a delivery to a house missing from the roll. A relay clerk can compare the two ledgers. Decide where the reply belongs. | The chapter carries ordinary mail. A pupil’s answer arrives before the train. |
+
+**An earned day off** · Let Mara be a field leader, teach a real shift or spend time with Nia. Teaching occupies the assignment. A family visit can wait until everyone is home. The same person cannot hold both banks, and a trainee never inherits a founder’s unique item, spell or absent partner bonus. Retiring from regular service is voluntary and reversible. Invite Mara on one trip without taking the seal back from Jo.
+
+**Where this goes** · In Ascension let a deputy run the certified ground diversion while Mara reads a current around the weather engine. A flight replaces a duty. A new landing still needs a trial. In Wonders a successor rehearses the approved flood test while the founders can join the descent or meet the households downstream. Leave the final river decision to the player. Mara and Nia can walk to the sea. Nia stays a child throughout the five ages. Only an optional, separately saved ten-year jump after the Wonder could bring her aboard as a trainee. A visiting adult Nia could learn Fen’s wrench test on a survey pole. Her childhood map and teachers survive either choice.
+
+### A guild that fits the morning report
+
+**Scope** · One roster, two saved crews, four favorite pins, up to four expedition seats, one invited chapter and a combined report. Group regular hands under their lead. Promote someone into view for a discovery, a first signature or a personal invitation. Keep **Handled** folded, **Needs you** at the shared cause and **New** for the actual discovery. A favorite opens their job, cover and next opportunity in two taps. Keep a short Wisp trip available. A busy crew can stay booked while the player rehearses from the report.
+
+**What persists** · The current trial retains two text comparisons for the session. For the campaign capture the decisive order and its source, relevant hazard, alternative and effect at resolution. Keep bounded identifiers for the first report, endorsed lesson, actual instructor and trainee, proven method, service receipts, deputy, authority and family decision. Never infer an old player’s intention from prose. Without that record start with a demonstration. Save one agreed job and one stock receipt using the town’s existing checkpoints. Only matching completed fieldwork can earn normal practice once. Standing orders, reading, training simulations and replays grant none. No bond table for every possible pair.
+
+**Test before growing** · With twelve people, can the player recognize a lesson, disagree with it and see the captain make a different decision? Try a founder-only town, both lift outcomes that need work, a released keeper, a staffed watch, a borrowed deputy, an empty store and six weeks away. The original report, the invitation and the hidden door must still be there. Try 25–35 members only after certification actually reduces taps. At 120, aim for one decision per shared disruption in under five minutes, with no routine staffing, equipment or relationship upkeep.
 
 ## 5. Technology and equipment
 
@@ -390,7 +495,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. Next, connect the two reports on the atlas. Visit the new hull, train a captain on the return route and leave the brass threshold for a deliberate expedition. Before expanding the map, check the following.
+The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. The separate teaching check compares a proposed correction on the rescue crew. The first chapter prototype should connect the reports, show the changed school run and let the player ride with Mara while Jo signs the return. The next design question is which regional techniques can travel as a pattern and which require a trained person at the far end. Before expanding the map, check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?
