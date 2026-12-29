@@ -1,19 +1,20 @@
-import {regions,connectionIds,tripInfo,connected} from './connection.js?v=30';
+import {guideText} from './region-guide.js?v=31';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=31';
 import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=30';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=30';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=31';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {bellLine,optionalRecord} from './industry-choices.js?v=30';
+import {bellLine,optionalRecord} from './industry-choices.js?v=31';
 import {itemArt} from './keepsakes.js?v=30';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
-import {campaignStep} from './guidance.js?v=30';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=30';
+import {campaignStep} from './guidance.js?v=31';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=31';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=30';
 import {jobsText} from './company.js?v=30';
-import {tools,work} from './board.js?v=30';
-import {jobs} from './assignments.js?v=30';
-import {available,titles} from './chapters.js?v=30';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=30';
+import {tools,work} from './board.js?v=31';
+import {jobs,paintCrossing} from './assignments.js?v=31';
+import {available,titles} from './chapters.js?v=31';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=31';
 import {townName} from './towns.js?v=30';
 import {portrait} from './relics.js';
 
@@ -42,6 +43,43 @@ function row(root,title,copy,fn,cls=''){
   else if(fn)el.onclick=()=>{$('folio').close();fn()};
   return el;
 }
+function bankLink(el,s,start){
+  const count=Object.keys(jobs).filter(id=>s.age.results[id]).length*2;
+  const b=add(el,'button','sheetRow');
+  b.dataset.crossings='all';
+  add(b,'b','', 'Guild crossings · '+count+'/8 complete');
+  add(b,'span','', 'Browse both banks of each job or return with the crew.');
+  b.onclick=()=>crossings(s,start);
+}
+export function crossings(s,start,night=false){
+  const el=open('Guild assignments · Age I','Eight river crossings',()=>crossings(s,start,night));
+  add(el,'p','intro','Two banks per job. Finish the job to check off both. Preview either watch here. Replays keep the first prize and XP.');
+  const tabs=add(el,'div','chapterFilters');
+  for(const [on,title] of [[false,'Daylight'],[true,'Night watch']]){
+    const b=add(tabs,'button','',title);
+    b.setAttribute('aria-pressed',String(on===night));
+    b.onclick=()=>crossings(s,start,on);
+  }
+  for(const [key,job] of Object.entries(jobs)){
+    const result=s.age.results[key],paused=s.age.files[key];
+    add(el,'h3','group',heroNames[job.hero]+' · '+job.job+(result?' · ✓ 2/2':''));
+    const grid=add(el,'div','stationPairs');
+    for(const [i,[name,goal]] of job.maps.entries()){
+      const card=add(grid,'section','');
+      const art=add(card,'canvas','');
+      art.width=384;art.height=180;
+      art.setAttribute('aria-label',name+' · '+goal);
+      paintCrossing(art,key,i,night);
+      add(card,'h3','',(i+1)+' · '+name);
+      add(card,'p','',goal);
+    }
+    const b=row(el,available(s,key)?(paused?'Resume':result?'Replay both banks':'Start both banks')+' · '+job.job:'Locked · '+job.job,
+      !available(s,key)?({jobMara:'Recruit Orin.',jobOrin:'Recruit Orin.',jobTess:'Fit the gears.',jobPip:'Ring the second bell.'})[key]:
+      paused?'Return with the saved difficulty.':(result?.night?'Night watch recorded. ':'')+'Choose your watch at departure. '+job.prize+(result?' earned.':' on first return.'),
+      available(s,key)?()=>start(key):null);
+    b.dataset.crossing=key;
+  }
+}
 function jobLink(root,s,id,start,chapter=false){
   const j=jobs[id],r=s.age.results[id];
   const g=gearGuide(s,newlyFound(id));
@@ -68,6 +106,7 @@ export function guild(s,start,save,focus){
   const el=open('Reclamation Guild · Training','The river crew',()=>guild(s,start,save));
   add(el,'p','intro','Distinct milestones earn experience. At level 2, choose a specialty. You can retrain for free before a new assignment.');
   overview(el);
+  bankLink(el,s,start);
   if(s.orin)row(el,'Quartermaster · '+standards[outfit(s).standard].name,'Choose the standard kit, signatures and a workshop pattern.',()=>locker(s,start,save),'achieved');
   row(el,'Guild hall · People and crews','Recruit, form a team, choose a path or teach an apprentice.',()=>$('board').dispatchEvent(new Event('company')));
   row(el,'Field assignments · Guild board','Lead an outing or dispatch a crew. The first three kinds of fieldwork each earn 1 XP.',()=>$('board').click());
@@ -166,6 +205,7 @@ export function chapters(s,start,returnToTown,unfinished=false){
     const link=row(el,'Next in the story · '+title,fight?.detail||step.line,go);
     link.id='chapterNext';
   }
+  bankLink(el,s,start);
   const filters=add(el,'div','chapterFilters');
   const all=add(filters,'button','','All chapters');
   const openNow=add(filters,'button','','Unfinished');
@@ -194,8 +234,15 @@ export function chapters(s,start,returnToTown,unfinished=false){
     add(b,'small','chapterStatus',episodeStatus(s,id,unlocked,next===id));
   }
   if(ageComplete(s)){
-    add(el,'h3','group','Age III · Connection'+(r.cStation?' · ✓ Complete':''));
+    add(el,'h3','group','Age III · Connection'+(r.cStation?' · ✓ Main line complete':''));
     add(el,'p','intro',connectionIds.filter(k=>r[k]).length+' of 21 outings · '+(r.cStation?'The chapter keeps your first timetable.':'Keep your town and its four bell dedications. A free field route is always available.'));
+    if(r.cPostbag){
+      const b=add(el,'button','sheetRow routeOpen');
+      b.dataset.region='routes';
+      add(b,'b','','Regional routes');
+      add(b,'span','',guideText(s));
+      b.onclick=()=>$('chapters').dispatchEvent(new CustomEvent('region'));
+    }
     for(const [i,[name,goal]] of regions.entries()){
       add(el,'h3','group',(i+1)+' · '+name);
       for(const id of connectionIds.filter(k=>tripInfo(k).project===i)){

@@ -311,6 +311,14 @@ export function deed(s,id,now=Date.now(),job=null){
 }
 
 
+// Repeat ridge crossings share the valley salvage limit, with no duplicate
+// expedition XP, personal tips, or extra crew-order dispatches.
+export function ridgeDelivery(s,k,n,now=Date.now()){
+  prepareBoard(s,now);
+  const text=deposit(s,k,n)+credit(s,k,now);
+  note(s.board,'Wisp · '+text);
+  return text;
+}
 export const resource=(s,k)=>work[k][1]==='ore'&&!s.hauled?'timber':work[k][1];
 // The ferry carries larger town orders until the first train shares the run.
 // A single delivery covers every matching request.

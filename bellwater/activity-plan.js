@@ -1,24 +1,32 @@
-import {activities,storyAction} from './activities.js?v=30';
-import {activityTargets} from './activity-credit.js?v=30';
+import {freeRun,tripInfo} from './connection.js?v=31';
+import {activities,storyAction} from './activities.js?v=31';
+import {activityTargets} from './activity-credit.js?v=31';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=30';
-import {nextProject,leaders,nameOf} from './board.js?v=30';
+import {nextProject,leaders,nameOf} from './board.js?v=31';
 import {sites,prizeAt,site} from './field-sites.js?v=30';
-import {bestTraining,canPlan} from './training-trips.js?v=30';
+import {bestTraining,canPlan} from './training-trips.js?v=31';
 import {projects} from './projects.js';
 import {groups,plans} from './borough.js?v=27';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=27';
-import {titles} from './chapters.js?v=30';
+import {titles} from './chapters.js?v=31';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
 import {studies} from './research.js?v=28';
 import {people,pairs,isCrew} from './company.js?v=30';
 
 export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town',exploration:'Exploration',workshop:'Workshop',
-  family:'Family',trade:'Trade',requests:'Daily & weekly'};
+  family:'Family',trade:'Trade',region:'Regional routes',requests:'Daily & weekly'};
 export const kinds={resume:'Resume',new:'New',ready:'Ready',repeat:'Repeat'};
 
 function categories(id){
+  if(id.startsWith('episode-')){
+    const trip=tripInfo(id.slice(8));
+    if(trip?.branch!=null){
+      const themes=[['trade','town'],['exploration','workshop'],['family','guild'],['exploration','guild']];
+      return [...themes[trip.branch],'region'];
+    }
+  }
   if(id.startsWith('scene-'))return ['family','town'];
   if(id==='co-teach')return ['guild','family'];
   if(id.startsWith('co-')||id==='guild')return ['guild'];
@@ -43,6 +51,7 @@ export function activityKey(s,id){
   if(id==='bo-sites')return 'bo-group-'+plans[s.borough.draft].key;
   if(id==='council')return 'vote-'+councils(s).find(c=>!s.life[c.id])?.id;
   if(id.startsWith('bo-talk-')&&s.borough.accords[id.slice(8)])return 'freight-'+id.slice(8);
+  if(id==='episode-'+freeRun)return id; // A fresh load may be pinned through every return.
   if(id.startsWith('episode-')&&s.age.results[id.slice(8)])return 'replay-'+id.slice(8);
   if(id==='celebrate'&&s.almanac.answered)return 'festival-replay';
   const trip=id==='resume'?b.run:id==='return'?b.away:null;
@@ -63,7 +72,7 @@ function archived(s,key){
   function entry(title,done=true){
     if(typeof title==='string'&&title)return {key,title,pinned:true,kind:done?'finished':'waiting',targets:[],areas:[]};
   }
-  if(group==='episode'&&Object.hasOwn(titles,id))return entry(titles[id],!!r[id]);
+  if(group==='episode'&&Object.hasOwn(titles,id))return entry(titles[id],id!==freeRun&&!!r[id]);
   if(group==='replay'&&Object.hasOwn(titles,id))return entry('Replay · '+titles[id],false);
   if(group==='project'||group==='renew'){
     const p=projects.find(p=>p.id===id);

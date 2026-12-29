@@ -1,5 +1,7 @@
-import {connectionEpisodes,connectionIds,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=30';
-import {deed} from './board.js?v=30';
+import {tally,takeStock} from './playtime.js?v=31';
+import {councilAdvance} from './council.js?v=31';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=31';
+import {deed,ridgeDelivery} from './board.js?v=31';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=29';
@@ -7,9 +9,9 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=30';
+import {assignment,jobs} from './assignments.js?v=31';
 import {roster} from './guild.js?v=30';
-import {move} from './campaign.js?v=30';
+import {move} from './campaign.js?v=31';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=30';
@@ -24,7 +26,7 @@ export const episodes={mill,order,reedbank,forge,survey,signal,departure,
   ...lessonsById,...dedications,...iron,...works,...highrail,exchange,...connectionEpisodes};
 for(const id of Object.keys(jobs))episodes[id]=assignment(id);
 export const titles={
-  ...Object.fromEntries(connectionIds.map(k=>[k,tripInfo(k).title])),
+  ...Object.fromEntries(Object.keys(connectionEpisodes).map(k=>[k,tripInfo(k).title])),
   mill:'The millrace',order:'The landing order',reedbank:'Across to Reedbank',
   forge:'The apprentice',survey:'The missing road',signal:'The signal house',departure:'The first train',
   ...Object.fromEntries(route.map(k=>[k,industryTitle(k)])),
@@ -117,6 +119,18 @@ export function play(s,current,cmd){
   if(!state.done){s.age.files[id].orders.push(cmd);return true}
   delete s.age.files[id];
   s.age.active=null;
+  if(id===freeRun){
+    s.age.rambles=((s.age.rambles||0)+1)%1000000;
+    const r=state.result;
+    const before=s[r.ridgeStock];
+    r.summary+=' '+ridgeDelivery(s,r.ridgeStock,r.ridgeLoad);
+    tally(s,'trails');
+    tally(s,'shared',r.ridgeLoad-(s[r.ridgeStock]-before));
+    takeStock(s,'trail');
+    s.age.results[id]=r;
+    s.age.notice=id;
+    return true;
+  }
   if(!s.age.results[id]){
     const r=state.result;
     if(isAssignment(id)){
@@ -134,6 +148,8 @@ export function play(s,current,cmd){
     if(id==='forge'&&!s.taught)move(s,'teach');
     if(id==='departure'&&!s.car)move(s,r.car);
     deed(s,id,Date.now(),module.job);
+    const convoy=councilAdvance(s,id);
+    if(convoy)r.summary+=' Dispatch · '+convoy;
     s.age.notice=id;
   }else s.age.notice='replay';
   return true;

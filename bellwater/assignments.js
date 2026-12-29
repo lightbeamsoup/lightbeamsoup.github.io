@@ -245,3 +245,10 @@ function paint(canvas,s,ctx,t=0){
 export function assignment(id){
   return {initial(ctx){const s={id,round:0,collected:0,legacy:ctx!==undefined&&ctx.wardenRules!==2};enter(s);s.stage='offer';s.text=jobs[id].ask;return s},act,view,paint};
 }
+
+// The gallery renders a fresh bank without entering a job or touching a saved order.
+export function paintCrossing(canvas,id,round,night=false){
+  const s={id,round,night};
+  enter(s);
+  drawBank(canvas,s,0,{open:[],point,risk,heavy:false,job:jobs[id],marked:[]});
+}

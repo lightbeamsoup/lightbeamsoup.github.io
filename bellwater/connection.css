@@ -40,3 +40,12 @@
 }
 .ridgeBells{margin:10px 0;border-block:1px solid #b09b71;padding:10px 0}
 .ridgeBells summary{cursor:pointer;color:#155045;font-weight:650;min-height:38px;padding:9px 0}
+.regionPicture{display:block;width:100%;image-rendering:pixelated;border-radius:6px;margin-block:6px}
+.regionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-block:10px}
+#pages .regionGrid .sheetRow{height:100%;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.regionGrid small{margin-top:auto;font-weight:650;color:#256155}
+#pages .routeOpen{background:#e4ecd6;border:1px solid #50856e}
+#pages .routeLocked span{color:#685a4a}
+.dispatchNews{margin-block:10px;color:#2c514e}
+.dispatchNews summary{cursor:pointer;font-weight:650;padding:10px 0}
+#view.tracing{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}

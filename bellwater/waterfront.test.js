@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {waterfront} from './waterfront.js';
-import {answerBell,festivalAction,hang,observe,readAlmanac,refresh,placeStatus} from './almanac.js';
+import {answerBell,festivalAction,hang,observe,readAlmanac,refresh,placeStatus,explainVisits,selectStudy,pages} from './almanac.js';
 import {fresh} from './campaign.js';
 import {readBoard} from './board.js';
 import {memories,readChronicle,recordChronicle} from './chronicle.js';
@@ -169,4 +169,71 @@ test('Only bounded edition IDs for real locations are restored',()=>{
   assert.equal(stories.other,undefined);
   assert.equal(stories.arch.length,16);
   assert.equal(stories.arch.at(-1),'v23');
+});
+
+test('A first train without a departure record keeps earlier drawings reachable without filling in choices',()=>{
+  for(const car of ['people','freight']){
+    const s=Object.assign(fresh(monday,11),{wheel:'patch',car,third:true,second:true,orin:true,taught:true,ending:'lamp',landing:'mill'});
+    const a=readAlmanac({zone:'UTC',daily:{since:'2026-02-01',targets:['timetable','landing'],seen:['landing']}});
+    const r=s.age.results;
+    Object.assign(r,{firstBell:{choice:'scouts'},gear:{drive:'speed'},yard:{civic:'glass'},
+      convoy:{freed:false},trial:{link:'ironfall'},exchange:{local:[2],office:'Shared dispatch office'}});
+    const before=structuredClone(s),map=waterfront(s,morning);
+    assert.equal(map.traveling.line,'Names on the rim · River pilots');
+    assert.match(map.timetable.line,/Orin/);
+    for(const p of Object.values(map)){
+      assert.ok(p.line);
+      assert.match(p.story,/^[a-z0-9-]+$/);
+    }
+    refresh(a,map,monday);
+    assert.deepEqual(a.daily.seen,['landing']);
+    observe(a,map,'timetable',monday);
+    assert.equal(a.days,1);
+    refresh(a,map,monday);
+    for(const [i,page] of pages.entries()){
+      if(i===7)continue;
+      assert.ok(selectStudy(a,map,i),'unreachable page '+i);
+      for(const id of page.slice(0,2))observe(a,map,id,monday);
+      assert.equal(a.study,undefined);
+    }
+    assert.equal(a.album.length,pages.length);
+    assert.equal(a.days,2); // The carried timetable and Monday's own sketch.
+    assert.deepEqual(s,before);
+    r.departure={stamp:'wheel',delivered:[],ina:'seat'};
+    const updated=waterfront(s,morning);
+    assert.match(updated.timetable.line,/ticket/);
+    assert.match(updated.drawing.line,/fish/);
+    assert.equal(status(a,'drawing',updated).story,'new');
+    assert.equal(status(a,'timetable',updated).story,'new');
+  }
+});
+
+test('Each new regional landmark can be opened at a checked stop and earns no extra pennant',()=>{
+  const s=fresh(monday,11);
+  let a=readAlmanac({zone:'UTC'});
+  const projects=['cJunction','cRide','cCount','cSignature','cStation'];
+  for(const [i,key] of projects.entries()){
+    s.age.results[key]={summary:'Edition '+i};
+    const map=waterfront(s,morning);
+    refresh(a,map,monday);
+    assert.equal(map.regional.line,'Edition '+i);
+    const p=status(a,'regional',map);
+    assert.equal(p.story,'new');
+    assert.equal(p.credit,i===0);
+    assert.ok(observe(a,map,'regional',monday));
+    a=readAlmanac(JSON.parse(JSON.stringify(a)));
+    assert.equal(status(a,'regional',map).story,'read');
+    assert.deepEqual(a.weekly.seen,['regional']);
+  }
+  assert.equal(a.stories.regional.length,5);
+  delete s.age.results.cCount;
+  assert.equal(status(a,'regional',waterfront(s,morning)).story,'read');
+});
+
+test('A retired or off-shift story does not raise the older reading tip over unrelated places',()=>{
+  const a=readAlmanac({zone:'UTC',stories:{mill:['?oak','spell'],arch:['morning','?night'],landing:['?loaf']}});
+  assert.equal(explainVisits(a,first),false);
+  assert.equal(a.readingTipSeen,false);
+  assert.ok(explainVisits(a,waterfront(fresh(monday),{phase:'night'})));
+  assert.equal(explainVisits(a,quay),false);
 });

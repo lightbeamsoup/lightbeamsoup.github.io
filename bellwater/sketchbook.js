@@ -1,6 +1,7 @@
 // Art belongs to the existing field-note IDs. No images, editions or
 // browsing state are stored in a checkpoint.
-import {pages,pageIndex} from './almanac.js?v=30';
+import {plates,drawPlate} from './ridge-sketches.js?v=31';
+import {pages,pageIndex,selectStudy} from './almanac.js?v=31';
 import {showMenu} from './menus.js';
 
 const studies=[
@@ -30,6 +31,11 @@ const later=[
 const media=['Wax crayon','Colored pencil','Pen & wash','Watercolor'];
 const folio=id=>String(id+1).padStart(2,'0');
 export function drawing(town,id,redrawn=false){
+  if(!Number.isInteger(id)||id<0||id>=pages.length+plates.length)return null;
+  if(id>=pages.length){
+    const [key,title,alt,note]=plates[id-pages.length],report=town.age?.results?.[key];
+    return report?{title,description:report.summary||alt,alt,note,medium:'Pen & wash',compare:false,revised:false}:null;
+  }
   if(!town.almanac.album.includes(id)||!studies[id])return null;
   const compare=!!town.car&&id<later.length;
   const revised=compare&&redrawn;
@@ -57,8 +63,30 @@ function reveal(img){
   if(img.complete)draw();else img.addEventListener('load',draw,{once:true});
 }
 
-export function sketchbook(){
+const unlocks={
+  landing:'Recruit Orin',crossing:'Answer the Belfry',workshop:'Cross to Reedbank',survey:'Chart the missing road',
+  line:'Restore the third bell',drawing:'Complete the first departure',timetable:'Complete the first departure',
+  drive:'Choose the second drive',yard:'Finish the cinder lots',watch:'Finish the frost convoy',
+  station:'Run the carriage trials',traveling:'Ring the traveling bell'
+};
+export function shelf(s){
+  const collections=[
+    ['Age I',[0,1,2,3,4,5,6,7,8,14,15]],['Age II',[9,10,11,12,13]],['Age III',plates.map((_,i)=>pages.length+i)]
+  ];
+  return collections.map(([name,ids])=>{
+    const owned=ids.filter(id=>id<pages.length?s.almanac.album.includes(id):!!s.age?.results?.[plates[id-pages.length][0]]);
+    return {name,ids,owned,complete:owned.length===ids.length};
+  });
+}
+function mount(sketch,id,small=false){
+  if(id<pages.length)return image(small?sketch.thumb:sketch.src,sketch.alt);
+  const art=drawPlate(id-pages.length,small);
+  art.setAttribute('aria-label',sketch.alt);art.setAttribute('role','img');
+  return art;
+}
+export function sketchbook({save,walk}){
   const dialog=$('sketchbook'),grid=$('sketchGrid'),zoom=$('enlargeSketch');
+  let filter=-1;
   let town,places,current=null,redrawn=false,preview=null;
   const dailyPage=()=>town.almanac.daily.seen.length===2?pageIndex(town.almanac.daily):null;
   const pair=id=>pages[id].slice(0,2).map(stop=>places[stop]?.label);
@@ -69,34 +97,66 @@ export function sketchbook(){
     dialog.scrollTop=0;
   }
   function gallery(){
-    const a=town.almanac,total=a.album.length,today=pageIndex(a.daily);
+    const a=town.almanac,sets=shelf(town),total=sets.flatMap(set=>set.owned).length,today=pageIndex(a.daily);
+    const bar=$('sketchAges');bar.replaceChildren();
+    for(const i of [-1,0,1,2]){
+      const set=sets[i],button=document.createElement('button');
+      button.textContent=set?(set.complete?'✓ ':'')+set.name+' · '+set.owned.length+'/'+set.ids.length:'All ages';
+      button.setAttribute('aria-pressed',String(i===filter));
+      button.onclick=()=>{filter=i;gallery()};bar.append(button);
+    }
     current=null;
     $('sketchLabel').textContent='Bellwater · Field notes';
     $('sketchTitle').textContent='Nia’s sketchbook';
-    $('sketchCount').textContent=total+' / '+pages.length+' collected';
+    $('sketchCount').textContent=total+' / '+(pages.length+plates.length)+' collected';
     $('sketchLeaf').hidden=true;
     $('sketchIndex').hidden=false;
-    $('sketchHelp').textContent=dailyPage()===null?
-      'Today · '+pair(today).join(' + ')+' · '+a.daily.seen.length+'/2. Tap both gold rings in Visit.':
-      'Today’s sketch is finished. '+(total===pages.length?'You’ve collected every page.':'Nia will choose another pair tomorrow.');
-    if(town.car&&a.album.some(i=>i<later.length))$('sketchHelp').textContent+=' Compare both ages on pages 01–04.';
+    $('sketchHelp').textContent=a.study?
+      'Gold rings in Visit · '+pair(a.study.id).join(' + ')+' · '+a.study.seen.length+'/2.':dailyPage()===null?
+      'Daily · '+pair(today).join(' + ')+' · '+a.daily.seen.length+'/2. Tap both gold rings in Visit.':
+      'Today’s sketch is finished. '+(total===pages.length+plates.length?'You’ve collected every page.':'Nia will choose another pair tomorrow.');
+    if(town.car&&a.album.some(i=>i<later.length))$('sketchHelp').textContent+=' Compare Age I and II on pages 01–04.';
+    if(filter===2)$('sketchHelp').textContent='The first five drawings follow the five projects. Explore the brass threshold for the sixth. Each appears with its signed report.';
+    else $('sketchHelp').textContent+=' Pick an available blank to draw it now. Earlier pages stay available. Redraws count once.';
+    if(a.study){
+      const back=document.createElement('button');
+      back.textContent='Following page '+folio(a.study.id)+' · Return to daily pair';
+      back.onclick=()=>{selectStudy(a,places,null);save();dialog.close();walk()};
+      bar.append(back);
+    }
     grid.replaceChildren();
-    for(const [id] of pages.entries()){
+    const visible=filter<0?Array.from({length:pages.length+plates.length},(_,i)=>i):sets[filter].ids;
+    for(const id of visible){
       const sketch=drawing(town,id),card=document.createElement('button');
-      card.dataset.page=id;card.disabled=!sketch;
+      card.dataset.page=id;
+      card.disabled=!sketch;
       const label=document.createElement('span'),num=document.createElement('b');
       num.textContent=folio(id);
       if(sketch){
-        card.append(image(sketch.thumb));
+        card.append(mount(sketch,id,true));
         label.textContent=sketch.title;
         card.onclick=()=>leaf(id);
+      }else if(id>=pages.length){
+        const slip=document.createElement('span');
+        slip.className='emptyPrint';
+        slip.textContent='Age III';
+        label.textContent=id===pages.length+5?'Return through the brass threshold':'Complete project '+(1+id-pages.length);
+        card.append(slip);
       }else{
         const ready=pair(id).every(Boolean);
         const paper=document.createElement('span');
         paper.className='emptyPrint';
-        paper.textContent=id===today?'Today · '+a.daily.seen.length+'/2':ready?'Future sketch':'Explore further';
+        paper.textContent='Explore further';
         card.append(paper);
-        label.textContent=ready?pair(id).join(' + '):'Undiscovered';
+        if(ready){
+          paper.textContent=id===today?'Daily · '+a.daily.seen.length+'/2':a.study?.id===id?'Continue · '+a.study.seen.length+'/2':a.pencil?.[id]?'Resume · 1/2':'Draw now →';
+          card.disabled=false;
+          card.onclick=()=>{
+            if(!selectStudy(a,places,id))return;
+            save();dialog.close();walk();
+          };
+        }
+        label.textContent=ready?pair(id).join(' + '):unlocks[pages[id].slice(0,2).find(k=>!places[k])]||'Explore the waterfront';
       }
       card.classList.toggle('today',id===today);
       if(id===today)card.setAttribute('aria-current','true');
@@ -112,7 +172,7 @@ export function sketchbook(){
     $('niaNote').textContent='“'+sketch.note+'”';
     $('editions').hidden=!sketch.compare;
     for(const b of $('editions').children)b.setAttribute('aria-pressed',String(b.dataset.edition===(redrawn?'2':'1')));
-    const img=image(sketch.src,sketch.alt);
+    const img=mount(sketch,current);
     img.id='sketchImage';
     $('printMount').replaceChildren(img);
     if(animate)reveal(img);
@@ -124,17 +184,18 @@ export function sketchbook(){
     magnify(false);
     $('sketchLabel').textContent='Nia’s sketchbook';
     $('sketchTitle').textContent=sketch.title;
-    $('sketchCount').textContent='Page '+folio(id)+' / '+pages.length;
+    $('sketchCount').textContent=shelf(town).find(set=>set.ids.includes(id)).name+' · Page '+folio(id);
     $('sketchIndex').hidden=true;
     $('sketchLeaf').hidden=false;
     $('sketchCaption').textContent=sketch.description;
-    $('sketchPair').textContent=pair(id).filter(Boolean).join('  ·  ');
-    $('sketchPrev').hidden=$('sketchNext').hidden=town.almanac.album.length<2;
+    $('sketchPair').textContent=id>=pages.length?'From the regional journal':pair(id).filter(Boolean).join('  ·  ');
+    $('sketchPrev').hidden=$('sketchNext').hidden=collected().length<2;
     illustrate(revised,animate);
     showMenu(dialog,'sketch',()=>()=>leaf(id,false,revised),'reset')();
   }
+  const collected=()=>shelf(town).flatMap((set,i)=>filter<0||filter===i?set.owned:[]).sort((a,b)=>a-b);
   function turn(step){
-    const owned=[...town.almanac.album].sort((a,b)=>a-b);
+    const owned=collected();
     if(owned.length>1)leaf(owned[(owned.indexOf(current)+step+owned.length)%owned.length],false,redrawn);
   }
   function update(s,stops){
@@ -142,16 +203,16 @@ export function sketchbook(){
     town=s;places=stops;
     if(old!==s||preview?.round&&preview.round!==a.daily)preview=null;
     if(preview)preview.round=a.daily;
-    const total=a.album.length+' / '+pages.length;
+    const sets=shelf(s);
+    const total=sets.flatMap(set=>set.owned).length+' / '+(pages.length+plates.length);
     $('album').querySelector('span').textContent=total;
-    $('journalSketches').querySelector('small').textContent=total+' illustrated pages';
+    $('journalSketches').querySelector('small').textContent=sets.map(set=>(set.complete?'✓ ':'')+set.name+' '+set.owned.length+'/'+set.ids.length).join(' · ');
     $('viewSketch').hidden=!preview&&dailyPage()===null;
     $('dailyView').hidden=dailyPage()===null;
     if(!preview)$('viewSketch').firstElementChild.replaceChildren();
     if(old!==s&&dialog.open)dialog.close();
   }
-  function completed(){
-    const id=dailyPage();
+  function completed(id=dailyPage()){
     if(id===null)return;
     // A carried page can finish and rotate in the same tap. Keep its link
     // on the quay even when the almanac is already offering today's pair.
@@ -163,9 +224,10 @@ export function sketchbook(){
   }
   $('sketchNext').onclick=()=>turn(1);
   $('sketchPrev').onclick=()=>turn(-1);
-  $('viewSketch').onclick=()=>leaf(preview?.id??dailyPage(),true);
-  $('dailyView').onclick=()=>leaf(dailyPage(),true);
-  $('album').onclick=$('journalSketches').onclick=$('sketchGallery').onclick=gallery;
+  $('viewSketch').onclick=()=>{filter=-1;leaf(preview?.id??dailyPage(),true)};
+  $('dailyView').onclick=()=>{filter=-1;leaf(dailyPage(),true)};
+  $('album').onclick=$('journalSketches').onclick=()=>{filter=-1;gallery()};
+  $('sketchGallery').onclick=gallery;
   for(const b of $('editions').children)b.onclick=()=>illustrate(b.dataset.edition==='2',false);
   zoom.onclick=()=>magnify(zoom.getAttribute('aria-pressed')==='false');
   dialog.addEventListener('bellwater:back',event=>{

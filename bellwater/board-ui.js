@@ -1,34 +1,35 @@
-import {targetLines} from './activity-ui.js?v=30';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=30';
-import {outing} from './activity-credit.js?v=30';
+import {regionalGuide,ridgeActivity} from './activities.js?v=31';
+import {targetLines} from './activity-ui.js?v=31';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=31';
+import {outing} from './activity-credit.js?v=31';
 import {fieldTraining} from './field-training.js?v=30';
 import {trainingPanel} from './training-ui.js?v=30';
-import {trailLabel} from './guidance.js?v=30';
+import {trailLabel} from './guidance.js?v=31';
 import {prizeAt} from './field-sites.js?v=30';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=30';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=31';
 import {toggleGoal} from './goal-pins.js?v=30';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=30';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=31';
 import {devices,studies} from './research.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=30';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=31';
 import {boardScore,chime} from './music.js?v=30';
 import {boardMusic} from './score.js?v=30';
-import {compareBonuses} from './bonus-ui.js?v=30';
+import {compareBonuses} from './bonus-ui.js?v=31';
 import {decision} from './decisions.js?v=29';
-import {chroniclePages} from './chronicle-ui.js?v=30';
-import {reportPages} from './report-ui.js?v=30';
-import {fieldStats,takeStock,tally} from './playtime.js?v=30';
-import {companyPages} from './company-ui.js?v=30';
-import {atlasPages} from './atlas-ui.js?v=30';
+import {chroniclePages} from './chronicle-ui.js?v=31';
+import {reportPages} from './report-ui.js?v=31';
+import {fieldStats,takeStock,tally} from './playtime.js?v=31';
+import {companyPages} from './company-ui.js?v=31';
+import {atlasPages} from './atlas-ui.js?v=31';
 import {boroughPages} from './borough-ui.js?v=30';
-import {researchPages} from './research-ui.js?v=30';
+import {researchPages} from './research-ui.js?v=31';
 import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=30';
-import {townPages} from './life-ui.js?v=30';
+import {townPages} from './life-ui.js?v=31';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=27';
-import {elapse} from './campaign.js?v=30';
+import {elapse} from './campaign.js?v=31';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=30';
@@ -38,7 +39,7 @@ import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,nextProject,moreWork,
   mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
-} from './board.js?v=30';
+} from './board.js?v=31';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -189,6 +190,10 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       btn('wisp','Go out with Wisp','','plain'));
   }
   function outings(s,b){
+    const ridge=regionalGuide(s,3);
+    const story=ridge?btn('region-3',ridge.title+' · '+ridge.done+'/'+ridge.total,ridge.detail,'glow'):'';
+    const trail=ridgeActivity(s);
+    const fresh=trail?btn(trail.id,(trail.kind==='resume'?'Resume · ':'Free play · ')+trail.title,trail.line):'';
     return cols(heading(age(s),'Follow Wisp')+
       '<canvas id="goldGuide" width="48" height="48" aria-hidden="true"></canvas>'+
       para('Four bends, then home. No daily limit. Bring back 2 cargo to chart a permanent route for standing orders. With 3, save +10 search points for one Wisp dispatch.')+
@@ -200,7 +205,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       small('From 60 points a tip raises the chance from 60% to 70%. Above 70 each pair adds 1%, up to 95%. Check the change on Send.')+'</details>'+
       small('Neighbors use overflow. '+skies[light().weather].name+' · '+skies[light().weather].detail)+small(stash(s))+
       discovery(b)+waiting(b)+btn('routes','Standing orders',b.routine?crewName(b.routine.hero)+' · '+work[b.routine.kind][0]:'Let a crew cover a familiar route.')+btn('kit',toolLabel(b),standards[outfit(s).standard].name+' · Change equipment','plain'),
-      '<div class="jobGrid">'+Object.entries(work).map(([k,[name]])=>btn('ask-'+k,name,[haulLabel(s,k),trailLabel(s,k),best(s,k)].filter(Boolean).join(' · '),purposes(s,k).length===2?'glow':'')).join('')+'</div>');
+      story+fresh+'<div class="jobGrid">'+Object.entries(work).map(([k,[name]])=>btn('ask-'+k,name,[haulLabel(s,k),trailLabel(s,k),best(s,k)].filter(Boolean).join(' · '),purposes(s,k).length===2?'glow':'')).join('')+'</div>');
   }
   function taskSlot(s){
     const info=taskTools(s,kind,hero,follow);
@@ -459,6 +464,12 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     if(id==='story-belfry'||id==='story-generator'){leaveFor('./'+id.slice(6)+'.html');return}
     if(id.startsWith('pin-goal-')){
       if(toggleGoal(s,id.slice(9),upgrades(s)))change(page);
+      return;
+    }
+    if(id==='crossings'){$('chapters').dispatchEvent(new Event('crossings'));return}
+    if(id==='region'||/^region-[0-3]$/.test(id)){
+      const options=id==='region'?{}:{detail:Number(id.slice(7))};
+      $('chapters').dispatchEvent(new CustomEvent('region',options));
       return;
     }
     if(id.startsWith('episode-')){desk.close();start(id.slice(8));return}

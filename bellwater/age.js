@@ -1,34 +1,37 @@
-import {connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=30';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=30';
-import {riverLayers} from './connection-art.js?v=30';
+import {traceRoute} from './trace.js?v=31';
+import {regional,guideText,ridgePack} from './region-guide.js?v=31';
+import {plates} from './ridge-sketches.js?v=31';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=31';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=31';
+import {riverLayers} from './connection-art.js?v=31';
 import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js?v=30';
 import {townMusic,memoryMusic} from './score.js?v=30';
-import {waterfront,bellCount,firstCar} from './waterfront.js?v=30';
+import {waterfront,bellCount,firstCar} from './waterfront.js?v=31';
 import {chapterChoice} from './decisions.js?v=29';
-import {openPavilion} from './pavilion.js?v=30';
-import {recordChronicle} from './chronicle.js?v=30';
-import {celebrate} from './chronicle-ui.js?v=30';
+import {openPavilion} from './pavilion.js?v=31';
+import {recordChronicle} from './chronicle.js?v=31';
+import {celebrate} from './chronicle-ui.js?v=31';
 import {festivalLine} from './settlement.js?v=27';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {offerForecast} from './forecast.js?v=30';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=30';
+import {offerForecast} from './forecast.js?v=31';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=31';
 import {paintIndustry} from './industry-art.js?v=27';
-import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=30';
-import {daybook} from './daybook.js?v=30';
-import {campaignStep} from './guidance.js?v=30';
-import {guildBoard} from './board-ui.js?v=30';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=30';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=30';
+import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=31';
+import {daybook} from './daybook.js?v=31';
+import {campaignStep} from './guidance.js?v=31';
+import {guildBoard} from './board-ui.js?v=31';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=31';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=31';
 import {gearGuide} from './gear-guide.js?v=30';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=30';
-import {jobs} from './assignments.js?v=30';
+import {needsTraining,info,guild,chapters,crossings,locker,dispatch} from './folio.js?v=31';
+import {jobs} from './assignments.js?v=31';
 import {makeTown} from './town.js?v=27';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
@@ -129,7 +132,7 @@ function supplyTime(){
   return 'a later shift';
 }
 function launch(id,label,detail,icon='next',kind='primary'){
-  const prefix=s.age.results[id]?(s.age.files[id]?'Resume replay · ':'Replay · '):s.age.files[id]?'Resume · ':'';
+  const prefix=s.age.results[id]&&id!==freeRun?(s.age.files[id]?'Resume replay · ':'Replay · '):s.age.files[id]?'Resume · ':'';
   button('open-'+id,prefix+label,detail,icon,kind);
 }
 function project(){
@@ -144,12 +147,16 @@ function project(){
     const id=s.age.notice,report=r[id],gift=newlyFound(id);
     const copied=Object.keys(relics).find(k=>blueprint(k)===id);
     if(report&&connected(id)){
-      const {name,n,total}=tripInfo(id),next=nextTrip(s);
-      describe('Age III · '+name+(n===total?' · ✓ Complete':''),titles[id],report.summary,
-        next?'Up next · '+titles[next]:'The pressure trace shows an answer from above the last stop. The bell rings once more.');
-      button('continue',next?'Return to the quay':'See Bellwater','The report is in your journal.','bell');
-      if(next)launch(next,titles[next],tripInfo(next).goal,'train','pick');
-      if(n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
+      const {name,n,total,branch}=tripInfo(id),main=nextTrip(s),free=id===freeRun;
+      const {ready}=branchProgress(s);
+      const next=free?id:branch==null?main:ready.find(k=>tripInfo(k).branch===branch)||ready[0]||main;
+      const plate=plates.find(([key])=>key===id);
+      describe('Age III · '+name+(!free&&n===total?' · ✓ Complete':''),titles[id],report.summary,
+        plate?'New sketch · '+plate[1]+' · Journal → Nia’s sketchbook':free?'Your next trail has fresh terrain.':next?'Up next · '+titles[next]:'The regional lines are running.');
+      button('continue','Return to the quay',free?'The latest receipt stays in the work log.':branch!=null?'Signed report · Regional routes → '+name:'The report is in your journal.','bell');
+      if(next)launch(next,free?'Run another trail':titles[next],tripInfo(next).goal,'train','pick');
+      if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
+      if(!free&&n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
       return;
     }
     if(report&&copied){
@@ -334,13 +341,14 @@ function project(){
         const {name,project,n,total,goal}=tripInfo(next);
         describe('Age III · Connection · '+(project+1)+' / 5',name,goal,
           connectionSummary(s)||'Ren’s school needs a train. Brin has sent a sealed metal strip.');
-        launch(next,(connectionStarted(s)?'':'Begin Age III · ')+titles[next],'Outing '+n+' of '+total+' · '+r.exchange.office,'train');
+        launch(next,(connectionStarted(s)?'':'Begin Age III · ')+titles[next],'Outing '+n+' of '+total+' · '+(r.exchange.office||'Regional service'),'train');
       }else{
-        describe('Age III complete · Connection','The last watch comes home',r.cStation.summary,
+        describe('Age III · Main line complete','The last watch comes home',r.cStation.summary,
           '“Who tells the last watch it’s safe to come home?” Nia turns the page. “I do.”');
         button('visit','Visit the quay','Your station now runs without you.','eye');
         button('stationBook','High Station','Compare both station designs and the signed service.','bell','pick');
       }
+      if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
       button('legacyBook','Your regional line','First car, bell sponsors and promises.','bell','pick');
     }else if(isBell(order)){
       const m=melodies[order];
@@ -384,7 +392,7 @@ function describePlace(b,{p,status,details}){
 function markGlints(){
   const a=s.almanac,{daily,weekly}=a;
   let checked=0,unread=0;
-  $('visitGoals').textContent=pennantsReady(weekly)?'Choose pennants ›':
+  $('visitGoals').textContent=a.study?'Page '+(a.study.id+1)+' · '+a.study.seen.length+'/2 ›':pennantsReady(weekly)?'Choose pennants ›':
     (daily.seen.length<2?'Sketch '+daily.seen.length+'/2 · ':'')+'Pennants '+weekly.seen.length+'/'+weekly.goal+' ›';
   const invite=$('visitFestival');
   invite.hidden=!s.ending;
@@ -412,10 +420,11 @@ function markGlints(){
 function readPlace(id){
   const place=places[id];
   if(!place)return;
-  const a=s.almanac,days=a.days,ring=festival&&id==='towers';
+  const a=s.almanac,days=a.days,study=a.study?.id,ring=festival&&id==='towers';
   const before=placeStatus(a,id,place);
   const changed=observe(a,places,id);
-  if(days<a.days)bookView.completed();
+  const recovered=study!=null&&!a.study;
+  if(recovered||days<a.days)bookView.completed(recovered?study:undefined);
   if(ring)festivalHeard=true;
   const first=ring&&answerBell(s);
   if(changed||first)save();
@@ -423,7 +432,7 @@ function readPlace(id){
     tickClock();
     draw(performance.now());
   }
-  const news=days<a.days?'Nia adds a sketch. ':pennantsReady(a.weekly)?'Choose pennants in the almanac. ':
+  const news=recovered||days<a.days?'Nia adds a sketch. ':pennantsReady(a.weekly)?'Choose pennants in the almanac. ':
     before.credit&&before.story!=='new'?'Weekly credit +1 · ':'';
   $('story').textContent=(ring?'The Answering Bell · ':news+place.label+' · ')+place.line;
 }
@@ -458,6 +467,7 @@ function tickClock(){
 function start(id,extra){
   if(!available(s,id))return;
   if(connected(id)&&!s.age.files[id]&&extra===undefined){
+    if(tripInfo(id).branch===3){ridgePack(s,id,start,save);return}
     const town=s;
     if(pack(s,id,cart=>{if(s===town&&!s.age.files[id])start(id,cart)},()=>locker(s,start,save,id)))return;
   }
@@ -482,7 +492,7 @@ function showScene(){
     }
     if(state.stage==='return')v.quote=g.name+' · '+g.personal;
   }
-  const replay=s.age.results[id]&&!v.kicker?.includes('Practice');
+  const replay=id!==freeRun&&s.age.results[id]&&!v.kicker?.includes('Practice');
   describe((replay?'Replay · ':'')+(v.kicker||titles[id]),v.title,v.body,v.quote);
   $('place').querySelector('h2').textContent=v.place;
   $('place').querySelector('.eyebrow').textContent=titles[id];
@@ -529,6 +539,7 @@ function show(){
   if(visiting)visit();
   else if(current)showScene();
   else project();
+  $('view').classList.toggle('tracing',!visiting&&current?.id==='cCouncilMap'&&!!scene.spots?.length);
   routeStrip(s,visiting?null:current,scene,restart=>{
     const next=undoTrip(s,current,restart);
     if(next){current=next;save();show();$('orders').scrollTop=0}
@@ -541,6 +552,7 @@ function show(){
 }
 // The canvas and the text-only field notes may repeat a chapter button.
 // Use its final handler, including the same forecast or last-chance review.
+traceRoute($('view'),()=>current,sceneAction);
 function sceneAction(cmd){
   const choice=[...$('actions').children].find(b=>b.dataset.act==='step-'+cmd);
   if(choice)choice.click();
@@ -561,6 +573,7 @@ function act(id,focus=null){
     locker(s,start,save,null,focus);
     return;
   }
+  if(id==='regional'){regional(s,start,save);return}
   if(id==='stationBook'){openPavilion(s,start,()=>act('book'));return}
   if(id==='legacyBook'){info('Age III · Connection',[connectionSummary(s),...inheritance(s)].filter(Boolean).join('\n\n'),[]);return}
   if(id==='training'){guild(s,start,save);return}
@@ -617,7 +630,7 @@ function journal(page='overview'){
   const quick=Object.keys(jobs).find(id=>!s.age.results[id]&&available(s,id));
   const kit=outfit(s);
   const step=campaignStep(s);
-  const brief=step?'Main story · '+step.title+' — '+step.line:s.age.results.cStation?'✓ Age III complete · High Station is open.':'✓ Industry complete · Sign the exchange to open Connection.';
+  const brief=step?'Main story · '+step.title+' — '+step.line:s.age.results.cStation?'✓ Age III main line complete · High Station is open.':'✓ Industry complete · Sign the exchange to open Connection.';
   $('log').innerHTML='<p class="nextjob">'+brief+'</p>'+
     entry('The restoration · '+bellCount(s)+' / 3 bells','1 · '+stage1+'\n2 · '+stage2+'\n3 · '+stage3)+
     entry('Field equipment',[
@@ -650,13 +663,13 @@ function journal(page='overview'){
       if(history.length)note(p.name,history.join('\n'));
     }
     if(ageComplete(s))note('To Connection',inheritance(s).join('\n'));
-    if(r.exchange)note('The partner letters',r.exchange.notes.flat().join('\n'));
+    if(Array.isArray(r.exchange?.notes))note('The partner letters',r.exchange.notes.flat().join('\n'));
   }
   if(signal)note('The signal house',signal.summary);
   if(departure){
     note('The first timetable',departure.summary);
-    departure.stories.forEach((story,i)=>{
-      const stops=departure.delivered.filter(a=>a.to===i+1);
+    departure.stories?.forEach((story,i)=>{
+      const stops=(departure.delivered||[]).filter(a=>a.to===i+1);
       note(['Locks','Orchard','Ridge','Reedbank'][i],[story,...stops.map(a=>a.line)].join('\n'));
     });
   }
@@ -669,7 +682,7 @@ function journal(page='overview'){
     $(button.dataset.journal+'Page').hidden=!active;
   }
   journalStores();
-  $('readingTip').hidden=page!=='quay'||!explainVisits(s.almanac);
+  $('readingTip').hidden=page!=='quay'||!explainVisits(s.almanac,places);
   if(!$('readingTip').hidden)save();
   $('journalInvite').hidden=!s.ending||s.almanac.answered;
   $('journalInvite').textContent='First bell restored · '+festivalAction(s)+'  ›';
@@ -707,6 +720,14 @@ function journalPlaces(){
     if(id===focused)b.focus({preventScroll:true});
   }
 }
+let riverTown,riverCount,riverFacts;
+function riverState(){
+  const count=Object.keys(s.age.results).length;
+  if(riverTown!==s||riverCount!==count){
+    riverTown=s;riverCount=count;riverFacts=history(s);
+  }
+  return riverFacts;
+}
 function draw(now){
   const t=still.matches?0:now/1000;
   if(current&&!visiting){
@@ -728,7 +749,7 @@ function draw(now){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
   }else{
     town(visiting?{...s,visit:true,festival}:s,t,light);
-    if(s.age.results.cJunction)riverLayers($('hall'),history(s),['night','dusk'].includes(light.phase),t);
+    if(s.age.results.cJunction)riverLayers($('hall'),riverState(),['night','dusk'].includes(light.phase),t);
   }
   lastPainting=null;
 }
@@ -738,7 +759,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function sync(){
-  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery,[data-depart]'))$('folio').close();
+  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery,[data-depart],[data-route],[data-crossings],[data-policy]'))$('folio').close();
   s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();
@@ -758,6 +779,8 @@ function returnToTown(){
   }
   show();
 }
+$('chapters').addEventListener('crossings',()=>crossings(s,start));
+$('chapters').addEventListener('region',e=>regional(s,start,save,e.detail));
 $('chapters').onclick=()=>chapters(s,start,returnToTown);
 $('prestige').onclick=$('openPavilion').onclick=()=>openPavilion(s,start,()=>chapters(s,start,returnToTown));
 $('help').onclick=()=>journal();

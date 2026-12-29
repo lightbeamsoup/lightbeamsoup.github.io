@@ -131,7 +131,7 @@ const count={
       actions:[{...A('home','Bring the keeper home','A courier covers warnings until the chapter takes over.'),confirm:'Eira comes to the quay. A courier covers this tower. The manual lookout would instead give an early warning for a future flight. Both choices leave the lift as you found it.'},
         {...A('watch','Keep a manual watch','A relief crew joins Eira in the tower.'),confirm:'The tower keeps its lookout and can warn a future flight. A local crew stays with Eira. Bringing her home would rely on a courier.'}]};
     if(t.phase==='walk')return {title:'A door beneath the stair',status,body:'A brass threshold sits above the tide line. Muddy boot prints run along the dry side. The pattern of cuts is familiar.',
-      actions:[A('rub','Take a rubbing','Match the old ring to the marks.'),A('leave','Mark it for the guild','Keep the watch moving.')]};
+      actions:[A('rub','Take a rubbing','Skip the first inspection on the brass threshold route.'),A('leave','Mark it for the guild','The expedition stays open. Take the print on your return.')]};
     if(t.phase==='rub')return {title:'The fourth impression',body:'Three cuts fit the ring. A faint fourth stroke was made from inside. Behind the wall a weight knocks once and stops.',
       actions:[A('leave','Keep the rubbing','Choose the route for the return.')]};
     return {title:'The return in the mailbag',status,body:'A reply interrupts the signatures. It comes from above the last stop on the timetable. Nobody has ever posted a letter there.',

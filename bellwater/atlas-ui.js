@@ -3,7 +3,7 @@ import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,tra
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=27';
 import {work,tools} from './field-sites.js?v=30';
-import {equipFieldTool} from './field-tools.js?v=30';
+import {equipFieldTool} from './field-tools.js?v=31';
 import {canWork,jobsText as names} from './company.js?v=30';
 import {devices,studies} from './research.js?v=28';
 import {fieldTraining} from './field-training.js?v=30';

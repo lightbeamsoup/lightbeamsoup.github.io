@@ -15,17 +15,28 @@ export function readStats(raw){
       if(Array.isArray(old?.stock?.[k]))a.stock[k]=Array.from({length:6},(_,i)=>count(old.stock[k][i]));
     }
   }
+  if(raw?.firstTrips)stats.firstTrips=Object.fromEntries(bands.filter(k=>count(raw.firstTrips[k])).map(k=>[k,count(raw.firstTrips[k])]));
   return stats;
+}
+// Aggregate only time spent on first attempts. A paused outing is already
+// represented by its order log. Exclude practice, free runs and town visits.
+export const bands=['main','council','brass','hearth','trails'];
+function band(s){
+  const id=s.age.active;
+  if(!id||s.age.results[id]||!/^c[A-Z]/.test(id)||id==='cRidgeRamble')return null;
+  return id.startsWith('cCouncil')?'council':id.startsWith('cBrass')?'brass':
+    id.startsWith('cHearth')?'hearth':id.startsWith('cRidge')?'trails':'main';
 }
 const age=s=>s.age?.results?.cPostbag||s.age?.files?.cPostbag?'ridge':s.car?'rail':'river';
 const stock=s=>[s.flour,s.timber,s.ore];
 const marks=new WeakMap();
+const outcomes=s=>Object.keys(s.age.results).length-Number(!!s.age.results.cRidgeRamble);
 export function baseline(s){
-  marks.set(s,{stock:stock(s),age:age(s),jobs:Object.keys(s.age.results).length});
+  marks.set(s,{stock:stock(s),age:age(s),band:band(s),jobs:outcomes(s)});
 }
 export function tally(s,key,n=1,which=age(s)){
   if(!s.stats||s.stats.paused)return;
-  const a=s.stats[which];
+  const a=s.stats[which]??=readStats()[which];
   a[key]=sum(a[key],n);
 }
 function record(a,category,diff){
@@ -47,9 +58,9 @@ export function shiftStats(s,before){
 export function takeStock(s,category='story'){
   const base=marks.get(s);
   if(base&&s.stats&&!s.stats.paused){
-    const a=s.stats[base.age];
+    const a=s.stats[base.age]??=readStats()[base.age];
     record(a,category,stock(s).map((v,i)=>v-base.stock[i]));
-    tally(s,'jobs',Math.max(0,Object.keys(s.age.results).length-base.jobs),base.age);
+    tally(s,'jobs',Math.max(0,outcomes(s)-base.jobs),base.age);
   }
   baseline(s);
 }
@@ -82,9 +93,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('visibilitychange',clock.blur);
   window.addEventListener('blur',clock.blur);
 }
-export function collectTime(s){
-  const ms=clock.collect();
-  if(ms)tally(s,'ms',ms,marks.get(s)?.age||age(s));
+export function collectTime(s,source=clock){
+  const ms=source.collect();
+  if(!ms||!s.stats||s.stats.paused)return;
+  const base=marks.get(s);
+  tally(s,'ms',ms,base?.age||age(s));
+  if(base?.band){
+    const first=s.stats.firstTrips??={};
+    first[base.band]=sum(first[base.band]||0,ms);
+  }
 }
 export function totals(s,which){
   const a=readStats()[which==='rail'?'rail':'river'];

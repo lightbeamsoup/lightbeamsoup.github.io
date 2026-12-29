@@ -1,17 +1,26 @@
-import {paintLineMemory} from './connection-art.js?v=30';
-import {history} from './connection.js?v=30';
+import {paintLineMemory} from './connection-art.js?v=31';
+import {history} from './connection.js?v=31';
 import {paintStation} from './design/station-art.js';
-import {festivalAction} from './almanac.js?v=30';
-import {memories,dispatchNotes} from './chronicle.js?v=30';
+import {festivalAction} from './almanac.js?v=31';
+import {memories,dispatchNotes} from './chronicle.js?v=31';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
+import {paintHearth} from './hearth.js?v=31';
 import {paintPlan} from './borough-art.js?v=27';
 import {paintKeepsake,seal} from './chronicle-art.js?v=27';
 import {paintIndustry} from './industry-art.js?v=27';
 
 const sections=['All','People','Town','Valley'];
+const schoolCaptions={
+  cHearthDrift:'Mara and Nia watch a bark boat reach the steps with two stars on its sail.',
+  cHearthDoor:'Jo and Fen test the hinges of a little door beside the forge.',
+  cHearthBoat:'Nia takes the tiller beside Orin under a striped awning.',
+  cHearthTable:'Mara, Nia and Jo share a hot meal with their guest as snow falls outside.',
+  cHearthSignal:'Three mirrors carry a beam of light from Jo’s lantern to the school tower.',
+  cHearthKey:'Nia and Jo hold the school keys under the two arches of the viaduct.'
+};
 const count=5;
 function dated(entry){
   if(!entry.day)return 'Before dated records';
@@ -28,7 +37,8 @@ function picture(canvas,s,art,light){
   }else if(art.startsWith('industry-')){
     canvas.width=192;canvas.height=90;
     paintIndustry(canvas,art.slice(9),s);
-  }else if(art.startsWith('family-'))paintFamily(canvas,art.slice(7),s,light);
+  }else if(art.startsWith('cHearth'))paintHearth(canvas,s,art);
+  else if(art.startsWith('family-'))paintFamily(canvas,art.slice(7),s,light);
   else if(art==='high-pass')paintAtlas(canvas,s);
   else if(art.startsWith('atlas-')){
     const id=art.slice(6),r=routes.find(r=>r.id===id||r.again===id);
@@ -46,7 +56,8 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     start=entry?Math.floor(pages.indexOf(entry)/count)*count:0;
     art=entry?.art||'family-mill';
     const title=entry?entry.title:'Bellwater · Morning at the mill';
-    const caption=typeof art==='string'&&art.startsWith('family-')?title+' · '+familyCaptions[art.slice(7)]:title;
+    const description=typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:schoolCaptions[art]);
+    const caption=description?title+' · '+description:title;
     const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
     const home=btn('report','Back to the report','','plain');
     if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,

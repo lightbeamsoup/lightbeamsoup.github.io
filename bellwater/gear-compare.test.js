@@ -122,3 +122,42 @@ test('Pattern tradeoffs reflect each Industry assignment’s own rules',()=>{
   assert.ok(gearComparison(s,'trial','issue-anchor').loss[0].includes('stops'));
   assert.ok(gearComparison(s,'exchange','issue-anchor').loss[0].includes('Guards'));
 });
+
+test('Brass comparisons preserve discoveries, count overlapping gear once, and keep the packed loadout',()=>{
+  const s=equipment(),r=s.age.results;
+  Object.assign(r,{cCount:{},cBrassDoor:{brassShield:true},cBrassSoundings:{brassHelmet:true,brassFlute:true},
+    cBrassVoice:{brassReader:'Tess'}});
+  equip(s,'stow');
+  equip(s,'field');
+  const id='cBrassWarden',before=structuredClone(s);
+  for(const key of ['cBrassDoor','cBrassSoundings',id]){
+    assert.ok(comparisons(s).options.some(([k])=>k===key));
+    assert.equal(comparisons(s,key).id,key);
+  }
+  assert.deepEqual(gearComparison(s,'cBrassDoor','lantern').gain,['Hinge revealed on arrival']);
+  assert.deepEqual(gearComparison(s,'cBrassDoor','issue-lantern').gain,[]);
+  assert.deepEqual(gearComparison(s,'cBrassSoundings','ward').loss,['Lamp capacity 7 → 6']);
+  assert.deepEqual(expeditionStats(s,id),{'Hull':13,'Automatic blocks of 3':2,'Next strike visible':true,
+    'Skip a lane':false,'Arc damage':3,'Hull per patch':5,'Starting charge':2,'First answer free':true});
+  assert.match(comparisons(s,id).note,/13 hull, 2 blocks/);
+  assert.deepEqual(gearComparison(s,id,'ward').gain,['Hull 13 → 15']);
+  assert.deepEqual(gearComparison(s,id,'ward').loss,['Next strike visible']);
+  assert.deepEqual(gearComparison(s,id,'rigging').gain,['Skip a lane']);
+  assert.deepEqual(gearComparison(s,id,'reed').gain,['Arc damage 3 → 4']);
+  assert.deepEqual(gearComparison(s,id,'reed').loss,['Hull per patch 5 → 4']);
+  assert.deepEqual(gearComparison(s,id,'issue-reed').loss,[]);
+  assert.deepEqual(gearComparison(s,id,'issue-reed').gain,['Arc damage 3 → 4']);
+  assert.deepEqual(gearComparison(s,id,'gauge').loss,['Automatic blocks of 3 2 → 1']);
+  assert.deepEqual(gearComparison(s,id,'issue-lining').gain,[]);
+  assert.deepEqual(gearComparison(s,id,'issue-hook').gain,['Skip a lane']);
+  assert.deepEqual(s,before);
+  equip(s,'hook');
+  assert.deepEqual(gearComparison(s,id,'rigging').gain,[]);
+  equip(s,'issue-reed');
+  assert.deepEqual(gearComparison(s,id,'reed').gain,[]);
+  const trip=openEpisode(s,id),packed=structuredClone(trip.ctx);
+  equip(s,'ward');equip(s,'issue-lining');
+  assert.equal(comparisons(s,id).status,'Next run');
+  assert.match(comparisons(s,id).note,/Already packed.*15 hull/);
+  assert.deepEqual(openEpisode(s,id).ctx,packed);
+});

@@ -1,10 +1,10 @@
-import {nextTrip,tripInfo} from './connection.js?v=30';
-import {titles,available} from './chapters.js?v=30';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=31';
+import {titles,available} from './chapters.js?v=31';
 import {commissions,nextOrder} from './industry.js?v=30';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=30';
 import {locations} from './atlas.js?v=28';
 import {studies} from './research.js?v=28';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=30';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=31';
 import {prizeAt,ageOf} from './field-sites.js?v=30';
 
 const job=(id,title,line)=>({id,title,line});
@@ -15,7 +15,7 @@ const objectives={
   departure:'Choose a service and take the first train into Age II.',firstBell:'Begin Industry with a permanent dedication. Your town carries over.'
 };
 const chapter=(s,k)=>job('episode-'+k,(s.age.files[k]?'Resume · ':'')+titles[k],
-  s.age.files[k]?'Your party, supplies and place are saved.':objectives[k]||commissions[k]?.[1]||'Choose a permanent dedication for the next stretch of railway.');
+  s.age.files[k]?'Your party, supplies and place are saved.':tripInfo(k)?.goal||objectives[k]||commissions[k]?.[1]||'Choose a permanent dedication for the next stretch of railway.');
 export function nextChapter(s){
   if(s.age.active&&!s.age.results[s.age.active])return job('back-story','Resume · '+titles[s.age.active],'Return to the chapter already in progress.');
   return campaignStep(s);
@@ -75,7 +75,8 @@ export function advice(s,minutes){
     job('logs','Gather logs with Wisp','Free play · Four bends and home. Neighbors take any surplus.'));
   if(minutes===3)return short;
   if(minutes===10)return dispatch||trail||pinned||(started&&visit)||(paused.length&&chapter(s,paused[0]))||marked||visit||next||short;
-  return next||(paused.length?chapter(s,paused[0]):null)||marked||visit||pinned||short;
+  const regional=s.age.results.cPostbag&&branchProgress(s).ready[0];
+  return next||(paused.length?chapter(s,paused[0]):null)||(regional&&chapter(s,regional))||marked||visit||pinned||short;
 }
 export function news(s){
   const items=[];
