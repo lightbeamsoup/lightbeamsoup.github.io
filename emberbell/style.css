@@ -3305,3 +3305,223 @@ dialog:has(.journalTabs) {
     font-size: 0.79rem;
   }
 }
+
+/* The morning brief shows the results before the optional combat log. */
+.inside:has(.morningBrief),
+.morningBrief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.briefTrip {
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.briefTrip .view {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  border-radius: 0;
+  height: auto;
+  padding: 10px 12px;
+  color: #fff8e4;
+  isolation: isolate;
+  text-shadow: 0 1px 3px #130a0c;
+}
+.briefTrip .view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    #24142254,
+    #211520df 30%,
+    #251522aa 70%,
+    #1a163351
+  );
+}
+.briefTrip .face {
+  width: 36px;
+}
+.briefTrip h3 {
+  font-size: 1.09rem;
+}
+.briefTrip .view small {
+  color: #ffebbc;
+  font-size: 0.79rem;
+  margin-top: 3px;
+}
+.briefTrip strong {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-weight: 900;
+  text-shadow: none;
+}
+.briefTrip .won {
+  color: #104d38;
+  background: #d6f3d9;
+}
+.briefTrip .missed {
+  color: #7a321c;
+  background: #ffe0a6;
+}
+.briefLoot,
+.briefStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.81rem;
+  color: #583c2c;
+}
+.briefLoot {
+  padding: 8px 12px;
+}
+.briefLoot > span,
+.briefStats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.briefLoot svg,
+.briefLoot .gear {
+  width: 17px;
+  height: 17px;
+  color: #966038;
+}
+.briefLoot b {
+  font-weight: 900;
+}
+.briefTrip > small,
+.briefTrip > p {
+  padding: 0 12px 9px;
+  overflow-wrap: anywhere;
+}
+.briefTrip > p {
+  font-size: 0.85rem;
+}
+.briefStats {
+  padding: 3px 1px;
+  justify-content: space-evenly;
+  font-weight: 800;
+}
+.briefStats svg {
+  color: #99521e;
+}
+.briefNews {
+  border-block: 1px solid var(--line);
+}
+.briefLink.text,
+.fullReport summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  width: 100%;
+  font-size: 0.86rem;
+  min-height: 40px;
+  text-align: left;
+  border-radius: 0;
+}
+.briefLink + .briefLink {
+  border-top: 1px dashed var(--line);
+}
+.briefLink span {
+  flex: 1;
+}
+.fullReport summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted);
+  font-weight: 800;
+}
+.fullReport summary::-webkit-details-marker {
+  display: none;
+}
+.fullReport summary svg:last-child {
+  margin-left: auto;
+}
+.fullReport[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.fullReport .stack {
+  gap: 8px;
+  margin-block: 8px;
+}
+.fullReport .event {
+  font-size: 0.86rem;
+}
+.briefActions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.briefActions button {
+  flex: 1 1 auto;
+  padding: 8px;
+  font-size: 0.84rem;
+  gap: 5px;
+  width: auto;
+}
+.briefActions .storyCount {
+  padding: 2px 6px;
+}
+@media (max-width: 470px) {
+  .briefStats:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .briefActions .journalButton:has(.storyCount) svg {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .briefTrip .view {
+    padding: 9px 8px;
+    gap: 7px;
+  }
+  .briefTrip .face {
+    width: 30px;
+  }
+  .briefTrip h3 {
+    font-size: 1.01rem;
+  }
+  .briefTrip strong {
+    padding: 4px 5px;
+    gap: 3px;
+  }
+  .briefTrip .view small {
+    font-size: 0.74rem;
+  }
+  .briefLoot {
+    padding: 7px 9px;
+    column-gap: 9px;
+  }
+}
+@media (max-width: 355px) {
+  .briefTrip .face {
+    width: 26px;
+  }
+  .briefTrip .pairFaces .face + .face {
+    margin-left: -7px;
+  }
+  .briefTrip strong svg,
+  .briefActions button svg {
+    display: none;
+  }
+  .briefTrip .view {
+    gap: 6px;
+  }
+  .briefActions button {
+    font-size: 0.79rem;
+    padding-inline: 6px;
+  }
+}

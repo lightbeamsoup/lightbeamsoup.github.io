@@ -6,6 +6,8 @@ Each login has one private shop. Guest play starts on the first action. Register
 
 ## Keeper’s journal
 
+The **Field report** opens with a summary of each party’s outcome, XP and loot. Tap a story or bond to read it, or open **Full report & synergies** for the complete log and illustrated combinations. Reopening a report uses the saved results from that morning, even if you have changed equipment or spent work since then.
+
 Visit **Shop → Journal** for the four regional stories. Each has an opening scene, two linked expedition challenges and two one-time material rewards. The field report opens newly earned scenes. A green objective on the Map means a successful trip with the displayed effects will count. Check the weather after Clearwater Tea. An Echo needs a spell to repeat.
 
 | Region | Gear tier and unlock | Challenges in order |
@@ -40,6 +42,7 @@ Run these commands from the repository root with Node 24.
 
 ```sh
 node emberbell/tests/engine.mjs
+node emberbell/tests/brief.mjs
 node emberbell/tests/companions.mjs
 node emberbell/tests/stories.mjs
 node emberbell/tests/parties-study.mjs

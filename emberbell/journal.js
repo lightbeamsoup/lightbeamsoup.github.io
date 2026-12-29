@@ -261,20 +261,22 @@ export function createJournal({
     e.reward &&
     storyState(state(), e.id).completed &&
     !storyState(state(), e.id).claimed;
-  function button() {
+  function button(compact = false) {
     const ready = [...chapters, ...bonds].filter(available);
     const target = ready[0];
     return btn(
       icon("BookOpen") +
         " Journal" +
         (target
-          ? `<span class="storyCount">${ready.length} to collect</span>`
+          ? `<span class="storyCount">${ready.length}${compact ? "" : " to collect"}</span>`
           : ""),
       () => open(target?.region ?? (target ? 4 : undefined), target?.id),
       "soft wide journalButton",
+      false,
+      target ? "Journal · " + ready.length + " to collect" : "Journal",
     );
   }
-  function reportLine(line, back) {
+  function reportLink(line, back) {
     const intro = chapters.find(
       (e) => !e.after && routes[e.route].first === line,
     );
@@ -282,19 +284,22 @@ export function createJournal({
       intro ||
       chapters.find((e) => e.after && unlockLine(e) === line) ||
       bonds.find((e) => unlockLine(e, 1) === line || unlockLine(e, 2) === line);
-    const event = '<div class="event">' + esc(line) + "</div>";
-    if (!page) return event;
-    return (
-      (intro ? event : "") +
-      btn(
-        icon(page.pair ? "Heart" : "BookOpen", 18) +
-          "<span>" +
-          (intro ? "Read · " + intro.title : esc(line)) +
-          "</span>" +
-          icon("ChevronRight", 16),
-        () => open(page.region ?? 4, page.id, back),
-        "storyHint soft matches",
-      )
+    if (!page) return "";
+    const stage = page.pair
+      ? line === unlockLine(page, 1)
+        ? " · 1/2"
+        : " · 2/2"
+      : "";
+    return btn(
+      icon(page.pair ? "Heart" : "BookOpen", 17) +
+        "<span>" +
+        esc(page.title + stage) +
+        "</span>" +
+        icon("ChevronRight", 15),
+      () => open(page.region ?? 4, page.id, back),
+      "briefLink text",
+      false,
+      intro ? "Read · " + intro.title : line,
     );
   }
   function entry(e, d, focus) {
@@ -403,5 +408,5 @@ export function createJournal({
       )
     );
   }
-  return { open, button, forecast, goal, reportLine };
+  return { open, button, forecast, goal, reportLink };
 }

@@ -1,6 +1,7 @@
 import * as G from "./game.js?v=8";
 import { inspectTrip, examples, partners } from "./synergies.js?v=8";
-import { createJournal, tiers } from "./journal.js?v=8";
+import { createJournal, tiers } from "./journal.js?v=9";
+import { morningBrief } from "./brief.js?v=9";
 import { createRecruit } from "./recruit.js?v=8";
 import { createParties, suggested, practice } from "./parties.js?v=8";
 import icons from "./icons.js";
@@ -2486,26 +2487,39 @@ function report() {
   show(
     "Field report",
     () =>
-      '<div class="view ' +
-      scenes[district(Math.max(0, s.cleared - 1))] +
-      '"></div>' +
-      reportHighlights() +
-      s.report.map((t) => journal.reportLine(t, report)).join("") +
+      morningBrief(s, {
+        ...ui,
+        face,
+        matSprite,
+        district,
+        scenes,
+        reportHighlights,
+        storyLink: (line) => journal.reportLink(line, report),
+        quest: recruits.quest,
+      }) +
       (s.cleared === 1 && s.day === 1
         ? note(
             "Tip · A blade and a bow give Asa and Neri enough power for Toll Bridge. Equip both before you close.",
           )
         : "") +
-      ([6, 10, 14].includes(s.cleared)
+      ([6, 10, 14].includes(s.cleared) &&
+      s.report.includes(routes[s.cleared - 1].first)
         ? btn("See " + collections[currentTier(s.cleared)] + " recipes", () => {
             tier = currentTier(s.cleared);
             go(1);
           })
         : "") +
-      journal.button() +
-      recruits.cards() +
-      btn("Visit party", () => go(3)) +
-      btn("Back to shop", () => go(0), "soft"),
+      '<div class="briefActions">' +
+      journal.button(true) +
+      btn(
+        icon("Users", 17) + "Party",
+        () => go(3),
+        "soft",
+        false,
+        "Visit party",
+      ) +
+      btn("Back to shop", () => go(0)) +
+      "</div>",
   );
 }
 let region = null;
