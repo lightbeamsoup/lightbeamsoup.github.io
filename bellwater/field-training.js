@@ -1,6 +1,7 @@
 import {
-  founders,jobs,pairs,readCompany,isCrew,seats,joined,career,recorded,pairState,onField
-} from './company.js?v=32';
+  founders,jobs,pairs,readCompany,readLessons,isCrew,seats,joined,career,recorded,pairState,onField
+} from './company.js?v=33';
+import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=33';
 
 // Compare the actual field records before and after one job. A crew can
 // practice together even when every member has already tried the job solo.
@@ -19,7 +20,9 @@ function progress(before,after,hero,kind){
     if(!prior.ready&&stage>prior.fields.length)shared.push({id,stage});
   }
   const trial=members.includes('fen')&&before.company?.pupil?.stage==='try'&&after.company.pupil?.stage==='trial';
-  return {kind,members,learners,pairs:shared,wishes,trial,bonus:practiceBonus(members,learners)};
+  const lessons=members.length?mentoringPlan(before,kind,members):[];
+  return {kind,members,learners,pairs:shared,wishes,trial,bonus:practiceBonus(members,learners),
+    ...(lessons.length?{lessons}:{})};
 }
 // This is the practice component only. Other seats can already cover this
 // skill, and the usual search caps still apply when planning the next trip.
@@ -38,8 +41,12 @@ export function fieldTraining(s,hero,kind){
 // satisfied a craft, even if this is the founder's first crew practice.
 export function trainField(s,hero,kind,found){
   const before=snapshot(s);
-  const story=onField(s,hero,kind,found);
+  let story=onField(s,hero,kind,found);
   const training=progress(before,s,hero,kind);
+  if(training.lessons){
+    teachRecruits(s,training.lessons);
+    story=[story,'Mentoring · '+lessonNames(training.lessons)].filter(Boolean).join(' · ');
+  }
   return {story,training:training.members.length?training:null};
 }
 
@@ -47,8 +54,8 @@ export function trainField(s,hero,kind,found){
 // only the changes, so later reassignment cannot rewrite that report.
 export function packTraining(training){
   if(!training)return null;
-  const {learners,pairs,wishes,trial}=training;
-  return {learners,pairs,wishes,trial};
+  const {learners,pairs,wishes,trial,lessons}=training;
+  return {learners,pairs,wishes,trial,...(lessons?.length?{lessons}:{})};
 }
 export function readTraining(raw,{hero,members,kind}){
   if(!Array.isArray(raw?.learners)||!Array.isArray(raw.pairs)||!Array.isArray(raw.wishes))return null;
@@ -62,5 +69,7 @@ export function readTraining(raw,{hero,members,kind}){
     if(stage===1||stage===2)shared.push({id,stage});
   }
   const trial=raw.trial===true&&kind==='repair'&&members.includes('fen')&&members.some(h=>h==='mara'||h==='tess');
-  return {kind,members,learners,pairs:shared,wishes,trial,bonus:practiceBonus(members,learners)};
+  const lessons=readLessons(raw.lessons).filter(([h])=>!members.includes(h));
+  return {kind,members,learners,pairs:shared,wishes,trial,bonus:practiceBonus(members,learners),
+    ...(lessons.length?{lessons}:{})};
 }

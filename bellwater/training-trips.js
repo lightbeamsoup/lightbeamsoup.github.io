@@ -1,7 +1,7 @@
-import {leaders,purposes} from './board.js?v=32';
-import {jobs,isCrew} from './company.js?v=32';
-import {fieldTraining} from './field-training.js?v=32';
-import {outing} from './activity-credit.js?v=32';
+import {leaders,outingAccess} from './board.js?v=33';
+import {jobs,isCrew} from './company.js?v=33';
+import {fieldTraining} from './field-training.js?v=33';
+import {outing} from './activity-credit.js?v=33';
 
 // Prefer jobs that combine multiple objectives, then ones teaching the
 // largest number of people. Never add up mutually exclusive parties.
@@ -22,8 +22,8 @@ export function trainingTrips(s,hero){
 // A second personal trail must wait. A normal delegation still guarantees
 // practice on a request, whereas a delegated marked site can fail.
 export function canPlan(s,kind,follow=false){
-  const {run,away}=s.board||{};
-  return !run||!follow&&!away&&run.kind!==kind&&purposes(s,kind).length>0;
+  const {lead,send}=outingAccess(s,kind,follow);
+  return lead||(!follow&&send);
 }
 export function bestTraining(s,available,kind,follow=false){
   if(!canPlan(s,kind,follow))return null;

@@ -1,8 +1,10 @@
-import {paintLineMemory} from './connection-art.js?v=32';
-import {history} from './connection.js?v=32';
+import {findEdition} from './festivals.js?v=33';
+import {paintFestival} from './festival-art.js?v=33';
+import {paintLineMemory} from './connection-art.js?v=33';
+import {history} from './connection.js?v=33';
 import {paintStation} from './design/station-art.js';
-import {festivalAction} from './almanac.js?v=31';
-import {memories,dispatchNotes} from './chronicle.js?v=32';
+import {festivalAction} from './almanac.js?v=33';
+import {memories,dispatchNotes} from './chronicle.js?v=33';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
@@ -28,7 +30,10 @@ function dated(entry){
   return 'Age '+(entry.age===1?'I':entry.age===3?'III':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 }
 function picture(canvas,s,art,light){
-  if(art==='highStation')paintStation(canvas,s.age.results.cStation?.dedication==='freight',false);
+  if(typeof art==='string'&&art.startsWith('feast-')){
+    const e=findEdition(art.slice(6));
+    paintFestival(canvas.getContext('2d'),e.id,3,e.era,s,1600,Array.from(s.festivals[e.key],Number));
+  }else if(art==='highStation')paintStation(canvas,s.age.results.cStation?.dedication==='freight',false);
   else if(typeof art==='string'&&art.startsWith('line-'))paintLineMemory(canvas,s,history(s),art);
   else if(Array.isArray(art)){
     canvas.width=240;canvas.height=84;
@@ -73,6 +78,7 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     return cols(
       (entry?heading('Chronicle · '+entry.kind,entry.title)+scene+small(dated(entry))+para(entry.story)+manifest:
         heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+
+      (entry?.id.startsWith('feast-')?btn(entry.id,'See the keepsake','Revisit this edition or try another finale.','glow'):'')+
       (['bell','answeringBell'].includes(entry?.id)?btn('celebrate',festivalAction(s),
         'The first bell opened the lantern festival. Tap the towers in Visit.','glow'):'')+home,
       tag('Bellwater · '+all.length+(all.length===1?' memory':' memories'))+'<div class="chTabs">'+tabs+'</div>'+

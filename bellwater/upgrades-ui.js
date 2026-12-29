@@ -1,15 +1,16 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {pinnedGoals} from './goal-pins.js?v=32';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=32';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=32';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes,searchAid} from './board.js?v=32';
+import {pinnedGoals} from './goal-pins.js?v=33';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=33';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=33';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=33';
+import {trainingMode,departureNote} from './training-ui.js?v=33';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=32';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=32';
 import {studies} from './research.js?v=32';
-import {scouts,odds} from './campaign.js?v=32';
-import {priorities,room} from './settlement.js?v=27';
-import {ledgerHTML} from './resource-ledger-ui.js?v=27';
+import {scouts,odds} from './campaign.js?v=33';
+import {priorities,room} from './settlement.js?v=33';
+import {ledgerHTML} from './resource-ledger-ui.js?v=33';
 import {skies} from './weather.js';
 
 const pages={field:'Fieldwork',battle:'Combat',town:'Town',goals:'Upgrades'};
@@ -56,20 +57,18 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     const missing=team.filter(id=>!practiced.includes(id));
     const storage=resource(s,job),start=staminaPreview(s,job,kit);
     const study=skies[kit.weather];
-    const day=purposes(s,job).length;
-    const hint=follow?'Leading this site guarantees recovery.':day?'Delegates finish the job even if the search misses.':
-      'Free outings are led in person. Delegation opens for matching requests or a marked site.';
+    const mode=trainingMode(s,job,follow);
     const insight=changes.map(({title,action,detail,delta,after})=>
       btn(action,title+(delta==null?'':' · '+after+'%'),detail+(delta===0?' No change at the current cap.':''))).join('');
     return cols(tag('Compare available leaders')+
       '<select id="compareHero" aria-label="Compare available leaders">'+list+'</select>'+
       '<div class="statJobs" role="group" aria-label="Search chance by job">'+tiles+'</div>'+mark+
-      block(tag(jobsText[job]+' · Delegated search')+
+      tag(mode.label)+small(departureNote(mode,hero==='patrol'))+
+      block(tag(jobsText[job]+(mode.send?' · Delegated search':' · Future dispatch'))+
         '<div class="statTotal"><strong>'+odds+'%</strong><b>'+points+' points</b></div>'+
         role+(aid?small(aid.name+' · '+aid.change+' per roll. '+(aid.tip?
           'Send spends the tip even on a miss. Lead to save it.':'This clue covers one dispatch to this site.'+(b.tip?' Your tip stays saved.':''))):'')+
         small(cap+help)+small('Atlas scout · '+info.atlas+'%. Tips and second clues apply only to Wisp dispatches.'))+
-      small(hint)+
       (info.place&&info.district?small(info.place+' and '+info.district+' share a single +5 bonus.'):'')+
       btn(follow?'plan-site-'+hero:'ask-'+job+'-'+hero,'Plan · '+(follow?site(b)[1]:work[job][0]),'Review the trip before setting out.','prime'),
       tag('Leading with Wisp')+block(pair('Starting stamina',stamina+' / 4')+

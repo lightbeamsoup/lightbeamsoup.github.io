@@ -1,13 +1,14 @@
-import {localSource} from './search-help.js?v=32';
+import {localSource} from './search-help.js?v=33';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=32';
-import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=32';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=32';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=32';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=32';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';
+import {trainField,packTraining,readTraining} from './field-training.js?v=33';
+import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=33';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=33';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=33';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor,firstOuting} from './company.js?v=33';
 import {exploreCredit} from './atlas.js?v=28';
 import {boroughTool,onMilestone} from './borough.js?v=27';
-import {deposit,lunchCost,mealPrice} from './settlement.js?v=27';
+import {deposit,lunchCost,mealPrice} from './settlement.js?v=33';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
@@ -216,13 +217,22 @@ export function setRoutine(s,hero,kind,now=Date.now()){
   runRoutine(s,now);
   return true;
 }
-// Only accepted requests on a personally mapped route. No background searches,
-// experience, or payouts for a history of missed days.
+// A route can only run on a matching open daily request. This is also
+// the UI's source for a class that would happen immediately on assignment.
+export function routineReady(s,hero,kind){
+  const b=s.board;
+  return mapped(s,kind)&&canWork(s,hero)&&b.day.offers.includes(kind)&&!b.day.done.includes(kind)&&
+    b.run?.kind!==kind&&b.away?.kind!==kind;
+}
+// One real request triggers one class. credit() marks it done before any
+// future board refresh can run a class on that same request.
 function runRoutine(s,now){
   const b=s.board,o=b.routine;
-  if(!o||!mapped(s,o.kind)||!canWork(s,o.hero)||!b.day.offers.includes(o.kind)||b.day.done.includes(o.kind)||
-    b.run?.kind===o.kind||b.away?.kind===o.kind)return false;
-  note(b,nameOf(o.hero)+' · standing order'+credit(s,o.kind,now));
+  if(!o||!routineReady(s,o.hero,o.kind))return false;
+  const receipt=nameOf(o.hero)+' · standing order'+credit(s,o.kind,now);
+  const lessons=mentoringPlan(s,o.kind,seats(s,o.hero),true);
+  teachRecruits(s,lessons);
+  note(b,receipt+(lessons.length?' · Mentoring · '+lessonNames(lessons):''));
   return true;
 }
 // The planner and the award must agree even after another party has
@@ -461,13 +471,22 @@ function settle(s,task,count,found,now){
   note(b,text);
   return {text,deliveryText,prior};
 }
+// A job can be open to Send before anyone has practiced it. Keep the
+// reason and availability together so the training pages and actual
+// departure honor the same board, including a pending trip or report.
+export function outingAccess(s,k,follow=false){
+  const b=s.board,{daily,weekly}=requestMatch(s,k);
+  const unavailable=follow&&(site(b)?.[0]!==k||b.run?.follow||b.away?.follow);
+  const source=follow?'site':daily&&weekly?'both':daily?'daily':weekly?'weekly':
+    b.day?.done.includes(k)||b.week?.done.includes(k)?'fulfilled':'free';
+  const block=unavailable?'site':!follow&&b.run?.kind===k?'same':
+    !follow&&!daily&&!weekly?'request':b.away?'report':null;
+  return {lead:!b.run&&!unavailable,send:!block,source,block};
+}
 function legal(s,k,h,follow,send){
-  const b=s.board;
-  if(!kinds.includes(k)||!leaders(s).includes(h)||(send?b.away:b.run))return false;
-  if(!canWork(s,h))return false;
-  if(follow)return site(b)?.[0]===k&&!b.run?.follow&&!b.away?.follow;
-  if(send&&(!purposes(s,k).length||b.run?.kind===k))return false;
-  return true;
+  if(!kinds.includes(k)||!leaders(s).includes(h))return false;
+  const access=outingAccess(s,k,follow);
+  return send?access.send:access.lead;
 }
 // Offer one real destination for the saved tip. The preview only opens the
 // briefing. Prefer new recoveries, then jobs credited to both requests.
@@ -523,7 +542,7 @@ export function trainingOffer(s,k,h){
   if(!s.car||s.board.run||!isCrew(h))return null;
   const team=crewPlan(s,h,k);
   if(!team)return null;
-  const trainees=fieldTraining(s,h,k).learners.map(id=>({id,skill:skillFor(s,id)}))
+  const trainees=seats(s,h).filter(id=>firstOuting(s,id,k)).map(id=>({id,skill:skillFor(s,id)}))
     .filter(t=>t.skill&&t.skill!==team.specialty);
   if(!trainees.length)return null;
   const meal=s.board.favor?0:mealPrice(s),cost=1+meal;

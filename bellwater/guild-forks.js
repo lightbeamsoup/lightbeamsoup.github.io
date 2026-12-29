@@ -4,8 +4,8 @@
 import {
   assignment,canWork,career,choosePair,choosePath,crewName,crewPlan,heroPlan,
   jobsText,lesson,pairs,person,seats,skillFor
-} from './company.js?v=32';
-import {skillEffect} from './upgrades.js?v=32';
+} from './company.js?v=33';
+import {skillEffect} from './upgrades.js?v=33';
 
 function together(s,ids){
   const team=assignment(s,ids[0]);

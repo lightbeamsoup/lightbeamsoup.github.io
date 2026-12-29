@@ -1,7 +1,7 @@
 import {tally,takeStock} from './playtime.js?v=32';
 import {councilAdvance} from './council.js?v=32';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=32';
-import {deed,ridgeDelivery} from './board.js?v=32';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=33';
+import {deed,ridgeDelivery} from './board.js?v=33';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=29';
@@ -11,7 +11,7 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
 import {assignment,jobs} from './assignments.js?v=32';
 import {roster} from './guild.js?v=32';
-import {move} from './campaign.js?v=32';
+import {move} from './campaign.js?v=33';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=32';

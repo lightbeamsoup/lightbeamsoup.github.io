@@ -61,6 +61,10 @@ export function readAlmanac(raw){
     album:list(raw?.album,new Set(pages.map((_,i)=>i))),
     daily:null,weekly:null,answered:raw?.answered===true,readingTipSeen:raw?.readingTipSeen===true
   };
+  // A returning town may have read the landing before the arrival notice
+  // existed. Acknowledgement is separate from the weekly and story records.
+  if(raw?.lanternArrival===true)a.lanternArrival=true;
+  if(typeof raw?.arrival==='string'&&/^[a-zA-Z0-9]{1,32}$/.test(raw.arrival))a.arrival=raw.arrival;
   const sketch=raw?.study;
   if(Number.isInteger(sketch?.id)&&pages[sketch.id]&&!a.album.includes(sketch.id)){
     const seen=list(sketch.seen,new Set(pages[sketch.id].slice(0,2)));

@@ -110,6 +110,20 @@ export const post=(s,h)=>s.age.results.shift?.operator===h?'Night shift lead':
     h==='jo'&&s.age.results.apprentice?'Independent operator':people[h].roleName;
 export const person=id=>people[id].name;
 
+// Lessons are historical receipts, never a second source of practice.
+// A saved lesson can be displayed but cannot grant a missing field mark.
+export function readLessons(raw){
+  const rows=[];
+  if(Array.isArray(raw))for(const row of raw.slice(0,3)){
+    if(!Array.isArray(row))continue;
+    const [pupil,mentor,kind]=row;
+    if(!known(pupil)||founders.includes(pupil)||!known(mentor)||mentor===pupil||
+       !validJob(kind)||rows.some(([h])=>h===pupil))continue;
+    rows.push([pupil,mentor,kind]);
+  }
+  return rows;
+}
+
 export function readCompany(raw){
   const c={enlisted:unique(raw?.enlisted,id=>known(id)&&!founders.includes(id),keys.length),
     teams:{},pins:unique(raw?.pins,known,4),fields:{},paths:{},bonds:{},pairing:{},pupil:null};
@@ -124,6 +138,21 @@ export function readCompany(raw){
     const path=raw?.paths?.[id];
     if(routes[id]?.branches.some(b=>b[0]===path))c.paths[id]=path;
   }
+  // Keep just the latest lesson per recruit, plus references to the last class.
+  for(const h of c.enlisted){
+    const saved=raw?.mentors?.[h];
+    if(!Array.isArray(saved))continue;
+    const [teacher,kind]=saved;
+    if(teacher===h||!known(teacher)||!validJob(kind)||!(c.fields[h]&bit(kind))||
+       !(c.fields[teacher]&bit(kind))||!founders.includes(teacher)&&!c.enlisted.includes(teacher))continue;
+    (c.mentors??={})[h]=[teacher,kind];
+    const home=raw?.atHome?.[h];
+    if(Number.isInteger(home)&&home>0&&home<=63&&(home&c.fields[h]))(c.atHome??={})[h]=home&c.fields[h];
+  }
+  if(c.mentors){
+    const latest=unique(raw?.latest,h=>c.enlisted.includes(h)&&!!c.mentors[h],3);
+    if(latest.length)c.latest=latest;
+  }
   for(const [id,p] of Object.entries(pairs)){
     const flags=raw?.bonds?.[id],choice=raw?.pairing?.[id];
     if(Number.isInteger(flags)&&flags>0)c.bonds[id]=flags&63;
@@ -137,6 +166,10 @@ export function readCompany(raw){
 }
 const data=s=>s.company||readCompany();
 export const recorded=mask=>jobs.filter(k=>mask&bit(k));
+// A guild lesson counts fully for crew practice, while the optional
+// coaching lunch still belongs to a person's first real trip on that job.
+export const firstOuting=(s,h,k)=>validJob(k)&&
+  (!(s.company?.fields[h]&bit(k))||!!(s.company?.atHome?.[h]&bit(k)));
 export const available=(s,id)=>known(id)&&!!people[id].open(s);
 export const joined=(s,id)=>available(s,id)&&(founders.includes(id)||data(s).enlisted.includes(id));
 export const register=s=>keys.filter(h=>joined(s,h));
@@ -252,6 +285,11 @@ export function onField(s,id,kind,found=false){
     const prior=c.fields[h]||0;
     const wish=career(s,h)?.complete;
     c.fields[h]=prior|mask|(found?64:0);
+    if(c.atHome?.[h]&mask){
+      c.atHome[h]&=~mask;
+      if(!c.atHome[h])delete c.atHome[h];
+      if(!Object.keys(c.atHome).length)delete c.atHome;
+    }
     if(!wish&&career(s,h)?.complete)notes.push(person(h)+'’s wish · read the letter');
   }
   for(const [key,p] of Object.entries(pairs)){

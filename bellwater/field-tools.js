@@ -1,8 +1,8 @@
-import {leaders,nameOf,plan,purposes,site,tools,work} from './board.js?v=32';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=33';
 import {boroughTool} from './borough.js?v=27';
-import {jobs,jobsText} from './company.js?v=32';
+import {jobs,jobsText} from './company.js?v=33';
 import {standards,outfit} from './equipment.js';
-import {trailAge} from './field-sites.js?v=32';
+import {trailAge} from './field-sites.js?v=33';
 import {dutyRates} from './wisp-duty.js?v=32';
 import {trailCosts} from './wisp.js?v=32';
 
@@ -50,7 +50,7 @@ function dutyChange(before,after,crew=false){
 // any led trip, so keep every owned alternative within the same briefing.
 export function taskTools(s,kind,hero,follow,now=Date.now()){
   const b=s.board,match=work[kind][3],pattern=b.patterns.includes(match);
-  const lead=!b.run,send=!b.away&&(follow||b.run?.kind!==kind&&purposes(s,kind).length>0);
+  const {lead,send}=outingAccess(s,kind,follow);
   const loan=boroughTool(s,kind);
   if(!lead&&!send||!b.tools.length&&!loan)return null;
   const {kit,odds}=plan(s,kind,hero,follow,now);
@@ -156,11 +156,13 @@ export function compareTools(s,trip,now=Date.now()){
   const before=plan(s,kind,hero,follow,now);
   const title=follow?site(b)[1]:work[kind][0];
   const action=follow?'plan-site-'+hero:'ask-'+kind+'-'+hero;
-  const canSend=!b.away&&(follow||b.run?.kind!==kind&&purposes(s,kind).length>0);
+  const {send:canSend,lead,block}=outingAccess(s,kind,follow);
   const active=before.kit.tool;
   const current=[active?(before.kit.loan?'Loan · ':'')+tools[active][0]+' · '+ledEffect(before.kit):'No field tool.',dutySummary(before.kit)].filter(Boolean).join(' ');
   const delegated=canSend?'Search when sent · '+before.odds+'%'+(follow&&s.research.active==='relay'?' per attempt with one retry.':'.'):
-    b.away?'Guild order already sent. Its odds are fixed.':'Lead in person. No delegated search on this outing.';
+    block==='report'?'Your current dispatch odds are fixed. Read the crew report to send again.':
+    block==='same'?'You are already leading this job. Finish the open trail first.':
+    (lead?'Lead in person.':'Finish the open trail first.')+' No open request for this job.';
   function compare(next,crew){
     const after=plan(next,kind,hero,follow,now);
     const lines=(crew?crewChange:trail)(before.kit,after.kit);

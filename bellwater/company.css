@@ -19,7 +19,8 @@
 #desk .coInspect small::after {content:' →';color:#22504a}
 #desk .coInspect b {font-size:12px;font-weight:500;color:#70441b}
 #desk .coInspect small {margin:1px 0 0;font-weight:400}
-#desk .coDrills .coStart {background:#dbeadb;border:1px solid #9ab79c;border-radius:8px;color:#16483d;padding:0 10px}
+#desk .coDrills .coStart {display:block;background:#dbeadb;border:1px solid #9ab79c;border-radius:8px;color:#16483d;padding:6px;flex:0 1 56%;min-height:46px;line-height:1.25}
+#desk .coStart small {font-size:13px;margin:2px 0 0;color:#21564a;font-weight:500;text-wrap:balance}
 #desk .coDrills span {color:#286252;font-size:13px;padding:0 5px}
 #desk .coTrain {padding-top:4px;margin-bottom:8px}
 #desk .coTrain .sheetAction {padding:10px 12px;font-size:15px;overflow-wrap:anywhere}

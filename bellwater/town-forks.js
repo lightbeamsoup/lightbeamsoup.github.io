@@ -1,14 +1,14 @@
 // Preview a real first decision on a separate town. The board still owns the
 // selected draft, charges and final action, including any eligibility recheck.
 import {chooseFamily,familyView} from './family.js?v=25';
-import {councils,offers,trade,vote} from './settlement.js?v=27';
+import {councils,offers,trade,vote} from './settlement.js?v=33';
 import {nations,relations} from './neighbors.js?v=26';
 import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,quote} from './borough.js?v=27';
-import {searchChange} from './search-help.js?v=32';
-import {tools,work} from './field-sites.js?v=32';
-import {jobsText} from './company.js?v=32';
-import {resourceLedger} from './resource-ledger.js?v=27';
-import {signed} from './resource-ledger-ui.js?v=27';
+import {searchChange} from './search-help.js?v=33';
+import {tools,work} from './field-sites.js?v=33';
+import {jobsText} from './company.js?v=33';
+import {resourceLedger} from './resource-ledger.js?v=33';
+import {signed} from './resource-ledger-ui.js?v=33';
 
 const join=(...lines)=>lines.filter(Boolean).join(' ');
 const stats=keys=>keys.map(kind=>({kind}));

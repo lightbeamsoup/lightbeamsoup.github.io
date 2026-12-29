@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="viewport.css?v=20">
   <link rel="stylesheet" href="almanac.css?v=19">
   <link rel="stylesheet" href="board.css?v=23">
-  <link rel="stylesheet" href="company.css?v=22">
+  <link rel="stylesheet" href="company.css?v=33">
   <link rel="stylesheet" href="research.css">
   <link rel="stylesheet" href="report.css?v=32">
   <link rel="stylesheet" href="chronicle.css">
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="gear-details.css?v=20">
   <link rel="stylesheet" href="chapter-log.css?v=32">
   <link rel="stylesheet" href="resource-ledger.css?v=19">
-  <link rel="stylesheet" href="waterfront.css?v=25">
+  <link rel="stylesheet" href="waterfront.css?v=33">
   <link rel="stylesheet" href="sketchbook.css?v=32">
   <link rel="stylesheet" href="forecast.css?v=20">
   <link rel="stylesheet" href="upgrades.css?v=16">
@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="pavilion.css">
   <link rel="stylesheet" href="bonus-preview.css">
   <link rel="stylesheet" href="connection.css?v=31">
+  <link rel="stylesheet" href="festivals.css?v=33">
   <script type="module" src="shell.js?v=15"></script>
 </head>
 <body>
@@ -67,7 +68,7 @@
             <button id="viewSketch" hidden aria-haspopup="dialog"><span></span>View sketch</button>
             <button id="visitList" aria-haspopup="dialog" title="Waterfront guide and places"></button>
             <button id="visitGoals" aria-haspopup="dialog"></button>
-            <button id="visitFestival" hidden></button>
+            <button id="visitFestival" aria-haspopup="dialog" hidden></button>
           </div>
         </div>
       </div>
@@ -102,6 +103,11 @@
     </div>
     <div id="deskBody"></div>
   </dialog>
+  <dialog id="festivals" aria-labelledby="festivalTitle">
+    <form method="dialog"><button aria-label="Close festivals">×</button></form>
+    <div class="eyebrow">Bellwater · Festival book</div>
+    <section id="festivalPage"></section>
+  </dialog>
   <dialog id="journal" aria-labelledby="guide">
     <form method="dialog"><button aria-label="Close journal" autofocus>×</button></form>
     <div class="eyebrow">Bellwater · Journal</div>
@@ -134,6 +140,7 @@
     <div id="quayPage" hidden>
       <p id="visitHint"></p>
       <p id="readingTip" hidden>Stars now track individual stories. Your earlier visits still count. There’s no need to reread anything.</p>
+      <button id="festivalBook" aria-haspopup="dialog">Festivals</button>
       <button id="journalFestival"></button>
       <div id="quayList"></div>
     </div>
@@ -172,6 +179,7 @@
         <button id="walk" class="solid">Visit the waterfront</button>
       </section>
     </div>
+    <button class="solid" id="almanacFestivals" aria-haspopup="dialog">Festivals</button>
     <button class="solid" id="bellFestival" hidden>Join the Answering Bell</button>
     <p id="roundTotals"></p>
     <details id="calendar">
@@ -218,6 +226,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=32" data-entry="age"></script>
+  <script type="module" src="account.js?v=33" data-entry="age"></script>
 </body>
 </html>

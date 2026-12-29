@@ -1,11 +1,11 @@
-import {nextTrip,tripInfo,branchProgress} from './connection.js?v=32';
-import {titles,available} from './chapters.js?v=32';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=33';
+import {titles,available} from './chapters.js?v=33';
 import {commissions,nextOrder} from './industry.js?v=30';
-import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=32';
+import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=33';
 import {locations} from './atlas.js?v=28';
 import {studies} from './research.js?v=32';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=32';
-import {prizeAt,trailAge} from './field-sites.js?v=32';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=33';
+import {prizeAt,trailAge} from './field-sites.js?v=33';
 
 const job=(id,title,line)=>({id,title,line});
 const objectives={

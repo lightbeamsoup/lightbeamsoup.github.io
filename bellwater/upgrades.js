@@ -1,21 +1,21 @@
-import {localSource} from './search-help.js?v=32';
+import {localSource} from './search-help.js?v=33';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=27';
-import {work,plan,leaders,site,tools,institutions,resource,purposes,charted} from './board.js?v=32';
-import {episodes,available as chapterAvailable} from './chapters.js?v=32';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=33';
+import {episodes,available as chapterAvailable} from './chapters.js?v=33';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=30';
-import {elapse} from './campaign.js?v=32';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=32';
+import {elapse} from './campaign.js?v=33';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=33';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=32';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=32';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=32';
-import {lunchCost,mealPrice,room} from './settlement.js?v=27';
-import {permanent} from './permanent.js?v=32';
+import {lunchCost,mealPrice,room} from './settlement.js?v=33';
+import {permanent} from './permanent.js?v=33';
 
 export {standardEffect} from './gear-guide.js?v=32';
 export const skillEffect={
@@ -231,7 +231,7 @@ export function upgrades(s){
   }
   const patrol=b.xp.patrol;
   // A different job may still be delegated while the player leads a trail.
-  const openJob=k=>!b.run||!b.away&&b.run.kind!==k&&purposes(s,k).length>0;
+  const openJob=k=>!b.run||outingAccess(s,k).send;
   const patrolJob=jobs.find(k=>!patrol.includes(k)&&openJob(k));
   const patrolFree=!busy(s,'patrol')&&!!patrolJob;
   add('patrol',patrolFree,'Fieldwork','River patrol',patrol.length===3,'+8 search points per new job, up to +24. Currently +'+(patrol.length*8)+'.',

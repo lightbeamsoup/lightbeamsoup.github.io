@@ -633,8 +633,47 @@ export function makeTown(canvas){
     }
     details.home(life,t);
   }
-  function boat(t,life){
+  // The Ironfall tender follows Orin's boat. The landing marker sits on
+  // the larger skiff, leaving both loads visible on a crowded waterfront.
+  function tender(x,y,t,spring,connected){
+    x-=48;y+=5+sin(t*2.1+.7);
+    line(x+12,y-6,x+26,y-11,ink,2);line(x+12,y-6,x+26,y-11,corn);
+    disc(x,y,18,'#10233e90',2);
+    for(let j=0;j<5;j++){
+      box(x-16+j,y-5+j,33-j*2,1,ink);
+      box(x-14+j,y-5+j,29-j*2,1,[gold,copper,nut,beam,ink][j]);
+    }
+    box(x-17,y,7,1,mint);box(x+10,y+1,11,1,mint);
+    if(spring){
+      for(const offset of [-6,6]){
+        disc(x+offset,y-7,3,ink);disc(x+offset,y-7,2,gold);disc(x+offset,y-7,1,beam);
+      }
+      box(x-10,y-16,21,8,ink);box(x-9,y-15,19,6,'#277aaf');
+      box(x-10,y-16,21,1,'#a5f6ff');box(x-7,y-15,2,6,'#70cbea');box(x+6,y-15,2,6,'#70cbea');
+      box(x-1,y-14,3,2,cream);box(x,y-15,1,4,cream);
+      if(connected)for(const dx of [-6,-1,4]){
+        box(x+dx-1,y-20,6,4,ink);box(x+dx,y-19,4,3,corn);box(x+dx+1,y-18,2,1,tiles[2]);
+      }
+    }else{
+      for(let j=0;j<3;j++)for(let i=j;i<5-j;i+=2){
+        const u=x-11+i*4,v=y-10-j*4;
+        box(u,v,8,5,ink);box(u+1,v+1,6,3,'#ad4b38');
+        box(u+1,v,6,1,'#ffbc78');box(u+1,v+1,2,3,'#e67644');
+      }
+      if(connected){box(x,y-17,2,12,pine[2]);box(x,y-17,1,12,mint)}
+    }
+    if(connected){
+      box(x-12,y-31,2,26,beam);box(x-12,y-31,1,25,gold);
+      const wave=round(sin(t*2));
+      for(let j=0;j<10;j++){
+        box(x-13-j,y-30+(j>4?wave:0),1,7-floor(j/2),j%4?pine[2]:mint);
+      }
+      disc(x-12,y-31,1,cream);
+    }
+  }
+  function boat(t,life,results){
     const x=171+sin(t*.75)*3,y=148+sin(t*2.1);
+    if(results?.seam)tender(x,y,t,results.seam.vein==='spring',!!results.exchange);
     disc(x,y,36,'#0f213ba0',3);
     box(x-22,y-17,12,7,nut);box(x-23,y-18,14,2,gold);
     line(x-21,y-18,x-12,y-12,copper,2);
@@ -1007,7 +1046,7 @@ export function makeTown(canvas){
     }
     const life=waterfrontLife(s,light);
     wheel(s.wheel,t);family(life,t);
-    if(s.orin)boat(t,life);
+    if(s.orin)boat(t,life,s.age?.results);
     if(s.almanac?.weeks>0)pennants(s.almanac,t);
     if(s.ending==='keeper')keeper(c,335,134+round(sin(t*2)), 'calm');
     if(s.ending==='lamp')lamp(t);

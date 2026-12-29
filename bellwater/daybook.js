@@ -1,12 +1,13 @@
-import {riverLayers} from './connection-art.js?v=32';
-import {history} from './connection.js?v=32';
+import {festivalLabel} from './festivals.js?v=33';
+import {riverLayers} from './connection-art.js?v=33';
+import {history} from './connection.js?v=33';
 import {showMenu} from './menus.js';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=32';
-import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=31';
-import {makeTown} from './town.js?v=27';
-import {sketchbook} from './sketchbook.js?v=32';
+import {prepareBoard} from './board.js?v=33';
+import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=33';
+import {makeTown} from './town.js?v=33';
+import {sketchbook} from './sketchbook.js?v=33';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);
@@ -32,6 +33,7 @@ export function daybook({save,walk,redraw}){
     if(town.age.results.cJunction)riverLayers(canvas,history(town),['night','dusk'].includes(sample.phase),2);
     const sky=skies[light.weather];
     $('forecast').textContent=sky.name+' · '+sky.detail;
+    $('almanacFestivals').textContent=town.ending?festivalLabel(town)+'  ·  View keepsakes':'Festivals · See the invitations';
     $('bellFestival').hidden=!town.ending;
     $('bellFestival').textContent=festivalAction(town);
     const description=title(light.season)+' · '+title(sample.phase);

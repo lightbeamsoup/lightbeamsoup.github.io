@@ -1,13 +1,14 @@
+import {readFestivals} from './festivals.js?v=33';
 import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=32';
-import {readChronicle,recordChronicle} from './chronicle.js?v=32';
+import {readChronicle,recordChronicle} from './chronicle.js?v=33';
 import {readBorough,onMilestone} from './borough.js?v=27';
-import {readCompany} from './company.js?v=32';
+import {readCompany} from './company.js?v=33';
 import {readAtlas} from './atlas.js?v=28';
 import {readResearch} from './research.js?v=32';
-import {readLife} from './settlement.js?v=27';
-import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=27';
-import {readBoard,packBoard,production,deed} from './board.js?v=32';
-import {readAlmanac} from './almanac.js?v=31';
+import {readLife} from './settlement.js?v=33';
+import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=33';
+import {readBoard,packBoard,production,deed} from './board.js?v=33';
+import {readAlmanac} from './almanac.js?v=33';
 import {storeProgress} from './checkpoint.js?v=13';
 import {townName} from './towns.js?v=32';
 // One town record owns all campaign receipts. Expedition and combat saves may
@@ -188,6 +189,7 @@ function restore(data,now){
   s.borough=readBorough(data.borough);
   s.life=readLife(data.life);
   if(data.almanac)s.almanac=readAlmanac(data.almanac);
+  if(data.festivals)s.festivals=readFestivals(data.festivals);
   if(data.board||!Object.hasOwn(data,'board'))s.board=readBoard(data.board);
   if(!['oak','patch'].includes(data.wheel)){
     // Quick outings are available even before repairing the wheel.

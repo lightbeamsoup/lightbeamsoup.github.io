@@ -1,18 +1,19 @@
-import {pinnedGoals} from './goal-pins.js?v=32';
-import {upgrades} from './upgrades.js?v=32';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=32';
-import {activityViews} from './activity-ui.js?v=32';
-import {trainingPanel} from './training-ui.js?v=32';
-import {weeklyTitle,regionalGuide} from './activities.js?v=32';
-import {advice,invitation} from './guidance.js?v=32';
-import {rateSummary} from './resource-ledger.js?v=27';
-import {festivalAction} from './almanac.js?v=31';
-import {memories} from './chronicle.js?v=32';
+import {invitations} from './festivals.js?v=33';
+import {pinnedGoals} from './goal-pins.js?v=33';
+import {upgrades} from './upgrades.js?v=33';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=33';
+import {activityViews} from './activity-ui.js?v=33';
+import {trainingPanel} from './training-ui.js?v=33';
+import {weeklyTitle,regionalGuide} from './activities.js?v=33';
+import {advice,invitation} from './guidance.js?v=33';
+import {rateSummary} from './resource-ledger.js?v=33';
+import {festivalAction} from './almanac.js?v=33';
+import {memories} from './chronicle.js?v=33';
 import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=32';
+import {nameOf,work,lastField} from './board.js?v=33';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -70,9 +71,11 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('town','Back to Bellwater','','plain');
     const region=regionalGuide(s);
     const regional=region?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
+    const invite=invitations(s)[0];
     const overview=heading(age(s),current+' report')+tasks.priority(s)+regional+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+coach+
-      (s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
+      (invite&&invite.key!=='bell1'?btn('feast-'+invite.key,'Invitation · '+invite.title,invite.age+' · '+invite.name+' · Play anytime','glow'):
+        s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       btn('works','Production & consumption',rateSummary(s))+
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+

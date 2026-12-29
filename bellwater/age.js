@@ -1,40 +1,43 @@
-import {ageLabel, currentAge} from './guild-library.js?v=32';
+import {festivalBook,hangKeepsakes} from './festival-ui.js?v=33';
+import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=33';
+import {ageLabel, currentAge} from './guild-library.js?v=33';
 import {traceRoute} from './trace.js?v=31';
-import {regional,guideText,ridgePack} from './region-guide.js?v=32';
+import {regional,guideText,ridgePack} from './region-guide.js?v=33';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=32';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=32';
-import {riverLayers} from './connection-art.js?v=32';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=33';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=33';
+import {riverLayers} from './connection-art.js?v=33';
 import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js';
-import {music,chime} from './music.js?v=30';
-import {townMusic,memoryMusic} from './score.js?v=30';
-import {waterfront,bellCount,firstCar} from './waterfront.js?v=31';
+import {music,chime} from './music.js?v=33';
+import {townMusic,memoryMusic} from './score.js?v=33';
+import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=33';
+import {quayNews} from './quay-news.js?v=33';
 import {chapterChoice} from './decisions.js?v=29';
-import {openPavilion} from './pavilion.js?v=32';
-import {recordChronicle} from './chronicle.js?v=32';
-import {celebrate} from './chronicle-ui.js?v=32';
-import {festivalLine} from './settlement.js?v=27';
+import {openPavilion} from './pavilion.js?v=33';
+import {recordChronicle} from './chronicle.js?v=33';
+import {celebrate} from './chronicle-ui.js?v=33';
+import {festivalLine} from './settlement.js?v=33';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
-import {resourceLedger,rateSummary} from './resource-ledger.js?v=27';
-import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {offerForecast} from './forecast.js?v=32';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=32';
+import {resourceLedger,rateSummary} from './resource-ledger.js?v=33';
+import {ledgerHTML} from './resource-ledger-ui.js?v=33';
+import {offerForecast} from './forecast.js?v=33';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=33';
 import {paintIndustry} from './industry-art.js?v=27';
-import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=31';
-import {daybook} from './daybook.js?v=32';
-import {campaignStep} from './guidance.js?v=32';
-import {guildBoard} from './board-ui.js?v=32';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=32';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=32';
+import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=33';
+import {daybook} from './daybook.js?v=33';
+import {campaignStep} from './guidance.js?v=33';
+import {guildBoard} from './board-ui.js?v=33';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=33';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=33';
 import {gearGuide} from './gear-guide.js?v=32';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=32';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=33';
 import {jobs} from './assignments.js?v=32';
-import {makeTown} from './town.js?v=27';
+import {makeTown} from './town.js?v=33';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -44,6 +47,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)');
 let s=loadTown(),festival=false,visiting=false,picking=false,tunnel,painted=-100;
 let current=s.age.active?openEpisode(s,s.age.active):null;
 let scene=null,places,light,festivalHeard=false;
+let unread=[],reading=null;
 const art={
   flour:'M5 21 18 6M16 8q-2-6 6-6-1 7-6 6ZM12 13Q7 11 11 5q4 3 1 8Zm-5 5q-5-2-1-8 4 3 1 8Zm5-5q2 5 9 0-3-4-9 0Zm-5 5q2 6 9 0-4-4-9 0Z',
   timber:'M3 13 13 3c5-4 12 4 8 8L11 21M12 17a5 5 0 1 1-10 0 5 5 0 1 1 10 0M7 17h.1M9 11l7-6m-4 9 6-6',
@@ -72,12 +76,25 @@ const save=()=>{
 function promenade(lanterns=false){
   festival=lanterns&&!!s.ending;
   festivalHeard=false;
+  reading=null;
   visiting=true;
   show();
 }
-const desk=guildBoard({get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,returnToTown,
+const festivities=festivalBook({get:()=>s,save,redraw:show,walk:()=>promenade(true)});
+const desk=guildBoard({openFestivals:festivities.open,get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,returnToTown,
   returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
 const bookView=daybook({save,walk:promenade,redraw:show});
+const arrivals=quayNews({
+  titles,
+  open(id,earlier){
+    if(!visiting)promenade();
+    readPlace(id,earlier);
+  },
+  dismiss(source){
+    if(acknowledgeArrival(s,source))save();
+    tickClock();
+  }
+});
 function describe(kicker,title,text,quote){
   $('passage').textContent=kicker;
   $('heading').textContent=title;
@@ -137,6 +154,13 @@ function launch(id,label,detail,icon='next',kind='primary'){
   const prefix=s.age.results[id]&&id!==freeRun?(s.age.files[id]?'Resume replay · ':'Replay · '):s.age.files[id]?'Resume · ':'';
   button('open-'+id,prefix+label,detail,icon,kind);
 }
+function reportStory(id,extra){
+  const stop=storyStop(id),story=places[stop];
+  if(!story||story.source!==id||!unread.includes(stop))return false;
+  const visit=button('readStory','✦ New · '+story.label,extra||'Read the waterfront story','eye','pick');
+  visit.onclick=()=>{promenade();readPlace(stop)};
+  return true;
+}
 function project(){
   const r=s.age.results;
   if(s.age.legacy){
@@ -158,7 +182,7 @@ function project(){
       button('continue','Return to the quay',free?'The latest receipt stays in the work log.':branch!=null?'Signed report · Regional routes → '+name:'The report is in your journal.','bell');
       if(next)launch(next,free?'Run another trail':titles[next],tripInfo(next).goal,'train','pick');
       if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
-      if(!free&&n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
+      if(!free&&!reportStory(id)&&n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
       return;
     }
     if(report&&copied){
@@ -176,17 +200,13 @@ function project(){
       const found=item?item.name+' · '+item.state:'';
       const reward=[found,report.delivery].filter(Boolean).join('  ·  ');
       const story=places[storyStop(id)];
-      const fresh=story&&placeStatus(s.almanac,storyStop(id),story).story==='new';
       const extra=optionalRecord(id,report);
       const legacy=isBell(id)?bellLine(s,id):id==='apprentice'?'Jo can run the hot bench alone. Fen is a mentor now. Meet Jo in the guildhall.':report.summary;
       if(story)$('hall').setAttribute('aria-label',titles[id]+' · '+legacy);
       describe(isBell(id)?'Dedication · Permanent':isAssignment(id)?'Industry · Report':'Guild · Equipment',
         titles[id],legacy, reward||(id==='lineBell'?'The two towns will share the work. Nobody has to leave home.':'Nia draws one more mark on the traveling bell.'));
       button('continue',id==='lineBell'?'Finish Industry':'Back to town');
-      if(fresh){
-        const visit=button('readStory','✦ New · '+story.label,extra||'Read the waterfront story','eye','pick');
-        visit.onclick=()=>{promenade();readPlace(storyStop(id))};
-      }
+      reportStory(id,extra);
       if(item)button('equipment','Inspect '+item.name,[
         item.owner+' · '+(item.equipped?'':'When equipped · ')+item.personal,
         item.patternLine],'glint','pick').dataset.inspect='signature-'+gift;
@@ -368,11 +388,6 @@ function project(){
 }
 
 
-function storyStop(id){
-  if(isBell(id))return 'traveling';
-  return ({seam:'landing',kiln:'mill',gear:'drive',yard:'yard',apprentice:'workshop',shift:'workshop',
-    pass:'survey',convoy:'watch',trial:'station',exchange:'station'})[id];
-}
 function visitInfo(id,p){
   const status=placeStatus(s.almanac,id,p);
   const {story,sketch,visited,credit}=status;
@@ -381,6 +396,7 @@ function visitInfo(id,p){
   const details=[
     ring&&'Ring the Answering Bell',
     {new:'New story',read:'Read before',unknown:'Story available'}[story],
+    p.source&&titles[p.source]!==p.label&&titles[p.source],
     credit?'Weekly credit':visited?'Visited this round':'Pennants full',
     sketch&&'Sketch stop'
   ].filter(Boolean).join(' · ');
@@ -393,57 +409,63 @@ function describePlace(b,{p,status,details}){
 }
 function markGlints(){
   const a=s.almanac,{daily,weekly}=a;
-  let checked=0,unread=0;
+  let checked=0;
   $('visitGoals').textContent=a.study?'Page '+(a.study.id+1)+' · '+a.study.seen.length+'/2 ›':pennantsReady(weekly)?'Choose pennants ›':
     (daily.seen.length<2?'Sketch '+daily.seen.length+'/2 · ':'')+'Pennants '+weekly.seen.length+'/'+weekly.goal+' ›';
   const invite=$('visitFestival');
+  const fresh=invitations(s);
   invite.hidden=!s.ending;
-  invite.textContent=festival?(festivalHeard?'Leave festival':'Ring the towers'):festivalAction(s);
-  invite.classList.toggle('invited',!a.answered||festival&&!festivalHeard);
+  if(festival)invite.removeAttribute('aria-haspopup');
+  else invite.setAttribute('aria-haspopup','dialog');
+  invite.textContent=festival?(festivalHeard?'Leave festival':'Ring the towers'):festivalLabel(s);
+  invite.classList.toggle('invited',festival?!festivalHeard:!!fresh.length);
   for(const b of $('markers').querySelectorAll('[data-place]')){
     const id=b.dataset.place,p=places[id];
     if(!p)continue;
     const info=visitInfo(id,p),{status,ring,icon}=info;
     if(status.visited)checked++;
-    if(status.story==='new')unread++;
     b.style.setProperty('--x',100*p.x/384+'%');
     b.style.setProperty('--y',100*p.y/180+'%');
     describePlace(b,info);
     b.classList.toggle('wanted',status.sketch);
     b.classList.toggle('checked',icon==='✓');
     b.classList.toggle('ring',ring);
+    b.classList.toggle('leadStory',!festival&&id===(arrivalPending(s)?'landing':unread[0]));
+    b.classList.toggle('reading',id===reading?.id);
     if(b.dataset.icon!==icon){
       b.dataset.icon=icon;
       b.innerHTML=icon==='✦'?svg('glint'):icon==='⚑'?svg('flag'):'';
     }
   }
-  $('visitList').textContent='Places '+checked+'/'+Object.keys(places).length+' · '+unread+' new ›';
+  $('visitList').textContent='Places '+checked+'/'+Object.keys(places).length+(unread.length?' · '+unread.length+' new':'')+' ›';
 }
-function readPlace(id){
-  const place=places[id];
+function readPlace(id,earlier=false){
+  const place=earlier?ironfallArrival(s):places[id];
   if(!place)return;
   const a=s.almanac,days=a.days,study=a.study?.id,ring=festival&&id==='towers';
   const before=placeStatus(a,id,place);
-  const changed=observe(a,places,id);
+  const changed=observe(a,earlier?{...places,landing:place}:places,id);
+  const acknowledged=storyStop(place.source)===id&&acknowledgeArrival(s,place.source);
   const recovered=study!=null&&!a.study;
   if(recovered||days<a.days)bookView.completed(recovered?study:undefined);
   if(ring)festivalHeard=true;
   const first=ring&&answerBell(s);
-  if(changed||first)save();
-  if(changed||ring){
-    tickClock();
-    draw(performance.now());
-  }
+  if(changed||first||acknowledged)save();
+  reading={id};
+  if(changed||ring||acknowledged){tickClock();draw(performance.now())}
+  else markGlints();
   const news=recovered||days<a.days?'Nia adds a sketch. ':pennantsReady(a.weekly)?'Choose pennants in the almanac. ':
     before.credit&&before.story!=='new'?'Weekly credit +1 · ':'';
-  $('story').textContent=(ring?'The Answering Bell · ':news+place.label+' · ')+place.line;
+  const origin=titles[place.source];
+  $('story').textContent=(ring?'The Answering Bell · ':news+place.label+' · '+(origin&&origin!==place.label?origin+' · ':''))+place.line;
+  reading.text=$('story').textContent;
 }
 function visit(){
   const a=s.almanac;
-  $('story').textContent=festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
+  $('story').textContent=reading?.text||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
     a.weekly.hung?'Pennants full. Open circles are places you can still visit this round.':
-    'Tap a place to read. Familiar stories can earn pennant credit again each week.';
+    'Tap a place to read. Familiar stories can earn pennant credit again each week.');
   for(const [id,{x,y,label}] of Object.entries(places)){
     pin(x,y,label,()=>readPlace(id)).dataset.place=id;
   }
@@ -455,10 +477,8 @@ function tickClock(){
   music(townMusic({car:s.car,phase:light.phase,weather:light.weather,festival,visiting,tunnel:investigating(),current}));
   places=waterfront(s,light,visiting&&festival);
   bookView.update(s,places,light,now);
-  const news=!current&&!visiting&&Object.entries(places).filter(([id,p])=>placeStatus(s.almanac,id,p).story==='new').length;
-  $('visit').classList.toggle('newStories',!!news);
-  $('visit').title=news?'Visit · '+news+' new '+(news===1?'story':'stories'):'';
-  $('visit').setAttribute('aria-label',$('visit').title||(visiting?'Return':current?'Town':'Visit'));
+  unread=newStories(s,places);
+  arrivals.update({s,places,unread,visiting,festival,current});
   desk.update(now);
   if(visiting)markGlints();
   if($('journal').open){
@@ -524,6 +544,7 @@ function showScene(){
 }
 function show(){
   const inside=!visiting&&investigating();
+  if(!visiting||festival&&!festivalHeard)reading=null;
   tickClock();
   $('stage').classList.toggle('visiting',visiting);
   $('quayBar').hidden=!visiting;
@@ -540,7 +561,16 @@ function show(){
   stores();
   if(visiting)visit();
   else if(current)showScene();
-  else project();
+  else{
+    project();
+    if(s.age.notice){
+      const invitation=editions.find(e=>e.source===s.age.notice&&unlocked(s,e)&&!completed(s,e));
+      if(invitation){
+        const b=button('festivalBook','Festival · '+invitation.title,invitation.name+' · Play anytime','bell','pick');
+        b.onclick=()=>festivities.open(invitation.key);
+      }
+    }
+  }
   $('view').classList.toggle('tracing',!visiting&&current?.id==='cCouncilMap'&&!!scene.spots?.length);
   routeStrip(s,visiting?null:current,scene,restart=>{
     const next=undoTrip(s,current,restart);
@@ -563,7 +593,7 @@ function sceneAction(cmd){
 function act(id,focus=null){
   if(id.startsWith('step-')&&current){
     if(play(s,current,id.slice(5))){
-      if(!s.age.active)current=null;
+      if(!s.age.active){current=null;rememberArrival(s)}
       save();show();
       if(connected(current?.id))$('orders').scrollTop=0;
     }
@@ -706,7 +736,7 @@ function journal(page='overview'){
 let guideSignature;
 function journalPlaces(){
   const stops=Object.entries(places).map(([id,p])=>visitInfo(id,p));
-  const priority=({status:q,ring})=>ring?0:q.story==='new'?1:q.sketch?2:q.credit?3:4;
+  const priority=({id,status:q,ring})=>ring?-1:q.story==='new'?unread.indexOf(id):unread.length+(q.sketch?0:q.credit?1:2);
   stops.sort((a,b)=>priority(a)-priority(b));
   const w=s.almanac.weekly,remaining=w.goal-w.seen.length;
   $('visitHint').textContent='Tap a place to read. Only new stories get a star. Checks last one pennant round. '+
@@ -716,6 +746,8 @@ function journalPlaces(){
   festivalButton.textContent=s.ending?festivalAction(s)+' · Tap the towers under the lanterns':'The first bell opens the lantern festival';
   // Keep focus and scroll through clock ticks unless the list changes.
   const list=$('quayList');
+  $('festivalBook').textContent=s.ending?festivalLabel(s)+'  ·  Invitations & keepsakes':'Festivals · See how to unlock each one';
+  arrivals.guide(s);
   const signature=JSON.stringify(stops.map(o=>[o.id,o.p.label,o.details]));
   if(guideSignature===signature)return;
   guideSignature=signature;
@@ -753,7 +785,7 @@ function draw(now){
       lastPainting=s.age.results.cStation;
     }
     return;
-  }else if(!visiting&&storyStop(s.age.notice)&&s.age.results[s.age.notice]){
+  }else if(!visiting&&(isBell(s.age.notice)||isAssignment(s.age.notice))&&s.age.results[s.age.notice]){
     if(lastPainting!==s.age.results[s.age.notice]){
       paintIndustry($('hall'),s.age.notice,s);
       lastPainting=s.age.results[s.age.notice];
@@ -764,17 +796,19 @@ function draw(now){
   }else{
     town(visiting?{...s,visit:true,festival}:s,t,light);
     if(s.age.results.cJunction)riverLayers($('hall'),riverState(),['night','dusk'].includes(light.phase),t);
+    if(visiting&&!festival)hangKeepsakes($('hall'),s);
   }
   lastPainting=null;
 }
 let lastPainting=null;
 function frame(now){
-  if(!document.hidden&&!still.matches&&now-painted>=40){draw(now);painted=now}
+  if(!document.hidden&&!still.matches&&!$('festivals').open&&now-painted>=40){draw(now);painted=now}
   requestAnimationFrame(frame);
 }
 function sync(){
+  if($('festivals').open)$('festivals').close();
   if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery,[data-depart],[data-route],[data-crossings],[data-policy]'))$('folio').close();
-  s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
+  s=loadTown();reading=null;current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();
 }
@@ -807,9 +841,11 @@ $('journalRates').onclick=()=>journal('stores');
 for(const tab of $('journalNav').children)tab.onclick=()=>journal(tab.dataset.journal);
 $('journalInvite').onclick=$('journalFestival').onclick=()=>{$('journal').close();promenade(true)};
 $('visitFestival').onclick=()=>{
-  if(festival&&!festivalHeard)readPlace('towers');
-  else promenade(!festival);
+  if(!festival)festivities.open();
+  else if(!festivalHeard)readPlace('towers');
+  else promenade();
 };
+$('festivalBook').onclick=$('almanacFestivals').onclick=()=>festivities.open();
 $('visit').onclick=()=>act('visit');
 window.addEventListener('storage',e=>{if(e.key===townKey&&e.newValue!==JSON.stringify(s))sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
