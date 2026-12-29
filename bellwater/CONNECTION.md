@@ -16,6 +16,8 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 **Design focus · Dispatch** · [Play through the crossing on paper](#four-bells-at-reedbank) · [Check the cost](#what-the-town-can-afford) · [Hand off a route](#what-the-captain-may-decide) · [Follow it through five ages](#one-service-through-five-ages). The standalone trial uses four sample towns. Drawing a route, council negotiations, training and later ages are still proposals.
 
+**Design focus · Expeditions** · [Answer the far bank](#the-reply-from-the-far-bank) · [Try the same storm twice](#the-captains-trial) · [Bring the decision home](#after-the-head-count). A second, independent trial lets you lead the search and command either post. It uses a sample guild and leaves campaign saves alone.
+
 ## 1. The regional world
 
 ### A valley with four ways to read a bell
@@ -256,14 +258,71 @@ Use the same seeded terrain. In Pine Gorge, rig a fallen cedar to reach the far 
 
 ### The reply from the far bank
 
-Reserve a two-location encounter for the mail relay and the final crisis. Use one screen, two named objectives and up to four people total. With a small guild the hosts staff the far post. Resolve one order per post, show the incoming threats, then advance both together. Pause after any order. A single-front rescue remains the usual short fight.
+> “Six tickets,” Orin says. “There are six people here.”
+>
+> Pip puts the receiver against his ear again. “Then who's still asking us to come?”
 
-1. **Read the danger.** A guardian is winding its cable across the exit. An echo will trip the signaller before the evacuation is complete. An earlier inspection shows which drum is driving the cable.
-2. **Spend the opening.** Orin can hold the platform or move a family. Pip can mark the drum or relay the first warning. A paired buoy lets a pilot hear the warning through fog. A signal lamp can do the same from the ridge.
-3. **Change the fight.** Mara can cut the cable now, losing the fast lift home, or shield the evacuees while Tess reverses the identified drum. A relay answer opens a maintenance stair. The brake collar provides a physical safety check if the relay fails.
-4. **Decide the outcome.** Confirm the head count and release the keeper from duty, or isolate the mechanism and retain a manual watch. Show both options, the missing step and the consequence in the main action area. A strong attack can remove a threat. It cannot certify that people are safe.
+**Where it fits** · In *The Voices Between*, the mail line fails above the Old viaduct. The lift is hauling itself into the housing. Six travelers are trapped on the loading platform. An echo on the far bank is drowning out the all-clear. Each bank can see something the other needs. Reserve this scale for the mail relay and High Station. A short outing still fits one party and one objective.
 
-Retry from the last siding with a revised kit or let a crew handle routine fighting. Keep any unresolved public decision for the player. Show what the battle protects or unlocks before committing. Replays can test other solutions without rewriting the first report or producing repeat stock.
+**Playable trial** · Build a portable copy with `node design/build-far-bank.mjs /path/to/far-bank.html` from the Bellwater folder. Open it in a browser. Explore freely or choose **Captain’s trial** on the untouched map for a controlled comparison. The trial runs locally with sample equipment and all four invitations available. It holds the last two completed attempts in memory. Reloading clears everything. No login, inventory changes, time away, campaign rewards or cloud requests.
+
+#### Two stops before the storm
+
+Daylight measures what the party can do on the approach. Reading a location or inspecting gear is free. Spend up to two daylight on different sites. Each unspent point becomes a brace that absorbs up to two damage from one hit. Go straight in with two braces if you like. Weather advances on orders alone.
+
+| Place | One way through | What you leave behind |
+|---|---|---|
+| Lower arch · Mara | Trace the live drum. Arc gets its bonus immediately and Tess can reverse it once a lamp is lit. | Wedge the bronze shoe to cancel the first guardian attack. Pip can still mark the drum during combat. |
+| White ford · Orin | Unchain the stair. Each Cross can carry two travelers from the start. | Tow a porter to safety. He knows the keeper’s name. Pip gains **Call “Eira”** once, which lights a lamp and blocks the echo even in a surge. The keeper remembers the greeting. |
+| Signal cabin · Pip | Send a pulse. Start with one lamp. Pressure dials can finish the circuit on turn one. | Ground the wire. The echo starts at four strength. One Discharge can silence it while the crew works on the lift. |
+
+Lead to read the scene and pick either discovery. Send the named scout to try the first approach in one step. The trial uses 80%, 75% and 70% respectively, plus 15 percentage points with a Survey satchel, capped at 95%. The route fixes the roll. The report shows both numbers. Recover a miss in person using the same stop. Undo, re-equip and **New trail** are practice controls. The campaign should lock the actual scout, conditions and gear at departure, retain existing skill and sign checks, and let the player finish a missed inspection without rolling again.
+
+#### Two orders, one result
+
+Mara and Orin share one platform order. Tess and Pip share one relay order. Read both attacks, pick either order first, inspect the joint forecast and revise freely before resolving. The forecast uses the combat calculation, including ally help, cooldowns and any predicted retreat. A crew may finish the crossing for you once both threats fall. The six people, three lamps and stopped guardian must all be accounted for with both posts intact.
+
+| What is happening | A combination to try | Tradeoff |
+|---|---|---|
+| The drum is still hidden | Pip marks it and Mara casts Arc. The new mark adds two damage this turn. | Nobody crosses. Arc must cool for a turn. A later Discharge hits the echo while shielding the relay. |
+| The third lamp is within reach | Pair Signal with Cross. Light reaches the stair first, so two travelers can cross immediately and the echo falls silent. | A live echo surges on turns two, five, eight and so on. An exposed Signal fails. Use a brace, Copper lining, a call or a different relay order. |
+| The guardian is about to strike | Orin raises River wall and Tess uses Split ward. Tidehook also pulls someone clear. | Both wards cool next turn. If the drum is marked, spend a lamp to Reverse instead. The stair stays open. Relight the lamp before the count. |
+| One post is failing | Mara can Mend both posts while Tess holds the line. Once everyone crosses, Orin can shield the relay directly. | Mara can also cut the cable immediately. Confirm the loss of lift access first. Either keeper ending remains available. |
+
+**Equipment** · Read the current standard, pattern and each owner's signature in the campaign. The trial isolates one borrowed signature at a time to make comparisons legible. This is a test restriction only. The Watch coat adds two platform integrity, Rigger’s tools two relay integrity, and the satchel shows the next threats. Pressure dials double the first successful Signal. Tow rings carry one more person on the first Cross. Woven dressings improve Mend. Spark pins strengthen Arc and Discharge. Compare these with Tidehook, Dawn Reed, Copper lining and Last Lantern at briefing. Lantern and an arch mark overlap. Show that before departure. All numbers apply only to this encounter.
+
+**Regional help** · Choose one partner and the turn to call. Preview the difference with the same two orders. Decline a call with no benefit. A captain can propose a new pair when help is offered. In the campaign, show whose service made the connection possible. A society can teach its method through a visit even if another society won a contract.
+
+| Who answers | In this rescue | What a chapter could learn afterward |
+|---|---|---|
+| Sella · Tide League | Pilots take up to two people across. This can free Orin to defend instead. | Identify an answering boat by paired buoys through fog. The spare hull must be available. |
+| Osa · Orchard Keepers | A warning graft gives both posts three protection this turn, including against a surge. | Relay flood warnings without publishing where the parent trees grow. A person still checks the ford. |
+| Brin · Ironfall | A brake collar marks the drum and stops this guardian hit. Mara can exploit the mark now. Reverse becomes available next turn with a lamp. | Inspect a loaded brake during a blackout. The inspector must reach the axle. |
+| Iven · Larkspur | A message by knotted cable lights one lamp and shields the relay. It can complete the circuit alongside Signal. | Teach the fallback message to a new signaller. Keep a line clear when the lift is occupied. |
+
+#### The captain’s trial
+
+Lead both posts, keep one, or assign both. A captain respects the other order, tests legal pairs against the visible threat and chooses a reply. **Rescue** gives extra weight to moving people. **Protect** gives extra weight to preserving integrity. With different instructions on the two banks, the platform captain commits first. Neither can see future rolls. Neither can spend an invitation, cut the lift, accept a retreat or sign the head count. Pause or take over between orders. Inspect the log after a run.
+
+**Try the same journey twice.** Load the preset with a traced drum, one brace, Watch coat, Pressure dials, Tidehook and Iven. Hard storm adds two to each hostile hit. Let both captains run.
+
+1. **Rescue** reverses early. On turn four the relay has one integrity left. The crew pauses before a fatal hit. Call Iven and inspect the change. His extra lamp completes the circuit, silences the echo and opens the stair for the same crossing. Resolve, then let the crew finish. Six safe in five turns with one relay integrity.
+2. **Protect** on both posts, using **Replay with new kit** and leaving the equipment alone, mends on turn two. The crew stops the echo by Discharge and rebuilds the signal later. Six safe in eight turns with three relay integrity. The invitation went unused.
+3. **Lead** from the map. Help the porter at the ford and trace the drum. Try River wall with Signal, then Cross with Call “Eira” on the surge. Change just the pattern from Pressure dials to Tow rings. Watch when the stair opens and how many people move before that happens.
+
+**Balance evidence** · Run `node design/check-far-bank.mjs`. For each instruction and weather setting the check pairs 19 approaches with 100 combinations of standard, pattern and signature, including empty slots. Both captains follow the same instruction with no allied intervention. All 3,800 standard runs reached the count in three to nine turns. In the hard storm, Rescue would retreat in 232 of 1,900 runs and Protect in 48. The model follows the forecast through retreat. The player can intervene at that point. These are counts of test cases, not player success rates. A missed inspection is checked separately.
+
+**What to watch in play** · Does the forecast make a new opening obvious? Does a rescued porter feel worth the slower first crossing? If Protect always feels better, let an early crossing change the next scene or service before adding more enemy health. A standard run should remain delegable once learned. Try an empty kit and no clues before tuning around a veteran guild.
+
+#### After the head count
+
+Ask the player even if both captains did the work. **Bring the keeper home** gives the quay a resident. A courier carries warnings until a chapter learns the circuit. **Keep a manual watch** keeps the keeper at the tower with a local crew and offers early warning to the next flight. Both settle the rescue. Hearing Eira’s name changes the reunion without gating it.
+
+Record the lift separately. Reversal preserves immediate access. Stalling the guardian by damage needs a brake inspection. Cutting the cable opens the hill return until a repair. The report also reveals a brass threshold under the stair. A captain may flag it. Only a player or dispatched scout can explore it. This is where the trial ends.
+
+**Campaign handoff to test** · Put the first result on the existing report and the route in Nia’s atlas. The crew can take over the proven return trip. A supervised inspection or handover qualifies a deputy for the next familiar fault. The new threshold stays available with no expiration. Offer one combined trip if it also advances a pinned request and a recruit's practice. A retreat returns to the siding. A practice replay cannot rewrite the first outcome or create stock.
+
+**Across five ages** · The Belfry taught us to listen for a name. Industry’s convoy taught us to split duties and keep a crossing safe. Connection allows a teacher, pilot or smith to change the other team’s turn. At High Station, try keeping a shelter supplied while a moving party answers it, with the same two orders. In Ascension, a staffed tower, trained courier or runner warns a landing crew. In the last age, the upstream and downstream crews must both confirm a release. Keep two active posts even when the network grows. Other proven stations belong to their captains. Preserve one service, its people and any outstanding repair instead of adding a permanent defense roster.
 
 ## 4. Guild chapters and families
 
@@ -331,7 +390,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-The standalone trial covers the blocked crossing, competing rail previews and a later diversion. Next, use the same stops in the atlas, let the player visit the new hull and resolve the first expedition. Before expanding the map, check the following.
+The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. Next, connect the two reports on the atlas. Visit the new hull, train a captain on the return route and leave the brass threshold for a deliberate expedition. Before expanding the map, check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?
