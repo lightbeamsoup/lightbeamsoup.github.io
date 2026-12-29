@@ -30,6 +30,8 @@ The three bells form one lasting project. Short guild jobs remain available alon
 
 ## Decision record
 
+**For every new system** · Start with a real town from the preceding age. Name the choice it keeps, the new decision it makes possible, the routine the player can now delegate and a consequence still visible two ages later. Show the oldest viable manual route and the busiest mature town. If a later invention replaces a landmark or adds a recurring check, prove how the people it served get through and which existing task leaves the report. Test both branches, including a missed discovery, an absent expert and empty stores. Keep untested timings and future forks labeled as proposals.
+
 | Decision | Why it matters |
 |---|---|
 | Automate familiar work. Ask for orders at new ground. | An ore crew keeps delivering while a new tunnel waits. Leading gives direct control over what to inspect. Sending someone trades that control for their field experience and a quick report. |
@@ -715,6 +717,8 @@ Seasonal forecasts, locked Wisp weather and the replayable Answering Bell are im
 **Independent neighbors** · The Tide League learns to sound paired buoys, the Keepers grow warning grafts, the Hearths read heat from a brake collar and the Assembly sends messages by cable. Each society advances twice at announced story milestones even if Bellwater declines every optional invitation. The home train and the League’s one spare hull divide regular service. Rail freight leaves Sella and Iven to run a classroom launch. Rail passengers leave Sella and Brin to run an ore barge. See both outcomes before committing. Ride the other service later and depend on it during the storm. Keep the original school tug, first berth and lift credits.
 
 **Relationships** · Keep each society’s own protected service and local plan. Let councils negotiate directly. Remember a deed, honor existing charters and preview one new promise at a time. Passing on an offer leaves no debt. A player who explicitly redirects a promised stop can arrange a substitute, make the trip or renegotiate. Time away never decides a bid. One atlas, roster and report cover the whole region. Known routes pass to captains. New routes, public rights and discoveries return to the player.
+
+**Transport proposal** · [Four bells at Reedbank](CONNECTION.md#four-bells-at-reedbank) tests a working day in four orders. The timetable advances by play. The existing hourly ledger continues separately. A route can change while the service, founders and rights survive. Teach several detours over time, then authorize one standing response for the region. [Follow the same service through all five ages](CONNECTION.md#one-service-through-five-ages) before adding another transport system. Run the separate design check with `node design/check-crossing.mjs` from the Bellwater folder. The game never imports this experiment.
 
 | Inherited choice | First advantage | New decision |
 |---|---|---|
