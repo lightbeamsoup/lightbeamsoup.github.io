@@ -720,6 +720,8 @@ Seasonal forecasts, locked Wisp weather and the replayable Answering Bell are im
 
 **Transport proposal** · [Four bells at Reedbank](CONNECTION.md#four-bells-at-reedbank) tests a working day in four orders. The timetable advances by play. The existing hourly ledger continues separately. A route can change while the service, founders and rights survive. Teach several detours over time, then authorize one standing response for the region. [Follow the same service through all five ages](CONNECTION.md#one-service-through-five-ages) before adding another transport system. Run the separate design check with `node design/check-crossing.mjs` from the Bellwater folder. The game never imports this experiment.
 
+**Expedition proposal** · [The reply from the far bank](CONNECTION.md#the-reply-from-the-far-bank) tests two discoveries or spare protection, one order per bank, a single regional call and independent command of each post. [The captain’s trial](CONNECTION.md#the-captains-trial) compares Rescue and Protect in the same storm. Keep the lift, keeper and new tunnel as separate decisions. Captains can repeat a qualified trip. The player authorizes a sacrifice, signs the outcome and decides who explores a new route. [Carry the result forward](CONNECTION.md#after-the-head-count) by training a deputy on the return trip. The sample kit and provisional numbers live only in the portable trial. Run `node design/check-far-bank.mjs` to check the rules. No live imports, account access or save changes.
+
 | Inherited choice | First advantage | New decision |
 |---|---|---|
 | Ironfall berth | A repair crew can recover a heavy freight car. | Ore needs both axles. Split a load for the school crossing or send the class by ferry. |
