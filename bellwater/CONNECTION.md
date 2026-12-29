@@ -20,6 +20,8 @@ Sella and Iven did. In another town, the children are waving from the train and 
 
 **Design focus · People** · [Teach from the rescue](#what-jo-remembers) · [Try the first independent shift](#the-train-with-mara-on-it) · [Follow the families home](#the-name-below-the-line) · [Find a job for a founder](#why-bring-mara). These are proposed scenes and rules. The two trials do not share a roster or remember a player’s decisions between sessions.
 
+**Design focus · Technology** · [Learn the three knots](#three-knots-in-a-schoolroom) · [Pack for the next trip](#one-slot-at-the-first-bell) · [Revisit the original gear](#what-the-originals-still-do) · [See a public service grow](#when-a-whole-valley-can-answer). The chapter’s first test is whether the class can get an answer while Pip is somewhere else.
+
 ## 1. The regional world
 
 ### A valley with four ways to read a bell
@@ -446,19 +448,111 @@ Passing on a method frees a founder to tackle the part nobody has learned yet. E
 
 ## 5. Technology and equipment
 
-Teach a technique through a visit, a field trial and a demonstration to another person. Let a joint workshop teach it early or a public lesson teach it later. Tess’s workbench still has one active research method. A taught regional procedure adds an action at the relevant place. It never adds a permanent percentage to every search.
+### Three knots in a schoolroom
 
-| Discovery | Verb in the field | Where it falls short |
+> The school lift is halfway up the cliff when the relay goes dark. The children keep writing.
+>
+> “Shouldn’t somebody tell the teacher?” Pip asks.
+>
+> A girl puts his fingers on a piece of string tied to her desk. Three little knocks travel up his sleeve.
+>
+> “She’s just told us to turn the page.”
+
+**The test of an invention** · First you can do something you couldn’t do yesterday. Later you can send somebody else. Eventually you pass through the place and see ordinary people doing it for their own reasons. Keep the expert worth bringing when the world surprises you. Let the people who invented it keep improving it too.
+
+#### From a clue to a service
+
+**1 · Discover what matters.** At the first Larkspur lesson in *The Voices Between*, follow the string past the broken relay. The lift cable is carrying a patient. A much thinner practice line crosses the same gorge. Lay the bronze ring from the viaduct over three uneven knots. The spacing matches. An incoming tug on that line gives the class the first working answer. A scout can bring back the rubbing. The question stays in the atlas for you to follow.
+
+**2 · Give somebody a new move.** Ask Pip or a willing courier to send a child’s question and recognize the reply. Play it by moving the knots against visible marks on the line. A weighted cord sags differently when wet. Try a short test pull, shift the middle knot and watch the reply separate from the lift’s vibration. Show the pulses as raised marks and moving thread. No timed input or reliance on sound. Iven can demonstrate the next adjustment. The person who completes the exchange learns **Read the line**. They can tune a strange cord in the field, at the cost of their own action. Keep their chosen craft and signature.
+
+**3 · Find the part Fen can copy.** At the bench, Fen sets three pegs in a scrap of wood. The first board works on the school cord but fails on the longer crossing. Tess asks which changed, the distance between knots or the pull at the end. Compare the two returns. Set the pegs relative to a test pull, then have a different signaller repeat it without the expert guiding their hand. A correct trial teaches **Knot board**, a portable pattern for a standard line. Its card says what it can reproduce and shows the wet cord it still cannot tune. Give a free reset and a worked example. A wrong guess costs no material.
+
+**A first bench attempt** · The school sample has a short gap of two notches, then a long gap of four. On the longer line a test pull puts the first and last pegs nine notches apart. Slide the middle peg. Copying the old first gap leaves two and seven. The teacher’s bell answers on the first mark but misses the second. A gap of three followed by six preserves the rhythm. A second, shorter cord tests the same idea with the pegs reversed. Keep the sample visible and show the reply after each adjustment. Fen can point to a workable peg. On a soaked cord the marks drift between pulls, so let the player recognize that the board cannot fix this one.
+
+**4 · Put it in other hands.** Issue the board instead of another pattern for the [school run](#the-train-with-mara-on-it). A trained signaller sends the count back while Pip works elsewhere. On a changed run the main line carries a lift. The pupil has to find a separate practice line or send the runner. Recognizing an unsafe shortcut is part of passing. Use the same service receipt for the chapter and the invention where both requirements were met. A route receipt alone proves neither the board nor the operator.
+
+**5 · Make it ordinary.** Agree with the Assembly on which messages the stops will honor. A qualified chapter demonstrates the working pair of posts with the original teacher away and shows that relief can take over. At the approved stops, permanent pegs, a trained watch and a shared reply book now cover routine messages. The school can change classrooms, the yard can confirm its brake inspector arrived and a household can receive word that the last ferry landed. The crew’s pattern slot is free. The first time it happens, follow a pupil’s question from the school to the quay in Visit, then watch the answer overtake the train.
+
+**What remains yours** · A reply confirms receipt of a message. It cannot count people, inspect an axle, free a keeper, spend Iven’s intervention or authorize a new crossing. Keep the three cuts on the ring separate at High Station. Send the warning, hear the answer and verify safety on the ground. A courier can carry the ring between stops. Two successful replies still leave one physical check.
+
+#### How much work should this take?
+
+Try **one full invention story** in the first chapter playtest. Its discovery is already part of restoring the post. Allow about three minutes for the personal experiment and five for the bench. Fold the independent run into the chapter’s ordinary school or freight service. Reserve another short visit for the first public use. Save after each choice. No repeated production queue, research currency, calendar wait or mandatory tour of four societies. A signature can remain a precious one-off. A useful local repair can stop at a recipe.
+
+**Busy or missing teachers** · If Iven’s teacher is at Osa’s nursery, a courier can bring the lesson from the school tug. A joint workshop can offer an early demonstration. A later public lesson preserves access if another town won the exchange. A local operator can learn in place of Pip. A bench book lets an incoming instructor resume without the first teacher. A town with no optional recruits, items or stock can use the school’s practice line, borrowed board and hand delivery. Teaching during a real assignment occupies its participants. Reading the report never reserves them.
+
+### One slot at the first bell
+
+Two jobs overlap at departure. The far post needs to answer the class. The rail crew needs an early reading of a possible detour. A signaller and a surveyor are available at the near end. Pip can take **one** of those jobs this bell if free. Assign him to the reply first when it needs him and the line works, otherwise he can scout. Bringing him uses an expedition seat and takes him away from the brass door. A reply from a remote operator requires a staffed far end and an available line. Assume local permission for the exercise. Pattern use is optional. Every unfinished job has a free active alternative.
+
+| Situation | Resolving the first bell | What still needs a person |
 |---|---|---|
-| Paired buoys | Hear a reply through fog and locate the answering boat. | Running machinery masks it. Quiet the engine or send a pilot. |
-| Warning grafts | Warn the next stop about an upstream release. | A scout must still check the crossing. |
-| Heat collar | Check a brake after a descent even in a blackout. | Someone has to reach the axle. |
-| Knotted cable | Send a question or answer across a broken relay. | An occupied lift needs a separate line. |
-| Bellwater’s echo wire | Pass a warning between staffed stations and compare replies. | An isolated hut needs a relay or a runner. Preserve the current field-tool retry. |
+| New siding, Pip away | Knot board sends the count. Field lenses instead reveal the first detour. | Walk the route if you packed the board, or send a runner if you packed the lenses. |
+| Same siding, Pip present | Pip tunes the line while the surveyor uses Field lenses. Or let the signaller use the board and send Pip to look for the path. | The team has an answer and a lead. Inspect a new path before authorizing regular service. |
+| The commissioned stop, Pip away | The local watch sends the count. Pack the old Field lenses to reveal the detour in the same bell. | The board adds no second reply. Offer to change the pattern before leaving. |
+| Wet cord beyond the tested range | Pip can retune it while the surveyor uses the lenses. A standard board or the fixed pegs alone would misread the answer. | If Pip is busy, send the runner. Keep the watch’s ordinary work intact. |
+| No one at the far end, or the only cable carries a lift | Leave the patient on the lift. Survey now. Carry the question to a person on foot or bring relief to the hut. | A new answer requires a witness. No equipment fills an empty post. |
 
-**Equipment decision** · Issue the Field lenses pattern to the chapter to identify its first detour, or have Pip survey in person and issue a different pattern for the trip. Keep one standard and one pattern per active expedition. Give captains defaults with a departure override. A learned pattern can serve multiple crews. The original signature stays with its owner. The same person or unique item cannot be in two places.
+**Compare for this trip** · On the commissioned run show **Already covered** · “School watch sends the count.” **Switch to Field lenses** · “See the ridge detour now. Lose the portable board beyond the station.” **Can teach later** · “Prove the wet cord with a second operator.” Use the same check for the captain and the player. Reserve staff and equipment when the order is signed. Recheck a changed booking, keep a running trip’s original outfit and never overwrite a favorite silently.
 
-Keep the four founding dedications in their existing roles across discovery, proving, handoff and exchange. Only one applies to a job. Explain an overlap before charging for a support point. Show **changes this trip**, **already covered** and **can teach later** alongside the tool. No new equipment tier to maintain for every member.
+**Make the next move tempting** · If both jobs finish this bell, the class can meet the departing train and the surveyor can bring the ridge lead back on it. If one job remains, walk the ridge later or send the runner via the public ferry. Keep the lead and the school visit. The price is another active decision. Show both outcomes before launch. Earning the earlier connection creates time for an optional detour, with no extra stock or daily credit.
+
+**What the comparison can establish** · Run `node design/check-technology.mjs` from the Bellwater folder. It checks all 96 combinations of route proof, staffed receiver, free line, wet cord, expert availability and three pattern choices including empty. Eight allow both tasks on the first bell, 59 allow one and 29 require both follow-ups. These are combinations, not odds. Deliberately difficult cases like an empty post with no line are overrepresented. The model checks allocation, not a full journey or how often a player encounters a storm. It also checks five missing commissioning requirements and all eight acquisition orders within the four existing signature pairs. Neither playable trial imports it.
+
+### What the originals still do
+
+**A useful precedent in Industry** · Find the Prism lamp at the shuttered lens house and recover its patrol pattern at Relay shaft nine. A delegated patrol now keeps the lamp’s ten matching search points on survey or repair, even if you pack the Buckler. Carrying the lamp still lets you open a cache for free, improves a risky move and lets you take a sentry core immediately. The matching ten points count once. A lesson spread through the guild while holding the original still changes how you play.
+
+**Proposed dispatch choices** · The names and owners below come from the game. The new situations illustrate Age III. Preserve the earlier effects on the jobs where they were earned. Each founder has one signature slot. The standalone rescue borrows just one signature across the entire group to isolate comparisons.
+
+| Bearer and problem | A reason to take the Rediscovery original | A reason to take the Industry alternative |
+|---|---|---|
+| Mara · a ward feeds on lightning | **Reed charm** keeps the injured line tender on duty through the next shock with a stronger Mend. The ward remains. | **Dawn Reed** breaks a charged obstruction with Arc before the next surge. Someone else must tend the line. |
+| Orin · a grounded barge | **Dock ring** hauls the heavy brake chest in one pull. Take the serviceable parts back to the inspector. | **Tidehook** reaches the stranded porter while Orin holds the platform. Return for the chest later. |
+| Tess · an unreliable cabinet | **Copper lining** lets her absorb the first shock while she opens a live cabinet. | **Tess’s gauge** calibrates a steady lamp on the first pass. Isolate a live wire before she starts. |
+| Pip · an unknown sender | **Courier seal** checks the stamp on a stranger’s reply against an agreed register. It cannot create an agreement. | **Last Lantern** reveals the live drum at a silent station. A mark already traced under the arch gives the same opening. |
+
+**Give the copies their own jobs.** In Industry keep the existing support types. For regional jobs, test one concrete use per pattern in the relevant scene. A trip that uses the special action shows it in place of the generic point. Never pay twice for the same pattern. Patterns of the same type can still be identical on another trip. Say so in Compare.
+
+| Existing workshop patterns | Regional task for the first | Regional task for the second |
+|---|---|---|
+| Woven dressings · Spark pins | Help a healer mend both posts. | Strengthen an electrical attack or discharge. |
+| Tow rings · Rescue clips | Take an extra traveler on the first crossing. | Secure a relief hand while changing shifts over a gap. |
+| Insulated cuffs · Pressure dials | Keep a signaller’s first exposed transmission legible during a surge. The post can still take damage. | The first successful signal can light two lamps. It still needs protection from a surge. |
+| Pass books · Field lenses | Compare the two passenger lists when the handoff changes carrier. | Read the first detour from a distance. Reaching it still takes an expedition. |
+
+**A keepsake can change too.** Let the Last Lantern record a small notch where Pip first found an answering drum. In Ascension fit a hood for fog to reveal a sheltered landing, or leave the original glass clear for a longer view. Preview the lost use and reverse the fitting between flights. Keep the same lantern. In Wonders its mark can line up with the first ring under the river. A railway rubbing gives the same essential bearing. If Pip never made that discovery, leave the brass bare. Never manufacture a deed from an old save.
+
+### What the quartermaster actually manages
+
+- **One standard and one pattern per active expedition.** Survey satchel for information, Rigger’s tools for mechanical work, Watch coat for protection. The captain inherits a default and offers a change for the actual mission. A recipe can serve two crews. The same bearer or unique object cannot. Learning from a stored signature leaves the original intact. Keep an occupied pattern slot when teaching. Honor the existing first issue into an empty slot for Fen’s signature copies. Preview the new regional board before issuing it.
+- **One active town study.** Tess keeps every proven model. Teaching a study installs it under the current rules. A portable recipe or commissioned service never changes that selection. A town can switch from The echo wire back to Waste heat and keep its staffed stations. Only the active echo study grants the existing second reading for a missed delegated marked-tool search. No Atlas, story or additional combat reroll.
+- **One Wisp field tool.** Keep the three finds, four inventions, local loans and patrol patterns separate from workshop issue. A Ratchet hook can keep both salvage units after a parry. A Hauling line moves heavy cargo without stamina. Sometimes the newer tool really does cover an older job. If a Thunder jar covers the Buckler’s block and restores stamina, say so. Never add wear, forced recycling or a chore just to make a retired use competitive.
+- **One applicable dedication.** Keep discovery, proving, handoff and exchange distinct. In Industry a sponsor and pattern can still supply two points of the same kind. Block a third paid point. A physical outcome such as marking the drum happens once. A new service provides no additional permanent support point.
+- **One comparison at departure.** Show a relevant alternative, what it displaces, the person freed and the unresolved task. Use the existing Gear, Atlas and Guild pages. Let players pin the unfinished step from any of them. A known tool can make a short Wisp outing worthwhile at full stores without creating duplicate stock or route proof.
+
+### When a whole valley can answer
+
+The lasting reward is a **public service** with a known reach. A town can request or provide that service if it has the right people, working connection and permission. On the first commissioning require host consent, a qualified chapter, an independent working run, a demonstrated fallback and a fitted stop. Credit proof already earned on the same job. Add later compatible stops through an ordinary approved first delivery with local cover. Only a new hazard, design or public right calls for another decision. Keep the original inventors on the plaque and in the first report.
+
+| Source | What travels with a crew | What becomes ordinary and where it stops |
+|---|---|---|
+| Sella’s paired buoys | A pilot learns the return note. A matched pair of weights lets another trained hand locate a boat in fog. | Cleared channels report arriving boats. A running boiler can drown the reply. Quiet it or send a pilot. The League still decides where its hull goes. |
+| Osa’s warning grafts | A keeper compares buds to the ferry mark. A gauge and a drawing teach the comparison. A cutting needs real stock and a willing steward. | A staffed bed reports a rising bank. A scout still checks the bridge. Keep two viable parent stands, and share a reading without revealing the grove. |
+| Brin’s heat collars | An inspector learns to read the hottest point after cooling. A slotted collar and control let another fitter compare a loaded axle. | A partner can accept a trained depot’s inspection during a blackout. A new axle still needs someone at the brake. Household heat remains protected. |
+| Iven’s knotted cable | A courier tunes the line. The Knot board lets another signaller reproduce a standard interval. | Recognized counts move between staffed stops. A spare hand line can bypass an occupied lift. A new span needs a test and a real receiver. |
+| Bellwater’s echo wire | A signaller compares the return pulse with the message sent. A test coil helps another crew locate the broken section. | Stations can flag conflicting replies for inspection. A runner still reaches an isolated hut. Switching a town study leaves the installed service alone. |
+
+**A choice that changes the map** · When there is one free fitting crew, take the board first to the ferry school or the freight yard. At the school the returning class can confirm its transfer while Orin leads a rescue. At the yard the inspector can send the signed count while the school still uses a runner. Show the old route that will keep working. A subsequent compatible delivery can fit the other stop. This is a construction priority, independent of the through contract and station dedication.
+
+**The first morning after commissioning** · Give the chosen stop a visible physical change. At the school, three pegs sit beside the attendance slate. At the yard, the crew has hung the reply book under the platform clock. Put one illustrated **New** story on the morning report and link straight to that place. Save its first telling in the Journal. On later visits show **Read** separately from weekly credit. On a normal service day let the player see the class or the inspector use it with no quest marker. If the family learned Tess’s signal, Nia recognizes the first two taps from the kitchen. A third comes from a schoolchild asking if it is still raining in Bellwater.
+
+**Cost to test** · The lesson uses school supplies. Try a one-time two-timber frame for the first fixed pair, using the [existing ledger example](#what-the-town-can-afford) to preview the winch and flour change. Or take a free active trip to recover the practice frame after class. The original school service keeps its own working line. Recheck reserves, access and the crew at confirmation. Charge once for the pair. No new stock type, daily fees, per-worker crafting or ticking repair bill. A damaged line changes coverage and offers a detour. Nobody forgets a technique while you are away.
+
+**Across five ages** · Rediscovery put a useful object in one person’s hands. Industry taught Fen to copy a useful property. Connection gives a trained stranger the means and authority to use it. In Ascension carry an older portable board to a new landing while a trained watch runs the ground route. In Wonders require both banks to acknowledge a changed water release before the council decides. A wetland can force the post uphill. A terrace can move the hand line to the spillway. Prove the replacement before retiring the old service. Keep the first postmark, and let Nia trace both routes on her map.
+
+**First implementation boundary** · Reuse existing signature, recipe, research and patrol records. Keep the teacher, device, demonstrated use, first operator and service terms on the existing job and route records. Derive availability from those facts and current reservations. Preserve old equipment and first results. Do not infer a public agreement from a workshop or a lantern notch from a completed mine. Test only the school line, the competing older pattern and the two destinations before adding the other societies’ workshop lessons.
 
 ## 6. Campaign and progression
 
@@ -495,7 +589,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. The separate teaching check compares a proposed correction on the rescue crew. The first chapter prototype should connect the reports, show the changed school run and let the player ride with Mara while Jo signs the return. The next design question is which regional techniques can travel as a pattern and which require a trained person at the far end. Before expanding the map, check the following.
+The two standalone trials cover the blocked crossing and diversion at Reedbank, then an approach and rescue above the Old viaduct. Separate checks compare a proposed teaching correction and a signaling choice. The first chapter prototype should connect the reports, show the changed school run and let the player ride with Mara while Jo signs the return. The next design pass should follow one town through the five projects to High Station. Compare public passage and common freight with the school or yard equipped first, then prove that either choice can launch a relief flight. Before expanding the map, check the following.
 
 1. Can someone explain which old choice helped, what the other society built and why it won? Can they point to it from Visit and name one reason to use it?
 2. Try the three opening histories in Transport. Reverse the first berth and workshop. At empty stores with no optional clues, can a player finish without waiting? At full stores, is there still a hard decision?
