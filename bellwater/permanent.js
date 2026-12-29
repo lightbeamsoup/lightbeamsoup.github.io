@@ -1,7 +1,7 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=27';
-import {available,titles} from './chapters.js?v=27';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=28';
+import {available,titles} from './chapters.js?v=28';
 import {projects} from './projects.js';
 import {census,contract,groups,motion,plans,quote} from './borough.js?v=27';
 import {nations} from './neighbors.js?v=26';
@@ -68,8 +68,8 @@ function story(s,add){
     gate(s.machine&&s.flour>=4&&s.timber>=8,'Choose the mill or quay in town for 4 flour and 8 timber.',
       !s.machine?'Fit the first drive.':'Reserve '+Math.min(s.flour,4)+'/4 flour and '+Math.min(s.timber,8)+'/8 timber. The landing order can help.'));
   add('order','The landing order',r.order,r.order?
-    '+1 XP each for Mara, Orin and Tess.'+(r.order.favors?' Extra deliveries earned '+r.order.favors+' each of flour and timber.':''):
-    '+1 XP each for Mara, Orin and Tess. Earn 1 flour and 1 timber per extra request.',
+    '+1 XP each for Mara, Orin and Tess. '+(r.order.favors||0)+'/3 extras · 1 flour and 1 timber each, subject to storage limits. Replay keeps the first delivery.':
+    '+1 XP each for Mara, Orin and Tess. Fill up to three extras before delivering the kit for 1 flour and 1 timber each if space allows.',
     'After the first drive, run a shift with Tess. Optional once the landing is built.','chapters',
     chapter(s,'order','Fit the first drive in town.'));
   const charters={freight:'Market freight · +1 timber per hour.',orchard:'Garden produce · +1 flour per hour.',

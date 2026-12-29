@@ -1,33 +1,33 @@
-import {targetLines} from './activity-ui.js?v=27';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=27';
-import {outing} from './activity-credit.js?v=27';
+import {targetLines} from './activity-ui.js?v=28';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=28';
+import {outing} from './activity-credit.js?v=28';
 import {fieldTraining} from './field-training.js?v=27';
 import {trainingPanel} from './training-ui.js?v=27';
-import {trailLabel} from './guidance.js?v=27';
-import {prizeAt} from './field-sites.js?v=27';
+import {trailLabel} from './guidance.js?v=28';
+import {prizeAt} from './field-sites.js?v=28';
 import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=27';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=28';
 import {toggleGoal} from './goal-pins.js?v=27';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=27';
-import {devices,studies} from './research.js?v=27';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=28';
+import {devices,studies} from './research.js?v=28';
 import {boroughTool} from './borough.js?v=27';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=27';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=28';
 import {boardScore,chime} from './music.js';
 import {boardMusic} from './score.js';
 import {decision} from './decisions.js?v=27';
-import {chroniclePages} from './chronicle-ui.js?v=27';
-import {reportPages} from './report-ui.js?v=27';
+import {chroniclePages} from './chronicle-ui.js?v=28';
+import {reportPages} from './report-ui.js?v=28';
 import {fieldStats,takeStock,tally} from './playtime.js';
-import {companyPages} from './company-ui.js?v=27';
-import {atlasPages} from './atlas-ui.js?v=27';
-import {boroughPages} from './borough-ui.js?v=27';
-import {researchPages} from './research-ui.js?v=27';
+import {companyPages} from './company-ui.js?v=28';
+import {atlasPages} from './atlas-ui.js?v=28';
+import {boroughPages} from './borough-ui.js?v=28';
+import {researchPages} from './research-ui.js?v=28';
 import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=27';
-import {townPages} from './life-ui.js?v=27';
+import {townPages} from './life-ui.js?v=28';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=27';
-import {elapse} from './campaign.js?v=27';
+import {elapse} from './campaign.js?v=28';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=27';
@@ -35,9 +35,9 @@ import {makeTown} from './town.js?v=27';
 import {actions,summary} from './wisp.js?v=19';
 import {paintRun,wispBadge} from './wisp-art.js?v=11';
 import {
-  work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,improved,nextProject,moreWork,
-  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,reward,dispatch,report,leave,step,trainingOffer
-} from './board.js?v=27';
+  work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,institutions,nextProject,moreWork,
+  mapped,setRoutine,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
+} from './board.js?v=28';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -71,8 +71,12 @@ function best(s,k){
   return score===7?'★ Perfect trail':score?'Best '+Math.floor(score/2)+'/3'+(score%2?' + clue':''):'';
 }
 const fieldNote=note=>note?'<div class="fieldNote">'+row(note.title,note.detail)+'</div>':'';
-const fieldLinks=rec=>[rec.discovery,rec.atlas,rec.route].filter(Boolean).map(note=>
+const fieldLinks=rec=>[rec.spent,rec.discovery,rec.atlas,rec.route].filter(Boolean).map(note=>
   note.action?btn(note.action,note.title+' →',note.detail,note===rec.discovery?'glow':''):fieldNote(note)).join('');
+function tipCard(s,hero){
+  const offer=tipOffer(s,hero);
+  return offer?.action?btn(offer.action,offer.title+' →',offer.detail,'glow'):fieldNote(offer);
+}
 const waiting=b=>(b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report',work[b.away.kind][0]+' · '+b.away.odds+'% search chance','prime'):'')+
   (b.run?btn('resume','Resume · '+work[b.run.kind][0],nameOf(b.run.hero)+' and Wisp','prime'):'');
 const discovery=b=>site(b)&&!b.run?.follow&&!b.away?.follow?
@@ -114,6 +118,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function weekly(s,b){
     const w=b.week,p=activeProject(b),renew=!!b.built[p.id];
+    const list=institutions(b);
     let jobs='';
     if(w.closed){
       const next=nextProject(s);
@@ -122,12 +127,16 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         btn('town','See Bellwater');
     }else if(w.done.length===p.steps.length){
       jobs=renew?btn('renew','Renew the project','Keep the current dedication and pack a lunch.','prime'):
-        tag('Choose one permanent dedication')+small('Matching jobs gain 1 starting stamina and +10 points on guild searches. Benefits of the same kind do not stack.')+
-        p.choices.map(c=>btn('choose-'+c.id,c.name+' · '+work[c.bonus][0],c.detail+(improved(b,c.bonus)?' Already supported · no extra bonus.':''),'glow')).join('');
+        tag('Choose one permanent dedication')+small('You can dedicate this project only once. Each job gets one civic bonus in addition to any Atlas bonus.')+
+        p.choices.map(c=>{
+          const source=list.find(x=>x.bonus===c.bonus);
+          const effect=source?'No extra stamina or search points. Both already come from '+source.name+'.':
+            '+1 starting stamina on trails and +10 search points when delegating.';
+          return btn('choose-'+c.id,c.name+' · '+work[c.bonus][0],[effect,c.detail],source?'':'glow');
+        }).join('');
     }else{
       jobs=p.steps.map(t=>w.done.includes(t.kind)?done(t.title):btn('ask-'+t.kind,t.title,[trailLabel(s,t.kind)+' · '+work[t.kind][0],t.detail])).join('')+waiting(b);
     }
-    const list=institutions(b);
     return cols(heading('Weekly project · '+(renew&&!w.closed?'Renewal':age(s)),projectLabel(b))+
       (w.closed?landscape:'')+para(p.story)+
       (!w.closed?small('Complete three steps in any order. Matching campaign work counts. Unfinished projects stay past Monday.'):'')+
@@ -180,9 +189,14 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   function outings(s,b){
     return cols(heading(age(s),'Follow Wisp')+
       '<canvas id="goldGuide" width="48" height="48" aria-hidden="true"></canvas>'+
-      para('Pick a job and follow the golden light. Four bends, a few choices, then home. No tickets, timer or daily limit.')+
-      para('Bring home 2 cargo to chart a route. A full load earns a +10 guild search tip. Add a clue for a perfect trail.')+
-      small((b.tip?'Tip ready · Only one fits. ':'')+'Neighbors use overflow. '+skies[light().weather].name+' · '+skies[light().weather].detail)+small(stash(s))+
+      para('Four bends, then home. No daily limit. Bring back 2 cargo to chart a permanent route for standing orders. With 3, save +10 search points for one Wisp dispatch.')+
+      small('★ Perfect trail · 3 cargo and a clue. A personal best for this job and age, with no extra reward.')+
+      tipCard(s,hero)+
+      '<details><summary>How to use a +10 tip</summary>'+
+      small('Open a request, project job or marked site here and choose Send. A tip adds 10 points to the search for a clue or site reward. It adds no cargo.')+
+      small('One tip fits. Sending spends it even on a miss or at 95%. A second clue covers its own site first and saves the tip. Leading, standing orders and Atlas scouts leave it untouched.')+
+      small('From 60 points a tip raises the chance from 60% to 70%. Above 70 each pair adds 1%, up to 95%. Check the change on Send.')+'</details>'+
+      small('Neighbors use overflow. '+skies[light().weather].name+' · '+skies[light().weather].detail)+small(stash(s))+
       discovery(b)+waiting(b)+btn('routes','Standing orders',b.routine?crewName(b.routine.hero)+' · '+work[b.routine.kind][0]:'Let a crew cover a familiar route.')+btn('kit',toolLabel(b),standards[outfit(s).standard].name+' · Change equipment','plain'),
       '<div class="jobGrid">'+Object.entries(work).map(([k,[name]])=>btn('ask-'+k,name,[haulLabel(s,k),trailLabel(s,k),best(s,k)].filter(Boolean).join(' · '),purposes(s,k).length===2?'glow':'')).join('')+'</div>');
   }
@@ -210,7 +224,8 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
   }
   function briefing(s,b){
     if(follow&&!site(b))return outings(s,b);
-    const k=kind,{kit,odds,points,evidence}=plan(s,k,hero,follow),target=purposes(s,k);
+    const k=kind,trip=plan(s,k,hero,follow),target=purposes(s,k);
+    const {kit,odds,points,evidence}=trip,aid=searchAid(trip);
     const title=follow?site(b)[1]:work[k][0],sky=skies[kit.weather];
     const start=staminaPreview(s,k,kit),atlas=atlasOutlook(s,k,follow);
     const team=crewPlan(s,hero,k);
@@ -218,6 +233,11 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
     const choices=leaders(s).map(h=>'<option value="'+h+'"'+(hero===h?' selected':'')+'>'+nameOf(h)+' · '+plan(s,k,h,follow).odds+'% search</option>').join('');
     const role=members[hero]?.role||'Guild crew',skill=kit.specialty;
     const canSend=follow||target.length;
+    const chance=aid&&aid.before<odds?aid.change:odds+'%';
+    const send=[(follow?chance+' to recover the find'+(echo?' · One retry on a miss':''):haulLabel(s,k,1)+' · '+chance+' to find a clue')+'.'];
+    if(aid)send.push((aid.tip?'Spends tip even on a miss':'Uses second clue'+(b.tip?' and keeps tip':''))+
+      ' · +'+aid.points+' points.'+(aid.before===odds?' Already at 95%. No gain.':''));
+    else send[0]+=' Read the result anytime.';
     const cost=donationCost(s);
     const practice=fieldTraining(s,hero,k);
     const id=follow?'site':'ask-'+k,goals=outing(s,k,follow,hero,practice);
@@ -240,7 +260,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       '<div class="crewNotes">'+(atlas?'<details><summary>'+esc(atlas.title)+'</summary>'+small(atlas.detail)+'</details>':'')+
       small((team?team.detail:role+' · Fieldwork '+b.xp[hero].length+'/3')+' · '+(skill?skillEffect[skill]:'No specialty'))+
       small(standards[kit.standard].name+(kit.optics?' · Split light':''))+
-      small('Search odds apply when you send the guild. When you lead, your route and choices decide what you find.')+
+      small('When you lead, your choices decide what you find.'+(b.tip?' Leading keeps your tip.':''))+
       '<details><summary>Delegated search · '+odds+'% ('+points+' points)</summary>'+para(evidence.map(([t,v])=>t+' +'+v).join(' · ')+'. Above 70 points, each additional pair adds 1%. Maximum 95%.')+'</details>'+
       btn('up-inspect-'+k+'-'+hero+(follow?'-site':''),'Compare bonuses & upgrades',jobsText[k]+' practice, leader odds and equipment.','plain')+'</div>',
       '<div class="staminaCard">'+row('Starting stamina · '+start.total+' / 4',start.sources.join(' · '))+
@@ -252,7 +272,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         btn('lead','Lead with '+nameOf(hero),(start.cost?'Spend '+start.cost+' flour · ':'')+haulLabel(s,k)+(follow?' · Guaranteed recovery':' · Choose each stop'),'prime'))+
       coaching(s,k,kit)+
       (b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report','One crew at a time.'):
-        canSend&&(follow||b.run?.kind!==k)?btn('send','Send '+nameOf(hero),(follow?odds+'% to recover the find'+(echo?' · One retry on a miss':''):haulLabel(s,k,1)+' · '+odds+'% to find a clue')+'. Read the result anytime.'):'')+
+        canSend&&(follow||b.run?.kind!==k)?btn('send','Send '+nameOf(hero),send):'')+
       (!canSend?small('Crews take requests, project work and new discoveries. Free outings are yours to lead.'):'')+
       (!follow&&donation(s,k)?btn('give','Supply '+cost+' '+k+' from stores',[
         s[k]+' → '+(s[k]-cost)+' '+k+(target.length===2?' · Counts for both daily and weekly work.':''),
@@ -282,6 +302,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
       small(start.sources.join(' · ')+'. Rest or slip past to regain stamina.')+
       (Object.hasOwn(people,r.kit.guide)&&skillEffect[r.kit.specialty]?small(person(r.kit.guide)+' guides · '+skillEffect[r.kit.specialty]):'')+
       (!fight?fieldNote(cargo):'')+small(cargo.storage)+
+      small('3 cargo earns one +10 tip for a delegated Wisp search. Add a clue from a cache or core for a perfect trail, your personal best only.')+
       small('Defeating a sentry pays in cargo. Taking its core gives the same clue as a cache. Both are optional for job credit.')+
       (!fight&&r.phase!=='relic'&&!r.find?fieldNote(clue):'')+
       (r.kit.weather?small(skies[r.kit.weather].name+' · '+skies[r.kit.weather].detail):'')+'</details></div>',
@@ -298,7 +319,7 @@ export function guildBoard({get,save,redraw,light,training,train,promenade,start
         (insight.length>1?'<details><summary>How it played out</summary>'+insight.slice(1).map(para).join('')+'</details>':'')+'</section>':''),
       tag('Field report')+trainingPanel(receipt.training,esc,'earned')+
       (receipt.follow&&!receipt.found?small('No practice on a missed search. Lead the marked site to guarantee recovery.'):'')+
-      fieldLinks(receipt)+para(receipt.deliveryText||receipt.text)+small(stash(s))+
+      (receipt.load===3?tipCard(s,hero):'')+fieldLinks(receipt)+para(receipt.deliveryText||receipt.text)+small(stash(s))+
       (receipt.discovery?.action==='site'?'':discovery(b))+waiting(b)+
       (ready?btn('weekly',(b.built[b.week.id]?'Renew ':'Finish ')+activeProject(b).name,'All three contributions received.','prime'):'')+
       (training(s)?btn('guild','Choose a specialty'):'')+

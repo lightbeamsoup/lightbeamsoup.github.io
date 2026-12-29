@@ -3,26 +3,27 @@ import {music,chime} from './music.js';
 import {townMusic,memoryMusic} from './score.js';
 import {waterfront,bellCount,firstCar} from './waterfront.js?v=27';
 import {chapterChoice} from './decisions.js?v=27';
-import {recordChronicle} from './chronicle.js?v=27';
-import {celebrate} from './chronicle-ui.js?v=27';
+import {openPavilion} from './pavilion.js?v=28';
+import {recordChronicle} from './chronicle.js?v=28';
+import {celebrate} from './chronicle-ui.js?v=28';
 import {festivalLine} from './settlement.js?v=27';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
-import {offerForecast} from './forecast.js?v=27';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=27';
+import {offerForecast} from './forecast.js?v=28';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=28';
 import {paintIndustry} from './industry-art.js?v=27';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=26';
-import {daybook} from './daybook.js?v=27';
-import {campaignStep} from './guidance.js?v=27';
-import {guildBoard} from './board-ui.js?v=27';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=27';
-import {titles,openEpisode,play,available} from './chapters.js?v=27';
+import {daybook} from './daybook.js?v=28';
+import {campaignStep} from './guidance.js?v=28';
+import {guildBoard} from './board-ui.js?v=28';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=28';
+import {titles,openEpisode,play,available} from './chapters.js?v=28';
 import {gearGuide} from './gear-guide.js?v=27';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=27';
-import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=27';
+import {needsTraining,info,guild,chapters,locker,dispatch} from './folio.js?v=28';
 import {jobs} from './assignments.js?v=27';
 import {makeTown} from './town.js?v=27';
 import {makeTunnel} from './tunnel-art.js';
@@ -96,13 +97,18 @@ function pin(x,y,title,action){
 }
 function stores(){
   const pledges=projects.filter(p=>s.age.results[p.bell]).length;
-  const tally=pledges?pledges+'/4':bellCount(s)+'/3';
+  const ready=isBell(nextOrder(s));
+  const pavilion=$('prestige');
+  pavilion.classList.toggle('ready',ready);
+  pavilion.querySelector('small').textContent=s.car?pledges+'/4':'';
+  pavilion.title='Bells · Prestige · '+pledges+' of 4 dedications'+(ready?' · Ready to ring':'');
+  pavilion.setAttribute('aria-label',pavilion.title);
   const {stock,active}=resourceLedger(s);
   $('stores').innerHTML=stock.map(({id,count,delta})=>{
     const label=id[0].toUpperCase()+id.slice(1);
     return '<span>'+svg(id)+count+'<small>'+label+'</small>'+
       (active?'<em>'+(delta>0?'+':'')+delta+'/h</em>':'')+'</span>';
-  }).join('')+'<span class="bells">'+svg('bell')+tally+' <b>›</b></span>';
+  }).join('')+'<span class="bells">'+(!s.car?svg('bell')+bellCount(s)+'/3':'')+' <b>›</b></span>';
   $('stores').title='View production and consumption';
   $('stores').setAttribute('aria-label','Stores and hourly rates. '+s.flour+' flour, '+s.timber+' timber, '+s.ore+' ore, '+(pledges?pledges+' dedications. ':bellCount(s)+' bells. ')+rateSummary(s));
 }
@@ -163,7 +169,7 @@ function project(){
         item.patternLine],'glint','pick').dataset.inspect='signature-'+gift;
       return;
     }
-    const pays={mill:'The wheel turns on its own. Mara can now travel with Orin.',order:'Extra orders add 1 flour and 1 timber each.',
+    const pays={mill:'The wheel turns on its own. Mara can now travel with Orin.',order:'Each extra adds 1 flour and 1 timber if there’s room. Replays keep this first delivery.',
       reedbank:'Lysa steps onto the dock. Nia rings the little ferry bell. One light answers across the water.',
       forge:'The new clapper is ready. Fen can tend the forge alone.',
       survey:'Pip hands a copy of the chart to the ore crew.',signal:'A tiny green light appears on the third bell.',
@@ -220,7 +226,7 @@ function project(){
       'Nia ties a ribbon to the first post. Across the river someone waves a hat.');
     button('mill','Beside the mill','Bring in 1 extra timber each hour.','wheel');
     button('quay','At the quay','Unload 1 extra ore each hour.','ferry','pick');
-    if(s.age.files.order)launch('order','Finish village requests','','forge','secondary');
+    if(!r.order)launch('order','Work with Tess','Three extra deliveries. Still available in Chapters after building.','forge','secondary');
   }else if(!r.reedbank&&!s.taught){
     describe('Chapter II · The far bank','A ferry to Reedbank',
       'Lysa has a job she can’t leave. Cross the river to learn what the far bank needs from Bellwater.',
@@ -464,7 +470,7 @@ function showScene(){
     b.style.width=(a.w||40)*100/384+'%';b.style.height=(a.h||40)*100/180+'%';
     b.setAttribute('aria-label',a.label);b.title=a.label;b.disabled=!!a.disabled;
     if(!a.bare)b.innerHTML=svg('glint');
-    b.onclick=()=>act('step-'+a.id);
+    b.onclick=()=>sceneAction(a.id);
     $('markers').append(b);
   }
 }
@@ -492,6 +498,13 @@ function show(){
   $('actions').classList.toggle('compact',$('actions').childElementCount>=3);
   $('tip').textContent=visiting?'Visit · No orders needed':$('tip').textContent;
   draw(performance.now());
+}
+// The canvas and the text-only field notes may repeat a chapter button.
+// Use its final handler, including the same forecast or last-chance review.
+function sceneAction(cmd){
+  const choice=[...$('actions').children].find(b=>b.dataset.act==='step-'+cmd);
+  if(choice)choice.click();
+  else act('step-'+cmd);
 }
 function act(id,focus=null){
   if(id.startsWith('step-')&&current){
@@ -673,12 +686,12 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function sync(){
-  if($('folio').open&&$('pages').querySelector('[data-decision]'))$('folio').close();
+  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery'))$('folio').close();
   s=loadTown();current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();
 }
-$('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],cmd=>act('step-'+cmd));
+$('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],sceneAction);
 // Gear changes can affect the report underneath the open menu.
 $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
 $('gear').onclick=()=>locker(s,start,save);
@@ -694,6 +707,7 @@ function returnToTown(){
   show();
 }
 $('chapters').onclick=()=>chapters(s,start,returnToTown);
+$('prestige').onclick=$('openPavilion').onclick=()=>openPavilion(s,start,()=>chapters(s,start,returnToTown));
 $('help').onclick=()=>journal();
 $('stores').onclick=()=>journal('stores');
 $('storeOrders').onclick=()=>desk.open('works');

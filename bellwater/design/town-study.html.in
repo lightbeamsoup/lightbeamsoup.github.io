@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellwater · Five stops on the way to High Station</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--brass:#f3cf88;--ivory:#fff3d7;--mint:#9de5ce;--edge:#487166}
+body{background:radial-gradient(ellipse at 44% 0%,#1a4846,transparent 72%),#071e26;color:var(--ivory);margin:0;font:16px/1.45 system-ui,sans-serif;min-height:100svh}
+main{margin:auto;max-width:1192px;padding:0 24px 28px}
+header,nav,article,footer,.pair,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid var(--edge)}
+.brand{font:30px/1 Georgia,serif;letter-spacing:-1px;display:flex;align-items:center;gap:11px}
+svg{width:36px;height:36px;color:var(--brass)}
+small,legend{font:bold 12px/1.5 system-ui;letter-spacing:1.6px;text-transform:uppercase;color:var(--brass)}
+button{font:inherit;font-size:14px;font-weight:570;min-height:44px;border:1px solid #517b70;border-radius:6px;background:#0c2b30;color:#e5f2e7;cursor:pointer;touch-action:manipulation;line-height:1.25;padding:7px 11px}
+button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#182f33;font-weight:700}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+button:hover{border-color:var(--ivory)}
+.pair{gap:4px}
+.pair button{flex:1}
+header .pair button{min-width:70px}
+nav{margin:22px 0 17px;gap:7px}
+nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 3px;background:#173c3c}
+nav em{font:18px Georgia,serif;color:var(--brass)}
+nav [aria-pressed=true] em{color:inherit}
+article{align-items:stretch;gap:24px}
+figure{margin:0;flex:1;min-width:0}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;aspect-ratio:384/180}
+#scene{border-radius:9px;outline:1px solid #b59661}
+figcaption{padding:18px 3px 0}
+h1{font:normal clamp(26px,3.1vw,39px)/1.12 Georgia,serif;letter-spacing:-.6px;margin:6px 0 10px}
+p{margin:0;color:#d9e7d9;max-width:68ch;text-wrap:pretty}
+#voice{font:italic 19px/1.4 Georgia,serif;color:var(--brass);margin-top:12px}
+aside{width:330px;flex-shrink:0;background:#102e30;border-radius:9px;border:1px solid var(--edge);padding:19px;align-self:flex-start}
+h2{font:normal 24px Georgia,serif;margin:0}
+aside p{font-size:16px;line-height:1.45;color:#bdd8cd;margin:6px 0 15px}
+fieldset{border:none;padding:0;margin:0 0 13px;min-width:0}
+fieldset:last-of-type{margin:0}
+legend{padding:0;margin-bottom:7px;color:var(--mint);letter-spacing:.9px}
+fieldset .pair button{padding:6px 3px;font-size:14px}
+.pair.art button{overflow:hidden;padding:0 0 9px;font-size:14px}
+.art canvas{margin-bottom:8px}
+#change{margin:14px 0 0;color:var(--ivory);border-left:2px solid var(--brass);padding-left:11px}
+footer{border-top:1px solid var(--edge);margin-top:24px;padding:16px 0;color:#abccc4;font-size:13px}
+footer button{padding:8px 15px;color:var(--brass)}
+[hidden]{display:none!important}
+@media(max-width:960px){
+main{padding:0 15px 18px}
+article{gap:17px}
+aside{width:284px;padding:13px}
+nav button{gap:5px;font-size:13px}
+nav em{font-size:15px}
+}
+@media(max-width:765px){
+header{padding:12px 0}
+.brand{font-size:24px;gap:8px}
+header .pair button{min-width:56px;padding:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:13px 0}
+article{flex-direction:column}
+aside{width:100%}
+h1{font-size:29px}
+footer{align-items:flex-start;flex-wrap:wrap}
+footer button{flex:auto}
+}
+@media(max-width:380px){main{padding:0 9px 12px}.brand{font-size:21px}svg{width:26px}nav button{font-size:12px;flex-direction:column;gap:1px}.art span{display:block}#voice{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 24h26l-4-5v-4a9 9 0 0 0-18 0v4ZM18 2v4M7 7 4 4m25 3 3-3M14 26q4 5 8 0M13 19l5-8 5 8M3 32q4-4 8 0t8 0 8 0 7 0"/></svg>Bellwater</div>
+<div class="pair" role="group" aria-label="Light"><button id="day">Day</button><button id="dusk">Dusk</button></div>
+</header>
+<nav aria-label="Steps from Industry through the five projects of Connection"></nav>
+<article>
+<figure>
+<canvas id="scene" width="384" height="180" role="img" aria-describedby="description"></canvas>
+<figcaption aria-live="polite" aria-atomic="true">
+<small id="label"></small><h1></h1>
+<p id="description"></p>
+<p id="voice"></p>
+</figcaption>
+</figure>
+<aside>
+<h2>Try a different history</h2>
+<p>Trace a project above, or change a decision below. Step back to see the quay before it took effect.</p>
+<div id="decisions"></div>
+<p id="change" aria-live="polite"></p>
+</aside>
+</article>
+<footer><span>Connection &nbsp;·&nbsp; Age III art study &nbsp;·&nbsp; Sample town, separate from your save</span>
+<div class="row"><button id="prior">Back</button><button id="next">Next stop</button></div>
+</footer>
+</main>
+<script>/* BUNDLE */</script>
+</body></html>

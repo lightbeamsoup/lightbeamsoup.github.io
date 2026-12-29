@@ -1,12 +1,13 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=27';
+import {move} from './campaign.js?v=28';
 import {delivery} from './industry.js?v=27';
 import {charter,agreements} from './reedbank.js?v=26';
 import {priorities,setPriority,trade} from './settlement.js?v=27';
 import {hour,resourceLedger} from './resource-ledger.js?v=27';
 import {signed} from './resource-ledger-ui.js?v=27';
 import {showMenu} from './menus.js';
+import {beforeLeaving} from './optional-paths.js?v=28';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
 const fits=s=>s.flour>=4&&s.timber>=8;
@@ -159,15 +160,22 @@ function inspect(s,options,id,refresh=false){
   const apply=ferry?'Bring Lysa home · '+label(id):'Confirm · '+label(id);
   const second=id==='torque'||id==='speed';
   const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III plans favor '+(id==='torque'?'heavy freight.':'frequent light trains.'):'';
-  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+shared+'</p>'+comparison(plan)+
+  const warning=options.get(id).warning;
+  const last=warning?'<p class="shiftDetail"><b>Last chance · '+warning.short+'</b><br>'+warning.details.join(' ')+' Replays keep your first choices.</p>'+
+    '<button class="reconsider" data-stay="depart">'+warning.back+'</button>':'';
+  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+shared+'</p>'+last+comparison(plan)+
     '<button class="solid" data-commit="'+id+'">'+apply+'</button>';
   for(const pick of pages.querySelectorAll('[data-plan]')){
     pick.onclick=()=>inspect(s,options,pick.dataset.plan);
   }
+  if(warning)pages.querySelector('[data-stay]').onclick=()=>{
+    dialog.close();
+    options.get(id).stay?.();
+  };
   const confirm=pages.querySelector('[data-commit]');
   confirm.onclick=()=>{
     dialog.close();
-    options.get(id)();
+    options.get(id).apply();
   };
   showMenu(dialog,'shiftComparison',()=>()=>inspect(s,options,id),refresh?'replace':'reset')();
   if(!refresh)pages.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -181,14 +189,16 @@ export function offerForecast(s,current,actions){
     if(!id||b.disabled)continue;
     const plan=planShift(s,id);
     if(!plan)continue;
-    options.set(id,b.onclick);
+    const warning=current?.id==='reedbank'?beforeLeaving(current,'depart'):null;
+    const stay=warning&&[...actions.children].find(el=>el.dataset.act==='step-'+warning.stay);
+    options.set(id,{apply:b.onclick,warning,stay:stay?.onclick});
     b.onclick=()=>inspect(s,options,id);
     b.setAttribute('aria-haspopup','dialog');
     const info=b.querySelector('small');
     if(!info)continue;
     const totals=plan.rows.filter(r=>r.id!=='ore'||s.landing||id==='mill'||id==='quay')
       .map(r=>signed(r.delta)+' '+r.id).join(' · ');
-    info.textContent='Preview · '+totals+' / hr';
+    info.textContent=(warning?'Ends this visit · ':'Preview · ')+totals+' / hr';
   }
   // A real shift can pass with the comparison open. Keep its selected tab
   // current and discard callbacks for a town or choice that has since gone.

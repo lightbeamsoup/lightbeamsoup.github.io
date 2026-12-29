@@ -3,12 +3,12 @@ import {
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson
 } from './company.js?v=27';
 import {roster,thresholds} from './guild.js?v=27';
-import {work,leaders} from './board.js?v=27';
+import {work,leaders} from './board.js?v=28';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=27';
+import {trainingTrips,canPlan} from './training-trips.js?v=28';
 import {trainingSummary} from './training-ui.js?v=27';
 
-import {skillEffect} from './upgrades.js?v=27';
+import {skillEffect} from './upgrades.js?v=28';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);

@@ -87,14 +87,14 @@ function view(s,ctx){
   }else{
     const left=jobs(s),ready=s.doneJobs.length>=4;
     v.title=ready?'The town’s new lines':'Who needs power?';
-    v.body=ready?'You can ring the bell now, or wire more places before the first train.':'Power two districts to reach the third bell. Each line changes the town.';
+    v.body=ready?(left.length?'Wire optional lines now. Connecting the bell closes the switchboard.':'All available lines are connected.'):'Power two districts to reach the third bell. Each line changes the town.';
     v.quote='“The diagrams are gone,” Tess says. “But look. We can follow the current.”';
     v.actions=left.map(i=>btn('fix'+i,relays[i].title));
     if(ready)v.actions.unshift(btn('fix7','Connect the bell',true));
     if(left.length===5&&!ready)v.actions.pop();
     if(left.length===4&&ready)v.actions.pop();
     v.spots=left.map(i=>({id:'fix'+i,label:destinations[i],x:52+(i-2)*70,y:85,w:66,h:105,bare:true}));
-    v.hint='Choose any two lines. You can connect the others before ringing the bell. The first train journal records every district helped.';
+    v.hint='Choose any two lines. Connect the others before starting the bell circuit. Each district saves a space on a matching booking. Lowfern is a separate mail spur.';
   }
   return v;
 }

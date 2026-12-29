@@ -31,13 +31,16 @@
   <link rel="stylesheet" href="forecast.css?v=20">
   <link rel="stylesheet" href="upgrades.css?v=16">
   <link rel="stylesheet" href="industry.css?v=27">
+  <link rel="stylesheet" href="pavilion.css">
   <script type="module" src="shell.js?v=15"></script>
 </head>
 <body>
   <main hidden>
     <header>
       <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
-      <div class="where"><button id="board" aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>Report</span></button><button id="guild" aria-haspopup="dialog">Guild</button><button id="gear" aria-haspopup="dialog">Gear</button><button id="chapters" aria-haspopup="dialog">Chapters</button></div>
+      <div class="where"><button id="board" aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>Report</span></button><button id="guild" aria-haspopup="dialog">Guild</button><button id="gear" aria-haspopup="dialog">Gear</button><button id="chapters" aria-haspopup="dialog">Chapters</button>
+        <button id="prestige" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5l-2 4ZM10 21h4M12 3V1"/></svg><span>Bells</span><small></small></button>
+      </div>
       <button id="help" aria-label="Journal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Journal</button>
       <button id="screen" aria-label="Full screen"></button>
     </header>
@@ -113,6 +116,7 @@
     <div id="overviewPage">
       <div id="journalTools">
         <button id="openChronicle">Town chronicle<small>Recorded events</small></button>
+        <button id="openPavilion">Bell pavilion<small>Prestige &amp; sponsors</small></button>
         <button id="openBook" aria-haspopup="dialog">Nia’s almanac<small>Light, weather and pennants</small></button>
         <button id="journalSketches" aria-haspopup="dialog">Nia’s sketchbook<small></small></button>
         <button id="openBoard">Guild report<small>Quests and Wisp outings</small></button>
@@ -216,6 +220,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=27" data-entry="age"></script>
+  <script type="module" src="account.js?v=28" data-entry="age"></script>
 </body>
 </html>

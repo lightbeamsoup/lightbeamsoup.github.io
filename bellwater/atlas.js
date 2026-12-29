@@ -219,12 +219,14 @@ export function exploreCredit(s,kind){
   const r=routes.find(r=>r.kind===kind);
   return 'Nia marks a shortcut at '+r.place+' in the atlas.';
 }
-export function atlasBonus(s,kind){
+// A completed page can show who else currently shares its bonus. The
+// original order of discovery isn't saved, so never infer a past gain.
+export function atlasBonus(s,kind,exceptPage){
   for(const r of routes){
     const a=s.atlas?.log?.[r.id],ret=s.atlas?.log?.[r.again];
     if(!binary(a?.choice))continue;
-    if((a.choice?r.next:r.kind)===kind)return r.place;
-    if(binary(ret?.choice)&&(a.choice?r.kind:r.next)===kind)return r.place;
+    if(r.id!==exceptPage&&(a.choice?r.next:r.kind)===kind)return r.place;
+    if(r.again!==exceptPage&&binary(ret?.choice)&&(a.choice?r.kind:r.next)===kind)return r.place;
   }
   return null;
 }

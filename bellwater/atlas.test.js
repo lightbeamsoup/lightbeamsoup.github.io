@@ -6,7 +6,8 @@ import {
 } from './atlas.js';
 import {atlasPages} from './atlas-ui.js';
 import {fresh as settlement} from './campaign.js';
-import {atlasSearch,atlasField,prepareBoard,scouts} from './board.js';
+import {atlasSearch,atlasField,prepareBoard,scouts,plan} from './board.js';
+import {upgrades} from './upgrades.js';
 import {arrange,hire,recorded,crewName} from './company.js';
 import {fieldTraining} from './field-training.js';
 import {trainingSummary,trainingPanel} from './training-ui.js';
@@ -213,6 +214,68 @@ function outfitting(){
   const press=id=>{assert.equal(api.select(s,id),'atlas');return api.views.atlas(s)};
   return {s,press};
 }
+test('Atlas shows the other bank before commitment, including a shared district bonus and the open return',()=>{
+  const {s,press}=outfitting();
+  s.borough.square='green';
+  s.board.tool='lamp';
+  const points=kind=>plan(s,kind,'patrol',false,s.at,true).points;
+  const before=points('survey'),repair=points('repair');
+  const goal=id=>upgrades(s).find(a=>a.id==='atlas-'+id).effect;
+  assert.match(press('atlas'),/New \+5 available · Repair/);
+  assert.match(press('at-site-ring'),/Survey · \+0 extra\. Existing \+5 from Willow surveyors/);
+  assert.match(goal('ring'),/Survey · \+0 extra/);
+  press('at-look-0');
+  const opened=press('at-trace-ring');
+  assert.ok(opened.includes('Compare both endings for free'));
+  assert.ok(opened.indexOf('at-look-1')<opened.indexOf('at-set-0'));
+  assert.match(opened,/Only Repair adds search points now/);
+  assert.doesNotMatch(opened,/at-set-1/);
+  const both=press('at-look-1');
+  assert.match(both,/at-set-1/);
+  assert.match(both,/You can’t change this ending/);
+  assert.equal(s.atlas.log.ring.choice,undefined);
+  const review=press('at-set-0');
+  assert.match(review,/\+5 Survey search points total, shared with Willow surveyors/);
+  assert.match(review,/Return in Age II to learn Repair/);
+  assert.match(goal('ring'),/Survey · \+5 total shared with Willow surveyors/);
+  assert.equal(points('survey'),before);
+  s.car='freight';
+  press('at-site-glass');
+  press('at-look-0');
+  const back=press('at-look-1');
+  assert.match(back,/Both endings teach Repair/);
+  assert.match(press('at-read-ring'),/Return for Repair/);
+  press('at-site-glass');
+  press('at-set-0');
+  assert.equal(points('repair'),repair+5);
+  assert.equal(s.atlas.log.ring.choice,0);
+});
+
+test('Atlas reviews show a shared total even after reload and a later source taking display priority',()=>{
+  const {s,press}=outfitting();
+  s.hauled=true;
+  s.tunnel=true;
+  for(const [id,index] of [['seam',1],['span',0]]){
+    press('at-site-'+id);
+    press('at-look-0');
+    press('at-look-1');
+    press('at-set-'+index);
+  }
+  assert.match(press('atlas'),/Story & evidence · No extra search points/);
+  press('at-site-ring');
+  press('at-look-0');
+  const choice=press('at-look-1');
+  assert.match(choice,/Both jobs have \+5/);
+  assert.match(choice,/Existing \+5 from Iron cut/);
+  assert.match(choice,/Existing \+5 from Old viaduct/);
+  press('at-set-0');
+  reload(s);
+  assert.match(press('at-site-seam'),/shared with High mooring/);
+  assert.match(press('at-site-ring'),/shared with Iron cut/);
+  assert.equal(atlasBonus(s,'survey'),'High mooring');
+  assert.equal(atlasBonus(s,'survey','ring'),'Iron cut');
+});
+
 test('Quick equip a useful atlas tool without taking a clue, resolving the investigation or changing a saved trip',()=>{
   const {s,press}=outfitting();
   s.board.tool='line';

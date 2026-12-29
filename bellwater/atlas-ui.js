@@ -1,18 +1,20 @@
-import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,atlasBonus,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=12';
-import {paintAtlas,paintSite,points} from './atlas-art.js?v=12';
-import {boroughBonus,boroughTool} from './borough.js?v=27';
-import {work,tools} from './field-sites.js?v=27';
-import {equipFieldTool} from './field-tools.js?v=27';
+import {localSource as covered} from './search-help.js?v=28';
+import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
+import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
+import {boroughTool} from './borough.js?v=27';
+import {work,tools} from './field-sites.js?v=28';
+import {equipFieldTool} from './field-tools.js?v=28';
 import {canWork,jobsText as names} from './company.js?v=27';
-import {devices,studies} from './research.js?v=27';
+import {devices,studies} from './research.js?v=28';
 import {fieldTraining} from './field-training.js?v=27';
 import {trainingPanel,trainingSummary} from './training-ui.js?v=27';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){
-  const source=atlasBonus(s,k)||boroughBonus(s,k);
-  return names[k]+(source?' · +5 already covered by '+source+'.':' · +5 search points.');
+  const source=covered(s,k);
+  return names[k]+(source?' · +0 extra. Existing +5 from '+source+'.':' · +5 search points.');
 }
+const searchHelp='Routes and districts share one +5 per job. It helps future delegated Wisp and Atlas searches. Leading in person uses no search roll.';
 
 // A return can scout a different job, but its physical approach still
 // uses the original site's tool. Charter loans only help the scout roll.
@@ -89,13 +91,19 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const finished=sites.filter(r=>r.done);
     const pins=sites.map(r=>pin(land.sites[r.id],'site-'+r.page,r.place)).join('');
     const marker=r=>s.atlas?.log?.[r.page]?'Resume':r.returning?'Age II investigation':'First visit';
+    const opportunities=r=>{
+      const kinds=r.returning?[s.atlas.log[r.id].choice?r.kind:r.next]:[r.kind,r.next];
+      const fresh=kinds.filter(k=>!covered(s,k));
+      return fresh.length?'New +5 available · '+fresh.map(k=>names[k]).join(' or '):'Story & evidence · No extra search points';
+    };
     return cols(heading('Nia’s atlas · '+(s.car?'Industry':'Rediscovery'),land.name)+art(land.name,pins)+
       small('Tap a place · Gold leads · Blue returns · Green routes')+
       para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
-      small('The same valley follows your town across ages. Nia’s sketches are a separate collection.')+
+      small('Unfinished visits stay open in Age II. Nia’s sketches are a separate collection.')+
+      small(searchHelp)+
       btn('research','Research & equipment','','plain'),
       tag(open.length?'Follow a lead':'Known routes')+
-      open.map(r=>btn('at-site-'+r.page,r.place,marker(r)+' · '+pages[r.page].title,r.returning?'glow':'')).join('')+
+      open.map(r=>btn('at-site-'+r.page,r.place,[marker(r)+' · '+pages[r.page].title,opportunities(r)],r.returning?'glow':'')).join('')+
       (list.length?tag('Further afield')+list.map(r=>btn('at-site-'+r.page,r.place,r.hint+' or take a '+names[r.kind].toLowerCase()+' trail','locked')).join(''):'')+
       (finished.length?(open.length?tag('Known routes'):'')+finished.map(r=>btn('at-site-'+r.page,'✓ '+r.place,'Review · '+pages[r.page].choices[s.atlas.log[r.page].choice][1])).join(''):'')+
       btn('wisp','Explore with Wisp','','plain'));
@@ -105,15 +113,17 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const prior=s.atlas.log[r.id].choice,choice=s.atlas.log[id].choice;
     const kind=id===r.id?(prior?r.next:r.kind):(prior?r.kind:r.next);
     const [name,benefit,line]=pages[id].choices[choice];
-    const next=id===r.id&&s.car&&!s.atlas.log[r.again]?.open;
+    const other=covered(s,kind,id);
+    const next=id===r.id&&s.car&&s.atlas.log[r.again]?.choice===undefined;
+    const later=names[prior?r.kind:r.next];
     return cols(heading(r.place,pages[id].title)+art(r.place,'')+para(line),
       done(name,benefit+' · '+names[kind]+' approach learned')+
-      small('+5 '+names[kind]+' search points. Matching routes and districts share this bonus.')+
+      small('+5 '+names[kind]+' search points '+(other?'total, shared with '+other+'.':'on future delegated searches.'))+
       progress(s.atlas.log[id])+
       (report?para(report):'')+
       atlasInsights(s,id).map(small).join('')+
-      (next?btn('at-site-'+r.again,'Return in Industry',pages[r.again].lead,'prime'):
-        !s.car?small('The first train will bring a reason to return.'):
+      (next?btn('at-site-'+r.again,'Return for '+later,pages[r.again].lead,'prime'):
+        !s.car?small('Return in Age II to learn '+later+'. This story stays as you chose it.'):
         id===r.again?btn('at-read-'+r.id,'Read the first visit',pages[r.id].title):'')+
       study(s,id)+chart());
   }
@@ -163,19 +173,31 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
         (!group.length?small('No available scouts. Lead this one yourself.'): '')+
         btn('at-self','Lead instead','','plain')+chart());
     }
-    let right=tag(a.open?'Choose a lasting change':start?'Lead · Tap a glint':'Trace the evidence');
+    let right=tag(a.open?'Choose one lasting outcome':start?'Lead · Tap a glint':'Trace the evidence');
     right+=toolCard(s,offer);
-    if(a.open)right+=page.choices.map(([label,detail],i)=>{
-      const k=choiceKind(i);
-      return unseen(i)?'':btn('at-set-'+i,label,detail+' · '+bonus(s,k),'prime');
-    }).join('')+small(r.returning?'The return secures the other route. Your choice stays on the map.':'Only this route opens now. Industry lets you return for the other.');
+    if(a.open){
+      const fresh=[r.kind,r.next].filter(k=>!covered(s,k));
+      const priority=r.returning?'Both endings teach '+names[kind]+'. Pick the story you prefer.':
+        fresh.length===1?'Only '+names[fresh[0]]+' adds search points now.':
+        fresh.length?'Favor the job you delegate most.':'Both jobs have +5. Pick the story you prefer.';
+      right+=para(priority)+small('You can’t change this ending. '+
+        (r.returning?'':(s.car?'Return next':'Return in Age II')+' to learn the other job. ')+
+        'Either ending gives the same evidence and '+names[kind]+' job credit.');
+      if(!a.both)right+=btn(path(1-a.way),'Compare both endings for free',
+        ways[1-a.way].label+' · '+bonus(s,choiceKind(1-a.way)),'glow');
+      right+=page.choices.map(([label,detail],i)=>{
+        const k=choiceKind(i);
+        return unseen(i)?'':btn('at-set-'+i,label,[bonus(s,k),detail],covered(s,k)?'':'prime');
+      }).join('');
+    }
     if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone for '+names[choiceKind(a.way)]+'. You can still look across.','prime');
     else if(!start&&!a.open&&!offer)right+=para('The path stops short. Come around from the other bank.');
-    right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,a.open?'Reveal the other choice · '+bonus(s,choiceKind(i)):pathDetail(i)):'').join('');
-    if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds and who can train.','glow');
+    if(!a.open)right+=ways.map((w,i)=>unseen(i)?btn(path(i),w.label,pathDetail(i)):'').join('');
+    if(start&&!a.scout)right+=btn('at-crew','Send a scout or crew','See search odds and who can train. Inspecting a clue yourself closes this option.','glow');
     if(start&&(r.returning||!offer))right+=small(r.returning?'Both clues lead to the remaining route. They change the story you leave on the map.':
       'Inspect both banks to compare both choices. A shortcut lets you reach the site after just one clue.');
-    return cols(left,right+chart());
+    return cols(left,right+'<details><summary>How search points work</summary>'+small(searchHelp)+
+      small('Above 70 points each pair adds 1 percentage point, up to 95%. Stamina, cargo and hourly production stay the same.')+'</details>'+chart());
   }
   function select(s,id){
     if(id==='atlas'){focus=receipt=report='';sending=false;return 'atlas'}

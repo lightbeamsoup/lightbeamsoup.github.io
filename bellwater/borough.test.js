@@ -7,6 +7,7 @@ import {
 } from './borough.js';
 import {nations,relations,race} from './neighbors.js';
 import {boroughPages} from './borough-ui.js';
+import {heatChange} from './search-help.js';
 import {paintBorough} from './borough-art.js';
 
 function village(){
@@ -247,4 +248,31 @@ test('The on-screen action for a shortfall leads to a matching trip and a separa
   assert.equal(ui.select(s,'bo-aid-build-lofts'),'sites');
   assert.equal(s.borough.homes,'quay');
   assert.equal(s.timber,0);
+});
+
+test('A draft names shared Atlas and district help before an irreversible vote or building',()=>{
+  const s=late();
+  const text=(...pieces)=>pieces.join(' ');
+  const ui=boroughPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,stash:text,done:text,esc:text});
+  s.atlas={log:{ring:{choice:0}}};
+  assert.equal(ui.select(s,'bo-draft-green'),'review');
+  assert.match(ui.views.review(s),/Survey · \+0 extra. Existing \+5 from High mooring/i);
+  assert.equal(s.borough.square,null);
+  s.borough.homes='quay';
+  s.life.heat='share';
+  const before=structuredClone(s);
+  assert.match(ui.views.floor(s),/Rescue · \+0 extra. Existing \+5 from Loft watch/);
+  assert.match(ui.views.floor(s),/Salvage · \+5 search points/);
+  assert.deepEqual(s,before);
+});
+
+test('The first heat main can displace or restore Grain help, unless the Atlas covers it',()=>{
+  const s=late('baths');
+  s.borough.square='market';
+  const old={...s,age:{results:{}}};
+  assert.match(heatChange(old,s),/Grain · −5.*Repair · \+5/);
+  s.atlas=old.atlas={log:{orchard:{choice:0}}};
+  const warm={...s,borough:{...s.borough,pipe:true}};
+  assert.match(heatChange(s,warm),/Grain · \+0 extra/);
+  assert.doesNotMatch(heatChange(old,s),/−5/);
 });

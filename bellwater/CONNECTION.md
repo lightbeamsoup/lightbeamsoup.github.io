@@ -12,7 +12,7 @@
 
 Sella and Iven did. In another town, the children are waving from the train and Brin’s brake assemblies are going downriver. In either town, someone else has built a service the player can ride. That is the first thing Connection should prove.
 
-[The regional world](#1-the-regional-world) · [Transport](#2-transport-and-logistics) · [Expeditions](#3-expeditions-and-combat) · [People](#4-guild-chapters-and-families) · [Inventions](#5-technology-and-equipment) · [Campaign](#6-campaign-and-progression)
+[The regional world](#1-the-regional-world) · [Transport](#2-transport-and-logistics) · [Expeditions](#3-expeditions-and-combat) · [People](#4-guild-chapters-and-families) · [Inventions](#5-technology-and-equipment) · [Campaign](#6-campaign-and-progression) · [Visit](#7-visiting-bellwater-in-connection) · [Development](#8-content-and-development-roadmap)
 
 **Design focus · Dispatch** · [Play through the crossing on paper](#four-bells-at-reedbank) · [Check the cost](#what-the-town-can-afford) · [Hand off a route](#what-the-captain-may-decide) · [Follow it through five ages](#one-service-through-five-ages). The standalone trial uses four sample towns. Drawing a route, council negotiations, training and later ages are still proposals.
 
@@ -749,3 +749,103 @@ The two standalone trials cover the crossing and diversion at Reedbank, then the
 4. Compare declining, redirecting and honoring a signed stop. Can the player repair the affected promise without paying or losing an older benefit? Is through ticketing as attractive as a cargo handoff?
 5. Compare a local captain with a founder aboard. Fewer routine decisions should return after certification. A new tunnel must still wait. Check one-handed reading on the folded phone and decision previews on the iPad in landscape.
 6. Measure active time, repeat orders and how often one method solves everything. Defer additional sovereign powers, permanent overseas settlements, detailed stock simulations and a second foreign chapter until the first service earns its place.
+
+## 7. Visiting Bellwater in Connection
+
+> A boy at the wheel is copying the letters on a crate. I thought he was learning the alphabet. He is trying to find his aunt’s stamp before the crane comes back.
+
+Begin each project with something arriving at the edge of the familiar picture. End with a person using the change. By the fifth evening the player should be able to retrace a whole journey from the quay without reading the campaign log.
+
+**Art study** · Use `node design/build-town-study.mjs /tmp/visit.html` from Bellwater. Home shows one late Industry save. The five steps layer changes on that same quay. Visit High Station and switch between the two dedications. Day and dusk are independent of progress. This standalone study uses sample decisions. It has no game login, save access, travel orders or live clock. Individual camera views, guest visits and interactions below are proposed for production.
+
+### Five changes to the same waterfront
+
+Keep the original footprint, the towers against the ridge and the wheel turning on the left. The first car still crosses the arches. A second contract changes the service alongside it. Do not rebuild a player’s old borough to match the study.
+
+| Return from | What changes in the picture | What I can do there |
+|---|---|---|
+| I · Two Letters, One Train | A clock and timetable go up in front of the mill. Reedbank’s market has a striped awning. Its workshop spur has a toothed wheel and crate. Two buoys straddle the channel. | Touch the board to follow a class or a brake. See exactly who needs a walk or a cart. Touch a buoy to replay Sella’s sounding and see whether I am authorized to use the marked detour. |
+| II · The Long Road | Under the viaduct the spare hull returns with an open book above its windows if iron won the train. A red crane and black load identify the barge if the pupils won. Keep the old tug on its own route. | Touch the hull to see the builder, the contract and the other carrier’s offer. Ride a real transfer, or revisit the first trip for its story. A boat away on a run leaves its destination on the board. |
+| III · The Voices Between | A copper span over the viaduct carries three lit knots. During a call the first gives warning, the second acknowledges it and the last comes on after a count or physical check. | Inspect the last call. See who answered, what they could verify and which question still needs boots on the ground. Show a hand line and signed slip if the crew solved it manually. |
+| IV · A Guild Beyond Home | The seal on the mill pennant matches the host’s desk. The first three-peg receiver appears beside the school or the works. A second can follow. With no fitting the messenger still visits. | Inspect the deputy’s signature. Follow one instruction back to the rescue and see why the chapter acted or asked. The receiver opens the affected service and its fallback. The pennant opens the chapter, including the cover left at home. |
+| V · The High Station | A clock, shelter and waiting travelers arrive on the lower quay for Public passage. Common freight installs a hoist, a crate with two seals and a landing lamp. | Follow a traveler or load up to the station. Check the right used and the return plan. A guest can ride for the view without claiming a seat in a live order or spending a supply. |
+
+**An ordinary visit** · At home I tap the little book. A line in the margin reads “Iron has the train. The League fitted this classroom with Larkspur.” I ride to the next stop and see the attendant check a pupil’s name on the school line. Beside the name is Jo’s signature. I tap it and read why she used a hand line on a wet morning. One step back returns to the passenger list. Close returns to the same quay. If I have never met Jo, the real signer appears. If the school has no receiver, a messenger hands over the list.
+
+### Who is visiting
+
+Keep one guest position by the gangway and one small activity in the background. Change the guest on a recorded arrival or at the player’s request. The list of received visitors stays available. A boat, a lamp and a knot should be distinguishable by shape at phone scale. Use one short gesture per guest. Reduced motion uses the last readable pose.
+
+| Neighbor | First recognizable visit | Later evidence of an independent decision |
+|---|---|---|
+| Tide League | Sella lowers a pair of bronze weights. Rings spread from both buoys. | A pupil puts out the gangplank or a deckhand swings the boom clear of the rescue channel. The nameboard gives the actual port of call. |
+| Orchard Keepers | Osa brings two shoots of unequal height in one wet basket. | A child compares the leaves at the staffed bed. If it went to the island ferry, the post brings a dated rubbing instead. |
+| Hearths of Ironfall | Brin turns the hot collar beside its unmarked twin. | A former apprentice stamps a cooled brake. The mark on the dispatch slip names the workshop that tested it, even when another town won the contract. |
+| Larkspur Assembly | Iven stretches a line between two school slates. | A pupil answers another school without a teacher’s hand. An offered instructor or an exchanged lesson leaves a different entry on the school list. |
+
+**Lighting and weather** · Morning chalk catches the first light. At midday children crowd the rail. In the evening the pilot covers the book and the returning crew light the way up the bank. Rain draws a tarpaulin over the desks and makes the knots easier to see. In fog keep the outlines of the buoys and add visible rings. A festival threads its existing pennants below the cable. Local time owns light. The active assignment owns the forecast, and the current town record owns the service. Traveling, changing the clock or missing a festival cannot alter a contract, lose a guest or mark a memory read.
+
+**One way to read a place** · Group nearby objects into the existing Visit places. A place opens a short list with the new arrival first, then the current service, family and earlier visits. Use the same list on a folded phone or keyboard with named targets. Keep “New story”, “Read · weekly credit available”, “Practice” and “Service in use” separate. A fresh coat of paint, an alternate hour and a new week never create a new story ID. An optional sketch has its own book entry. Give it no credit toward a route, discovery or perfect trail.
+
+### Prestige you can point to
+
+Keep **Bells** one tap away. The four Industry portraits open their actual sponsor, affected work and next use. At the first regional departure show the relevant sponsor’s seal beside the enabled action. The River bell can still be recognized years later without adding four new rows to every report.
+
+Add one illustrated station entry beneath the four bells after the first letter. Initially it shows the high pass and “Find the source of the reply”. The silhouette fills in when the staffed refuge opens. During commissioning use the two views below as full-size previews. Select either picture to rehearse the same guide and winch departure, then **Return to preparations** or **Dedicate High Station**. Simply opening a picture makes no decision.
+
+- **Public passage** · Follow the glass roof, waiting room and guide down to the protected place. Show whose ordinary seat is unavailable and who must cover the guide. The winch still has a path.
+- **Common freight** · Follow the red crane and the same winch to the second carrier. Highlight an occupied transfer and name the office using it. Show the guide’s escort or local relief.
+
+Keep the observatory, weather bell with three cuts, pressure dial and train fixed in the frame. The dedication changes the working part of the station. After signing, the panel shows the last real use, what was displaced, and a link to the next applicable order. The other departure remains available as a clearly marked rehearsal. The right carries into [the relief flight](#the-first-relief-flight). Age V can show who inherited responsibility for that service using the same plaque. Avoid a new gallery per age.
+
+**Before I leave** · Put consequences next to the action that records them. The Reedbank stop preview says which transfer gains a walk. Signing the train contract names the losing bid and the boat it creates. Sending the fitting crew says “The yard keeps its runner. You can fit it later.” Leaving the viaduct names unused daylight, unvisited evidence and anything still recoverable. Dedication names the one permanent right and the alternative lost. Offer a direct return to unfinished work, a clearly worded way to proceed and a first-result receipt. Never show a warning for an ordinary trip home.
+
+## 8. Content and development roadmap
+
+**Proposed scope** · Budget the [21 outings](#one-town-from-the-quay-to-the-ridge) as 3 + 4 + 4 + 5 + 5. Keep the 375 regional and 255 guild minutes, plus about 30 for optional visits, as a playtest estimate. The player can stop within an outing and play all five projects back to back. If a session runs short, improve the decision and measure again before adding work.
+
+### The smallest connected test
+
+Build one narrow playable sequence before commissioning a full set of stories. Take the signed result from the two-post rescue. Show Jo the contested turn. Let her decline a redundant repair with a strong collar. Ride as Mara while the deputy signs the school return. Send that exact chapter a blocked transfer at the refuge. End on the quay with its receipt. One playable host, one receiver, one existing pattern and one visible signature are sufficient.
+
+Run the same test twice. Once with a barge, a strong collar and permission to divert. Once with the classroom launch, an empty store, a hand line and no permission. Previews must predict who acts, what it costs and where the player intervenes. A volunteer can finish both. A captain handles the familiar return and stops at a new tunnel. If both runs feel identical or the player cannot identify the reason for the interruption, fix the handoff before expanding the campaign.
+
+### The art and writing budget
+
+Count a location once when we deliberately revisit the same place. A new household memory always gets its own illustration. A new speaker, altered hat or second palette alone cannot stand in for a different scene.
+
+| Production unit | Initial ceiling | What earns the work |
+|---|---|---|
+| Regional panoramas | 8 original locations | Reedbank junction, League flotilla, island nursery, night works, Larkspur school, broken relay, mountain refuge and High Station. Give each society a second working state on its own panorama. Use the real Bellwater quay and Old viaduct on return. |
+| Waterfront changes | 5 groups | Clock and stop, other hull, signal span, host and receivers, dedication. Keep these independent. A split day and dusk art study already exists for the quay and station. Full lighting, guest motion and hit targets need integration. |
+| Working views | 6 playable boards | Four-bell loading, bridge shoring or contour tracing, descent and collar, teaching cord, two rescue posts, refuge and trolley. The alternate survey uses the same terrain and a different path. Give each post its own readable landmarks. Count the two standalone trials as prototypes. |
+| People | 6 new portrait studies | Sella, Osa, Brin, Iven, Ren and Eira. Reuse the actual named guild portraits and show the deputy who signed. Fit the four guest gestures into the waterfront positions above. |
+| Family and mentor splashes | 6 unique compositions | The last watch letter at the mill, Jo’s thumb on the lesson slip, Nia meeting the relief crew on the road, the long table at supper, Rue and Noll passing the second basket between decks, and two coats by the tower door. |
+| Optional sketches | Up to 5 | A paired weight, a hull cutaway, three knots, two signatures and the pressure trace. Save the moment with the original event and leave the page accessible in the book. No extra trip. |
+
+**What changes within a memory** · A released Eira can take the empty place at supper. Otherwise the watch hand brings her answer. The walk and supper each reveal one approach early. Both clues also have public sources. A bakery without the earlier floating memory gets no invented shared past. Jo has her tin strip without the heirloom. If she is absent, use the actual host pair’s work report and keep Jo’s personal memory for Jo. A family scene never blocks a second route or supplies a compulsory recruit.
+
+### Playable releases
+
+Build each release from the previous ending and include its first visible consequence at home. The test in the first row is disposable. A partial test must never write invented results into the live town.
+
+| Stage | Play and handoff | Ready to expand when |
+|---|---|---|
+| 0 · Continuity and one supervised return | Read three real histories as local copies. Resolve one rescue, lesson and interruption as above. Save between orders. | Unfinished, signed and skipped exchanges restore faithfully. A repeated report never spends twice. The chapter can explain both taking action and asking permission. |
+| 1 · Two Letters, One Train | Read both letters, play the four bells with the blocked crossing and place the junction. Introduce the pilots, nursery trials and the child’s first drawing. | Every inherited first car, berth and traveling sponsor has a visible effect where relevant. Market and spur reverse the walk. Try an empty store and a full one. Both can keep every promise. |
+| 2 · The Long Road | Shore arches or survey a bypass. Cool the brake, bring the class back up and award the contract. Ride the resulting launch or operate the barge. | The alternate route has undo and a free way forward. The through contract leaves the original car intact. The other hull appears without completing a favor. A rejected bid still leaves a useful ally. |
+| 3 · The Voices Between | Trace a wrong delivery. Learn the three knots. Trade daylight for evidence, then hold both posts with a guardian in the way. Record travelers, watch, keeper, machine and authority separately. | A player can identify what a clue changed. A strong strike can solve one threat while the count and rescue still need orders. A manual rescue works without an ally. The receipt reconstructs the deciding turn after reload. |
+| 4 · A Guild Beyond Home | Open one host desk. Teach a rule and its exception. Fit either receiver or use a runner. Ride with the teacher away, then follow the signature to the family table. | Repeat disruptions take fewer player actions. Personal intervention stays available. A second line can wait. A founding hero, a captain and a local pair reach distinct reports. Towns lacking every optional family flag can still qualify. |
+| 5 · The High Station | Deliver the vessel, shelter the passengers, operate refuge and moving trolley, and bring down the last watch. Rehearse both dedications, sign one and run its first ordinary service. | All four train and dedication pairings work. The losing option has a fallback. Keep the three checks visible in the storm. Compare a fully manual run with a qualified chapter. Read the real ending into the same Age IV relief problem. |
+
+### What to check at every release
+
+- **Consequences.** Every offer shows what changes now, what closes and what stays available. Label a one-use tip, a shared bonus, a record, a first reward and a permanent service differently. Show the actual outcome after any cap. An overqualified crew at 95% should never be promised a further ten percentage points.
+- **Puzzles.** Show remaining capacity and the next safe move before spending the last piece. Permit undo to the start of the current test. No sequence should silently spend the only item that could finish it. A wrong rhythm has a visible beat. A wet line can always use a runner.
+- **Two very different crises.** The guardian can be stalled, quieted or dispatched while a second team brings people through. The storm has no enemy health. Quiet the boiler to listen, secure a stopped axle and relieve a watch. Earlier combat gear can free a hand. It cannot supply missing proof.
+- **Economy.** Repeat the [cart checks](#the-price-of-a-place-on-the-cart) from empty, normal and full storage. Track actual choices at the cart and the time taken by the free method. Wisp stays optional. A full warehouse never grants another booking, ally permission, trained deputy or second transfer.
+- **Continuity.** Resume at each irreversible handoff, retry interrupted writes and round-trip an export in a separate slot. Resolve conflicts before committing a first result. Keep only stable decisions, active orders and the latest service report. Derive the pictures locally. Opening Visit, comparing previews or changing the light should produce no cloud writes.
+- **Reachability.** On a landscape tablet and folded phone reach the next order, the key earlier choice and its effect from the report, Visit or Bells. Check keyboard access, muted play and reduced motion. Returning a week later must preserve unread stories and all unaccepted choices.
+- **Scope.** Measure the first supervised return before producing further hosts. Keep one chapter, one regional instruction and one spare hull. Defer fleets, an additional roster, overseas building, live supply prices and flight controls. Carry only the signed rights, actual household and service history and the named operators forward.
+
+[Back to the campaign](#6-campaign-and-progression) · [Visit the quay](#7-visiting-bellwater-in-connection) · [The regional world](#1-the-regional-world)
