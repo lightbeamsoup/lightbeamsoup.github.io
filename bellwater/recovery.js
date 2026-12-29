@@ -1,5 +1,5 @@
-import {archive,readArchive} from './backup.js?v=29';
-import {slots,towns,editTown} from './towns.js';
+import {archive,readArchive} from './backup.js?v=30';
+import {slots,towns,editTown} from './towns.js?v=30';
 
 // Save only one slot for recovery. Restoring it must never rewind work
 // in the other town, even if both have changed since the deletion.

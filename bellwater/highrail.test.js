@@ -263,3 +263,79 @@ test('The station book and coal preview show the actual benefit after passenger 
   assert.equal(s.parts,2);assert.equal(s.name,0);
   assert.equal(s.steam,8);
 });
+
+test('Crosswind leaves a rotating gust after Sweep, Screen blocks it and shelter exits the challenge',()=>{
+  const c=profile(true),s=play(convoy,c,'weather return weather crosswind hero-1 sweep');
+  assert.deepEqual(incoming(s),[3,0,0]);
+  play(convoy,c,'hero-3 blind',s);
+  assert.deepEqual(s.hull,[s.max,s.max,s.max]);
+  s.stun.fill(true);
+  assert.deepEqual(incoming(s),[0,3,0]);
+  s.round++;assert.deepEqual(incoming(s),[0,0,5]);
+  s.hull.fill(1);
+  play(convoy,c,'hero-2 patch hero-3 paint on-0',s);
+  if(s.phase!=='lost'){
+    s.hull.fill(1);
+    play(convoy,c,'hero-1 wall on-0 hero-0 mend on-0',s);
+  }
+  assert.equal(s.phase,'lost');
+  play(convoy,c,'shelter',s);
+  assert.equal(s.crosswind,false);
+  assert.deepEqual(incoming(s),incoming(play(convoy,c,'begin')));
+  assert.equal(s.parts,s.cache.parts);
+});
+test('Crosswind works with both outcomes and all gear and clue profiles, with bounded retries',()=>{
+  for(const full of [false,true])for(const found of [false,true])for(const free of [false,true]){
+    const c=profile(full);
+    c.watchReview=true;
+    c.results.pass={discoveries:found?[0,1,2]:[],road:'shelf'};
+    const commands=['weather','crosswind'],s=play(convoy,c,commands.join(' '));
+    while(!s.done&&commands.length<300){
+      const id=s.phase==='disable'?'disable':escortOrder(c,s,free);
+      move(convoy,s,c,id);commands.push(id);
+    }
+    assert.ok(s.done);
+    assert.equal(s.result.freed,free);
+    assert.equal(s.result.crosswind,true);
+    assert.ok(s.defeats<=4);
+    assert.deepEqual(s,play(convoy,c,commands.join(' ')));
+  }
+});
+test('Hallow gets a last chance even on a marked hit or an area attack. Old orders play straight through',()=>{
+  for(const [command,health,mark] of [['hero-0 arc on-1',8,1],['hero-0 storm',3,0],['hero-2 crank',2,0]]){
+    for(const review of [true,false]){
+      const c=profile(true);
+      if(review)c.watchReview=true;
+      const s=convoy.initial(c);
+      s.leg=3;play(convoy,c,'begin',s);
+      s.name=2;s.foes=[0,health,0];s.mark[1]=mark;
+      const before=clone(s);
+      play(convoy,c,command,s);
+      if(review){
+        assert.equal(s.phase,'disable');
+        for(const key of ['foes','mark','turns','steam','crew'])assert.deepEqual(s[key],before[key]);
+        const rescue=play(convoy,c,'cancel hero-3 call report',clone(s));
+        assert.equal(rescue.result.freed,true);
+        play(convoy,c,'disable',s);
+      }
+      assert.equal(s.phase,'end');
+      play(convoy,c,'report',s);
+      assert.equal(s.result.freed,false);
+    }
+  }
+});
+test('A bare passenger train can rescue Hallow in crosswind without clues, spares or safety struts',()=>{
+  const c=profile(false);
+  c.watchReview=true;
+  c.results.pass={discoveries:[],road:'shelf'};
+  const s=play(convoy,c,[
+    'weather crosswind hero-2 slam on-1 hero-1 wall on-0 hero-2 crank hero-0 arc on-2 hero-2 slam on-0',
+    'armor begin hero-0 storm hero-2 crank hero-0 storm hero-3 blind hero-2 crank hero-0 storm',
+    'rescue begin hero-2 crank hero-1 wall on-2 hero-1 wall on-0 hero-3 blind hero-2 crank hero-1 sweep',
+    'hero-0 mend on-0 hero-1 wall on-1 hero-2 crank',
+    'read begin hero-2 slam on-0 hero-1 wall on-0 hero-2 slam on-2 hero-1 wall on-1 hero-2 crank',
+    'hero-1 wall on-0 hero-0 mend on-2 hero-1 wall on-1 hero-1 wall on-2 hero-3 learn hero-3 call report'
+  ].join(' '));
+  assert.equal(s.parts,1);assert.equal(s.defeats,0);
+  assert.ok(s.result.crosswind&&s.result.freed);
+});

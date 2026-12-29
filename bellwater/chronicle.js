@@ -1,15 +1,15 @@
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=27';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=30';
 import {familyView} from './family.js?v=25';
 import {pages,routes} from './atlas.js?v=28';
 import {studies,devices} from './research.js?v=28';
 import {projects} from './projects.js';
 import {peoples} from './neighbors.js?v=26';
-import {industryTitle,beneficiary,isBell,route} from './industry.js?v=27';
+import {industryTitle,beneficiary,isBell,route} from './industry.js?v=30';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=27';
+import {supportName,supportUse} from './gear-guide.js?v=30';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -79,6 +79,12 @@ function chapters(s,add){
   add(townEvent('train','Age II · The first train',
     (s.car==='people'?'A passenger opens a window and reaches down to shake Orin’s hand.':'Ironfall’s first castings come home with chalk greetings on the sides.')+
     ' Nia draws a line straight off the edge of her atlas. “We’ll need another page.”','train',6));
+  for(const [key,title,art] of [
+    ['cJunction',r.cJunction?.stop==='spur'?'The workshop spur':'A clock at Reedbank','line-stop'],['cRide','The other boat','line-boat'],
+    ['cCount','The seventh voice','line-tickets'],['cSignature','A chapter beyond home','line-seal'],
+    ['cStation','High Station · The last watch','highStation']]){
+    if(r[key])add(townEvent(key,title,r[key].summary,art,key==='cStation'?6:4));
+  }
   for(const id of route){
     const receipt=r[id];
     if(!receipt)continue;
@@ -197,11 +203,12 @@ function catalog(s){
   return pages;
 }
 
-// Compact stamps use a signed home-day number, positive for Industry and
-// negative for Rediscovery. Zero denotes a page from before dated records.
-const dateCode=(day,age)=>Number(day.replaceAll('-',''))*(age===2?1:-1);
+// Keep existing dated pages intact. A leading 1 on a positive YYYYMMDD
+// records Connection. Zero means a page from before dated records.
+const thirdAge=100000000;
+const dateCode=(day,age)=>Number(day.replaceAll('-',''))*(age===1?-1:1)+(age===3?thirdAge:0);
 function dateText(stamp){
-  const n=String(Math.abs(stamp));
+  const n=String(stamp>=thirdAge?stamp-thirdAge:Math.abs(stamp));
   if(!Number.isSafeInteger(stamp)||n.length!==8)return '';
   const day=n.slice(0,4)+'-'+n.slice(4,6)+'-'+n.slice(6);
   return Number.isFinite(Date.parse(day))&&new Date(day).toISOString().startsWith(day)?day:'';
@@ -219,14 +226,14 @@ export function readChronicle(raw,s){
   return clean;
 }
 function entry(page,stamp){
-  return {...page,day:dateText(stamp),age:stamp===0?0:stamp>0?2:1};
+  return {...page,day:dateText(stamp),age:stamp>=thirdAge?3:stamp===0?0:stamp>0?2:1};
 }
 export function recordChronicle(s,now=Date.now()){
   const list=s.chronicle??=[];
   const pages=catalog(s);
   for(const [id] of list)pages.delete(id);
   if(!pages.size)return null;
-  const stamp=dateCode(homeCalendar(s.almanac.zone,now).day,s.car?2:1);
+  const stamp=dateCode(homeCalendar(s.almanac.zone,now).day,s.age.results.cPostbag||s.age.files?.cPostbag?3:s.car?2:1);
   const next=[...pages.values()].sort((a,b)=>a.rank-b.rank);
   for(const page of next)list.push([page.id,stamp]);
   return entry(next.at(-1),stamp);

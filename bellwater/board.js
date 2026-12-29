@@ -1,10 +1,10 @@
-import {localSource} from './search-help.js?v=28';
+import {localSource} from './search-help.js?v=30';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=27';
-import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=27';
-import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=28';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=28';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=27';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=30';
+import {fieldTraining,trainField,packTraining,readTraining} from './field-training.js?v=30';
+import {work,tools,kinds,sites,site,ageOf,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=30';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=30';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,skillFor} from './company.js?v=30';
 import {exploreCredit} from './atlas.js?v=28';
 import {boroughTool,onMilestone} from './borough.js?v=27';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=27';
@@ -14,7 +14,7 @@ import {forecast} from './weather.js';
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=27';
+import {roster,members} from './guild.js?v=30';
 import {projects} from './projects.js';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=19';
 
@@ -287,12 +287,12 @@ const milestones={
   seam:'ore',kiln:'rescue',gear:'repair',yard:'timber',apprentice:'repair',shift:'flour',pass:'survey',convoy:'rescue',trial:'timber',exchange:'flour'
 };
 export const deedKind=id=>milestones[id]||(id.startsWith('send-')?'survey':id.startsWith('copy')?'repair':null);
-export function deed(s,id,now=Date.now()){
+export function deed(s,id,now=Date.now(),job=null){
   if(s.borough)onMilestone(s,id);
   if(!s.board)return;
   const story=s.company&&onStory(s,id);
   if(story)note(s.board,story);
-  const k=deedKind(id);
+  const k=job||deedKind(id);
   if(!k)return;
   prepareBoard(s,now);
   const result=credit(s,k,now);

@@ -1,7 +1,7 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=28';
-import {delivery} from './industry.js?v=27';
+import {move} from './campaign.js?v=30';
+import {delivery} from './industry.js?v=30';
 import {charter,agreements} from './reedbank.js?v=29';
 import {priorities,setPriority,trade} from './settlement.js?v=27';
 import {hour,resourceLedger} from './resource-ledger.js?v=27';
@@ -159,7 +159,7 @@ function inspect(s,options,id,refresh=false){
     [...options.keys()].map(k=>'<button data-plan="'+k+'" aria-pressed="'+(id===k)+'">'+label(k)+'</button>').join('')+'</div>';
   const apply=ferry?'Bring Lysa home · '+label(id):'Confirm · '+label(id);
   const second=id==='torque'||id==='speed';
-  const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III plans favor '+(id==='torque'?'heavy freight.':'frequent light trains.'):'';
+  const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III · This drive favors '+(id==='torque'?'heavy freight.':'frequent light trains.'):'';
   const warning=options.get(id).warning;
   const last=warning?'<p class="shiftDetail"><b>Last chance · '+warning.short+'</b><br>'+warning.details.join(' ')+' Replays keep your first choices.</p>'+
     '<button class="reconsider" data-stay="depart">'+warning.back+'</button>':'';

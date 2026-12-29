@@ -12,6 +12,9 @@ export function townMusic({car,phase,weather,festival,visiting,tunnel,current}){
     if(scene==='fight'||scene==='battle'||scene==='rush'||
       (id==='convoy'&&['orders','skill','target'].includes(scene))||
       (id?.startsWith('job')&&scene==='travel'&&current.state.enemies?.length))return 'battle';
+    if(id==='cPosts'&&current.state.s)return 'battle';
+    if(id==='cStation')return 'festival';
+    if(id==='cStorm'||id==='cRefuge')return 'rain';
     if(id?.endsWith('Bell'))return 'festival';
     if(id?.startsWith('job')||['survey','reedbank','seam','pass','convoy','kiln'].includes(id)||tunnel)return 'field';
     if(['departure','gear','yard','shift','trial','apprentice','exchange'].includes(id))return 'rail';

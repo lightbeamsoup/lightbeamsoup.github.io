@@ -1,20 +1,21 @@
 // All comparisons are for a fresh start, before taking an optional shipment.
 // Only the loadout is copied. No lesson, search, dispatch or order is saved.
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
-import {isAssignment,route,preview,chapterReady} from './industry.js?v=27';
-import {fieldKit,stats,roster} from './guild.js?v=27';
-import {episodes,titles,available} from './chapters.js?v=29';
-import {scouts,odds} from './campaign.js?v=28';
+import {isAssignment,route,preview,chapterReady} from './industry.js?v=30';
+import {fieldKit,stats,roster} from './guild.js?v=30';
+import {episodes,titles,available} from './chapters.js?v=30';
+import {scouts,odds} from './campaign.js?v=30';
 import {resources} from './iron-seam.js?v=27';
 import {valveTurns} from './iron-kiln.js?v=27';
 import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
 import {outside} from './works-flood.js';
 import {equipment} from './highrail-core.js';
-import {forecastTurns,skillbook} from './highrail-convoy.js?v=27';
+import {forecastTurns,skillbook} from './highrail-convoy.js?v=30';
 import {provisions} from './highrail-trial.js?v=27';
-import {supportName} from './gear-guide.js?v=27';
-import {timetableCount} from './exchange.js?v=27';
+import {supportName} from './gear-guide.js?v=30';
+import {timetableCount} from './exchange.js?v=30';
 
+import {regionalKit,regionalStats} from './connection-gear.js?v=30';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];
@@ -30,9 +31,11 @@ function nextRiver(s){
 }
 export function comparisons(s,back,choice){
   const r=s.age.results;
-  const next=s.car?route.find(k=>isAssignment(k)&&!r[k])||'convoy':nextRiver(s);
+  const regional=Object.keys(regionalKit).filter(id=>available(s,id));
+  const next=regional.find(id=>!r[id])||(s.car?route.find(k=>isAssignment(k)&&!r[k])||'convoy':nextRiver(s));
   const ids=river.filter(id=>id!=='tunnel'||(!s.tunnel&&!s.leader));
   if(s.car)ids.push(...route.filter(k=>isAssignment(k)&&(chapterReady(s,k)||next===k)));
+  ids.push(...regional);
   const id=back||[choice,s.age.active,next].find(k=>ids.includes(k));
   const industrial=isAssignment(id);
   const saved=s.age.files?.[id]?.ctx;
@@ -41,14 +44,16 @@ export function comparisons(s,back,choice){
   const label=tripTitle(id);
   let note;
   if(saved){
-    const carried=saved.kit?.pattern;
-    const original=[standards[saved.kit?.standard]?.name,carried&&relics[carried][5]].filter(Boolean);
+    const packed=saved.town?.age?.gear||saved.kit;
+    const carried=packed?.pattern;
+    const original=[standards[packed?.standard]?.name,carried&&relics[carried][5]].filter(Boolean);
     note='Already packed'+(original.length?' · '+original.join(' and '):'')+'. Changes apply only to a new run.';
   }else if(pending&&industrial)note='Preview after the next dedication. Its bell bonus is still undecided.';
   else if(id==='survey')note='This expedition uses a separate field pack chosen on the trail.';
   else if(id==='tunnel')note='Compare the chance for each scout. Leading personally bypasses the roll.';
   else if(industrial)note='Before extra shipments and choices on the way.'+(id==='trial'?' Starting steam caps at 8 after loading.':'');
   else note='Resumed trips keep the gear they started with.';
+  if(regionalKit[id])note=(saved?note+' ':'')+regionalKit[id];
   const status=saved?'Next run':pending?'Preview':replay?'Replay':'New trip';
   return {id,label,status,note,industrial,options:ids.map(k=>[k,tripTitle(k)])};
 }
@@ -69,6 +74,7 @@ function convoy(state,ctx){
 // Numeric fields have a common direction. Higher means more of that benefit.
 // Qualitative perks use booleans so common effects cancel out cleanly.
 export function expeditionStats(s,id,extra=null){
+  if(regionalKit[id])return regionalStats(s,id);
   if(id==='generator'||id==='belfry'){
     const kit=fieldKit(s),a=stats(kit);
     return {'Guard (s)':a.guard/10,'Mend (HP)':a.mend,'Arc per foe':a.arc,
@@ -152,7 +158,7 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const details=[];
   if(id==='exchange'&&(gain.length||loss.length)&&before['Possible timetables']===after['Possible timetables'])
     details.push('Same number of possible timetables · '+before['Possible timetables']+'/81.');
-  if(pattern){
+  if(pattern&&!regionalKit[id]){
     const from=supportKey(previous),to=supportKey(next.pattern);
     if(from===to)details.push(from?'Same support · '+supportName(from):'Slot already empty.');
     else if(isAssignment(id)){
@@ -164,7 +170,7 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   }
   let same='';
   if(!gain.length&&!loss.length){
-    if(pattern&&!isAssignment(id))same='Patterns start in Age II.';
+    if(pattern&&!isAssignment(id)&&!regionalKit[id])same='Patterns start in Age II.';
     else if(id==='gear'&&before['Heat tolerance']===3&&
       (pattern?supportKey(next.pattern)!==supportKey(previous)&&[supportKey(next.pattern),supportKey(previous)].includes('guards'):
       [command,previous].some(k=>['ward','lining','charm'].includes(k))))same='Heat tolerance stays at the cap of 3.';

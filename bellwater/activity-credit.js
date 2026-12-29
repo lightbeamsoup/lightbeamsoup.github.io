@@ -1,18 +1,19 @@
+import {tripInfo} from './connection.js?v=30';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=28';
-import {available,titles} from './chapters.js?v=29';
-import {campaignStep} from './guidance.js?v=29';
+import {deedKind,industryProject,requestMatch} from './board.js?v=30';
+import {available,titles} from './chapters.js?v=30';
+import {campaignStep} from './guidance.js?v=30';
 import {blueprint,newlyFound,relics} from './equipment.js';
-import {route} from './industry.js?v=27';
+import {route} from './industry.js?v=30';
 import {locations,visit} from './atlas.js?v=28';
 import {devices,evidence,hasParts,questions,studies} from './research.js?v=28';
-import {prizeAt,site,work} from './field-sites.js?v=28';
-import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=27';
+import {prizeAt,site,work} from './field-sites.js?v=30';
+import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=30';
 import {groups,plans} from './borough.js?v=27';
 import {councils,offers} from './settlement.js?v=27';
 import {relations,nations} from './neighbors.js?v=26';
-import {fieldTraining} from './field-training.js?v=27';
+import {fieldTraining} from './field-training.js?v=30';
 import {familyView} from './family.js?v=25';
 
 const target=(label,key=null,request=false)=>({label,key,request});
@@ -88,7 +89,7 @@ function episode(s,id){
     const p=industryProject(next);
     if(p)next.board={...s.board,week:{...s.board.week,id:p.id}};
   }
-  const goals=requests(next,deedKind(id));
+  const goals=requests(next,tripInfo(id)?.job||deedKind(id));
   const relic=newlyFound(id),pattern=Object.keys(relics).find(k=>blueprint(k)===id);
   if(pattern)goals.push(target('Pattern · '+titles[id],'recipe-'+pattern));
   else if(!id.startsWith('job')){

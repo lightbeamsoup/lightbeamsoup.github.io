@@ -1,12 +1,12 @@
-import {pinnedGoals} from './goal-pins.js?v=27';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=29';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=27';
-import {work,nameOf,leaders,plan,site,tools,resource,purposes,searchAid} from './board.js?v=28';
-import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=27';
+import {pinnedGoals} from './goal-pins.js?v=30';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=30';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=30';
+import {work,nameOf,leaders,plan,site,tools,resource,purposes,searchAid} from './board.js?v=30';
+import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=30';
 import {standards,signature} from './equipment.js';
-import {gearGuide,crewDetails} from './gear-guide.js?v=27';
+import {gearGuide,crewDetails} from './gear-guide.js?v=30';
 import {studies} from './research.js?v=28';
-import {scouts,odds} from './campaign.js?v=28';
+import {scouts,odds} from './campaign.js?v=30';
 import {priorities,room} from './settlement.js?v=27';
 import {ledgerHTML} from './resource-ledger-ui.js?v=27';
 import {skies} from './weather.js';
@@ -203,7 +203,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
   }
   function view(s,b){
     const content=({field,battle,town,goals})[page](s,b);
-    return '<div class="statHeader">'+heading('Bellwater · '+(s.car?'Industry':'Rediscovery'),'Stats & upgrades')+'</div>'+
+    return '<div class="statHeader">'+heading('Bellwater · '+(s.age?.results?.cPostbag||s.age?.files?.cPostbag?'Connection':s.car?'Industry':'Rediscovery'),'Stats & upgrades')+'</div>'+
       tabs('Stats and upgrades',pages,page)+content;
   }
   function select(s,id){

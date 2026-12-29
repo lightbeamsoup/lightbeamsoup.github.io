@@ -31,7 +31,7 @@ export const pages=[
   ['mill','towers','The measure of a town','Nia measures the towers in waterwheels. She has to tape a strip of paper to the top.']
 ];
 
-const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons'));
+const ids=new Set(pages.flatMap(([a,b])=>[a,b]).concat('local','home','porter','commons','regional'));
 // Store the short edition IDs a player has actually opened. Returning to a
 // previous shift or a previous time of day must not announce it again.
 const editions=16;

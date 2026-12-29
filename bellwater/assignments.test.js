@@ -224,3 +224,64 @@ test('Escaping past the wardens is a viable alternative to clearing them',()=>{
   assert.equal(trip.state.enemies.length,2);
   assert.equal(trip.state.health,4);
 });
+
+// Fixed, legal pilot routes prove the bell never requires sacrificing hearts,
+// even if we skip the extra hull or choose to go around the last warden.
+const watches={
+  jobMara:{
+    start:'7 cast 14 21 22 15 cast 16 9 10 11 4 5 6 13 20 27',
+    ambush:'cast guard guard 14 7 0 1 2 cast 9 16 17 24 25 18 cast 11 4 5 6 5 4 11 10 9 2 1 0',
+    armor:'cast guard 14 7 0 guard 7 14 15 cast 16 17 24 25 18 11 4 5 6 5 cast 4 11 10 9 2 1 0'
+  },
+  jobOrin:{
+    start:'guard cast guard 14 7 0 1 cast 2 9 10 17 18 19 26 27 20 13',
+    ambush:'14 7 0 1 2 cast 9 16 23 24 25 26 27 20 13 6',
+    armor:'cast guard guard guard guard guard 14 guard 7 0 1 2 9 10 11 18 19 20 13 6'
+  },
+  jobTess:{
+    start:'cast guard 7 guard 0 7 14 21 22 cast 23 24 25 18 11 4 5 6 13 20',
+    ambush:'14 7 0 1 2 9 16 17 18 25 26 27 20 13 6',
+    armor:'14 7 cast 0 7 14 15 16 17 18 25 26 27 20 13 6'
+  },
+  jobPip:{
+    start:'7 cast 14 21 22 15 cast 16 17 18 25 26 27 20 13 6 13 20',
+    ambush:'cast 14 7 8 9 16 17 18 25 26 27 26 19 12 13 6 5 4 3 2 9 8 7 0',
+    armor:'14 cast 7 8 9 16 17 18 25 26 27 26 19 12 5 6 5 4 3 2 9 8 7 0'
+  }
+};
+for(const [id,paths] of Object.entries(watches))for(const camp of ['armor','ambush']){
+  test('Night watch · '+id+' · '+camp+' can complete without damage or extra rewards',()=>{
+    const town=unlock(id),trip=openEpisode(town,id),s=trip.state;
+    const xp=()=>roster(town)[jobs[id].hero].xp;
+    const before=xp();
+    for(const cmd of ['night','back','night','patrol'])order(town,trip,cmd);
+    for(const [i,path] of [paths.start,paths[camp]].entries()){
+      if(i)order(town,trip,camp);
+      assert.equal(s.enemies.length,new Set(s.enemies).size);
+      assert.ok(s.enemies.every(i=>'.W'.includes(s.grid[i])));
+      const hp=s.health;
+      for(const token of path.split(' ')){
+        order(town,trip,Number.isInteger(+token)?'go'+token:token);
+        assert.equal(s.health,hp);
+      }
+      assert.equal(s.stage,i?'return':'camp');
+      assert.deepEqual(openEpisode(structuredClone(town),id).state,s);
+    }
+    order(town,trip,'finish');
+    assert.equal(town.age.results[id].night,true);
+    assert.equal(xp(),before+3);
+  });
+}
+test('The bell telegraphs double damage, cover blocks it and a rescue can return to daylight',()=>{
+  const town=unlock('jobTess'),{state:s,module:e}=openEpisode(town,'jobTess');
+  for(const cmd of ['night','patrol'])e.act(s,cmd);
+  const initial=s.enemies.length;
+  s.turn=2;s.health=2;
+  assert.match(e.view(s).spots.find(t=>t.id==='go1').label,/Incoming damage 2/);
+  const safe=structuredClone(s);
+  e.act(safe,'guard');assert.equal(safe.health,2);
+  e.act(s,'go1');assert.equal(s.stage,'lost');
+  e.act(s,'daybreak');
+  assert.equal(s.night,false);assert.equal(s.health,5);
+  assert.equal(s.enemies.length,initial-1);
+});

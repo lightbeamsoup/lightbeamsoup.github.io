@@ -12,13 +12,15 @@ test('Dispatch freezes convoy rules and can still resume an old consecutive Cran
   for(const id of route)s.age.results[id]={};
   const trip=openEpisode(s,'convoy');
   assert.equal(trip.ctx.convoyRules,2);
+  assert.equal(trip.ctx.watchReview,true);
   for(const id of ['begin','hero-2','crank','hero-3','blind','hero-2'])assert.ok(play(s,trip,id));
   assert.equal(play(s,trip,'crank'),false);
   assert.deepEqual(openEpisode(s,'convoy').state,trip.state);
   const file=s.age.files.convoy;
-  delete file.ctx.convoyRules;
+  delete file.ctx.convoyRules;delete file.ctx.watchReview;
   file.orders.push('crank');
   const resumed=openEpisode(s,'convoy');
+  assert.equal(resumed.state.watchReview,false);
   assert.equal(resumed.state.steam,8);
   assert.deepEqual(resumed.state.foes,trip.state.foes);
   assert.equal(resumed.state.phase,'orders');

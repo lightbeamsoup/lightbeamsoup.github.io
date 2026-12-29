@@ -1,19 +1,20 @@
-import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=27';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=29';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=30';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=30';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=30';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js';
-import {bellLine,optionalRecord} from './industry-choices.js?v=29';
-import {itemArt} from './keepsakes.js?v=27';
-import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=27';
-import {campaignStep} from './guidance.js?v=29';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=28';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=27';
-import {jobsText} from './company.js?v=27';
-import {tools,work} from './board.js?v=28';
-import {jobs} from './assignments.js?v=27';
-import {available,titles} from './chapters.js?v=29';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=28';
-import {townName} from './towns.js';
+import {bellLine,optionalRecord} from './industry-choices.js?v=30';
+import {itemArt} from './keepsakes.js?v=30';
+import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
+import {campaignStep} from './guidance.js?v=30';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=30';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=30';
+import {jobsText} from './company.js?v=30';
+import {tools,work} from './board.js?v=30';
+import {jobs} from './assignments.js?v=30';
+import {available,titles} from './chapters.js?v=30';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=30';
+import {townName} from './towns.js?v=30';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -148,7 +149,7 @@ export function info(title,copy,spots,choose){
   }
 }
 export function chapters(s,start,returnToTown,unfinished=false){
-  const el=open(s.car?'Bellwater · Campaign':'Age I · Rediscovery',s.car?'The two ages':'The three bells',()=>chapters(s,start,returnToTown,unfinished));
+  const el=open(s.car?'Bellwater · Campaign':'Age I · Rediscovery',s.car?'The three ages':'The three bells',()=>chapters(s,start,returnToTown,unfinished));
   const r=s.age.results;
   const completed=riverChapters(s);
   const encounters=standaloneProgress(s);
@@ -156,7 +157,7 @@ export function chapters(s,start,returnToTown,unfinished=false){
   const defend=()=>leaveFor('./generator.html');
   const step=campaignStep(s);
   const next=step?.id.startsWith('episode-')?step.id.slice(8):'';
-  if(step&&!ageComplete(s)){
+  if(step){
     const belfry=!s.age.legacy&&s.orin&&!s.ending;
     const generator=!s.age.legacy&&s.tunnel&&!s.power;
     const fight=belfry?encounters.belfry:generator?encounters.generator:null;
@@ -183,14 +184,25 @@ export function chapters(s,start,returnToTown,unfinished=false){
     add(b,'small','chapterStatus',status);
   }
   function entry(id,hint,current=false){
-    const record=optionalRecord(id,r[id]);
+    const record=connected(id)?'':optionalRecord(id,r[id]);
     const detail=(current?hint:r[id]?.summary||hint)+(record?' '+record:'');
     const unlocked=available(s,id);
     const prior=route.indexOf(id);
     const requires=!unlocked&&prior>0?'Finish '+titles[route[prior-1]]+' first. ':'';
     const b=row(el,titles[id],requires+detail,unlocked?()=>start(id):null,r[id]?'achieved':'');
     b.dataset.open=id;
-    add(b,'small','chapterStatus',episodeStatus(s,id,unlocked,next===id&&id!=='exchange'));
+    add(b,'small','chapterStatus',episodeStatus(s,id,unlocked,next===id));
+  }
+  if(ageComplete(s)){
+    add(el,'h3','group','Age III · Connection'+(r.cStation?' · ✓ Complete':''));
+    add(el,'p','intro',connectionIds.filter(k=>r[k]).length+' of 21 outings · '+(r.cStation?'The chapter keeps your first timetable.':'Keep your town and its four bell dedications. A free field route is always available.'));
+    for(const [i,[name,goal]] of regions.entries()){
+      add(el,'h3','group',(i+1)+' · '+name);
+      for(const id of connectionIds.filter(k=>tripInfo(k).project===i)){
+        const prev=connectionIds[connectionIds.indexOf(id)-1]||'exchange';
+        entry(id,available(s,id)?goal:'Finish '+titles[prev]+' to open this outing.');
+      }
+    }
   }
   if(s.car){
     add(el,'h3','group','Age II · Industry'+(ageComplete(s)?' · ✓ Complete':''));

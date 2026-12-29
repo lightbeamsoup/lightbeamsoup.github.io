@@ -1,7 +1,7 @@
 // A single route table governs unlocks, dispatch, progress and the journal.
 // A first report is also the receipt. It is never consumed by prestige.
 import {outfit,relics,supplies} from './equipment.js';
-import {agreementPlan} from './exchange.js?v=27';
+import {agreementPlan} from './exchange.js?v=30';
 
 export const projects=[
   {name:'The second drive',bell:'firstBell',ids:['seam','kiln','gear']},
@@ -134,13 +134,13 @@ export function inheritance(s){
   if(!r.trial)return [];
   const link=r.trial.link==='ironfall'?'Ironfall':'Larkspur';
   return [
-    link+' holds the first berth. '+(r.trial.link==='ironfall'?'Age III plan · a repair crew for heavy freight.':'Age III plan · a guide for the high pass.'),
+    link+' holds the first berth. '+(r.trial.link==='ironfall'?'Age III · a brace for the stone arches and an inspector for High Station.':'Age III · a guide for the high switchback.'),
     s.car==='people'?'The passenger line feeds relief crews.':'The freight line carries replacement parts.',
     r.gear?.drive==='speed'?'The fast drive favors frequent light services.':'The high torque drive favors heavy freight.',
     (r.shift?.operator==='ivo'?'Ivo':'Fen')+' runs the works. '+(r.yard?.civic==='glass'?'The glasshouses need winter heat.':'The evening baths need a late water shift.'),
     r.signal?.mail?'Ina has a place for mail on the high line.':'Pip can still map a postal route in Connection.',
     ...(r.apprentice?['Jo runs the hot bench. '+(r.apprentice.method==='adapt'?'The crew replaces the last part.':'The crew checks the line at service.')]:[]),
-    ...(r.exchange?[r.exchange.office+' · '+r.exchange.points[0]+' promises to Ironfall, '+r.exchange.points[1]+' to Larkspur. '+(r.exchange.local?.length||0)+' local trips. Age III plan · '+agreementPlan(r.exchange.office)]:[]),
+    ...(r.exchange?[r.exchange.office+' · '+r.exchange.points[0]+' promises to Ironfall, '+r.exchange.points[1]+' to Larkspur. '+(r.exchange.local?.length||0)+' local trips. Age III · '+agreementPlan(r.exchange.office)]:[]),
     r.lineBell?beneficiary('lineBell',r.lineBell.choice).join(' · '):'Decide which promise goes with the train.'
   ];
 }

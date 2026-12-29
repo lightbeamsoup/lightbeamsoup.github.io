@@ -1,10 +1,11 @@
-import {titles,available} from './chapters.js?v=29';
-import {commissions,nextOrder} from './industry.js?v=27';
-import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=27';
+import {nextTrip,tripInfo} from './connection.js?v=30';
+import {titles,available} from './chapters.js?v=30';
+import {commissions,nextOrder} from './industry.js?v=30';
+import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=30';
 import {locations} from './atlas.js?v=28';
 import {studies} from './research.js?v=28';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=28';
-import {prizeAt,ageOf} from './field-sites.js?v=28';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=30';
+import {prizeAt,ageOf} from './field-sites.js?v=30';
 
 const job=(id,title,line)=>({id,title,line});
 const objectives={
@@ -36,7 +37,14 @@ export function campaignStep(s){
   if(!s.third)return r.signal?job('back-story','Ring the third bell','The contact needs two ore.'):chapter(s,'signal');
   if(!s.car)return chapter(s,'departure');
   const k=nextOrder(s);
-  if(k&&k!=='exchange')return chapter(s,k);
+  if(k==='exchange')return job('episode-exchange',s.age.files[k]?'Resume · The first exchange':'Industry complete · Open Connection',
+    'Sign the first exchange to open Age III. Your first berth and four dedications stay in force.');
+  if(k)return chapter(s,k);
+  const trip=nextTrip(s);
+  if(trip){
+    const {name,n,total,goal}=tripInfo(trip);
+    return job('episode-'+trip,(s.age.files[trip]?'Resume · ':'')+titles[trip],name+' · '+n+'/'+total+' · '+goal);
+  }
   return null;
 }
 export function pauseList(s){

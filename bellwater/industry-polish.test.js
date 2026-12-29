@@ -56,7 +56,7 @@ test('All four dedications compare the correct phases and keep previous reports 
       assert.ok(name);
       for(const id of expected[i])assert.ok(text.includes(industryTitle(id)));
     }
-    if(i===3)assert.ok(v.rows.every(row=>row[3].includes('Age III plan')));
+    if(i===3)assert.ok(v.rows.every(row=>row[3].includes('Age III')));
     assert.deepEqual(s,before);
     s.age.results[bell]={choice:'guards'};
     assert.equal(decisionPreview(s,{id:bell,state},'ring'),null);

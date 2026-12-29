@@ -1,4 +1,5 @@
-import {deed} from './board.js?v=28';
+import {connectionEpisodes,connectionIds,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=30';
+import {deed} from './board.js?v=30';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=29';
@@ -6,23 +7,24 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=27';
-import {roster} from './guild.js?v=27';
-import {move} from './campaign.js?v=28';
+import {assignment,jobs} from './assignments.js?v=30';
+import {roster} from './guild.js?v=30';
+import {move} from './campaign.js?v=30';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
-import {lessonsById} from './keepsakes.js?v=27';
-import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=27';
-import {dedications} from './bells.js?v=27';
+import {lessonsById} from './keepsakes.js?v=30';
+import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
+import {dedications} from './bells.js?v=30';
 import {episodes as iron} from './iron.js?v=27';
 import {episodes as works} from './works.js?v=27';
-import {episodes as highrail} from './highrail.js?v=27';
-import {episode as exchange} from './exchange.js?v=27';
+import {episodes as highrail} from './highrail.js?v=30';
+import {episode as exchange} from './exchange.js?v=30';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,
-  ...lessonsById,...dedications,...iron,...works,...highrail,exchange};
+  ...lessonsById,...dedications,...iron,...works,...highrail,exchange,...connectionEpisodes};
 for(const id of Object.keys(jobs))episodes[id]=assignment(id);
 export const titles={
+  ...Object.fromEntries(connectionIds.map(k=>[k,tripInfo(k).title])),
   mill:'The millrace',order:'The landing order',reedbank:'Across to Reedbank',
   forge:'The apprentice',survey:'The missing road',signal:'The signal house',departure:'The first train',
   ...Object.fromEntries(route.map(k=>[k,industryTitle(k)])),
@@ -30,6 +32,7 @@ export const titles={
   ...Object.fromEntries(Object.entries(jobs).map(([id,j])=>[id,j.job]))
 };
 export function available(s,id){
+  if(connected(id))return connectionReady(s,id);
   switch(id){
     case 'mill':return true;
     case 'jobMara':case 'jobOrin':return s.orin;
@@ -76,14 +79,16 @@ export function openEpisode(s,id,extra=null){
   if(!Object.hasOwn(episodes,id)||!available(s,id))return null;
   const module=episodes[id];
   const prior=s.age.files[id];
-  if(!prior&&extra&&!isAssignment(id))return null;
-  const plan=preview(s,id,prior?null:extra);
-  if(!plan.ok)return null;
-  const file=prior||{ctx:context(s,plan),orders:[]};
+  const regional=connected(id);
+  if(!prior&&extra&&!isAssignment(id)&&!regional)return null;
+  const plan=regional?null:preview(s,id,prior?null:extra);
+  const departure=regional&&!prior?departurePlan(s,id,extra||'none'):null;
+  if(regional?!prior&&!departure:!plan.ok)return null;
+  const file=prior||{ctx:regional?departure.ctx:context(s,plan),orders:[]};
   const ctx=file.ctx;
   // A saved crossing replays the patrol and recharge rules it started with.
   if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=2;
-  if(!prior&&id==='convoy')ctx.convoyRules=2;
+  if(!prior&&id==='convoy'){ctx.convoyRules=2;ctx.watchReview=true}
   let state;
   try{
     state=module.initial(ctx);
@@ -92,7 +97,9 @@ export function openEpisode(s,id,extra=null){
       module.act(state,cmd,ctx);
     }
     if(state.done)throw Error('Completed file');
-    if(!prior&&plan.cost)s[plan.stock]-=plan.cost;
+    if(departure){
+      for(const [k,v] of Object.entries(departure.cost))s[k]-=v;
+    }else if(!prior&&plan.cost)s[plan.stock]-=plan.cost;
     s.age.files[id]=file;
     s.age.active=id;
   }catch{
@@ -126,8 +133,21 @@ export function play(s,current,cmd){
     }
     if(id==='forge'&&!s.taught)move(s,'teach');
     if(id==='departure'&&!s.car)move(s,r.car);
-    deed(s,id);
+    deed(s,id,Date.now(),module.job);
     s.age.notice=id;
   }else s.age.notice='replay';
   return true;
+}
+
+// Rebuild from the original departure, including the one-time cargo. Keep
+// the old file until every remaining order has replayed successfully.
+export function undoTrip(s,current,restart=false){
+  const {id,ctx}=current;
+  const file=s.age.files[id];
+  if(!connected(id)||s.age.active!==id||file?.ctx!==ctx||!file.orders.length)return null;
+  const before=file.orders;
+  file.orders=restart?[]:before.slice(0,-1);
+  const next=openEpisode(s,id);
+  if(!next){file.orders=before;s.age.files[id]=file;s.age.active=id}
+  return next;
 }

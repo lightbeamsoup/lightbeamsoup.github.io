@@ -1,18 +1,18 @@
-import {activities,storyAction} from './activities.js?v=29';
-import {activityTargets} from './activity-credit.js?v=29';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=27';
-import {nextProject,leaders,nameOf} from './board.js?v=28';
-import {sites,prizeAt,site} from './field-sites.js?v=28';
-import {bestTraining,canPlan} from './training-trips.js?v=29';
+import {activities,storyAction} from './activities.js?v=30';
+import {activityTargets} from './activity-credit.js?v=30';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=30';
+import {nextProject,leaders,nameOf} from './board.js?v=30';
+import {sites,prizeAt,site} from './field-sites.js?v=30';
+import {bestTraining,canPlan} from './training-trips.js?v=30';
 import {projects} from './projects.js';
 import {groups,plans} from './borough.js?v=27';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=27';
-import {titles} from './chapters.js?v=29';
+import {titles} from './chapters.js?v=30';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
 import {studies} from './research.js?v=28';
-import {people,pairs,isCrew} from './company.js?v=27';
+import {people,pairs,isCrew} from './company.js?v=30';
 
 export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town',exploration:'Exploration',workshop:'Workshop',
   family:'Family',trade:'Trade',requests:'Daily & weekly'};

@@ -1,18 +1,18 @@
-import {pinnedGoals} from './goal-pins.js?v=27';
-import {upgrades} from './upgrades.js?v=29';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=29';
-import {activityViews} from './activity-ui.js?v=29';
-import {trainingPanel} from './training-ui.js?v=27';
-import {weeklyTitle} from './activities.js?v=29';
-import {advice,invitation} from './guidance.js?v=29';
+import {pinnedGoals} from './goal-pins.js?v=30';
+import {upgrades} from './upgrades.js?v=30';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=30';
+import {activityViews} from './activity-ui.js?v=30';
+import {trainingPanel} from './training-ui.js?v=30';
+import {weeklyTitle} from './activities.js?v=30';
+import {advice,invitation} from './guidance.js?v=30';
 import {rateSummary} from './resource-ledger.js?v=27';
-import {festivalAction} from './almanac.js?v=26';
-import {memories} from './chronicle.js?v=28';
-import {collectTime,readStats,sources,totals} from './playtime.js';
+import {festivalAction} from './almanac.js?v=30';
+import {memories} from './chronicle.js?v=30';
+import {collectTime,readStats,sources,totals} from './playtime.js?v=30';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=28';
+import {nameOf,work,lastField} from './board.js?v=30';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -94,7 +94,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   }
   function stats(s){
     const a=totals(s,scope);
-    const choices=[['both','All'],['river','Age I'],['rail','Age II']];
+    const choices=[['both','All'],['river','Age I'],['rail','Age II'],['ridge','Age III']];
     const tabs='<div class="bwTimes">'+choices.map(([id,name])=>'<button data-do="count-'+id+'" aria-pressed="'+(id===scope)+'">'+name+'</button>').join('')+'</div>';
     const leaders=Object.entries(a.leads).sort((x,y)=>y[1]-x[1]);
     const total=a.trails+a.orders;
@@ -116,7 +116,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('count-toggle',s.stats.paused?'Resume counting':'Pause counting',s.stats.paused?'Counting is paused.':'Play continues as usual while paused.')+
       btn('count-clear','Clear play statistics','','plain')+btn('report','Back to report','','plain'));
   }
-  const clear=()=>heading('Private statistics','Clear the counters for both ages?')+para('This clears play statistics in this town only. Your chronicle, trail records, characters and town stay intact.')+btn('stats','Keep the counters','','prime')+btn('count-erase','Clear statistics permanently');
+  const clear=()=>heading('Private statistics','Clear the counters for all ages?')+para('This clears play statistics in this town only. Your chronicle, trail records, characters and town stay intact.')+btn('stats','Keep the counters','','prime')+btn('count-erase','Clear statistics permanently');
   function select(s,id){
     if(tasks.select(id))return 'activities';
     if(id==='stats'){collectTime(s);scope='both';return 'stats'}
@@ -131,7 +131,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       collectTime(s);s.stats=readStats({paused:s.stats.paused});
     }else if(next==='toggle'){
       collectTime(s);s.stats.paused=!s.stats.paused;
-    }else if(['both','river','rail'].includes(next))scope=next;
+    }else if(['both','river','rail','ridge'].includes(next))scope=next;
     return 'stats';
   }
   function paint(s,body){

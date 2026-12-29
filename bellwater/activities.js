@@ -1,22 +1,22 @@
-import {titles,available} from './chapters.js?v=29';
-import {jobs} from './assignments.js?v=27';
+import {titles,available} from './chapters.js?v=30';
+import {jobs} from './assignments.js?v=30';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=28';
-import {campaignStep,news} from './guidance.js?v=29';
-import {applicants,joined} from './company.js?v=27';
+import {standaloneProgress} from './chapter-log.js?v=30';
+import {campaignStep,news} from './guidance.js?v=30';
+import {applicants,joined} from './company.js?v=30';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
 import {studies,questions,evidence,devices,canCraft} from './research.js?v=28';
 import {plans,groups,contract} from './borough.js?v=27';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=27';
-import {prizeAt,site,work} from './field-sites.js?v=28';
-import {activeProject,nextProject,resource} from './board.js?v=28';
+import {prizeAt,site,work} from './field-sites.js?v=30';
+import {activeProject,nextProject,resource} from './board.js?v=30';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
   const step=campaignStep(s);
-  if(!step)return {id:'chapters',title:'✓ Ages I & II complete',line:'Review the journey or replay a chapter. Your choices stay in place.'};
+  if(!step)return {id:'chapters',title:'✓ Age III complete',line:s.age.results.cStation.summary};
   if(step.id!=='back-story')return step;
   const scene=s.age.legacy?null:s.orin&&!s.ending?'belfry':s.tunnel&&!s.power?'generator':null;
   if(scene){
@@ -63,7 +63,6 @@ export function activities(s,training=false){
     const id=blueprint(key);
     if(!r[id]&&available(s,id))add('episode-'+id,titles[id],'Workshop · Teach the '+item[1]+' pattern.',s.age.files[id]?'resume':null);
   }
-  if(!r.exchange&&available(s,'exchange'))add('episode-exchange',titles.exchange,'Optional · Open the first partner office.',s.age.files.exchange?'resume':null);
   if(s.machine&&!r.order)add('episode-order',titles.order,'Optional · Help Tess fill extra village orders.',s.age.files.order?'resume':null);
   for(const id of Object.keys(s.age.files)){
     if(!available(s,id))continue;

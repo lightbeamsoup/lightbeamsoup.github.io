@@ -1,6 +1,6 @@
-import {leaders,nameOf,plan,purposes,site,tools,work} from './board.js?v=28';
+import {leaders,nameOf,plan,purposes,site,tools,work} from './board.js?v=30';
 import {boroughTool} from './borough.js?v=27';
-import {jobs,jobsText} from './company.js?v=27';
+import {jobs,jobsText} from './company.js?v=30';
 import {standards} from './equipment.js';
 import {trailCosts} from './wisp.js?v=19';
 

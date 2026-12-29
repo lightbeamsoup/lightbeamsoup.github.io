@@ -285,3 +285,4 @@ function paintRelay(canvas,{link=0,echo=8,stairs=false,guarded=false,pulse=0,fx=
     }
   }
 }
+export {paintRelay};

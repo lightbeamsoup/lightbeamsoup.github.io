@@ -1,4 +1,4 @@
-import {searchChange,heatChange} from './search-help.js?v=28';
+import {searchChange,heatChange} from './search-help.js?v=30';
 import {census,plans,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=27';
 import {nations,peoples,race} from './neighbors.js?v=26';
 import {paintPlan} from './borough-art.js?v=27';

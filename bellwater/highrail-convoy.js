@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js?v=27';
+export {convoyPaint as paint} from './highrail-battle.js?v=30';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -21,7 +21,7 @@ const bouts=[
 ];
 export function initial(ctx){
   const k=equipment(ctx);
-  return {phase:'brief',legacy:ctx.convoyRules!==2,leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
+  return {phase:'brief',legacy:ctx.convoyRules!==2,watchReview:!!ctx.watchReview,leg:0,defeats:0,safety:0,perks:[],spared:false,parts:1+k.parts+k.extras,
     name:k.discoveries.includes(2)?2:0,turns:0,crew:[],foes:[],hull:[],steam:0,
     max:12+k.guards*2+2*Number(k.road==='gallery')+2*Number(k.ward)+Number(k.lining)+Number(k.engineer==='insulate'),line:''};
 }
@@ -53,12 +53,21 @@ export function forecast(s,i,ahead=0){
   const power=live?Math.max(1,blow-Number(s.mark[i]>0)):0;
   return {victim,power};
 }
+// Unlike an enemy, the rotating gust can be screened or blocked but
+// never stunned. Killing the final foe still ends the leg immediately.
+export function gust(s,ahead=0){
+  if(!s.crosswind)return null;
+  const r=s.round+ahead;
+  return {victim:(s.leg+r-1)%3,power:r%3===0?5:3};
+}
 export function incoming(s,ahead=0){
   const harm=[0,0,0];
   s.foes.forEach((_,i)=>{
     const {victim,power}=forecast(s,i,ahead);
     harm[victim]+=power;
   });
+  const wind=gust(s,ahead);
+  if(wind)harm[wind.victim]+=wind.power;
   return harm;
 }
 export const forecastTurns=k=>1+k.scouts+Number(k.lantern)+Number(k.surveyor==='dispatch');
@@ -99,8 +108,10 @@ export function skillbook(s,k){
     ]
   ];
 }
+const windHint='Crosswind · A gust hits one car each turn, rotating from rear to cabin to engine. It strikes for 3, or 5 every third turn. Wall and Screen block wind. Sweep and Hook stop enemies only. End the leg before the blow to escape it. Safety struts still work.';
 function notes(s,k){
   const gear=[
+    s.crosswind?windHint:'',
     k.mage==='arc'?'Stormcaller adds 1 to Arc.':k.mage==='mend'?'Lifebinder adds 1 to Mend.':'',
     k.pilot==='guard'?'River wall training adds 1 block.':k.pilot==='hook'?'Line master adds 1 to Hook.':'',
     k.engineer==='start'?'Quick fit adds 1 to repairs.':k.engineer==='insulate'?'Insulation adds 1 hull per car.':'',
@@ -151,11 +162,18 @@ function status(s){
   if(s.leg===3)return open(s)?s.name===2?'Call Hallow':'Pip can read':'Free clamps';
   return 'Foes '+s.foes.filter(Boolean).length;
 }
+function disables(s,id,power,j){
+  if(s.leg!==3||!open(s)||!s.foes[1]||!power)return false;
+  const hitsCore=['storm','crank'].includes(id)||j===1&&['arc','pull','paint','slam'].includes(id);
+  return hitsCore&&s.foes[1]<=power+(s.mark[1]?3:0);
+}
+const steamGain=(s,n)=>Math.min(n,8-s.steam);
 function battleView(s,k,common){
   const hero=s.actor,book=skillbook(s,k);
-  const label=heroes[hero];
+  const label=heroes[hero],wind=gust(s);
+  const incomingWind=wind?' · Gust '+cars[wind.victim]+' −'+wind.power:'';
   const base={...common,kicker:legs[s.leg]+' · Turn '+s.round,hint:notes(s,k),quote:s.line,
-    body:'Steam '+s.steam+'/8 · '+status(s)+'\n'+(s.crew.length?'One order left before they hit.':'Two heroes act before the hit.')};
+    body:'Steam '+s.steam+'/8 · '+status(s)+incomingWind+'\n'+(s.crew.length?'One order left before they hit.':'Two heroes act before the hit.')};
   if(s.phase==='orders'){
     const title=s.leg===3&&s.name===2&&open(s)?'Pip can call Hallow':'Defend the train';
     const busy=i=>s.crew.includes(i)||resting(s,i);
@@ -165,18 +183,22 @@ function battleView(s,k,common){
       spots:heroes.flatMap((name,i)=>busy(i)?[]:[spot('hero-'+i,name,51+94*i,154,88,49)])};
   }
   if(s.phase==='skill'){
-    const actions=book[hero].map(([id,name,detail,cost])=>{
+    const actions=book[hero].map(([id,name,detail,cost,,power])=>{
       if(cooling(s,id))return b(id,(id==='sweep'?'Sweep':name)+' · Ready next turn','',false,true);
       if(!s.legacy&&!s.foes.some(Boolean)&&['arc','storm','pull','sweep','slam','paint'].includes(id)){
         return b(id,name+' · Clear','',false,true);
       }
       const disabled=cost>s.steam||id==='patch'&&!s.parts||id==='call'&&!open(s);
-      const brief={arc:'Arc · '+book[0][0][5]+' hit / 1 steam',storm:'Gale · '+book[0][1][5]+' all / 3 steam',mend:'Mend · +'+book[0][2][5]+' hull / +1 steam',
-        pull:'Hook · '+book[1][0][5]+' hit + stop',wall:'Wall · Block '+book[1][1][5]+' + 2 sides',sweep:'Sweep · Stop '+book[1][2][5]+' / 2 steam',
-        crank:s.leg===2?'Lift +'+book[2][0][5]+' · +2 steam':book[2][0][5]?'Crank · +3 steam / 2 all':'Crank · +3 steam only',
+      const total=Math.min(s.foes.filter(Boolean).length,book[1][2][5]);
+      const steam=steamGain(s,s.leg===2?2:3);
+      const brief={arc:'Arc · '+book[0][0][5]+' hit / 1 steam',storm:'Gale · '+book[0][1][5]+' all / 3 steam',mend:'Mend · +'+book[0][2][5]+' hull / +'+steamGain(s,1)+' steam',
+        pull:'Hook · '+book[1][0][5]+' hit + stop',wall:'Wall · Block '+book[1][1][5]+' + 2 sides',sweep:'Sweep · Stop '+total+' / 2 steam',
+        crank:s.leg===2?'Lift +'+book[2][0][5]+' · +'+steam+' steam':book[2][0][5]?'Crank · +'+steam+' steam / 2 all':'Crank · +'+steam+' steam only',
         patch:'Patch +'+book[2][1][5]+' · '+s.parts+(s.parts===1?' part':' parts'),slam:'Vent · 8 hit / 3 steam',
         paint:'Mark · 3 hit + expose',blind:'Screen · Block '+book[3][1][5]+' all',
         learn:k.lantern||k.seal?'Read both halves':'Read the name · '+s.name+'/2',call:open(s)?'Call Hallow':'Call · Free both clamps'};
+      if(disables(s,id,power))brief[id]=name+' · Disables Hallow';
+      if(id==='patch'&&s.parts&&s.hull.every(n=>n===s.max+s.safety*3))brief[id]='Patch · Hull already full';
       return b(id,brief[id]||name,book[hero].length===3?'':detail,id==='call'&&open(s),disabled);
     });
     return {...base,title:label+'’s order',actions:[...actions,b('cancel','Other heroes')],
@@ -189,37 +211,53 @@ function battleView(s,k,common){
         s.leg===3?watchword(s):
         'Mark adds 3 to the next two hits and weakens the marked foe. Screen protects every car.'][hero]};
   }
-  const [,name,detail,,target]=book[hero].find(a=>a[0]===s.skill);
+  const [,name,detail,,target,power]=book[hero].find(a=>a[0]===s.skill);
   const enemy=target==='foe',actions=[],spots=[];
   for(let j=0;j<3;j++){
     if(enemy&&!s.foes[j])continue;
     const protectedCore=enemy&&s.leg===3&&j===1&&!open(s);
     const desc=enemy?monsters[kind(s,j)]+' · '+s.foes[j]+' HP':cars[j]+' · '+s.hull[j]+' hull';
     const id='on-'+j;
-    actions.push(b(id,protectedCore?'Hallow · Clamped':(j+1)+' · '+desc,'',false,protectedCore));
-    if(!protectedCore)spots.push(spot(id,desc,64+128*j,enemy?44:109,110,enemy?76:45));
+    const final=disables(s,s.skill,power,j);
+    const after=enemy?Math.max(0,s.foes[j]-power-(s.mark[j]?3:0)):s.skill==='mend'?
+      Math.min(s.max+s.safety*3,s.hull[j]+power):s.hull[j];
+    const delta=!enemy&&s.skill==='wall'?' +'+power:' → '+after;
+    const choice=protectedCore?'Hallow · Clamped':final?'Disable Hallow · Lose call':(j+1)+' · '+desc+delta;
+    actions.push(b(id,choice,'',false,protectedCore));
+    if(!protectedCore)spots.push(spot(id,choice,64+128*j,enemy?44:109,110,enemy?76:45));
   }
-  return {...base,title:name+' · '+label,body:detail+'. Choose '+(enemy?'a threat.':'a car.'),actions:[...actions,b('cancel','Other heroes')],spots};
+  return {...base,title:name+' · '+label,body:detail+'. Choose '+(enemy?'a threat.':'a car.')+incomingWind,actions:[...actions,b('cancel','Other heroes')],spots};
 }
 export function view(s,ctx){
   const k=equipment(ctx);
   const d=bouts[s.leg];
-  const common={place:legs[s.leg],kicker:'Escort · '+(s.leg+1)+' / 4'};
+  const common={place:legs[s.leg],kicker:(s.crosswind?'Crosswind':'Escort')+' · '+(s.leg+1)+' / 4'};
+  if(s.phase==='disable')return {...common,title:'Disable Hallow?',
+    body:'This hit shuts down the watcher. Take the brake shoes for +1 safety stop in every trial. The rescue closes.',
+    quote:s.name===2?'Pip can still call Hallow home for +1 trial sight. No order spent yet.':'Pip can still read the name and call Hallow for +1 trial sight. No order spent yet.',
+    actions:[next('cancel','Keep fighting','Choose another order.'),b('disable','Disable Hallow','Take the brakes · Close rescue')]};
+  if(s.phase==='wind')return {...common,title:'A crosswind rises',
+    body:'Harder escort · Gusts rotate between cars. Block 3 with Wall or Screen, 5 every third turn.',
+    quote:ctx.results?.convoy?'Practice keeps your first report. You can still take shelter after a setback.':'Finish all four legs in wind for a free High Station brake inspection. Other routes stay open.',
+    hint:windHint+'\n\nFirst trip only · A crosswind report can help at High Station. The same trial rewards and both outcomes stay open either way. Practice preserves the original.',
+    actions:[next('crosswind','Ride the crosswind','All four legs · Same trial rewards'),b('return','Back to the regular escort')]};
   if(s.phase==='brief'){
     const found=k.discoveries;
     const advice=[found.includes(0)?'The cub recognizes Orin. One hound stands aside.':d.story,
       found.includes(1)?'The lens finds a crack in every wisp. Each has 3 less health.':d.story,d.story,
       s.name===2?'HALLOW. Pip holds the name from Nia’s atlas. Free the clamps and he can call the watcher.':d.story][s.leg];
     return {...common,title:d.title,body:s.leg===3?watchword(s):d.goal,quote:advice,hint:notes(s,k),
-      actions:[next('begin','Take the roof','Two hero orders per turn.'),b('review','Check the train','Inspect crew bonuses and supplies.')]};
+      actions:[next('begin','Take the roof','Two hero orders per turn.'),b('review','Check the train','Inspect crew bonuses and supplies.'),
+        ...(!s.leg&&!s.legacy?[b('weather','Preview crosswind','Optional · Harder route')]:[])]};
   }
   if(s.phase==='review')return {...common,title:'Before the whistle',
     body:(s.max+s.safety*3)+' hull per car · '+startingSteam(s,k)+'/8 steam · '+s.parts+(s.parts===1?' spare.':' spares.')+' Forecast in Hint · '+forecastTurns(k)+(forecastTurns(k)===1?' turn.':' turns.'),
     quote:k.road==='shelf'?'The open shelf sends extra steam into the engine. +2 at every crossing.':'The gallery shields the carriages. +2 hull on every car.',
     hint:notes(s,k),actions:[next('begin','Take the roof'),b('return','Review the danger')]};
-  if(s.phase==='lost')return {...common,title:'At the safety siding',body:'The crew get everyone off the line. Begin this encounter again with your starting supplies.',
-    quote:'“You can stop the next hit with Orin’s hook,” Tess says. “Watch which car they’re after.”',
-    actions:[next('retry','Try again'),b('reinforce','Fit safety struts','+3 hull per car for this crossing.')]};
+  if(s.phase==='lost')return {...common,title:'At the safety siding',body:'Everyone is safe. Retry this leg with the supplies you had at the start.',
+    quote:s.crosswind?'The struts keep the wind challenge. Shelter ends it. Either choice restarts only this leg.':'“You can stop the next hit with Orin’s hook,” Tess says. “Watch which car they’re after.”',
+    actions:[next('retry','Try again'),b('reinforce','Fit safety struts','+3 hull per car for this crossing.'),
+      ...(s.crosswind?[b('shelter','Use the sheltered line','Give up the wind inspection.')]:[])]};
   if(s.phase==='rest'){
     const events=[
       ['A second whistle','The last hound bolts into the trees. The lift crew can fit one extra coupling.'],
@@ -257,6 +295,11 @@ function victory(s){
 }
 function order(s,k,j){
   const [id,label,,cost,,power]=skillbook(s,k)[s.actor].find(v=>v[0]===s.skill);
+  // Replays without this flag already committed their finishing blow.
+  if(s.watchReview&&s.phase!=='disable'&&disables(s,id,power,j)){
+    s.phase='disable';s.confirmTarget=j??null;return;
+  }
+  delete s.confirmTarget;
   s.steam-=cost;
   const cap=s.max+s.safety*3;
   switch(id){
@@ -301,6 +344,9 @@ function order(s,k,j){
 }
 export function act(s,id,ctx){
   const k=equipment(ctx);
+  if(id==='weather'){s.phase='wind';return}
+  if(id==='crosswind'){s.crosswind=true;start(s,k);return}
+  if(id==='shelter'){s.crosswind=false;id='retry'}
   if(id==='review'){s.phase='review';return}
   if(id==='return'){s.phase='brief';return}
   if(['begin','retry','reinforce'].includes(id)){
@@ -319,11 +365,12 @@ export function act(s,id,ctx){
   }
   if(id==='report'){
     s.done=true;
-    s.result={freed:s.spared,treaty:s.perks.includes('rescue'),orders:s.turns,incidents:s.defeats,
-      summary:s.spared?'Pip called Hallow home. The watcher will guide the trial train.':'The convoy crossed the high line. Tess fitted Hallow’s brakes to the trial train.'};return;
+    s.result={...(s.crosswind?{crosswind:true}:{}),freed:s.spared,treaty:s.perks.includes('rescue'),orders:s.turns,incidents:s.defeats,
+      summary:(s.crosswind?'Crosswind · ':'')+(s.spared?'Pip called Hallow home. The watcher will guide the trial train.':'The convoy crossed the high line. Tess fitted Hallow’s brakes to the trial train.')};return;
   }
   if(id.startsWith('hero-')){s.actor=index(id);s.phase='skill';return}
-  if(id==='cancel'){s.phase='orders';s.actor=null;return}
+  if(id==='disable'){order(s,k,s.confirmTarget);return}
+  if(id==='cancel'){delete s.confirmTarget;s.phase='orders';s.actor=null;return}
   if(s.phase==='skill'){
     s.skill=id;
     if(skillbook(s,k)[s.actor].find(a=>a[0]===id)[4]==='all')order(s,k);

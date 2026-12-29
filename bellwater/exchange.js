@@ -61,9 +61,9 @@ export function timetableCount({partner,stock}){
   return count(0,true);
 }
 export function agreementPlan(office){
-  return office==='Shared dispatch office'?'Transfer a booking between lines once per timetable.':
+  return office==='Shared dispatch office'?'Gain one extra bell to reach the lift on the brake trial.':
     office==='Seasonal service'?'Keep the local service and choose which partner to train first.':
-    'The workshop can prepare routine cargo for its own town.';
+    office==='Ironfall workshop'?'Start the brake trial with a cold shoe.':'An escort meets the coach at the workshop spur.';
 }
 function view(s){
   const v={title:'One train, two bids',place:'The exchange',kicker:'Service '+(s.day+1)+' of 4',

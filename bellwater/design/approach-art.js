@@ -287,3 +287,4 @@ function paintApproach(canvas,{pulse=0,spot='',dark=false}={}){
   }
   for(let i=0;i<8;i++)flare(59+rnd(365),3+rnd(25),sin(t+i)>0.85?2:0,'#ffe9acac');
 }
+export {paintApproach};

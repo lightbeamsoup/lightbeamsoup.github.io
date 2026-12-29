@@ -301,3 +301,4 @@ function paintPlatform(canvas,s={}){
     line(x,y,x-2,y+4,'#e3f6ff46');
   }
 }
+export {paintPlatform};
