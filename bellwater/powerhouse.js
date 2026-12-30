@@ -185,7 +185,7 @@ function show(){
   $('notice').hidden=true;
   $('opponents').hidden=$('pause').hidden=!battling;
   $('objective').hidden=battling;
-  $('objective').querySelector('h2').textContent=mode==='kit'?'Protect Tess':s.end==='power'?'Generator online':'Repairs interrupted';
+  $('objective').querySelector('h2').textContent=mode!=='report'?'Protect Tess':s.end==='power'?'Generator online':'Repairs interrupted';
   if(mode==='kit'){
     $('kit').querySelector('.eyebrow').textContent=mission?'This defense only · No Gear slot':'Practice · Find the tunnel key for the campaign';
     const loss={fork:'Arc echo',shield:'reflection',wrench:'2s per kill'}[s.gear];
