@@ -1,8 +1,6 @@
-import {celebrationNote} from './celebrations.js?v=46';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
 import {kitBrief,majorLoads} from './field-ui.js?v=47';
-import {fieldReceipt} from './field-orders.js?v=47';
 import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=47';
 import {councilOrders,setCouncilOrder} from './council.js?v=47';
 import {bands,totals} from './playtime.js?v=32';
@@ -135,12 +133,11 @@ export function regional(s,start,save,index=null,confirm=null){
     if(t.id)item.dataset.route=t.id;
   };
   const trip=(id,parent=el)=>{
-    const f=tripInfo(id),practice=id!==freeRun&&!!r[id],need=requires(s,id),file=s.age.files[id];
-    const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':need?'Locked · ':id===freeRun?'Free play · ':'Start · ';
+    const f=tripInfo(id),need=requires(s,id),file=s.age.files[id];
+    const prefix=file?'Resume · ':need?'Locked · ':id===freeRun?'Free play · ':'Start · ';
     const why=need?'Finish '+tripInfo(need).title+' first. ':'';
-    const detail=practice?r[id].summary+celebrationNote(id,r[id]):f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
-    const history=practice&&fieldReceipt(id,r[id].fieldReceipt);
-    const item=row(parent,prefix+f.title,why+detail+(history?' · '+history:''),need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
+    const detail=f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
+    const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
   if(!b){
@@ -207,13 +204,21 @@ export function regional(s,start,save,index=null,confirm=null){
       }
       add(el,'h3','group','Council outings');
     }
-    for(const id of b.ids.filter(id=>!r[id]))trip(id);
+    const upcoming=b.ids.filter(id=>!r[id]);
+    for(const id of upcoming.filter(id=>!requires(s,id)))trip(id);
+    const locked=upcoming.filter(id=>requires(s,id));
+    if(locked.length){
+      const later=add(el,'details','archiveGroup');
+      add(later,'summary','','Later on this route · '+locked.length);
+      for(const id of locked)trip(id,later);
+    }
     const signed=b.ids.filter(id=>r[id]);
     if(signed.length){
-      const done=add(el,'details','archiveGroup');
-      done.open=signed.some(id=>s.age.files[id]);
-      add(done,'summary','','First reports · '+signed.length+' replays');
-      for(const id of signed)trip(id,done);
+      const paused=signed.filter(id=>s.age.files[id]).length;
+      const detail=signed.length+' first report'+(signed.length===1?'':'s')+(paused?' · '+paused+' paused':'');
+      const link=row(el,'Replay archive · '+b.name,detail,
+        ()=>$('chapters').dispatchEvent(new CustomEvent('archive',{detail:{branch:index}})),'archiveLink');
+      link.dataset.archive='branch';
     }
   }
   done();

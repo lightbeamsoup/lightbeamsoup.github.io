@@ -1,38 +1,17 @@
 import {worksStock,orders} from './fabrication.js?v=47';
-import {festivalLabel} from './festivals.js?v=42';
 import {regionalGuide} from './activities.js?v=47';
 import {readShipping} from './council.js?v=47';
 import {latestStory} from './service-stories.js?v=47';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=38';
-import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=47';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
-import {policyPreview,agreementPreview} from './forecast.js?v=47';
-import {festivalAction} from './almanac.js?v=34';
+import {policyPreview,agreementPreview} from './forecast.js?v=48';
 
-export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
+export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc}){
   let focus='';
-  const back=()=>btn('life','Back to town life','','plain');
   const picture=id=>'<canvas data-family="'+esc(id)+'" width="384" height="180" role="img" aria-label="'+
     esc(familyCaptions[id])+'"></canvas>';
-  const weather=s=>skies[light().weather||forecast(s)];
-  function life(s){
-    const family=familyView(s),remaining=family.scenes.filter(c=>!c.selected);
-    const council=councils(s).find(c=>!s.life[c.id]),port=offers(s).find(c=>!s.life[c.key]);
-    return cols(heading('Life in Bellwater',s.life.home?'A place called home':'Along the river')+
-      landscape+tag(weather(s).name+' · '+light().season)+para(weather(s).detail)+
-      btn('festivals',festivalLabel(s),'Play any open edition or revisit a keepsake.','glow')+
-      (s.ending?btn('festival',festivalAction(s),'Visit the lanterns at the bell towers.'):small('The first bell will bring the lantern festival.')),
-      btn('service','Guild service','Occupations, scouting and exchanges.')+
-      btn('borough','Plan Bellwater','Homes, public works and neighboring towns','glow')+
-      btn('family','Family & mentors',remaining.length?remaining.length+' open · '+remaining[0].title:family.scene?'✓ All current memories recorded':family.headline,remaining.length?'prime':'')+
-      btn('works','Stores & automation',rateSummary(s))+
-      btn('council','Homes & council',council?.name||neighbors(s).length+' voices on the waterfront')+
-      btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
-      btn('districts','Visit Bellwater','','plain'));
-  }
   function school(s){
     const group=regionalGuide(s,2);
     if(!group)return '';
@@ -65,8 +44,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
           scene.choices.map(c=>btn('chooseFamily-'+scene.id+'-'+c.id,c.label,c.detail)).join('')+
           small(scene.id==='atlas'?'Nia can teach one lasting lesson to crews you send out. You can decide later.':'A lasting memory. Leave it for later if you like.'))+
         '<div class="moments">'+memories+'</div>':
-        tag('Around the mill')+para(f.visit)+small('Restore the wheel to give Mara her first free morning. Family stories unfold as the town grows.'))+
-      back());
+        tag('Around the mill')+para(f.visit)+small('Restore the wheel to give Mara her first free morning. Family stories unfold as the town grows.')));
   }
   function works(s){
     const caps=fieldLimits(s);
@@ -81,7 +59,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       tag('Standing order')+(s.landing?small('Tap an order to switch for free. Rates compare your current plan with the next shift under each order.')+
         options.map(([id])=>policyPreview(s,id,btn)).join('')+
         small('Orders use surplus after deliveries. The bell keeps its two ore.'):
-        para(s.machine?'Reopen the landing to set a standing order. Work with Tess to finish it right away.':s.wheel?'The mill feeds Bellwater. Restore the first bell to automate timber.':'Repair the wheel for hourly flour. The mill keeps turning while you are away.'))+back());
+        para(s.machine?'Reopen the landing to set a standing order. Work with Tess to finish it right away.':s.wheel?'The mill feeds Bellwater. Restore the first bell to automate timber.':'Repair the wheel for hourly flour. The mill keeps turning while you are away.')));
   }
   function council(s){
     const meetings=councils(s),voices=neighbors(s);
@@ -95,12 +73,12 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       (s.life.heat?btn('bo-floor','Workshop vote',s.borough.shift&&!s.borough.pipe?'Second pipe available':'One spare shift. Three voices.'):'')+
       (s.age.results.cPostbag?btn('bo-valleyVote','Valley vote','Meet the last train.'):'')+
       (s.borough.hearing?.eligible?btn('bo-hearing','Revisit earlier votes','Once per town · Preview freely','glow'):'')+
-      meetings.filter(q=>s.life[q.id]).map(q=>done(q.name,q.choices.find(c=>c.id===s.life[q.id]).result)).join('')+back());
+      meetings.filter(q=>s.life[q.id]).map(q=>done(q.name,q.choices.find(c=>c.id===s.life[q.id]).result)).join(''));
   }
   function tradePage(s){
     const list=offers(s);
     const current=list.find(o=>o.key===focus)||list.find(o=>!s.life[o.key])||list.at(-1);
-    if(!current)return cols(heading('Trade','The river routes')+landscape,dispatchDesk(s)+para('Tugs are moving and the orchards are planting on higher ground. Reopen the landing to negotiate a berth.')+back());
+    if(!current)return cols(heading('Trade','The river routes')+landscape,dispatchDesk(s)+para('Tugs are moving and the orchards are planting on higher ground. Reopen the landing to negotiate a berth.'));
     const chosen=s.life[current.key],other=list.find(o=>o!==current);
     return cols(heading('Neighbors & trade',current.title)+para(stash(s))+
       current.items.map(o=>tag(o.name)+para(chosen&&o.id!==chosen?o.other:o.news)).join('')+
@@ -109,15 +87,15 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       current.items.map(o=>chosen?(o.id===chosen?done(o.name,o.benefit):''):
         agreementPreview(s,current.key,o,btn)).join('')+
       small('One shipment secures help during shortages. Each route has room for one partner.')+
-      btn('works','Check the next shift','','plain')+back());
+      btn('works','Check the next shift','','plain'));
   }
   function festival(s){
     return cols(heading('Lantern festival','The Answering Bell')+landscape,
       para(s.almanac.answered?festivalLine(s):'The first bell has come home. Nia has a paper lantern for you. Who will answer from across the river?')+para(s.life.heat==='share'?'The growers and the fitters bring one long table down the hill together.':s.life.heat==='keep'?'The last shift leaves its lanterns at the hall for those still at work.':'When the last bell falls quiet, a ripple of light moves out across the water.')+
       btn('celebrate','Walk among the lanterns','Visit the quay and tap the bell towers.','prime')+
-      small('Visit at any hour. The first reply goes in the chronicle. The story changes as Bellwater grows.')+back());
+      small('Visit at any hour. The first reply goes in the chronicle. The story changes as Bellwater grows.'));
   }
-  const views={life,family,works,council,neighbors:tradePage,festival};
+  const views={family,works,council,neighbors:tradePage,festival};
   function select(s,id){
     if(Object.hasOwn(views,id)){focus='';return id}
     const [action,key,value]=id.split('-');

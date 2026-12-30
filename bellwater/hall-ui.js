@@ -1,3 +1,4 @@
+import {unreadStories} from './service-stories.js?v=47';
 import {discoverySummary,potentialFinds} from './service-discoveries.js?v=47';
 import {hallView,stations} from './hall.js?v=47';
 import {paintHall} from './hall-art.js?v=45';
@@ -5,25 +6,32 @@ import {bellStatus} from './bell-status.js?v=47';
 import {applicants,person} from './company.js?v=47';
 import {paintCompany} from './company-art.js';
 
-const route={table:'wisp',board:'service',bench:'view-training',map:'atlas',rack:'gear',fire:'family',honors:'traditions'};
+const route={
+  table:['wisp','Wisp trips'],board:['view-guild','Guild jobs'],bench:['view-training'],
+  map:['atlas','Atlas'],rack:['gear'],fire:['family','Family'],honors:['traditions']
+};
 const pin=(x,y)=>'style="left:'+x/384*100+'%;top:'+y/180*100+'%"';
 
-// These use the same destinations as the noticeboard, member list and crew desk.
 // Keep the labels visible even when the signs in the room are hidden.
-const shortcuts=[
+const shortcuts=offers=>[
   ['service','Service','Guild service','M5 4h3m8 0h3v17H5V4M9 2h6v4H9zM8 11l1.5 1.5L12 10m2 1h2m-8 5h8'],
   ['co-list','Registry','Registry · Members and recruitment','M6 3h14v18H6zM3 7h4M3 12h4M3 17h4M15 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10 16q3-5 6 0'],
   ['company','Crews','Crews and assignments','M14 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 19a6 5 0 0 1 12 0M16 5a3 3 0 0 1 1 6m1 2q4 1 4 5M6 6a3 3 0 0 0-1 5m-1 2q-3 1-3 5']
-].map(([id,label,name,path])=>'<button data-do="'+id+'" aria-label="'+name+'">'+
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+label+'</button>').join('');
+].map(([id,label,name,path])=>{
+  const count=id==='co-list'&&offers;
+  const badge=count?'<span class="hallCount" aria-hidden="true">'+count+'</span>':'';
+  return '<button data-do="'+id+'" aria-label="'+name+(count?' · '+count+' waiting':'')+'">'+
+    badge+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+label+'</button>';
+}).join('');
 
 export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
   let labels=true,view;
   function hall(s){
     const h=view=hallView(s,light());
-    const link=(id,title,detail='',style='')=>btn(id,title,detail,style);
-    const stationsHTML=stations.map(([key,name,x,y])=>
-      '<button class="hallStop" data-do="'+route[key]+'" '+pin(x,y)+'><span>'+name+'</span></button>').join('');
+    const stationsHTML=stations.map(([key,name,x,y])=>{
+      const [id,label=name]=route[key];
+      return '<button class="hallStop" data-do="'+id+'" '+pin(x,y)+'><span>'+label+'</span></button>';
+    }).join('');
     const visitors=h.seats.map(p=>'<button class="hallPerson" '+pin(p.x,p.y-18)+
       ' data-do="co-person-'+p.id+'" aria-label="'+esc(p.name+' · '+p.title)+'"></button>').join('');
     const personTag=(id,label)=>'<button class="hallFace" data-do="co-person-'+id+'">'+
@@ -39,8 +47,19 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       h.captain,h.tradition?.name,...h.bells.map(b=>b.house),...h.built].filter(Boolean).join(' · ');
     const guest=h.latest?.guest;
     const records=h.mementos.map(m=>btn(m.to,m.title,m.line)).join('');
-    const status=h.away.length?h.home.length+' home · '+h.away.length+' away':h.home.length+' home';
-    const pinned=h.tradition?' · '+h.tradition.name:'';
+    // A pinned story can be older than today's arrivals. Count the whole
+    // shelf so a newly earned story always surfaces, even behind a pin.
+    const news=[['local','locals','Around Bellwater'],['neighbor','exchanges','Neighbor exchanges']].map(([kind,id,title])=>{
+      const count=unreadStories(s,kind);
+      return count?btn(id,title+' · '+count+' new',h[kind]?.unread?h[kind].title:'Read the latest stories.','glow'):'';
+    }).join('');
+    const rounds=h.call?'Guild call · '+h.call.title:guest?'Visitor · '+guest:'Guild rounds';
+    const week=(h.project||'Weekly project')+' · '+(h.closed?'Complete':h.week+'/3');
+    const findings=potentialFinds(s).length;
+    const discoveries=btn('discoveries','Guild discoveries',[
+      discoverySummary(s),h.lead?(h.lead.quiet?'Saved · ':'Open · ')+h.lead.title:
+        findings?'Pin a search or follow a lead.':'Read the endings you kept.'
+    ],h.lead&&!h.lead.quiet?'glow':'');
     const dispatch=(s.board.away?'<button data-do="return">Crew report →</button>':'')+
       (s.board.run?'<button data-do="resume">Resume trail →</button>':'');
     const count=bells?bells.pledges+'/'+bells.total:'';
@@ -49,43 +68,27 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       '<span>'+bellLabel+'</span><span class="hallBellCount">Bells '+count+'</span></button>':'';
     return '<div class="hallRoom'+(labels?'':' hallQuiet')+'">'+
       '<div class="hallHead"><div>'+tag(h.period)+'<h2>'+h.name+'</h2></div>'+
-      '<div class="hallTabs hallShortcuts" role="group" aria-label="Guild shortcuts">'+shortcuts+'</div>'+
+      '<div class="hallTabs hallShortcuts" role="group" aria-label="Guild shortcuts">'+shortcuts(offers)+'</div>'+
       '<div class="hallTabs hallTools">'+bellLink+
       '<button class="hallToggle" aria-pressed="'+labels+'">'+(labels?'Hide signs':'Show signs')+
-      '</button><button data-do="districts">Town →</button></div></div>'+
+      '</button><button data-do="districts" aria-label="Visit the town map">Visit →</button></div></div>'+
       (dispatch?'<div class="hallTabs hallDispatch">'+dispatch+'</div>':'')+
       '<div class="hallScene"><div class="hallStage"><canvas data-hall width="384" height="180" role="img" aria-label="'+esc(picture)+'"></canvas>'+
       visitors+'</div><div class="hallSigns" role="group" aria-label="Places in the guildhall">'+stationsHTML+'</div></div>'+
       '<div class="hallLine">'+esc(h.line)+'</div>'+
-      '<div class="hallFaces" role="group" aria-label="Members at the table and pinned travelers">'+line+
-      (guest?'<button class="hallAll" data-do="rounds">'+esc(guest)+' · Guest →</button>':'')+
-      '<button class="hallAll" data-do="co-list">All members · '+(h.home.length+h.away.length)+
-      (offers?' · '+offers+(offers===1?' applicant':' applicants'):'')+' →</button></div>'+
-      '<div class="hallLists"><section>'+tag('Orders & visitors')+
-      link('discoveries','Guild discoveries',[
-        discoverySummary(s),h.lead?(h.lead.quiet?'Saved · ':'Open · ')+h.lead.title:
-          potentialFinds(s).length?'Optional investigations from members at home.':'Revisit the endings you kept in the Atlas.'
-      ],h.lead&&!h.lead.quiet?'glow':'')+
-      (s.age.results.cPostbag?link('region','Regional routes','Continue the campaign or follow a side route.'):
-        s.age.results.exchange?link('chapters','Connection chapters','The unaddressed letter opens the regional routes.'):
-        s.car?link('chapters','Industry assignments','Railway projects and dedications.'):'')+
-      (training?.(s)?link('guild','Choose a specialty','A founder is ready for training.','glow'):'')+
-      link('service','Guild service',status+pinned)+
-      link('rounds',h.call?'Guild call · '+h.call.title:'Around the valley',h.call?.ask||h.latest?.title||'Meet visitors and see the work of the guild.')+
-      '<div class="hallPair">'+link('daily','Daily requests',h.requests?'Lunch earned':'Choose one')+
-      link('weekly','Weekly project',(h.project||'')+' · '+(h.closed?'Complete':h.week+'/3'))+'</div>'+
-      (h.rule?link('weekly',h.rule.title,h.rule.effect):'')+
-      link('view-guild','Guild activities','Browse work by age and see what it advances.','plain')+'</section>'+
-      '<section>'+tag('People & memories')+
-      link('traditions','Trophy wall',h.tradition?.description||'Guild traditions and the choices behind them.')+
-      link('hallbook','Guildhall through the ages','Browse the guild’s illustrated album.')+
-      '<details><summary>Objects in the room · '+h.mementos.length+'</summary>'+
-      (records||small('The hall is still bare. Each new decision can leave something here.'))+'</details>'+
-      (h.local?link('locals',h.local.title,h.local.line):'')+
-      (h.neighbor?link('exchanges',h.neighbor.title,h.neighbor.line):'')+
-      link('co-list','Members & recruitment',h.lesson?'Last class · '+h.lesson:'Pin up to four favorites to keep them at the table when home.')+
-      link('archive','Replay archive','Guild crossings and past adventures.','plain')+
-      link('kit','Field tools & workshop',h.kit||'Review your kit.','plain')+'</section></div></div>';
+      (line?'<div class="hallFaces" role="group" aria-label="Members at the table and pinned travelers">'+line+'</div>':'')+
+      '<div class="hallLists"><section>'+tag('At the hall')+
+      (training?.(s)?btn('guild','Choose a specialty','A founder is ready for training.','glow'):'')+
+      btn('rounds',rounds,h.call?.ask||h.latest?.title||'Work around town and visits from neighbors.',h.call?'glow':'')+
+      news+discoveries+'</section>'+
+      '<section>'+tag('Requests')+
+      '<div class="hallPair">'+btn('daily','Daily requests',h.requests?'Lunch earned':'Choose one')+
+      btn('weekly','Weekly project',week)+'</div>'+
+      (h.rule?small(h.rule.title+' · '+h.rule.effect):'')+
+      '<details><summary>Objects in the room &amp; album</summary>'+
+      btn('hallbook','Guildhall through the ages','Browse the illustrated album.')+
+      (records||small('Your decisions will leave keepsakes in the room.'))+
+      '</details></section></div></div>';
   }
   function paint(s,body){
     const canvas=body.querySelector('[data-hall]'),room=body.querySelector('.hallRoom');

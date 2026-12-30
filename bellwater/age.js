@@ -1,25 +1,25 @@
 import {orderStrip,openWorkshop} from './field-ui.js?v=47';
 import {worksStock} from './fabrication.js?v=47';
-import {festivalBook,hangKeepsakes} from './festival-ui.js?v=43';
+import {festivalBook,hangKeepsakes} from './festival-ui.js?v=48';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=42';
-import {ageLabel, currentAge} from './guild-library.js?v=47';
+import {ageLabel} from './guild-library.js?v=47';
 import {traceRoute} from './trace.js?v=40';
-import {regional,guideText,ridgePack} from './region-guide.js?v=47';
+import {regional,guideText,ridgePack} from './region-guide.js?v=48';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
 import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=47';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=47';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=48';
 import {riverLayers} from './connection-art.js?v=47';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=47';
-import {showMenu,leaveFor} from './menus.js?v=43';
+import {useTownHelp} from './screen-help.js?v=48';
+import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
 import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=47';
 import {quayNews} from './quay-news.js?v=47';
 import {chapterChoice} from './decisions.js?v=42';
 import {bellStatus} from './bell-status.js?v=47';
-import {openPavilion} from './pavilion.js?v=47';
+import {openPavilion} from './pavilion.js?v=48';
 import {celebration,partyNotice} from './celebrations.js?v=46';
 import {recordChronicle} from './chronicle.js?v=47';
 import {celebrate} from './chronicle-ui.js?v=47';
@@ -28,21 +28,21 @@ import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=47';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
-import {offerForecast} from './forecast.js?v=47';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=47';
+import {offerForecast} from './forecast.js?v=48';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=48';
 import {paintIndustry} from './industry-art.js?v=47';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=47';
+import {daybook} from './daybook.js?v=48';
 import {campaignStep} from './guidance.js?v=47';
 import {unreadStories,featuredStory} from './service-stories.js?v=47';
 import {completedFinds} from './service-discoveries.js?v=47';
-import {guildBoard} from './board-ui.js?v=47';
+import {guildBoard} from './board-ui.js?v=48';
 import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=47';
 import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=47';
 import {gearGuide} from './gear-guide.js?v=46';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=46';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=47';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=48';
 import {jobs} from './assignments.js?v=47';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
 import {makeDistricts} from './district-art.js?v=42';
@@ -554,6 +554,10 @@ function visit(){
       target.dataset.district=id;
     }
   }
+  const doors=$('visitWork');
+  doors.hidden=festival;
+  doors.textContent=map?'Town services ›':({mill:'Mill services',quay:'Quay services',foundry:'Foundry services',station:'Station services',exchange:'Exchange services'}[district]||'Services')+' ›';
+  doors.onclick=()=>desk.open('office-'+district);
   $('story').textContent=reading?.text||(!festival&&districtLine(s,district,round,civic,banner))||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
     a.weekly.hung?'Pennants complete. Open Places to reread a story or switch to All markers to find familiar stops.':
@@ -765,7 +769,6 @@ $('makeGoods').onclick=()=>desk.open('fabrication');
 function journalStores(){
   $('makeGoods').hidden=!s.car;
   if(s.car)$('makeGoods').textContent='Industry workshop · '+worksStock(s)+' →';
-  $('journalRates').textContent=rateSummary(s)+'  ›';
   const html=ledgerHTML(s)+industryLedger(s);
   if(html===shownLedger)return;
   const box=$('storeLedger');
@@ -789,7 +792,6 @@ function journal(page='overview'){
   const scouting=who?who.name+' · Skill '+who.skill+' · Luck '+who.luck+'\nRolled '+s.roll+' against a '+(s.chance??odds(who,s))+'% chance. ':'You led the search. ';
   const tunnelLine=s.tunnel?scouting+(s.sign?'The sign came home with '+s.salvage+' timber.':'The crew brought the key home without the sign.'):
     s.found?'A new tunnel is waiting for orders. Regular hauls continue.':'Familiar routes run on their own. The crew will flag new discoveries.';
-  const quick=Object.keys(jobs).find(id=>!s.age.results[id]&&available(s,id));
   const kit=outfit(s);
   const step=campaignStep(s);
   const brief=step?'Main story · '+step.title+' — '+step.line:s.age.results.cStation?'✓ Age III main line complete · High Station is open.':'✓ Industry complete · Sign the exchange to open Connection.';
@@ -811,12 +813,6 @@ function journal(page='overview'){
   }
   const early=[...$('log').querySelectorAll('section')];
   const industryFrom=$('log').children.length;
-  if(quick&&(currentAge(s)===1||s.age.files[quick])){
-    const b=document.createElement('button');
-    b.className='solid';b.textContent='Optional · '+(s.age.files[quick]?'Resume · ':'')+jobs[quick].job+' · '+jobs[quick].prize;
-    b.onclick=()=>{$('journal').close();start(quick)};
-    $('log').firstElementChild.after(b);
-  }
   if(s.car){
     const r=s.age.results;
     note('Industry · Standing orders',opening(s)+' Small survey shipments and practice are free. Major loads cost extra on a first visit. See Stores for current prices and crew discounts.');
@@ -844,9 +840,18 @@ function journal(page='overview'){
     group.append(summary,...sections);$('log').append(group);
   };
   const rest=[...$('log').querySelectorAll('section')].filter(item=>!industry.includes(item)&&!early.includes(item));
-  if(currentAge(s)===3)collapse('Age II · Railway, dedications and exchange',industry);
-  if(s.car)collapse('Age I · Three bells and first departure',[early[0],early[2],...rest]);
-  routeJournal($('log'),s,()=>{$('journal').close();act(s.age.results.cStation?'stationBook':'book')});
+  if(s.car)collapse('Age II · Railway, dedications and exchange',industry);
+  const firstAge=[early[0],early[2],...rest];
+  if(s.car){
+    const catchUp=document.createElement('button');
+    catchUp.className='solid';catchUp.textContent='Catch up on Age I';
+    catchUp.onclick=()=>desk.open('retrospect');
+    firstAge.unshift(catchUp);
+  }
+  collapse('Age I · Three bells and first departure',firstAge);
+  collapse('Field equipment',[early[1]]);
+  collapse('While you’re away',[early[3]]);
+  routeJournal($('log'),s);
   const dialog=$('journal');
   $('guide').textContent=page==='quay'?'Waterfront guide':page==='stores'?'Production & consumption':
     ageLabel(s);
@@ -858,8 +863,6 @@ function journal(page='overview'){
   journalStores();
   $('readingTip').hidden=page!=='quay'||!explainVisits(s.almanac,places);
   if(!$('readingTip').hidden)save();
-  $('journalInvite').hidden=!s.ending||s.almanac.answered;
-  $('journalInvite').textContent='First bell restored · '+festivalAction(s)+'  ›';
   journalPlaces();
   showMenu(dialog,'journal',()=>()=>journal(page),dialog.open?'reset':'link')();
 }
@@ -981,7 +984,7 @@ function returnToTown(){
   show();
 }
 $('openArchive').onclick=()=>archive(s,start);
-$('chapters').addEventListener('archive',()=>archive(s,start));
+$('chapters').addEventListener('archive',e=>archive(s,start,undefined,e.detail?.branch));
 $('chapters').addEventListener('crossings',()=>crossings(s,start));
 $('chapters').addEventListener('region',e=>regional(s,start,save,e.detail));
 $('chapters').onclick=()=>chapters(s,start,returnToTown);
@@ -991,9 +994,8 @@ $('stores').onclick=()=>journal('stores');
 $('storeOrders').onclick=()=>desk.open('works');
 $('visitList').onclick=()=>journal('quay');
 $('visitService').onclick=()=>desk.open('serviceQuay');
-$('journalRates').onclick=()=>journal('stores');
 for(const tab of $('journalNav').children)tab.onclick=()=>journal(tab.dataset.journal);
-$('journalInvite').onclick=$('journalFestival').onclick=()=>{$('journal').close();promenade(true)};
+$('journalFestival').onclick=()=>{$('journal').close();promenade(true)};
 $('visitFestival').onclick=()=>{
   if(!festival)festivities.open();
   else if(!festivalHeard)readPlace('towers');

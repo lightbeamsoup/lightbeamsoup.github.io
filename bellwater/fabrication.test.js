@@ -5,7 +5,7 @@ import {resourceLedger,hour} from './resource-ledger.js';
 import {blueprint,relics} from './equipment.js';
 import {keepWork} from './works-keepsakes.js';
 import {fieldPlan,applyTechnique} from './field-orders.js';
-import {fabricationPages} from './fabrication-ui.js';
+import {fabricationPages,workshopUses} from './fabrication-ui.js';
 import {
   readWorks,worksLimits,worksStock,canteen,make,makeOffer,produce,recipe,investment,invest,
   worksMethods,sharedMethods,selectedMethod,selectMethod,setOrder,collectParcel
@@ -231,4 +231,22 @@ test('Even a patched wheel with a lone winch can fill eight slots and go idle be
     hour(s);
     assert.deepEqual(stores(s),full);
   }
+});
+
+test('Workshop previews only affordable investments and eligible first loads, without packing or paying',()=>{
+  const s=town({works:readWorks({parts:2,kits:2})});
+  s.age.results.firstBell={};
+  const before=structuredClone(s);
+  const uses=workshopUses(s);
+  assert.ok(uses.some(o=>o.id==='fab-review-build-bench'));
+  assert.match(uses.find(o=>o.id==='episode-seam').line,/1 machine part replaces 8 ore/);
+  assert.deepEqual(s,before);
+  s.age.files.seam={};
+  assert.ok(!workshopUses(s).some(o=>o.id==='episode-seam'));
+  delete s.age.files.seam;
+  s.age.results.seam={};
+  assert.ok(!workshopUses(s).some(o=>o.id==='episode-seam'));
+  s.works=readWorks();
+  assert.deepEqual(workshopUses(s),[]);
+  assert.deepEqual(workshopUses(town({car:null})),[]);
 });

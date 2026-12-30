@@ -1,7 +1,7 @@
-import {guildHelp} from './help-guild.js?v=47';
-import {townHelp} from './help-town.js?v=47';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=47';
-import {extraHelp} from './help-extras.js?v=43';
+import {guildHelp} from './help-guild.js?v=48';
+import {townHelp} from './help-town.js?v=48';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=48';
+import {extraHelp} from './help-extras.js?v=48';
 
 const menus={
   ...guildHelp,...townHelp,
@@ -29,7 +29,7 @@ const menus={
     ['See it at work','Compare the offers before ringing. For a shipment bonus, check Support already packed when you open the next eligible assignment.']
   ],
   'folio-Guild records':[
-    ['Find an old outing','Use the age and project groups to look up a signed report. Resume continues a saved attempt. Replay starts practice.'],
+    ['Find an old outing','Select an age, open a project and tap a title to read its first report. Resume keeps your saved kit. Replay starts practice.'],
     ['Keep your history','Practice keeps your recorded decisions. Check the listing for exceptions such as an unearned celebration.']
   ],
   'folio-Guild assignments · Age I':[
@@ -67,7 +67,7 @@ const menus={
   ]
 };
 const chapters=[
-  ['Pick a chapter','Follow the next open project for the main story. A saved attempt resumes at the step you left. Open the listed prerequisite if a later job is locked.'],
+  ['Pick a chapter','Follow the next story action or resume a saved trip. Open Earlier work for optional first visits and Chapter list for progress and upcoming milestones.'],
   ['Check optional work','Extra tasks can close when you leave their step. Read a departure warning before moving on. The replay archive holds earlier outings.'],
   ['Track lasting choices','Bells shows which dedications you’ve made. Check Gear before leaving on a fresh expedition.']
 ];
@@ -93,6 +93,7 @@ const discoveries={
 export function deskRows(key,page,s,{training,discovery,puzzle,ending,supplies}={}){
   if(page==='fabrication')return [
     ['Industry workshop','Make a machine part or construction kit from town stores. One replaces a full load of ore or timber on a fresh departure. You can always travel light.'],
+    ['Use these goods','Expand the list in Make for affordable buildings, lessons and cargo on available first visits. Each quote assumes the current stock.'],
     ['Automatic orders','Choose a shelf or both. Each hour the workshop checks reserves after other orders. Full shelves or low stores pause work for free.'],
     ['Teach and share','Teach a copied pattern at the bench. A Wisp captain can automatically use one assigned method on a matching dispatch, even if you wear the item. On story outings you decide whether to hand over an order.'],
     ['Supply a second request','Set a weekly limit in Supply. When a crew handles the first daily, a practiced helper can use one spare part or kit to cover another. Standing orders count. The guild keeps the last of each item.'],
@@ -120,6 +121,7 @@ function visitingRows({district,festival}){
   return [
     district==='town'?['Find a place','Tap a district or its name to go there. Stars point to new stories. Gold marks lead to sketch stops.']:
       ['Read the markers','✦ means a new story. ⚑ means weekly credit is available again. ✓ means visited this pennant round. ○ is a familiar place. A gold ring marks a sketch stop.'],
+    ['Town services','Tap Services to work in this district. Opening a service spends no supplies and leaves your reading history alone.'],
     ['Take a walk','Tap places to read their stories. The marker control cycles between all places, new stories and sketch stops, or no markers. Journal → Waterfront lists the stops.'],
     ['Keep drawing','Visit both stops for a sketch. You can start another page the same day. A new pennant round refreshes weekly credit while your reading history stays.']
   ];
@@ -128,7 +130,7 @@ function projectRows({s,inside,picking,celebrating}){
   if(s.age.notice)return [
     celebrating?['Celebrate','Continue to see the report or return to town. The Town chronicle keeps celebrations for replay.']:
       ['Read the report','This records the outcome. Return to town to see the next step. A first completion can also open a story in Visit or a new assignment.'],
-    ['Look back','Check Chapters for earlier outings and the Journal for recorded choices. Replaying keeps the original outcome.']
+    ['Look back','Check Chapters for unfinished outings and Journal for reports and replays. Replaying keeps the original outcome.']
   ];
   if(inside||picking||s.found&&!s.tunnel)return [
     inside?['Explore the tunnel','Tap a marked detail or use its button. Moving into the signal room closes your chance to inspect the entrance. Looking around spends no supplies.']:

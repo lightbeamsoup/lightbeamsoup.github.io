@@ -98,14 +98,14 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
     visible=selectActivities(rows,filter);
     const limit=filter.age!=='all'||filter.multi||filter.pinned||filter.area!=='all';
     const clear=limit||filter.kind!=='all'?'<button data-do="activity-clear">Clear filters</button>':'';
-    const info='<div class="activityInfo" aria-live="polite"><b>'+visible.length+' of '+rows.length+' optional activities</b>'+clear+'<button data-do="archive">Replay archive →</button></div>';
+    const info='<div class="activityInfo" aria-live="polite"><b>'+visible.length+' of '+rows.length+' optional activities</b>'+clear+'</div>';
     const panels=Object.entries(kinds).map(([kind,title])=>{
       const group=visible.filter(a=>a.kind===kind);
       if(!group.length)return '';
       const seen=kind==='new'?'<button class="bwSeen" data-do="mark-seen">'+
         (limit?'Mark '+group.length+' seen':'Mark all '+group.length+' new as seen')+'</button>':'';
       const cards=items=>'<div class="bwCards">'+items.map(a=>card(s,a)).join('')+'</div>';
-      const groups=filter.age!=='all'||currentAge(s)===1?cards(group):[currentAge(s),0,2,1].filter((n,i,all)=>all.indexOf(n)===i).map(n=>{
+      const groups=filter.age!=='all'||currentAge(s)===1?cards(group):[currentAge(s),0,...Array.from({length:currentAge(s)-1},(_,i)=>currentAge(s)-1-i)].map(n=>{
         const items=group.filter(a=>a.age===n);
         if(!items.length)return '';
         const label=ageNames[n]+' · '+items.length;
@@ -119,7 +119,7 @@ export function activityViews({esc,btn,tag,small,para,heading,training},age){
       return '<section class="bwGroup" data-kind="'+kind+'"><div class="activitySection">'+tag(title+' · '+group.length)+seen+'</div>'+contents+'</section>';
     }).join('');
     const help=drills&&!filter.multi&&!filter.pinned&&filter.kind==='all'?
-      'No new training here. Finish open trips, check the crew’s seats or choose another party.':filter.age!=='all'&&filter.age!=='0'?'No matching work. Look in Replay archive for completed outings.':'No activities match these filters.';
+      'No new training here. Finish open trips, check the crew’s seats or choose another party.':filter.age!=='all'&&filter.age!=='0'?'No matching work. Find finished outings in Journal → Replay archive.':'No activities match these filters.';
     const allParties=preferred?activityPlan(s,training(s)).rows:rows;
     return directoryHeading(s)+filterBar(s,rows,allParties)+partyPicker(s)+info+
       (drills?small(trainingRule+' At marked sites a sent party trains only on success. Pin a job to remember the party.')+

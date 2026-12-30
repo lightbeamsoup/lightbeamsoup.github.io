@@ -3,7 +3,7 @@ import {festivals,editions,findEdition,completed,unlocked,festivalRecord,seeInvi
 import {paintToken} from './festival-tokens.js?v=33';
 import {guestTurn} from './festival-play.js?v=33';
 import {paintFestival} from './festival-art.js?v=40';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {festivalScore} from './music.js?v=33';
 import {localLight} from './clock.js';
 

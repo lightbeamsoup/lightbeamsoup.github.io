@@ -1,0 +1,61 @@
+/* The map and its service labels use the Visit camera. On a narrow screen
+   move the signs below the picture so targets never overlap. */
+#desk[data-page="directory"] #deskBody {padding:clamp(12px,2vw,21px);scrollbar-gutter:auto}
+.townGuide {container:guide / inline-size}
+.townHeading,.townCaption,.townSwitch {display:flex;gap:8px;align-items:center;justify-content:space-between}
+#desk .townHeading h2 {margin:1px 0 0;font-size:clamp(22px,3.3vw,32px)}
+.townHeading {margin-bottom:14px;flex-wrap:wrap}
+.townSwitch {padding:3px;background:#e6d9bb;border-radius:11px;gap:2px}
+#desk .townSwitch button,.townCaption button {padding:7px 13px;min-height:40px;font-size:14px;color:#194b42;font-weight:650;border-radius:9px}
+#desk .townSwitch [aria-pressed=true],#desk .townCaption button {background:#1b5149;color:#fff4d9}
+.townPicture {position:relative}
+.townPicture canvas {display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:12px;border:1px solid #604531}
+.townDoors button,.townIndex button {line-height:1.15;font-size:clamp(14px,1.8vw,17px);min-height:44px;padding:9px;border-radius:10px}
+.townDoors button {
+  position:absolute;translate:-50% -50%;max-width:29%;display:flex;flex-direction:column;align-items:center;
+  border:1px solid #f3c575;color:#fff1c1;background:linear-gradient(#21564ef7,#102d33fc);
+  box-shadow:0 2px 0 #15202c,0 4px 9px #1716347a,inset 0 0 0 2px #143635;
+}
+#desk .townDoors button small {font-size:13px;color:#ddf0e5;margin:3px 0 0}
+#desk .townDoors button:is(:focus-visible,:hover) {background:#ffe9ac;color:#22443e;outline:2px solid #613707;outline-offset:1px}
+#desk .townDoors button:is(:focus-visible,:hover) small {color:inherit}
+.townCaption {margin-top:11px;font-size:14px;color:#36534a}
+.townCaption button {flex:none}
+.townIndex,.townKey>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.townIndex section>div {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.townIndex button {font-size:14px;padding:7px 10px;border:1px solid #bfad7d;color:#16443d;background:#fff9e9}
+.townKey>div>div {font-size:15px;color:#16443d}
+#desk .townKey small {margin:4px 0 0}
+.townKey {border-top:1px solid #cbba8e;margin-top:12px}
+#desk .townKey summary {min-height:44px;padding:12px 0}
+#desk .reportScene {display:block;position:relative;width:100%;padding:0;border-radius:11px}
+#desk .reportScene span {position:absolute;right:7px;bottom:7px;background:#102d33ef;color:#ffe9b3;border:1px solid #e2bd82;font-size:14px;border-radius:8px;padding:6px 10px}
+#desk .reportScene:focus-visible {outline:3px solid #91490c;outline-offset:3px}
+#desk .reportLedger {margin-top:10px;padding-block:6px;border-top:1px solid #b7b89c}
+#desk .reportLedger .sheetAction {padding:8px 12px;font-size:14px}
+#desk .bwReport summary {min-height:42px}
+#journal #journalTools #openArchive {border-color:#215c50;background:#155248;color:#fff2c7}
+#journal #journalTools #openArchive small {color:#f9f2d9}
+#quayBar #visitWork {background:#235b53;color:#ffdf97}
+@container guide (max-width:700px){
+  #desk .townDoors button small {display:none}
+  #desk .townDoors button {padding:7px 8px;font-size:14px}
+}
+@container guide (max-width:500px){
+  .townIndex,.townKey>div {grid-template-columns:1fr;gap:10px}
+  .townDoors {display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+  .townDoors button {translate:none;position:static;max-width:none}
+  #desk .townDoors button small {display:block;font-size:12px}
+  #desk .townSwitch button,.townCaption button {padding-inline:8px;font-size:13px}
+  .townCaption {flex-wrap:wrap}
+  .townHeading {margin-bottom:9px}
+  #desk .townHeading .eyebrow {font-size:10px}
+}
+@media(max-height:470px) and (min-width:540px) {
+  .townHeading {margin-bottom:6px}
+  #desk .townHeading h2 {font-size:21px}
+  #desk .townHeading .eyebrow {display:none}
+  .townPicture {max-width:max(412px,calc(210dvh - 265px));margin:auto}
+  #desk .townDoors button {font-size:12px;padding:5px 6px;min-height:38px}
+  #desk .townDoors button small {display:none}
+}

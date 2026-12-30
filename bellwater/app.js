@@ -1,4 +1,4 @@
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {fightMusic} from './score.js?v=33';
 import {combatControls,focusScene} from './combat-controls.js';

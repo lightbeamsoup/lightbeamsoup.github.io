@@ -52,3 +52,6 @@
   .fabHead .fabTabs button:nth-child(n+4){grid-column:span 3}
   .fabSupply{grid-template-columns:1fr}
 }
+#desk .fabUses {margin-bottom:14px;padding:0 11px;border:1px solid #9cb098;border-radius:10px;background:#e6edda}
+#desk .fabUses summary {min-height:44px;line-height:1.5}
+#desk .fabUses .sheetAction {font-size:14px;margin:6px 0;padding:9px}

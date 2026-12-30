@@ -1,12 +1,12 @@
-import {fabricationPages} from './fabrication-ui.js?v=47';
+import {fabricationPages} from './fabrication-ui.js?v=48';
 import {crewReason,dispatchPreview,trailPreview} from './captain-ui.js?v=47';
 import {captainNote,standingLessons} from './crew-orders.js?v=47';
-import {worksStock,provisionOffer,provisionNote} from './fabrication.js?v=47';
+import {provisionOffer,provisionNote} from './fabrication.js?v=47';
 import {makeDistricts} from './district-art.js?v=42';
 import {districtOfProject,districtName,landmarks} from './districts.js?v=42';
 import {hallbookPages} from './hallbook.js?v=47';
-import {hallPages} from './hall-ui.js?v=47';
-import {heritagePages} from './heritage-ui.js?v=47';
+import {hallPages} from './hall-ui.js?v=48';
+import {heritagePages} from './heritage-ui.js?v=48';
 import {hallTradition,showColors} from './traditions.js?v=47';
 import {latestRound,passCall} from './rounds.js?v=47';
 import {servicePages,relayRule} from './service-ui.js?v=47';
@@ -14,9 +14,9 @@ import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=47';
 import {openDiscovery,discoveryAction} from './service-discoveries.js?v=47';
 import {readAllStories,storyAction} from './service-stories.js?v=47';
 import {ageLabel as age} from './guild-library.js?v=47';
-import {rateSummary} from './resource-ledger.js?v=47';
+import {townGuide} from './town-guide.js?v=48';
 import {regionalGuide,ridgeActivity} from './activities.js?v=47';
-import {targetLines} from './activity-ui.js?v=47';
+import {targetLines} from './activity-ui.js?v=48';
 import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=47';
 import {outing} from './activity-credit.js?v=47';
 import {fieldTraining} from './field-training.js?v=47';
@@ -26,7 +26,7 @@ import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=47'
 import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=47';
 import {weeklyHelp} from './service-week.js?v=47';
 import {prizeAt,trailAge} from './field-sites.js?v=47';
-import {showMenu,leaveFor,dismissMenu} from './menus.js?v=43';
+import {showMenu,leaveFor,dismissMenu} from './menus.js?v=48';
 import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=47';
 import {toggleGoal} from './goal-pins.js?v=47';
 import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=47';
@@ -35,18 +35,18 @@ import {boroughTool} from './borough.js?v=47';
 import {upgradePages,pinControl} from './upgrades-ui.js?v=47';
 import {boardScore,chime} from './music.js?v=33';
 import {boardMusic} from './score.js?v=33';
-import {compareBonuses} from './bonus-ui.js?v=47';
+import {compareBonuses} from './bonus-ui.js?v=48';
 import {decision} from './decisions.js?v=42';
 import {chroniclePages} from './chronicle-ui.js?v=47';
-import {reportPages} from './report-ui.js?v=47';
+import {reportPages} from './report-ui.js?v=48';
 import {fieldStats,takeStock,tally} from './playtime.js?v=32';
-import {companyPages} from './company-ui.js?v=47';
+import {companyPages} from './company-ui.js?v=48';
 import {atlasPages} from './atlas-ui.js?v=47';
-import {boroughPages} from './borough-ui.js?v=47';
-import {researchPages} from './research-ui.js?v=47';
+import {boroughPages} from './borough-ui.js?v=48';
+import {researchPages} from './research-ui.js?v=48';
 import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=47';
 import {lessonNames,lastClass} from './mentoring.js?v=47';
-import {townPages} from './life-ui.js?v=47';
+import {townPages} from './life-ui.js?v=48';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=38';
@@ -124,30 +124,10 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     toolPreview,
     field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
-  const extras={fabrication:fabricationPages(ui),hall:hallPages(ui),hallbook:hallbookPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
+  const extras={directory:townGuide(ui),fabrication:fabricationPages(ui),hall:hallPages(ui),hallbook:hallbookPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
     chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui),
     upgrades:upgradePages(ui,()=>render())};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
-  function directory(s,b){
-    const group=regionalGuide(s);
-    return cols(heading(age(s),'All menus')+
-      tag('Plan an outing')+btn('activities','Activities','New, ready and saved jobs by age.','glow')+
-      btn('chapters','Chapters','Story progress and unfinished assignments')+
-      (group?btn('region',group.title+' · '+group.done+'/'+group.total,group.detail):'')+
-      btn('archive','Replay archive','Guild crossings and past adventures')+
-      btn('daily',dailyLabel(b),'A packed lunch for one request')+
-      btn('weekly','Weekly project',projectLabel(b)),
-      tag('People & equipment')+btn('view-training','Training','Find work for a member or crew')+
-      btn('hall','Visit the Guildhall','Traditions, guild rounds and the guild’s illustrated album.')+
-      btn('service','Guild service','At home, visiting neighbors and marking new trails.')+
-      (s.car?btn('fabrication','Industry workshop',worksStock(s)):'')+
-      btn('gear','Quartermaster','Crew kit, signatures and patterns')+
-      btn('kit','Field tools',toolLabel(b)+(trailAge(s)===3?' · Wisp, Atlas and ridge':' · Wisp and Atlas'))+
-      btn('research','Research','Models and field inventions')+
-      tag('Bellwater')+btn('districts','Town map','Visit a district or head down to the quay.')+btn('life','Town life','Family, trade and settlement')+
-      btn('works','Stores & production',rateSummary(s))+
-      btn('routes','Guild standing orders','Routine requests for an established crew.'));
-  }
   function daily(s,b){
     const d=b.day,carried=d.since<homeCalendar(s.almanac.zone).day;
     const names=['Guild','Expedition','Town'],swap=dailyExchange(s);
@@ -465,18 +445,13 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     const section=extras[tab]||(Object.hasOwn(town.views,page)?town:null);
     const key=section?.key?.(page)||page;
     const finish=showMenu(desk,key,()=>snapshot(section),mode);
-    const active=['company','hall','hallbook','heritage'].includes(tab)?'hall':tab==='service'?page==='discoveries'?'atlas':'hall':tab==='chronicle'?'report':section===town||tab==='borough'?'life':
-      ['run','brief','quit','routes','sent','result'].includes(page)?'wisp':tab||page;
-    const first=['report','hall','wisp','atlas','upgrades'];
+    const active=['company','hall','hallbook','heritage'].includes(tab)?'hall':tab==='service'?page==='discoveries'?'atlas':'hall':tab==='chronicle'||['daily','weekly'].includes(page)?'report':section===town||['borough','research','fabrication'].includes(tab)?'directory':
+      ['kit','run','brief','quit','routes','sent','result'].includes(page)?'wisp':tab||page;
     for(const el of desk.querySelectorAll('[data-tab]')){
       el.setAttribute('aria-pressed',String(el.dataset.tab===active));
     }
-    const more=$('moreDesk');
-    more.setAttribute('aria-pressed',String(!first.includes(active)));
-    more.textContent='More';
-    more.setAttribute('aria-label',page==='directory'?'Close all menus list':'More · All menus');
     desk.classList.toggle('onTrail',page==='run');
-    const view={...town.views,...views,directory,routes,daily,weekly,wisp:outings,kit,brief:briefing,run:route,result,sent,
+    const view={...town.views,...views,routes,daily,weekly,wisp:outings,kit,brief:briefing,run:route,result,sent,
       quit:()=>heading('Leave without cargo?','The crew can turn back')+para('This trail and its cargo will be lost. Your chapter, marked sites and town will be safe.')+btn('resume','Stay on the trail','','prime')+btn('abandon','Leave without cargo')};
     body.onscroll=null;
     desk.dataset.page=page;
@@ -546,6 +521,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     if((tab==='locals'||tab==='exchanges')&&readAllStories(s,tab==='locals'?'local':'neighbor')){save();redraw()}
     if(tab==='retrospect'&&s.car&&!s.board.service.recap){s.board.service.recap=true;save()}
     if(tab==='report'){acknowledge(s);save();badge()}
+    if(tab.startsWith('office-'))return render(extras.directory.select(s,tab)||'report',mode);
     if(tab==='activities')extras.report.select(s,tab);
     if(tab==='parcels')return render(extras.fabrication.select(s,'fab-tab-keeps'),mode);
     render(extras[tab]?.select(s,tab)||town.select(s,tab)||tab,mode);
@@ -572,6 +548,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       const suggested=extras.report.party(id);
       if(suggested&&leaders(s).includes(suggested))hero=suggested;
     }
+    if(id==='co-list'&&(page==='activities'||page==='report'))id='co-role-door';
     if(id==='districts'||id.startsWith('district-')){
       desk.close();promenade(false,id==='districts'?'town':id.slice(9));return;
     }
@@ -637,6 +614,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
+        if(id.startsWith('office-'))return render(to,'reset');
         if(id.startsWith('fab-do-'))return change(to,id.startsWith('fab-do-accept-')?'replace':undefined);
         if(id.startsWith('fab-tab-'))return render(to,'reset');
         if(id==='bo-ratify')return change(to,'replace');
@@ -723,7 +701,6 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     const button=e.target.closest('button');
     if(!button)return;
     if(button.id==='closeDesk')dismissMenu(desk);
-    else if(button.id==='moreDesk'){if(page==='directory')$('deskBack').click();else render('directory')}
     else if(button.dataset.tab)open(button.dataset.tab,'tab');
     else if(button.dataset.do){
       const id=button.dataset.do;
@@ -749,7 +726,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
   });
   opener.onclick=()=>open('report');
   for(const tab of ['kit','company','research','upgrades','works','fabrication'])opener.addEventListener(tab,()=>open(tab));
-  for(const [button,target] of [['openBoard','report'],['openActivities','activities'],['openChronicle','chronicle'],['openHallbook','hallbook'],['openStats','stats'],['openUpgrades','upgrades']]){
+  for(const [button,target] of [['openChronicle','chronicle'],['openHallbook','hallbook'],['openStats','stats']]){
     $(button).onclick=()=>open(target);
   }
   return {update,arrive,open};

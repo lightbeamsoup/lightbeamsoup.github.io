@@ -99,3 +99,17 @@ test('Back remembers ordinary panels without opening a new story in the same pos
   m.back();
   assert.deepEqual(list.map(item=>item.open),[true,false,false]);
 });
+
+test('Close leaves a tool at the district where it opened, then Back restores the town map',t=>{
+  const m=menus(t);
+  m.go('directory');
+  m.go('directory-foundry');
+  m.go('fabrication');
+  m.go('gear');
+  m.close();
+  assert.equal(m.view(),'directory-foundry');
+  m.back();
+  assert.equal(m.view(),'directory');
+  m.close();
+  assert.equal(m.view(),null);
+});

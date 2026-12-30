@@ -4,7 +4,7 @@ import {industryTips} from './help-industry.js?v=43';
 import {regionTips} from './help-region.js?v=43';
 import {councilTips} from './help-council.js?v=43';
 import {branchTips} from './help-branches.js?v=43';
-import {townHelp} from './help-town.js?v=47';
+import {townHelp} from './help-town.js?v=48';
 import {benefits,preview} from './industry.js?v=46';
 import {supplies} from './equipment.js';
 import {tools} from './field-sites.js?v=47';

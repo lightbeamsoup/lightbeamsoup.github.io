@@ -16,7 +16,7 @@
 
 ### How to take the full route
 
-Finish **The unaddressed letter**, then use **Report → Regional routes**. Chapters, the Guildhall, the quay and the Connection journal also lead there. The four landmarks light up one window per first report. **Main line** and **Optional routes** each show progress and their own playable action. Each offers to resume work already underway, so a saved side trip cannot hide the next campaign step. The guide names the routes the next report unlocks. Within a locked route it names the missing report and offers the next playable main outing. The two clocks distinguish active Age III time from first outings. You can pin a regional activity and see which request or weekly step it also advances.
+Finish **The unaddressed letter**, then use **Town → Exchange → Regional routes**. Chapters and the Connection journal also lead there. Report offers the link while work remains. The four landmarks light up one window per first report. **Main line** and **Optional routes** each show progress and their own playable action. Each offers to resume work already underway, so a saved side trip cannot hide the next campaign step. The guide names the routes the next report unlocks. Within a locked route it names the missing report and offers the next playable main outing. The two clocks distinguish active Age III time from first outings. You can pin a regional activity and see which request or weekly step it also advances.
 
 **The last watch** · High Station’s night platform shows two groups of six pupils. The school line answers on readback. The deputy wears their own uniform, the coat changes hands, and the luggage and route down reflect the orders already given. The picture reads the outing in progress, including on a resumed departure. It changes no requirements, reports or rewards.
 
@@ -46,7 +46,7 @@ Every route plays in its own order. For a first visit, try the school before the
 
 **The keeper of keys** · The brass expedition turns the same choice between safety and progress into a three-lane skiff fight. Save one seal per lane and leave while the heron is quiet or grounded. A direct strike charges a raised mirror. A wing sweep hits all three lanes and can charge the mirror anywhere. A charged bolt can break through the mirror’s 5 protection. Steer clear or use Mara’s Arc on the marked lane to cancel it and deal 2 extra shell damage. The forecast shows hull, charge, shell and any forced withdrawal. Hull loss or running out of orders costs only the attempt. Keeping the heron intact sets one pin on Fen’s first plate. Breaking the shell gives a testing spring for one assisted turn per plate.
 
-**Guild → Replay archive → Age III** groups these fights under **The Voices Between** and **The brass threshold**. A first report signs the outcome. The lift, keeper, rescue lesson and fate of the heron keep their original records through practice. A storm victory on a first visit or replay can earn each of the two stars once. **Try Storm** becomes **★ Storm**. No story, sketch or dedication requires a star.
+**Journal → Replay archive → Age III** groups these fights under **The Voices Between** and **The brass threshold**. A first report signs the outcome. The lift, keeper, rescue lesson and fate of the heron keep their original records through practice. A storm victory on a first visit or replay can earn each of the two stars once. **Try Storm** becomes **★ Storm**. No story, sketch or dedication requires a star.
 
 | Storm victory | Help on a later departure |
 |---|---|

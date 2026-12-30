@@ -3,7 +3,7 @@ import {invitations} from './festivals.js?v=42';
 import {pinnedGoals} from './goal-pins.js?v=47';
 import {upgrades} from './upgrades.js?v=47';
 import {pinControl,goalLabel} from './upgrades-ui.js?v=47';
-import {activityViews} from './activity-ui.js?v=47';
+import {activityViews} from './activity-ui.js?v=48';
 import {trainingPanel} from './training-ui.js?v=47';
 import {weeklyTitle,regionalGuide} from './activities.js?v=47';
 import {advice,invitation} from './guidance.js?v=47';
@@ -12,7 +12,6 @@ import {crewReason} from './captain-ui.js?v=47';
 import {worksStock,provisionNote} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {festivalAction} from './almanac.js?v=34';
-import {memories} from './chronicle.js?v=47';
 import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
@@ -60,7 +59,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const coach=s.hideGuide?'':(same?'<div class="bwVoice">':'<button class="bwVoice" data-do="'+esc(guide.id)+'">')+
       '<canvas width="42" height="42" aria-hidden="true" data-speaker="'+guide.voice+'"></canvas>'+
       '<span><b>'+({nia:'Nia',mara:'Mara',tess:'Tess'}[guide.voice])+' · '+esc(guide.title)+(same?'':' →')+'</b>'+small(guide.line)+'</span>'+(same?'</div>':'</button>');
-    const letter=memories(s)[0],recent=lastField(s);
+    const recent=lastField(s);
     const inStory=pick.id===story.id||pick.id==='back-story'&&(!s.age.active||!!s.age.results[s.age.active]||story.id==='episode-'+s.age.active);
     const suggestion=inStory?small('Good fit · Continue the main story.'):
       pins.has(pickId)?'':tasks.recommendation(s,pick,time);
@@ -71,28 +70,25 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       waiting({...b,away:shown('return')?null:b.away,run:shown('resume')?null:b.run})+
       (shown('site')?'':discovery(b))+goals(s)+
       (daily&&weekly?'<div class="bwPair">'+daily+weekly+'</div>':daily+weekly)+
-      (!b.run&&!shown('ask-timber')?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'')+
-      btn('town','Back to Bellwater','','plain');
+      (!b.run&&!shown('ask-timber')?btn('logs','Gather logs with Wisp','Free play · '+haulLabel(s,'timber')):'');
     const region=regionalGuide(s);
-    const regional=region?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
+    const regional=region&&region.done<region.total&&!shown('region')?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
     const invite=invitations(s)[0];
-    const catchUp=s.car&&!b.service?.recap?btn('retrospect','Catch up · Age I',
-      'Your first decisions, what they changed and stories you can still see.','glow'):'';
     const parcels=s.car?worksKeepsakes(s).filter(k=>k.earned&&!s.works?.claimed?.includes(k.id)).length:0;
-    const overview=heading(age(s),current+' report')+catchUp+tasks.priority(s)+regional+landscape+
+    const overview=heading(age(s),current+' report')+tasks.priority(s)+
+      '<button class="reportScene" data-do="directory">'+landscape+'<span>Town map →</span></button>'+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+
-      coach+
+      coach+regional+
       (invite&&invite.key!=='bell1'?btn('feast-'+invite.key,'Invitation · '+invite.title,invite.age+' · '+invite.name+' · Play anytime','glow'):
         s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       serviceReport(s,ui,shown('discoveries'))+
-      btn('works','Production & consumption',rateSummary(s))+
-      (s.car?btn('fabrication','Industry workshop'+(parcels?' · Collect '+parcels+(parcels===1?' parcel':' parcels'):''),[worksStock(s),provisionNote(s)||'Make, build and teach']):'')+
-      btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
+      (s.borough.hearing?.eligible&&!shown('bo-hearing')?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
-      (s.borough.hearing?.eligible?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+
-      (s.landing&&s.borough.square?btn('borough','Plan Bellwater','Homes, council and neighbors'):'')+
-      btn('upgrades','Stats & upgrades','Search chances, combat, town and unfinished upgrades.')+
-      btn('life','Town life','Family, trade and automation')+log(b)+
+      '<div class="reportLedger">'+
+      (s.car?btn('fabrication',parcels?'Industry workshop · '+parcels+(parcels===1?' parcel':' parcels'):'Industry workshop',
+        [worksStock(s),provisionNote(s)].filter(Boolean),parcels?'glow':''):'')+
+      btn('works','Production & consumption',rateSummary(s))+'</div>'+
+      log(b)+
       '<details><summary>Report settings & play statistics</summary>'+btn('stats','Private play statistics')+
       btn('guide-toggle',s.hideGuide?'Show character hints':'Hide character hints','Gently introduce new activities.')+
       btn('quiet',b.quiet?'Show report on return':'Show only when tapped',b.quiet?'Automatic reports are off.':'First return after a shift each home day.')+'</details>';

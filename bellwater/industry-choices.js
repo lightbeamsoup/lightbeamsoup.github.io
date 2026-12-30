@@ -9,7 +9,7 @@ import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
 import {celebrationNote} from './celebrations.js?v=46';
 import {count as requests} from './works-yard.js?v=46';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {beforeLeaving} from './optional-paths.js?v=46';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=46';
 

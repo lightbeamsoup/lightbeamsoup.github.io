@@ -34,7 +34,7 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       newVotes(s)+
       btn('bo-floor','Age II · Workshop vote',s.age.results.yard?(b.shift?names[b.shift]+(b.pipe?' · Both halls connected':' · Second pipe available'):'One spare shift. Three voices.'):'The crews meet after the first heat connection.')+
       btn('bo-valley','The four neighbors','News, joint ventures and freight orders','glow')+
-      btn('district-town','Town map','Choose a district','plain')+btn('walk','Visit the waterfront','','plain')+btn('life','Town life','','plain'));
+      btn('district-mill','Visit Mill Row','','plain'));
   }
   function families(s){
     const c=census(s);

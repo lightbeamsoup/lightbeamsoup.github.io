@@ -1,6 +1,6 @@
 import {installMusic} from './music.js?v=33';
-import {mountSound} from './sound-panel.js?v=47';
-import {gate} from './gate.js?v=47';
+import {mountSound} from './sound-panel.js?v=48';
+import {gate} from './gate.js?v=48';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
 import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=47';
 import {manageSaves} from './save-ui.js?v=47';
@@ -211,13 +211,13 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=47');
+      if(entry==='age')await import('./age.js?v=48');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
         const {townKey,loadTown}=await import('./campaign.js?v=47');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=47');
+        await import('./app.js?v=48');
       }
       else if(entry==='powerhouse')await import('./powerhouse.js?v=47');
       else throw new Error('Unknown chapter');
