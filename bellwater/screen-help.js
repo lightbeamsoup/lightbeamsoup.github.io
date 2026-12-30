@@ -39,7 +39,7 @@ export function installHelp(){
     book.showModal();
     book.scrollTop=0;
     try{
-      const {guide}=await import('./help-pages.js?v=47');
+      const {guide}=await import('./help-pages.js?v=48');
       if(!book.open||request!==ticket)return;
       const page=guide(owner,readTown(),supplies);
       if(page.title)title.textContent=page.title;

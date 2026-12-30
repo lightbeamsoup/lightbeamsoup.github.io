@@ -48,12 +48,12 @@ function restoreEntry(previous){
   }finally{restoring=false}
 }
 
-// The hall shares a dialog with the register and the board, but acts like
-// a place. Close its child menus in one step without replaying any commands.
-const hall=entry=>entry?.key==='hall'&&entry.d.id==='desk';
-const hallIndex=()=>hall(current)?-1:trail.findLastIndex(hall);
+// A district works like the Guildhall. Close goes back to the room that
+// opened a tool. Back can still retrace every step, across dialogs too.
+const room=entry=>entry?.d.id==='desk'&&(entry.key==='hall'||entry.key.startsWith('directory-'));
+const roomIndex=()=>room(current)||current?.key==='directory'?-1:trail.findLastIndex(room);
 export function dismissMenu(d){
-  const i=hallIndex();
+  const i=roomIndex();
   if(i<0||current?.d!==d)return d.close();
   restoreEntry(trail.splice(i)[0]);
 }
@@ -61,16 +61,18 @@ export function dismissMenu(d){
 function buttons(d){
   const close=d.querySelector('#closeDesk,.menuBar > button:last-child');
   const footer=d.querySelector('form[method="dialog"]:last-child > button.solid');
-  const inHall=hallIndex()>=0;
+  const parent=trail[roomIndex()];
+  const place=parent?.key==='hall'?'the Guildhall':parent?.title;
   if(close){
     close.dataset.normalLabel??=close.getAttribute('aria-label')||'Close';
-    close.title=inHall?'Close and return to the Guildhall':close.dataset.normalLabel;
+    close.title=place?'Close and return to '+place:close.dataset.normalLabel;
     close.setAttribute('aria-label',close.title);
-    close.classList.toggle('closeToHall',inHall);
+    close.classList.toggle('closeToHall',parent?.key==='hall');
+    close.classList.toggle('closeToPlace',!!place&&parent.key!=='hall');
   }
   if(footer){
     footer.dataset.normalLabel??=footer.textContent;
-    footer.textContent=inHall?'Back to the Guildhall':footer.dataset.normalLabel;
+    footer.textContent=place?'Back to '+place:footer.dataset.normalLabel;
   }
   const button=d.querySelector('.menuBack');
   if(!button)return;
@@ -103,24 +105,24 @@ export function showMenu(d,key,snapshot,mode='link'){
   let restore;
   if(!restoring&&previous){
     if(mode==='tab'){
-      // Switching tools inside a hall visit still leaves the hall underneath.
-      while(trail.at(-1)?.d===d&&(key==='hall'||!hall(trail.at(-1))))trail.pop();
-      if(hall(previous)&&key!=='hall')trail.push(previous);
+      // A new place replaces the prior one. A tool keeps the place below.
+      const places=key==='hall'||key==='directory';
+      while(trail.at(-1)?.d===d&&(places||!room(trail.at(-1))))trail.pop();
+      if(!places&&room(previous))trail.push(previous);
     }else if(mode==='travel'){
       // A completed or abandoned trip and a submitted order are final.
       trail=trail.filter(v=>!['brief','run','quit','sent','result'].includes(v.key));
-      if(hall(previous))trail.push(previous);
+      if(room(previous))trail.push(previous);
     }else if(previous.key!==key){
-      // A link can exist on both sides of the hall (e.g. service → hall
-      // → service). Do not collapse a loop past the room we just entered.
-      const floor=hall(previous)?trail.length:trail.findLastIndex(hall);
+      // Visits from different rooms can use the same service.
+      const floor=key==='directory'?0:room(previous)?trail.length:trail.findLastIndex(room);
       const earlier=trail.findLastIndex((v,i)=>i>=floor&&v.key===key);
       if(earlier!==-1){
         restore=trail[earlier].position;
         trail.length=earlier;
       }else if(mode!=='replace'){
         trail.push(previous);
-        if(trail.length>24)trail.splice(hall(trail[0])?1:0,1);
+        if(trail.length>24)trail.splice(room(trail[0])?1:0,1);
       }
     }else if(mode!=='reset')restore=previous.position;
   }else if(!restoring&&d.open&&!changing&&mode!=='reset'){
@@ -168,7 +170,7 @@ export function installMenus(){
   // starting an expedition still closes the dialog and leaves the hall.
   document.addEventListener('submit',event=>{
     const form=event.target;
-    if(form.method!=='dialog'||hallIndex()<0||form.closest('dialog')!==current?.d)return;
+    if(form.method!=='dialog'||roomIndex()<0||form.closest('dialog')!==current?.d)return;
     event.preventDefault();
     dismissMenu(current.d);
   });

@@ -1,10 +1,10 @@
-import {exactEffects} from './industry-choices.js?v=47';
-import {guideText} from './region-guide.js?v=47';
+import {exactEffects} from './industry-choices.js?v=48';
+import {guideText} from './region-guide.js?v=48';
 import {kitBrief,majorLoads} from './field-ui.js?v=47';
 import {fieldBrief,fieldReceipt,loadId} from './field-orders.js?v=47';
 import {regionalKit} from './connection-gear.js?v=47';
 import {rescueKit} from './connection-posts.js?v=46';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=47';
 import {rights} from './connection-summit.js?v=38';
 import {paintStation} from './design/station-art.js';
@@ -162,18 +162,17 @@ export function routeStrip(s,current,view,rewind){
     b.onclick=()=>cmd==='undo'?rewind():confirmOrder(current,{id:cmd,label:title,confirm:'Return to the start of this outing with the same cargo and gear. Earlier reports stay signed. No additional cost.'},()=>rewind(true));
   }
 }
-export function routeJournal(root,s,go){
+export function routeJournal(root,s){
   if(!s.age.results.lineBell)return;
-  const card=add(root,'section','routeJournal');
+  const card=add(root,'details','routeJournal journalPast');
   const f=history(s);
-  add(card,'h3','','Age III · Connection');
   const total=connectionIds.filter(k=>s.age.results[k]).length;
-  add(card,'p','',total+' of 21 outings · '+(f.dedication?rights[f.dedication][0]:s.age.results.exchange?'The postbag is open.':'Sign the exchange to open the postbag.'));
+  add(card,'summary','','Age III · Connection · '+total+'/'+connectionIds.length);
+  add(card,'p','',(f.dedication?rights[f.dedication][0]:s.age.results.exchange?'The postbag is open.':'Sign the exchange to open the postbag.'));
   for(const [i,[name,goal]] of regions.entries()){
     const list=connectionIds.filter(k=>tripInfo(k).project===i&&s.age.results[k]);
     if(!list.length)continue;
     const group=add(card,'details');
-    group.open=i===4||list.at(-1)===connectionIds[total-1];
     add(group,'summary','',name+' · '+list.length+'/'+regions[i][2]);
     for(const k of list){
       add(group,'b','',tripInfo(k).title);
@@ -186,7 +185,5 @@ export function routeJournal(root,s,go){
     const routes=add(card,'button','reconsider','Regional routes · '+guideText(s));
     routes.onclick=()=>$('chapters').dispatchEvent(new CustomEvent('region'));
   }
-  const b=add(card,'button','solid',f.dedication?'Revisit High Station':'View route in Chapters');
-  b.onclick=go;
   root.firstElementChild.after(card);
 }

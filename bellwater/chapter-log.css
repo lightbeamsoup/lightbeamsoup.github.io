@@ -2,8 +2,8 @@
 #pages #chapterNext {background:#1c5549;color:#fff9e9;border-color:#154037;padding:12px}
 #pages #chapterNext span {color:#ffefc5}
 #pages #chapterNext:hover {background:#266557}
-#pages .chapterFilters {display:flex;gap:4px;background:#e8ddbf;margin:10px 0;padding:3px;border-radius:10px}
-#pages .chapterFilters button {flex:1;font:650 14px/1.25 system-ui,sans-serif;color:#184b40;min-height:40px;padding:4px;border-radius:8px}
+#pages .chapterFilters {display:flex;flex-wrap:wrap;gap:4px;background:#e8ddbf;margin:10px 0;padding:3px;border-radius:10px}
+#pages .chapterFilters button {flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:64px;font:650 14px/1.25 system-ui,sans-serif;color:#184b40;min-height:40px;padding:4px;border-radius:8px}
 #pages .chapterFilters [aria-pressed=true] {background:#1c5549;color:#fff9e9}
 #pages .chapterHeading,
 #pages .sheetRow:has(.chapterStatus) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
@@ -26,9 +26,31 @@
 #pages .archiveGroup,#journal .journalPast {border:1px solid #cebe99;background:#fffaf0;border-radius:9px;padding:0 10px;margin-block:9px}
 #pages .archiveGroup>summary,#journal .journalPast>summary {padding:13px 0;cursor:pointer;color:#184f45;font:650 15px/1.3 system-ui}
 #pages .archiveGroup[open],#journal .journalPast[open] {padding-bottom:8px}
-#pages .archiveGroup .sheetRow span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#pages .archiveGroup .sheetRow {grid-template-columns:minmax(0,1fr) minmax(25%,auto)}
-#pages .archiveGroup .chapterStatus {color:#6c451b}
-@media (max-width:460px){
-  #pages .archiveGroup .sheetRow {grid-template-columns:1fr}
+#pages .chapterFilters[hidden] {display:none}
+#pages .chapterFilters small {display:block;font-weight:500;margin-top:2px}
+#pages .chapterMilestones>summary>b {float:right;margin-left:6px}
+#pages .chapterMilestones>summary>small {display:block;font-weight:500;margin-top:4px;color:#5b4e33}
+#pages .chapterMilestones>summary>span {display:flex;gap:4px;clear:both;margin-top:9px}
+#pages .chapterMilestones i {height:5px;flex:1;border-radius:3px;background:#e8ddbf}
+#pages .chapterMilestones i.current {background:#bf7938}
+#pages .chapterMilestones i.complete {background:#267562}
+#pages .chapterMilestones .intro {margin:0 0 6px}
+#pages .savedOuting {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
+  border-top:1px solid #dfd1ae;gap:4px;color:#193f3a
+}
+#pages .savedOuting summary {
+  font:500 14px/1.4 system-ui,sans-serif;min-height:46px;padding:12px 0;
+  overflow-wrap:anywhere
+}
+#pages .savedOuting summary small {display:block;font-size:12px;color:#704919;padding-left:14px}
+#pages .savedOuting button {
+  font:650 13px/1.3 system-ui,sans-serif;min-height:42px;margin:3px 0;padding:7px 11px;
+  color:#145341;background:#e4eedb;border:1px solid #b6c5a9;border-radius:8px
+}
+#pages .savedOuting button:hover {background:#cee5cc}
+#pages .savedOuting p {margin:0 0 12px;white-space:pre-line;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:460px){
+  #pages .archiveGroup>summary {font-size:14px}
+  #pages .savedOuting button {padding-inline:7px}
 }

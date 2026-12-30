@@ -6,7 +6,7 @@ import {charter,agreements} from './reedbank.js?v=38';
 import {priorities,setPriority,trade} from './settlement.js?v=38';
 import {hour,resourceLedger} from './resource-ledger.js?v=47';
 import {signed} from './resource-ledger-ui.js?v=47';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 import {beforeLeaving} from './optional-paths.js?v=46';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};

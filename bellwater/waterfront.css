@@ -50,16 +50,16 @@ body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
 #journalNav button {flex:1;border-radius:8px;font-size:14px;min-height:40px;padding:5px;font-weight:700}
 #journalNav [aria-pressed=true] {color:#fff6df;background:#19574a}
 #journalTools,#quayList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#journal #journalTools button,#quayList button,#journalRates,#openActivities,#openStats,#journalInvite,#journalFestival {
+#journal #journalTools button,#quayList button,#openStats,#journalFestival {
   text-align:left;display:flex;flex-flow:column;align-items:stretch;justify-content:center;
   line-height:1.3;background:#fffaf0;border:1px solid #bca880;border-radius:9px;
   color:#174d42;font-size:15px;padding:10px 12px;min-height:44px;gap:4px;margin:0;
   font-weight:650;width:100%;overflow-wrap:anywhere
 }
 #journalTools small {font-weight:450;color:#4c5140;font-size:13px}
-#journal #journalInvite,#journal #journalFestival {margin:9px 0;background:#f7dfa4;color:#65421c}
+#journal #journalFestival {margin:9px 0;background:#f7dfa4;color:#65421c}
 #journal #journalFestival:disabled {opacity:1;background:#f3ead4}
-#journal #journalRates,#journal #openActivities,#journal #openStats {margin-top:9px;color:#fef5db;background:#20574c}
+#journal #openStats {margin-top:9px;color:#fef5db;background:#20574c}
 #journal #storeOrders {width:100%;margin:0}
 #quayList small {font-weight:500;font-size:13px}
 #journal #quayList [data-story=new] {color:#154d44;background:#d8ede4;border-color:#6a9e8a}

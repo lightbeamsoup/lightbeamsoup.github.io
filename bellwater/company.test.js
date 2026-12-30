@@ -402,7 +402,7 @@ test('Reserve cards show a real teaching opportunity, the most recent lesson and
   assert.match(card,/Reserve · Available/);
   assert.match(card,/Next opportunity · Survey with Mara/);
   assert.match(card,/volunteer at the chapter desk/);
-  assert.match(visit('company'),/Automatic mentoring · 3 places/);
+  assert.match(visit('co-list'),/Automatic mentoring · 3 places/);
   assert.match(visit('co-list'),/Nobody needs all six/);
   s.board.day.offers=['survey','rescue','repair'];
   assert.ok(dispatch(s,'survey','mara',false,now));
@@ -456,5 +456,45 @@ test('The hall explains only the ages reached and reads the town’s actual less
   const text=hall('company');
   assert.match(text,/Founder levels stop at 8/);
   assert.match(text,/Brace before loading.*Ren leads. Jo keeps the relief key/);
-  assert.match(text,/Replay archive/);
+  assert.doesNotMatch(text,/Replay archive/);
+});
+
+test('Crews opens with seats and orders, keeping only unfinished or paused crossings in view',()=>{
+  const s=town(true),visit=visitGuild(s);
+  seat(s,river,'tess','mara');
+  s.company.doctrines={crewRiver:'protective'};
+  s.age.results.exchange={};
+  s.age.files={};
+  const crew=visit('company');
+  assert.ok(crew.indexOf('co-crew-crewRiver')<crew.indexOf('Standing orders'));
+  assert.match(crew,/Captain · Tess · Protective/);
+  assert.match(crew,/co-crew-crewRail/);
+  assert.match(crew,/crossings Guild crossings · 0\/8/);
+  assert.match(crew,/<details[^>]*><summary>Fieldwork by job/);
+  assert.doesNotMatch(crew,/Replay archive|Regional routes|Visit the Guildhall/);
+  for(const key of ['jobMara','jobTess','jobOrin','jobPip'])s.age.results[key]={};
+  assert.doesNotMatch(visit('company'),/Guild crossings/);
+  s.age.files.jobTess={orders:[]};
+  assert.match(visit('company'),/Guild crossings · 8\/8 Age I · Resume/);
+});
+
+test('Registry separates applicants and members, restoring the selected list after reading a record',()=>{
+  const s=town(true),row=(...args)=>args.join(' ');
+  const ui=companyPages({btn:row,cols:row,heading:row,tag:row,para:row,small:row,done:row,esc:String});
+  const open=id=>ui.views[ui.select(s,id)](s);
+  const home=open('co-list');
+  assert.match(home,/co-role-door At the door/);
+  assert.doesNotMatch(home,/co-person-rue/);
+  assert.match(open('co-role-door'),/co-person-rue/);
+  const restore=ui.snapshot();
+  assert.match(open('co-person-rue'),/co-hire-rue/);
+  open('co-list');
+  restore();
+  assert.match(ui.views.companyList(s),/co-person-rue/);
+  assert.match(open('co-hire-rue'),/Reserve · Available/);
+  assert.doesNotMatch(open('co-role-door'),/co-person-rue/);
+  assert.match(open('co-role-hands'),/co-person-rue/);
+  for(const id of applicants(s))hire(s,id);
+  assert.doesNotMatch(open('co-role-door'),/At the door/);
+  assert.match(open('co-list'),/co-person-mara/);
 });

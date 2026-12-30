@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
 import {prepareBoard} from './board.js';
 import {readCompany} from './company.js';
+import {readAllStories,readStories} from './service-stories.js';
 import {projects as sites} from './projects.js';
 import {projects as railway,beneficiary} from './industry.js';
 import {bellStatus} from './bell-status.js';
@@ -268,4 +269,26 @@ test('Reading and enlarging an older page preserves Back and leaves report invit
   assert.equal(ui.key(),'hallbook');
   assert.equal(ui.views.hallbook(s),art);
   assert.equal(JSON.stringify(s),before);
+});
+
+test('The room itself opens guild activities. History stays behind the album, and a pinned story cannot conceal new mail',()=>{
+  const s=town(3);
+  s.board.service.stories=readStories({local:'basket',book:{
+    basket:['rue','timber',0,1],knocks:['tess','repair',1,0],wick:['mara','survey',0,0]
+  }});
+  const page=hallPages({esc:String,btn:(id,name,detail)=>'<button data-do="'+id+'">'+name+' '+detail+'</button>',tag:String,small:String});
+  const before=JSON.stringify(s),html=page.views.hall(s);
+  assert.equal(JSON.stringify(s),before);
+  const live=html.split('<details>')[0];
+  for(const id of ['company','co-list','service','view-guild','view-training','wisp','gear','atlas','family','traditions','rounds','weekly']){
+    assert.equal(live.split('data-do="'+id+'"').length,2,id);
+  }
+  assert.match(live,/hallSigns.*data-do="view-guild".*Guild jobs/);
+  assert.match(live,/locals">Around Bellwater · 1 new/);
+  assert.match(live,/exchanges">Neighbor exchanges · 1 new/);
+  assert.doesNotMatch(live,/data-do="(?:archive|hallbook|region|chapters|retrospect)"/);
+  assert.match(html,/<details><summary>Objects in the room.*data-do="hallbook"/);
+  readAllStories(s,'local');
+  readAllStories(s,'neighbor');
+  assert.doesNotMatch(page.views.hall(s),/data-do="(?:locals|exchanges)"/);
 });

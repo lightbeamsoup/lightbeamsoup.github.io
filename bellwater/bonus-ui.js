@@ -1,5 +1,5 @@
 import {bonusPreview} from './bonus-preview.js?v=47';
-import {showMenu} from './menus.js?v=43';
+import {showMenu} from './menus.js?v=48';
 
 const format=(pair,unit='%')=>pair.map(v=>v+unit).join(' → ');
 function add(root,tag,cls,text){

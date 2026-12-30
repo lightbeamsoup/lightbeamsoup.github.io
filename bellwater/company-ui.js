@@ -6,7 +6,6 @@ import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,
 import {patternName,selectedMethod} from './fabrication.js?v=47';
 import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=47';
 import {roster,thresholds} from './guild.js?v=46';
-import {hallLine} from './service-ui.js?v=47';
 import {occupation} from './service.js?v=47';
 import {work,leaders} from './board.js?v=47';
 import {paintCompany} from './company-art.js';
@@ -20,7 +19,7 @@ import {skillEffect} from './upgrades.js?v=47';
 const practice=(s,h)=>recorded(s.company.fields[h]);
 export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=()=>false}){
   let team='crewRiver',who='mara',pair='steel',role='',page=0,feedback='',drill=null;
-  const back=()=>btn('company','Guild register & crews','','plain');
+  const back=()=>btn('company','Crews & captain orders','','plain');
   const picture=ids=>'<canvas data-company="'+esc(ids.join(','))+'" width="240" height="84" role="img" aria-label="'+
     esc(ids.map(person).join(', ')+' at the guildhall')+'"></canvas>';
   const join=ids=>ids.map(person).join(' · ');
@@ -54,21 +53,19 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   function coaching(s){
     const size=currentAge(s),lessons=lastClass(s);
     return '<div class="coRank"><b>Automatic mentoring · '+size+(size===1?' place':' places')+'</b>'+
-      small('New recruits arrive ready. Finish guild work to share practice with recruits at home, including reserves.')+
-      small('A crew gets +2 search points per distinct job, up to +12. Nobody needs all six.')+
-      (lessons.length?small('Last class · '+lessonNames(lessons)):'')+
+      small(lessons.length?'Last class · '+lessonNames(lessons):'Recruits can work straight away and learn at home, even in reserve.')+
       '<details><summary>How lessons work</summary>'+
+      small('A crew gets +2 search points per distinct job, up to +12. Nobody needs all six.')+
       small('An available member must already know the skill. Finish a Wisp job or a successful Atlas trip with a member or crew, or complete a standing order. Each can teach the same job to '+(size===1?'one recruit.':'up to '+size+' recruits.'))+
       small(size===1?'The first train adds a second place and lessons in other skills.':
         'If the class has space, '+(size===2?'one recruit can':'up to two recruits can')+' learn another job the guild knows.')+
       small('The least experienced get first choice. A lesson grants practice only. Pair techniques and Fen’s trial still require working together.')+
       small('A new chapter can also bring one lesson through Guild service. Choose Apprenticeship to favor teaching. Waiting adds no practice or supplies.')+'</details></div>';
   }
-  const list=(s,h)=>{
-    const hero=roster(s)[h];
-    const rank=hero?'Level '+hero.level+' · '+hero.xp+' XP':tricks[skillFor(s,h)];
+  const registryCard=(s,h,hero)=>{
+    const rank=hero?'Level '+hero.level:tricks[skillFor(s,h)];
     return member(h,(s.company.pins.includes(h)?'★ ':'')+person(h)+' · '+post(s,h),
-      [duty(s,h)+' · '+rank+' · '+jobsText[people[h].kind]+' role · '+practice(s,h).length+'/6 practiced',occupation(s,h)]);
+      [duty(s,h),jobsText[people[h].kind]+' · '+rank+' · '+practice(s,h).length+'/6 practiced']);
   };
   const grid=(value,leader='')=>'<div class="coOdds">'+jobs.map(k=>
     '<button data-do="up-inspect-'+k+(leader?'-'+leader:'')+'">'+
@@ -93,11 +90,10 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   function hallPractice(s,members){
     const records=members.map(h=>[h,practice(s,h)]);
     const practiced=k=>records.filter(([,fields])=>fields.includes(k)).map(([id])=>id);
-    return tag('Fieldwork · Members with practice')+
+    return '<details class="coPractice"><summary>Fieldwork by job · Practice &amp; stats</summary>'+
       grid(k=>practiced(k).length+'/'+members.length)+
       small('Crews gain 2 search points for each kind of work their members have practiced. Count each kind once.')+
-      '<details class="coPractice"><summary>See members by job or plan a trip</summary>'+
-      small(trainingRule)+
+      upgrades()+tag('Plan a trip')+small(trainingRule)+
       jobs.map(k=>{
         const have=practiced(k),need=members.filter(h=>!have.includes(h));
         return btn('ask-'+k,jobsText[k]+' · '+work[k][0],
@@ -119,57 +115,66 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     return key==='apprentice'?btn('ask-repair-'+id,'Mend a crossing',crewName(id)+' · '+trainingMode(s,'repair').label,'prime'):
       btn('wisp-'+id,'Take a trail together','Travel with '+crewName(id)+'.');
   }
+  function crewCard(s,id){
+    const group=seats(s,id),captain=captainFor(s,id);
+    const label=crewName(id)+' · '+group.length+'/4';
+    if(!group.length)return btn('co-crew-'+id,label,'Choose a captain and a partner.','prime');
+    const order=captain.ready?doctrines[captain.doctrine].name:'Needs a partner';
+    return member(captain.leader,label,[
+      'Captain · '+captain.name+' · '+order+(busy(s,id)?' · On duty':''),
+      ...(group.length>1?[join(group.slice(1))]:[])
+    ],'co-crew-'+id);
+  }
   function company(s){
     const members=register(s),all=crewIds(s),offers=applicants(s);
     const ready=Object.keys(pairs).find(key=>{
       const p=pairState(s,key);return p.ready&&!p.choice;
     });
-    const face=s.company.pins.filter(h=>joined(s,h));
     const first=founders.find(h=>joined(s,h)&&career(s,h).ready&&!career(s,h).branch);
-    const crew=all.find(id=>activeTeam(s,id));
-    const line=face.length?face:crew?seats(s,crew):members.slice(0,4);
-    const summary=crew?'Use the same crew on Wisp trails, in the atlas or on guild orders. Founders can also go alone.':
-      'Seat two to four people. Partners who finish two different jobs together can learn a technique.';
-    const era=currentAge(s),banks=crossingStatus(s);
-    const archive=btn('archive','Replay archive','Completed outings by age · Guild crossings '+banks.done+'/'+banks.total,'plain');
-    return cols(heading(ageNames[era]+' · '+(s.car?'Reclamation Guild':'Founding crew')+' · '+members.length+' members','Guild register & crews')+
-      picture(line)+small((face.length?'Pinned · ':'')+join(line))+
-      btn('hall','Visit the Guildhall','Meet the guild · Traditions and Age I memories')+
-      btn('view-guild','Guild activities','Find new jobs, saved outings and training by age.','glow')+
-      (s.age.results.cPostbag?btn('region','Regional routes','Councils, the brass threshold, the school and the ridge.'):
-        era===2?btn('chapters','Industry assignments','Review the railway projects and bell dedications.'):'')+
-      (era===1||banks.active?btn('crossings','Guild crossings · '+banks.done+'/'+banks.total,'Age I · See both banks or choose a watch.'):'')+
-      growth(s,era)+archive+upgrades()+
-      (first?member(first,person(first)+' · Choose a craft',career(s,first).line,'co-person-'+first,'glow'):'')+
-      (ready?btn('co-bond-'+ready,pairs[ready].name,'A pair has a new technique to choose.','glow'):'')+
-      (face.length?face.map(h=>list(s,h)).join(''):'')+hallPractice(s,members),
-      (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
-      btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
-      btn('service','Guild service',hallLine(s),'glow')+
-      (s.company.enlisted.length?coaching(s):'')+
-      tag('Crews & captain orders')+small(summary)+all.map(id=>crewButton(s,id)).join('')+
-      btn('view-training','Training activities','Find an outing that advances practice, shared memories and requests.','glow')+
+    const era=currentAge(s),banks=crossingStatus(s),specialty=training(s);
+    const summary=all.some(id=>activeTeam(s,id))?'Choose a crew to change seats, captain orders or practice.':
+      'Seat two to four people for Wisp trips, Atlas searches or standing orders. The first seat leads.';
+    const lesson=s.company.pupil?.stage;
+    return cols(heading(ageNames[era]+' · '+members.length+' members','Crews & captain orders')+
+      small(summary)+all.map(id=>crewCard(s,id)).join('')+
+      btn('co-list','Members & recruitment',offers.length?offers.length+' at the door · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
       btn('routes','Standing orders',s.board?.routine?crewName(s.board.routine.hero)+' · '+jobsText[s.board.routine.kind]:'Let a saved crew cover a familiar route.')+
-      btn('co-bonds','Shared memories','Two different jobs together unlock a choice.')+
-      btn('co-teach','The teaching bench',s.company.pupil?.stage==='signed'?'Fen signs the repair reports.':s.car?'Teach Fen to diagnose a relay.':'Opens with the first train.')+
-      (!training(s)?btn('guild','Combat training','Change the founders’ specialties.','plain'):'')+
-      '<div class="coRow">'+btn('wisp','Wisp trails')+btn('atlas','Open atlas')+'</div>');
+      (banks.active?btn('crossings','Guild crossings · '+banks.done+'/'+banks.total,
+        banks.done===banks.total?'Age I · Resume a watch.':'Age I · Unfinished crossings.'):''),
+      tag('Training & partnerships')+
+      (first?member(first,person(first)+' · Choose a craft',career(s,first).line,'co-person-'+first,'glow'):'')+
+      (specialty?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
+      (ready?btn('co-bond-'+ready,'Shared memories · '+pairs[ready].name,'Choose a technique for '+join(pairs[ready].ids)+'.','glow'):
+        btn('co-bonds','Shared memories','Two different jobs together unlock a technique.'))+
+      btn('view-training','Training activities','Find a trip for a member or a crew.')+
+      (s.car&&lesson!=='signed'?btn('co-teach','The teaching bench',lesson?'Continue Fen’s relay lesson.':'Teach Fen to diagnose a relay.'):'')+
+      (!specialty?btn('guild','Combat training','Change the founders’ specialties.','plain'):'')+
+      hallPractice(s,members)+growth(s,era));
   }
   function directoryPage(s){
-    const all=register(s),offers=applicants(s),index=directory(all,role,page);
+    const all=register(s),offers=applicants(s),door=role==='door'&&offers.length>0;
+    const visibleRole=role==='door'?'':role;
+    const index=directory(door?offers:all,visibleRole,page);
     const filters=Object.entries({'':'All',...roles}).map(([id,title])=>{
       const n=directory(all,id).total;
-      return n?btn('co-role-'+id,title+' '+n,'',role===id?'prime':''):'';
+      return n?btn('co-role-'+id,title+' '+n,'',!door&&visibleRole===id?'prime':''):'';
     }).join('');
     const next=Object.keys(people).find(h=>!founders.includes(h)&&!joined(s,h)&&!offers.includes(h));
-    return cols(heading('Guild registry · '+all.length+' members','Members & recruitment')+coaching(s)+
-      '<div class="coRow">'+filters+'</div>'+index.visible.map(h=>list(s,h)).join('')+
-      (index.pages>1?'<div class="coRow">'+btn('co-page-prev','Previous','','',!index.page)+btn('co-page-next','More','','',index.page>=index.pages-1)+'</div>':'')+back(),
-      tag('At the door · '+offers.length)+
-      (offers.length?offers.map(h=>member(h,person(h)+' · '+bio(s,h),people[h].line,'co-person-'+h,'glow')).join(''):
-        para('Every current applicant has a place at the hall.'))+
-      (next?small('Next · '+people[next].gate+' to meet '+person(next)+'.'):'')+
-      small('Recruiting is free. Choose who travels and pin up to four people for easy access.'));
+    const options=offers.length?btn('co-role-door','At the door · '+offers.length,'',door?'prime':'glow'):'';
+    const heroes=door?{}:roster(s);
+    const cards=index.visible.map(h=>door?
+      member(h,person(h)+' · '+bio(s,h),people[h].line):registryCard(s,h,heroes[h])).join('');
+    const pins=s.company.pins.filter(h=>joined(s,h));
+    return '<div class="guildRegistry">'+heading('Guild registry · '+all.length+' members','Members & recruitment')+
+      '<div class="coRow">'+options+filters+'</div>'+
+      (door?small('Choose an applicant to welcome them for free. They can help at home without a crew seat.'):'')+
+      '<div class="hallRoster">'+cards+'</div>'+
+      (index.pages>1?'<div class="coRow">'+btn('co-page-prev','Previous','','',!index.page)+btn('co-page-next','More','','',index.page>=index.pages-1)+'</div>':'')+
+      cols(tag('At the table')+
+        (pins.length?'<div class="coRow">'+pins.map(h=>btn('co-person-'+h,'★ '+person(h))).join('')+'</div>':'')+
+        small('Pin up to four people from their records to find them at the Guildhall.')+
+        ((door||!offers.length)&&next?small('Next · '+people[next].gate+' to meet '+person(next)+'.'):'')+
+        back(),coaching(s))+'</div>';
   }
   function founderProgress(s,h){
     const hero=roster(s)[h],next=thresholds[hero.level],earned=s.board?.xp?.[h]?.length||0;
@@ -454,7 +459,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       }
       case 'seats':team=key;return 'companyCrew';
       case 'list':role='';page=0;return 'companyList';
-      case 'role':role=Object.hasOwn(roles,key)?key:'';page=0;return 'companyList';
+      case 'role':role=key==='door'||Object.hasOwn(roles,key)?key:'';page=0;return 'companyList';
       case 'page':page=Math.max(0,page+(key==='prev'?-1:1));return 'companyList';
       case 'person':who=key;return 'companyPerson';
       case 'pin':pin(s,key);return 'companyPerson';

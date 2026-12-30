@@ -1,8 +1,8 @@
 import {elapse} from './campaign.js?v=47';
 import {currentAge} from './campaign-age.js';
-import {titles} from './chapters.js?v=47';
+import {titles,available} from './chapters.js?v=47';
 import {connected} from './connection.js?v=47';
-import {fieldBrief} from './field-orders.js?v=47';
+import {fieldBrief,loadsFor} from './field-orders.js?v=47';
 import {trailGear} from './trail-orders.js?v=47';
 import {jobs,jobsText} from './company.js?v=47';
 import {supplyReceipt} from './service.js?v=47';
@@ -32,6 +32,32 @@ function forecast(s){
   if(id)return 'Next shift · Make 1 '+label(id)+'. Leaves '+next.flour+' flour, '+next.timber+' timber and '+next.ore+' ore.';
   const targets=order==='both'?Object.keys(products):[order];
   return 'Next shift · Hold. '+targets.map(k=>products[k]+' · '+makeOffer(next,k,true).why).join(' ');
+}
+
+// Show only accessible investments and fresh departures. A paused or
+// signed outing has already settled its cargo and cannot use shelf stock.
+export function workshopUses(s){
+  const uses=[];
+  if(!s.car)return uses;
+  const add=(type,id)=>{
+    const offer=investment(s,type,id);
+    if(!offer||offer.why)return;
+    uses.push({id:'fab-review-'+type+'-'+id,title:offer.title,line:priceText(offer.price)});
+  };
+  for(const id of Object.keys(plans))add('build',id);
+  for(const key of Object.keys(relics)){
+    add('teach',key);
+    add('share',key);
+  }
+  for(const [id,title] of Object.entries(titles)){
+    if(s.age.results[id]||s.age.files[id]||!available(s,id))continue;
+    const costs=loadsFor(s,id).flatMap(load=>{
+      const [raw,goods]=load.choices;
+      return goods&&!goods.disabled?['1 '+label(goods.stock)+' replaces '+raw.cost+' '+raw.stock]:[];
+    });
+    if(costs.length)uses.push({id:'episode-'+id,title:'Pack for '+title,line:costs.join(' · or ')});
+  }
+  return uses;
 }
 
 export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
@@ -92,7 +118,13 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
       return btn('fab-do-make-'+id,'Make 1 '+label(id),why?[priceText(price),why]:[priceText(price),left],why?'locked':'',!!why)+
         (savings.length?small(savings.join('. ')+'.'):'');
     }).join('');
-    return tag('Make now')+rows+
+    const uses=workshopUses(s);
+    const demand='<details class="fabUses"><summary>Use these goods · '+(uses.length?uses.length+' ready':'None ready')+'</summary>'+
+      (uses.length?small('Choose one to preview its cost. These options share the same stock.')+
+        uses.map(o=>btn(o.id,o.title,o.line)).join(''):
+        small('No affordable investments or new loads right now. Keep goods for the next outing. Replays use no stock.'))+
+      btn('fab-tab-supply','Crew supplies',provisionNote(s)||'Off · Optional help with a second request.','plain')+'</details>';
+    return demand+tag('Make now')+rows+
       '<div class="fabOrders">'+tag('Workshop standing order')+
       segments(orders,w.order,'fab-do-order-','Choose automatic production')+
       small(forecast(s))+small('One item per hour after deliveries. Choose Both to favor the emptier shelf. Full shelves pause automatically.'+
@@ -126,7 +158,8 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     const ids=Object.keys(plans).filter(k=>!plans[k].partner||currentAge(s)===3);
     const list=ids.filter(k=>!w.built.includes(k)).map(k=>project(s,'build',k)).join('');
     const built=w.built.map(k=>'<div class="sheetAction checked"><b>✓ '+plans[k].name+'</b>'+small(plans[k].effect)+small(plans[k].story)+'</div>').join('');
-    return (list?tag('Review before building')+list:'')+(built?tag('Here to stay')+built:'');
+    return (list?tag('Review before building')+list:'')+
+      (built?'<details'+(list?'':' open')+'><summary>Built in town · '+w.built.length+'</summary>'+built+'</details>':'');
   }
   // Use the same orders as the expedition, but only after the town has
   // signed a report. A future story or an unfinished trail stays a surprise.
@@ -208,6 +241,8 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     if(!s.car)return small('The first train opens the workshop.');
     const w=readWorks(s.works),rows=projectRows(s);
     const parcels=rows.filter(r=>r.earned&&!w.claimed.includes(r.id)).length;
+    const cap=worksLimits(s);
+    const full=Object.keys(products).every(id=>w[id]>=cap[id]);
     const title='Industry workshop';
     const content=pending?review(s):({make:workshop,build,teach,supply,keeps})[page](s,w,rows);
     const description='Workshop on the quay. '+w.built.map(k=>plans[k].name).concat(rows.filter(r=>r.earned).map(r=>r.name)).join(', ');
@@ -223,7 +258,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
       '<div class="fabLayout"><section class="fabQuay">'+
       '<canvas data-workshop width="384" height="174" role="img" aria-label="'+esc(description)+'"></canvas>'+
       stock(s,w)+(message?'<div class="fieldNote" role="status">'+esc(message)+'</div>':'')+
-      small(notes[page])+(parcels&&page!=='keeps'?btn('fab-tab-keeps','Collect a parcel · '+parcels+' ready','','glow'):'')+
+      small(notes[page])+(parcels&&page!=='keeps'?btn('fab-tab-keeps',full?'Free shelf space to collect · '+parcels+' waiting':'Collect a parcel · '+parcels+' ready','','glow'):'')+
       btn('works','Stores & production','','plain')+'</section><section>'+content+'</section></div></div>';
   }
   function paint(s,body){

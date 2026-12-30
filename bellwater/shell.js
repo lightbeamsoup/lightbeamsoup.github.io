@@ -1,5 +1,5 @@
-import {installMenus} from './menus.js?v=43';
-import {installHelp} from './screen-help.js?v=47';
+import {installMenus} from './menus.js?v=48';
+import {installHelp} from './screen-help.js?v=48';
 installMenus();
 installHelp();
 document.querySelector('.where a[aria-current]')?.addEventListener('click',event=>{

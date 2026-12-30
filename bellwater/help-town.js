@@ -21,11 +21,6 @@ export const townHelp={
     ['Follow the evidence','Check the links for designs and parts. After the first train, a return visit can teach the other route while keeping the original ending.']
   ],
 
-  life:[
-    ['Choose a visit','Family & mentors holds personal conversations. Homes & council brings petitions from the wards. You can leave either for another visit.'],
-    ['Change the town','Open Plan Bellwater to choose building sites, see what households need and meet neighboring towns. Check Stores & automation for hourly production.'],
-    ['Take a walk','Visit Bellwater to see how people live with your decisions. Open Festivals to play an available celebration or revisit a keepsake.']
-  ],
   family:[
     ['Choose a memory','Tap a title to spend time with that family. As Bellwater grows, new conversations appear alongside any you saved for later.'],
     ['Decide at your pace','Preview the choices before keeping one. Most shape the family’s story. When a lesson changes a crew’s abilities, its preview explains how.'],
@@ -49,7 +44,7 @@ export const townHelp={
   festival:[
     ['Walk to the towers','Choose Walk among the lanterns and tap the bell towers on the quay. The lanterns are available at any hour.'],
     ['Listen again','The first answer goes into the Chronicle. Come back as the town changes to hear who joins in.'],
-    ['Find other celebrations','Return to Town life and open Festivals for other editions and keepsakes. This walk stays available for another visit.']
+    ['Find other celebrations','Open Town → Quay → Festivals for other editions and keepsakes. This walk stays available for another visit.']
   ],
 
   borough:[

@@ -2,7 +2,7 @@
 // at the save gate. Keep this catalog independent of the active save.
 const pages={
   overview:[
-    ['Find your next step','Read the main story at the top. An optional job can earn equipment. Expand earlier ages to revisit your decisions and deliveries.'],
+    ['Find your next step','Use Chapters to continue a story. In Records, tap Replay archive to reread first reports or play past outings. Expand the age notes below to review the decisions you kept.'],
     ['Check your kit','Field equipment lists the tools and training you have fitted. Open Gear in town to compare alternatives for your next trip.'],
     ['Follow a lead','Open Stores for hourly income and costs. Waterfront lists places to read, sketch or visit for weekly credit.']
   ],

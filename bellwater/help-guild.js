@@ -2,9 +2,9 @@
 // separate menu keys. The training filter changes how activity cards work.
 export const guildHelp={
   directory:[
-    ['Find a job','Open Chapters for the next story assignment. Activities lists optional work, including saved trips. Replay archive takes you back to finished outings.'],
-    ['Prepare a party','Training finds practice for a member or crew. Gear changes the expedition kit. Visit Field tools to fit one tool for jobs with Wisp and in the Atlas.'],
-    ['Leave work at home','Guild service sets priorities for members at home. Guild standing orders let a crew cover a familiar route. Check Stores & production for each hourly change.']
+    ['Find a service','Pick a district and tap a sign, or use By task for a list. Close returns to the room. Back retraces one step. Visiting for a story? Take a walk opens the same district.'],
+    ['Start by the river','Mill Row has stores, family and the council. Find requests and trade on the Quay. Open the Guildhall for crews and training.'],
+    ['As the town grows','Look for research at the Foundry, departures at the Station and regional work at the Exchange. Completed outings live in Journal → Replay archive.']
   ],
   report:[
     ['Choose a pace','Tap 3, 10 or 25 minutes for a suggestion that fits your visit. You can stop whenever you like. Open the weather line to see the last shift and current stores.'],
@@ -54,12 +54,12 @@ export const guildHelp={
   chronicle:[
     ['Browse your town’s firsts','Choose a section, then a title to see the picture and account. Use Older and Newer to move through long lists. Dates follow your home calendar.'],
     ['Read the details','Open Departure & return when available to see expedition notes. Look under Celebrations for special scenes you earned. Rereading a page leaves the original outcome in place.'],
-    ['See the hall change','Open Guildhall through the ages for pictures shaped by this town’s decisions. Use More → Replay archive to play a finished outing again.']
+    ['See the hall change','Open Guildhall through the ages for pictures shaped by this town’s decisions. Use Journal → Replay archive to play a finished outing again.']
   ],
   hall:[
     ['Find your people','Registry opens members and recruitment. Crews lets you seat partners for trips. Service shows what the guild can do while you’re away.'],
-    ['Explore the room','Tap a sign to open its station or a portrait to see someone’s skills and practice. Pin up to four people from their records to find them quickly.'],
-    ['Look back','Scroll below the room for guild discoveries, the trophy wall and Guildhall through the ages. Open Objects in the room to follow the stories behind the keepsakes.']
+    ['Explore the room','Tap the noticeboard for guild jobs, the table for Wisp or a portrait for skills. Hide signs moves the controls below the room. In Registry, choose At the door to meet applicants.'],
+    ['Look back','Open Objects in the room for the hall album and keepsakes. The trophy wall holds traditions. Find past stories under Service.']
   ],
   hallbook:[
     ['Browse the album','Choose an age to see its room. Tap a title below the picture for another view from that age. Earlier and Later move through the whole album.'],
