@@ -6,14 +6,16 @@ import {lastClass,lessonNames} from './mentoring.js?v=33';
 import {featuredStory} from './service-stories.js?v=34';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=34';
 import {projects} from './projects.js?v=34';
-import {standards} from './equipment.js';
+import {landmarks} from './districts.js?v=36';
+import {projects as works,beneficiary} from './industry.js?v=30';
+import {standards,supplies} from './equipment.js';
 import {hallTradition} from './traditions.js?v=35';
 import {latestRound,openCall} from './rounds.js?v=35';
 import {civicRule,civicWeek} from './civic-week.js?v=35';
 
 export const stations=[
   ['map','Map wall',51,58],['board','Noticeboard',137,58],['bench','Training',247,58],
-  ['honors','Trophies',333,58],['fire','Fireplace',51,148],
+  ['honors','Trophies',338,56],['fire','Fireplace',51,148],
   ['table','Expeditions',192,148],['rack','Gear',333,148]
 ];
 const title=['','The ferry shed','The teaching hall','The chapter hall'];
@@ -56,11 +58,12 @@ function displays(h){
   if(h.signed)add('Fen’s signature','A green seal on the slate records the day Fen signed the repair report alone.','co-teach');
   if(h.office)add('Letters from the valley',h.office+' · A brass dispatch clock hangs above the windows.','chronicle');
   if(h.captain)add('The chapter seal',h.captain+' leads the chapter'+(h.deputy?' with '+h.deputy+' as deputy':'')+'. The seal hangs above the wall map.','company');
-  if(h.built.length)add('Trophies on the shelf',h.built.join(' · '),'weekly');
+  if(h.bells.length)add('Bells in the rafters',h.bells.map(b=>b.house).join(' · '),'pavilion');
+  if(h.built.length)add('Trophies on the shelf',h.built.join(' · '),'traditions');
   if(h.finds.length)add('Cards in the bookcase',h.finds.map(d=>d.title).join(' · '),'discoveries');
   if(h.mapStyle)add('Nia’s map pins',h.mapStyle==='survey'?'Blue pins mark where Nia used the sighting card.':'Red pins mark the points of Nia’s rescue drill.','family');
   if(h.supper)add('Bread by the fire','Nia has left a few rolls from the bread round on the mantel.','family');
-  if(h.dedication)add('High Station',h.dedication==='passage'?'A waiting bench and a blue ticket mark the place held for a passenger.':'A double-sealed crate waits beneath the freight hoist.','chronicle');
+  if(h.dedication)add('High Station',h.dedication==='passage'?'A waiting bench and a blue ticket mark the place held for a passenger.':'A double-sealed crate waits beneath the freight hoist.','pavilion');
   if(h.tradition)add(h.tradition.name,h.tradition.description,'traditions');
   if(h.rule)add(h.rule.title,h.rule.echo,'weekly');
   if(h.latest)add(h.latest.title,h.latest.line,'rounds');
@@ -73,10 +76,15 @@ export function hallView(s,light={}){
   const local=featuredStory(s,'local'),neighbor=featuredStory(s,'neighbor');
   const home=people.filter(id=>!busy(s,id)),pins=c.pins.filter(id=>people.includes(id));
   const teacher=lastClass(s).filter(([p,m])=>people.includes(p)&&people.includes(m));
+  const trophies=landmarks(s);
+  const bells=works.flatMap(({bell},slot)=>{
+    const kind=r[bell]?.choice;
+    return Object.hasOwn(supplies,kind)?[{kind,slot,house:beneficiary(bell,kind)[0]}]:[];
+  });
   const hall={age,name:title[age],period:ageNames[age]+' · '+hours[phase],phase,weather:light.weather,minutes:light.minutes,
     home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
     wheel:s.wheel,ending:s.ending,machine:s.machine,car:s.car,civic:r.yard?.civic,
-    built:projects.flatMap(p=>p.choices.filter(ch=>b.built[p.id]===ch.id).map(ch=>ch.name)),
+    bells,trophies,built:trophies.map(t=>t.name),
     stamp:r.departure?.stamp,signed:c.pupil?.stage==='signed',office:r.exchange?.office,
     captain:r.cSignature?.captain||r.cDesk?.firstCaptain,deputy:r.cSignature?.deputy||r.cDesk?.relief,dedication:r.cStation?.dedication,
     lead:openDiscovery(s),finds:completedFinds(s),rule:civicRule(s),latest:latestRound(s),call:openCall(s),

@@ -2,9 +2,9 @@ import {installMusic} from './music.js?v=33';
 import {mountSound} from './sound-panel.js?v=15';
 import {gate} from './gate.js?v=35';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
-import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=35';
-import {manageSaves} from './save-ui.js?v=35';
-import {planEdit} from './recovery.js?v=35';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=36';
+import {manageSaves} from './save-ui.js?v=36';
+import {planEdit} from './recovery.js?v=36';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -211,7 +211,7 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=35');
+      if(entry==='age')await import('./age.js?v=36');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.

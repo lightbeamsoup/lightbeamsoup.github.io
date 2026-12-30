@@ -14,7 +14,9 @@
 
 ### How to take the full route
 
-Finish **The unaddressed letter**, then use **Report → Regional routes**. Chapters, the quay and the Connection journal also lead there. The four landmarks light up one window per first report. The suggestion favors unfinished departures, then the earliest available story. A card names the missing outing when a route is locked. You can pin a regional activity and see which request or weekly step it also advances.
+Finish **The unaddressed letter**, then use **Report → Regional routes**. Chapters, the Guildhall, the quay and the Connection journal also lead there. The four landmarks light up one window per first report. **Main line** and **Optional routes** each show progress and their own playable action. Each offers to resume work already underway, so a saved side trip cannot hide the next campaign step. The guide names the routes the next report unlocks. Within a locked route it names the missing report and offers the next playable main outing. The two clocks distinguish active Age III time from first outings. You can pin a regional activity and see which request or weekly step it also advances.
+
+**The last watch** · High Station’s night platform shows two groups of six pupils. The school line answers on readback. The deputy wears their own uniform, the coat changes hands, and the luggage and route down reflect the orders already given. The picture reads the outing in progress, including on a resumed departure. It changes no requirements, reports or rewards.
 
 The main line still ends at High Station. Alongside its 21 outings, the region now has **32 more**. The following order mixes short visits with larger expeditions. Time away never advances an outing. Earlier decisions can change a later departure. A crew already on the road keeps the kit, facts and supplies it left with.
 

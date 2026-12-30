@@ -4,9 +4,9 @@ import {visit,settleAtlas} from './atlas.js?v=28';
 import {localSource} from './search-help.js?v=34';
 import {crewPlan,jobsText} from './company.js?v=33';
 import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=35';
-import {staminaPreview} from './upgrades.js?v=35';
+import {staminaPreview} from './upgrades.js?v=36';
 import {townForks} from './town-forks.js?v=34';
-import {guildForks} from './guild-forks.js?v=35';
+import {guildForks} from './guild-forks.js?v=36';
 
 function weekly(s,now){
   const p=activeProject(s.board);

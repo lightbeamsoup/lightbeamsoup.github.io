@@ -1,5 +1,5 @@
-import {nextTrip,tripInfo,branchProgress} from './connection.js?v=35';
-import {titles,available} from './chapters.js?v=35';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=36';
+import {titles,available} from './chapters.js?v=36';
 import {commissions,nextOrder} from './industry.js?v=30';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=33';
 import {locations} from './atlas.js?v=28';

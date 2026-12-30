@@ -1,6 +1,6 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
 import {pinnedGoals} from './goal-pins.js?v=33';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=35';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=36';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=33';
 import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=35';
 import {trainingMode,departureNote} from './training-ui.js?v=35';

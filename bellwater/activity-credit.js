@@ -1,10 +1,10 @@
 import {matchesCall,openCall} from './rounds.js?v=35';
-import {tripInfo,freeRun} from './connection.js?v=35';
+import {tripInfo,freeRun} from './connection.js?v=36';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
 import {deedKind,industryProject,requestMatch} from './board.js?v=35';
-import {available,titles} from './chapters.js?v=35';
-import {campaignStep} from './guidance.js?v=35';
+import {available,titles} from './chapters.js?v=36';
+import {campaignStep} from './guidance.js?v=36';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=30';
 import {locations,visit} from './atlas.js?v=28';

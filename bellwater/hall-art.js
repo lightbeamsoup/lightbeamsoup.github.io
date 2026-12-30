@@ -33,8 +33,43 @@ const skies={
   night:['#141932','#1e304e','#325272','#6b7b8c']
 };
 
+// Also used at larger scale in the trophy wall's key.
+function trophy({box:r,disc,line},{project,bonus},x,y){
+  const color={timber:'#9cd873',flour:'#ffcb50',rescue:'#ff7660',survey:'#85dbff',ore:'#cfafff',repair:'#5af5c4'}[bonus];
+  r(x-7,y-6,15,13,edge);r(x-6,y+5,13,2,gold);r(x-4,y+5,9,1,color);
+  switch(project){
+    case 'road':
+      r(x-1,y-4,2,9,gold);r(x-3,y-4,7,5,color);r(x-4,y-5,9,1,paper);r(x,y-3,1,2,lit);break;
+    case 'garden':
+      r(x,y-4,1,9,gold);r(x-4,y-2,4,3,color);r(x+1,y-4,4,3,color);r(x-4,y+2,9,2,color);break;
+    case 'watch':
+      disc(x,y,5,color);disc(x,y,2,edge);r(x-1,y-5,2,3,lit);r(x-1,y+3,2,2,lit);break;
+    case 'wire':
+      for(const i of [-4,4])r(x+i,y-4,2,9,gold);
+      line(x-5,y-4,x,y-1,color,2);line(x,y-1,x+5,y-4,color,2);break;
+    case 'launch':
+      r(x-5,y+1,11,2,color);r(x-4,y+3,9,1,color);r(x-3,y-2,6,3,lit);r(x,y-5,2,3,gold);break;
+    case 'kite':
+      for(let j=-3;j<=3;j++)r(x-3+Math.abs(j),y-2+j,7-2*Math.abs(j),1,color);
+      line(x,y+1,x+3,y+4,paper);break;
+    case 'beacon':
+      r(x-2,y-4,5,9,gold);r(x-4,y-4,9,4,color);r(x-1,y-3,3,2,lit);r(x-3,y+2,7,2,paper);break;
+    case 'commons':
+      r(x-5,y-2,11,7,gold);r(x-3,y-1,7,4,edge);r(x-6,y-4,13,4,color);
+      for(let i=-4;i<=4;i+=4)r(x+i,y-4,2,4,lit);
+      break;
+    case 'archive':
+      r(x-5,y-3,11,8,color);r(x-4,y-4,9,7,paper);r(x,y-4,1,9,oak);r(x+2,y-4,2,5,color);break;
+  }
+}
+
+export function paintTrophy(canvas,site){
+  trophy(brushes(canvas),site,7,6);
+}
+
 export function paintHall(canvas,h,t=0){
-  const {c,box:r,line,disc,glow,cog}=brushes(canvas);
+  const brush=brushes(canvas);
+  const {c,box:r,line,disc,glow,cog}=brush;
   const {age,phase,weather}=h;
   const dark=phase==='night',sunset=phase==='dusk'||phase==='dawn';
   const oval=(x,y,w,height,z)=>disc(x,y,w,z,height);
@@ -168,6 +203,19 @@ export function paintHall(canvas,h,t=0){
     for(const x of [112,272]){
       line(x,14,x,39,ink,2);light(x,38,h.rule?.mode==='passage');
     }
+    // In dedication order, in the four bays of the railway window.
+    for(const {slot,kind} of h.bells||[]){
+      const x=[126,166,218,260][slot],y=26;
+      const ribbon={parts:'#ffba54',scouts:'#84ddfa',guards:'#91ffd1'}[kind];
+      r(x-1,17,3,10,ink);r(x,18,1,8,gold);
+      r(x-5,y-7,11,3,edge);r(x-4,y-7,9,2,ribbon);
+      disc(x,y+5,2,ink);disc(x,y+5,1,gold);
+      disc(x,y,6,edge);disc(x,y,5,pine);r(x-4,y-2,7,6,gold);r(x-3,y-2,2,4,lit);
+      r(x-7,y+2,15,4,ink);r(x-6,y+3,13,2,gold);r(x-4,y+3,6,1,lit);
+      if(kind==='parts')r(x-2,y-1,5,3,wood);
+      if(kind==='scouts'){line(x-2,y+1,x,y-2,navy);line(x,y-2,x+2,y+1,navy)}
+      if(kind==='guards'){r(x-2,y-2,5,3,teal);r(x-1,y,3,2,teal)}
+    }
     if(dark)r(0,0,384,180,'#0c15304d');
   }
   function person({id,x,y,pinned}){
@@ -296,12 +344,12 @@ export function paintHall(canvas,h,t=0){
         r(x,y-v+2,4,1,gold);
       }
     }
-    for(let i=0;i<h.built.length;i++){
-      const x=316+i%3*15,y=46+Math.floor(i/3)*19;
-      r(x,y+3,12,4,edge);r(x+5,y,2,4,lit);disc(x+6,y-3,5,gold);r(x+5,y-6,2,3,paper);
+    // A shelf per age. The miniature identifies the site, its enamel the job.
+    for(const site of h.trophies||[]){
+      trophy(brush,site,322+site.slot%3*17,46+Math.floor(site.slot/3)*19);
     }
     for(let j=0;j<h.finds.length;j++){
-      const x=321+7*j;r(x,81,6,9,paper);r(x+2,84,3,2,teal);
+      const x=321+7*j;r(x,92,6,6,paper);r(x+2,93,3,2,teal);
     }
     beam(303,128,71,8);
     if(h.machine==='saw'){

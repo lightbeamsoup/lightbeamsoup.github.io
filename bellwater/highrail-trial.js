@@ -1,5 +1,5 @@
 import {equipment,button as b,next,spot,index,range} from './highrail-core.js';
-export {trialPaint as paint} from './highrail-drive.js?v=27';
+export {trialPaint as paint} from './highrail-drive.js?v=36';
 
 export const titles=['Passenger run','Freight run','Joint service'];
 const jobs=[

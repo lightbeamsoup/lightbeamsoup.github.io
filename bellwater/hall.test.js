@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
 import {prepareBoard} from './board.js';
 import {readCompany} from './company.js';
+import {projects as sites} from './projects.js';
+import {projects as railway,beneficiary} from './industry.js';
+import {bellStatus} from './bell-status.js';
 import {hallView} from './hall.js';
 import {hallPages} from './hall-ui.js';
 import {paintHall,paintFoundingHall} from './hall-art.js';
@@ -107,4 +110,44 @@ test('A saved dedication, renewal, chapter handover and invited guest all appear
   assert.ok(h.seats.some(seat=>seat.id==='jo'));
   for(const to of ['weekly','traditions','family','company','rounds','retrospect'])assert.ok(h.mementos.some(item=>item.to===to));
   assert.equal(JSON.stringify(s),before);
+});
+
+test('Each dedication has its own shelf miniature or hanging bell without changing the founding hall',()=>{
+  const s=town(3),r=s.age.results,original=scene(s,paintFoundingHall);
+  const pictures=new Set();
+  for(const [i,p] of sites.entries()){
+    for(const c of p.choices){
+      s.board.built={[p.id]:c.id};
+      const h=hallView(s);
+      assert.deepEqual(h.built,[c.name]);
+      assert.equal(h.trophies[0].slot,i);
+      assert.equal(h.trophies[0].place,i>=6?'exchange':['wire','kite'].includes(p.id)?'station':'quay');
+      pictures.add(scene(h));
+    }
+  }
+  assert.equal(pictures.size,27);
+  for(const [i,{bell}] of railway.entries()){
+    for(const choice of ['parts','scouts','guards']){
+      r[bell]={choice};
+      const h=hallView(s);
+      assert.equal(h.bells[i].house,beneficiary(bell,choice)[0]);
+      assert.ok(h.mementos.some(m=>m.to==='pavilion'&&m.line.includes(h.bells[i].house)));
+      pictures.add(scene(h));
+    }
+  }
+  assert.equal(pictures.size,39);
+  assert.deepEqual(bellStatus(s),{pledges:5,total:5,ready:false});
+  assert.ok(scene(s,paintFoundingHall)===original);
+});
+
+test('The hall puts register, dedication and in-progress work above the artwork',()=>{
+  const s=town(2);
+  const page=hallPages({esc:String,btn:()=>'',tag:String,small:String});
+  assert.deepEqual(bellStatus(s),{pledges:0,total:4,ready:true});
+  s.board.run={kind:'survey',hero:'mara'};
+  s.board.away={kind:'repair',hero:'tess'};
+  const top=page.views.hall(s).split('data-hall')[0];
+  for(const target of ['company','pavilion','resume','return'])
+    assert.ok(top.includes('data-do="'+target+'"'),target);
+  assert.match(top,/Ring a bell · 0\/4/);
 });

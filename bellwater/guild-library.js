@@ -1,8 +1,8 @@
 // Age is the origin of a story or tool. Recurring work belongs to the
 // whole town. Completed outings are derived from first reports, never copied.
-import {available,titles} from './chapters.js?v=35';
+import {available,titles} from './chapters.js?v=36';
 import {route,projects} from './industry.js?v=30';
-import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=35';
+import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=36';
 import {jobs} from './assignments.js?v=32';
 import {relics,blueprint} from './equipment.js';
 import {routes} from './atlas.js?v=28';

@@ -1,5 +1,5 @@
 import {festivalLabel} from './festivals.js?v=34';
-import {regionalGuide} from './activities.js?v=35';
+import {regionalGuide} from './activities.js?v=36';
 import {readShipping} from './council.js?v=34';
 import {heatChange} from './search-help.js?v=34';
 import {latestStory} from './service-stories.js?v=34';
@@ -31,7 +31,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       btn('works','Stores & automation',rateSummary(s))+
       btn('council','Homes & council',council?.name||neighbors(s).length+' voices on the waterfront')+
       btn('neighbors','Neighbors & trade',port?.title||(s.landing?'Read the latest news':'Reopen the landing to receive offers.'))+
-      btn('walk','Visit Bellwater','','plain'));
+      btn('districts','Visit Bellwater','','plain'));
   }
   function school(s){
     const group=regionalGuide(s,2);

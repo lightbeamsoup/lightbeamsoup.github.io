@@ -2,23 +2,23 @@ import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=33';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=35';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=36';
 import {roster,thresholds} from './guild.js?v=32';
 import {hallLine} from './service-ui.js?v=35';
 import {occupation} from './service.js?v=35';
 import {work,leaders} from './board.js?v=35';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=35';
+import {trainingTrips,canPlan} from './training-trips.js?v=36';
 import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=35';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=33';
 
-import {skillEffect} from './upgrades.js?v=35';
+import {skillEffect} from './upgrades.js?v=36';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
 export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=()=>false}){
   let team='crewRiver',who='mara',pair='steel',role='',page=0,feedback='',drill=null;
-  const back=()=>btn('company','Back to the guildhall','','plain');
+  const back=()=>btn('company','Guild register & crews','','plain');
   const picture=ids=>'<canvas data-company="'+esc(ids.join(','))+'" width="240" height="84" role="img" aria-label="'+
     esc(ids.map(person).join(', ')+' at the guildhall')+'"></canvas>';
   const join=ids=>ids.map(person).join(' · ');
@@ -130,8 +130,9 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       'Seat two to four people. Partners who finish two different jobs together can learn a technique.';
     const era=currentAge(s),banks=crossingStatus(s);
     const archive=btn('archive','Replay archive','Completed outings by age · Guild crossings '+banks.done+'/'+banks.total,'plain');
-    return cols(heading(ageNames[era]+' · '+(s.car?'Guildhall':'Founding crew')+' · '+members.length+' members','Reclamation Guild')+
+    return cols(heading(ageNames[era]+' · '+(s.car?'Reclamation Guild':'Founding crew')+' · '+members.length+' members','Guild register & crews')+
       picture(line)+small((face.length?'Pinned · ':'')+join(line))+
+      btn('hall','Visit the Guildhall','Meet the guild · Traditions and Age I memories')+
       btn('view-guild','Guild activities','Find new jobs, saved outings and training by age.','glow')+
       (s.age.results.cPostbag?btn('region','Regional routes','Councils, the brass threshold, the school and the ridge.'):
         era===2?btn('chapters','Industry assignments','Review the railway projects and bell dedications.'):'')+
@@ -142,7 +143,6 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (face.length?face.map(h=>list(s,h)).join(''):'')+hallPractice(s,members),
       (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
-      btn('hall','Visit the Guildhall','Meet the guild · Traditions and Age I memories')+
       btn('service','Guild service',hallLine(s),'glow')+
       (s.company.enlisted.length?coaching(s):'')+
       tag('Expedition seats')+small(summary)+all.map(id=>crewButton(s,id)).join('')+

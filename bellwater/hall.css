@@ -7,12 +7,19 @@
 #desk .hallHead {justify-content:space-between;padding:11px clamp(12px,2vw,22px);background:#1c4c47}
 #desk .hallHead h2 {font-size:clamp(22px,3vw,30px);color:#fff0c5;margin:1px 0}
 #desk .hallHead .eyebrow {font-size:11px;color:#f3ce88}
-#desk .hallTabs button {border:1px solid #92a288;color:#fce6b4;background:#143f3e;padding:6px 13px;border-radius:8px}
+#desk .hallTabs button {min-height:44px;border:1px solid #92a288;color:#fce6b4;background:#143f3e;padding:6px 13px;border-radius:8px}
+#desk .hallDispatch {justify-content:center;background:#143f3e;padding:4px 10px}
+#desk .hallDispatch button,#desk .hallTabs .bellReady {background:#ffdf99;color:#143f3e;border-color:#f9cc77}
 #desk .hallScene,#desk .hallStage {position:relative}
 #desk .hallScene [data-hall] {width:100%;height:auto;display:block;image-rendering:pixelated}
 #desk .hallPerson,#desk .hallStop {position:absolute;translate:-50% -50%;min-height:44px;min-width:44px;border-radius:8px}
 #desk .hallPerson {width:6.5%;height:19%}
 #desk .hallStop {font-size:clamp(12px,1.6vw,14px)}
+@container (min-width:611px){
+  #desk .hallStop[data-do="traditions"] {width:16cqw;height:20cqw;align-items:flex-start}
+  #desk .hallStop[data-do="traditions"] span {margin-top:1cqw}
+}
+#desk .hallTabs [data-do="company"] {gap:4px}
 #desk .hallStop span {display:block;border-radius:8px;background:#123832f2;border:1px solid #e5c583;color:#ffeab6;padding:6px 10px;box-shadow:0 2px 5px #121b2d75;line-height:1.18}
 #desk .hallQuiet .hallStop:not(:focus-visible):not(:hover) span {opacity:0}
 #desk .hallLine {background:#163f3e;color:#fff1ce;padding:11px 15px;line-height:1.25;font:clamp(15px,1.95vw,19px)/1.3 Georgia,serif;text-align:center}
@@ -27,6 +34,8 @@
 #desk .hallLists details {border-block:1px solid #c6b992}
 #desk .hallLists summary {min-height:44px}
 @container (max-width:610px){
+  #desk .hallTabs {gap:5px}
+  #desk .hallTabs button {font-size:13px;padding:5px 7px}
   #desk .hallToggle {display:none}
   #desk .hallPerson:nth-of-type(n+3) {min-height:32px;margin-top:-4px}
   #desk .hallPerson:nth-of-type(n+5) {margin-top:4px}
@@ -38,6 +47,13 @@
   #desk .hallFace canvas {width:30px;height:30px}
   #desk .hallLists {grid-template-columns:minmax(0,1fr);padding:14px}
 }
+@container (max-width:370px){
+  #desk .hallHead {padding:8px}
+  #desk .hallHead h2 {font-size:20px}
+  #desk .registerLabel {display:none}
+}
+#desk .trophyLink {display:flex;align-items:center;gap:12px}
+#desk .trophyLink canvas {flex-shrink:0;width:45px;height:39px;image-rendering:pixelated;border-radius:4px}
 @media (max-height:480px) and (min-width:540px){
   #desk .hallHead {padding:4px 12px}
   #desk .hallHead h2 {font-size:20px}

@@ -1,13 +1,13 @@
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=34';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=34';
-import {ageLabel, currentAge} from './guild-library.js?v=35';
+import {ageLabel, currentAge} from './guild-library.js?v=36';
 import {traceRoute} from './trace.js?v=31';
-import {regional,guideText,ridgePack} from './region-guide.js?v=35';
+import {regional,guideText,ridgePack} from './region-guide.js?v=36';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=35';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=35';
-import {riverLayers} from './connection-art.js?v=35';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=36';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=36';
+import {riverLayers} from './connection-art.js?v=36';
 import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js?v=33';
@@ -15,9 +15,10 @@ import {townMusic,memoryMusic} from './score.js?v=33';
 import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=34';
 import {quayNews} from './quay-news.js?v=35';
 import {chapterChoice} from './decisions.js?v=29';
-import {openPavilion} from './pavilion.js?v=35';
+import {bellStatus} from './bell-status.js?v=36';
+import {openPavilion} from './pavilion.js?v=36';
 import {recordChronicle} from './chronicle.js?v=34';
-import {celebrate} from './chronicle-ui.js?v=35';
+import {celebrate} from './chronicle-ui.js?v=36';
 import {festivalLine} from './settlement.js?v=33';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
@@ -27,20 +28,20 @@ import {offerForecast} from './forecast.js?v=35';
 import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=35';
 import {paintIndustry} from './industry-art.js?v=27';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=35';
-import {campaignStep} from './guidance.js?v=35';
+import {daybook} from './daybook.js?v=36';
+import {campaignStep} from './guidance.js?v=36';
 import {unreadStories,featuredStory} from './service-stories.js?v=34';
 import {completedFinds} from './service-discoveries.js?v=34';
-import {guildBoard} from './board-ui.js?v=35';
+import {guildBoard} from './board-ui.js?v=36';
 import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=35';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=35';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=36';
 import {gearGuide} from './gear-guide.js?v=32';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=35';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=36';
 import {jobs} from './assignments.js?v=32';
-import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=35';
-import {makeDistricts} from './district-art.js?v=35';
+import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=36';
+import {makeDistricts} from './district-art.js?v=36';
 import {civicRule} from './civic-week.js?v=35';
 import {latestRound} from './rounds.js?v=35';
 import {hallTradition} from './traditions.js?v=35';
@@ -136,9 +137,7 @@ function pin(x,y,title,action){
   b.onclick=action;$('markers').append(b);return b;
 }
 function stores(){
-  const pledges=projects.filter(p=>s.age.results[p.bell]).length+Number(!!s.age.results.cStation);
-  const total=s.age.results.lineBell?5:4;
-  const ready=isBell(nextOrder(s))||nextTrip(s)==='cStation';
+  const {pledges,total,ready}=bellStatus(s);
   const pavilion=$('prestige');
   pavilion.classList.toggle('ready',ready);
   pavilion.querySelector('small').textContent=s.car?pledges+'/'+total:'';
@@ -532,7 +531,7 @@ function visit(){
   }
   $('story').textContent=reading?.text||(!festival&&districtLine(s,district,round,civic,banner))||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
-    a.weekly.hung?'Pennants full. Open circles are places you can still visit this round.':
+    a.weekly.hung?'Pennants complete. Open Places to reread a story or switch to All markers to find familiar stops.':
     'Open Places to read any story. Familiar stories can earn pennant credit again each week.');
   for(const [id,[x,y]] of Object.entries(districts[district].pins||{})){
     if(!places[id]||festival&&id!=='towers')continue;
