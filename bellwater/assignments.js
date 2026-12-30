@@ -1,7 +1,7 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
 // The skiff can outrun a patrol, pin it or spend orders breaking through.
 import {drawBank} from './crossing-art.js?v=32';
-import {members} from './guild.js?v=32';
+import {members} from './guild.js?v=38';
 import {newlyFound,standards} from './equipment.js';
 import {patternBenefit} from './gear-guide.js?v=32';
 export const jobs={

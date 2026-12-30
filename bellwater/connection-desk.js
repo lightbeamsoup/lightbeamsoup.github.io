@@ -1,6 +1,7 @@
+import {storyOrder} from './connection-choices.js?v=38';
 // One appointment. A signed allowance covers a single borrowed fitting from the
 // host bench. It never makes a purchase or reserves the town's night operator.
-import {busy,joined,person} from './company.js?v=33';
+import {busy,joined,person} from './company.js?v=38';
 import {paintDesk} from './connection-signal-art.js?v=32';
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const choice=(id,label,detail,confirm)=>({...A(id,label,detail),confirm});
@@ -19,8 +20,9 @@ const desk={
       return {title:'Which roof will shelter the chapter?',
         body:'Choose one desk to serve both high towns. The hosts lend a lead, a deputy and the key to a workbench. Your home crews keep their seats.',
         quote:'Mara folds two letters and slides them under the ink pot. “That should stop the wobble.”',
-        actions:Object.keys(hosts).map(id=>({...choice(id,hosts[id],invite[id]||'First prove a local service.',trade[id]+' Both towns still receive mail. This is the chapter’s only desk.'),
-          disabled:!invite[id],detail:invite[id]?trade[id]:'Invitation pending.'}))};
+        actions:Object.keys(hosts).map(id=>invite[id]?
+          storyOrder(id,hosts[id],invite[id],trade[id]+' Both towns still receive mail.'):
+          {...A(id,hosts[id],'Invitation pending.',false,true),confirm:'First prove a local service.'})};
     }
     const status=[site,t.lead||'Lead needed',t.relief||'Deputy needed'];
     if(t.phase==='lead'||t.phase==='deputy'){
@@ -111,8 +113,8 @@ const fitting={
       f.boardTaught?'Knot board learned':'School loan available',hosts[f.host]];
     if(t.phase==='choose')return {title:'Where does the first answer go?',status,
       body:'One crew can fit one receiver. It still needs permission and an independent return. The other stop keeps a runner.',
-      actions:[choice('school','The school steps','Let the pupils confirm a transfer.','The yard inspector still needs a runner. On the school line the left peg takes the short gap.'),
-        choice('yard','The brake yard','Receive the inspector’s arrival.','The class still uses the messenger. On the yard line the left peg takes the long gap.'),
+      actions:[storyOrder('school','The school steps','Let the pupils confirm a transfer.','The yard inspector still needs a runner. On the school line the left peg takes the short gap.'),
+        storyOrder('yard','The brake yard','Receive the inspector’s arrival.','The class still uses the messenger. On the yard line the left peg takes the long gap.'),
         choice('runner','Keep both runners','Carry both returns by hand.','No fixed service. The chapter can still qualify. Prepared supplies are already loaded.') ]};
     if(t.phase==='frame')return {title:'A frame for the wire',status,body:local?'The deputy has a bench to work on. The practice frame can come back after class.':'The post has a borrowed practice frame. Find a pair of holes at equal height.',
       actions:local?[A('frame','Borrow the classroom frame','Keep the bench at the host desk.')]:
@@ -202,9 +204,9 @@ const signature={
       const line=lesson==='orin'?'Nia turns over Orin’s first list. He left his own name off once.':lesson==='tess'?'Tess tugs twice on the kitchen latch. Nia knows who is outside.':'The relief hand brings Nia an unsigned slip.';
       return {title:'The name below the line',status,body:line+' Six old tickets lie beside the chapter’s return. One line below the count is empty.',
         quote:'“Who brings home the person who counts them?”',
-        actions:[choice('map','Walk the last stretch','Nia stitches the handover into the map.','Mark the sheltered turn early. A public guide still knows the hut signal. No extra search points.'),
-          choice('supper','Invite the watch to supper','Nia marks the answering signal.','Keep the hut signal by the kitchen door. A public guide still knows the turn. No extra search points.'),
-          choice('book','Use the ordinary route book','The same routes remain available.','Skip this afternoon with Nia. The signaller still shows the dry turn and the hut. Replays preserve the first choice.') ]};
+        actions:[storyOrder('map','Walk the last stretch','Nia stitches the handover into the map.','Mark the sheltered turn early. A public guide still knows the hut signal. No extra search points.'),
+          storyOrder('supper','Invite the watch to supper','Nia marks the answering signal.','Keep the hut signal by the kitchen door. A public guide still knows the turn. No extra search points.'),
+          choice('book','Use the ordinary route book','The same routes remain available.','Skip this afternoon with Nia. All routes stay open. Replays preserve the first choice.') ]};
     }
     return {title:'The key comes back',status,body:t.memory==='supper'?
       (f.keeper==='home'?'Eira warms both hands on the soup bowl.':'The relief hand taps Eira’s answer on the table.')+' Nia stitches the rhythm beside a little red door.':

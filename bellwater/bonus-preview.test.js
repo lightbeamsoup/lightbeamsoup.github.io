@@ -38,6 +38,8 @@ test('All civic dedications preview the actual first dispatch, led trail and sep
     s.board.tip=s.board.favor=true;
     const view=compare(s,key,{leader:'patrol'});
     assert.equal(view.chosen,'patrol');
+    assert.doesNotMatch(view.intro,/points|stamina|%/);
+    assert.deepEqual(view.options.map(o=>o.cue),p.choices.map(c=>c.detail));
     assert.equal(view.options.length,p.choices.length);
     for(const {id,bonus:k} of p.choices){
       const after=structuredClone(s);
@@ -60,8 +62,10 @@ test('A repeated civic bonus names its source and adds neither stamina nor searc
   ready(s,projects[0]);
   s.board.built.watch='readers';
   const {options}=compare(s,'choose-public',{leader:'missing'});
-  const {extra,changes:[same]}=options.find(o=>o.id==='choose-public');
+  const {extra,cue,changes:[same]}=options.find(o=>o.id==='choose-public');
   assert.match(extra,/River readers/);
+  assert.match(cue,/Already supported by River readers/);
+  assert.doesNotMatch(cue,/points|stamina|%/);
   assert.equal(same.before,same.after);
   assert.equal(same.points,0);
   assert.deepEqual(same.stamina,[3,3]);
@@ -95,6 +99,9 @@ test('All first visits and returns isolate the permanent job bonus from shared A
       const opts={focus,leader:'mara'};
       const view=compare(s,'at-set-0',opts);
       assert.equal(view.options.length,2);
+      assert.doesNotMatch(view.intro,/Age II|[+]5|priority/);
+      assert.match(view.intro,/same evidence/);
+      for(const o of view.options)assert.doesNotMatch(o.cue,/[+]5|search points/);
       for(const i of [0,1]){
         const k=focus===r.again?visit(s,focus).kind:i?r.next:r.kind;
         const a=structuredClone(s);
@@ -118,6 +125,7 @@ test('One open approach never reveals the other ending. A supported job explains
   assert.ok(trace(s,focus));
   const view=compare(s,'at-set-'+i,{focus});
   assert.equal(view.options.length,1);
+  assert.match(view.intro,/other clue for free/);
   assert.equal(compare(s,'at-set-'+(1-i),{focus}),null);
   assert.ok(inspect(s,focus,1-i));
   const {options}=compare(s,'at-set-0',{focus});

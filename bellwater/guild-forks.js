@@ -4,8 +4,8 @@
 import {
   assignment,canWork,career,choosePair,choosePath,crewName,crewPlan,heroPlan,
   jobsText,lesson,pairs,person,seats,skillFor
-} from './company.js?v=33';
-import {skillEffect} from './upgrades.js?v=37';
+} from './company.js?v=38';
+import {skillEffect} from './upgrades.js?v=38';
 
 function together(s,ids){
   const team=assignment(s,ids[0]);
@@ -16,7 +16,7 @@ function crafts(s,h){
   const track=career(s,h);
   if(!track)return null;
   const crew=together(s,[h]);
-  const options=track.branches.map(([key,label,kind])=>{
+  const options=track.branches.map(([key,label,kind,instruction])=>{
     const after=structuredClone(s);
     if(!choosePath(after,h,key))return null;
     const {tried,taught}=career(after,h);
@@ -27,14 +27,16 @@ function crafts(s,h){
     if(crew)stats.push({kind,leader:crew});
     const detail=jobsText[kind]+' · +'+heroPlan(after,h,kind).odds+' search points now.';
     let extra=steps.length?'For +10 total, '+steps.join(' and ')+'.':'Practice and milestone complete. This craft starts at full strength.';
+    let cue=jobsText[kind]+' · '+instruction;
     if(crew){
       const gain=crewPlan(after,crew,kind).odds-crewPlan(s,crew,kind).odds;
+      if(!gain)cue+=' This won’t improve '+crewName(crew)+'’s current search.';
       if(gain<heroPlan(after,h,kind).odds)
         extra+=' '+crewName(crew)+' gain '+(gain?'only '+gain+' points.':'no extra points.');
     }
-    return {id:'co-path-'+h+'-'+key,label,after,detail,extra,stats};
+    return {id:'co-path-'+h+'-'+key,label,after,cue,detail,extra,stats};
   });
-  return {title:person(h)+'’s craft',options,
+  return {title:person(h)+'’s craft',options,spoilers:true,
     note:'Choose one craft for '+person(h)+' alone or with a crew. Crews count only the strongest matching craft. Combat training stays separate.'};
 }
 
@@ -50,7 +52,8 @@ function partners(s,key){
     const shared=crew&&Object.entries(pairs).find(([id,p])=>
       s.company.pairing[id]===kind&&p.ids.every(h=>seats(s,crew).includes(h)));
     const extra=shared?crewName(crew)+' already have this bonus from '+shared[1].name+'. No extra points.':'';
-    return {id:'co-pair-'+key+'-'+kind,label,after,detail,extra,stats};
+    const cue=jobsText[kind]+' · '+(shared?'Already covered by '+shared[1].name+'.':'Use this technique when both travel together.');
+    return {id:'co-pair-'+key+'-'+kind,label,after,cue,detail,extra,stats};
   });
   const where=crew?names+' are on '+crewName(crew)+'.':
     'Send '+names+' on the same crew to activate this. No available crew has both now.';
@@ -68,17 +71,19 @@ function teaching(s,signing){
       const guide=crew&&crewPlan(after,crew,'repair').guide;
       const extra=!guide?'Seat Fen on a crew to use the lesson.':guide==='fen'?
         'Fen guides '+crewName(crew)+' on Wisp trails.':person(guide)+' guides '+crewName(crew)+'. Put Fen first to use the new skill.';
-      return {id,label:'Give Fen the stamp',after,stats,extra,
+      return {id,label:'Give Fen the stamp',after,stats,extra,cue:'Fen can help crews find repairs and guide Wisp trails independently.',
         detail:'+8 Repair search points on crews with Fen. '+skillEffect[skillFor(after,'fen')]};
     }
     const label=cmd==='mara'?'Mara · Listen':'Tess · Mark the shaft';
     const detail='When Fen guides Wisp · '+skillEffect[cmd==='mara'?'track':'start'];
-    return eligible?{id,label,detail,after,stats:[]}:
-      {id,label,detail,stats:[],disabled:true,extra:person(cmd)+' is unavailable.'};
+    const cue=cmd==='mara'?'Listen for hidden caches and read uncertain trails.':'Mark a safer way to haul a heavy load.';
+    return eligible?{id,label,detail,cue,after,stats:[]}:
+      {id,label,detail,cue,stats:[],disabled:true,extra:person(cmd)+' is unavailable.'};
   });
   const note=signing?'Fen can work without the mentor. The new Wisp skill replaces free dodging and grounding plus protection against heavy blows.':
     'Choose a mentor now. Finish the diagnoses and a shared repair, then sign for +8 Repair search points on crews with Fen. Either skill replaces free dodging and grounding plus protection against heavy blows at signing.';
-  return {title:signing?'Fen’s handoff':'Fen’s mentor',note,options};
+  const intro=signing?note:'Choose who will teach Fen. At signing, the new Wisp skill replaces free dodging, grounding and protection against heavy blows.';
+  return {title:signing?'Fen’s handoff':'Fen’s mentor',note,intro,spoilers:true,options};
 }
 
 export function guildForks(s,id){

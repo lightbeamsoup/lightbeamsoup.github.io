@@ -87,3 +87,15 @@ test('Switching from the room and long visits keep a single exit back to the roo
   m.close();
   assert.equal(m.view(),null);
 });
+
+test('Back remembers ordinary panels without opening a new story in the same position',t=>{
+  const m=menus(t);
+  const panel=(open,story)=>({open,classList:{contains:key=>story&&key==='choiceEffects'}});
+  let list=[panel(true,false),panel(true,true),panel(true,false)];
+  m.desk.querySelectorAll=selector=>selector==='details'?list:[];
+  m.go('member');
+  m.go('training');
+  list=[panel(false,false),panel(false,true),panel(false,true)];
+  m.back();
+  assert.deepEqual(list.map(item=>item.open),[true,false,false]);
+});

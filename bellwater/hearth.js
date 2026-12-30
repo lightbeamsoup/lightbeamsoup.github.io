@@ -1,3 +1,4 @@
+import {storyOrder} from './connection-choices.js?v=38';
 // Optional day school. Each family report stays with the town. The two
 // teaching keys never occupy crew seats or change a founder's specialty.
 import {illustrate} from './hearth-art.js?v=31';
@@ -21,8 +22,8 @@ const drift={
       body:'The boat noses into the steps with two stars on its sail. Ren wants a lesson for the new pupils. Nia has drawn two versions.',
       quote:ctx.town.age?.results?.jobMara?'Mara ties Nia’s reed charm to the cover. “Now it’s your turn to make a wish, Mum.”':'“You choose the first page,” she tells Mara. “I’ll write the rest.”',
       actions:[
-        choose('chart','Read the bends','Nia makes a paper channel.','On the practice ferry, a chart lets Nia cut straight across to the north landing once. '+chart),
-        choose('light','Keep a light','Nia fixes a light to the sail.','On the practice ferry, a light lets Nia wait through one change of tide with the boat in place.')]};
+        storyOrder('chart','Read the bends','Nia makes a paper channel.','On the practice ferry, a chart lets Nia cut straight across to the north landing once. '+chart),
+        storyOrder('light','Keep a light','Nia fixes a light to the sail.','On the practice ferry, a light lets Nia wait through one change of tide with the boat in place.')]};
     const step=lanes[t.col],next=step.split('').map((tile,i)=>{
       const drift=tile==='↑'?-1:tile==='↓'?1:0;
       const miss=Math.abs(t.row-i)>1,closed=tile==='#';
@@ -57,8 +58,8 @@ const door={
     if(t.clear)return {title:'The third set of hands',status,
       body:'Jo shuts the door with one finger. A pupil tries it with an elbow. “I’m usually carrying something.” Jo draws a new latch.',
       quote:'Lysa offers the old apron. Fen reaches for it, then ties it around Jo.',
-      actions:[choose('jig','Make a fitting jig','Let pupils set the gap by touch.','Jo’s jig fits the lamp housing at the headland. The signal lesson starts with the upper mirror aligned.'),
-        choose('chime','Keep the whistle','Teach the sound of a loose pin.','Jo’s whistle checks the lower lens at the headland. The signal lesson starts with the lower mirror aligned.')]};
+      actions:[storyOrder('jig','Make a fitting jig','Let pupils set the gap by touch.','Jo’s jig fits the lamp housing at the headland. The signal lesson starts with the upper mirror aligned.'),
+        storyOrder('chime','Keep the whistle','Teach the sound of a loose pin.','Jo’s whistle checks the lower lens at the headland. The signal lesson starts with the lower mirror aligned.')]};
     const clue=f.bench==='samples'?'Fen brings the little door with the mismatched hinges.':f.bench==='notes'?'A thumbprint in Fen’s book marks the page on sag.':'Lysa tips a drawer of old hinges onto the floor.';
     const predict=delta=>{
       const n=v+delta;
@@ -103,8 +104,8 @@ const boat={
     if(t.checked)return {title:'Who gets the spare chair?',status,
       body:'Nia rules a line for the teacher on the back of her sheet. Orin and Tess both volunteer for the next round of lessons.',
       quote:'“It’s your classroom now,” says Mara. “Who would you like beside you?”',
-      actions:[choose('orin','Ask Orin','Keep the school roll together.','Orin sets the gift order at supper. He covers the missing post in the fog drill.'),
-        choose('tess','Ask Tess','Keep the answering bell together.','Tess reverses the gift order at supper. She covers the missing post in the fog drill.')]};
+      actions:[storyOrder('orin','Ask Orin','Keep the school roll together.','Orin sets the gift order at supper. He covers the missing post in the fog drill.'),
+        storyOrder('tess','Ask Tess','Keep the answering bell together.','Tess reverses the gift order at supper. She covers the missing post in the fog drill.')]};
     if(t.landed.length===3)return {title:'One passenger short',status,
       body:'The deck is empty. The book names the pupils, the teacher and Orin. Somebody else came all the way back.',
       quote:t.note||(f.crossing==='orin'?'Orin taps the space where he once forgot to write his own name.':'A pair of wet footprints leads from the tiller to the desk.'),
@@ -162,8 +163,8 @@ const table={
     if(t.full)return {title:'A bowl for the late shift',status,
       body:who+' breaks the loaf in two. Someone on the night shift will miss supper. Who gets the covered bowl?',
       quote:'Jo wraps the spoon in a napkin. “Then they won’t hear it rattle when we come in.”',
-      actions:[choose('keeper','Take it to the tower','Eat with the watch on duty.','The watch lends a light for the final school rehearsal. The tower route is one move shorter.'),
-        choose('porter','Find the porter','Share it at the last landing.','The porter walks the shore for the final school rehearsal. The boat route is one move shorter.')]};
+      actions:[storyOrder('keeper','Take it to the tower','Eat with the watch on duty.','The watch lends a light for the final school rehearsal. The tower route is one move shorter.'),
+        storyOrder('porter','Find the porter','Share it at the last landing.','The porter walks the shore for the final school rehearsal. The boat route is one move shorter.')]};
     const rules='Seat left to right. '+who+' needs the stove. Jo needs the door. Nia needs to sit between Mara and Jo.';
     return {title:'Come in and get warm',status,body:rules,
       quote:t.note||(orin?'Orin draws the seating order in his book. “Mara has to be next to our guest.”':'Tess warms the leftmost bowl for '+who+'. “Right by the fire.”'),
@@ -207,8 +208,8 @@ const signal={
     if(t.lit)return {title:'A pupil answers',status,
       body:'A light winks twice from shore. '+(f.deputy||'The deputy')+' sends the first request for a place in the school. What will the pupil teach back?',
       quote:f.memory==='supper'?'Nia recognizes the rhythm from the kitchen.':f.memory==='map'?'Nia has carried her stitched map all this way.':'“You’ll be in the first row, Mum.” Mara has already sharpened her pencil.',
-      actions:[choose('beacon','Read the beacon','Practice keeping watch.','In the school rehearsal the pupil can tend the tower once in heavy fog. Your mentor can guide the boat.'),
-        choose('pilot','Read the shoreline','Practice finding a mooring.','In the school rehearsal the pupil can pilot the boat once in heavy fog. Your mentor can tend the tower.')]};
+      actions:[storyOrder('beacon','Read the beacon','Practice keeping watch.','In the school rehearsal the pupil can tend the tower once in heavy fog. Your mentor can guide the boat.'),
+        storyOrder('pilot','Read the shoreline','Practice finding a mooring.','In the school rehearsal the pupil can pilot the boat once in heavy fog. Your mentor can tend the tower.')]};
     const sense=memory(ctx).atlas==='survey'?'Nia looks through the paper window of her first chart.':memory(ctx).atlas==='rescue'?'Nia ties her red rescue cord around the last post.':'Nia waits at the foot of the pier.';
     return {title:lit?'The tower glows':'Light the far window',status,
       body:'Send the beam south from the upper mirror, east along the shore, then north from the pier. Each turn rotates a mirror a quarter turn clockwise.',

@@ -1,14 +1,14 @@
 // Preview a real first decision on a separate town. The board still owns the
 // selected draft, charges and final action, including any eligibility recheck.
 import {chooseFamily,familyView} from './family.js?v=25';
-import {councils,offers,trade,vote} from './settlement.js?v=33';
+import {councils,offers,trade,vote} from './settlement.js?v=38';
 import {nations,relations} from './neighbors.js?v=26';
-import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,quote} from './borough.js?v=34';
-import {searchChange} from './search-help.js?v=34';
-import {tools,work} from './field-sites.js?v=34';
-import {jobsText} from './company.js?v=33';
-import {resourceLedger} from './resource-ledger.js?v=33';
-import {signed} from './resource-ledger-ui.js?v=33';
+import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,plotJob,quote} from './borough.js?v=38';
+import {searchChange,localHelp} from './search-help.js?v=38';
+import {tools,work} from './field-sites.js?v=38';
+import {jobsText} from './company.js?v=38';
+import {resourceLedger} from './resource-ledger.js?v=38';
+import {signed} from './resource-ledger-ui.js?v=38';
 
 const join=(...lines)=>lines.filter(Boolean).join(' ');
 const stats=keys=>keys.map(kind=>({kind}));
@@ -43,7 +43,7 @@ function family(s,key){
   });
   const note=lesson?'Nia teaches one job. This adds to local or Atlas help on future delegated Wisp and Atlas searches.':
     'Story only. The family keeps this memory. Either choice leaves stats and future lesson options unchanged.';
-  return {title:scene.title,note,options};
+  return {title:scene.title,note,options,intro:lesson?'Nia has time to teach one lesson. Which job should she pass on?':note};
 }
 
 function petition(s,key){
@@ -56,10 +56,12 @@ function petition(s,key){
     const jobs=home?[]:heating(s,after);
     const extra=home?(c.id==='bank'?localRate(s,after,'tide'):'The festival gains toy boats on the river.'):
       (c.id==='keep'?'The other hall waits for a second pipe.':'Both halls have heat. The first hall still supports expeditions.');
-    return {id:'vote-'+key+'-'+c.id,label:c.name,after,detail:c.detail+searchChange(s,after,jobs),
+    return {id:'vote-'+key+'-'+c.id,label:c.name,after,cue:c.detail,detail:c.detail+searchChange(s,after,jobs),
       extra:join(population(s,after),extra),stats:stats(jobs)};
   });
-  return {title:q.name,options,note:home?'Either home draws interest from one more family once the landing opens.':
+  return {title:q.name,options,spoilers:true,
+    intro:home?'Where should the family make a home?':'Keep the first hall open late or share its heat with the other hall.',
+    note:home?'Either home draws interest from one more family once the landing opens.':
     'No change to hourly output. Sharing steam also gives the trial hoist both ward votes.'};
 }
 
@@ -73,14 +75,16 @@ function agreement(s,key){
   const offer=offers(s).find(o=>o.key===key);
   if(!offer||s.life[key])return;
   const options=offer.items.map(c=>{
-    const id='trade-'+key+'-'+c.id,label=c.name,detail=c.benefit;
+    const id='trade-'+key+'-'+c.id,label=c.name,detail=c.benefit,cue=c.purpose;
     const after=structuredClone(s);
-    if(!trade(after,key,c.id))return {id,label,detail,stats:[],disabled:true,
+    if(!trade(after,key,c.id))return {id,label,detail,cue,stats:[],disabled:true,
       extra:'Needs '+c.cost+' '+c.stock+' · '+(c.cost-s[c.stock])+' short.'};
-    return {id,label,after,detail,stats:[],extra:join(shift(s,after),population(s,after),localRate(s,after,c.id))};
+    return {id,label,after,detail,cue,stats:[],extra:join(shift(s,after),population(s,after),localRate(s,after,c.id))};
   });
   const joint=key==='river'&&!s.power&&!s.borough.berth&&!s.borough.accords.tide;
-  return {title:offer.title,options,note:'Pay once for one partner on this route.'+(joint?
+  return {title:offer.title,options,spoilers:true,
+    intro:'Pay once for one partner on this route.'+(joint?' The Tide League needs a partner here or a charter before power returns to share the freight service.':''),
+    note:'Pay once for one partner on this route.'+(joint?
     ' Back the Tide League here or sign its charter before restoring power for 2-for-2 river freight.':'')};
 }
 
@@ -89,7 +93,6 @@ function agreement(s,key){
 const assisted=fee=>!!fee.help?.ready&&!fee.blocked;
 const aid=fee=>assisted(fee)?fee.help.name+' supply '+(fee.n-fee.help.due)+' '+fee.stock+' directly.':'';
 const action=(fee,key)=>'bo-'+(assisted(fee)?'aid-':'')+key;
-const plotJob={green:'survey',market:'flour',lofts:'rescue',siding:'ore',lift:'timber'};
 function parcels(s,key){
   const group=plans[key]?.key;
   if(!group||s.borough.draft!==key)return;
@@ -106,9 +109,9 @@ function parcels(s,key){
     const rate=site==='green'?localRate(s,after,'orchard'):'';
     const text=site==='green'?'Keep the river view.':site==='market'?'Move the stalls into the square.':p.detail;
     options.push({id:action(fee,'build-'+site),label:p.title,disabled:other,after,stats:stats(jobs),
-      detail:text+gain,extra:join(population(s,after),rate,aid(fee))});
+      cue:join(p.cue||p.detail,cold?gain.trim():localHelp(s,plotJob[site]),aid(fee)),detail:text+gain,extra:join(population(s,after),rate,aid(fee))});
   }
-  return {title:groups[group],options,note:options.length>1?
+  return {title:groups[group],options,spoilers:group==='square',note:options.length>1?
     'Only your draft can be built. Go back to Compare sites to draft the other location.':
     'This is the only open site. Building makes it permanent.'};
 }
@@ -127,7 +130,7 @@ function workshop(s){
     const jobs=key==='pipe'?heating(s,after):[key==='trial'?'ore':'rescue'];
     const change=population(s,after);
     const pipe=key==='pipe'&&!jobs.length&&!change?'Both halls already have heat. Separate lines add no search or food bonus.':'';
-    options.push({id,label,after,stats:stats(jobs),detail:text+searchChange(s,after,jobs),
+    options.push({id,label,after,stats:stats(jobs),cue:join(text,key==='pipe'?pipe:localHelp(s,jobs[0]),aid(fee)),detail:text+searchChange(s,after,jobs),
       extra:join(change,pipe,aid(fee))});
   }
   return {title:'The spare shift',options,note:b.shift?
@@ -145,7 +148,7 @@ function charter(s,key){
     const id=action(p.fee,mode+'-'+key);
     if(mode==='freight'){
       const {load}=contract(after,key);
-      return {id,label:p.route,after,stats:[],
+      return {id,label:p.route,after,stats:[],cue:'Trade '+p.give+' for '+p.get+' when you order a shipment. No automatic deliveries.',
         detail:'Each order trades '+load.n+' '+p.give+' for 2 '+p.get+'. Order separately after signing.',
         extra:load.reason?'First order · '+load.reason:'First order available after signing.'};
     }
@@ -155,12 +158,16 @@ function charter(s,key){
     const slot=s.board?.tool===p.tool?'You already carry this tool. Stow it to use the identical loan.':
       s.board?.tool?'Stow your current tool first.':'';
     return {id,label:'Shared workshop',after,stats:[{kind:p.kind}],
+      cue:join('Borrow the '+tool[0]+' for '+job+' with an empty slot.',slot),
       detail:'Borrow the '+tool[0]+' for '+job+' with an empty slot. '+tool[1],extra:join(bonus,slot)};
   });
   const service=key==='tide'&&!s.power&&!s.borough.berth?'Either charter earns 2-for-2 river freight when power returns.':
     ['ironfall','larkspur'].includes(key)&&!s.age.results.pass&&!s.borough.lift?
       'Either charter plus a depot before finishing the pass earns 2-for-2 rail freight.':'';
-  return {title:p.name,options,note:join('Choose one charter. Opening cost · '+p.fee.price+'.',aid(p.fee),service)};
+  const deadline=!service?'':key==='tide'?'Sign before power returns to share the river freight service.':
+    'For shared rail freight, sign either charter and build a depot before finishing the pass.';
+  return {title:p.name,options,spoilers:true,
+    intro:join('Choose one charter. Opening cost · '+p.fee.price+'.',aid(p.fee),deadline),note:join('Choose one charter. Opening cost · '+p.fee.price+'.',aid(p.fee),service)};
 }
 
 export function townForks(s,id){

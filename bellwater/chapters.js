@@ -1,25 +1,25 @@
 import {tally,takeStock} from './playtime.js?v=32';
-import {councilAdvance} from './council.js?v=34';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=36';
-import {deed,ridgeDelivery} from './board.js?v=37';
+import {councilAdvance} from './council.js?v=38';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=38';
+import {deed,ridgeDelivery} from './board.js?v=38';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
-import {episode as reedbank} from './reedbank.js?v=29';
+import {episode as reedbank} from './reedbank.js?v=38';
 import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=32';
-import {roster} from './guild.js?v=32';
-import {move} from './campaign.js?v=37';
+import {assignment,jobs} from './assignments.js?v=38';
+import {roster} from './guild.js?v=38';
+import {move} from './campaign.js?v=38';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=32';
 import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
-import {dedications} from './bells.js?v=32';
+import {dedications} from './bells.js?v=38';
 import {episodes as iron} from './iron.js?v=32';
 import {episodes as works} from './works.js?v=27';
-import {episodes as highrail} from './highrail.js?v=36';
+import {episodes as highrail} from './highrail.js?v=38';
 import {episode as exchange} from './exchange.js?v=30';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,

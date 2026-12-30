@@ -21,6 +21,24 @@ function industry(){
 const scenes=s=>familyView(s).scenes;
 const moment=(s,id)=>scenes(s).find(m=>m.id===id);
 
+test('Nia and the council explain what is at stake without revealing the outcome or search math',()=>{
+  const s=industry(),text=(...parts)=>parts.join(' ');
+  const ui=townPages({btn:text,heading:text,tag:text,para:text,done:text,small:text,esc:String,cols:text});
+  ui.select(s,'scene-atlas');
+  const offer=ui.views.family(s);
+  assert.match(offer,/Teach scouts to line up/);
+  assert.match(offer,/one lasting lesson to crews you send out/);
+  assert.doesNotMatch(offer,/\+5 search points|Nia cuts two sights/);
+  assert.ok(chooseFamily(s,'atlas','survey'));
+  assert.match(ui.views.family(s),/Nia cuts two sights/);
+  s.life.home='row';
+  s.age.results.yard={civic:'glass'};
+  const council=ui.views.council(s);
+  assert.match(council,/The first hall will close an hour earlier/);
+  assert.match(council,/Your vote lasts/);
+  assert.doesNotMatch(council,/Grain · −5|Repair · \+5|Sol stacks blankets/);
+});
+
 test('The picture, heading and caption change together for every memory and both outcomes',()=>{
   const headings=new Set(),captions=new Set();
   const text=(...parts)=>parts.join(' ');

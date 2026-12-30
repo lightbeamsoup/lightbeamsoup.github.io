@@ -1,6 +1,6 @@
 import {brushes,ink,gold,ivory,mint,wood,timber,shadow,sea} from './craft-art.js';
-import {capacity,rooms,flood,edges,samples,agents,residual} from './threshold-gate.js?v=32';
-import {attack,lanes,danger} from './threshold-watch.js?v=32';
+import {capacity,rooms,flood,edges,samples,agents,residual} from './threshold-gate.js?v=38';
+import {attack,lanes,danger} from './threshold-watch.js?v=38';
 const {sin,cos}=Math;
 export function gallery(c,time){
   const p=brushes(c.canvas),{box,disc,line,glow,wash}=p;

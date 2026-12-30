@@ -11,10 +11,14 @@ function remember(d,target){
   const selector=focus?.dataset.do?'[data-do="'+CSS.escape(focus.dataset.do)+'"]':
     focus?.id?'#'+CSS.escape(focus.id):controls;
   const index=[...box.querySelectorAll(selector)].indexOf(focus);
-  const states=[...box.querySelectorAll('details')].map(el=>el.open);
+  // A different decision can occupy the same slot after a redraw. Never
+  // carry permission to read ahead from one disclosure to the next.
+  const states=[...box.querySelectorAll('details')].map(el=>el.classList.contains('choiceEffects')?null:el.open);
   const top=box.scrollTop;
   return ()=>{
-    box.querySelectorAll('details').forEach((el,i)=>{if(i<states.length)el.open=states[i]});
+    box.querySelectorAll('details').forEach((el,i)=>{
+      if(states[i]!=null&&!el.classList.contains('choiceEffects'))el.open=states[i];
+    });
     const button=box.querySelectorAll(selector)[index];
     if(button&&!button.disabled)button.focus({preventScroll:true});
     box.scrollTop=top;

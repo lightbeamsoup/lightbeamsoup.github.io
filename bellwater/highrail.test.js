@@ -102,7 +102,12 @@ function escortOrder(c,s,free){
 function fight(c,free){
   const s=convoy.initial(c),orders=[];
   while(!s.done&&orders.length<220){
-    if(s.phase==='brief'&&s.leg===3)assert.match(convoy.view(s,c).body,/Pip.*1 trial sight.*1 safety stop/);
+    if(s.phase==='brief'&&s.leg===3){
+      const v=convoy.view(s,c);
+      assert.match(v.body,/Pip.*rescue/);
+      assert.doesNotMatch(v.body,/trial sight|safety stop/);
+      assert.match(v.effects,/1 sight.*1 safety stop/);
+    }
     const cmd=escortOrder(c,s,free);
     move(convoy,s,c,cmd);orders.push(cmd);
   }
@@ -238,7 +243,8 @@ test('Pass bearings, the inscription and gear stack without obscuring the Hallow
   assert.ok(convoy.view(s,c).actions.find(a=>a.id==='call').disabled);
   play(convoy,c,'cancel',s);
   s.foes=[0,17,0];
-  assert.match(convoy.view(s,c).quote,/Call Hallow.*1 sight.*1 safety stop/);
+  assert.match(convoy.view(s,c).quote,/Call Hallow.*brakes.*rescue ends/);
+  assert.match(convoy.view(s,c).effects,/1 sight.*1 safety stop/);
   play(convoy,c,'hero-3 call report',s);
   assert.ok(s.result.freed);
   for(const relic of ['seal','lantern']){

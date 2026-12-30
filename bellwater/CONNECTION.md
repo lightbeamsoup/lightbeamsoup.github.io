@@ -4,6 +4,8 @@
 
 ## The campaign in this build
 
+**What the player sees before deciding** · A chapter host offers a desk. A teacher proposes a way to fit the lamp. The chapter and household choices describe the work at hand, leaving later guests and puzzle solutions for the player to discover. At High Station, rehearse the first departure and see who needs a fallback before ringing. Open **Show exact effects** to read ahead. Signings, missed obligations, immediate resource costs and combat risks stay visible. This changes only the presentation of existing offers, including paused outings.
+
 | Project | Outings | What the player does | What changes later |
 |---|---:|---|---|
 | Two Letters, One Train | 3 | Open Ren’s and Brin’s letters, inspect the broken coupling, schedule the class, pump and iron within four bells and test the two stops. | A market landing provides shelter. A workshop spur brings the jig closer. Spare orders can reveal a detour or help the fitters. |

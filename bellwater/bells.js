@@ -1,5 +1,5 @@
 import {brushes,ink,shadow,wood,gold,ivory,mint,timber} from './craft-art.js';
-import {projects,melodies,beneficiary,opening,benefits,phaseOf,industryTitle} from './industry.js?v=30';
+import {projects,melodies,beneficiary,opening} from './industry.js?v=30';
 import {supplies} from './equipment.js';
 import {itemArt} from './keepsakes.js?v=32';
 
@@ -31,19 +31,13 @@ function dedication(id){
     if(s.phase==='choose'){
       v.title='Who inherits the tune?';v.body=question;
       v.quote='Permanent help for '+where+'. You can review each petition before you decide.';
-      const next=projects.flatMap(p=>p.ids).find(job=>projects[phaseOf(job)].bell===id&&!ctx.results[job]);
-      v.actions=keys.map((k,i)=>({id:k,label:beneficiary(id,k)[0]+' · +1 '+k.slice(0,-1),detail:next?benefits[next][i]:'Practice only'}));
+      v.actions=keys.map(k=>({id:k,label:beneficiary(id,k)[0],detail:beneficiary(id,k)[1]}));
       v.spots=keys.map((k,i)=>({id:k,label:beneficiary(id,k)[0],x:103+i*89,y:135,w:70,h:57,bare:true}));
     }
     if(s.phase==='review'){
       const [name,text]=beneficiary(id,s.choice);
       v.title=name;v.body=text;
-      const stage=projects.findIndex(p=>p.bell===id);
-      const jobs=projects.flatMap(p=>p.ids).filter(k=>phaseOf(k)===stage);
-      const effect=k=>benefits[k][keys.indexOf(s.choice)];
-      const next=jobs.find(k=>!ctx.results[k])||jobs[0];
-      v.quote='Permanent · +1 '+s.choice.slice(0,-1)+' for '+where+'. '+industryTitle(next)+' · '+effect(next)+'.';
-      v.hint+='\n\n'+name+' · '+where+'\n'+jobs.map(k=>industryTitle(k)+' · '+effect(k)).join('\n')+'\nCompleted assignments can only use this benefit in practice.';
+      v.quote='Their promise will stand for all '+where+'. You can still hear the other petitions.';
       if(ctx.results[id])v.quote='Practice · Your town keeps its original dedication.';
       v.actions=[{id:'ring',label:ctx.results[id]?'Hear the tune':'Ring for '+name,primary:true,
         detail:ctx.results[id]?'Keep the original dedication.':'This dedication is permanent.'},{id:'back',label:'Hear the others'}];

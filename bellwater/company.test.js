@@ -200,7 +200,10 @@ test('The bench offers Fen a place and seats a mentor without displacing another
   const visit=action=>ui.views[ui.select(s,action)](s,s.board);
   seat(s,river,'orin','pip','tess');
   assert.match(visit('co-teach'),/co-hire-fen-teach/);
-  assert.match(visit('co-hire-fen-teach'),/co-lesson-mara/);
+  const offer=visit('co-hire-fen-teach');
+  assert.match(offer,/co-lesson-mara/);
+  assert.match(offer,/new Wisp skill replaces free dodging/);
+  assert.doesNotMatch(offer,/\+8 on repairs/);
   visit('co-lesson-mara');
   assert.match(visit('co-lesson-bearing'),/co-form-crewRail-apprentice/);
   assert.match(visit('co-form-crewRail-apprentice'),/ask-repair-crewRail/);
@@ -208,7 +211,10 @@ test('The bench offers Fen a place and seats a mentor without displacing another
   assert.deepEqual(seats(s,rail),['mara','fen']);
   onField(s,rail,'repair');
   assert.match(visit('co-teach'),/co-lesson-belt/);
-  assert.match(visit('co-lesson-belt'),/co-lesson-sign/);
+  const handoff=visit('co-lesson-belt');
+  assert.match(handoff,/co-lesson-sign/);
+  assert.match(handoff,/Fen trades free dodging.*open caches/);
+  assert.doesNotMatch(handoff,/\+8 on repairs/);
   assert.match(visit('co-lesson-sign'),/Fen signs the report/);
 });
 
@@ -217,6 +223,21 @@ function visitGuild(s){
   const ui=companyPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,done:text,esc:String});
   return action=>ui.views[ui.select(s,action)](s,s.board);
 }
+
+test('Paired techniques keep the story and exact bonus for the chosen path',()=>{
+  const s=town(),visit=visitGuild(s);
+  seat(s,river,'mara','tess');
+  onField(s,river,'repair');
+  onField(s,river,'ore');
+  const before=visit('co-bond-steel');
+  assert.match(before,/when both travel together/);
+  assert.match(before,/A tap on the casing.*Repair/);
+  assert.match(before,/A ringing test.*Salvage/);
+  assert.doesNotMatch(before,/Tess isolates the fault|Mara picks out the cracked teeth|\+8/);
+  const after=visit('co-pair-steel-repair');
+  assert.match(after,/Tess isolates the fault.*Repair \+8/);
+  assert.doesNotMatch(after,/Mara picks out the cracked teeth/);
+});
 
 test('The guild shows practice, XP, unfinished crafts and the outing that teaches salvage',()=>{
   const s=town(),visit=visitGuild(s);
@@ -237,7 +258,12 @@ test('The guild shows practice, XP, unfinished crafts and the outing that teache
   assert.match(trained,/Level 2 · 2 XP/);
   assert.match(trained,/Salvage <b>Done/);
   assert.match(trained,/Repair <b>Open/);
-  assert.match(visit('co-path-tess-cast'),/Salvage · \+6 search points/);
+  assert.match(trained,/Learn to sort scrap by its ringing note/);
+  assert.doesNotMatch(trained,/A broken kettle|Certify the apprentice|6 or 10 search points/);
+  const signed=visit('co-path-tess-cast');
+  assert.match(signed,/Salvage · \+6 search points/);
+  assert.match(signed,/A broken kettle becomes six good bearings/);
+  assert.match(signed,/<details class="choiceEffects">.*Certify the apprentice.*<\/details>/);
   s.age.results.apprentice={};
   const mastered=visit('co-person-tess');
   assert.match(mastered,/Salvage · \+10 search points/);

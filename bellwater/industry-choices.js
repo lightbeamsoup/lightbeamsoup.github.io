@@ -1,15 +1,15 @@
-import {heatChange} from './search-help.js?v=34';
+import {heatChange} from './search-help.js?v=38';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
-import {projects,beneficiary,industryTitle,benefits,phaseOf,projectFor,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
-import {scouts,odds} from './campaign.js?v=37';
-import {fieldKit,stats} from './guild.js?v=32';
+import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
+import {scouts,odds} from './campaign.js?v=38';
+import {fieldKit,stats} from './guild.js?v=38';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
 import {count as requests} from './works-yard.js';
-import {showMenu} from './menus.js?v=37';
-import {beforeLeaving} from './optional-paths.js?v=28';
+import {showMenu} from './menus.js?v=38';
+import {beforeLeaving} from './optional-paths.js?v=38';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
 
 const keys=Object.keys(supplies);
@@ -17,9 +17,9 @@ export const bellJobs=bell=>projects.flatMap(p=>p.ids).filter(id=>projects[phase
 const effect=(id,key)=>benefits[id][keys.indexOf(key)];
 export function bellLine(s,bell){
   const k=s.age.results[bell]?.choice,stage=melodies[bell][2],jobs=bellJobs(bell);
-  if(!supplies[k])return 'Pending · +1 support for '+stage+' · '+jobs.filter(k=>projectFor(k)>=projectFor(bell)).map(industryTitle).join(', ')+'.';
+  if(!supplies[k])return 'Pending · Choose a sponsor for '+stage+'.';
   const left=jobs.filter(id=>!s.age.results[id]);
-  return beneficiary(bell,k)[0]+' · +1 '+k.slice(0,-1)+' for '+stage+'. '+(left.length?
+  return beneficiary(bell,k)[0]+' · +1 '+k.slice(0,-1)+' for '+stage+'. '+(left.length&&!chapterReady(s,left[0])?'Their next assignment is still ahead.':left.length?
     'Next · '+industryTitle(left[0])+' · '+effect(left[0],k)+'.':'All covered jobs complete. Bonus stays in practice.');
 }
 export function industryLedger(s){
@@ -72,13 +72,13 @@ const choices={
 export function optionalRecord(id,r){
   if(!r)return ({
     order:'Three village deliveries pay once. Delivering the kit closes them. Building the landing first keeps this chapter open.',
-    seam:'Three optional journals tell Ivo’s story. Leave two galleries with oil for a kiln patch.',
-    gear:'Optional pinions give two extra hoist pulls on this trip.',
-    yard:'Three layout requests earn a shift part. The East Annex holds an optional potter’s stamp.',
-    apprentice:'Four optional cards earn a part. Reopen the post for a map on shift.',
-    shift:'Three nights required. Try the lantern market for extra service marks.',
-    pass:'Optional tracks change the convoy. Each third bearing supplies a spare.',
-    convoy:'Pip can find the watchword on the train even without the atlas.',
+    seam:'Look for a journal in each gallery. Digging costs oil.',
+    gear:'You can cast spare pinions before leaving the bench.',
+    yard:'Hear the household requests. There’s a detour through the East Annex.',
+    apprentice:'Look for pattern cards and a chance to reopen the post.',
+    shift:'After three nights you can stay for the lantern market.',
+    pass:'Watch for tracks and a third flag on each slope.',
+    convoy:'Listen for clues aboard the train, even if your atlas is incomplete.',
     exchange:'Sign the exchange to open Age III. Industry ends at the traveling bell.'
   })[id]||'';
   switch(id){
@@ -195,6 +195,71 @@ export function decisionPreview(s,{id,state},cmd){
   return {title,rows,choice,command:cmd,note};
 }
 
+// Let the crew describe the decision. Keep the accounting and the names of
+// later assignments in decisionPreview for players who ask to see them.
+const promises={
+  people:'The coach carries families out and brings flour home.',
+  freight:'The wagon makes room for cargo and brings ore home.',
+  caster:'Fen mixes the alloys. You take the hammer.',
+  smith:'Fen takes the hammer. You mix the alloys.',
+  lens:'A scout can read marks that most crews would miss.',
+  brace:'Tess can steady a fitting and get a head start on repairs.',
+  spring:'Store water to protect the crew on the crossing.',
+  yield:'Bring back enough iron to put a bad casting right.',
+  wax:'Start each pattern with a tooth already in place.',
+  flux:'Set the teeth yourself, with flux to mend a bad pour.',
+  glass:'Grow winter food and free up parts for the crew.',
+  baths:'Give the fitters hot water. They can lend a hand when things break.',
+  pause:'Give Jo the authority to stop a dangerous machine.',
+  adapt:'Trust Jo to rig a spare when the parts run out.',
+  fen:'Fen listens for wear and keeps the crew out of harm’s way.',
+  ivo:'Ivo keeps the shelves stocked and the crew supplied.',
+  rescue:'The family can help tend the boiler.',
+  carry:'The family takes the trail. Reinforce the cars for the crossing.',
+  gallery:'Shelter for the cars, but a steep climb.',
+  shelf:'More steam to spare, but sharp downhill bends.',
+  ironfall:'A repair crew and its tools take the first berth.',
+  larkspur:'A guide joins Nia to chart the high valleys.'
+};
+function stakes(s,{id,state},view){
+  if(isBell(id))return 'Choose one permanent sponsor for '+melodies[id][2]+'.'+
+    (id==='lineBell'?' Ringing this bell completes Industry. The exchange stays open.':'');
+  switch(id){
+    case 'departure':return 'Both cars have four spaces. Your choice sets the return load for each new assignment in Age II.';
+    case 'forge':return state.phase==='mentor'?'Finish all three village orders and Fen can learn both trades.':
+      (s.leader?'The lens can no longer help with the tunnel search. ':'Lysa can cast only one gift. ')+
+      (grade(state)?'The masterwork is ready.':'Two village orders before handover earn a masterwork.');
+    case 'seam':return 'Both cuts leave the spring clear. Neither changes hourly ore deliveries.';
+    case 'kiln':return 'Ivo can carry only one of the two.';
+    case 'yard':return view.command==='finish'?view.note:
+      (state.phase==='council'&&state.found.length<5?
+        'Choosing now ends the walk with '+(5-state.found.length)+' of 5 homes unvisited. Walk the ward again to hear their requests and pick up supplies. ':'')+
+      'You can heat both wards later. The first hall will always supply the crew.';
+    case 'apprentice':return 'This is the rule Jo will teach the night crew.';
+    case 'shift':return 'The same lead runs every shift and joins the carriage crew.';
+    case 'convoy':return 'This is the family’s only chance to ride with you.';
+    case 'pass':return s.borough.depot&&(s.borough.accords.ironfall||s.borough.accords.larkspur)?
+      'Signing fixes the route and secures joint freight at 2 units for 2.':
+      'Signing fixes the route and leaves the first lift to your neighbors at 3 for 2. For 2 for 2, build a depot and sign a charter with Ironfall or Larkspur before filing.';
+    case 'trial':return 'The first trip to your partner is free. You can still trade with both towns.';
+    case 'exchange':return 'Signing keeps these replies and local journeys. Close to try another timetable for free.';
+  }
+}
+function firstLook(s,current,view){
+  const rows=view.rows.map(([key,label,now])=>isBell(current.id)?
+    [key,...beneficiary(current.id,key)]:[key,label,promises[key]||now]);
+  return {rows,note:stakes(s,current,view)};
+}
+
+export function exactEffects(parent,spoilers=true){
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  details.className='choiceEffects';
+  summary.textContent='Show exact effects'+(spoilers?' · includes later stories':'');
+  details.append(summary);
+  parent.append(details);
+  return details;
+}
+
 export function offerDecision(s,current,actions){
   if(!current||s.age.results[current.id])return;
   for(const b of actions.children){
@@ -217,14 +282,14 @@ export function offerDecision(s,current,actions){
       b.onclick=()=>inspect(s,current,{...skipped,command:cmd},apply,stay?.onclick);
       continue;
     }
-    if(label)label.textContent='Preview · '+label.textContent;
-    else b.querySelector('span').append(Object.assign(document.createElement('small'),{textContent:'Review before committing'}));
+    const sub=label||b.querySelector('span').appendChild(document.createElement('small'));
+    sub.textContent=promises[cmd]?'Review · '+promises[cmd]:'Review before committing';
     b.onclick=()=>inspect(s,current,view,apply);
   }
 }
 function inspect(s,current,view,apply,stay){
   const $=id=>document.getElementById(id);
-  const {title,rows,choice,note}=view;
+  const {title,choice}=view;
   const valid=()=>s.age.active===current.id&&s.age.files[current.id]?.ctx===current.ctx&&!s.age.results[current.id];
   if(!valid())return;
   $('folioKicker').textContent=view.short?'Optional work · Last chance':'Permanent choice · Preview';
@@ -237,7 +302,12 @@ function inspect(s,current,view,apply,stay){
   };
   if(view.short){
     add(pages,'h3','closingTitle',view.short);
-    for(const line of view.details)add(pages,'p','shiftDetail',line);
+    const warning=view.warning;
+    for(const line of warning||view.details)add(pages,'p','shiftDetail',line);
+    if(warning){
+      const more=exactEffects(pages,!['order','yard'].includes(current.id));
+      for(const line of view.details)add(more,'p','shiftDetail',line);
+    }
     add(pages,'p','decisionFoot','Replay lets you try missed paths. Only the first run counts for your town.');
     const back=add(pages,'button','solid',view.back);
     back.dataset.stay=view.command;
@@ -248,16 +318,21 @@ function inspect(s,current,view,apply,stay){
     showMenu($('folio'),'chapterExit',()=>()=>inspect(s,current,view,apply,stay),'reset')();
     return;
   }
-  const list=add(pages,'div','decisionGrid','');
-  for(const [k,name,now,later] of rows){
-    const card=add(list,'section',k===choice?'chosen':'','');
-    add(card,'h3','',(k===choice?'✓ ':'')+name);
-    add(card,'p','',now);
-    if(later)add(card,'p','',later);
+  function compare(root,{rows,note}){
+    const list=add(root,'div','decisionGrid','');
+    for(const [k,name,now,later] of rows){
+      const card=add(list,'section',k===choice?'chosen':'','');
+      add(card,'h3','',(k===choice?'✓ ':'')+name);
+      add(card,'p','',now);
+      if(later)add(card,'p','',later);
+    }
+    if(note)add(root,'p','shiftDetail',note);
   }
-  if(note)add(pages,'p','shiftDetail',note);
+  const plain=firstLook(s,current,view);
+  compare(pages,plain);
+  compare(exactEffects(pages),view);
   add(pages,'p','decisionFoot','No change to hourly production or consumption. Replays keep this choice.');
-  const confirm=add(pages,'button','solid','Confirm · '+rows.find(([k])=>k===choice)[1]);
+  const confirm=add(pages,'button','solid','Confirm · '+plain.rows.find(([k])=>k===choice)[1]);
   confirm.dataset.decision=view.command;
   confirm.onclick=()=>{$('folio').close();if(valid())apply()};
   const back=add(pages,'button','reconsider','Back to choices');

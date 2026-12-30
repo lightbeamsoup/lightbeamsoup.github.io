@@ -114,18 +114,18 @@ export function vote(s,key,id){
 export function offers(s){
   const r=s.age.results,options=[];
   if(s.landing)options.push({key:'river',title:'A berth on the river',items:[
-    {id:'orchard',name:'Orchard Keepers',stock:'timber',cost:5,
+    {id:'orchard',purpose:'The orchard sends grain when flour runs low.',name:'Orchard Keepers',stock:'timber',cost:5,
       news:s.second?'Sol has planted the higher bank. A second harvest can travel by ferry.':'Sol wants timber for raised beds. The orchard is sending out its first boats.',
       benefit:'The mill gets 1 extra flour each shift below 6.',other:'Sol shares the harvest with a school up the river.'},
-    {id:'tide',name:'Tide League',stock:'flour',cost:4,
+    {id:'tide',purpose:'Tugs bring extra timber when the woodpile runs low.',name:'Tide League',stock:'flour',cost:4,
       news:s.second?'A floating school follows the tugs. Ren is teaching on deck.':'The tugs have begun moving timber upriver. They need bread for the journey.',
       benefit:'The ferry brings 1 extra timber each shift below 12.',other:'The tugs carry wood to the floating school instead.'}
   ]});
   if(r.gear)options.push({key:'rail',title:'The workshop siding',items:[
-    {id:'ironfall',name:'Ironfall',stock:'timber',cost:6,
+    {id:'ironfall',purpose:'Mine wagons bring ore when the bins run low.',name:'Ironfall',stock:'timber',cost:6,
       news:r.shift?'A night crew has reopened the lower mine. Ivo sends a new wagon list.':'The mine needs pit props to reopen the lower seam.',
       benefit:'The mine sends 1 extra ore each shift below 6.',other:'Ivo signs a contract for the bridge upriver.'},
-    {id:'larkspur',name:'Larkspur',stock:'ore',cost:4,
+    {id:'larkspur',purpose:'The cutters send timber when the woodpile runs low.',name:'Larkspur',stock:'ore',cost:4,
       news:r.shift?'The first gang has crossed the ridge. The second needs new steel.':'Surveyors have found a dry slope where the cutters can work.',
       benefit:'The cutters send 1 extra timber each shift below 12.',other:'The cutters send their timber to the hill shelters.'}
   ]});

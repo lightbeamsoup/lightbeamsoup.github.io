@@ -1,5 +1,6 @@
+import {storyOrder} from './connection-choices.js?v=38';
 import {button as B,mark,promise,paper,episode,shortest} from './threshold-common.js?v=31';
-import {gateArt,mapArt,soundArt} from './threshold-art.js?v=32';
+import {gateArt,mapArt,soundArt} from './threshold-art.js?v=38';
 import {outfit} from './equipment.js';
 
 const names=['Drum','Bell','Cup'];
@@ -158,7 +159,7 @@ export const voice=episode('Voice','What the bell heard','survey','Separate a hi
     if(t.phase==='reader')return paper('A brass ear beneath the stairs',
       'A flattened trumpet turns toward the ridge. Touch it with two fingers and you feel the voices that made the last crossing.',
       'Three people have an idea. Choose one to learn Echo reading.',
-      voices.map((name,i)=>promise('who'+i,name,['Find the first filter.','Keep one extra charge for the fight.','Quiet the guardian for an extra beat.'][i],
+      voices.map((name,i)=>storyOrder('who'+i,name,['Pip can pick one voice out of a crowd.','Tess saves a little power in the coil.','Eira can hold the answering note.'][i],
         ['Pip marks the first useful filter in each recording.','Tess stores one more charge for the guardian.','Eira can sustain the flute through one extra attack.'][i]+' Echo reading belongs to this reader. A stranger can learn the workshop method later.')));
     if(t.phase==='proof')return paper('The silent instrument','Every known source is still. The line taps out the same uneven rhythm Nia copied at school.',
       t.reader+' says, “There must be someone on the other side of that door.”',

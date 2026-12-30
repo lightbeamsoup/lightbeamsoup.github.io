@@ -45,3 +45,7 @@
   .bonusFoot {flex-direction:column-reverse}
   #desk .bonusHeader select {max-width:47vw}
 }
+
+#desk .bonusNumbers .bonusOption {background:transparent;border:none;padding:8px 4px}
+#desk .choiceEffects .bonusHeader {margin:4px 0 10px}
+#desk .choiceEffects .bonusNote {margin:0 0 8px}

@@ -54,7 +54,8 @@ test('A decision label distinguishes previews, single searches and permanent cho
   assert.equal(decision('at-send-mara'),'One search');
   assert.equal(decision('auto-crewRiver-timber'),'Change anytime');
   const pick={actions:[{id:'people'}],body:'Take the train'};
-  assert.match(chapterChoice('departure',pick,false).body,/one ore/);
+  assert.equal(chapterChoice('departure',pick,false).body,pick.body);
+  assert.match(chapterChoice('departure',pick,false).kicker,/Permanent first service/);
   assert.match(chapterChoice('departure',pick,true).kicker,/Practice/);
   assert.equal(chapterChoice('departure',pick,true).body,pick.body);
 });

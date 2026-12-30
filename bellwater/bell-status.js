@@ -1,5 +1,5 @@
 import {isBell,nextOrder,projects} from './industry.js?v=30';
-import {nextTrip} from './connection.js?v=36';
+import {nextTrip} from './connection.js?v=38';
 
 export function bellStatus(s){
   const pledges=projects.filter(p=>s.age.results[p.bell]).length+Number(!!s.age.results.cStation);

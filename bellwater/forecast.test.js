@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,elapse,move} from './campaign.js';
 import {prepareBoard} from './board.js';
-import {setPriority,trade} from './settlement.js';
+import {setPriority,trade,offers} from './settlement.js';
 import {HOUR} from './resource-ledger.js';
 import {delivery} from './industry.js';
-import {planShift,policyPreview,agreementPreview,studyPreview} from './forecast.js';
+import {planShift,policyPreview,agreementPreview,studyPreview,offerForecast} from './forecast.js';
 
 const start=Date.parse('2026-08-24T05:00:00Z');
 function town(patch={}){
@@ -114,7 +114,11 @@ test('Partner deliveries start after a one-time shipment. Already signed deals c
     trade(changed,slot,id);
     assert.equal(planShift(changed,key),null);
   }
-  const item={id:'orchard',stock:'timber',cost:5,benefit:'Extra flour',name:'Orchard Keepers'};
+  const item=offers(s)[0].items[0];
+  const [pitch,comparison]=agreementPreview(s,'river',item,button).split('</summary>');
+  assert.match(pitch,/5 timber.*flour runs low/);
+  assert.ok(!pitch.includes(item.benefit));
+  assert.match(comparison,/Compare production/);
   assert.match(agreementPreview(s,'river',item,button),/At start/);
   s.timber=3;
   assert.match(agreementPreview(s,'river',item,button),/Need 2 more/);
@@ -130,4 +134,45 @@ test('Installing or replacing Counterflow compares resulting timber as well as f
   assert.match(reverse,/Removes Counterflow/);
   assert.match(reverse,/Timber \+5 → \+1/);
   verify(s,'study-idle',t=>{t.research.active=null});
+});
+
+test('The shift ledger can be opened without reading ahead or paying for the decision',t=>{
+  const prior=globalThis.document;
+  t.after(()=>{if(prior===undefined)delete globalThis.document;else globalThis.document=prior});
+  const dialog={open:false,querySelector(){return null},showModal(){this.open=true},close(){this.open=false}};
+  const confirm={};
+  const pages={querySelectorAll:()=>[],querySelector:q=>q==='[data-commit]'?confirm:null};
+  const doc={folio:dialog,pages,folioTitle:{},folioKicker:{}};
+  globalThis.document={getElementById:id=>doc[id],querySelector:()=>null};
+  const home=town({wheel:'oak',orin:true,ending:'keeper',flour:6,timber:8});
+  const cases=[
+    ['saw',home,null,/pantry/,/kiln/],['winch',home,null,/2 flour/,/brace/],
+    ['mill',{...home,machine:'saw'},null,/4 flour and 8 timber/,/foundry/],
+    ['quay',{...home,machine:'winch'},null,/4 flour and 8 timber/,/cargo slot/],
+    ['step-oak',town(),{id:'mill'},/4 timber/,/raft/],
+    ['step-patch',town(),{id:'mill'},/lighter rim/,/rafts/],
+    ['step-torque',{...home,car:'freight'},{id:'gear'},/heavy load/,/Convoy/],
+    ['step-speed',{...home,car:'freight'},{id:'gear'},/lighter loads/,/Convoy/],
+    ...[0,1,2].map(choice=>['step-depart',home,{id:'reedbank',state:{choice,pledges:[0,2,4],river:{mail:[]}}},/Lysa/,/first train/])
+  ];
+  for(const [act,s,current,stakes,spoiler] of cases){
+    const before=structuredClone(s);
+    const info={};
+    let applied=0;
+    const b={dataset:{act},setAttribute(){},querySelector:()=>info,onclick:()=>applied++};
+    offerForecast(s,current,{children:[b]});
+    b.onclick();
+    const [initial,later]=pages.innerHTML.split('<details class="choiceEffects laterEffects">');
+    assert.doesNotMatch(info.textContent,spoiler);
+    assert.match(initial,/Compare production .* consumption/);
+    assert.match(initial,/Net \/ hr/);
+    assert.match(initial+later.split('</details>')[1],stakes);
+    assert.doesNotMatch(initial,spoiler);
+    assert.match(later,/includes later stories/);
+    assert.match(later,spoiler);
+    assert.deepEqual(s,before);
+    assert.equal(applied,0);
+    confirm.onclick();
+    assert.equal(applied,1);
+  }
 });

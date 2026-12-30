@@ -1,7 +1,7 @@
 // Service can mark a place, never investigate it. A pending page survives
 // changes of crew, policy and age. No chapter, Wisp or work credit runs here.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=33';
+import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=38';
 import {paintFind} from './service-discovery-art.js?v=34';
 
 export const discoveries=[
@@ -309,8 +309,8 @@ export function discoveryAction(s,action){
 
 const origin=d=>ageNames[d.age]+' · '+person(d.member)+' · '+jobsText[d.kind];
 const credit=d=>d.by?'Sent '+sender(d.by)+' · '+person(d.guide)+' used '+jobsText[d.skill]+'.':'Led in person';
-const scene=d=>'<canvas data-find="'+d.id+'" width="288" height="126" style="width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:10px" role="img" aria-label="'+
-  d.title+(d.caption?' · '+d.caption:'')+'"></canvas>';
+const scene=(d,ending=false)=>'<canvas data-find="'+d.id+'"'+(ending?' data-ending':'')+' width="288" height="126" style="width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:10px" role="img" aria-label="'+
+  d.title+(ending?' · '+d.endings[d.preview][0]:d.caption?' · '+d.caption:'')+'"></canvas>';
 
 function expedition(s,d,{btn,small,tag,para}){
   const action=(k,...args)=>btn('find-'+d.id+'-'+k,...args);
@@ -338,14 +338,15 @@ function expedition(s,d,{btn,small,tag,para}){
   }
   if(d.preview!==undefined){
     const [caption,echo]=d.endings[d.preview];
-    return tag('Preview · Lasting memory')+para(caption)+para(echo)+
-      (d.by&&!d.extra?small('The optional margin note will stay blank. Compare again and trace the trail yourself to fill it in.'):'')+
-      small('The town keeps this ending in the Atlas. The other ending stays unchosen. Neither changes your resources or bonuses.')+
-      action('keep-'+d.preview,'Keep this ending','','prime')+action('compare','Compare again','','plain');
+    return tag('A lasting memory')+para(caption)+
+      (d.by&&!d.extra?small('The optional margin note will stay blank. Go back and trace the trail yourself to fill it in.'):'')+
+      small('Nia can keep only one ending in the Atlas. Neither changes your resources or bonuses.')+
+      '<details class="choiceEffects"><summary>Read ahead · Reveal this ending</summary>'+scene(d,true)+para(echo)+'</details>'+
+      action('keep-'+d.preview,'Keep this ending','','prime')+action('compare','Back to choices','','plain');
   }
   return tag(credit(d))+para(d.result)+
     (!d.by||d.extra?small('Margin note · '+d.note):action('trace','Trace the trail yourself','Solve it before choosing an ending to add the optional margin note.'))+
-    tag('Preview a lasting memory')+d.endings.map(([name],i)=>action('preview-'+i,name+' ›')).join('');
+    tag('Which memory should Nia keep?')+d.endings.map(([name],i)=>action('preview-'+i,name+' ›')).join('');
 }
 export function discoveryHTML(s,ui,search=''){
   const {btn,small,tag,para,heading,cols,done}=ui;
@@ -376,6 +377,6 @@ export function paintDiscoveries(s,body){
   const finds=data(s);
   for(const canvas of body.querySelectorAll('canvas[data-find]')){
     const e=finds?.find(r=>r.id===canvas.dataset.find);
-    if(e)paintFind(canvas,e.id,e.choice??e.preview,e.value??puzzle(site(e.id),e.step)?.start);
+    if(e)paintFind(canvas,e.id,'ending' in canvas.dataset?e.preview:e.choice,e.value??puzzle(site(e.id),e.step)?.start);
   }
 }

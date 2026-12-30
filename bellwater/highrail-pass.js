@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {passPaint as paint} from './highrail-atlas.js?v=27';
+export {passPaint as paint} from './highrail-atlas.js?v=38';
 
 // Four-neighbor hikes. Gates require two of three independent survey fixes.
 // Dots are level ground, # is impassable. A refuge restores warmth once.
@@ -139,7 +139,7 @@ export function view(s,ctx){
     actions:[next('advance',s.area===2?'Compare routes':'Climb to the next slope'),b('back','Keep exploring')]};
   if(s.phase==='route')return {...common,title:'Where to lay the rails?',body:'Choose the route for the first convoy. Each leads to the same station, with a different climb.',
     quote:s.found.includes(2)?'Nia writes HALLOW beside the last mile. “Someone’s still watching.”':'Something near the station draws a long breath. Mara feels the track vibrate.',
-    actions:[b('gallery','The gallery','+2 hull per car · A steep trial ascent'),b('shelf','The open shelf','+2 steam each fight · Sharp downhill bends')]};
+    actions:[b('gallery','The gallery','Shelter for the cars, but a steep climb.'),b('shelf','The open shelf','More steam to spare, but sharp downhill bends.')]};
   return {...common,title:s.road==='gallery'?'Under the mountain':'Along the sky',body:'Nia pins her atlas to the cab. '+s.found.length+' of 3 side paths traced. The convoy can follow her marks.',
     quote:'“When they print the map,” says Nia, “will they put my name on it?”',actions:[next('file','Sign Nia’s map'),b('change','Reconsider the route')]};
 }

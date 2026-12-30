@@ -1,6 +1,6 @@
 import {outfit} from './equipment.js';
 import {paper,button as B,mark,episode} from './threshold-common.js?v=31';
-import {sentinelArt} from './threshold-art.js?v=32';
+import {sentinelArt} from './threshold-art.js?v=38';
 
 export const lanes=['Winch','Lamp','Door'];
 const signs=['Hull','Voice','Sight'];
@@ -91,7 +91,7 @@ export const warden=episode('Warden','The keeper of keys','rescue','Outmaneuver 
       'A bronze heron stalks the flooded stacks. Save three seals. Silence it to keep it intact or break its shell for a testing spring. Losing the hull or running out of orders means a free retry.',
       [f.rescueCell?'Relay cell · +1 starting charge.':'',f.brassHelmet?'Helmet · block 3 once.':'',f.brassFlute?'Flute · first answer free.':'',f.brassShield?'Copper scale · +1 hull.':''].filter(Boolean).join(' ')||'No extra tools. Raise the mirror to block up to five damage.',
       [B('start','Skiff · 12 orders',current?'Mirror the wing sweep. Dodge the charged bolt or interrupt it with Arc.':'Move one lane. Only the marked lane takes damage.',false,true),
-        B('hard','Storm · 8 orders',current?'Strikes +2 and spray 2. Sweeps +1. Bolts +2. '+(ctx.stormEarned?'★ Storm tracing already earned.':'Win two automatic pin turns on Fen’s last plate.'):'+2 to the main hit. Sides take 2 spray damage. Same reward.'),
+        B('hard','Storm · 8 orders',current?'Strikes +2 and spray 2. Sweeps +1. Bolts +2. '+(ctx.stormEarned?'★ Storm tracing already earned.':'Win a storm tracing for Fen.'):'+2 to the main hit. Sides take 2 spray damage. Same reward.'),
         B('brief','Inspect your kit','Compare the changes at these posts.')],
       [t.reader+' · Echo reading']);
     if(t.phase==='brief'){
@@ -103,7 +103,7 @@ export const warden=episode('Warden','The keeper of keys','rescue','Outmaneuver 
     if(t.phase==='return')return paper('Mara takes the oars',t.hp?'The current swept the skiff out before you could carry the records.':'The hull gave way. Orin towed the skiff to the dry pocket.',
       'The three records are still in the gallery.',[B('again','Try these conditions again','Same crew and gear, no stock cost.'),B('reset','Choose the approach again')]);
     if(t.phase==='out'){
-      const prize=ctx.stormEarned?' ★ Storm tracing already earned.':t.hard?' ★ Storm tracing · two free pin turns on the final plate.':' Replay in a storm to earn the tracing.';
+      const prize=ctx.stormEarned?' ★ Storm tracing already earned.':t.hard?' ★ Storm tracing · a pattern for Fen to work from.':' Replay in a storm to earn the tracing.';
       const workshop=ctx.practice?'The original plates stay unchanged.':t.preserved?'One pin set on the first plate.':'Test one pin on each plate.';
       return paper('The seventh entry',
         t.preserved?'Mara holds the last echo. The heron folds its beak around an empty hook. The original instrument still works.':'The shell falls apart. Under the feet, a little bronze spring is still beating.',
@@ -116,7 +116,7 @@ export const warden=episode('Warden','The keeper of keys','rescue','Outmaneuver 
     const threat=t.shell?(t.quiet?'Silent for '+t.quiet+' more. No hit.':incoming(a)+'.'+counter)+
       (t.range&&t.quiet<2?' Next · '+incoming(next)+'.':''):'The heron is down. Read the remaining seals.';
     const status=['Hull '+t.hp+'/'+t.max,'Coil '+t.charge+'/3 · shell '+t.shell,'Order '+(t.turn+1)+'/'+t.limit];
-    const hint='Spend one charge to read each seal. Wind the coil for up to two charges. Mirror blocks five damage and catches a charge from a direct hit. Arc gains two damage at the marked post. Finish with all three seals while the heron is quiet or after breaking its shell. The intact heron sets one pin on the first plate. The spring tests a pin on each plate.';
+    const hint='Spend one charge to read each seal. Wind the coil for up to two charges. Mirror blocks five damage and catches a charge from a direct hit. Arc gains two damage at the marked post. Finish with all three seals while the heron is quiet or after breaking its shell. Fen can study the movement of the intact heron or test the spring at the bench.';
     if(t.dest===null)return paper('Where should Orin steer?',threat,t.note,
       lanes.map((key,i)=>B('go'+i,key+(i===t.hero?' · stay':''),(t.cores>>i&1?'Seal safe':'Read '+signs[i])+
         (span(t.hero,i)>1&&!t.ring&&!t.armor?' · out of reach':danger(t,a,i)?' · incoming '+danger(t,a,i):' · clear')+
@@ -147,4 +147,4 @@ export const warden=episode('Warden','The keeper of keys','rescue','Outmaneuver 
   },
   t=>({brassIntact:t.preserved,brassTurns:t.turn,brassStorm:t.hard,...(t.hard&&t.combatRules===2?{brassTracing:true}:{}),
     summary:'Three seals saved in '+t.turn+' orders. '+(t.preserved?'The heron kept its voice.':'Fen recovered a working spring.')+
-      (t.hard&&t.combatRules===2?' Storm tracing · two free turns on the last plate.':'')}));
+      (t.hard&&t.combatRules===2?' Storm tracing · Fen can follow the pattern.':'')}));

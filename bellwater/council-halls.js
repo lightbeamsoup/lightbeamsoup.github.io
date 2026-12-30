@@ -1,4 +1,4 @@
-import {A,signed,spot} from './council-banks.js?v=31';
+import {A,signed,spot} from './council-banks.js?v=38';
 
 // Each line occupies both ends for one bell. A teacher can only travel
 // with a free car. Interchanging through Iven's school costs a full bell.
@@ -242,8 +242,8 @@ export const watch={
     }
     if(t.turn===4)return {title:'Take down the practice flags',body:'Four calls settled on both fronts. Choose a host. The host takes first call whenever both crews are equally suited. Dispatch can now delegate three rescues at a time on surveyed routes.',
       status:[t.delegated+' delegated',t.practice+' mentor calls'],
-      actions:t.selected.map((name,i)=>signed('host'+i,'Seat '+name+' as host',hands.find(h=>h.name===name).note,
-        'Appoint '+t.selected.join(' and ')+'. '+name+' leads ties on the first call. New channels still come to you. No shipping order starts automatically.'))};
+      actions:t.selected.map((name,i)=>({...A('host'+i,'Seat '+name+' as host',hands.find(h=>h.name===name).note),
+        confirm:'Appoint '+t.selected.join(' and ')+'. '+name+' leads ties on the first call. New channels still come to you. No shipping order starts automatically.'}))};
     const team=order(t),call=cases(t.turn);
     const title='Night watch · '+(t.turn+1)+'/4';
     const assignmentAt=i=>assignment(team,t.turn,t.g,i);

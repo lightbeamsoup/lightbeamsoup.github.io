@@ -1,8 +1,8 @@
 // One invitation at a time. The person at home has already done their share.
 // A field follow-up changes the scene and guild record, never the economy.
 import {currentAge} from './campaign-age.js?v=32';
-import {jobs,people,recorded,jobsText} from './company.js?v=33';
-import {hallTradition,isTradition,traditions} from './traditions.js?v=35';
+import {jobs,people,recorded,jobsText} from './company.js?v=38';
+import {hallTradition,isTradition,traditions} from './traditions.js?v=38';
 import {forecast,skies} from './weather.js';
 import {peoples,relations} from './neighbors.js?v=26';
 

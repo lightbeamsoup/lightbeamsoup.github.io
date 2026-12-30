@@ -71,3 +71,15 @@ dialog :is(.menuBar,.deskBar) button:focus-visible {outline:2px solid #ffcd7d;ou
   dialog form.menuBar:first-child {margin-bottom:9px}
   dialog form.menuBar button:last-child,#closeDesk {min-height:42px}
 }
+
+/* Deliberate read-ahead controls in both the folio and the board. */
+dialog details.choiceEffects {
+  margin:12px 0;min-width:0;text-align:left;border-block:1px solid #bbac83;
+}
+dialog details.choiceEffects + details.choiceEffects {border-top:0;margin-top:-12px}
+dialog details.choiceEffects[open] {padding-bottom:10px}
+:is(#desk,#pages,#firstBellPreview) details.choiceEffects > summary {
+  display:list-item;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere;
+  padding:12px 4px;font:650 14px/1.35 system-ui;color:#22594b;
+}
+dialog details.choiceEffects > summary:focus-visible {outline:3px solid #a25925;outline-offset:1px}

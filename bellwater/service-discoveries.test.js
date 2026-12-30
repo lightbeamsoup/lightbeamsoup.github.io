@@ -100,13 +100,23 @@ test('Both endings of every expedition survive mistakes, save round trips, previ
       }
       assert.ok(discoveryHTML(s,ui).includes(d.note));
       assert.ok(run(s,'preview-'+(1-choice)));
-      assert.ok(discoveryHTML(s,ui).includes(d.endings[1-choice][1]));
+      const preview=discoveryHTML(s,ui);
+      const [caption,echo]=d.endings[1-choice];
+      const visible=preview.replace(/<details class="choiceEffects">[\s\S]*?<\/details>/g,'');
+      assert.ok(visible.includes(caption));
+      assert.ok(visible.includes('Keep this ending'));
+      assert.ok(visible.includes('Back to choices'));
+      assert.ok(!visible.includes(echo));
+      assert.ok(!visible.includes(' data-ending'));
+      assert.ok(preview.includes(echo));
+      assert.ok(preview.includes(' data-ending'));
       finish(s,choice);
       assert.equal(discoveryAction(s,'find-'+d.id+'-keep-'+choice),false);
       const first=completedFinds(s)[0];
       assert.equal(first.id,d.id);
       assert.equal(first.echo,d.endings[choice][1]);
       assert.ok(discoveryHTML(s,ui).includes(first.caption));
+      assert.ok(discoveryHTML(s,ui).includes(first.echo));
     }
     assert.equal(completedFinds(s).length,6);
     assert.ok(JSON.stringify(s.board.service.finds).length<550);
@@ -179,15 +189,10 @@ test('The discovery reader drops unknown people, bad fields, invalid decisions a
   assert.deepEqual(readDiscoveries([{...good,step:0,choice:0},{...good,step:3,choice:0}]),[{...good,step:0}]);
 });
 
-test('All six field pages and their twelve endings have different illustrations',()=>{
+test('All twelve illustrations stay hidden until read ahead or kept, distinct from the six field pages',()=>{
   const seen=new Set();
   for(const d of discoveries)for(const choice of [undefined,0,1]){
     const s=town(d.age);begin(s,d);
-    if(choice!==undefined){
-      run(s,'lead');
-      d.steps.forEach(([, ,correct],i)=>{for(const move of correct===null?solutions[d.id]:[correct])run(s,'try-'+i+'-'+move)});
-      finish(s,choice);
-    }
     let hash=0;
     const mark=(...numbers)=>{
       for(const n of numbers){
@@ -197,8 +202,22 @@ test('All six field pages and their twelve endings have different illustrations'
     };
     const grad=(...coords)=>{mark(...coords);return {addColorStop(){}}};
     const context={fillRect:mark,createLinearGradient:grad,createRadialGradient:grad};
-    const canvas={dataset:{find:d.id},getContext:()=>context};
-    paintDiscoveries(s,{querySelectorAll:()=>[canvas]});
+    const draw=(ending=false)=>{
+      hash=0;
+      const canvas={dataset:ending?{find:d.id,ending:''}:{find:d.id},getContext:()=>context};
+      paintDiscoveries(s,{querySelectorAll:()=>[canvas]});
+      return hash;
+    };
+    const field=draw();
+    if(choice!==undefined){
+      run(s,'lead');
+      d.steps.forEach(([, ,correct],i)=>{for(const move of correct===null?solutions[d.id]:[correct])run(s,'try-'+i+'-'+move)});
+      assert.ok(run(s,'preview-'+choice));
+      assert.equal(draw(),field);
+      const preview=draw(true);
+      finish(s,choice);
+      assert.equal(draw(),preview);
+    }
     assert.ok(!seen.has(hash),d.id+' choice '+choice);
     seen.add(hash);
   }

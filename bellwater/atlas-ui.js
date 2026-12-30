@@ -1,21 +1,17 @@
-import {openDiscovery,discoverySummary} from './service-discoveries.js?v=37';
+import {openDiscovery,discoverySummary} from './service-discoveries.js?v=38';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {localSource as covered} from './search-help.js?v=34';
+import {localSource as covered,localHelp as bonus} from './search-help.js?v=38';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
-import {boroughTool} from './borough.js?v=34';
-import {work,tools} from './field-sites.js?v=34';
-import {equipFieldTool} from './field-tools.js?v=37';
-import {canWork,jobsText as names} from './company.js?v=33';
-import {devices,studies} from './research.js?v=34';
-import {fieldTraining} from './field-training.js?v=33';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=37';
+import {boroughTool} from './borough.js?v=38';
+import {work,tools} from './field-sites.js?v=38';
+import {equipFieldTool} from './field-tools.js?v=38';
+import {canWork,jobsText as names} from './company.js?v=38';
+import {devices,studies} from './research.js?v=38';
+import {fieldTraining} from './field-training.js?v=38';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=38';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
-function bonus(s,k){
-  const source=covered(s,k);
-  return names[k]+(source?' · +0 extra. Existing +5 from '+source+'.':' · +5 search points.');
-}
 const searchHelp='Routes and districts share one +5 per job. It helps future delegated Wisp and Atlas searches. Leading in person uses no search roll.';
 
 // A return can scout a different job, but its physical approach still
@@ -97,7 +93,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     const opportunities=r=>{
       const kinds=r.returning?[s.atlas.log[r.id].choice?r.kind:r.next]:[r.kind,r.next];
       const fresh=kinds.filter(k=>!covered(s,k));
-      return fresh.length?'New +5 available · '+fresh.map(k=>names[k]).join(' or '):'Story & evidence · No extra search points';
+      return fresh.length?'New help for crews · '+fresh.map(k=>names[k]).join(' or '):'Story & evidence · Jobs already supported';
     };
     return cols(heading('Nia’s atlas · '+ageTitles[currentAge(s)],land.name)+art(land.name,pins)+
       small('Tap a place · Gold leads · Blue returns · Green routes')+
@@ -105,7 +101,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       (s.age.results.cPostbag?btn('region','Age III · Regional routes','Explore the four routes beyond the valley.','glow'):'')+
       btn('discoveries','Guild discoveries',[discoverySummary(s),d?d.title+' · '+d.notice:'Extra trails marked by members at home.'],d&&!d.quiet?'glow':'')+
       btn('sketches','Nia’s sketchbook','Earlier visits stay open. Draw as many available pages as you like.','plain')+
-      small(searchHelp)+
+      small('Each job can have help from one district or Atlas route. Overlapping help adds no extra points.')+
       btn('research','Research & equipment','','plain'),
       tag(open.length?'Follow a lead':'Known routes')+
       open.map(r=>btn('at-site-'+r.page,r.place,[marker(r)+' · '+pages[r.page].title,opportunities(r)],r.returning?'glow':'')).join('')+
@@ -181,18 +177,13 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
     let right=tag(a.open?'Choose one lasting outcome':start?'Lead · Tap a glint':'Trace the evidence');
     right+=toolCard(s,offer);
     if(a.open){
-      const fresh=[r.kind,r.next].filter(k=>!covered(s,k));
-      const priority=r.returning?'Both endings teach '+names[kind]+'. Pick the story you prefer.':
-        fresh.length===1?'Only '+names[fresh[0]]+' adds search points now.':
-        fresh.length?'Favor the job you delegate most.':'Both jobs have +5. Pick the story you prefer.';
-      right+=para(priority)+small('You can’t change this ending. '+
-        (r.returning?'':(s.car?'Return next':'Return in Age II')+' to learn the other job. ')+
+      right+=para(r.returning?'Both endings teach '+names[kind]+'. Which story should Nia keep?':'What should Nia keep in the atlas?')+small('You can’t change this ending. '+
         'Either ending gives the same evidence and '+names[kind]+' job credit.');
       if(!a.both)right+=btn(path(1-a.way),'Compare both endings for free',
         ways[1-a.way].label+' · '+bonus(s,choiceKind(1-a.way)),'glow');
       right+=page.choices.map(([label,detail],i)=>{
         const k=choiceKind(i);
-        return unseen(i)?'':btn('at-set-'+i,label,[bonus(s,k),detail],covered(s,k)?'':'prime');
+        return unseen(i)?'':btn('at-set-'+i,label,[detail,bonus(s,k)]);
       }).join('');
     }
     if(canTrace)right+=btn('at-trace-'+focus,'Reach the '+page.object.toLowerCase(),ways[a.way].via+' · Use this clue alone for '+names[choiceKind(a.way)]+'. You can still look across.','prime');

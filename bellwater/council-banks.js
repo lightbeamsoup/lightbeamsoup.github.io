@@ -1,5 +1,6 @@
+import {storyOrder} from './connection-choices.js?v=38';
 export const A=(id,label,detail='',disabled=false)=>({id,label,detail,disabled});
-export const signed=(id,label,detail,confirm)=>({...A(id,label,detail),confirm});
+export const signed=storyOrder;
 export const spot=(id,label,x,y,w=44,h=42)=>({id,label,x,y,w,h,bare:true});
 export const places=[
   ['Quay',35,95],['Mill',109,38],['Jetty',107,143],['Landing',189,88],

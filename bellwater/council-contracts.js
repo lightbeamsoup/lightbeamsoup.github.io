@@ -1,4 +1,4 @@
-import {A,signed,spot} from './council-banks.js?v=31';
+import {A,signed,spot} from './council-banks.js?v=38';
 
 // A hint is a path from the current position, also used for determining
 // whether a local reset is required. These games have small bounded boards.
@@ -259,8 +259,8 @@ const exchange={
         actions:[A('next','Post the next watch')]};
       return {title:'The first day without our help',body:'The four councils staffed both fronts for nine watches. Choose one new standing service for Regional dispatch. Existing orders remain in force until you change them.',
         quote:t.lead+' · “When the light changes, someone will already be here.”',
-        actions:[signed('library','Open a traveling library','Share the school’s lesson route.','Unlock a free three-stop library policy. Clinics keep local service. No goods move.'),
-          signed('ward','Charter a clinic launch','Send a nurse with each pilot.','Unlock a free three-stop mobile clinic policy. Books stay in the schools. No goods move.')]};
+        actions:[signed('library','Open a traveling library','Free · Share the school’s lesson route.','Unlock a free three-stop library policy. Clinics keep local service. No goods move.'),
+          signed('ward','Charter a clinic launch','Free · Send a nurse with each pilot.','Unlock a free three-stop mobile clinic policy. Books stay in the schools. No goods move.')]};
     }
     const answer=fit(t,t.order),[site,list]=plan[p],free=i=>t.limits[i]-t.order.filter(j=>j===i).length;
     const extra=t.level===2?' · '+(t.lease==='books'?'Teacher':'Fitter')+' and '+(t.seal==='learners'?'Pilot':'Clerk')+' lent':'';

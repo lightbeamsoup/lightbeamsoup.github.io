@@ -1,4 +1,4 @@
-import {founders,isCrew,jobs} from './company.js?v=33';
+import {founders,isCrew,jobs} from './company.js?v=38';
 
 // The town owns a short list of keys, never cached names, conditions or actions.
 // Ignore malformed input. Even a fully pinned two-age catalogue fits this bound.

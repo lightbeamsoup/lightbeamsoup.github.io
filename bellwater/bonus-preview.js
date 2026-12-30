@@ -1,12 +1,12 @@
 // Each branch uses its own copy of the town. The selected action is the
 // original board command. Only the board can actually issue it.
 import {visit,settleAtlas} from './atlas.js?v=28';
-import {localSource} from './search-help.js?v=34';
-import {crewPlan,jobsText} from './company.js?v=33';
-import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=37';
-import {staminaPreview} from './upgrades.js?v=37';
-import {townForks} from './town-forks.js?v=34';
-import {guildForks} from './guild-forks.js?v=37';
+import {localSource} from './search-help.js?v=38';
+import {crewPlan,jobsText} from './company.js?v=38';
+import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=38';
+import {staminaPreview} from './upgrades.js?v=38';
+import {townForks} from './town-forks.js?v=38';
+import {guildForks} from './guild-forks.js?v=38';
 
 function weekly(s,now){
   const p=activeProject(s.board);
@@ -18,9 +18,10 @@ function weekly(s,now){
     const prior=list.find(a=>a.bonus===kind);
     const extra=prior?'Already supplied by '+prior.name+'. No extra stamina or points.':
       '+1 starting stamina when leading and +10 search points when delegating.';
-    return {id:'choose-'+c.id,label:c.name,detail:c.detail,extra,stats:[{kind,stamina:true}],after};
+    const cue=c.detail+(prior?' Already supported by '+prior.name+'.':'');
+    return {id:'choose-'+c.id,label:c.name,detail:c.detail,cue,extra,stats:[{kind,stamina:true}],after};
   });
-  return {title:p.name,options,note:'Choose one dedication. Renewing this project keeps your choice. Each job gets one civic bonus, which adds to Atlas help.'};
+  return {title:p.name,options,intro:'Choose one lasting dedication. Renewing the project keeps your choice.',note:'Choose one dedication. Renewing this project keeps your choice. Each job gets one civic bonus, which adds to Atlas help.'};
 }
 
 function investigation(s,focus){
@@ -35,10 +36,12 @@ function investigation(s,focus){
     const prior=localSource(s,job);
     const extra=prior?'No extra points. '+jobsText[job]+' already gets +5 from '+prior+'.':
       '+5 '+jobsText[job]+' search points on future assignments.';
-    return {id:'at-set-'+i,label,detail,extra,stats:[{kind:job}],after};
+    const cue=jobsText[job]+' · '+detail+(prior?' Already supported by '+prior+'.':'');
+    return {id:'at-set-'+i,label,detail,cue,extra,stats:[{kind:job}],after};
   });
   const common='Both endings give the same evidence and '+jobsText[kind]+' job credit. ';
-  return {title:r.place,options,note:common+(r.returning?
+  const intro='This ending stays in Nia’s atlas. '+common+(record.both?'':'You can still inspect the other clue for free.');
+  return {title:r.place,options,intro,spoilers:!r.returning,note:common+(r.returning?
     'Both choices teach the same job. Pick the story you want to keep.':
     'The story stays. The Age II return teaches the other job.')+
     (record.both?'':' Go back and inspect the other clue to compare both endings for free.')};
@@ -80,8 +83,8 @@ export function bonusPreview(s,id,{focus,leader,now=Date.now()}={}){
       }
       for(const stat of stats||[])changes.push(effect(s,after,stat,chosen,now));
     }
-    return {...o,cost,changes};
+    return {...o,cue:o.cue??o.detail,blocked:!after,cost,changes};
   });
-  return {title:model.title,note:model.note,options,chosen,
+  return {title:model.title,note:model.note,intro:model.intro??model.note,spoilers:!!model.spoilers,options,chosen,
     leaders:available.map(id=>({id,name:nameOf(id)}))};
 }
