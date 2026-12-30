@@ -41,13 +41,18 @@
   <link rel="stylesheet" href="screen-help.css?v=43">
   <link rel="stylesheet" href="fabrication.css?v=48">
   <link rel="stylesheet" href="tactics.css?v=47">
-  <script type="module" src="shell.js?v=48"></script>
+  <script type="module" src="shell.js?v=49"></script>
 </head>
 <body>
   <main hidden>
     <header>
       <div class="crest"><img src="bell.svg" alt="" width="42" height="42"><h1>Bellwater</h1></div>
-      <div class="where"><button id="board" aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>Report</span></button><button id="guild" aria-haspopup="dialog">Guild</button><button id="gear" aria-haspopup="dialog">Gear</button><button id="chapters" aria-haspopup="dialog">Chapters</button>
+      <div class="where">
+        <button id="board" aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>Report</span></button>
+        <button id="townMap" aria-haspopup="dialog" aria-controls="desk" title="Town map and services">Town</button>
+        <button id="guild" aria-haspopup="dialog">Guild</button>
+        <button id="gear" aria-haspopup="dialog">Gear</button>
+        <button id="chapters" aria-haspopup="dialog">Chapters</button>
         <button id="prestige" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5l-2 4ZM10 21h4M12 3V1"/></svg><span>Bells</span><small></small></button>
       </div>
       <button id="help" aria-label="Journal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9l4 1m-4 3 4 1M19 9l-4 1m4 3-4 1"/></svg>Journal</button>
@@ -234,6 +239,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=48" data-entry="age"></script>
+  <script type="module" src="account.js?v=49" data-entry="age"></script>
 </body>
 </html>
