@@ -1,6 +1,6 @@
 import {scene,person,track,coach,rose,snow,teal,slate,scarlet,blue} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
-import {grades,weight,manifest,supply,titles,ticketPlan} from './highrail-trial.js?v=36';
+import {grades,weight,manifest,supply,titles,ticketPlan} from './highrail-trial.js?v=40';
 import {drawFighter} from './fighters.js';
 const {sin,cos}=Math;
 // Match the names on the manifest. The third run remembers the workshop
@@ -96,19 +96,19 @@ function ticketArt(b,x,y,name){
 }
 function tickets(b,s){
   const {box,label,frame}=b;
-  const {front,rear}=weight(s),{undo}=ticketPlan(s);
+  const {front,rear}=weight(s),{undo,weights}=ticketPlan(s);
   const count=s.load.length;
   frame(6,4,372,20,teal);
   for(const [i,tons] of [front,rear].entries()){
     const x=98+i*186,next=i===Math.floor(count/2),full=count>=2*i+2;
-    const invalid=tons<3||tons>5||(i===1&&tons!==front);
+    const invalid=count-undo<2*i+2;
     const color=full?(invalid?rose:mint):(next?gold:ivory);
     label(x-24,14,(i?'Rear':'Front')+' · '+tons,color,13);
     for(let j=0;j<6;j++){
-      const u=x+18+9*j;
+      const u=x+18+9*j,target=weights.includes(j+1);
       box(u,8,8,12,ink);
-      box(u+1,9,6,10,j<tons?color:j>=2&&j<=4?sea:slate);
-      if(j>=2&&j<=4)box(u,20,8,2,ivory);
+      box(u+1,9,6,10,j<tons?color:target?sea:slate);
+      if(target)box(u,20,8,2,ivory);
     }
   }
   manifest(s).forEach(([name,n,p],i)=>{

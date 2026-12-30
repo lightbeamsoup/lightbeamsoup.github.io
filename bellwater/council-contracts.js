@@ -1,4 +1,4 @@
-import {A,signed,spot} from './council-banks.js?v=38';
+import {A,signed,spot} from './council-banks.js?v=40';
 
 // A hint is a path from the current position, also used for determining
 // whether a local reset is required. These games have small bounded boards.

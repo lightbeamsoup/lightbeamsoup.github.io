@@ -1,4 +1,4 @@
-import {A,signed,spot} from './council-banks.js?v=38';
+import {A,signed,spot} from './council-banks.js?v=40';
 
 // Each line occupies both ends for one bell. A teacher can only travel
 // with a free car. Interchanging through Iven's school costs a full bell.
@@ -86,7 +86,7 @@ export const cargo={
     });
     return {title:'Manifest '+(t.run+1)+' · load the '+names[t.deck].toLowerCase(),body:'Put every entry aboard. Keep passengers away from oil and pitch. Press and axle must go on the train. Tap loaded goods to unload or transfer.',
       status:[...names.map((k,i)=>k+' '+loads[i]+'/'+caps[i]), t.freight?'Rail first':'Launch first'],
-      quote:t.note||(f.councilSales?'Brin sold a bar to pay for the spare.':f.councilShop==='forge'?'The chapter supplied a spare.':'Brin’s inspector has a collar to lend.'),
+      quote:t.note||(f.councilSales?'Brin sold a bar to pay for the spare.':f.councilShop==='forge'?'The chapter supplied a spare.':'The inspector can borrow a collar after you unload the axle.'),
       hint:'Train takes the heavy casting and fuel. Launch takes passengers. Fill leftover spaces with single items.',
       actions:[A('change','Select '+names[1-t.deck]),...cases,A('sail','Send both crews',t.run?'Claim a berth for service.':'Take on the second load.',t.assignment.includes(-1))],
       spots:cases.filter(a=>!a.disabled).map(a=>spot(a.id,a.label,44+74*+a.id.at(-1),151,67,49))};

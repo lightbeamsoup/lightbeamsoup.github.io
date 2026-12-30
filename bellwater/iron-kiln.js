@@ -200,16 +200,36 @@ function waterView(s){
   const n=s.history.length;
   return screen('Pump house','Flood the valves',
     'Wet '+s.wet.length+'/24 · Turns '+n+'/'+s.limit+' for a spare patch. Tap a color at the edge of the water.',
-    s.note,[primary('hint','Show a useful color'),...n?[button('undo','Back a turn'),button('restart','Drain the valves')]:[]],
+    s.note,[primary('hint','Hint · Shortest flush'),...n?[button('undo','Back a turn'),button('restart','Drain the valves')]:[]],
     [...pipes[s.pipe].join('')].flatMap((c,i)=>s.wet.includes(i)?[]:[spot('valve'+i,shade[dye.indexOf(c)]+' valve',tap(i),true,54)]),
     'The drop at the top left is your reservoir. Pick any dry valve. Every wet tile changes to its color and absorbs neighbors of that color, across and down. Look for long runs and close gaps. The number of turns only matters for a spare patch.');
 }
-export function useful(s){
-  return dye.slice().sort((a,b)=>flood(s,b).length-flood(s,a).length)[0];
+// Only the set of wet valves affects which tiles can be absorbed next.
+// A locally large pour can miss the patch, even on the first turn.
+function flushPlan(s){
+  const grid=pipes[s.pipe].join('');
+  const queue=[{wet:s.wet,turns:0}],seen=new Set();
+  for(const {wet,first,turns} of queue){
+    for(const color of dye){
+      const next=grow(grid,wet,color);
+      if(next.length===wet.length)continue;
+      const key=next.reduce((mask,i)=>mask|(1<<i),0);
+      if(seen.has(key))continue;
+      seen.add(key);
+      const plan={first:first||color,turns:turns+1};
+      if(next.length===grid.length)return plan;
+      queue.push({...plan,wet:next});
+    }
+  }
 }
+export const useful=s=>flushPlan(s)?.first;
 function soak(s,id){
   if(id==='hint'){
-    const c=useful(s);s.mark=c;s.note='Try '+shade[dye.indexOf(c)].toLowerCase()+'. The shining valves would join the reservoir.';return
+    const {first,turns}=flushPlan(s);
+    s.mark=first;
+    s.note='Try '+shade[dye.indexOf(first)].toLowerCase()+'. '+turns+' turn'+(turns===1?'':'s')+' to finish. '+
+      (turns+s.history.length>s.limit?'Undo or restart to save the patch.':'The spare patch is still within reach.');
+    return
   }
   s.mark=null;
   if(id==='flow'){s.sluice=s.history.length<=s.limit;s.phase='platform';return}

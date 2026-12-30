@@ -1,7 +1,7 @@
 // First-run boundaries only. Read the live episode and leave its saved
 // commands untouched. A review may lead back via an existing legal action.
 import {shipments} from './order.js?v=28';
-import {oreGrid} from './iron-seam.js?v=27';
+import {oreGrid} from './iron-seam.js?v=40';
 import {people} from './reedbank-jobs.js';
 
 const lines=[
@@ -90,7 +90,7 @@ export function beforeLeaving({id,state:t},cmd){
       break;
     case 'apprentice-exam':
       if(t.lesson===2)return skip('Skips the mail route','Start the operator test?',[
-        'The fourth trip restores the post line and adds 1 map to the night shift.',
+        'The fourth trip restores the post line and adds 1 map to the night shift. Eight cards complete Jo’s set.',
         'Pattern cards · '+t.marks+' collected. '+(t.marks>=4?'The shift part is secured.':'Four earn 1 shift part. The mail route has two cards.')
       ],'Restore the post line','another',[
         'The post line still needs a crew. There are two pattern cards on that route. You have '+t.marks+' so far.'
@@ -98,7 +98,7 @@ export function beforeLeaving({id,state:t},cmd){
       break;
     case 'shift-office':
       if(t.night===2)return skip('Skips the lantern market','Transfer the workshop?',[
-        'One optional night remains. Run the lantern market for its story and a chance to record more service marks. Maintenance unlocks either way.'
+        'One optional night remains. The lantern market has the last three service marks. Twelve earn a celebration. Maintenance unlocks either way.'
       ],'Run the lantern market','another');
       break;
     case 'pass-advance':{

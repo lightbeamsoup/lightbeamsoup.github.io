@@ -1,6 +1,6 @@
 // Reference walks used by tests and the private browser exercise only.
 import {drainPath,route,samples} from './threshold-gate.js?v=38';
-import {tuning,options,cable,nextHaul} from './threshold-service.js?v=38';
+import {tuning,options,cable,nextHaul} from './threshold-service.js?v=40';
 
 export function solve(ep,ctx,{hard=false,water=false,reader=0,plate='quick',service='river',extras=true}={}){
   const t=ep.initial(ctx),cmds=[];

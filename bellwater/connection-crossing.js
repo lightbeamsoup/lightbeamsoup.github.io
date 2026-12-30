@@ -47,6 +47,12 @@ function possible(town,orders) {
   if(status(orders).complete)return true;
   return offers(town,orders).some(x=>possible(town,[...orders,x]));
 }
+// A safe timetable can still fill every seat with required loads. Check
+// for an extra crew separately, including a paired transfer this bell.
+function guestPossible(town,orders){
+  if(status(orders).extra)return possible(town,orders);
+  return offers(town,orders).some(id=>guestPossible(town,[...orders,id]));
+}
 function explain(town,orders){
   const s=status(orders);
   if(s.error)return s.error;
@@ -86,4 +92,4 @@ function diversion(line,town,orders,policy){
   return {known,reason:known?proof[needs]:proof[needs]?'The crew knows this route but needs your approval.':'A new route needs a leader.',
     option:known||proof[needs]?choice.plan:choice.manual};
 }
-export {histories,tasks,status,offers,possible,explain,undoCount,describe,through,lessons,diversion};
+export {histories,tasks,status,offers,possible,guestPossible,explain,undoCount,describe,through,lessons,diversion};

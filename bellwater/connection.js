@@ -1,11 +1,11 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
-import {council} from './council.js?v=38';
-import {threshold} from './threshold.js?v=38';
+import {council} from './council.js?v=40';
+import {threshold} from './threshold.js?v=40';
 import {hearth} from './hearth.js?v=38';
-import {ridge,ramble} from './ridge-runs.js?v=31';
-import {road} from './connection-road.js?v=38';
-import {voices} from './connection-voices.js?v=38';
+import {ridge,ramble} from './ridge-runs.js?v=40';
+import {road} from './connection-road.js?v=40';
+import {voices} from './connection-voices.js?v=40';
 import {summit} from './connection-summit.js?v=38';
 import {paintConnection} from './connection-art.js?v=38';
 
@@ -73,7 +73,7 @@ export function stormWon(s,id){
 // A replay can add the award. Translate the medal on its own report so
 // the two guardians cannot accidentally unlock each other's assist.
 function remember(facts,s,id){
-  const {summary,cart,councilHandled,stormStar,...rest}=s.age.results[id];
+  const {summary,cart,councilHandled,stormStar,celebrated,...rest}=s.age.results[id];
   Object.assign(facts,rest);
   if(stormWon(s,id))facts[id==='cPosts'?'rescueCell':'brassTracing']=true;
 }

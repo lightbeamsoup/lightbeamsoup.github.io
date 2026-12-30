@@ -87,6 +87,17 @@ Six expeditions cover sixteen legs. Carry wood above the mist, bring pupils past
 
 The departure lists the actual effects of the seven field tools. **Public passage** adds 1 energy on Lantern stairs. **Common freight** adds 1 rope in Echo tunnel. A free run offers timber, flour or ore on fresh terrain. Two finds carry two units. The optional parcel makes three. Industry field limits still top the selected store up to one. Neighbors use the excess. One return can match daily and weekly supply requests. It never prints guild XP, clues, paid freight, new sketches or permanent rewards. A town stores one sequence number and its latest receipt.
 
+### Optional goals and celebrations
+
+**Implemented** · Keep one permanent report per outing. Two [illustrated celebrations](DESIGN.md#optional-goals-and-celebrations--implemented-in-ages-ii-and-iii) reward completing a whole route in one attempt. Both are available in practice and appear retroactively for qualifying saves. A replay keeps the original service, rescue lamps, parcel totals, regional facts and supplies.
+
+- **Four bells at Reedbank** · Any traveling bell can leave room for one optional crew. The signal crew and fitters compete for that seat. An order can honor every promise while leaving no seat. Show that consequence beside the order and at signing. Explain when an escort already covers the benefit. The chapter accepts a previously surveyed bypass as proof of the high road. Older orders to walk it again remain valid.
+- **The heat we keep** · Only the freight train brings one surplus heat. Sell the spare on any one firing or carry it forward. The rolling forge supplies a collar and the inspector can borrow one if needed. The buyer is never a required objective.
+- **The listening posts** · The hint follows a route through every house when possible. If only the four hooks remain reachable, tell the player to wind back for complete coverage. Three full districts on either service light 54 posts and unlock **A knock at every door**. Partial districts still count toward the signed service.
+- **An atlas in the snow** · Bring back all three parcels on the final survey for **A parcel for Wisp**. Hint looks for a route that keeps the parcel and both required finds. If the parcel is lost, the player can rewind or carry on. The final move warns before closing a numbered outing with that leg’s parcel missing. Free trails keep their single-step finish.
+
+**Regression checks** · Test both guest crews with all three sponsors, 2,880 brake configurations with an early return and the winch still free, 432 rescue loadouts with the storm cell, Eira’s name, an intact lift and the rubbing, and 36 combinations of reader, host, receiver and cargo. The ridge suite exercises all six surveys and all three free loads on 256 seeds without equipment. A separate sample of 10,000 seeds found a route with both flags and the parcel on all 190,000 legs. This samples generated terrain. Keep checking new obstacles and tools as they are added.
+
 ### What counts as help
 
 - The first train, partner berth, drive, cliff route and four sponsors remain separate records. Ironfall can brace the arches and check the vessel. Larkspur can show the fork. A freight wagon and Foundry cover the same extra brake tolerance. A second source cannot add it again.

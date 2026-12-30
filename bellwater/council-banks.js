@@ -210,7 +210,7 @@ export const brake={
     if(t.phase==='vote')return {title:'The miner’s second mark',
       body:'Brin’s apprentice pressed her own stamp beside his. One shift remains to teach an inspector or furnish a rolling forge.',
       quote:f.train==='freight'?'An apprentice can ride the wagon.':'The barge inspector keeps the crane. A second hand can teach on land.',
-      actions:[signed('inspect','Authorize an inspector','Keep a local chapter on brake duty.','An inspector may certify a familiar load on the public line. The cart will need to borrow a spare collar.'),
+      actions:[signed('inspect','Authorize an inspector','Keep a local chapter on brake duty.','An inspector may certify a familiar load on the public line.'+(t.batch?' The extra pour already paid for a collar.':' The cart will need to borrow a spare collar.')),
         signed('forge','Outfit a rolling forge','A spare brake collar on the cart.','A prepared spare makes the cargo run easier. A hill inspection will need a visitor.')]};
     if(t.phase==='fit')return {title:'The split mold',
       body:'A crescent of red metal remains on the right after the wheel cools. The left stamp is still clear. The narrow shoe must bite before the broad one.',
@@ -219,13 +219,16 @@ export const brake={
       actions:t.right?[A('lower','Press the broad shoe')]:[A('right','Thin shoe on the right'),A('left','Thin shoe on the left')]};
     const d=furnace(t);
     const ready=!d.short.some(Boolean);
+    const surplus=d.free>d.short[0]+d.short[1];
     const homes=d.n-d.used;
     return {title:d.name+' · '+(t.turn+1)+'/3',status:['Reserve '+d.home,'Fire '+homes,'Exports '+d.used],
-      body:'Fill two mold orders. Keep heat for homes and never exceed the stamped quotas. Leftovers carry one heat into the next firing. The mine owner wants an extra pour.',
+      body:'Fill two mold orders. Keep heat for homes and never exceed the stamped quotas. Leftovers carry one heat into the next firing. Only surplus heat can go to the buyer.',
       quote:t.note||(t.turn===2?'Brin · “Frost comes in at the sill. The last coal stays here.”':'A larger pour cools as one piece. A thin mold takes one unit.'),
       hint:'Fill each mold exactly. The first number is the heat already poured. There is always enough to honor both orders.',
       actions:[...d.need.map((goal,i)=>A('mold'+i,(i?'Collar':'Shoe')+' · '+t.plan[i]+'/'+goal,'Add one heat.',!d.short[i]||d.free<1)),
-        A('raw','Hear the ore buyer','A surplus heat pays for a spare collar. None comes from Bellwater.',t.repair),
+        A('raw',surplus?'Sell the spare bar':'Hear the ore buyer',t.repair?'A spare collar is paid for.':surplus?
+          'Spend the freight train’s one surplus heat on a collar. It won’t carry forward.':
+          t.batch?'The one surplus bar has already been sold.':'No surplus after both orders. Only the freight train brings extra heat.',t.repair),
         A('return','Pour the batch again','Clear this shift’s molds.',!d.used&&!t.repair),
         A('cast','Stamp both orders',ready?'Keep '+homes+' for households.':'Both molds must be full.',!ready)]};
   },
@@ -248,5 +251,5 @@ export const brake={
       if(t.turn===3)t.phase='fit';
     }else t.plan[+id.at(-1)]++;
   },
-  result:t=>({councilShop:t.shop,councilSales:t.batch,summary:'Heat reached every home. '+(t.shop==='inspect'?'Brin authorizes a brake inspector.':'The chapter takes a portable forge.')})
+  result:t=>({councilShop:t.shop,councilSales:t.batch,summary:'Heat reached every home. '+(t.batch?'The surplus bought a collar. ':'')+(t.shop==='inspect'?'Brin authorizes a brake inspector.':'The chapter takes a portable forge.')})
 };

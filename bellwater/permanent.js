@@ -1,7 +1,7 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
 import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=38';
-import {available,titles} from './chapters.js?v=39';
+import {available,titles} from './chapters.js?v=40';
 import {projects} from './projects.js?v=34';
 import {weeklyHelp} from './service-week.js?v=38';
 import {currentAge} from './campaign-age.js?v=32';

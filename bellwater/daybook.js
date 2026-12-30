@@ -1,6 +1,6 @@
 import {festivalLabel} from './festivals.js?v=34';
 import {riverLayers} from './connection-art.js?v=38';
-import {history} from './connection.js?v=38';
+import {history} from './connection.js?v=40';
 import {showMenu} from './menus.js?v=38';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';

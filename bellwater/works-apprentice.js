@@ -38,7 +38,7 @@ export const lessons=[
 ];
 const station='ABCE';
 export const tiles=s=>lessons[s.lesson].map.join('');
-const routeHint='Guide the shuttle over the rails. Tap a neighboring square. Visit A, B, C in order and then E. Other stations are safe to cross. Stars are optional pattern cards. Red rails need cover or a detour.\n\nA map records a direct run. A part can rebuild a closed line. Ask for the next step as often as you like. Rewind restores cover and pattern cards.';
+const routeHint='Guide the shuttle over the rails. Tap a neighboring square. Visit A, B, C in order and then E. Other stations are safe to cross. Each lesson has two pattern cards. Pick up each star once with Fen or Jo. Four cards earn the shift part. Complete Jo’s set of eight, including the mail run, for a celebration. Red rails need cover or a detour.\n\nA map takes the direct route and may skip cards. A part can rebuild a closed line. Ask for the next step as often as you like. Rewind restores cover and pattern cards.';
 const dialHint='Each lever changes more than one dial. Match all three white marks. Values stop at 0 and 8. Undo and suggestions are free. A part sets one dial directly. Fen can demonstrate once per familiar trade.';
 export const levers=[
   ['Open steam',[2,1,-1]],['Apply brake',[-1,-2,1]],['Tighten belt',[-1,1,2]],['Release clutch',[1,-1,-2]]
@@ -84,7 +84,7 @@ function travel(s,n){
   s.pos=n;
   const cell=tiles(s)[n];
   if(cell==='!'){s.cover--;s.notice='A shield catches the sparks. 1 cover spent.'}
-  if(cell==='o'&&!s.stars.includes(n)){s.stars.push(n);s.notice='A pattern card! Bring home four for a spare on the night shift.'}
+  if(cell==='o'&&!s.stars.includes(n)){s.stars.push(n);s.notice='Pattern card · '+s.stars.length+'/2 here. '+(s.marks+s.stars.length>=4?'Night shift part secured.':'Four earn the night crew a part.')}
   if(s.goal!==checkpoint(s,n,s.goal)){
     s.notice=s.goal===3?'The delivery arrives intact.':lessons[s.lesson].stops[s.goal]+' · Recorded.';
     s.goal++;
@@ -155,16 +155,16 @@ function routeView(s){
   if(s.history.length)actions.push(undo?go('back','Undo move'):alt('back','Undo move'));
   // A previous version allowed a map tap even on a dead end. Keep that
   // command replayable. It explains the gap and never consumes a map.
-  if(s.maps)actions.push(alt('direct',undo?'Check route · Free':'Run route · 1 map'));
+  if(s.maps)actions.push(alt('direct',undo?'Check route · Free':'Run route · 1 map',!undo&&s.stars.length<2?'May skip cards.':''));
   actions.push(alt('restart','Start this lesson over'));
   if(undo)return scene(s,(s.repeat?'Jo':'Fen')+' at the lever',
     'No route with '+s.cover+' cover. Undo '+undo+' move'+(undo===1?'':'s')+' to restore a path.',
     s.notice===blockedHint?blockedHint:'A red rail costs 1 cover each time. You can rewind for free or restart the lesson.',
     actions,dots,routeHint);
   const clue=s.suggest!==null?'Tap '+loc(s.suggest,6)+' or use “Take that step”.':s.notice;
-  return scene(s,(s.repeat?'Jo':'Fen')+' at the lever',needed(s)+'. Tap a lit square. Stars are optional.',
+  return scene(s,(s.repeat?'Jo':'Fen')+' at the lever',needed(s)+'. Tap a lit square. Cards here · '+s.stars.length+'/2.',
     clue||'Red track costs 1 cover. The white line records the route. Stars contain old pattern cards.',
-    actions,dots,routeHint,'Cover '+s.cover+' · Stars '+(s.marks+s.stars.length)+' / 4');
+    actions,dots,routeHint,'Cover '+s.cover+' · Cards '+(s.marks+s.stars.length)+' / 8');
 }
 export function view(s){
   const l=lessons[s.lesson],show=(...args)=>scene(s,...args);
@@ -179,7 +179,7 @@ export function view(s){
       [go('pause','Stop and inspect','+2 cover · Night crew protects the line'),alt('adapt','Fit a bypass','+2 parts · Night crew recovers faster')]);
     case 'brief':return show(l.title,l.why,
       s.lesson===0?'Fen will show the route. Jo will have to run it when the yard changes.':
-      'The crew leaves the line to you. Four pattern cards earn 1 part for the night shift.',
+      'Two cards per trip. Four earn a shift part. All eight complete Jo’s set.',
       [go('begin','Demonstrate the route'),alt('guide','Check the stations')],[],routeHint,'Trip '+(s.lesson+1)+' · '+(s.lesson===3?'Optional':'Operator school'));
     case 'guide':return show('Three stops',l.stops.map((v,i)=>station[i]+' · '+v).join('   '),
       'Then return to gate E. The route can cross a station before it needs to stop there.',
@@ -187,7 +187,7 @@ export function view(s){
     case 'route':return routeView(s);
     case 'recorded':return show('A run to remember',
       'Fen marks '+s.steps.length+' turns on a strip of tin. Jo can follow the strip until the line changes.',
-      '“If I get lost I can come back to the last notch.”',
+      s.stars.length<2?'Cards here · '+s.stars.length+'/2. Record again to collect both before the track changes.':'Both cards tucked away. “If I get lost I can come back to the last notch.”',
       [go('handoff','Let Jo run the strip'),alt('restart','Record another route')],[],routeHint);
     case 'closure':return show('A sleeper splits',
       'Jo stopped the shuttle before a broken rail. Her strip ends here. Teach the rest of the run.',
@@ -195,7 +195,9 @@ export function view(s){
       [go('divert','Show Jo a detour'),...s.parts?[alt('mend','Rebuild rail · 1 part')]:[]],[],routeHint);
     case 'complete':return show(l.fault,l.trouble,
       canDemonstrate(s)?'Fen knows this machine from the old foundry. You can ask for a demonstration.':'Fen can use the three dials to diagnose the fault.',
-      [go('examine','Examine the machine'),...canDemonstrate(s)?[alt('demo','Ask Fen to demonstrate','Once per trade learned in the foundry')]:[]],[],dialHint);
+      [go('examine','Examine the machine',s.stars.length<2?'Keep '+s.stars.length+'/2 cards this trip.':''),
+        ...canDemonstrate(s)?[alt('demo','Ask Fen to demonstrate','Once per trade learned in the foundry')]:[],
+        ...s.stars.length<2?[alt('restart','Retry for both cards','Restore this trip’s supplies and start with Fen.')]:[]],[],dialHint);
     case 'dial':{
       const ok=isLocked(s);
       const actions=ok?[go('sign','Seal this setting')]:
@@ -210,8 +212,8 @@ export function view(s){
     case 'school':{
       const eligible=s.finished.length>=3;
       return show(l.title,l.after,
-        eligible?'The line is safe. Jo can cover Fen now. '+s.marks+' pattern cards collected.':'Jo puts a new brass notch on the strip. '+s.marks+' pattern cards collected.',
-        [...eligible?[go('exam','Take the operator test')]:[],...s.lesson<3?[alt('another',eligible?'Restore mail · Optional':'Start the next lesson')]:[]]);
+        'Pattern cards · '+s.marks+'/8. '+(s.marks===8?'Jo has the whole set.':s.marks>=4?'The night crew has its spare part.':'Four earn a part for the night crew.'),
+        [...eligible?[go('exam','Take the operator test',s.lesson<3?'Skip the mail run and its two cards.':'')]:[],...s.lesson<3?[alt('another',eligible?'Restore mail · Optional':'Start the next lesson')]:[]]);
     }
     case 'exam':return show('Leave the lever',
       'Jo takes the return train. Fen must manage the main line and the boiler without going back to the hot bench.',

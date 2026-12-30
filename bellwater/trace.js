@@ -1,6 +1,6 @@
 // Dragging is optional. The very same legal actions drive tap, keyboard,
 // touch and pen. A canceled stroke leaves the last completed stop saved.
-import {places} from './council-banks.js?v=38';
+import {places} from './council-banks.js?v=40';
 
 export function traceRoute(surface,get,send){
   let drag=null,skip=false;

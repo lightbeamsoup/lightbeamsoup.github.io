@@ -38,7 +38,7 @@ export function requests(s){
     'Added · Rail '+rail+' · Ward '+ward+' · Parts '+parts+' · Cover '+cover+' · Maps '+maps,
     [go('forecast','Read the forecast'),alt('strategy','Choose orders')],
     range(3).map(i=>spot('request'+i,rows[i][0]+(s.pledges.includes(i)?' · Accepted':''),192,38+i*52,340,47)),
-    'All three requests are optional. Satisfy them without relief to earn a mark of service. You can revise the petitions before retrying a shift.',
+    'Each accepted petition earns a service mark if you finish without relief. Three per night, twelve with the optional lantern market. You can revise petitions on a retry.',
     'Signed · '+s.pledges.length+' / 3');
 }
 export function hear(s,id){

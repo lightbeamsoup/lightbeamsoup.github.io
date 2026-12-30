@@ -3,10 +3,10 @@
 import {collectTime,takeStock} from './playtime.js?v=32';
 import {contract,deal} from './borough.js?v=38';
 import {nations} from './neighbors.js?v=26';
-import {chart,cove,grove,brake} from './council-banks.js?v=38';
-import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=38';
-import {commissions} from './council-contracts.js?v=38';
-import {councilArt} from './council-art.js?v=38';
+import {chart,cove,grove,brake} from './council-banks.js?v=40';
+import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=40';
+import {commissions} from './council-contracts.js?v=40';
+import {councilArt} from './council-art.js?v=40';
 
 export const council=[chart,cove,grove,brake,wire,cargo,pact,watch,...commissions];
 for(const ep of council)ep.paint=(c,t,ctx,time)=>councilArt(c,ep.id,t,ctx,time);

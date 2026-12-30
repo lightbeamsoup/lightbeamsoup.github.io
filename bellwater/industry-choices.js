@@ -2,14 +2,15 @@ import {heatChange} from './search-help.js?v=38';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
 import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
-import {scouts,odds} from './campaign.js?v=39';
+import {scouts,odds} from './campaign.js?v=40';
 import {fieldKit,stats} from './guild.js?v=38';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
-import {count as requests,partyLane} from './works-yard.js?v=39';
+import {celebrationNote} from './celebrations.js?v=40';
+import {count as requests} from './works-yard.js?v=39';
 import {showMenu} from './menus.js?v=38';
-import {beforeLeaving} from './optional-paths.js?v=38';
+import {beforeLeaving} from './optional-paths.js?v=40';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
 
 const keys=Object.keys(supplies);
@@ -85,10 +86,9 @@ export function optionalRecord(id,r){
     case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays are for practice.';
     case 'seam':return 'Journals '+(r.pages||0)+'/3 · '+(r.pages===3?'Ivo’s story heard':'optional story')+' · '+(r.oil>=2?'+1 kiln patch':'No bonus patch');
     case 'gear':return r.spares?'Spare pinions · +2 hoist pulls on this trip.':'Skipped the optional pinions.';
-    case 'yard':return 'First plan · Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped')+
-      (partyLane(r)?' · Five lanterns · Chronicle → Town':' · Meet all five requests on a replay for a celebration.');
-    case 'apprentice':return (r.marks>=4?'+1 shift part':'No bonus part')+' · '+(r.mail?'+1 map on shift':'Optional mail route skipped');
-    case 'shift':return r.shifts?.length===4?'Lantern market served.':'Optional market night skipped.';
+    case 'yard':return 'First plan · Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped')+celebrationNote(id,r);
+    case 'apprentice':return 'Cards '+(r.marks||0)+'/8 · '+(r.marks>=4?'+1 shift part':'No bonus part')+' · '+(r.mail?'+1 map on shift':'Optional mail route skipped')+celebrationNote(id,r);
+    case 'shift':return 'Service marks '+(r.service||0)+'/12 · '+(r.shifts?.length===4?'Lantern market served.':'Optional market night skipped.')+celebrationNote(id,r);
     case 'pass':return passFinds(r.discoveries||[],r.bearings);
     case 'convoy':return (r.freed?'Hallow · +1 sight':'Brakes · +1 safety stop')+(r.treaty?' · +1 spare':'')+' in each trial.';
     default:return '';
