@@ -219,7 +219,7 @@ async function welcome(cloud){
         if(!localStorage.getItem(townKey))loadTown();
         await import('./app.js?v=43');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=43');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=44');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();
