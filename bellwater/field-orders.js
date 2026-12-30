@@ -2,9 +2,9 @@
 // Departure snapshots contain stable item IDs, never functions or a second town.
 import {outfit,relics,heroNames} from './equipment.js';
 import {isAssignment,projectFor} from './industry.js?v=46';
-import {selectedMethod,canteen,products,reserves,productName} from './fabrication.js?v=46';
-import {industryBrief,industryMoves} from './tactics-industry.js?v=46';
-import {regionBrief,regionMoves} from './tactics-region.js?v=46';
+import {selectedMethod,canteen,products,reserves,productName} from './fabrication.js?v=47';
+import {industryBrief,industryMoves} from './tactics-industry.js?v=47';
+import {regionBrief,regionMoves} from './tactics-region.js?v=47';
 
 export const fieldBrief=id=>isAssignment(id)?industryBrief(id):regionBrief(id);
 export const loadId=id=>typeof id==='string'&&id.startsWith('load-');
@@ -61,7 +61,9 @@ export function fieldPlan(s,id,order=null){
     else if(key===kit.pattern)tools[key]='pattern';
     else if(key===trained)tools[key]='crew';
   }
-  return {tools,load:order?.load||null};
+  // Record a taught duplicate even when the founder carries the tool.
+  // The crew shares that technique charge, never a second copy.
+  return {tools,load:order?.load||null,...(tools[trained]?{trained}:{})};
 }
 export function fieldSource(plan,key){
   const item=relics[key];
@@ -88,6 +90,7 @@ export function fieldReceipt(id,receipt){
     (used.includes(cargo.id)?' · Used':' · Packed, unused'));
   const actions=used.filter(k=>!loadId(k)).map(k=>labels.get(k)).filter(Boolean);
   if(actions.length)notes.push('Techniques · '+actions.join(', '));
+  if(Array.isArray(receipt.captainNotes))notes.push(...receipt.captainNotes.slice(0,3));
   return notes.join(' · ');
 }
 export const techniqueCommand=cmd=>typeof cmd==='string'&&cmd.startsWith('use:');

@@ -1,16 +1,17 @@
-import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=46';
-import {isTradition} from './traditions.js?v=46';
-import {civicSteps} from './civic-week.js?v=46';
+import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=47';
+import {isTradition} from './traditions.js?v=47';
+import {civicSteps,dailyKind} from './civic-week.js?v=47';
+import {provisionName,provisionOffer,useProvision} from './fabrication.js?v=47';
 // One town-wide plan. No timers, per-person queues or extra worker requests.
 import {currentAge} from './campaign-age.js?v=32';
-import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=46';
+import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=47';
 import {projects} from './projects.js?v=34';
-import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=46';
+import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=47';
 import {dailyJob,savedDailyJob} from './service-daily.js?v=42';
-import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=46';
-import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=46';
-import {devices,hasParts} from './research.js?v=46';
-import {teachRecruits} from './mentoring.js?v=46';
+import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=47';
+import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=47';
+import {devices,hasParts} from './research.js?v=47';
+import {teachRecruits} from './mentoring.js?v=47';
 
 export const policies={
   balanced:['Balanced','Help with current requests and share the remaining work across town.'],
@@ -119,14 +120,22 @@ export function restoreContributions(b,d,w){
     }
     const r=d.companion,job=savedDailyJob(r?.job,b.day.slips?.[r?.job]);
     if(job?.support&&b.day.done.includes(job.kind)&&known(r.member))b.day.companion={member:r.member,job:r.job};
+    const p=d.provision;
+    if(known(p?.member)&&jobs.includes(p.route)&&b.day.done.includes(p.job)&&b.day.done.length>1)
+      b.day.provision={member:p.member,job:p.job,route:p.route};
   }
   const c=w?.companion;
   if(b.week&&recruit(c?.member)&&b.week.done.length>=2&&b.week.done.includes(c.kind))
     b.week.companion={member:c.member,kind:c.kind};
 }
+export function supplyReceipt(s){
+  const r=s.board?.day?.provision,job=r&&slipFor(s,r.job);
+  return job?person(r.member)+' covered “'+job.title+'” with 1 '+provisionName(r.route)+' from the '+jobsText[r.route]+' crew.':'';
+}
 export function dailyNote(s){
   const r=s.board?.day?.companion,job=r&&slipFor(s,r.job);
-  return job?person(r.member)+' · '+jobsText[job.support]+' · '+job.task+'. '+job.result:'';
+  const line=job?person(r.member)+' · '+jobsText[job.support]+' · '+job.task+'. '+job.result:'';
+  return [line,supplyReceipt(s)].filter(Boolean).join(' ');
 }
 export function weekNote(s){
   const w=s.board?.week,c=w?.companion;
@@ -281,7 +290,30 @@ function apply(s,t,invite){
   if(type==='school')teachRecruits(s,[[id,member,kind]]);
   return true;
 }
-export function serve(s,source,away=[],kind=null,now){
+// Only the crew's first posted request can sponsor a second one. Reserve
+// helpers for normal guild work first and leave trips in progress alone.
+// A supplied request has no field, search, weekly or lunch credit.
+function secondRequest(s,route,occupied,now){
+  const {day,run,away}=s.board;
+  if(!day||day.provision||day.done.length!==1||!day.done.includes(dailyKind(s,route))||
+     !provisionOffer(s,route,now)?.ready)return '';
+  const held=[run,away].filter(Boolean).map(t=>dailyKind(s,t.kind));
+  // Experienced founders can back a small guild. Prefer a trained recruit
+  // whenever both have the skill, especially as the roster grows.
+  const free=home(s,occupied).sort((a,b)=>Number(recruit(b))-Number(recruit(a)));
+  for(const job of day.offers){
+    if(day.done.includes(job)||held.includes(job))continue;
+    const member=free.find(h=>trained(s,h,job)),slip=slipFor(s,job);
+    if(!member||!slip)continue;
+    const cost=useProvision(s,route,now);
+    if(!cost)return '';
+    day.done.push(job);
+    day.provision={member,job,route};
+    return 'Daily ✓ '+person(member)+' · '+slip.title+' · '+cost;
+  }
+  return 'Crew supplies held · No free helper for another open request';
+}
+export function serve(s,source,away=[],kind=null,now,supportKind=null){
   const v=s.board?.service;
   if(!v||!s.company?.enlisted?.length)return '';
   retirePin(s);
@@ -297,6 +329,10 @@ export function serve(s,source,away=[],kind=null,now){
     if(order.includes(type))v.turn=(order.indexOf(type)+1)%order.length;
   }
   if(receipts.length)v.last=receipts;
+  if(supportKind&&away.length>=2&&(source==='field'||source==='order')){
+    const extra=secondRequest(s,supportKind,[...away,...receipts.map(t=>t.member)],now);
+    if(extra)lines.unshift(extra);
+  }
   retirePin(s);
   return lines.length?' Guild service · '+lines.join(' / ')+'.':'';
 }

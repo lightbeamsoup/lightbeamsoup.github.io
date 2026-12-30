@@ -96,6 +96,13 @@ export const pairs={
     choices:[['repair','The maintenance bench','A mechanic answers the signal before a belt snaps.'],
       ['rescue','The night patrol','A lost porter follows the sound through the fog.']]}
 };
+export const doctrines={
+  balanced:{name:'Balanced',detail:'Weigh the search against a safe return.'},
+  resourceful:{name:'Resourceful',detail:'Check again with a matching tool. Favor the search and use tips for a better chance.'},
+  protective:{name:'Protective',detail:'Keep tips for a waiting site. Without a tip or clue, a matching tool, method or three field jobs can mark a way back on a miss.'},
+  efficient:{name:'Efficient',detail:'Save the tip at 70% or better. Hold story orders for shortages and heavy hits.'},
+  instructive:{name:'Instructive',detail:'Give a recruit first call on a lesson. Prefer taught methods to cargo.'}
+};
 const crews={crewRiver:'Riverhands',crewRail:'High Line'};
 const keys=Object.keys(people);
 const known=id=>typeof id==='string'&&Object.hasOwn(people,id);
@@ -127,8 +134,11 @@ export function readLessons(raw){
 export function readCompany(raw){
   const c={enlisted:unique(raw?.enlisted,id=>known(id)&&!founders.includes(id),keys.length),
     teams:{},pins:unique(raw?.pins,known,4),fields:{},paths:{},bonds:{},pairing:{},pupil:null};
+  if(isCrew(raw?.storyCrew))c.storyCrew=raw.storyCrew;
   const seated=new Set();
   for(const id of Object.keys(crews)){
+    const order=raw?.doctrines?.[id];
+    if(typeof order==='string'&&Object.hasOwn(doctrines,order))(c.doctrines??={})[id]=order;
     c.teams[id]=unique(raw?.teams?.[id],h=>known(h)&&!seated.has(h)&&(founders.includes(h)||c.enlisted.includes(h)),4);
     for(const h of c.teams[id])seated.add(h);
   }

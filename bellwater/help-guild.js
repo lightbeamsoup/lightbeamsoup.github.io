@@ -23,7 +23,7 @@ export const guildHelp={
   ],
   debrief:[
     ['Read the last return','Review the latest field result, including who traveled and what the party brought home. Reading it again gives no extra rewards.'],
-    ['Check the search','Cargo and a clue are separate results. A crew can deliver supplies even when an ordinary search misses. Look for the note about any tip spent on dispatch.'],
+    ['Check the search','Cargo and a clue are separate results. A crew can deliver supplies even when an ordinary search misses. Open Why this call? to review your captain’s decision and check which tip or supplies were spent.'],
     ['Follow the lead','Open a linked site or route to see what the trip made possible. Follow Wisp to plan another outing.']
   ],
   daily:[
@@ -103,6 +103,7 @@ export const guildHelp={
   ],
   companyCrew:[
     ['Choose seats','Seat two to four members. The first is captain and adds four search points on a matching job. Each person can belong to one crew.'],
+    ['Captain orders','Open Captain orders to pick what this crew prioritizes on Send. Three different field jobs give its captain earlier judgment in their specialty. Six broaden that judgment. Later, you can choose who advises story expeditions.'],
     ['Cover more jobs','Each distinct job practiced across the crew adds two search points, up to twelve. Look under Train this crew for outings that teach missing skills.'],
     ['Change the lineup','Finish fieldwork or read the waiting report to free locked seats. Unseating someone keeps their skills and shared memories.']
   ],

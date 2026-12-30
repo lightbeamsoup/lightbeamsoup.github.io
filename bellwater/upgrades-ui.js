@@ -1,16 +1,16 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {pinnedGoals} from './goal-pins.js?v=46';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=46';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=46';
-import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=46';
-import {trainingMode,departureNote} from './training-ui.js?v=46';
+import {pinnedGoals} from './goal-pins.js?v=47';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=47';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=47';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=47';
+import {trainingMode,departureNote} from './training-ui.js?v=47';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=46';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=46';
-import {studies} from './research.js?v=46';
-import {scouts,odds} from './campaign.js?v=46';
+import {studies} from './research.js?v=47';
+import {scouts,odds} from './campaign.js?v=47';
 import {priorities,room} from './settlement.js?v=38';
-import {ledgerHTML} from './resource-ledger-ui.js?v=46';
+import {ledgerHTML} from './resource-ledger-ui.js?v=47';
 import {skies} from './weather.js';
 
 const pages={field:'Fieldwork',battle:'Combat',town:'Town',goals:'Upgrades'};
@@ -68,7 +68,8 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
         '<div class="statTotal"><strong>'+odds+'%</strong><b>'+points+' points</b></div>'+
         role+(aid?small(aid.name+' · '+aid.change+' per roll. '+(aid.tip?
           'Send spends the tip even on a miss. Lead to save it.':'This clue covers one dispatch to this site.'+(b.tip?' Your tip stays saved.':''))):'')+
-        small(cap+help)+small('Atlas scout · '+info.atlas+'%. Tips and second clues apply only to Wisp dispatches.'))+
+        (info.decision?.save?small('Captain orders · Tip held for another dispatch.'):'')+
+        small(cap+help)+small('Atlas scout · '+info.atlas+'%. Tips, second clues and captain orders apply only to Wisp dispatches.'))+
       (info.place&&info.district?small(info.place+' and '+info.district+' share a single +5 bonus.'):'')+
       btn(follow?'plan-site-'+hero:'ask-'+job+'-'+hero,'Plan · '+(follow?site(b)[1]:work[job][0]),'Review the trip before setting out.','prime'),
       tag('Leading with Wisp')+block(pair('Starting stamina',stamina+' / 4')+

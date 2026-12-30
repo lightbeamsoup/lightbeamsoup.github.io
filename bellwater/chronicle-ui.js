@@ -1,18 +1,18 @@
 import {findEdition} from './festivals.js?v=42';
 import {paintFestival} from './festival-art.js?v=40';
-import {paintLineMemory} from './connection-art.js?v=46';
-import {history} from './connection.js?v=46';
+import {paintLineMemory} from './connection-art.js?v=47';
+import {history} from './connection.js?v=47';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
-import {memories,dispatchNotes} from './chronicle.js?v=46';
+import {memories,dispatchNotes} from './chronicle.js?v=47';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
 import {paintHearth} from './hearth.js?v=38';
-import {paintPlan} from './borough-art.js?v=46';
+import {paintPlan} from './borough-art.js?v=47';
 import {paintKeepsake,seal} from './chronicle-art.js?v=40';
-import {paintIndustry} from './industry-art.js?v=40';
+import {paintIndustry} from './industry-art.js?v=47';
 
 const sections=['All','People','Town','Valley','Celebrations'];
 const sceneCaptions={

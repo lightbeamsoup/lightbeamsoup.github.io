@@ -1,6 +1,6 @@
-import {guildHelp} from './help-guild.js?v=43';
-import {townHelp} from './help-town.js?v=43';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=46';
+import {guildHelp} from './help-guild.js?v=47';
+import {townHelp} from './help-town.js?v=47';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=47';
 import {extraHelp} from './help-extras.js?v=43';
 
 const menus={
@@ -94,7 +94,8 @@ export function deskRows(key,page,s,{training,discovery,puzzle,ending,supplies}=
   if(page==='fabrication')return [
     ['Industry workshop','Make a machine part or construction kit from town stores. One replaces a full load of ore or timber on a fresh departure. You can always travel light.'],
     ['Automatic orders','Choose a shelf or both. Each hour the workshop checks reserves after other orders. Full shelves or low stores pause work for free.'],
-    ['Teach and share','Build the bench and teach one copied pattern. The crew can use its technique even if the original stays home. A regional partner can take a separate turn on a matching outing.'],
+    ['Teach and share','Teach a copied pattern at the bench. A Wisp captain can automatically use one assigned method on a matching dispatch, even if you wear the item. On story outings you decide whether to hand over an order.'],
+    ['Supply a second request','Set a weekly limit in Supply. When a crew handles the first daily, a practiced helper can use one spare part or kit to cover another. Standing orders count. The guild keeps the last of each item.'],
     ['Keepsakes','Finish a trip using a technique or major load. Each project gives one keepsake and one parcel, even if you first do it on a free replay.']
   ];
   if(key==='bonusReview')return menus[key];

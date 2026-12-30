@@ -1,22 +1,22 @@
-import {localSource} from './search-help.js?v=46';
+import {localSource} from './search-help.js?v=47';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
-import {boroughBonus,boroughTool,census} from './borough.js?v=46';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=46';
-import {episodes,available as chapterAvailable} from './chapters.js?v=46';
+import {boroughBonus,boroughTool,census} from './borough.js?v=47';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=47';
+import {episodes,available as chapterAvailable} from './chapters.js?v=47';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=46';
-import {elapse} from './campaign.js?v=46';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=46';
+import {elapse} from './campaign.js?v=47';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=47';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=46';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=46';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=46';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=47';
 import {lunchCost,mealPrice,room} from './settlement.js?v=38';
-import {permanent} from './permanent.js?v=46';
+import {permanent} from './permanent.js?v=47';
 
 export {standardEffect} from './gear-guide.js?v=46';
 export const skillEffect={

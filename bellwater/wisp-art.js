@@ -1,8 +1,9 @@
 // Wisp's trail. The engine owns both the graph and its coordinates. Scenery
 // gets a separate random stream so a redraw never spends a roll on the run.
 import {brushes,ink,shadow,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
+import {trailOpportunity} from './trail-orders.js?v=47';
 import {drawFighter} from './fighters.js';
-import {patrol,attackLabel} from './wisp-duel.js?v=32';
+import {patrol,attackLabel} from './wisp-duel.js?v=47';
 import {track} from './highrail-scenes.js';
 import {weatherAir,weatherSky} from './weather-art.js';
 
@@ -275,6 +276,11 @@ function marker(b,n,run,open,current,visited){
     }
   }
   else {box(-5,-9,2,17,gold);box(-4,-9,12,7,coral);box(-4,-9,12,1,ivory)}
+  if((open||current&&run.phase!=='travel')&&trailOpportunity(run,n)){
+    disc(14,-14,7,ink);
+    disc(14,-14,6,'#174b49');
+    star(b,14,-14,3,mint);
+  }
   if(visited){
     disc(0,0,15,'#15243599');line(-6,0,-2,4,mint,2);line(-2,4,6,-5,mint,2);
   }
@@ -432,7 +438,7 @@ export function paintRun(canvas,run,t=0,light={}){
     return encounter(b,run,t);
   }
   base.map??=landscape(run,light);
-  const route=run.trail.join('-')+run.phase;
+  const route=run.trail.join('-')+run.phase+'/'+run.orders.length;
   if(base.route!==route){
     base.graph=waypoints(run,open);
     base.route=route;

@@ -1,65 +1,67 @@
-import {fabricationPages} from './fabrication-ui.js?v=46';
-import {worksStock} from './fabrication.js?v=46';
+import {fabricationPages} from './fabrication-ui.js?v=47';
+import {crewReason,dispatchPreview,trailPreview} from './captain-ui.js?v=47';
+import {captainNote,standingLessons} from './crew-orders.js?v=47';
+import {worksStock,provisionOffer,provisionNote} from './fabrication.js?v=47';
 import {makeDistricts} from './district-art.js?v=42';
 import {districtOfProject,districtName,landmarks} from './districts.js?v=42';
-import {hallbookPages} from './hallbook.js?v=46';
-import {hallPages} from './hall-ui.js?v=46';
-import {heritagePages} from './heritage-ui.js?v=46';
-import {hallTradition,showColors} from './traditions.js?v=46';
-import {latestRound,passCall} from './rounds.js?v=46';
-import {servicePages,relayRule} from './service-ui.js?v=46';
-import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=46';
-import {openDiscovery,discoveryAction} from './service-discoveries.js?v=46';
-import {readAllStories,storyAction} from './service-stories.js?v=46';
-import {ageLabel as age} from './guild-library.js?v=46';
-import {rateSummary} from './resource-ledger.js?v=46';
-import {regionalGuide,ridgeActivity} from './activities.js?v=46';
-import {targetLines} from './activity-ui.js?v=46';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=46';
-import {outing} from './activity-credit.js?v=46';
-import {fieldTraining} from './field-training.js?v=46';
-import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=46';
-import {trailLabel} from './guidance.js?v=46';
-import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=46';
-import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=46';
-import {weeklyHelp} from './service-week.js?v=46';
-import {prizeAt,trailAge} from './field-sites.js?v=46';
+import {hallbookPages} from './hallbook.js?v=47';
+import {hallPages} from './hall-ui.js?v=47';
+import {heritagePages} from './heritage-ui.js?v=47';
+import {hallTradition,showColors} from './traditions.js?v=47';
+import {latestRound,passCall} from './rounds.js?v=47';
+import {servicePages,relayRule} from './service-ui.js?v=47';
+import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=47';
+import {openDiscovery,discoveryAction} from './service-discoveries.js?v=47';
+import {readAllStories,storyAction} from './service-stories.js?v=47';
+import {ageLabel as age} from './guild-library.js?v=47';
+import {rateSummary} from './resource-ledger.js?v=47';
+import {regionalGuide,ridgeActivity} from './activities.js?v=47';
+import {targetLines} from './activity-ui.js?v=47';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=47';
+import {outing} from './activity-credit.js?v=47';
+import {fieldTraining} from './field-training.js?v=47';
+import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=47';
+import {trailLabel} from './guidance.js?v=47';
+import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=47';
+import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=47';
+import {weeklyHelp} from './service-week.js?v=47';
+import {prizeAt,trailAge} from './field-sites.js?v=47';
 import {showMenu,leaveFor,dismissMenu} from './menus.js?v=43';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=46';
-import {toggleGoal} from './goal-pins.js?v=46';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=46';
-import {devices,studies} from './research.js?v=46';
-import {boroughTool} from './borough.js?v=46';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=46';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=47';
+import {toggleGoal} from './goal-pins.js?v=47';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=47';
+import {devices,studies} from './research.js?v=47';
+import {boroughTool} from './borough.js?v=47';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=47';
 import {boardScore,chime} from './music.js?v=33';
 import {boardMusic} from './score.js?v=33';
-import {compareBonuses} from './bonus-ui.js?v=46';
+import {compareBonuses} from './bonus-ui.js?v=47';
 import {decision} from './decisions.js?v=42';
-import {chroniclePages} from './chronicle-ui.js?v=46';
-import {reportPages} from './report-ui.js?v=46';
+import {chroniclePages} from './chronicle-ui.js?v=47';
+import {reportPages} from './report-ui.js?v=47';
 import {fieldStats,takeStock,tally} from './playtime.js?v=32';
-import {companyPages} from './company-ui.js?v=46';
-import {atlasPages} from './atlas-ui.js?v=46';
-import {boroughPages} from './borough-ui.js?v=46';
-import {researchPages} from './research-ui.js?v=46';
-import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks,seats} from './company.js?v=46';
-import {mentoringPlan,lessonNames,lastClass} from './mentoring.js?v=46';
-import {townPages} from './life-ui.js?v=46';
+import {companyPages} from './company-ui.js?v=47';
+import {atlasPages} from './atlas-ui.js?v=47';
+import {boroughPages} from './borough-ui.js?v=47';
+import {researchPages} from './research-ui.js?v=47';
+import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks} from './company.js?v=47';
+import {lessonNames,lastClass} from './mentoring.js?v=47';
+import {townPages} from './life-ui.js?v=47';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=38';
-import {elapse} from './campaign.js?v=46';
+import {elapse} from './campaign.js?v=47';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=46';
-import {makeTown} from './town.js?v=46';
+import {makeTown} from './town.js?v=47';
 import {trailNote} from './civic-trail.js?v=42';
-import {actions,summary} from './wisp.js?v=42';
-import {paintRun,wispBadge} from './wisp-art.js?v=32';
+import {actions,summary} from './wisp.js?v=47';
+import {paintRun,wispBadge} from './wisp-art.js?v=47';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,nextProject,moreWork,
-  mapped,setRoutine,routineReady,beginRenewal,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,homePreview,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
-} from './board.js?v=46';
+  mapped,setRoutine,routineReady,beginRenewal,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,homePreview,requestMatch,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
+} from './board.js?v=47';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -243,15 +245,17 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     const known=Object.keys(work).filter(k=>mapped(s,k));
     const recent=lastClass(s);
     function preview(id,k){
-      if(!routineReady(s,id,k))return 'Next matching daily request';
-      const lessons=mentoringPlan(s,k,seats(s,id),true);
+      const supply=provisionOffer(s,k);
+      if(!routineReady(s,id,k))return 'Next matching daily request'+(supply?' · May use 1 '+supply.name+' for a second daily.':'');
+      const lessons=standingLessons(s,k,id);
       const atHome=homePreview(s,k,id,'order');
-      return ['Now · '+purposes(s,k).join(' · '),...(lessons.length?['Mentoring · '+lessonNames(lessons)]:[]),
+      return ['Now · '+purposes(s,k).join(' · '),...(supply&&!b.day.done.length?['Supplies · '+supply.label]:[]),...(lessons.length?['Mentoring · '+lessonNames(lessons)]:[]),
         ...(atHome.length?['At home · '+atHome.map(t=>person(t.member)+' · '+t.title).join(' / ')]:[])];
     }
     return cols(heading('Guild · Known routes','Standing orders')+landscape+
       para('Lead a trail and bring home at least 2 of 3 to chart it. Once the landing opens, assign one regular route to a crew.')+
       small('A free crew covers a matching daily request and any matching weekly step. An order can trigger mentoring and work at home. It never adds a second weekly step, field XP, pair memories, cargo or hourly costs.')+
+      (provisionNote(s)?btn('fab-tab-supply','Crew supplies',provisionNote(s)):'')+
       (recent.length?small('Last guild class · '+lessonNames(recent)):'')+
       btn('co-list','Members & mentoring','Check practice, pupils and teachers.')+
       btn('works','Production orders','Compare hourly gains and costs at the mill.'),
@@ -280,11 +284,12 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       small('Read the next attack. A Bite can be parried. A Slam calls for a dodge. Watch the turns left and the stamina cost. Retreat keeps earlier finds. A core trades this fight’s cargo for a clue.')+
       (s.car?small('Feint against Counter to expose its armor.'+(trailAge(s)===3?' Ground a Surge, then watch for Counter.':'')):'')+
       small('Elites guard cargo and a clue. You can always take another route or slip past. No clock runs while you decide.')+'</details>'+
+      small('✦ A matching signature can change one stop when you lead. Open a job to see your options.')+
       (civicRule(s)?btn('weekly',civicRule(s).title,civicRule(s).effect):'')+
       tipCard(s,hero)+
       '<details><summary>How to use a +10 tip</summary>'+
       small('Open a request, project job or marked site here and choose Send. A tip adds 10 points to the search for a clue or site reward. It adds no cargo.')+
-      small('One tip fits. Sending spends it even on a miss or at 95%. A second clue covers its own site first and saves the tip. Leading, standing orders and Atlas scouts leave it untouched.')+
+      small('One tip fits. Check Send before leaving. A captain can hold the tip in reserve. Once used, it’s spent even on a miss. A second clue covers its own site first and saves the tip. Leading, standing orders and Atlas scouts leave it untouched.')+
       small('From 60 points a tip raises the chance from 60% to 70%. Above 70 each pair adds 1%, up to 95%. Check the change on Send.')+'</details>'+
       small('Neighbors use overflow. '+skies[light().weather].name+' · '+skies[light().weather].detail)+small(stash(s))+
       discovery(b)+waiting(b)+btn('routes','Standing orders',b.routine?crewName(b.routine.hero)+' · '+work[b.routine.kind][0]:'Let a crew cover a familiar route.')+btn('kit',toolLabel(b),standards[outfit(s).standard].name+' · Change equipment','plain'),
@@ -331,9 +336,15 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     if(aid)send.push((aid.tip?'Spends tip even on a miss':'Uses second clue'+(b.tip?' and keeps tip':''))+
       ' · +'+aid.points+' points.'+(aid.before===odds?' Already at 95%. No gain.':''));
     else send[0]+=' Read the result anytime.';
+    const supply=team&&canSend&&!follow&&!b.day.done.length&&requestMatch(s,k).daily&&provisionOffer(s,k);
+    if(trip.decision?.save)send.push('Keeps your +10 tip for later.');
+    if(supply)send.push('Supplies · '+supply.label);
     const cost=donationCost(s);
     const atHome=homePreview(s,k,hero);
+    const priority=canSend&&trip.decision?.focus;
     const practice=fieldTraining(s,hero,k);
+    const sentClass=priority?fieldTraining(s,hero,k,priority).lessons:null;
+    const lessonChange=sentClass&&lessonNames(sentClass)!==lessonNames(practice.lessons||[]);
     const id=follow?'site':'ask-'+k,goals=outing(s,k,follow,hero,practice);
     const rewards=goals.filter(g=>!g.training);
     const tracked=goals.filter(g=>g.training&&g.key&&b.goals.includes(g.key));
@@ -346,7 +357,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       '<div class="briefCredit"><div class="activitySection">'+tag(access.label)+
       pin+'</div>'+small(departureNote(access,hero==='patrol'))+targetLines(s,id,rewards,esc,goals.length)+civicBrief(s,k,ui)+
       (hero==='patrol'?small('River patrol works separately. Select a founder or crew for guild practice.'):
-        trainingPanel(practice,esc)+(tracked.length?small('Pinned upgrade · '+tracked.map(g=>g.label).join(' · ')):''))
+        trainingPanel(practice,esc)+(lessonChange?small('Send changes this class to '+lessonNames(sentClass)+'.'):'')+(tracked.length?small('Pinned upgrade · '+tracked.map(g=>g.label).join(' · ')):''))
       +(atHome.length?'<details><summary>At home · '+atHome.map(t=>esc(t.type==='step'?'Weekly ✓ '+jobsText[t.kind]:duties[t.type])).join(' · ')+'</summary>'+
         atHome.map(t=>small(person(t.member)+' · '+jobsText[t.kind]+' · '+t.title+'. '+t.detail)).join('')+
         small('On a successful return if the roster and requests stay the same.')+'</details>':'')+'</div>'+
@@ -363,8 +374,10 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       small('Every trail starts at 2. A matching civic project and a lunch each add 1. Rest at camp or slip past a sentry to refill up to 4.')+
       (kit.lunch?small('You use this lunch when you lead, even if you leave early.'):'')+
       start.advice.map(([id,line])=>btn(id,line)).join('')+'</details></div>':'')+taskSlot(s)+
+      (access.lead?trailPreview(k,kit,ui):'')+
       (b.run?btn('resume','Resume · '+work[b.run.kind][0],'Finish or leave it before leading another trail.',canSend?'':'prime'):
         btn('lead','Lead with '+nameOf(hero),(start.cost?'Spend '+start.cost+' flour · ':'')+haulLabel(s,k)+(follow?' · Guaranteed recovery':' · Choose each stop'),'prime'))+
+      (canSend?dispatchPreview(s,hero,k,trip.decision,ui):'')+
       (canSend?btn('send','Send '+nameOf(hero),send,access.lead?'':'prime'):
         b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report','One dispatch at a time.'): '')+
       coaching(s,k,kit)+
@@ -411,7 +424,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     return cols(heading(age(s),receipt.title)+landscape+para(receipt.body)+
       (insight?.length?'<section class="bwReason">'+tag('What made the difference')+para(insight[0])+
         (insight.length>1?'<details><summary>How it played out</summary>'+insight.slice(1).map(para).join('')+'</details>':'')+'</section>':''),
-      tag('Field report')+trainingPanel(receipt.training,esc,'earned')+
+      crewReason(receipt.captain,ui)+tag('Field report')+trainingPanel(receipt.training,esc,'earned')+
       (receipt.follow&&!receipt.found?small('No practice on a missed search. Lead the marked site to guarantee recovery.'):'')+
       (receipt.load===3?tipCard(s,hero):'')+fieldLinks(receipt)+para(receipt.deliveryText||receipt.text)+small(stash(s))+
       (receipt.discovery?.action==='site'?'':discovery(b))+waiting(b)+
@@ -423,7 +436,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
   }
   function sent(s,b){
     return cols(heading('Guild assignment',nameOf(b.away.hero)+' sets out')+landscape,
-      fieldNote(clueOutlook(s,b.away.kind,b.away.follow,'away'))+
+      crewReason(captainNote(b.away.decision,b.away.kind),ui)+fieldNote(clueOutlook(s,b.away.kind,b.away.follow,'away'))+
       fieldNote(atlasOutlook(s,b.away.kind,b.away.follow))+
       waiting(b)+btn('town','Return to town','Their report will be here when you return.'));
   }
@@ -630,6 +643,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
         if(id.startsWith('activity-')||id.startsWith('hb-'))return render(to,'reset');
         if(/^up-(field|battle|town|goals)$/.test(id))return render(to,'replace');
         if(id==='guide-toggle'||id==='count-toggle'||id==='count-erase')return change(to);
+        if(/^co-(doctrine|story)-/.test(id))return change(to,'replace');
         if(/^co-(add|form|drop)-/.test(id)&&extras.company.planning())return change(to,'reset');
         if(/^bo-(aid-)?(gear|freight|ship)-/.test(id))takeStock(s,'trade');
         if(/^(co-(hire|pin|add|drop|captain|form|path|pair|lesson)|at-(send|look|trace|set|tool)|bo-(draft|aid|build|clear|vote|pass|gear|freight|ship)|rs-(turn|prove|use|craft))-/.test(id))return change(to);

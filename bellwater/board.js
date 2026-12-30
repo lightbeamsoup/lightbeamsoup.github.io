@@ -1,17 +1,21 @@
-import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=46';
+import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=47';
+import {provisionName,provisionOffer} from './fabrication.js?v=47';
+import {savedDailyJob} from './service-daily.js?v=42';
+import {trailPlan} from './trail-orders.js?v=47';
+import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=47';
 import {trailHelp} from './civic-trail.js?v=42';
-import {matchesCall} from './rounds.js?v=46';
-import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=46';
-import {localSource} from './search-help.js?v=46';
+import {matchesCall} from './rounds.js?v=47';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=47';
+import {localSource} from './search-help.js?v=47';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=46';
-import {trainField,packTraining,readTraining} from './field-training.js?v=46';
-import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=46';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=46';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=46';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=46';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=47';
+import {trainField,packTraining,readTraining} from './field-training.js?v=47';
+import {teachRecruits,lessonNames} from './mentoring.js?v=47';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=47';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=47';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=47';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=46';
+import {boroughTool,onMilestone} from './borough.js?v=47';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=38';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -21,8 +25,8 @@ import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {roster,members} from './guild.js?v=46';
 import {projects} from './projects.js?v=34';
-import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=46';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=42';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=47';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=47';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
@@ -76,6 +80,9 @@ function readOrder(a){
   if(!a||!validLeader(a.hero)||!kinds.includes(a.kind)||!int(a.roll,100)||!int(a.odds,100))return null;
   const order={hero:a.hero,kind:a.kind,roll:int(a.roll,100),odds:int(a.odds,100),follow:!!a.follow};
   if(order.follow&&int(a.retry,100))order.retry=int(a.retry,100);
+  const decision=isCrew(a.hero)&&readDecision(a.decision,a.kind,order.follow);
+  if(decision)order.decision=decision;
+  if(decision&&!order.follow&&a.supply===true)order.supply=true;
   const factors=readFactors(a.factors);
   if(factors)order.factors=factors;
   return order;
@@ -89,6 +96,10 @@ function readReview(raw){
   const outcome=['tool','pattern','lunch','packed','second','duplicate'].includes(raw.outcome)?raw.outcome:null;
   const missed=visit.follow&&visit.roll>visit.odds&&!(visit.retry<=visit.odds);
   const training=missed?null:packTraining(readTraining(raw.training,team));
+  const p=raw.support;
+  if(!visit.follow&&isCrew(team.hero)&&names.includes(p?.member)&&kinds.includes(p.job)&&savedDailyJob(p.job,p.slip))
+    visit.support={member:p.member,job:p.job,slip:p.slip};
+  if(missed&&visit.decision?.action==='mark'&&raw.marked===true)visit.marked=true;
   return {...visit,...team,training,stock:raw.stock,stored:int(raw.stored,3),outcome,
     site:Number.isInteger(raw.site)&&sites[raw.site]?raw.site:null};
 }
@@ -254,8 +265,8 @@ function runRoutine(s,now){
   const b=s.board,o=b.routine;
   if(!o||!routineReady(s,o.hero,o.kind))return false;
   const receipt=nameOf(o.hero)+' · standing order'+credit(s,o.kind,now);
-  const lessons=mentoringPlan(s,o.kind,seats(s,o.hero),true);
-  const service=serve(s,'order',seats(s,o.hero),null,now);
+  const lessons=standingLessons(s,o.kind,o.hero);
+  const service=serve(s,'order',seats(s,o.hero),null,now,o.kind);
   teachRecruits(s,lessons);
   retirePin(s);
   note(b,receipt+(lessons.length?' · Mentoring · '+lessonNames(lessons):'')+service);
@@ -426,6 +437,8 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
   kit.combat=trailAge(s);
   if(kit.age===2)kit.duty=kit.combat;
+  const order=!atlas&&trailPlan(s,k,kit);
+  if(order)kit.trailOrder=order;
   const civic=civicRule(s);
   if(!atlas&&civic?.mode==='passage'&&civic.kind===k)kit.passage=true;
   const aidOnTrail=!atlas&&trailHelp(s,k);
@@ -444,12 +457,15 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   ];
   const factors=[...role,[place,place?5:0],[standards[gear.standard].name,field?10:0],
     [aid,aid?10:0],
-    ['Civic project',bonus?10:0],['Nia’s lesson',familyLesson(s)===k?5:0],
-    [follow&&b.hint?clueName:tipName,!atlas&&(follow&&b.hint||b.tip)?10:0]
+    ['Civic project',bonus?10:0],['Nia’s lesson',familyLesson(s)===k?5:0]
   ].filter(([,v])=>v);
+  const decision=team&&!atlas?judge(s,k,h,follow,factors.reduce((v,[,n])=>v+n,0),tool===matching):null;
+  const extra=decisionBonus(decision);
+  if(extra)factors.push(extra);
+  if(!atlas&&(follow&&b.hint||b.tip&&!decision?.save))factors.push([follow&&b.hint?clueName:tipName,10]);
   const points=factors.reduce((v,[,n])=>v+n,0);
   const evidence=team?[...team.factors,...factors.slice(1)]:factors;
-  return {kit,factors,evidence,points,odds:searchOdds(points)};
+  return {kit,factors,evidence,points,odds:searchOdds(points),...(decision?{decision}:{})};
 }
 export function scouts(s,kind){
   return leaders(s).map(id=>{
@@ -457,9 +473,9 @@ export function scouts(s,kind){
     return {id,name:nameOf(id),odds,factors:evidence};
   });
 }
-function recordField(s,h,k,found){
+function recordField(s,h,k,found,priority){
   const b=s.board;
-  const {story,training}=trainField(s,h,k,found);
+  const {story,training}=trainField(s,h,k,found,priority);
   let gained=false;
   for(const id of isCrew(h)?seats(s,h):[h]){
     if(b.xp[id]&&!b.xp[id].includes(k)&&b.xp[id].length<3){
@@ -489,6 +505,7 @@ function settle(s,task,count,found,now){
   const b=s.board,{kind:k,hero:h,follow}=task,stock=resource(s,k);
   const prior={lead:b.lead,hint:b.hint,shortcut:s.atlas?.notes?.includes(k)};
   const delivery=deposit(s,stock,count);
+  const supportKind=task.supply&&!follow&&isCrew(h)&&requestMatch(s,k).daily?k:null;
   const receipts=credit(s,k,now);
   const result=[nameOf(h)+' · '+delivery+receipts];
   if(task.kit){
@@ -508,8 +525,13 @@ function settle(s,task,count,found,now){
       b.tip=true;
     }
   }
-  const service=serve(s,'field',party(s,h),k,now);
-  const {xp,story,training}=recordField(s,h,k,found),shortcut=exploreCredit(s,k);
+  const supplied=b.day.provision;
+  const service=serve(s,'field',party(s,h),k,now,supportKind);
+  if(b.day.provision&&b.day.provision!==supplied){
+    const {member,job}=b.day.provision;
+    prior.support={member,job,slip:b.day.slips[job]};
+  }
+  const {xp,story,training}=recordField(s,h,k,found,task.decision?.focus),shortcut=exploreCredit(s,k);
   retirePin(s);
   prior.training=training;
   if(xp)result.push(xp);
@@ -568,12 +590,16 @@ export function tipOffer(s,preferred){
   if(mark&&!b.hint)choices.push({k:mark[0],follow:true,rank:prizeAt(b).type==='lunch'?0:3});
   const candidates=choices.filter(({k,follow})=>h&&legal(s,k,h,follow,true))
     .sort((a,b)=>b.rank-a.rank);
+  let saved=false;
   for(const {k,follow} of candidates){
-    const aid=searchAid(plan(s,k,h,follow));
+    const trip=plan(s,k,h,follow);
+    if(trip.decision?.save)saved=true;
+    const aid=searchAid(trip);
     if(!aid?.tip||aid.before===aid.after)continue;
     return {title,action:follow?'plan-site-'+h:'ask-'+k+'-'+h,
       detail:'Preview · '+(follow?mark[1]:work[k][0])+' · '+nameOf(h)+' · '+aid.change+' to '+(follow?'recover the find.':'find a clue.')};
   }
+  if(saved)return {title,detail:nameOf(h)+' would keep this tip. Change captain orders or pick a different party.'};
   return {title,detail:candidates.length?'Search chance already at 95% with '+nameOf(h)+'. Pick another leader or lead to keep the tip.':
     mark&&b.hint?'The second clue covers this site. The tip waits for another dispatch.':
     'Send the guild on a new request, project step or marked site when available.'};
@@ -582,11 +608,14 @@ export function dispatch(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,true))return false;
   if(outingAccess(s,k,follow).source==='call')s.board.day.callSent=true;
-  const {odds,evidence}=plan(s,k,h,follow,now);
+  const {odds,evidence,decision}=plan(s,k,h,follow,now);
   if(follow&&s.board.hint)s.board.hint=false;
-  else s.board.tip=false;
+  else if(!decision?.save)s.board.tip=false;
   bookExchange(s,k);
   s.board.away={kind:k,hero:h,follow,odds,factors:evidence,roll:1+Math.floor(seed(s)*100/4294967296)};
+  if(decision)s.board.away.decision=decision;
+  if(decision&&!follow&&!s.board.day.done.length&&requestMatch(s,k).daily&&provisionOffer(s,k,now)?.ready)
+    s.board.away.supply=true;
   if(follow&&s.research?.active==='relay')s.board.away.retry=1+Math.floor(seed(s)*100/4294967296);
   return true;
 }
@@ -600,7 +629,10 @@ export function report(s,now=Date.now()){
   const missed=a.follow&&!found;
   const stock=resource(s,a.kind),before=s[stock],mark=b.lead;
   const {text,deliveryText,prior}=missed?{text:'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.'}:settle(s,a,1,found,now);
-  if(missed)note(b,nameOf(a.hero)+' · '+text);
+  if(missed&&a.decision?.action==='mark'&&!b.hint&&site(b)?.[0]===a.kind){
+    a.marked=true;b.hint=true;
+  }
+  if(missed)note(b,nameOf(a.hero)+' · '+text+(a.marked?' Return marked · +10 search points.':''));
   const outcome=found?(a.follow?'Recovered the find.':'Found a clue.'):missed?'The crew turned back.':'The main job is safe. The search came up short.';
   const details=review(s,a,stock,s[stock]-before,mark,found,prior);
   return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,deliveryText,kind:a.kind};
@@ -657,8 +689,9 @@ function review(s,task,stock,stored,mark,found,prior){
   const outcome=prior?.prize?(prior.prize.type==='lunch'&&prior.lunch?'packed':prior.prize.type):
     found&&prior?.lead!=null?(prior.hint?'duplicate':'second'):null;
   s.board.review={...visit,members,stock,stored,outcome,training:packTraining(prior?.training),site:follow?mark:found?s.board.lead:null};
-  const {insights,discovery,atlas,route,spent,training}=fieldNotes(s,prior);
-  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights,discovery,atlas,route,spent,training};
+  if(prior?.support)s.board.review.support=prior.support;
+  const {insights,discovery,atlas,route,spent,training,captain}=fieldNotes(s,prior);
+  return {hero,members,follow,found,stock,stored,load:task.kit?task.load:follow&&!found?0:1,insights,discovery,atlas,route,spent,training,captain};
 }
 export function lastField(s){
   return fieldNotes(s);
@@ -693,5 +726,11 @@ function fieldNotes(s,prior){
     title:(prior?'New route':'Charted route')+' · '+run.load+'/3 cargo',
     detail:routeBenefit(s,a.kind),action:'routes'
   }:null;
-  return {title,insights:[...lines,take,party].filter(Boolean),discovery,atlas,route,spent,training:readTraining(a.training,a)};
+  const training=readTraining(a.training,a);
+  const score=a.factors?.reduce((sum,[,n])=>sum+n,0);
+  const captain=captainNote(a.decision,a.kind,{found,marked:a.marked,training,odds:a.odds,
+    points:score&&searchOdds(score)===a.odds?score:null,die:a.roll>a.odds&&a.retry||a.roll});
+  const p=a.support;
+  if(p)lines.push(people[p.member].name+' covered “'+savedDailyJob(p.job,p.slip).title+'” with 1 '+provisionName(a.kind)+'.');
+  return {title,insights:[...lines,take,party].filter(Boolean),discovery,atlas,route,spent,training,captain};
 }

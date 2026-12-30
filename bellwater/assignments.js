@@ -124,6 +124,24 @@ function incoming(s,cmd){
   if(s.standard==='field')return damage(s,hits.filter(i=>i!==netTarget(s)));
   return damage(s,hits);
 }
+// Personal advice uses only the current threats. Checking it never takes
+// a turn, reveals a route or spends the once-per-bank kit.
+export function crossingAdvice(s){
+  if(!s?.standard||s.stage!=='travel'||!s.kitReady||!s.enemies?.length)return '';
+  const hit=incoming(s,'kit');
+  if(hit>=s.health)return 'Hold the kit. This order would cost '+hit+' hearts and force a rescue.';
+  if(s.standard==='ward'){
+    const heal=Math.min(2,maxHP(s)-s.health);
+    return (incoming(s,'guard')?'Brace now. The slam would break through ordinary cover.':
+      heal?'Brace can mend '+heal+' heart'+(heal===1?'':'s')+' and block this turn.':
+        'Keep the coat for a slam or for when you need mending.');
+  }
+  if(s.standard==='field')return (s.ram!=null?'The net holds the ram':'The net holds the nearest warden')+
+    ' through your next order. '+(hit?'Other wardens will still hit for '+hit+'.':'You can cast it safely here.');
+  if(!s.cd&&!s.shell)return 'Save the rigging. Your skill is ready and there is no armor to strip.';
+  return 'Rewire '+(s.cd&&s.shell?'recharges your skill and strips the armor':s.cd?'recharges your skill':'strips the armor')+
+    '. '+(hit?'You would take '+hit+' damage.':'You can do it safely here.');
+}
 function targets(s){
   const sorted=s.enemies.slice().sort((a,b)=>dist(a,s.at)-dist(b,s.at));
   const h=jobs[s.id].hero;
