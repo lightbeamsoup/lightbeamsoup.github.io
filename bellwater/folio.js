@@ -1,22 +1,22 @@
-import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=38';
+import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=39';
 import {guideText} from './region-guide.js?v=38';
 import {regions,connectionIds,tripInfo,connected} from './connection.js?v=38';
 import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=32';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=38';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=39';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=38';
-import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=38';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=39';
 import {itemArt} from './keepsakes.js?v=32';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
-import {campaignStep} from './guidance.js?v=38';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=38';
+import {campaignStep} from './guidance.js?v=39';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=39';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=38';
-import {skillEffect} from './upgrades.js?v=38';
+import {skillEffect} from './upgrades.js?v=39';
 import {jobsText,tricks} from './company.js?v=38';
 import {tools,work} from './board.js?v=38';
 import {jobs,paintCrossing} from './assignments.js?v=38';
-import {available,titles} from './chapters.js?v=38';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=38';
+import {available,titles} from './chapters.js?v=39';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=39';
 import {townName} from './towns.js?v=32';
 import {portrait} from './relics.js';
 
@@ -642,7 +642,8 @@ export function dispatch(s,id,start,save){
   add(el,'p','supportCounts',Object.entries(v.support).map(([k,n])=>supplies[k].name+' '+n+'/2').join('   ·   '));
   if(id==='gear')add(el,'p','intro','Guards, the Reed charm and Copper lining add up to 3 heat tolerance in total.');
   if(id==='trial')add(el,'p','intro','Starting steam is capped at 8, including bonuses from gear.');
-  add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Discoveries and rewards stay as first recorded.':'Choose one shipment or take none. Your choice starts the assignment. '+optionalRecord(id)));
+  if(id==='yard'&&s.age.results.yard)add(el,'p','intro','Practice is free. Visit all five households and meet their requests to celebrate. Your first plan and rewards stay as recorded.');
+  else add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Discoveries and rewards stay as first recorded.':'Choose one shipment or take none. Your choice starts the assignment. '+optionalRecord(id)));
   const box=add(el,'div','packList'),before=expeditionStats(s,id);
   if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip.');
   for(const k of Object.keys(supplies)){

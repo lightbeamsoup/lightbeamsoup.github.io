@@ -1,3 +1,4 @@
+import {partyLane} from './works-yard.js?v=39';
 import {festivalMemories} from './festivals.js?v=34';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
@@ -43,6 +44,14 @@ const peopleEvent=(id,...args)=>event(id,'People',...args);
 const townEvent=(id,...args)=>event(id,'Town',...args);
 const fieldEvent=(id,...args)=>event(id,'Valley',...args);
 const runNames=ids=>ids.length===1?ids[0]:ids.slice(0,-1).join(', ')+' and '+ids.at(-1);
+
+export function laneCelebration(s){
+  const lane=partyLane(s.age.results.yard);
+  if(!lane)return null;
+  return townEvent('yardParty','Five lanterns for the twins',
+    'Five households hang a lantern each over lane '+lane+'. Sela drops her handkerchief and the twins are off, all the way from the river to the railway. At the last lamp they turn and run back, just to hear the cheering again.',
+    'industry-yardParty',5);
+}
 
 function chapters(s,add){
   const r=s.age.results;
@@ -103,6 +112,8 @@ function chapters(s,add){
       add(page(id,memory||industryTitle(id),account||'The next line goes into the timetable.','industry-'+id,id==='exchange'?5:3));
     }
   }
+  const party=laneCelebration(s);
+  if(party)add(party);
 }
 
 function guild(s,add){

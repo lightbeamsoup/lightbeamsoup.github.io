@@ -1,4 +1,4 @@
-import {exactEffects} from './industry-choices.js?v=38';
+import {exactEffects} from './industry-choices.js?v=39';
 import {guideText} from './region-guide.js?v=38';
 import {regionalKit} from './connection-gear.js?v=38';
 import {rescueKit} from './connection-posts.js?v=38';

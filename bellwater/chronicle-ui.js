@@ -1,21 +1,22 @@
 import {findEdition} from './festivals.js?v=34';
-import {paintFestival} from './festival-art.js?v=33';
+import {paintFestival} from './festival-art.js?v=39';
 import {paintLineMemory} from './connection-art.js?v=38';
 import {history} from './connection.js?v=38';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
-import {memories,dispatchNotes} from './chronicle.js?v=38';
+import {memories,dispatchNotes} from './chronicle.js?v=39';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
 import {paintHearth} from './hearth.js?v=38';
 import {paintPlan} from './borough-art.js?v=38';
-import {paintKeepsake,seal} from './chronicle-art.js?v=27';
-import {paintIndustry} from './industry-art.js?v=27';
+import {paintKeepsake,seal} from './chronicle-art.js?v=39';
+import {paintIndustry} from './industry-art.js?v=39';
 
 const sections=['All','People','Town','Valley'];
-const schoolCaptions={
+const sceneCaptions={
+  'industry-yardParty':'The twins run down a lantern-lit street between two rows of cheering neighbors.',
   cHearthDrift:'Mara and Nia watch a bark boat reach the steps with two stars on its sail.',
   cHearthDoor:'Jo and Fen test the hinges of a little door beside the forge.',
   cHearthBoat:'Nia takes the tiller beside Orin under a striped awning.',
@@ -61,7 +62,7 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     start=entry?Math.floor(pages.indexOf(entry)/count)*count:0;
     art=entry?.art||'family-mill';
     const title=entry?entry.title:'Bellwater · Morning at the mill';
-    const description=typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:schoolCaptions[art]);
+    const description=typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:sceneCaptions[art]);
     const caption=description?title+' · '+description:title;
     const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
     const home=btn('retrospect','Age I catch-up','Your early choices and what is still open.')+btn('report','Back to the report','','plain');
@@ -78,6 +79,7 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     return cols(
       (entry?heading('Chronicle · '+entry.kind,entry.title)+scene+small(dated(entry))+para(entry.story)+manifest:
         heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+
+      (entry?.id==='yard'&&pages.some(p=>p.id==='yardParty')?btn('ch-page-yardParty','Five lanterns for the twins','See the neighborhood celebration.','glow'):'')+
       (entry?.id.startsWith('feast-')?btn(entry.id,'See the keepsake','Revisit this edition or try another finale.','glow'):'')+
       (['bell','answeringBell'].includes(entry?.id)?btn('celebrate',festivalAction(s),
         'The first bell opened the lantern festival. Tap the towers in Visit.','glow'):'')+home,
