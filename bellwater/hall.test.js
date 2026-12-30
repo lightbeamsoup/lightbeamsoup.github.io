@@ -183,7 +183,9 @@ test('Every hall has named shortcuts to Guild service, the member registry and c
     }
     assert.match(service.views.service(s),/servicePolicy/);
     assert.match(company.views[company.select(s,'co-list')](s),/Guild registry .*Members & recruitment/);
-    assert.match(company.views[company.select(s,'company')](s),/Expedition seats/);
+    const crews=company.views[company.select(s,'company')](s);
+    assert.match(crews,/Crews & captain orders/);
+    assert.match(crews,/co-crew-crewRiver/);
     assert.equal(JSON.stringify(s),before);
   }
 });
