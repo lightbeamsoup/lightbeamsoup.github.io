@@ -138,7 +138,7 @@ function takeOrder(current,cmd,ctx){
 }
 export function play(s,current,cmd){
   if(!current||s.age.active!==current.id||s.age.files[current.id]?.ctx!==current.ctx)return false;
-  const {id,ctx,state,module}=current;
+  const {id,ctx,state,module,used=[]}=current;
   if(!takeOrder(current,cmd,ctx))return false;
   if(!state.done){s.age.files[id].orders.push(cmd);return true}
   delete s.age.files[id];
@@ -157,12 +157,12 @@ export function play(s,current,cmd){
   }
   if(!s.age.results[id]){
     const r=state.result;
-    if(connected(id)&&(current.used.length||ctx.cargo))r.fieldReceipt={
-      used:current.used.slice(),...ctx.cargo&&{cargo:{...ctx.cargo,id:ctx.fieldPlan.load}}
+    if(connected(id)&&(used.length||ctx.cargo))r.fieldReceipt={
+      used:used.slice(),...ctx.cargo&&{cargo:{...ctx.cargo,id:ctx.fieldPlan.load}}
     };
     if(isAssignment(id)){
       r.dispatch={support:ctx.support,kit:ctx.kit,order:ctx.order,cost:ctx.cost};
-      if(current.used.length)r.dispatch.used=current.used.slice();
+      if(used.length)r.dispatch.used=used.slice();
       if(ctx.cargo)r.dispatch.cargo={...ctx.cargo,id:ctx.fieldPlan.load};
       r.delivery=delivery(s,id);
     }
@@ -187,7 +187,7 @@ export function play(s,current,cmd){
     if(id==='cPosts'&&state.result.rescueCell||id==='cBrassWarden'&&state.result.brassStorm)s.age.results[id].stormStar=true;
     s.age.notice=replayCelebration(id,s.age.results[id],state.result)||'replay';
   }
-  if(current.used.length){
+  if(used.length){
     const name=keepWork(s,id);
     if(name)current.keepsake={name,id,index:keepsakeIndex(id)};
   }
