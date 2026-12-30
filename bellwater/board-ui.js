@@ -104,7 +104,7 @@ function tipCard(s,hero){
 const waiting=b=>(b.away?btn('return','Read '+nameOf(b.away.hero)+'’s report',work[b.away.kind][0]+' · '+b.away.odds+'% search chance','prime'):'')+
   (b.run?btn('resume','Resume · '+work[b.run.kind][0],nameOf(b.run.hero)+' and Wisp','prime'):'');
 const log=b=>b.log.length?'<details><summary>Recent work · '+b.log.length+'</summary>'+b.log.map(para).join('')+'</details>':'';
-export function guildBoard({openFestivals,get,save,redraw,light,training,train,promenade,start,returnStory,returnToTown}){
+export function guildBoard({openFestivals,openGear,get,save,redraw,light,training,train,promenade,start,returnStory,returnToTown}){
   const discovery=b=>site(b)&&!b.run?.follow&&!b.away?.follow?
     btn('site',(prizeAt(b).type==='lunch'?'Repeat · ':'Explore · ')+site(b)[1],
       reward(b)+' · '+trainingMode(get(),site(b)[0],true).mode,prizeAt(b).type==='lunch'?'':'glow'):'';
@@ -640,8 +640,9 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     if(['daily','weekly','wisp','kit','report'].includes(id))return open(id);
     if(id==='town')return desk.close();
     if(id==='guild'||id.startsWith('train-'))return train(id.split('-')[1]);
-    if(id.startsWith('gear-'))return $('gear').dispatchEvent(new CustomEvent('inspect',{detail:id.slice(5)}));
-    if(id==='gear'||id==='chapters')return $(id).click();
+    if(id==='gear')return openGear();
+    if(id.startsWith('gear-'))return openGear(id.slice(5));
+    if(id==='chapters')return $('chapters').click();
     if(id==='quiet'){b.quiet=!b.quiet;return change('report')}
     if(id.startsWith('wisp-')||id.startsWith('ask-')){
       const [action,first,crew]=id.split('-');

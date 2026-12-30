@@ -36,7 +36,7 @@ import {daybook} from './daybook.js?v=48';
 import {campaignStep} from './guidance.js?v=47';
 import {unreadStories,featuredStory} from './service-stories.js?v=47';
 import {completedFinds} from './service-discoveries.js?v=47';
-import {guildBoard} from './board-ui.js?v=48';
+import {guildBoard} from './board-ui.js?v=49';
 import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=47';
 import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=47';
 import {gearGuide} from './gear-guide.js?v=46';
@@ -103,6 +103,7 @@ function promenade(lanterns=false,destination='quay'){
 }
 const festivities=festivalBook({get:()=>s,save,redraw:show,walk:()=>promenade(true)});
 const desk=guildBoard({openFestivals:festivities.open,get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,returnToTown,
+  openGear:focus=>locker(s,start,save,null,focus),
   returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
 const bookView=daybook({save,walk:lanterns=>promenade(lanterns,districtOf(nextSketch(s,places))),redraw:show});
 const arrivals=quayNews({
@@ -957,8 +958,6 @@ function sync(){
 $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],sceneAction,scene.effects);
 // Gear changes can affect the report underneath the open menu.
 $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
-$('gear').onclick=()=>locker(s,start,save);
-$('gear').addEventListener('inspect',e=>locker(s,start,save,null,e.detail));
 $('townMap').onclick=()=>desk.open('directory');
 $('guild').onclick=()=>desk.open('hall');
 let swipe;
