@@ -1,6 +1,6 @@
 import {discoverySummary,potentialFinds} from './service-discoveries.js?v=38';
-import {hallView,stations} from './hall.js?v=38';
-import {paintHall} from './hall-art.js?v=36';
+import {hallView,stations} from './hall.js?v=41';
+import {paintHall} from './hall-art.js?v=41';
 import {bellStatus} from './bell-status.js?v=40';
 import {applicants,person} from './company.js?v=38';
 import {paintCompany} from './company-art.js';
@@ -66,7 +66,7 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       link('view-guild','Guild activities','Browse work by age and see what it advances.','plain')+'</section>'+
       '<section>'+tag('People & memories')+
       link('traditions','Trophy wall',h.tradition?.description||'Guild traditions and the choices behind them.')+
-      link('retrospect','Remember Age I','See what survives from the river.','glow')+
+      link('hallbook','Guildhall through the ages','Browse the guild’s illustrated album.')+
       '<details><summary>Objects in the room · '+h.mementos.length+'</summary>'+
       (records||small('The hall is still bare. Each new decision can leave something here.'))+'</details>'+
       (h.local?link('locals',h.local.title,h.local.line):'')+

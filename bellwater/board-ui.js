@@ -1,7 +1,8 @@
 import {makeDistricts} from './district-art.js?v=36';
 import {districtOfProject,districtName,landmarks} from './districts.js?v=36';
-import {hallPages} from './hall-ui.js?v=40';
-import {heritagePages} from './heritage-ui.js?v=38';
+import {hallbookPages} from './hallbook.js?v=41';
+import {hallPages} from './hall-ui.js?v=41';
+import {heritagePages} from './heritage-ui.js?v=41';
 import {hallTradition,showColors} from './traditions.js?v=38';
 import {latestRound,passCall} from './rounds.js?v=38';
 import {servicePages,relayRule} from './service-ui.js?v=38';
@@ -32,7 +33,7 @@ import {boardScore,chime} from './music.js?v=33';
 import {boardMusic} from './score.js?v=33';
 import {compareBonuses} from './bonus-ui.js?v=40';
 import {decision} from './decisions.js?v=38';
-import {chroniclePages} from './chronicle-ui.js?v=40';
+import {chroniclePages} from './chronicle-ui.js?v=41';
 import {reportPages} from './report-ui.js?v=40';
 import {fieldStats,takeStock,tally} from './playtime.js?v=32';
 import {companyPages} from './company-ui.js?v=40';
@@ -118,7 +119,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     toolPreview,
     field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
-  const extras={hall:hallPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
+  const extras={hall:hallPages(ui),hallbook:hallbookPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
     chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui),
     upgrades:upgradePages(ui,()=>render())};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
@@ -132,7 +133,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       btn('daily',dailyLabel(b),'A packed lunch for one request')+
       btn('weekly','Weekly project',projectLabel(b)),
       tag('People & equipment')+btn('view-training','Training','Find work for a member or crew')+
-      btn('hall','Visit the Guildhall','Traditions, guild rounds and your Age I catch-up.')+
+      btn('hall','Visit the Guildhall','Traditions, guild rounds and the guild’s illustrated album.')+
       btn('service','Guild service','At home, visiting neighbors and marking new trails.')+
       btn('gear','Quartermaster','Crew kit, signatures and patterns')+
       btn('kit','Field tools',toolLabel(b)+(trailAge(s)===3?' · Wisp, Atlas and ridge':' · Wisp and Atlas'))+
@@ -446,7 +447,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     const section=extras[tab]||(Object.hasOwn(town.views,page)?town:null);
     const key=section?.key?.(page)||page;
     const finish=showMenu(desk,key,()=>snapshot(section),mode);
-    const active=['company','hall','heritage'].includes(tab)?'hall':tab==='service'?page==='discoveries'?'atlas':'hall':tab==='chronicle'?'report':section===town||tab==='borough'?'life':
+    const active=['company','hall','hallbook','heritage'].includes(tab)?'hall':tab==='service'?page==='discoveries'?'atlas':'hall':tab==='chronicle'?'report':section===town||tab==='borough'?'life':
       ['run','brief','quit','routes','sent','result'].includes(page)?'wisp':tab||page;
     const first=['report','hall','wisp','atlas','upgrades'];
     for(const el of desk.querySelectorAll('[data-tab]')){
@@ -615,7 +616,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
-        if(id.startsWith('activity-'))return render(to,'reset');
+        if(id.startsWith('activity-')||id.startsWith('hb-'))return render(to,'reset');
         if(/^up-(field|battle|town|goals)$/.test(id))return render(to,'replace');
         if(id==='guide-toggle'||id==='count-toggle'||id==='count-erase')return change(to);
         if(/^co-(add|form|drop)-/.test(id)&&extras.company.planning())return change(to,'reset');
@@ -723,7 +724,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
   });
   opener.onclick=()=>open('report');
   for(const tab of ['kit','company','research','upgrades','works'])opener.addEventListener(tab,()=>open(tab));
-  for(const [button,target] of [['openBoard','report'],['openActivities','activities'],['openChronicle','chronicle'],['openStats','stats'],['openUpgrades','upgrades']]){
+  for(const [button,target] of [['openBoard','report'],['openActivities','activities'],['openChronicle','chronicle'],['openHallbook','hallbook'],['openStats','stats'],['openUpgrades','upgrades']]){
     $(button).onclick=()=>open(target);
   }
   return {update,arrive,open};

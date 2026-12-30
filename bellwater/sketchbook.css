@@ -8,7 +8,7 @@
 #album span {color:#ffdb91}
 #dailyView {margin-top:7px}
 #almanac #roundTotals {margin:14px 0 9px;color:#565741}
-#journal #journalTools #journalSketches {grid-column:1/-1;background:#e2eddc;border-color:#8baf92;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#journal #journalTools #journalSketches {background:#e2eddc;border-color:#8baf92}
 #readingTip {background:#e4ebd6;color:#2a5349;border-radius:8px;padding:8px 12px}
 #quayBar #viewSketch {background:#ffda89;color:#422914;border-color:#ffe6b2}
 #viewSketch span:empty {display:none}
