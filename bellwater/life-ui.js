@@ -1,6 +1,6 @@
-import {festivalLabel} from './festivals.js?v=40';
-import {regionalGuide} from './activities.js?v=40';
-import {readShipping} from './council.js?v=40';
+import {festivalLabel} from './festivals.js?v=42';
+import {regionalGuide} from './activities.js?v=42';
+import {readShipping} from './council.js?v=42';
 import {latestStory} from './service-stories.js?v=38';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
@@ -8,7 +8,7 @@ import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=38';
-import {policyPreview,agreementPreview} from './forecast.js?v=40';
+import {policyPreview,agreementPreview} from './forecast.js?v=42';
 import {festivalAction} from './almanac.js?v=34';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){

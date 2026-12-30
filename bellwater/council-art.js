@@ -1,9 +1,9 @@
 // The illustrated board is also the playing surface. Positions match the
 // chart, pilot boats, nursery, manifest and delegates in the episode views.
 import {brushes,ink,wood,timber,gold,ivory,mint,sea,shadow} from './craft-art.js';
-import {sheets} from './council-contracts.js?v=40';
-import {places,edges,bells,furnace} from './council-banks.js?v=38';
-import {stops,services,manifests,speakers,cases} from './council-halls.js?v=38';
+import {sheets} from './council-contracts.js?v=42';
+import {places,edges,bells,furnace} from './council-banks.js?v=40';
+import {stops,services,manifests,speakers,cases} from './council-halls.js?v=40';
 const coral='#ef7258',moss='#477849',fir='#1c4b4e',violet='#615583',blue='#438cab',ochre='#b7853f';
 const accents=[coral,mint,gold,'#cdadfd'];
 const {floor,sin,cos}=Math;

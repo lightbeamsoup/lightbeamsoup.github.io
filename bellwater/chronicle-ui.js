@@ -1,22 +1,21 @@
-import {findEdition} from './festivals.js?v=40';
-import {paintFestival} from './festival-art.js?v=39';
-import {paintLineMemory} from './connection-art.js?v=40';
-import {history} from './connection.js?v=40';
+import {findEdition} from './festivals.js?v=42';
+import {paintFestival} from './festival-art.js?v=40';
+import {paintLineMemory} from './connection-art.js?v=42';
+import {history} from './connection.js?v=42';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
-import {memories,dispatchNotes} from './chronicle.js?v=40';
+import {memories,dispatchNotes} from './chronicle.js?v=42';
 import {paintCompany} from './company-art.js';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
 import {paintHearth} from './hearth.js?v=38';
-import {paintPlan} from './borough-art.js?v=40';
-import {paintKeepsake,seal} from './chronicle-art.js?v=39';
-import {paintIndustry} from './industry-art.js?v=39';
+import {paintPlan} from './borough-art.js?v=42';
+import {paintKeepsake,seal} from './chronicle-art.js?v=40';
+import {paintIndustry} from './industry-art.js?v=40';
 
-const sections=['All','People','Town','Valley'];
+const sections=['All','People','Town','Valley','Celebrations'];
 const sceneCaptions={
-  'industry-yardParty':'The twins run down a lantern-lit street between two rows of cheering neighbors.',
   cHearthDrift:'Mara and Nia watch a bark boat reach the steps with two stars on its sail.',
   cHearthDoor:'Jo and Fen test the hinges of a little door beside the forge.',
   cHearthBoat:'Nia takes the tiller beside Orin under a striped awning.',
@@ -26,6 +25,7 @@ const sceneCaptions={
 };
 const count=5;
 function dated(entry){
+  if(!entry.day&&entry.celebrates)return (entry.projectAge===3?'Age III':'Age II')+' · Earlier report';
   if(!entry.day)return 'Before dated records';
   const n=new Date(entry.day+'T00:00:00Z');
   return 'Age '+(entry.age===1?'I':entry.age===3?'III':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
@@ -55,31 +55,33 @@ function picture(canvas,s,art,light){
 
 export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
   let filter='All',shown='',start=0,art;
-  const filtered=s=>memories(s).filter(p=>filter==='All'||p.kind===filter);
+  const matches=p=>filter==='All'||p.kind===filter||filter==='Celebrations'&&p.celebrates;
+  const filtered=s=>memories(s).filter(matches);
   function chronicle(s){
-    const all=memories(s),pages=filter==='All'?all:all.filter(p=>p.kind===filter);
+    const all=memories(s),pages=all.filter(matches);
     const entry=pages.find(p=>p.id===shown)||pages[0];
     start=entry?Math.floor(pages.indexOf(entry)/count)*count:0;
     art=entry?.art||'family-mill';
     const title=entry?entry.title:'Bellwater · Morning at the mill';
-    const description=typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:sceneCaptions[art]);
+    const description=entry?.caption||typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:sceneCaptions[art]);
     const caption=description?title+' · '+description:title;
     const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
-    const home=btn('retrospect','Age I catch-up','Your early choices and what is still open.')+btn('report','Back to the report','','plain');
+    const home=btn('hallbook','Guildhall through the ages','','plain')+btn('report','Back to the report','','plain');
     if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,
       para('Nia folds a sheet of brown paper and writes “Bellwater” across the front. There’s a smudge where her thumb brushed the ink.')+
       small('The first trail, the mill wheel or a new guild member will start your story. New pages are dated by your home calendar.')+
       btn('hall','Visit the Guildhall')+btn('wisp','Follow Wisp','Take a first outing.')+home);
     const notes=entry?dispatchNotes(s,entry.id):[];
     const manifest=notes.length?'<details><summary>Departure & return</summary>'+notes.map(small).join('')+'</details>':'';
-    const tabs=sections.map(k=>'<button aria-pressed="'+(filter===k)+'" data-do="ch-kind-'+k+'">'+k+'</button>').join('');
+    const party=entry&&all.find(p=>p.celebrates===entry.id);
+    const tabs=sections.filter(k=>k!=='Celebrations'||all.some(p=>p.celebrates)).map(k=>'<button aria-pressed="'+(filter===k)+'" data-do="ch-kind-'+k+'">'+k+'</button>').join('');
     const list=pages.slice(start,start+count).map(p=>btn('ch-page-'+p.id,p.title,dated(p),p===entry?'prime':'')).join('');
     const navigation=pages.length>count?'<div class="chPaginator">'+btn('ch-newer','Newer','','',!start)+
       small((1+start/count)+' / '+Math.ceil(pages.length/count))+btn('ch-older','Older','','',start+count>=pages.length)+'</div>':'';
     return cols(
       (entry?heading('Chronicle · '+entry.kind,entry.title)+scene+small(dated(entry))+para(entry.story)+manifest:
         heading('Chronicle · '+filter,'Nothing written here yet')+para('New pages appear as the story unfolds.'))+
-      (entry?.id==='yard'&&pages.some(p=>p.id==='yardParty')?btn('ch-page-yardParty','Five lanterns for the twins','See the neighborhood celebration.','glow'):'')+
+      (party?btn('ch-page-'+party.id,party.title,'See the celebration.','glow'):'')+
       (entry?.id.startsWith('feast-')?btn(entry.id,'See the keepsake','Revisit this edition or try another finale.','glow'):'')+
       (['bell','answeringBell'].includes(entry?.id)?btn('celebrate',festivalAction(s),
         'The first bell opened the lantern festival. Tap the towers in Visit.','glow'):'')+home,

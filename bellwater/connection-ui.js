@@ -1,9 +1,9 @@
-import {exactEffects} from './industry-choices.js?v=40';
-import {guideText} from './region-guide.js?v=40';
-import {regionalKit} from './connection-gear.js?v=40';
+import {exactEffects} from './industry-choices.js?v=42';
+import {guideText} from './region-guide.js?v=42';
+import {regionalKit} from './connection-gear.js?v=42';
 import {rescueKit} from './connection-posts.js?v=38';
 import {showMenu} from './menus.js?v=38';
-import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=40';
+import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=42';
 import {rights} from './connection-summit.js?v=38';
 import {paintStation} from './design/station-art.js';
 import {outfit,standards,relics} from './equipment.js';
@@ -108,7 +108,7 @@ export function compareStation(el,selected){
 }
 export function confirmOrder(current,a,apply){
   const {id,module,state,ctx}=current;
-  const items=a.id==='retry'?[]:module.view(state,ctx).actions.filter(o=>o.confirm);
+  const items=a.id==='retry'?[]:module.view(state,ctx).actions.filter(o=>o.confirm&&(o.id===a.id||o.confirm!==a.confirm));
   const el=open(a.label,ctx.practice?'Practice · Original result stays':'Age III · Review order');
   if(id==='cStation'&&a.id==='ring')compareStation(el,state.plan);
   if(items.length>1){

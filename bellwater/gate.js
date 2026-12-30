@@ -1,7 +1,7 @@
 // The title screen illustrates an unsaved town in local light. Never read a town or
 // import the campaign until the signed-in player can open a save.
 import {localLight} from './clock.js';
-import {makeTown} from './town.js?v=40';
+import {makeTown} from './town.js?v=42';
 
 export function gate(){
   const game=document.querySelector('main');

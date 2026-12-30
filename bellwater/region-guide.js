@@ -1,11 +1,12 @@
+import {celebrationNote} from './celebrations.js?v=40';
 import {showMenu} from './menus.js?v=38';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=40';
-import {councilOrders,setCouncilOrder} from './council.js?v=40';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=42';
+import {councilOrders,setCouncilOrder} from './council.js?v=42';
 import {bands,totals} from './playtime.js?v=32';
-import {tools} from './board.js?v=40';
-import {equipFieldTool} from './field-tools.js?v=40';
-import {trailTools} from './ridge-runs.js?v=31';
+import {tools} from './board.js?v=42';
+import {equipFieldTool} from './field-tools.js?v=42';
+import {trailTools} from './ridge-runs.js?v=40';
 
 const $=id=>document.getElementById(id);
 function add(root,tag,cls,text){
@@ -135,7 +136,7 @@ export function regional(s,start,save,index=null,confirm=null){
     const f=tripInfo(id),practice=id!==freeRun&&!!r[id],need=requires(s,id),file=s.age.files[id];
     const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':need?'Locked · ':id===freeRun?'Free play · ':'Start · ';
     const why=need?'Finish '+tripInfo(need).title+' first. ':'';
-    const detail=practice?r[id].summary:f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
+    const detail=practice?r[id].summary+celebrationNote(id,r[id]):f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
     const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
@@ -222,6 +223,7 @@ export function ridgePack(s,id,start,save){
   $('folioKicker').textContent='Wisp · Pack for the ridge';
   el.replaceChildren();
   add(el,'p','intro',tripInfo(id).goal+' Each leg starts with 3 energy, 1 rope and 1 light. Move one lane freely, two with rope. Keep both gold finds.');
+  if(id==='cRidge6')add(el,'p','intro','Bring all three parcels home in this survey for a celebration. Hint shows a route with the parcel whenever one is still open.');
   const river=s.age.results.cBrassNetwork?.brassService==='river';
   if(river)add(el,'p','intro','The river service gives an extra light. A second lamp covers the same need.');
   if(s.age.results.cStation?.dedication==='passage')add(el,'p','intro','Public passage adds 1 energy on Lantern stairs.');

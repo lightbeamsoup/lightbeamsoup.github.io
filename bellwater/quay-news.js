@@ -1,4 +1,4 @@
-import {latestArrival,storyStop,ironfallArrival} from './waterfront.js?v=40';
+import {latestArrival,storyStop,ironfallArrival} from './waterfront.js?v=42';
 import {placeStatus} from './almanac.js?v=34';
 
 // An arrival stays on screen until acknowledged. It has no timer and

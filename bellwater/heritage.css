@@ -11,3 +11,69 @@
 .bwFlag h3,.bwRound h3{font:normal 1.22rem/1.22 Georgia,serif;margin:4px auto}
 .bwFlag p,.bwRound p{line-height:1.45;margin:8px 0}
 @media(max-width:480px){.bwFlag{padding:10px;grid-template-columns:30px minmax(0,1fr);gap:7px}.bwFlag canvas{width:30px}}
+
+/* The hall album keeps a loose illustration across from the owner's note.
+   Use the whole sheet for inspection, with the desk's own Back and Close. */
+#desk:has(.hbBook,.hbLarge){width:min(1090px,97vw)}
+#deskBody:has(.hbBook,.hbLarge){padding:clamp(12px,2.1vw,25px);scrollbar-gutter:auto}
+.hbHead,.hbHead [role=group],.hbPaging,.hbIndex,.hbFoot,.hbLarge{display:flex;align-items:center;gap:10px}
+.hbHead{justify-content:space-between;border-bottom:1px solid #bfaa83;padding-bottom:12px;flex-wrap:wrap}
+#desk .hbHead h2{margin:0;font-size:clamp(22px,3.2vw,32px)}
+.hbHead [role=group]{gap:2px;padding:3px;background:#e9dcc0;border-radius:10px}
+.hbHead button,.hbPaging button,.hbLarge button[data-do]:not(.hbMount){color:var(--pine);border-radius:8px;padding:5px 13px}
+.hbHead button[aria-pressed=true]{background:#194d44;color:#fff2cd;box-shadow:0 1px 3px #42281735}
+.hbSpread{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:center;padding-block:20px 14px}
+.hbMount{display:block;width:100%;background:#fffbed;position:relative;padding:8px;box-shadow:0 2px 6px #53352035,0 0 0 1px #aa905c59;cursor:zoom-in}
+.hbMount canvas{image-rendering:auto}
+.hbMount.room canvas{image-rendering:pixelated}
+.hbMount span{display:grid;place-items:center;position:absolute;bottom:15px;right:15px;width:34px;height:34px;color:#fff6de;border:1px solid #fffa;border-radius:50%;background:#102e32c9}
+.hbMount span svg{width:18px;height:18px}
+.hbPaging{justify-content:space-between;gap:4px;margin-top:6px}
+.hbPaging button{padding-inline:7px}
+.hbPaging button:disabled{opacity:.48}
+.hbNote{border-left:1px solid #bb98655e;padding-left:clamp(16px,2.6vw,32px);overflow-wrap:anywhere}
+.hbNote h3{font-weight:400;font-size:clamp(21px,2.7vw,30px);line-height:1.13;margin:4px 0 12px}
+.hbNote blockquote{margin:0;color:#34352d;font:clamp(17px,1.9vw,20px)/1.42 Georgia,serif;text-wrap:pretty}
+.hbByline{margin:9px 0 14px;font-size:14px;font-weight:650;color:#82491f}
+#desk .hbNote small{border-top:1px solid #bb98654a;padding-top:7px}
+.hbIndex{border-top:1px solid #bfaa83;padding:14px 0 4px;gap:8px}
+.hbEntry{flex:1 1 0;min-width:0;line-height:1.26;padding:10px;border:1px solid #c9b58c;border-radius:9px;color:var(--pine);background:#fffaf0aa}
+.hbEntry[aria-pressed=true]{color:#fff6da;background:var(--pine);border-color:#164239}
+.hbEntry svg{color:#9a5722}
+.hbEntry[aria-pressed=true] svg{color:#f1c573}
+.hbEntry span{overflow-wrap:anywhere}
+.hbFoot{justify-content:space-between;flex-wrap:wrap}
+.hbFoot:has(button:only-child){justify-content:end}
+#desk .hbFoot .plain{width:auto;text-align:start}
+.hbLarge{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.hbLarge .hbMount{cursor:zoom-out;max-width:calc((94dvh - 196px) * 2.1333);margin:auto;grid-column:1/-1}
+#desk .hbLarge h2{margin:2px 0;font-size:22px}
+.hbLarge button[data-do]:not(.hbMount){border:1px solid #c9b58c}
+@media(max-width:800px){
+  .hbHead button{padding-inline:9px}
+  .hbSpread{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}
+  .hbEntry{font-size:13px;padding:7px;gap:6px}
+  .hbByline{font-size:13px}
+  .hbLarge .hbMount{max-width:none}
+}
+@media(max-width:650px) and (min-height:571px),(max-width:539px){
+  .hbHead [role=group]{width:100%}
+  .hbHead button{flex:1}
+  .hbSpread{grid-template-columns:minmax(0,1fr);gap:4px;padding-block:14px}
+  .hbNote{padding:0;border:none}
+  .hbIndex{flex-direction:column;gap:5px}
+  .hbEntry{width:100%;justify-content:start;padding:9px 14px;gap:12px}
+  .hbFoot{gap:0}
+}
+@media(max-height:570px) and (min-width:540px){
+  .hbSpread{padding:12px 0 8px;align-items:start}
+  .hbHead{padding-bottom:6px}
+  #desk .hbHead h2{font-size:20px}
+  .hbNote h3{font-size:20px;margin-bottom:6px}
+  .hbNote blockquote{font-size:16px;line-height:1.32}
+  .hbMount{padding:4px}
+  .hbByline{margin:5px 0}
+  .hbIndex{padding-top:9px}
+  .hbEntry{flex-direction:column}
+  .hbLarge .hbMount{max-width:calc((98dvh - 88px) * 2.1333)}
+}

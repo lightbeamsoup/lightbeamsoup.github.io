@@ -1,6 +1,6 @@
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=40';
-import {partyLane} from './works-yard.js?v=39';
-import {festivalMemories} from './festivals.js?v=40';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=42';
+import {celebrationPages} from './celebrations.js?v=40';
+import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
@@ -45,14 +45,6 @@ const peopleEvent=(id,...args)=>event(id,'People',...args);
 const townEvent=(id,...args)=>event(id,'Town',...args);
 const fieldEvent=(id,...args)=>event(id,'Valley',...args);
 const runNames=ids=>ids.length===1?ids[0]:ids.slice(0,-1).join(', ')+' and '+ids.at(-1);
-
-export function laneCelebration(s){
-  const lane=partyLane(s.age.results.yard);
-  if(!lane)return null;
-  return townEvent('yardParty','Five lanterns for the twins',
-    'Five households hang a lantern each over lane '+lane+'. Sela drops her handkerchief and the twins are off, all the way from the river to the railway. At the last lamp they turn and run back, just to hear the cheering again.',
-    'industry-yardParty',5);
-}
 
 function chapters(s,add){
   const r=s.age.results;
@@ -113,8 +105,7 @@ function chapters(s,add){
       add(page(id,memory||industryTitle(id),account||'The next line goes into the timetable.','industry-'+id,id==='exchange'?5:3));
     }
   }
-  const party=laneCelebration(s);
-  if(party)add(party);
+  for(const page of celebrationPages(r))add(page);
 }
 
 function guild(s,add){
@@ -250,13 +241,20 @@ function dateText(stamp){
 }
 export function readChronicle(raw,s){
   if(!Array.isArray(raw))return Array.from(catalog(s).keys(),id=>[id,0]);
-  if(!raw.length)return [];
+  if(!raw.length&&!s.car)return [];
   const valid=catalog(s),clean=[];
   for(const item of raw){
     if(!Array.isArray(item))continue;
     const [id,stamp]=item;
     if(!valid.delete(id))continue;
     clean.push([id,dateText(stamp)?stamp:0]);
+  }
+  // Older editions saved the outcome but had no page for its celebration.
+  // Keep the report date if recorded. Never date a past outing to upgrade day.
+  for(const page of valid.values()){
+    if(!page.celebrates)continue;
+    const stamp=clean.find(([id])=>id===page.celebrates)?.[1];
+    clean.push([page.id,stamp??0]);
   }
   return clean;
 }

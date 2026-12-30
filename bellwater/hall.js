@@ -6,7 +6,7 @@ import {lastClass,lessonNames} from './mentoring.js?v=38';
 import {featuredStory} from './service-stories.js?v=38';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=38';
 import {projects} from './projects.js?v=34';
-import {landmarks} from './districts.js?v=40';
+import {landmarks} from './districts.js?v=42';
 import {projects as works,beneficiary} from './industry.js?v=30';
 import {standards,supplies} from './equipment.js';
 import {hallTradition} from './traditions.js?v=38';
@@ -18,7 +18,7 @@ export const stations=[
   ['honors','Trophies',338,56],['fire','Fireplace',51,148],
   ['table','Expeditions',192,148],['rack','Gear',333,148]
 ];
-const title=['','The ferry shed','The teaching hall','The chapter hall'];
+export const hallNames=['','The ferry shed','The teaching hall','The chapter hall'];
 const hours={night:'Night watch',dawn:'Dawn',morning:'Morning',afternoon:'Afternoon',dusk:'Evening'};
 const who=list=>list.map(person).join(', ');
 const tableSeats=[[159,119],[222,119],[97,131],[286,131],[127,165],[256,165]];
@@ -70,6 +70,13 @@ function displays(h){
   return out;
 }
 
+export function hallBells(r){
+  return works.flatMap(({bell},slot)=>{
+    const kind=r[bell]?.choice;
+    return Object.hasOwn(supplies,kind)?[{kind,slot,house:beneficiary(bell,kind)[0]}]:[];
+  });
+}
+
 export function hallView(s,light={}){
   const age=currentAge(s),r=s.age.results,b=s.board,c=s.company,people=register(s);
   const phase=Object.hasOwn(positions,light.phase)?light.phase:'afternoon';
@@ -77,11 +84,8 @@ export function hallView(s,light={}){
   const home=people.filter(id=>!busy(s,id)),pins=c.pins.filter(id=>people.includes(id));
   const teacher=lastClass(s).filter(([p,m])=>people.includes(p)&&people.includes(m));
   const trophies=landmarks(s);
-  const bells=works.flatMap(({bell},slot)=>{
-    const kind=r[bell]?.choice;
-    return Object.hasOwn(supplies,kind)?[{kind,slot,house:beneficiary(bell,kind)[0]}]:[];
-  });
-  const hall={age,name:title[age],period:ageNames[age]+' · '+hours[phase],phase,weather:light.weather,minutes:light.minutes,
+  const bells=hallBells(r);
+  const hall={age,name:hallNames[age],period:ageNames[age]+' · '+hours[phase],phase,weather:light.weather,minutes:light.minutes,
     home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
     wheel:s.wheel,ending:s.ending,machine:s.machine,car:s.car,civic:r.yard?.civic,
     bells,trophies,built:trophies.map(t=>t.name),

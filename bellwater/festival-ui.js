@@ -1,8 +1,8 @@
 import {festivals,editions,findEdition,completed,unlocked,festivalRecord,seeInvitations,invitations,
-  opening,program,middle,finale,response,postscript,keepFestival} from './festivals.js?v=40';
+  opening,program,middle,finale,response,postscript,keepFestival} from './festivals.js?v=42';
 import {paintToken} from './festival-tokens.js?v=33';
 import {guestTurn} from './festival-play.js?v=33';
-import {paintFestival} from './festival-art.js?v=39';
+import {paintFestival} from './festival-art.js?v=40';
 import {showMenu} from './menus.js?v=38';
 import {festivalScore} from './music.js?v=33';
 import {localLight} from './clock.js';

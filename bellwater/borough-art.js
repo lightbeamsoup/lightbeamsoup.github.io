@@ -1,5 +1,5 @@
 import {brushes,ink,timber,wood,gold,ivory,mint} from './craft-art.js';
-import {plans,residents} from './borough.js?v=40';
+import {plans,residents} from './borough.js?v=42';
 const {sin,cos,round}=Math;
 const red='#ed6340',green='#81bb53',pine='#277562',blue='#4091a1';
 const bank={green:[13,153],market:[13,153],hill:[207,81],quay:[370,122]};

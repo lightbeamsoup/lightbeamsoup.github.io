@@ -196,8 +196,13 @@ const signature={
       body:f.firstCaptain+' served both high towns. '+(f.line==='runner'?'The messenger carries the return.':'The '+f.line+' answers over the new pegs.')+' The first report keeps both names.',
       actions:[choice('lead','Keep '+f.firstCaptain+' as lead',f.relief+' keeps the relief key.','This pair directs familiar work on the high road. No night shift or guild seat changes.'),
         choice('deputy','Hand the seal to '+f.relief,f.firstCaptain+' takes the deputy’s count.','The chapter swaps roles. The first report keeps the original signature and both names.') ]};
-    if(t.phase==='road')return {title:'What may the chapter do?',status,body:f.road?'The high road is marked in the route book. A trained chapter can use it on a closure.':'The high road is still blank. A ranger can walk the missing turn with the deputy now.',
-      actions:[...(!f.road&&!t.proof?[A('prove','Walk the missing turn','Mark it before delegating.')]:[choice('allow','Authorize the high road','The chapter may divert a pump on this known path.','Only known closures qualify. Discoveries and new costs still need your permission.')]),
+    const known=f.road||t.proof||f.route==='bypass';
+    if(t.phase==='road')return {title:'What may the chapter do?',status,body:known?
+      (f.route==='bypass'?'Your bypass survey marks the high road.':'The high road is marked in the route book.')+' The chapter can use it on a closure.':
+      'The high road is still blank. A ranger can walk the missing turn with the deputy now.',
+      // Older bypass departures recorded a compulsory walk. It remains a legal order.
+      actions:[...(!f.road&&!t.proof?[known?A('prove','Walk the bypass again','Optional · The route is already marked.'):A('prove','Walk the missing turn','Mark it before delegating.')]:[]),
+        ...(known?[choice('allow','Authorize the high road','The chapter may divert a pump on this known path.','Only known closures qualify. Discoveries and new costs still need your permission.')]:[]),
         choice('hold','Ask before a diversion','Decide the next closure yourself.','The train waits safely for your order. No alternate path is lost.') ]};
     if(t.phase==='memory'){
       const lesson=s.life?.family?.crossing;

@@ -2,7 +2,7 @@
 // while every story, sketch stop and pennant retains its original place ID.
 import {placeStatus} from './almanac.js?v=34';
 import {projects} from './projects.js?v=34';
-import {launchPolicy} from './launch-policy.js?v=40';
+import {launchPolicy} from './launch-policy.js?v=42';
 
 export const districts={
   town:{name:'Town map'},

@@ -1,5 +1,5 @@
-import {launchStory} from './launch-policy.js?v=40';
-import {A,signed,spot} from './council-banks.js?v=38';
+import {launchStory} from './launch-policy.js?v=42';
+import {A,signed,spot} from './council-banks.js?v=40';
 
 // A hint is a path from the current position, also used for determining
 // whether a local reset is required. These games have small bounded boards.

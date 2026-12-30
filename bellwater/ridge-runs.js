@@ -92,12 +92,27 @@ export function crossingHint(t,parcel=false){
 }
 function view(t){
   const v=controls(t);
-  if(t.mode!=='walk')return v;
-  const route=crossingHint(t);
+  if(!['walk','watch'].includes(t.mode))return v;
+  const cache=t.map.findIndex(col=>col.includes('cache'));
+  const packed=t.route[cache]===t.map[cache].indexOf('cache');
+  const extra=!packed&&cache>=t.x&&crossingHint(t,true);
+  const route=extra||crossingHint(t);
   if(!route){
     v.quote='No route to both finds from here. Undo to the last fork and save rope or energy.';
     v.hint='Check the next gold flag before crossing. The rope reaches two lanes away. Undo returns the last tool you used.';
-  }else v.hint=help+' A safe next move is '+v.actions.find(a=>a.id===route[0]).label+'.';
+  }else{
+    const step=v.actions.find(a=>a.id===route[0]).label;
+    const tip=packed?'Parcel aboard.':extra?'For the parcel and both flags,':'Parcel out of reach. Undo to the fork or continue for both flags.';
+    v.hint=help+' '+tip+' '+(extra?'try ':'Next · ')+step+'.';
+    if(!packed&&!extra)v.quote=tip;
+    if(cache===t.x&&!packed){
+      for(const a of v.actions)if(a.tile&&a.tile!=='cache'&&!a.disabled)a.detail+=' · Pass the parcel';
+    }
+    if(t.x===6&&!packed&&t.legs.length>1&&t.leg===t.legs.length-1){
+      for(const a of v.actions)if(a.tile&&a.tile!=='cache'&&!a.disabled)
+        a.confirm='Finish the expedition without this parcel? Undo to try another route before leaving.';
+    }
+  }
   return v;
 }
 function controls(t){
@@ -119,7 +134,7 @@ function controls(t){
 function advance(t){
   t.route.push(t.y);
   if(++t.x===7){
-    t.msg='Both finds safe · '+t.parcels+' optional parcel'+(t.parcels===1?'':'s')+' on board.';
+    t.msg='Both finds safe · '+t.parcels+'/'+t.legs.length+' parcels on board.';
     if(t.leg===t.legs.length-1)t.done=true;
     else t.mode='pass';
   }else t.mode='walk';

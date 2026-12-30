@@ -1,6 +1,6 @@
 import {brushes,ink,timber,wood,gold,ivory,mint,shadow,sea} from './craft-art.js';
 import {scene,pine,cabin,person,track,snow,slate,rose,scarlet,blue,teal} from './highrail-scenes.js';
-import {cell,xy,neighbor,cost,areas,symbol} from './highrail-pass.js?v=38';
+import {cell,xy,neighbor,cost,areas,symbol,canWait} from './highrail-pass.js?v=40';
 import {drawFighter} from './fighters.js';
 const {sin,cos,round}=Math;
 function path(b,s,t){
@@ -70,6 +70,10 @@ function path(b,s,t){
   const [x,y]=xy(s.at);
   glow(x,y,24,'#ffa33c99');box(x-13,y-17,2,31,ink);box(x-12,y-17,12,6,scarlet);box(x-12,y-17,12,1,gold);
   person(b,x,y+14,scarlet,gold,t);
+  if(canWait(s)){
+    frame(x+6,y-17,18,15,teal);
+    for(const d of [10,17])box(x+d,y-14,3,9,ivory);
+  }
 }
 function ruin(b,s,t){
   const {box,line,label,disc,frame,cog,glow,c}=b;

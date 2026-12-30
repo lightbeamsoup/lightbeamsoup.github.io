@@ -1,7 +1,7 @@
 import {dutyView,dutyAct} from './wisp-duty.js?v=32';
 import * as duel from './wisp-duel.js?v=32';
 import {skies} from './weather.js';
-import {matchesTrail,trailOffer} from './civic-trail.js?v=40';
+import {matchesTrail,trailOffer} from './civic-trail.js?v=42';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
 // Four bends, each with a choice of banks. The map, encounter rolls and
