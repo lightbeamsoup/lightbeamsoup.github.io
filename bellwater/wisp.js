@@ -148,6 +148,7 @@ export function createRun(seed,kind,kit={},replay=false){
   if([2,3].includes(kit.duty))equipment.duty=kit.duty;
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
+  if(kit.passage===true)equipment.passage=true;
   if(kit.loan===true&&tool)equipment.loan=true;
   if(specialty&&typeof kit.guide==='string'&&/^[a-z]{1,16}$/.test(kit.guide))equipment.guide=kit.guide;
   if(kit.weather!==undefined)equipment.weather=kit.weather;
@@ -238,6 +239,8 @@ function route(s){
         break;
       }
     }
+    if(['threat','relic'].includes(n.type)&&canPass(s))
+      step.detail+=' · Passage for 1';
     return {...step,node:i};
   });
 }
@@ -307,6 +310,14 @@ function battle(s,clueLabel){
   steps.push(option('pass','Slip past','Leave sentry · '+escape(s),!haul&&(s.find||s.follow)));
   return steps;
 }
+// Civic passage is an alternate resolution of a stop, never a bonus to
+// its normal reward. A full boat and a fight already begun cannot use it.
+const canPass=s=>s.kit.passage&&s.load<3&&!s.orders.includes('passage');
+function withPassage(s,choices){
+  if(!canPass(s)||s.phase==='threat'&&s.turns!==3)return choices;
+  return [...choices,option('passage','Take the civic passage',
+    '+'+units(s,1)+' · Bypass for free · No new clue or rest · Once per trip')];
+}
 export function actions(s,clueLabel=findLabel(s)){
   if(s.done)return [];
   const n=s.nodes[s.pos];
@@ -319,8 +330,8 @@ export function actions(s,clueLabel=findLabel(s)){
       ...(canCharge(s)?[option('charge','Charge a shield','Absorb one sentry hit')]:[])
     ];
     case 'cargo':return cargo(s,n);
-    case 'relic':return relic(s,n,clueLabel);
-    case 'threat':return s.kit.combat?duel.moves(s,units,clueLabel):battle(s,clueLabel);
+    case 'relic':return withPassage(s,relic(s,n,clueLabel));
+    case 'threat':return s.kit.combat?withPassage(s,duel.moves(s,units,clueLabel)):battle(s,clueLabel);
   }
   return [];
 }
@@ -376,7 +387,11 @@ export function act(s,id){
   }
   const n=s.nodes[s.pos],j=job(s);
   const lucky=roll(s.seed,500+s.pos)%100<chance(s,n);
-  if(s.phase==='duty'){
+  if(id==='passage'){
+    s.load++;
+    s.line='A local guide takes you around the '+(s.phase==='threat'?'sentry':'cache')+'. +'+units(s,1)+'. Civic passage used.';
+    delete s.turns;
+  }else if(s.phase==='duty'){
     if(!dutyAct(s,id))return true;
   }else if(s.kit.combat&&s.phase==='threat'){
     duel.resolve(s,id,units);
@@ -432,7 +447,7 @@ function threatText(s){
 
 export function summary(s){
   const n=s.nodes[s.pos],j=job(s);
-  const quote=s.stamina+'/4 stamina · '+s.load+'/3 '+j.unit+(s.find?' · '+findLabel(s)+' ✓':s.clue?' · Key':'')+(s.shield?' · Shield':'');
+  const quote=s.stamina+'/4 stamina · '+s.load+'/3 '+j.unit+(s.find?' · '+findLabel(s)+' ✓':s.clue?' · Key':'')+(s.shield?' · Shield':'')+(canPass(s)?' · Passage':'');
   if(s.phase==='threat'&&s.kit.combat){
     const v=duel.describe(s,units);
     return {...v,quote:v.quote+' · '+quote};
@@ -484,6 +499,8 @@ export function trailInsights(run,guide){
         if(focus<0)focus=lines.length;
         lines.push('Bend '+next.col+' · Folding catwalk crossed two lanes.');
       }
+    }else if(id==='passage'){
+      detail.push('civic passage gained '+units(s,1)+' in place of the '+(s.phase==='threat'?'fight':'cache'));
     }else if(id==='open'||id==='haul'){
       const cache=id==='open',full=cache?2:n.variant+1;
       const saved=full-cost(s,n);

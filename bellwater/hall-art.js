@@ -1,0 +1,381 @@
+// Guildhall, looking across the old ferry table towards the viaduct.
+// A single image at a time. The scene holds no independent game state.
+import {brushes} from './craft-art.js?v=11';
+
+const ink='#181c32',edge='#302338',wood='#613747',oak='#9d5646',pine='#d68850',
+  gold='#efb656',lit='#ffebac',teal='#339590',foam='#81d5b9',coral='#e45b44',
+  navy='#24334c',paper='#eed19a';
+
+// Match the register's coats, hair and hats even at figure scale.
+const palette={
+  mara:['#ffdc78','#db772d','#1b977a','#ffbf86','braid'],
+  orin:['#c05a30','#7c3335','#3576af','#ffae73','band'],
+  tess:['#9d4140','#582940','#cc4c30','#e79c69','goggles'],
+  pip:['#533354','#232143','#6578c1','#ce7650','scarf'],
+  rue:['#633744','#312431','#2d998c','#e99464','band'],
+  noll:['#713a28','#46273a','#c85d40','#f6b283','toque'],
+  sol:['#e7bc60','#ad5c30','#738d3e','#bb6843','straw'],
+  fen:['#435472','#242935','#399bbb','#ffbc81','cap'],
+  ida:['#5a3145','#251b2f','#ab5074','#945338','cap'],
+  ivo:['#c4b299','#705759','#a14e2c','#d58558','lamp'],
+  jo:['#793a39','#492d35','#dc8539','#ffba7b','scarf'],
+  vela:['#f6dfb3','#bf8d71','#4c66a8','#d27d5c','scarf'],
+  Osa:['#903b2b','#59202d','#769b51','#c97e5f','straw'],
+  Iven:['#dbb46e','#8d6834','#5568a7','#f1b57b','scarf'],
+  Brin:['#613637','#3e2c38','#be5e36','#aa5b39','goggles'],
+  Sella:['#d4c791','#87634a','#4a8a7e','#d98967','band']
+};
+const skies={
+  dawn:['#635583','#c2748b','#f7b980','#fff1bf'],
+  morning:['#367ba2','#63b4c2','#a4dfd7','#ffefbc'],
+  afternoon:['#275d89','#69c0d4','#b1dfde','#efe3aa'],
+  dusk:['#2a3660','#755b8a','#e58779','#ffcc7b'],
+  night:['#141932','#1e304e','#325272','#6b7b8c']
+};
+
+export function paintHall(canvas,h,t=0){
+  const {c,box:r,line,disc,glow,cog}=brushes(canvas);
+  const {age,phase,weather}=h;
+  const dark=phase==='night',sunset=phase==='dusk'||phase==='dawn';
+  const oval=(x,y,w,height,z)=>disc(x,y,w,z,height);
+  const shine=(x,y,rad,col='#ffab45')=>glow(x,y,rad,col+'8a');
+  let seed=779950;
+  const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  function grad(y,height,...colors){
+    const g=c.createLinearGradient(0,y,0,y+height);
+    colors.forEach((z,i)=>g.addColorStop(i/(colors.length-1),z));
+    r(0,y,384,height,g);
+  }
+  function light(x,y,blue=false){
+    const col=blue?foam:gold;
+    r(x-3,y-5,7,10,ink);r(x-2,y-4,5,8,col);r(x-4,y-5,9,2,oak);
+    r(x-1,y-2,3,5,lit);r(x-2,y+5,5,1,oak);
+    shine(x,y,(dark?22:15)+Math.sin(4*t+x),blue?'#73ffd8':'#ffad38');
+  }
+  function sky(){
+    grad(0,100,...(skies[phase]||skies.afternoon));
+    if(dark)for(let i=0;i<70;i++)r(101+rng()*178,rng()*60,1,1,'#ffedb8ac');
+    oval(218,48,13,13,dark?'#d9ffff':'#fff1b4');shine(218,48,36,dark?'#81f3ff':undefined);
+    if(dark)oval(223,44,11,11,'#243b59');
+    for(let i=0;i<7;i++){
+      const x=105+rng()*166,y=30+rng()*28;
+      for(let j=0;j<3;j++)oval(x+10*j,y+j%2*2,13,2,'#ffe2c333');
+    }
+    for(let x=92;x<288;x++){
+      const v=63+10*Math.sin(x/15)+Math.cos(x/3)*2;
+      r(x,v,1,46,dark?'#293950':sunset?'#826086':'#627798');
+      r(x,v,1,2,dark?'#44657a':'#e0ebda');
+      r(x,v+12+Math.sin(x/8)*5,1,24,'#2f485e');
+    }
+    grad(85,15,'#5891a6','#233d59');
+    for(let i=0;i<85;i++)r(103+rng()*172,86+rng()*11,1+rng()*7,1,i%3?'#9ce3eb90':'#eeb66b6c');
+    if(h.car){
+      for(let x=93;x<284;x+=39){
+        r(x,79,7,16,navy);
+        for(let j=0;j<16;j++){
+          const height=Math.max(3,14-4*Math.sqrt(j));
+          r(x+7+j,79,1,height,navy);r(x+38-j,79,1,height,navy);
+        }
+      }
+      r(98,76,185,4,ink);r(98,76,185,1,pine);
+      const head=81+Math.floor(10*t+23)%257;
+      for(let i=0;i<5;i++){
+        const x=head+i*27;
+        r(x,67,25,9,ink);
+        if(h.car==='people'){
+          r(x+1,69,23,6,teal);
+          for(let n=3;n<22;n+=5)r(x+n,70,3,3,lit);
+        }else{
+          r(x,65,24,9,oak);r(x+2,66,20,1,pine);
+          for(let j=0;j<23;j+=7)r(x+j,67,2,7,wood);
+        }
+      }
+    }
+    if(h.dedication){
+      r(203,89,46,4,wood);
+      if(h.dedication==='freight'){
+        r(230,62,4,28,edge);line(211,72,231,64,ink,2);r(214,70,1,12,ink);
+        r(209,79,10,8,pine);r(209,82,10,2,wood);r(211,80,2,2,lit);r(215,80,2,2,lit);
+      }else{
+        r(217,83,19,4,teal);r(219,87,2,3,oak);r(232,87,2,3,oak);
+        r(210,79,3,11,edge);r(238,79,3,11,edge);
+        r(207,76,36,4,teal);r(206,80,38,1,lit);r(224,77,5,2,paper);
+      }
+    }
+    if(weather==='mist')grad(60,39,'#9bbfcc11','#efefe5a8','#b3d8e015');
+    if(weather==='rain'||weather==='snow'){
+      r(94,23,200,74,'#46597856');
+      const rain=weather==='rain';
+      for(let i=0;i<85;i++){
+        const x=93+rng()*188,y=21+(rng()*74+t*(rain?42:15))%74;
+        if(rain)line(x,y,x-2,y+5,'#b7eafb96');else r(x+Math.sin(y*.14)*2,y,2,2,'#fffbebc1');
+      }
+    }
+  }
+  function beam(x,y,w,h){
+    r(x,y,w,h,ink);r(x+1,y+1,w-2,h-3,wood);r(x+2,y+2,w-4,1,oak);r(x+2,y+2,1,h-5,oak);
+  }
+  function room(){
+    sky();
+    for(let j=0;j<2;j++){
+      const x=j?283:0;
+      r(x,0,103,119,edge);
+      for(let i=0;i<18;i++){
+        r(x,i*7,103,6,i%2?wood:'#713d41');
+        if(age>1)for(let k=i%2*16;k<105;k+=32)r(x+k,i*7,1,6,edge);
+        else for(let k=1;k<81;k+=23)r(x+k,i*7+3,8+rng()*10,1,'#b5674b77');
+      }
+    }
+    for(let x of [103,146,191,236,279])beam(x-4,0,9,100);
+    beam(99,58,184,6);beam(94,95,195,10);
+    for(let x=103;x<280;x+=45){
+      line(x,13,x+16,38,ink,5);line(x+44,13,x+28,38,ink,5);line(x,95,x,121,ink,4);
+    }
+    for(let x=0;x<384;x+=49){
+      r(x,102,48,22,wood);r(x+1,103,44,17,edge);r(x+3,106,40,14,'#4d3040');
+    }
+    for(let i=0;i<9;i++){
+      const y=120+i*7;r(0,y,384,7,ink);
+      for(let j=-1;j<7;j++){
+        const x=j*64+(i%2)*27;
+        r(x+1,y,62,6,i%2?'#733e43':'#633541');r(x+1,y,61,1,oak);r(x+4,y+3,rng()*44,1,'#572e3a');
+      }
+    }
+    for(let x of [5,90,284,371])beam(x,0,10,122);
+    for(let x of [0,37,340,378]){
+      const X=x<200?90:283;
+      line(x,-5,X,45,ink,9);line(x,-5,X,45,wood,6);line(x,-5,X,45,oak,1);
+    }
+    beam(-4,5,392,12);beam(-4,17,392,4);
+    for(let x of [13,84,108,149,193,238,276,302,367]){r(x,11,2,2,ink);r(x,10,1,1,gold)}
+    if(age>1){
+      for(const y of [19,23]){r(24,y,336,3,wood);r(24,y,336,1,pine)}
+      for(const x of [23,100,279,358])r(x,18,3,10,gold);
+      for(const x of [25,357])r(x,22,3,55,pine);
+    }
+    if(age>2){
+      for(let x=6;x<380;x++)r(x,14+Math.abs(Math.sin(x*.025))*10,1,1,ink);
+      for(let i=0;i<17;i++){
+        const x=9+i*23,y=15+Math.abs(Math.sin(x*.025))*10;
+        r(x,y,3,4,i%3?gold:foam);shine(x,y,10);
+      }
+      disc(193,26,15,ink);disc(193,26,13,gold);disc(193,26,11,wood);disc(193,26,10,lit);
+      for(let i=0;i<12;i++)r(193+8*Math.sin(i*Math.PI/6),26+8*Math.cos(i*Math.PI/6),1,1,oak);
+      const mins=h.minutes??720;
+      line(193,26,193+5*Math.sin(mins*Math.PI/360),26-5*Math.cos(mins*Math.PI/360),edge,2);
+      line(193,26,193+8*Math.sin(mins*Math.PI/30),26-8*Math.cos(mins*Math.PI/30),ink);
+    }
+    for(const x of [112,272]){
+      line(x,14,x,39,ink,2);light(x,38,h.rule?.mode==='passage');
+    }
+    if(dark)r(0,0,384,180,'#0c15304d');
+  }
+  function person({id,x,y,pinned}){
+    const [hair,shade,coat,skin,hat]=palette[id]||palette.Sella;
+    c.save();c.translate(x,y);c.scale(x>192?-1:1,1);
+    oval(0,0,11,2,'#241e35');
+    r(-6,-10,5,10,ink);r(1,-10,5,10,ink);r(-6,-2,6,2,oak);r(1,-2,7,2,oak);
+    c.translate(0,Math.round(Math.sin(t*1.7+x)*.8));
+    r(-7,-21,14,14,ink);r(-6,-20,12,11,coat);r(-5,-19,2,10,'#ffffff35');
+    r(-7,-12,14,2,wood);r(2,-12,3,2,gold);
+    r(-7,-33,13,13,ink);r(-5,-30,12,9,skin);r(-3,-30,10,7,'#fff3b935');
+    r(4,-28,2,Math.floor(t+x)%4===2&&t%1<.17?1:3,ink);r(7,-26,1,2,skin);
+    r(-8,-33,15,5,hair);r(-7,-35,11,3,hair);r(-8,-31,5,10,shade);r(-9,-25,4,7,hair);
+    r(-4,-30,4,2,hair);r(-5,-34,5,1,'#ffffff46');
+    if(hat==='braid'){
+      for(let i=0;i<5;i++){r(-10-i%2,-23+i*2,4,3,shade);r(-9-i%2,-23+i*2,3,2,hair)}
+      r(-11,-14,4,2,coral);
+    }
+    if(hat==='toque'){
+      for(let i=-6;i<8;i+=5)disc(i,-37,5,lit);
+      r(-8,-37,17,5,paper);r(-8,-33,17,1,oak);
+    }
+    if(['straw','band','cap','lamp'].includes(hat)){
+      const color=hat==='straw'?gold:coat;
+      r(-9,-34,15,5,color);r(-9,-31,hat==='band'?17:20,2,hat==='straw'?wood:gold);
+      if(hat!=='band')r(-5,-36,10,2,color);
+      if(hat==='lamp'){disc(3,-34,3,ink);disc(3,-34,2,lit);shine(3,-34,9)}
+    }
+    if(hat==='goggles'){
+      r(-8,-33,16,2,gold);
+      for(const x of [-1,6]){disc(x,-32,3,ink);disc(x,-32,2,teal);r(x,-33,1,2,lit)}
+    }
+    r(-5,-21,12,3,hat==='scarf'?foam:gold);r(-6,-18,5,7,coat);r(-4,-14,7,3,coat);r(3,-14,3,3,skin);
+    if(pinned){r(-2,-17,3,3,gold);r(-1,-16,1,1,lit)}
+    c.restore();
+  }
+  function flag(x,y,col,symbol){
+    r(x-12,y,25,4,gold);r(x-10,y+2,21,33,edge);r(x-9,y+3,19,30,col);
+    for(let j=0;j<9;j++)r(x-9+j,y+33+j,19-j*2,1,col);
+    r(x-8,y+4,1,29,gold);r(x+8,y+4,1,29,gold);
+    const k=symbol?ink:lit;
+    if(symbol==='anvil'){r(x-6,y+14,13,3,k);r(x-3,y+17,6,5,k);r(x-5,y+22,11,2,k)}
+    else if(symbol==='table'){r(x-6,y+17,13,3,k);r(x-5,y+20,2,5,k);r(x+4,y+20,2,5,k);r(x,y+11,2,5,k)}
+    else if(symbol==='compass'){disc(x,y+18,6,k);disc(x,y+18,5,paper);line(x-4,y+22,x+4,y+14,k,2)}
+    else if(symbol==='lantern'){r(x-4,y+12,9,13,k);r(x-2,y+14,5,8,lit);r(x-6,y+13,13,2,k);r(x,y+9,1,4,k)}
+    else{oval(x,y+18,5,5,paper);r(x-6,y+22,13,2,gold);r(x,y+24,2,2,lit);r(x,y+10,1,4,gold)}
+  }
+  function wall(){
+    // The first map, the noticeboard, and the slate become a regional desk.
+    r(19,34,61,46,ink);r(21,36,57,42,oak);r(23,38,53,38,paper);
+    for(let n=0;n<9;n++)oval(33+rng()*27,46+rng()*24,8,5,'#a2ae76');
+    for(let j=0;j<37;j++)r(49+Math.sin(j*.23)*6,39+j,3,1,teal);
+    for(let x of [30,43,52,62]){
+      let y=44+rng()*26;r(x,y,3,3,h.mapStyle==='survey'?teal:coral);r(x,y,1,1,lit);
+    }
+    if(h.stamp==='wheel'){disc(68,68,5,oak);disc(68,68,4,paper);line(65,65,71,71,oak);line(65,71,71,65,oak)}
+    if(h.stamp==='bell'){disc(68,68,4,oak);r(63,70,11,2,oak);r(68,63,1,2,oak)}
+    if(h.stamp==='rail'){for(let x=62;x<75;x+=3)r(x,65,2,8,oak);for(let y of [66,70])r(62,y,12,1,edge)}
+    if(h.captain){disc(32,44,6,wood);disc(32,44,5,coral);r(31,41,2,6,lit);r(29,43,6,2,lit)}
+    beam(117,48,43,35);r(120,51,37,28,'#71413c');
+    for(let i=0;i<3;i++){
+      const x=122+i*11,y=55+i%2*4;
+      r(x,y,10,14,i<h.requests?foam:paper);r(x+4,y-1,2,3,coral);
+      for(let j=0;j<3;j++)r(x+2,y+4+2*j,5,1,oak);
+    }
+    for(let i=0;i<3;i++)r(127+9*i,76,5,2,i<h.week?gold:ink);
+    if(h.rule?.mode==='exchange'){r(139,70,12,6,lit);line(139,70,145,73,oak);line(145,73,151,70,oak)}
+    beam(225,48,37,35);r(228,51,31,27,'#21464a');
+    if(age===1){
+      for(let x of [235,245,252]){line(x,54,x-3,74,lit,2);line(x-2,66,x-3,74,pine,4)}
+    }else{
+      for(let j=0;j<3;j++)r(231,58+4*j,9,1,lit);
+      cog(250,63,6,t*.25);r(231,72,10,1,foam);
+    }
+    if(h.signed){disc(254,73,4,teal);r(252,72,5,1,lit);r(253,74,3,1,lit)}
+    if(h.civic==='glass')for(let x=227;x<262;x+=12){
+      r(x,38,9,9,edge);r(x+1,39,7,8,oak);disc(x+4,34,5,'#538e58');r(x+1,33,3,2,gold);
+    }
+    if(h.civic==='baths')for(let y of [39,44]){
+      r(222,y,46,4,wood);r(222,y+1,46,1,gold);r(231,y,3,4,pine);r(252,y,3,4,pine);
+    }
+    if(age===3){
+      beam(227,85,39,12);
+      for(let x=231;x<265;x+=10){r(x,79,3,10,gold);disc(x+1,79,2,foam)}
+    }
+    if(h.ending==='keeper'){
+      const x=73,y=113;
+      oval(x,y-5,7,5,ink);oval(x,y-6,6,4,teal);
+      r(x-4,y-12,3,4,lit);r(x+2,y-12,3,4,lit);
+      for(const d of [-1,1]){
+        const lift=Math.round(Math.sin(t*2+d)*2);
+        line(x+d*4,y-3,x+d*8,y,ink,2);line(x+d*5,y-4,x+d*10,y-8+lift,oak,2);r(x+d*10-2,y-11+lift,5,5,coral);
+      }
+    }else if(h.ending==='lamp'){r(71,99,4,14,ink);light(73,96)}
+    for(const x of [71,77])r(x,113,3,15,ink);
+    beam(65,111,20,6);
+    flag(92,21,h.tradition?.color||teal,h.tradition?.id);
+    if(age===3){flag(294,20,h.dedication==='freight'?coral:teal);flag(354,16,'#9a4052')}
+    else if(age===2)flag(294,20,coral);
+  }
+  function hearth(){
+    r(12,82,50,50,ink);r(14,84,46,45,'#8f5b54');
+    for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+      r(15+j*11,87+i*8,10,6,i%2?wood:edge);
+    }
+    beam(9,81,56,7);beam(8,127,59,6);
+    if(h.wheel==='oak')for(const x of [19,24,29,34,39])line(x,83,x+4,83,pine,2);
+    else if(h.wheel==='patch'){r(17,81,18,5,navy);for(const x of [19,31])r(x,82,2,2,lit)}
+    r(21,95,32,32,ink);r(24,100,26,24,edge);r(22,123,29,3,oak);
+    for(let x=25;x<49;x+=4){
+      const n=Math.round(12+5*Math.sin(x*1.2+t*3));
+      oval(x,120-n/2,3,Math.floor(n/2),coral);r(x-1,120-n/2,3,n/2,lit);
+    }
+    shine(37,115,42,'#ffb43a');shine(37,120,25);
+    for(let i=0;i<3;i++)r(29+i*6,121-(t*10+i*8)%21,1,2,gold);
+    if(h.supper)for(let j=0;j<3;j++)oval(24+j*10,78,5,3,pine);
+    else{r(38,76,8,5,navy);r(45,77,3,2,lit)}
+  }
+  function rack(){
+    r(309,33,60,99,ink);r(311,35,56,92,wood);
+    for(let j=0;j<4;j++)beam(306,34+j*19,65,6);
+    for(let j=0;j<3;j++){
+      for(let x=315;x<369;x+=6){
+        const y=34+19*(j+1),v=6+rng()*7;
+        r(x,y-v,5,v,[oak,'#477279',pine,'#684041','#934432'][Math.floor(rng()*5)]);
+        r(x,y-v+2,4,1,gold);
+      }
+    }
+    for(let i=0;i<h.built.length;i++){
+      const x=316+i%3*15,y=46+Math.floor(i/3)*19;
+      r(x,y+3,12,4,edge);r(x+5,y,2,4,lit);disc(x+6,y-3,5,gold);r(x+5,y-6,2,3,paper);
+    }
+    for(let j=0;j<h.finds.length;j++){
+      const x=321+7*j;r(x,81,6,9,paper);r(x+2,84,3,2,teal);
+    }
+    beam(303,128,71,8);
+    if(h.machine==='saw'){
+      line(324,98,313,125,paper,3);line(324,96,322,102,oak,5);
+      for(let j=0;j<7;j++)r(316+j,124-3*j,3,1,gold);
+    }
+    if(h.machine==='winch'){
+      r(317,98,3,21,pine);disc(318,119,5,paper);disc(318,118,3,wood);r(319,114,5,4,wood);
+    }
+    if(h.standard==='ward'){
+      r(334,101,26,24,'#275068');r(339,97,16,5,teal);
+      r(344,101,3,24,lit);r(332,117,30,2,gold);
+    }else if(h.standard==='rigging'){
+      for(const x of [336,347,358]){
+        line(x-3,123,x+2,101,pine,3);r(x-3,102,12,5,paper);r(x-5,122,6,4,ink);
+      }
+    }else{
+      r(333,105,27,19,oak);r(335,107,23,10,pine);r(343,113,6,5,lit);
+      for(const x of [335,354])line(x,111,345,99,wood,2);
+    }
+    if(age===3){
+      r(331,139,35,18,edge);r(333,140,31,13,oak);
+      if(h.dedication==='freight'){
+        line(333,140,361,151,pine,2);line(331,151,361,140,pine,2);
+        r(343,144,4,4,coral);r(351,144,4,4,teal);
+      }else{
+        beam(321,140,47,8);
+        if(h.dedication==='passage'){r(333,138,14,5,foam);r(341,138,1,5,teal)}
+      }
+    }
+    if(h.latest?.guest)person({x:300,y:170,id:h.latest.guest});
+  }
+  function table(){
+    for(let y=129;y<177;y++){
+      const w=94+(y-129)*.74;
+      r(192-w,y,2*w,1,y===132||y===172?gold:y%3?'#255659':'#286365');
+      r(199-w,y,2,1,gold);r(186+w,y,2,1,gold);
+    }
+    for(let j=0;j<15;j++)r(95+j*14,169,5,1,foam);
+    for(const seat of h.seats.filter(p=>p.y<150))person(seat);
+    for(const x of [128,242])beam(x,131,11,23);
+    for(let j=0;j<27;j++){
+      const w=53+.61*j;
+      r(192-w,113+j,2*w,1,j>22?wood:j%6?oak:pine);
+    }
+    r(120,138,144,3,ink);r(124,135,136,2,pine);
+    r(161,117,59,15,wood);r(163,116,56,15,paper);
+    for(let j=0;j<51;j++)r(165+j,123+Math.sin(j*.27)*3,2,2,teal);
+    r(176,119,3,3,coral);r(196,126,3,3,coral);r(206,119,3,3,coral);
+    r(225,122,13,7,ink);r(227,121,11,6,lit);
+    for(let i=0;i<h.orders.length;i++){disc(168+22*i,124,3,ink);disc(168+22*i,123,2,gold)}
+    if(h.lead){disc(215,119,4,teal);r(215,117,1,5,lit);r(213,119,5,1,lit)}
+    light(147,118,h.rule?.mode==='passage');
+    for(const seat of h.seats.filter(p=>p.y>=150))person(seat);
+  }
+  c.save();
+  c.scale(canvas.width/384,canvas.height/180);
+  room();wall();hearth();rack();table();
+  for(let i=0;i<50;i++){
+    const x=rng()*384,y=31+rng()*137+Math.sin(t+i*.3)*2;
+    r(x,y,1,1,'#ffefbba8');
+  }
+  c.restore();
+}
+
+// The review is a reconstruction, never a claim about who was present at
+// the crossing. Only the original founders and surviving river records appear.
+export function paintFoundingHall(canvas,s){
+  const r=s.age?.results||{};
+  const seats=[{id:'mara',x:159,y:119},{id:'tess',x:222,y:119}];
+  if(s.orin)seats.push({id:'orin',x:100,y:131});
+  if(s.second)seats.push({id:'pip',x:283,y:131});
+  paintHall(canvas,{
+    age:1,phase:'dusk',wheel:s.wheel,ending:s.ending,machine:s.machine,stamp:r.departure?.stamp,
+    supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats
+  });
+}

@@ -1,0 +1,44 @@
+/* The Guildhall uses the entire Bellwater desk. On a narrow display, the
+   signs sit under the picture so both signs and people keep large targets. */
+#deskBody:has(.hallRoom) {padding:0;scrollbar-gutter:auto}
+#desk:has(.hallRoom) {width:min(1100px,97vw)}
+#desk .hallRoom {container-type:inline-size;color:#174740}
+#desk .hallHead,#desk .hallTabs,#desk .hallFaces {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#desk .hallHead {justify-content:space-between;padding:11px clamp(12px,2vw,22px);background:#1c4c47}
+#desk .hallHead h2 {font-size:clamp(22px,3vw,30px);color:#fff0c5;margin:1px 0}
+#desk .hallHead .eyebrow {font-size:11px;color:#f3ce88}
+#desk .hallTabs button {border:1px solid #92a288;color:#fce6b4;background:#143f3e;padding:6px 13px;border-radius:8px}
+#desk .hallScene,#desk .hallStage {position:relative}
+#desk .hallScene [data-hall] {width:100%;height:auto;display:block;image-rendering:pixelated}
+#desk .hallPerson,#desk .hallStop {position:absolute;translate:-50% -50%;min-height:44px;min-width:44px;border-radius:8px}
+#desk .hallPerson {width:6.5%;height:19%}
+#desk .hallStop {font-size:clamp(12px,1.6vw,14px)}
+#desk .hallStop span {display:block;border-radius:8px;background:#123832f2;border:1px solid #e5c583;color:#ffeab6;padding:6px 10px;box-shadow:0 2px 5px #121b2d75;line-height:1.18}
+#desk .hallQuiet .hallStop:not(:focus-visible):not(:hover) span {opacity:0}
+#desk .hallLine {background:#163f3e;color:#fff1ce;padding:11px 15px;line-height:1.25;font:clamp(15px,1.95vw,19px)/1.3 Georgia,serif;text-align:center}
+#desk .hallFaces {justify-content:center;gap:5px 10px;padding:10px 13px;background:#e7e7cb;border-bottom:1px solid #d4c092}
+#desk .hallFace {gap:6px;font-size:14px}
+#desk .hallFace canvas {width:34px;height:34px;border-radius:50%;border:1px solid #a78644}
+#desk .hallAll {padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+#desk .hallLists {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px}
+#desk .hallLists section {min-width:0}
+#desk .hallPair {display:flex;gap:8px}
+#desk .hallPair button {min-width:0;margin:0 0 8px}
+#desk .hallLists details {border-block:1px solid #c6b992}
+#desk .hallLists summary {min-height:44px}
+@container (max-width:610px){
+  #desk .hallToggle {display:none}
+  #desk .hallPerson:nth-of-type(n+3) {min-height:32px;margin-top:-4px}
+  #desk .hallPerson:nth-of-type(n+5) {margin-top:4px}
+  #desk .hallSigns {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 6px;padding:3px 4px;background:#1f4e4a;color:#ffe5ad}
+  #desk .hallStop {position:static;translate:none;max-width:100%;min-height:44px}
+  #desk .hallStop span {padding:4px;background:none;border:0;box-shadow:none}
+  #desk .hallQuiet .hallStop:not(:focus-visible):not(:hover) span {opacity:1}
+  #desk .hallFaces {gap:3px 9px}
+  #desk .hallFace canvas {width:30px;height:30px}
+  #desk .hallLists {grid-template-columns:minmax(0,1fr);padding:14px}
+}
+@media (max-height:480px) and (min-width:540px){
+  #desk .hallHead {padding:4px 12px}
+  #desk .hallHead h2 {font-size:20px}
+}

@@ -1,9 +1,10 @@
-import {tripInfo,freeRun} from './connection.js?v=34';
+import {matchesCall,openCall} from './rounds.js?v=35';
+import {tripInfo,freeRun} from './connection.js?v=35';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=34';
-import {available,titles} from './chapters.js?v=34';
-import {campaignStep} from './guidance.js?v=34';
+import {deedKind,industryProject,requestMatch} from './board.js?v=35';
+import {available,titles} from './chapters.js?v=35';
+import {campaignStep} from './guidance.js?v=35';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=30';
 import {locations,visit} from './atlas.js?v=28';
@@ -65,6 +66,7 @@ export function trainingTargets(t){
 export function outing(s,kind,follow=false,hero=null,training=null){
   if(!Object.hasOwn(work,kind))return [];
   const b=s.board,goals=requests(s,kind);
+  if(matchesCall(s,kind))goals.push(target('Guild call · '+openCall(s).title));
   if(follow&&site(b)){
     const p=prizeAt(b);
     if(p.type!=='lunch')goals.push(target('Recover · '+p.name,(p.type==='tool'?'tool-':'patrol-')+p.tool));

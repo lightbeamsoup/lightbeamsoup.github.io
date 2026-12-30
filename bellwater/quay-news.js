@@ -3,7 +3,7 @@ import {placeStatus} from './almanac.js?v=34';
 
 // An arrival stays on screen until acknowledged. It has no timer and
 // doesn't draw a hit target over the painting or interrupt a chapter.
-export function quayNews({open,dismiss,titles}){
+export function quayNews({open,dismiss,titles,markers}){
   const $=id=>document.getElementById(id);
   const banner=document.createElement('div');
   banner.id='quayArrival';
@@ -21,17 +21,12 @@ export function quayNews({open,dismiss,titles}){
   toggle.id='markerToggle';
   toggle.setAttribute('aria-controls','markers');
   $('timepiece').before(toggle);
-  function markers(hidden){
-    $('stage').classList.toggle('quietQuay',hidden);
-    toggle.textContent=hidden?'Show markers':'Hide markers';
-  }
-  toggle.onclick=()=>markers(!$('stage').classList.contains('quietQuay'));
+  toggle.onclick=markers;
   const memory=document.createElement('button');
   memory.id='landingMemory';
   memory.hidden=true;
   $('quayList').before(memory);
   function read(id,earlier){
-    markers(false);
     open(id,earlier);
     $('markers').querySelector('[data-place="'+id+'"]')?.focus({preventScroll:true});
   }
@@ -55,7 +50,6 @@ export function quayNews({open,dismiss,titles}){
     const visit=$('visit'),count=unread.length,id=unread[0];
     const atHome=!current&&!visiting;
     toggle.hidden=!visiting||festival;
-    if(toggle.hidden||!toggle.textContent)markers(false);
     visit.classList.toggle('newStories',atHome&&count>0);
     visit.dataset.news=count;
     visit.title=atHome&&count?'Visit · '+count+' new '+(count===1?'story':'stories')+' · '+places[id].label:'';

@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh} from './campaign.js';
+import {prepareBoard} from './board.js';
+import {readCompany} from './company.js';
+import {hallView} from './hall.js';
+import {hallPages} from './hall-ui.js';
+import {paintHall,paintFoundingHall} from './hall-art.js';
+
+function town(age=1){
+  const now=Date.UTC(2026,3,5);
+  const s=fresh(now,7);
+  s.almanac.zone='UTC';
+  if(age)Object.assign(s,{wheel:'oak',ending:'keeper',machine:'saw',orin:true,second:true,
+    landing:'mill',taught:true,third:true,hauled:true,sign:true,car:age>1?'people':null});
+  const r=s.age.results;
+  if(age>1)Object.assign(r,{yard:{civic:'glass'},departure:{stamp:'wheel'},apprentice:{},pass:{},seam:{}});
+  if(age===3)Object.assign(r,{exchange:{office:'Shared dispatch office'},cSignature:{captain:'Vela',deputy:'Jo'},
+    cStation:{dedication:'passage'}});
+  prepareBoard(s,now);
+  return s;
+}
+
+test('Hall visits, including the first visit on an older slot, never advance the clock or award rewards',()=>{
+  for(let age=0;age<=3;age++){
+    const s=town(age),before=JSON.stringify(s);
+    const h=hallView(s,{phase:'dawn'});
+    const page=hallPages({esc:String,btn:(id,name,detail)=>'<button data-do="'+id+'">'+name+' '+detail+'</button>',tag:String,small:String});
+    const html=page.views.hall(s);
+    assert.equal(h.age,age||1);
+    if(!age){
+      assert.deepEqual(h.home,['mara','tess']);
+      assert.equal(h.mementos.length,0);
+    }
+    assert.doesNotMatch(html,/undefined|\bnull\b/);
+    for(const id of ['co-person-mara','company','service','rounds','weekly','traditions','retrospect',
+      'districts','wisp','atlas','gear','view-training','family'])assert.ok(html.includes('data-do="'+id+'"'));
+    assert.equal(JSON.stringify(s),before);
+  }
+});
+
+test('The table prioritizes favorites and the last class, excluding active crews and solo explorers',()=>{
+  const s=town(3);
+  s.company=readCompany({enlisted:['rue','noll','ida','jo','ivo','vela','fen'],pins:['noll','fen'],
+    teams:{crewRiver:['rue','noll']},fields:{rue:1,mara:1},latest:['rue'],mentors:{rue:['mara','timber']}});
+  const h=hallView(s);
+  assert.deepEqual(h.seats.map(p=>p.id).slice(0,5),['noll','fen','mara','rue','vela']);
+  assert.equal(h.seats.length,6);
+  assert.match(h.lesson,/Mara → Rue/);
+  s.board.away={hero:'crewRiver',kind:'timber'};
+  s.board.run={hero:'fen',kind:'ore'};
+  const trip=hallView(s);
+  assert.deepEqual(trip.away,['rue','noll','fen']);
+  assert.ok(!trip.seats.some(p=>trip.away.includes(p.id)));
+  assert.equal(trip.orders.length,2);
+  s.board.away=s.board.run=null;
+  assert.deepEqual(hallView(s).seats,h.seats);
+});
+
+// Record the actual drawing instructions without a canvas dependency.
+function scene(data,paint=paintHall){
+  const draw=[];
+  function gradient(){return {addColorStop:(i,color)=>draw.push([i,color])}}
+  const context={
+    save(){},restore(){},translate(){},scale(){},createLinearGradient:gradient,createRadialGradient:gradient,
+    fillRect(x,y,w,h){draw.push([x,y,w,h,this.fillStyle])}
+  };
+  paint({getContext:()=>context,width:384,height:180},data);
+  return JSON.stringify(draw);
+}
+test('The same hall shows distinct decisions, conditions and keepsakes in every age',()=>{
+  const later=town(3),h=hallView(later,{phase:'dusk'});
+  const art=scene(h);
+  for(const choice of [{wheel:'patch'},{machine:'winch'},{ending:'lamp'},{car:'freight'},{civic:'baths'},
+    {stamp:'bell'},{stamp:'rail'},{captain:''},{dedication:'freight'},{signed:true},{weather:'snow'},
+    {weather:'rain'},{phase:'night'},{rule:{mode:'passage'}},{rule:{mode:'exchange'}},
+    {tradition:{id:'compass',color:'#88bb77'}},{latest:{guest:'Sella'}}]){
+    assert.ok(scene({...h,...choice})!==art,JSON.stringify(choice));
+  }
+  const original=scene(later,paintFoundingHall);
+  later.company=readCompany({enlisted:['rue','noll','fen','jo'],pins:['jo']});
+  later.car='freight';
+  later.age.results.cStation.dedication='freight';
+  later.age.results.yard.civic='baths';
+  assert.ok(scene(later,paintFoundingHall)===original);
+  later.ending='lamp';
+  assert.ok(scene(later,paintFoundingHall)!==original);
+});
+
+test('A saved dedication, renewal, chapter handover and invited guest all appear without replay',()=>{
+  const s=town(3),b=s.board;
+  s.company=readCompany({enlisted:['jo','vela']});
+  b.built.road='public';
+  b.civic={id:'road',mode:'exchange',page:0};
+  b.service.banner='compass';
+  b.service.rounds={log:[{id:'relay',member:'jo',skill:'repair',sky:'sun'}]};
+  s.age.results.cDesk={firstCaptain:'Jo',relief:'Vela'};
+  s.life.family={bank:'bread',atlas:'survey'};
+  const before=JSON.stringify(s),h=hallView(s);
+  assert.equal(h.latest.guest,'Brin');
+  assert.match(h.line,/Brin/);
+  assert.equal(h.captain,'Vela');
+  assert.equal(h.deputy,'Jo');
+  assert.equal(h.tradition.id,'compass');
+  assert.equal(h.rule.mode,'exchange');
+  assert.deepEqual(h.built,['Public footpath']);
+  assert.ok(h.seats.some(seat=>seat.id==='jo'));
+  for(const to of ['weekly','traditions','family','company','rounds','retrospect'])assert.ok(h.mementos.some(item=>item.to===to));
+  assert.equal(JSON.stringify(s),before);
+});

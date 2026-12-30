@@ -1,12 +1,12 @@
 import {jobsText,person,pairs} from './company.js?v=33';
-import {outingAccess} from './board.js?v=34';
+import {outingAccess} from './board.js?v=35';
 import {lessonNames} from './mentoring.js?v=33';
 
 const names=ids=>ids.map(person).join(' & ');
 
 // Use the same short answer on the job list, a recruit's card and the
 // departure screen. A missing Send option is a property of the open work.
-const reasons={both:'Daily + weekly',daily:'Daily request',weekly:'Weekly step',
+const reasons={call:'Guild call',both:'Daily + weekly',daily:'Daily request',weekly:'Weekly step',
   site:'Marked site',free:'No request',fulfilled:'Request filled'};
 export function trainingMode(s,kind,follow=false){
   const access=outingAccess(s,kind,follow);
@@ -18,7 +18,7 @@ export function trainingMode(s,kind,follow=false){
   return {...access,mode,reason,label};
 }
 
-export const trainingRule='Lead to play the trail. Send skips the trail for an open daily request or weekly step. Either way, everyone aboard practices.';
+export const trainingRule='Lead to play the trail. Send skips the trail for an open daily request or weekly step. One guild call per daily board also allows Send. Either way, everyone aboard practices.';
 
 export function departureNote({lead,send,source,block},patrol=false){
   if(block==='same')return 'You’re already leading this job. Finish that trail before sending anyone on it.';
@@ -29,6 +29,7 @@ export function departureNote({lead,send,source,block},patrol=false){
     return reason+(lead?(patrol?' Lead a free outing.':' Finish the trail to train your party.'):' Finish your open trail to lead this one.');
   }
   const limit=!lead&&send?'One led trail at a time. ':'';
+  if(source==='call')return limit+'This answers a guild call. Send for a call alone once per daily board. Both choices give practice.';
   if(source==='site')return limit+(patrol?'A sent patrol can miss.':
     'A sent party practices only on a successful recovery.')+(lead?' Lead to guarantee recovery.':'');
   const training=lead?'Both choices give the same practice. ':'Read the report for practice. ';

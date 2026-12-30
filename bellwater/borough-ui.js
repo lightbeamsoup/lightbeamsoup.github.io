@@ -28,7 +28,7 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       btn('bo-families','Households & happiness',c.waiting?c.waiting+' families waiting':c.wards.map(w=>w.name+' · '+w.mood).join(' · '))+
       btn('bo-floor','Workshop vote',s.age.results.yard?(b.shift?'Read the decision':'One saved shift. Three voices.'):'The crews meet after the first heat connection.')+
       btn('bo-valley','The four neighbors','News, joint ventures and freight orders','glow')+
-      btn('walk','Visit the waterfront','','plain')+btn('life','Town life','','plain'));
+      btn('district-town','Town map','Choose a district','plain')+btn('walk','Visit the waterfront','','plain')+btn('life','Town life','','plain'));
   }
   function families(s){
     const c=census(s);

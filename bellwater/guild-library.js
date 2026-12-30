@@ -1,13 +1,13 @@
 // Age is the origin of a story or tool. Recurring work belongs to the
 // whole town. Completed outings are derived from first reports, never copied.
-import {available,titles} from './chapters.js?v=34';
+import {available,titles} from './chapters.js?v=35';
 import {route,projects} from './industry.js?v=30';
-import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=34';
+import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=35';
 import {jobs} from './assignments.js?v=32';
 import {relics,blueprint} from './equipment.js';
 import {routes} from './atlas.js?v=28';
 import {studies} from './research.js?v=34';
-import {standaloneProgress} from './chapter-log.js?v=34';
+import {standaloneProgress} from './chapter-log.js?v=35';
 
 export {ageNames,ageTitles,currentAge,ageLabel} from './campaign-age.js?v=32';
 const patterns=Object.keys(relics).map(key=>[blueprint(key),relics[key][2]]);

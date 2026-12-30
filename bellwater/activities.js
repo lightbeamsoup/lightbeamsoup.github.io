@@ -1,10 +1,12 @@
+import {openCall} from './rounds.js?v=35';
+import {civicWeek,nextRenewal} from './civic-week.js?v=35';
 import {openDiscovery} from './service-discoveries.js?v=34';
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=34';
-import {titles,available} from './chapters.js?v=34';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=35';
+import {titles,available} from './chapters.js?v=35';
 import {jobs} from './assignments.js?v=32';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=34';
-import {campaignStep,news} from './guidance.js?v=34';
+import {standaloneProgress} from './chapter-log.js?v=35';
+import {campaignStep,news} from './guidance.js?v=35';
 import {applicants,joined} from './company.js?v=33';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
@@ -13,7 +15,7 @@ import {plans,groups,contract} from './borough.js?v=34';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=33';
 import {prizeAt,site,work} from './field-sites.js?v=34';
-import {activeProject,nextProject,resource} from './board.js?v=34';
+import {activeProject,nextProject,resource} from './board.js?v=35';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
@@ -61,7 +63,7 @@ export function weeklyTitle(b){
   const p=activeProject(b);
   if(b.week.closed)return '✓ Weekly complete';
   const ready=p.steps.length===b.week.done.length;
-  return b.built[p.id]?(ready?'Renew for lunch':'Weekly renewal'):(ready?'Choose dedication':'Weekly project');
+  return b.built[p.id]?(ready?'Choose a service':'Weekly renewal'):(ready?'Choose dedication':'Weekly project');
 }
 
 // Only finite unlocks can be new. Recurring work and practice never get an unread key.
@@ -79,9 +81,10 @@ export function activities(s,training=false){
   if(!week.closed){
     const done=week.done.length===p.steps.length;
     add('weekly',weeklyTitle(b),p.name+' · '+week.done.length+'/'+p.steps.length+
-      (renew?' · Lunch only.':done?' · Choose a lasting bonus.':' · Earn a lasting bonus.'),
+      (renew?' · '+civicWeek(s).title+' · Choose a service.':done?' · Choose a lasting bonus.':' · Earn a lasting bonus.'),
       done?'ready':renew?'repeat':week.done.length?'resume':null,['project-'+p.id]);
   }else if(nextProject(s))add('weekly','Work ahead · '+nextProject(s).name,'Weekly project · Start early if you like.',null,['project-'+nextProject(s).id]);
+  else if(nextRenewal(s))add('weekly','Renew a landmark',nextRenewal(s).name+' · Optional · Choose a service.','repeat');
   const lead=openDiscovery(s);
   if(lead)add('discoveries',lead.title,'Guild discovery · '+lead.notice,
     lead.step!==undefined?'resume':lead.quiet?'ready':null,['discover-'+lead.id]);
@@ -141,6 +144,8 @@ export function activities(s,training=false){
     if(!p.signed)add('bo-talk-'+id,p.name,'Charter · Compare a tool loan with a freight route.');
     if(p.signed==='freight')add('bo-talk-'+id,p.name,'Freight · Trade '+p.load.n+' '+p.give+' for 2 '+p.get+' per order.','repeat');
   }
+  const call=openCall(s);
+  if(call)add('rounds','Guild call · '+call.title,call.ask+' Optional · Stays open.','repeat');
   add('daily','Daily requests',b.day.done.length?'Lunch earned · Any remaining favors are optional.':'One favor packs lunch. Check for weekly credit too.','repeat');
   // A trail pin follows the work through departure and return. Show only
   // the current action for it until the crew is back.

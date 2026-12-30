@@ -177,3 +177,50 @@ body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
   #stage.visiting #visitKey {display:none}
   #stage.visiting #quayBar #visitGoals {display:none}
 }
+
+/* Locations are navigation. A visit only counts on reading a story. */
+#stage.visiting #view {touch-action:pan-y pinch-zoom}
+#districtBar {
+  display:flex;gap:4px;align-items:center;justify-content:center;
+  flex-wrap:wrap;max-width:100%;padding:4px;
+  border-radius:13px;background:#061e274f;border:1px solid #d2d99b29
+}
+#districtBar button {
+  color:#ceebe4;border-radius:8px;min-height:38px;padding:4px 12px;
+  font:600 14px/1.1 system-ui,sans-serif;white-space:nowrap
+}
+#districtBar button:hover {background:#285555}
+#districtBar button[aria-current] {background:#ffe2a2;color:#2e3823}
+#districtBar button[data-district=hall] {color:#ffdc9c}
+#stage.visiting #arena #markers button.districtTarget {
+  background:#102a32f5;color:#ffe4ab;border:1px solid #ffde99;
+  border-radius:9px;box-shadow:0 2px 0 #0c1926,0 4px 10px #0c19265e;
+  min-height:38px;min-width:0;height:auto;width:auto;white-space:nowrap;
+  padding:5px 11px;font:600 clamp(13px,1.25vw,18px)/1.1 system-ui,sans-serif
+}
+#stage.visiting #arena #markers button.districtTarget:hover {background:#20554e}
+#stage.visiting [data-district].newHere::before {content:'✦';margin-right:4px;color:#baffee}
+#stage.visiting [data-district].leadSketch::after {content:'◎';margin-left:4px;color:#ffcd70}
+#stage.visiting [data-district][aria-current]::before,#stage.visiting [data-district][aria-current]::after {color:inherit}
+#stage.visiting:is(.townMap,.quietQuay) #visitKey {display:none}
+#stage.visiting.focusedQuay #visitKey :is(:nth-child(2),:nth-child(3)) {display:none}
+#stage.visiting.focusedQuay #visitKey:after {content:'All stories in Places';font-weight:400}
+#stage.visiting #legend {gap:6px}
+@media(max-width:830px), (max-height:580px) {
+  #districtBar {gap:2px;padding:2px}
+  #districtBar button {min-height:34px;padding:3px 7px;font-size:12px}
+  #stage.visiting #arena #markers button.districtTarget {padding:4px 7px;font-size:12px;min-height:32px}
+}
+@media(max-width:470px), (max-height:460px) {
+  #stage.visiting #arena #markers button.districtTarget {padding:4px;font-size:11px}
+  #stage.visiting #markers [data-district].newHere::before {margin-right:1px}
+  #stage.visiting #markers [data-district].leadSketch::after {margin-left:1px}
+  #stage.visiting #districtBar {justify-content:space-evenly}
+}
+/* The overview itself is the directory. District tabs appear after entering. */
+#stage.visiting.townMap #districtBar {display:none}
+#stage.visiting #arena #markers .districtTarget span {white-space:pre}
+@container (max-width:440px) {
+  #stage.visiting #arena #markers button.districtTarget {padding:4px;font-size:11px}
+  #stage.visiting #arena #markers .districtTarget span {display:none}
+}
