@@ -1,5 +1,5 @@
 import {studies,devices,questions,evidence,turn,teach,install,prototype,hasParts,canCraft,workshopCost,craft} from './research.js?v=34';
-import {studyPreview} from './forecast.js?v=35';
+import {studyPreview} from './forecast.js?v=37';
 
 function bench(id,rig){
   const parts=Array(12).fill('<div class="blank" aria-hidden="true"></div>');

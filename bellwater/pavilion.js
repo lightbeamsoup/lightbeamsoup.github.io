@@ -1,10 +1,10 @@
-import {compareStation} from './connection-ui.js?v=36';
+import {compareStation} from './connection-ui.js?v=37';
 import {nextTrip,tripInfo} from './connection.js?v=36';
 import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=30';
 import {supplies,outfit,relics} from './equipment.js';
 import {dedications} from './bells.js?v=32';
-import {bellJobs} from './industry-choices.js?v=35';
-import {showMenu} from './menus.js';
+import {bellJobs} from './industry-choices.js?v=37';
+import {showMenu} from './menus.js?v=37';
 
 const kinds=Object.keys(supplies);
 const unlock=['Ride the first train','Finish the second gear','Finish the night crew','Complete the carriage trials'];

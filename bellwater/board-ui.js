@@ -1,51 +1,51 @@
 import {makeDistricts} from './district-art.js?v=36';
 import {districtOfProject,districtName,landmarks} from './districts.js?v=36';
-import {hallPages} from './hall-ui.js?v=36';
-import {heritagePages} from './heritage-ui.js?v=36';
+import {hallPages} from './hall-ui.js?v=37';
+import {heritagePages} from './heritage-ui.js?v=37';
 import {hallTradition,showColors} from './traditions.js?v=35';
 import {latestRound,passCall} from './rounds.js?v=35';
-import {servicePages,relayRule} from './service-ui.js?v=35';
-import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=35';
-import {openDiscovery,discoveryAction} from './service-discoveries.js?v=34';
+import {servicePages,relayRule} from './service-ui.js?v=37';
+import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=37';
+import {openDiscovery,discoveryAction} from './service-discoveries.js?v=37';
 import {readAllStories,storyAction} from './service-stories.js?v=34';
-import {ageLabel as age} from './guild-library.js?v=36';
+import {ageLabel as age} from './guild-library.js?v=37';
 import {rateSummary} from './resource-ledger.js?v=33';
-import {regionalGuide,ridgeActivity} from './activities.js?v=36';
-import {targetLines} from './activity-ui.js?v=36';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=36';
-import {outing} from './activity-credit.js?v=36';
+import {regionalGuide,ridgeActivity} from './activities.js?v=37';
+import {targetLines} from './activity-ui.js?v=37';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=37';
+import {outing} from './activity-credit.js?v=37';
 import {fieldTraining} from './field-training.js?v=33';
-import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=35';
-import {trailLabel} from './guidance.js?v=36';
+import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=37';
+import {trailLabel} from './guidance.js?v=37';
 import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=35';
 import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=35';
 import {weeklyHelp} from './service-week.js?v=35';
 import {prizeAt,trailAge} from './field-sites.js?v=34';
-import {showMenu,leaveFor} from './menus.js';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=35';
+import {showMenu,leaveFor,dismissMenu} from './menus.js?v=37';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=37';
 import {toggleGoal} from './goal-pins.js?v=33';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=36';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=37';
 import {devices,studies} from './research.js?v=34';
 import {boroughTool} from './borough.js?v=34';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=36';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=37';
 import {boardScore,chime} from './music.js?v=33';
 import {boardMusic} from './score.js?v=33';
-import {compareBonuses} from './bonus-ui.js?v=36';
+import {compareBonuses} from './bonus-ui.js?v=37';
 import {decision} from './decisions.js?v=29';
 import {chroniclePages} from './chronicle-ui.js?v=36';
-import {reportPages} from './report-ui.js?v=36';
+import {reportPages} from './report-ui.js?v=37';
 import {fieldStats,takeStock,tally} from './playtime.js?v=32';
-import {companyPages} from './company-ui.js?v=36';
-import {atlasPages} from './atlas-ui.js?v=35';
+import {companyPages} from './company-ui.js?v=37';
+import {atlasPages} from './atlas-ui.js?v=37';
 import {boroughPages} from './borough-ui.js?v=35';
-import {researchPages} from './research-ui.js?v=35';
+import {researchPages} from './research-ui.js?v=37';
 import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks,seats} from './company.js?v=33';
 import {mentoringPlan,lessonNames,lastClass} from './mentoring.js?v=33';
-import {townPages} from './life-ui.js?v=36';
+import {townPages} from './life-ui.js?v=37';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=33';
-import {elapse} from './campaign.js?v=35';
+import {elapse} from './campaign.js?v=37';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
 import {members,roster} from './guild.js?v=32';
@@ -55,7 +55,7 @@ import {paintRun,wispBadge} from './wisp-art.js?v=32';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,nextProject,moreWork,
   mapped,setRoutine,routineReady,beginRenewal,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,homePreview,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
-} from './board.js?v=35';
+} from './board.js?v=37';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -565,6 +565,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       return;
     }
     if(Object.hasOwn(extras.service.views,id))return open(id);
+    if(id.startsWith('lead-pin-')&&pinService(s,id.slice(9)))return change('discoveries');
     if(id.startsWith('svc-policy-')&&setPolicy(s,id.slice(11)))return change('servicePolicy');
     if(id.startsWith('svc-pin-')&&pinService(s,id.slice(8)))return change('servicePolicy');
     if(id.startsWith('find-')&&discoveryAction(s,id))return change('discoveries','reset');
@@ -696,7 +697,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
   desk.onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
-    if(button.id==='closeDesk')desk.close();
+    if(button.id==='closeDesk')dismissMenu(desk);
     else if(button.id==='moreDesk'){if(page==='directory')$('deskBack').click();else render('directory')}
     else if(button.dataset.tab)open(button.dataset.tab,'tab');
     else if(button.dataset.do){

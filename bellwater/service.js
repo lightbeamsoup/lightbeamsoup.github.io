@@ -8,7 +8,7 @@ import {projects} from './projects.js?v=34';
 import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=35';
 import {dailyJob,savedDailyJob} from './service-daily.js?v=35';
 import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=34';
-import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=34';
+import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=37';
 import {devices,hasParts} from './research.js?v=34';
 import {teachRecruits} from './mentoring.js?v=33';
 

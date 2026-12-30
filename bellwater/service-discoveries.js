@@ -218,6 +218,19 @@ export function openDiscovery(s){
   return e?brief(e):null;
 }
 export const completedFinds=s=>(data(s)||[]).filter(e=>e.choice!==undefined).map(brief);
+// A pinned search is still unmarked. Only choosing the ending fills the page.
+// Keep the trail's original age even if it was first noticed much later.
+export function discoveryProgress(s,age=currentAge(s)){
+  const lead=openDiscovery(s);
+  return {age,done:completedFinds(s).filter(d=>d.age===age).length,
+    total:discoveries.filter(d=>d.age===age).length,open:lead?.age===age?lead:null};
+}
+export function discoverySummary(s){
+  return ageNames.slice(1,currentAge(s)+1).map((name,i)=>{
+    const {done,total,open}=discoveryProgress(s,i+1);
+    return name+' '+done+'/'+total+(open?' (1 open)':'');
+  }).join(' · ');
+}
 export function potentialFinds(s){
   if(pending(s))return [];
   return discoveries.filter(d=>d.age<=currentAge(s)&&!data(s)?.some(e=>e.id===d.id)).sort((a,b)=>b.age-a.age);
@@ -334,26 +347,30 @@ function expedition(s,d,{btn,small,tag,para}){
     (!d.by||d.extra?small('Margin note · '+d.note):action('trace','Trace the trail yourself','Solve it before choosing an ending to add the optional margin note.'))+
     tag('Preview a lasting memory')+d.endings.map(([name],i)=>action('preview-'+i,name+' ›')).join('');
 }
-export function discoveryHTML(s,ui){
+export function discoveryHTML(s,ui,search=''){
   const {btn,small,tag,para,heading,cols,done}=ui;
   const d=openDiscovery(s),past=completedFinds(s),n=past.length;
   const library=past.map((p,i)=>'<details'+(!d&&!i?' open':'')+'><summary>'+ageNames[p.age]+' · '+p.title+'</summary>'+
-    scene(p)+small(origin(p)+' · '+credit(p))+para(p.notice+' '+p.result)+(!p.by||p.extra?small('Margin note · '+p.note):'')+
+    scene(p)+small(origin(p)+' · '+credit(p))+para(p.notice+' '+p.result)+(!p.by||p.extra?small('Margin note · '+p.note):small('Optional margin note left blank. This page is complete.'))+
     done(p.caption,p.echo)+'</details>').join('');
   const total='Guild discoveries · '+n+' / '+discoveries.length;
+  const progress=small(discoverySummary(s));
   const exit=btn('service','Guild service','','plain')+btn('atlas','Return to Nia’s atlas','','plain');
   if(!d){
-    const options=potentialFinds(s);
-    return cols(heading(total,n===discoveries.length?'All six pages filled':'Field notes')+
-      (options.length?para('On a service turn, a member at home can notice a new trail. Choose Discovery in Guild service to favor these leads.')+
-        tag('Skills that can turn up a lead')+options.map(o=>small(ageNames[o.age]+' · '+o.kinds.map(k=>jobsText[k]).join(' / '))).join(''):
-        para(n===discoveries.length?'All six discoveries are yours to revisit.':'More places can surface in a later age.'))+
-      exit,tag('The town remembers')+(library||para('Your first investigation will be kept here.')));
+    const available=potentialFinds(s).length>0;
+    const complete=n===discoveries.length;
+    const start=heading(total,complete?'All six pages filled':'Field notes')+progress;
+    const intro=para('Guild discoveries are optional expeditions. Members at home mark a lead. You investigate or send a team, then keep one ending in the Atlas.')+
+      small('Only saved endings count. Earlier ages stay open. Guild stories, Wisp clues and regular Atlas sites are separate.');
+    const archive=tag('The town remembers · '+n)+library;
+    if(!available)return cols(start+para(complete?'All six discoveries are yours to revisit.':'Every discovery so far is complete. More places open in the next age.')+exit,archive);
+    return cols(start+intro+(n?search:'')+exit,n?archive:search);
   }
-  return cols(heading('Guild discovery · '+origin(d),d.title)+scene(d)+para(d.notice+' '+d.lead)+
+  return cols(heading('Guild discovery · '+origin(d),d.title)+progress+scene(d)+para(d.notice+' '+d.lead)+
     (n?'<details><summary>'+total+'</summary>'+library+'</details>':''),
+    small('This optional expedition came from guild service. Keep an ending to let the guild find another lead. Earlier ages stay open.')+
     expedition(s,d,ui)+btn('find-'+d.id+(d.quiet?'-remind':'-quiet'),d.quiet?'Show on the Report again':'Keep in Atlas for later',
-      d.quiet?'This lead is hidden from the Report.':'Hide this lead from the Report.')+small('One lead at a time. Your place is saved until you finish. No deadline.')+exit);
+      d.quiet?'Hidden from the Report. This lead is still open.':'Hide from the Report. Your place is saved with no deadline.')+exit);
 }
 export function paintDiscoveries(s,body){
   const finds=data(s);
