@@ -1,7 +1,7 @@
 import {findEdition} from './festivals.js?v=34';
 import {paintFestival} from './festival-art.js?v=33';
-import {paintLineMemory} from './connection-art.js?v=34';
-import {history} from './connection.js?v=34';
+import {paintLineMemory} from './connection-art.js?v=35';
+import {history} from './connection.js?v=35';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
 import {memories,dispatchNotes} from './chronicle.js?v=34';
@@ -64,7 +64,7 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     const description=typeof art==='string'&&(art.startsWith('family-')?familyCaptions[art.slice(7)]:schoolCaptions[art]);
     const caption=description?title+' · '+description:title;
     const scene='<canvas data-chronicle width="384" height="180" role="img" aria-label="'+esc(caption)+'"></canvas>';
-    const home=btn('report','Back to the report','','plain');
+    const home=btn('retrospect','Age I catch-up','Your early choices and what is still open.')+btn('report','Back to the report','','plain');
     if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,
       para('Nia folds a sheet of brown paper and writes “Bellwater” across the front. There’s a smudge where her thumb brushed the ink.')+
       small('The first trail, the mill wheel or a new guild member will start your story. New pages are dated by your home calendar.')+

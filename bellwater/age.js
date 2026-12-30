@@ -1,50 +1,57 @@
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=34';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=34';
-import {ageLabel, currentAge} from './guild-library.js?v=34';
+import {ageLabel, currentAge} from './guild-library.js?v=35';
 import {traceRoute} from './trace.js?v=31';
-import {regional,guideText,ridgePack} from './region-guide.js?v=34';
+import {regional,guideText,ridgePack} from './region-guide.js?v=35';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=34';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=34';
-import {riverLayers} from './connection-art.js?v=34';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=35';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=35';
+import {riverLayers} from './connection-art.js?v=35';
 import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
 import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=34';
-import {quayNews} from './quay-news.js?v=34';
+import {quayNews} from './quay-news.js?v=35';
 import {chapterChoice} from './decisions.js?v=29';
-import {openPavilion} from './pavilion.js?v=34';
+import {openPavilion} from './pavilion.js?v=35';
 import {recordChronicle} from './chronicle.js?v=34';
-import {celebrate} from './chronicle-ui.js?v=34';
+import {celebrate} from './chronicle-ui.js?v=35';
 import {festivalLine} from './settlement.js?v=33';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=33';
 import {ledgerHTML} from './resource-ledger-ui.js?v=33';
-import {offerForecast} from './forecast.js?v=34';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=34';
+import {offerForecast} from './forecast.js?v=35';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=35';
 import {paintIndustry} from './industry-art.js?v=27';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=34';
-import {campaignStep} from './guidance.js?v=34';
+import {daybook} from './daybook.js?v=35';
+import {campaignStep} from './guidance.js?v=35';
 import {unreadStories,featuredStory} from './service-stories.js?v=34';
 import {completedFinds} from './service-discoveries.js?v=34';
-import {guildBoard} from './board-ui.js?v=34';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=34';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=34';
+import {guildBoard} from './board-ui.js?v=35';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=35';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=35';
 import {gearGuide} from './gear-guide.js?v=32';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=34';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=35';
 import {jobs} from './assignments.js?v=32';
-import {makeTown} from './town.js?v=34';
+import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=35';
+import {makeDistricts} from './district-art.js?v=35';
+import {civicRule} from './civic-week.js?v=35';
+import {latestRound} from './rounds.js?v=35';
+import {hallTradition} from './traditions.js?v=35';
+import {makeTown} from './town.js?v=35';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
 const $=id=>document.getElementById(id);
 const town=makeTown($('hall'));
+const districtArt=makeDistricts($('hall'));
+let district='quay',districtState,markers=markerPreference();
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let s=loadTown(),festival=false,visiting=false,picking=false,tunnel,painted=-100;
 let current=s.age.active?openEpisode(s,s.age.active):null;
@@ -75,7 +82,8 @@ const save=()=>{
   if(memory){celebrate(memory);chime(memoryMusic(memory))}
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
-function promenade(lanterns=false){
+function promenade(lanterns=false,destination='quay'){
+  district=lanterns?'quay':destination;
   festival=lanterns&&!!s.ending;
   festivalHeard=false;
   reading=null;
@@ -85,11 +93,15 @@ function promenade(lanterns=false){
 const festivities=festivalBook({get:()=>s,save,redraw:show,walk:()=>promenade(true)});
 const desk=guildBoard({openFestivals:festivities.open,get:()=>s,save,redraw:show,light:()=>light,training:needsTraining,train:id=>guild(s,start,save,id),promenade,start,returnToTown,
   returnStory:()=>{visiting=picking=false;if(s.age.notice){s.age.notice=null;save()}show()}});
-const bookView=daybook({save,walk:promenade,redraw:show});
+const bookView=daybook({save,walk:lanterns=>promenade(lanterns,districtOf(nextSketch(s,places))),redraw:show});
 const arrivals=quayNews({
   titles,
+  markers(){
+    markers={focus:'all',all:'off',off:'focus'}[markers];
+    try{localStorage.setItem('bellwater.visit.markers',markers)}catch{}
+    markGlints();
+  },
   open(id,earlier){
-    if(!visiting)promenade();
     readPlace(id,earlier);
   },
   dismiss(source){
@@ -160,7 +172,7 @@ function reportStory(id,extra){
   const stop=storyStop(id),story=places[stop];
   if(!story||story.source!==id||!unread.includes(stop))return false;
   const visit=button('readStory','✦ New · '+story.label,extra||'Read the waterfront story','eye','pick');
-  visit.onclick=()=>{promenade();readPlace(stop)};
+  visit.onclick=()=>readPlace(stop);
   return true;
 }
 function project(){
@@ -184,7 +196,7 @@ function project(){
       button('continue','Return to the quay',free?'The latest receipt stays in the work log.':branch!=null?'Signed report · Regional routes → '+name:'The report is in your journal.','bell');
       if(next)launch(next,free?'Run another trail':titles[next],tripInfo(next).goal,'train','pick');
       if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
-      if(!free&&!reportStory(id)&&n===total)button('visit','Visit the quay','See what changed at home.','eye','pick');
+      if(!free&&!reportStory(id)&&n===total)button('visit','Visit Bellwater','See what changed at home.','eye','pick');
       return;
     }
     if(report&&copied){
@@ -369,7 +381,7 @@ function project(){
       }else{
         describe('Age III · Main line complete','The last watch comes home',r.cStation.summary,
           '“Who tells the last watch it’s safe to come home?” Nia turns the page. “I do.”');
-        button('visit','Visit the quay','Your station now runs without you.','eye');
+        button('visit','Visit Bellwater','Your station now runs without you.','eye');
         button('stationBook','High Station','Compare both station designs and the signed service.','bell','pick');
       }
       if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
@@ -396,7 +408,7 @@ function visitInfo(id,p){
   const ring=visiting&&festival&&!festivalHeard&&id==='towers';
   const icon=ring?'♫':story==='new'?'✦':credit?'⚑':visited?'✓':'○';
   const details=[
-    ring&&'Ring the Answering Bell',
+    districtName(s,districtOf(id)),ring&&'Ring the Answering Bell',
     {new:'New story',read:'Read before',unknown:'Story available'}[story],
     p.source&&titles[p.source]!==p.label&&titles[p.source],
     credit?'Weekly credit':visited?'Visited this round':'Pennants full',
@@ -411,7 +423,28 @@ function describePlace(b,{p,status,details}){
 }
 function markGlints(){
   const a=s.almanac,{daily,weekly}=a;
-  let checked=0;
+  const checked=Object.keys(places).filter(id=>placeStatus(a,id,places[id]).visited).length;
+  const map=district==='town',toggle=$('markerToggle');
+  toggle.hidden=map||festival;
+  const [label,next]={focus:['New + sketch','Show all markers'],all:['All markers','Hide all markers'],off:['No markers','Show new stories and sketch stops']}[markers];
+  toggle.textContent=label;
+  toggle.title=label+' · '+next;
+  toggle.setAttribute('aria-label',toggle.title);
+  $('stage').classList.toggle('quietQuay',!map&&!festival&&markers==='off');
+  $('stage').classList.toggle('focusedQuay',!map&&!festival&&markers==='focus');
+  const stops=new Set(Object.keys(places).filter(id=>placeStatus(a,id,places[id]).sketch).map(districtOf));
+  for(const b of document.querySelectorAll('#districtBar [data-district],#markers [data-district]')){
+    const id=b.dataset.district;
+    const lead=stops.has(id);
+    const star=unread.some(uid=>districtOf(uid)===id);
+    b.classList.toggle('leadSketch',!!lead);
+    b.classList.toggle('newHere',star);
+    b.setAttribute('aria-label',districtName(s,id)+(star?' · New story':'')+(lead?' · Sketch stop':''));
+  }
+  const ferry=$('rideFerry'),dock=s.landing==='mill'?'mill':'foundry';
+  ferry.hidden=festival||district!=='quay'||reading?.id!=='landing'||!s.landing;
+  ferry.textContent='Ferry to '+districtName(s,dock)+' ›';
+  ferry.onclick=()=>promenade(false,dock);
   $('visitGoals').textContent=a.study?'Page '+(a.study.id+1)+' · '+a.study.seen.length+'/2 ›':pennantsReady(weekly)?'Choose pennants ›':
     (daily.seen.length<2?'Sketch '+daily.seen.length+'/2 · ':'')+'Pennants '+weekly.seen.length+'/'+weekly.goal+' ›';
   const service=$('visitService'),count=unreadStories(s,'local')+unreadStories(s,'neighbor');
@@ -429,9 +462,7 @@ function markGlints(){
     const id=b.dataset.place,p=places[id];
     if(!p)continue;
     const info=visitInfo(id,p),{status,ring,icon}=info;
-    if(status.visited)checked++;
-    b.style.setProperty('--x',100*p.x/384+'%');
-    b.style.setProperty('--y',100*p.y/180+'%');
+    b.hidden=!ring&&!showMarker(markers,status,id===reading?.id);
     describePlace(b,info);
     b.classList.toggle('wanted',status.sketch);
     b.classList.toggle('checked',icon==='✓');
@@ -446,6 +477,7 @@ function markGlints(){
   $('visitList').textContent='Places '+checked+'/'+Object.keys(places).length+(unread.length?' · '+unread.length+' new':'')+' ›';
 }
 function readPlace(id,earlier=false){
+  if(!visiting||districtOf(id)!==district||festival&&id!=='towers')promenade(false,districtOf(id));
   const place=earlier?ironfallArrival(s):places[id];
   if(!place)return;
   const a=s.almanac,days=a.days,study=a.study?.id,ring=festival&&id==='towers';
@@ -468,18 +500,51 @@ function readPlace(id,earlier=false){
 }
 function visit(){
   const a=s.almanac;
-  $('story').textContent=reading?.text||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
+  const {open,round,banner,civic}=districtState;
+  const map=district==='town',bar=$('districtBar');
+  bar.replaceChildren();
+  const go=id=>id==='hall'?desk.open('hall'):promenade(false,id);
+  for(const id of ['town',...open,'hall']){
+    const name=districtName(s,id),short={town:'Town map',quay:'Quay',mill:'Mill Row',foundry:'Foundry',station:s.car?'Station':'Railway',exchange:'Exchange',hall:'Guildhall'}[id];
+    const link=document.createElement('button');
+    link.textContent=short;
+    link.dataset.district=id;
+    if(id===district)link.setAttribute('aria-current','page');
+    link.onclick=()=>{
+      go(id);
+      if(id!=='hall'){
+        const current=map?'#districtBar [aria-current]':id==='town'?'#markers .districtTarget':'#districtBar [aria-current]';
+        document.querySelector(current)?.focus({preventScroll:true});
+      }
+    };
+    bar.append(link);
+    if(map&&id!=='town'){
+      const target=pin(...districts[id].map,name,()=>go(id));
+      target.className='districtTarget';
+      target.textContent=short;
+      if(id==='station'&&s.car||id==='foundry'){
+        const full=document.createElement('span');
+        full.textContent=name.slice(short.length);
+        target.append(full);
+      }
+      target.dataset.district=id;
+    }
+  }
+  $('story').textContent=reading?.text||(!festival&&districtLine(s,district,round,civic,banner))||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
     a.weekly.hung?'Pennants full. Open circles are places you can still visit this round.':
-    'Tap a place to read. Familiar stories can earn pennant credit again each week.');
-  for(const [id,{x,y,label}] of Object.entries(places)){
-    pin(x,y,label,()=>readPlace(id)).dataset.place=id;
+    'Open Places to read any story. Familiar stories can earn pennant credit again each week.');
+  for(const [id,[x,y]] of Object.entries(districts[district].pins||{})){
+    if(!places[id]||festival&&id!=='towers')continue;
+    pin(x,y,places[id].label,()=>readPlace(id)).dataset.place=id;
   }
   markGlints();
 }
 function tickClock(){
   const now=Date.now();
+  const previous=light;
   light={...localLight(s,now),weather:forecast(s,now)};
+  if(visiting&&districtState&&(previous.minutes!==light.minutes||previous.season!==light.season||previous.weather!==light.weather))districtState={...districtState};
   music(townMusic({car:s.car,phase:light.phase,weather:light.weather,festival,visiting,tunnel:investigating(),current}));
   places=waterfront(s,light,visiting&&festival);
   bookView.update(s,places,light,now);
@@ -552,7 +617,13 @@ function show(){
   const inside=!visiting&&investigating();
   if(!visiting||festival&&!festivalHeard)reading=null;
   tickClock();
+  if(visiting){
+    districtState={open:districtList(s,places),round:latestRound(s),banner:hallTradition(s),civic:civicRule(s)};
+    if(district!=='town'&&!districtState.open.includes(district)){district='town';reading=null}
+  }
   $('stage').classList.toggle('visiting',visiting);
+  $('stage').classList.toggle('townMap',visiting&&district==='town');
+  $('districtBar').hidden=!visiting||festival;
   $('quayBar').hidden=!visiting;
   $('visit').lastElementChild.textContent=visiting?'Return':current?'Town':'Visit';
   $('guild').classList.toggle('ready',needsTraining(s));
@@ -560,9 +631,9 @@ function show(){
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
-  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?'Bellwater Quay':s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
-  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · The riverfront':ageLabel(s);
-  $('hall').setAttribute('aria-label',inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bellCount(s)+' of three bells restored.');
+  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?districtName(s,district):s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
+  $('place').querySelector('.eyebrow').textContent=visiting?'Visit · '+ageLabel(s):ageLabel(s);
+  $('hall').setAttribute('aria-label',visiting?districtName(s,district)+' · '+ageLabel(s):inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bellCount(s)+' of three bells restored.');
   $('markers').replaceChildren();$('actions').replaceChildren();
   stores();
   if(visiting)visit();
@@ -625,7 +696,7 @@ function act(id,focus=null){
     return;
   }
   if(id==='festival'){promenade(true);return}
-  if(id==='visit'){visiting=!visiting;festival=festivalHeard=false}
+  if(id==='visit'){visiting=!visiting;festival=festivalHeard=false;district='town'}
   else if(id==='assign')picking=true;
   else if(id==='back')picking=false;
   else{
@@ -767,7 +838,7 @@ function journalPlaces(){
     b.textContent=icon+' '+p.label;
     note.textContent=details;
     b.append(note);
-    b.onclick=()=>{$('journal').close();if(!visiting)promenade();readPlace(id)};
+    b.onclick=()=>{$('journal').close();readPlace(id)};
     list.append(b);
     if(id===focused)b.focus({preventScroll:true});
   }
@@ -799,9 +870,11 @@ function draw(now){
     return;
   }else if(!visiting&&investigating()){
     tunnel??=makeTunnel($('hall'));tunnel(s.step,t);
+  }else if(visiting&&district!=='quay'){
+    districtArt(s,district,t,light,districtState);
   }else{
-    town(visiting?{...s,visit:true,festival}:s,t,light);
-    if(s.age.results.cJunction)riverLayers($('hall'),riverState(),['night','dusk'].includes(light.phase),t);
+    town(visiting?{...s,visit:true,festival,district}:s,t,light);
+    if(!visiting&&s.age.results.cJunction)riverLayers($('hall'),riverState(),['night','dusk'].includes(light.phase),t);
     if(visiting&&!festival)hangKeepsakes($('hall'),s);
   }
   lastPainting=null;
@@ -823,7 +896,21 @@ $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],sceneAction);
 $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
 $('gear').onclick=()=>locker(s,start,save);
 $('gear').addEventListener('inspect',e=>locker(s,start,save,null,e.detail));
-$('guild').onclick=()=>$('board').dispatchEvent(new Event('company'));
+$('guild').onclick=()=>desk.open('hall');
+let swipe;
+$('view').addEventListener('pointerdown',e=>{
+  swipe=e.isPrimary&&visiting&&!festival&&!e.target.closest('button')?e:null;
+});
+$('view').addEventListener('pointercancel',()=>{swipe=null});
+$('view').addEventListener('pointerup',e=>{
+  const start=swipe;
+  swipe=null;
+  if(!start||start.pointerId!==e.pointerId||!visiting||festival)return;
+  const dx=e.clientX-start.clientX;
+  if(Math.abs(dx)<44||Math.abs(e.clientY-start.clientY)>Math.abs(dx)*.6)return;
+  const ids=['town',...districtState.open];
+  promenade(false,ids[(ids.indexOf(district)+ids.length-Math.sign(dx))%ids.length]);
+});
 function returnToTown(){
   visiting=picking=festival=festivalHeard=false;
   current=null;

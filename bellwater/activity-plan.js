@@ -1,17 +1,19 @@
+import {nextRenewal} from './civic-week.js?v=35';
+import {openCall,roundHistory} from './rounds.js?v=35';
 import {openDiscovery,completedFinds} from './service-discoveries.js?v=34';
-import {activityAge} from './guild-library.js?v=34';
-import {freeRun,tripInfo} from './connection.js?v=34';
-import {activities,storyAction} from './activities.js?v=34';
-import {activityTargets} from './activity-credit.js?v=34';
+import {activityAge} from './guild-library.js?v=35';
+import {freeRun,tripInfo} from './connection.js?v=35';
+import {activities,storyAction} from './activities.js?v=35';
+import {activityTargets} from './activity-credit.js?v=35';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';
-import {nextProject,leaders,nameOf} from './board.js?v=34';
+import {nextProject,leaders,nameOf} from './board.js?v=35';
 import {sites,prizeAt,site} from './field-sites.js?v=34';
-import {bestTraining,canPlan} from './training-trips.js?v=34';
+import {bestTraining,canPlan} from './training-trips.js?v=35';
 import {projects} from './projects.js?v=34';
 import {groups,plans} from './borough.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=33';
-import {titles} from './chapters.js?v=34';
+import {titles} from './chapters.js?v=35';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
 import {studies} from './research.js?v=34';
@@ -22,6 +24,7 @@ export const areas={all:'All areas',guild:'Guild',training:'Training',town:'Town
 export const kinds={resume:'Resume',new:'New',ready:'Ready',repeat:'Repeat'};
 
 function categories(id){
+  if(id==='rounds')return ['exploration','guild','town'];
   if(id.startsWith('episode-')){
     const trip=tripInfo(id.slice(8));
     if(trip?.branch!=null){
@@ -46,10 +49,11 @@ function categories(id){
 // across a saved trip or draft, without following a different prize or replay.
 export function activityKey(s,id){
   const b=s.board;
+  if(id==='rounds')return 'call-'+openCall(s)?.id;
   if(id==='discoveries')return 'discover-'+openDiscovery(s)?.id;
   if(id==='archive')return 'chapters';
   if(id==='weekly'){
-    if(b.week.closed)return 'project-'+nextProject(s)?.id;
+    if(b.week.closed)return nextProject(s)?'project-'+nextProject(s).id:'renew-'+nextRenewal(s)?.id;
     return (b.built[b.week.id]?'renew-':'project-')+b.week.id;
   }
   if(id==='bo-sites')return 'bo-group-'+plans[s.borough.draft].key;
@@ -76,6 +80,7 @@ function archived(s,key){
   function entry(title,done=true){
     if(typeof title==='string'&&title)return {key,title,pinned:true,kind:done?'finished':'waiting',targets:[],areas:[]};
   }
+  if(group==='call')return entry(roundHistory(s).find(t=>t.id===id&&(t.passed||t.answer))?.title);
   if(group==='discover')return entry(completedFinds(s).find(d=>d.id===id)?.title);
   if(group==='episode'&&Object.hasOwn(titles,id))return entry(titles[id],id!==freeRun&&!!r[id]);
   if(group==='replay'&&Object.hasOwn(titles,id))return entry('Replay · '+titles[id],false);
@@ -144,7 +149,7 @@ export function activityPlan(s,training=false,preferred=''){
     if(targets.some(t=>t.training)&&(!preferred||party===preferred)&&
        (fixed||free.includes(party)))areas.push('training');
     if(!areas.includes('requests')&&targets.some(t=>t.request))areas.push('requests');
-    return {...a,key,areas,age:a.id==='discoveries'?openDiscovery(s).age:activityAge(a.id),...field,pinned:pins.includes(key)};
+    return {...a,key,areas,age:a.id==='rounds'?openCall(s).age:a.id==='discoveries'?openDiscovery(s).age:activityAge(a.id),...field,pinned:pins.includes(key)};
   });
   const index=new Map(rows.map(a=>[a.key,a]));
   const pinned=pins.map(key=>index.get(key)||archived(s,key)).filter(Boolean);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
-import {dispatch,leave,packBoard,prepareBoard,readBoard,report,requestMatch} from './board.js';
+import {dispatch,leave,packBoard,prepareBoard,readBoard,report,requestMatch,request} from './board.js';
 import {activityPlan,selectActivities,toggleActivity} from './activity-plan.js';
 import {branches,branchProgress,connectionIds,freeRun,tripInfo} from './connection.js';
 import {openEpisode,play} from './chapters.js';
@@ -123,7 +123,7 @@ test('The Training filter counts one shared lesson, a relationship, and only out
   const logs=rows.find(a=>a.id==='ask-timber');
   assert.equal(logs.party,'crewRiver');
   assert.deepEqual(logs.targets.map(g=>g.label),[
-    'Daily · Shore up the boat shed','Weekly · Lantern Road · Cut lamp posts',
+    'Daily · '+request(s,'timber')[0],'Weekly · Lantern Road · Cut lamp posts',
     'Shortcut · Cedar ravine','Woodcutting · Rue & Noll','Pair · A floating bakery 1/2'
   ]);
   const trips=trainingTrips(s,'crewRiver');

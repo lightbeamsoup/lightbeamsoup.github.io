@@ -1,10 +1,11 @@
-import {nextTrip,tripInfo,branchProgress} from './connection.js?v=34';
-import {titles,available} from './chapters.js?v=34';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=35';
+import {titles,available} from './chapters.js?v=35';
 import {commissions,nextOrder} from './industry.js?v=30';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=33';
 import {locations} from './atlas.js?v=28';
 import {studies} from './research.js?v=34';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=34';
+import {dailyExchange,civicWeek} from './civic-week.js?v=35';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=35';
 import {prizeAt,trailAge} from './field-sites.js?v=34';
 
 const job=(id,title,line)=>({id,title,line});
@@ -67,10 +68,12 @@ export function advice(s,minutes){
     paused=pauseList(s).filter(k=>!s.age.results[k]),next=nextChapter(s);
   const p=activeProject(b),week=b.week,renew=!!b.built[p.id];
   const daily=b.day.offers.filter(k=>!b.day.done.includes(k));
+  const swap=dailyExchange(s);
+  if(swap&&!swap.used)daily.push(swap.from);
   const weekly=week.closed?[]:p.steps.map(t=>t.kind).filter(k=>!week.done.includes(k));
   const jobKind=daily.find(k=>requestMatch(s,k).weekly)||(!b.day.done.length&&daily[0])||weekly[0]||daily[0];
   const short=dispatch||trail||(!week.closed&&!weekly.length?
-    job('weekly',renew?'Renew the project':'Choose a dedication',p.name+(renew?' · Keep your bonus and pack lunch.':' · All contributions received.')):
+    job('weekly',renew?'Renew · Choose a service':'Choose a dedication',p.name+(renew?' · '+civicWeek(s).title+' · Keep your permanent bonus.':' · All contributions received.')):
     jobKind?job('ask-'+jobKind,work[jobKind][0],trailLabel(s,jobKind)+' · '+purposes(s,jobKind).join(' · ')):
     job('logs','Gather logs with Wisp','Free play · Four bends and home. Neighbors take any surplus.'));
   if(minutes===3)return short;

@@ -1,0 +1,13 @@
+.bwFounding{width:100%;display:block;height:auto;image-rendering:pixelated;border:1px solid #b895625c;border-radius:10px;margin:4px 0 12px}
+.bwLine{border-left:2px solid #bb975f73;margin:9px 2px;padding:2px 12px}
+.bwLine b,.bwFlag h3,.bwRound h3{color:#814614}
+.bwLine small,.bwFlag small,.bwRound small{line-height:1.42;display:block;margin:4px 0}
+.bwKeeps{border-top:1px solid #b28f5655;margin:8px 0}
+.bwKeeps summary{cursor:pointer;padding:14px 3px;color:#175548;line-height:1.4;font-weight:600}
+.bwFlag,.bwRound{border:1px solid #b28f564d;border-radius:12px;background:#f9efda;padding:13px;margin:9px 0}
+.bwFlag{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px}
+.bwFlag.raised{background:linear-gradient(120deg,#fff4d9,#e6edd6);border-color:#ad833e}
+.bwFlag canvas{width:46px;image-rendering:pixelated}
+.bwFlag h3,.bwRound h3{font:normal 1.22rem/1.22 Georgia,serif;margin:4px auto}
+.bwFlag p,.bwRound p{line-height:1.45;margin:8px 0}
+@media(max-width:480px){.bwFlag{padding:10px;grid-template-columns:30px minmax(0,1fr);gap:7px}.bwFlag canvas{width:30px}}

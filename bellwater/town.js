@@ -1030,7 +1030,14 @@ export function makeTown(canvas){
     }
     riverLife(t);
     if(weather==='mist')weatherAir(box,weather,t,'town');
-    if(s.board)paintProjects(s.board,t,darkness);
+    if(s.board){
+      // The railway and regional projects have their own district views.
+      // Keep the full illustration for desk previews of the weekly works.
+      if(s.district==='quay'||!s.visit&&s.car){
+        const {road,garden,watch,launch}=s.board.built||{};
+        paintProjects({away:s.board.away,built:{road,garden,watch,launch}},t,darkness);
+      }else paintProjects(s.board,t,darkness);
+    }
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
     if(s.third&&s.car){
       const double=!!s.age?.results?.trial;
@@ -1053,7 +1060,7 @@ export function makeTown(canvas){
     if(s.age?.results?.gear){
       equipment('saw',t);equipment('winch',t);
     }else equipment(s.machine,t);
-    works(s,t);
+    if(s.district!=='quay'&&(!s.age?.results?.cJunction||s.visit))works(s,t);
     if(s.landing){
       const mill=s.landing==='mill',x=mill?75:280,y=mill?164:156;
       if(life.teacher)person(x,y,life.teacher);
@@ -1084,7 +1091,7 @@ export function makeTown(canvas){
         box(x,156-f*107,1,2,i%2?corn:mint);
       }
     }
-    if(s.borough)paintBorough(canvas,s,t,light);
+    if(s.borough&&s.district!=='quay'&&(!s.age?.results?.cJunction||s.visit))paintBorough(canvas,s,t,light);
     if(weather!=='mist')weatherAir(box,weather,t,'town');
   };
 }

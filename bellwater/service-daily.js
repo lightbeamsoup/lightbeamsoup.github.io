@@ -6,6 +6,35 @@ const slip=(id,title,line,outcome,support,task,result,when)=>({id,title,line,out
 const after=id=>s=>!!s.age?.results?.[id];
 const friend=id=>s=>s.life?.river===id||s.life?.rail===id||s.age?.results?.trial?.link===id||!!s.borough?.accords?.[id];
 const memory=id=>s=>!!s.board?.service?.stories?.book?.[id];
+// Before the wheel turns, keep the short introductory requests. These first
+// river errands have a single signature. Home follow-ups start at the train.
+const errand=(id,title,line,outcome,when)=>({id,title,line,outcome,when});
+const river={
+  timber:[
+    errand('oarlocks','Quiet oarlocks','Fit the ferryman’s spare oar with a wooden collar.','The dawn boat slips out without waking the shore.'),
+    errand('grooves','A groove for every rope','Cut a drying rack for the dock lines.','The coils come off dry and untangled.'),
+    errand('sawdust','Offcuts for the quay','Bring the new saw’s short boards down to the steps.','The little boats have their own landing.',s=>s.machine==='saw')],
+  flour:[
+    errand('rivermill','The kettle at the mill','Take grain to the watch before their kettle boils.','Steam curls off six bowls.'),
+    errand('wafer','A pocket of wafers','Grind a little fine meal for the ferry crew.','A flat cake fits neatly under the lid of each tin.'),
+    errand('plaits','Orin’s three braids','Bring flour for Orin’s longest loaf.','Three families carry it home together.',s=>s.orin)],
+  ore:[
+    errand('rivets','Patches at the bow','Gather metal for two rivets below the waterline.','The bilge stays dry all the way back.'),
+    errand('thimble','A thimble for the sailmaker','Find a scrap of brass in the old boats.','She closes the tear in the big sail before dusk.'),
+    errand('hooks','Heavy weather','Bring iron for the winch’s safety hook.','The hook catches a runaway chain on its first day.',s=>s.machine==='winch')],
+  survey:[
+    errand('ford','A sandbar moves','Sound the ferry turn after the high water.','The old marker finds a new home downstream.'),
+    errand('heron','The heron’s shortcut','Look for a path along the edge of the rushes.','A pair of muddy prints leads to dry ground.'),
+    errand('postmark','Letters in the stone','Copy the marks beside the station sign.','Nia finds a match on an old parcel label.',s=>s.sign)],
+  repair:[
+    errand('wedges','A loose paddle','Seat the wedge before the wheel turns again.','Mara can hear the water over the wheel again.'),
+    errand('gutter','Water in the loft','Mend the gutter above the grain sacks.','The first drops fall into the barrel.'),
+    errand('tongue','A familiar knock','Mend the tiny latch Pipkin taps to come inside.','There are two taps on the door before dark.',s=>s.ending==='keeper')],
+  rescue:[
+    errand('shoal','A punt on the shoal','Lead the stranded fishers ashore before the tide turns.','Boots and baskets arrive in the same boat.'),
+    errand('gosling','A sound below the dock','Help a goose find her last chick.','Six small wakes follow the big one home.'),
+    errand('torch','The second light','Guide a late crew into the crossing lamp’s reach.','They follow the reflection straight home.',s=>s.ending==='lamp')]
+};
 const industry={
   timber:[
     slip('marsh','The soft mile','Lay oak sleepers where the track crosses the reed beds.','The morning car crosses without rocking the lamps.',
@@ -133,10 +162,28 @@ const connection={
 
 // Story milestones can add a slip to the next draw. Keep the ID of a
 // posted offer so a newly signed charter never changes its reply.
-const ages={2:industry,3:connection};
+// Round marks persist independently of the four recent scenes. These
+// callbacks can still appear long after the last new guild discovery.
+const hosted=key=>s=>!!s.board?.service?.rounds?.marks?.[key];
+industry.rescue.push(slip('relief','The last porter','The ferry watch has a new relief crew. Walk the last porter home.',
+  'A train whistle follows the pair all the way down the bank.','flour','Pack hot rolls','The next relief crew shares breakfast.',hosted('lantern')));
+industry.ore.push(slip('files','Files for the students','Gather worn tools for a lesson at the guild forge.',
+  'A bent file becomes a fine awl.','repair','Dress the handles','Every place at the bench has a matching set.',hosted('anvil')));
+industry.survey.push(slip('railmap','The view from the carriage','Trace the railway on a map your scouts drew from the river.',
+  'The two bends become one.','timber','Frame the map','Travelers find their way between ferry and train.',hosted('compass')));
+connection.flour.push(slip('buffet','One ticket for supper','Send flour to the exchange for a meal that either railway can serve.',
+  'Travelers can share the same table at last.','survey','Translate the menu','A visitor adds a third name for the loaf.',hosted('table')));
+connection.timber.push(slip('fenders','A berth for two','Cut fenders for the visiting relief boats.',
+  'Two crews pull in alongside one another.','rescue','Practice a handover','The stretcher goes across without a jolt.',hosted('lantern')));
+connection.repair.push(slip('measure','A traveling measure','Set the guild calipers to the other railway’s gauge.',
+  'A wheel cast in the valley fits the first car from home.','ore','Sort the test pieces','Both foundries keep a reference set.',hosted('anvil')));
+const ages={1:river,2:industry,3:connection};
 const slips=new Map();
 for(const [age,group] of Object.entries(ages))for(const [kind,rows] of Object.entries(group)){
-  for(const {when,...row} of rows)slips.set(row.id,Object.freeze({...row,age:Number(age),kind}));
+  for(const {when,...row} of rows){
+    if(slips.has(row.id))throw new Error('Repeated request ID '+row.id);
+    slips.set(row.id,Object.freeze({...row,age:Number(age),kind}));
+  }
 }
 export function savedDailyJob(kind,id){
   const slip=slips.get(id);
@@ -144,7 +191,7 @@ export function savedDailyJob(kind,id){
 }
 export function dailyJob(s,kind,id){
   const age=currentAge(s),list=ages[age];
-  if(!list||typeof kind!=='string'||!Object.hasOwn(list,kind))return null;
+  if(!list||age===1&&!s.wheel||typeof kind!=='string'||!Object.hasOwn(list,kind))return null;
   if(id!==undefined){
     const saved=savedDailyJob(kind,id);
     return saved&&saved.age<=age?saved:null;

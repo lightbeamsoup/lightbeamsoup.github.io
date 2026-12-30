@@ -68,7 +68,9 @@ test('All policies in every age exhaust finite work without producing stock, XP,
     assert.equal(completedFinds(s).length,age*2);
     assert.ok(b.week.help);
     assert.deepEqual(Object.keys(b.service.ward).sort(),['bank','mill']);
-    assert.equal(serve(s,'field'),'');
+    assert.match(serve(s,'field'),/Guild service/);
+    assert.ok(b.service.rounds.open);
+    assert.equal(b.service.rounds.log.length,4);
     assert.deepEqual(resources(s),before);
     assert.ok(JSON.stringify(b.service).length<2000);
     assert.deepEqual(readBoard(copy(b)).service,b.service);

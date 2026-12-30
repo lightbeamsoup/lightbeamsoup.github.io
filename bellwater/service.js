@@ -1,9 +1,12 @@
+import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=35';
+import {isTradition} from './traditions.js?v=35';
+import {civicSteps} from './civic-week.js?v=35';
 // One town-wide plan. No timers, per-person queues or extra worker requests.
 import {currentAge} from './campaign-age.js?v=32';
 import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=33';
 import {projects} from './projects.js?v=34';
-import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=34';
-import {dailyJob,savedDailyJob} from './service-daily.js?v=34';
+import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=35';
+import {dailyJob,savedDailyJob} from './service-daily.js?v=35';
 import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=34';
 import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=34';
 import {devices,hasParts} from './research.js?v=34';
@@ -16,7 +19,7 @@ export const policies={
   discovery:['Discovery','Look for trails to investigate. One lead stays open at a time.'],
   school:['Apprenticeship','Teach a known skill when a new chapter returns. Ordinary field lessons continue.']
 };
-export const duties={step:'Weekly contribution',weekly:'Weekly help',daily:'Daily follow-up',ward:'Neighborhood care',
+export const duties={round:'Guild rounds',step:'Weekly contribution',weekly:'Weekly help',daily:'Daily follow-up',ward:'Neighborhood care',
   workshop:'Workshop salvage',local:'Around Bellwater',neighbor:'Neighbor exchanges',discovery:'Scouting',school:'Teaching'};
 const groups={
   town:['ward','workshop','local','weekly'],neighbor:['neighbor'],discovery:['discovery'],school:['school']
@@ -53,6 +56,7 @@ function validToken(key){
     case 'ward':return Object.hasOwn(care,id);
     case 'workshop':return Object.hasOwn(workshops,id);
     case 'school':return recruit(id);
+    case 'round':return isRound(id);
     case 'step':return jobs.includes(id);
     case 'daily':return jobs.some(k=>savedDailyJob(k,id));
     default:return false;
@@ -76,6 +80,10 @@ export function readService(raw){
   const out={policy:typeof raw?.policy==='string'&&Object.hasOwn(policies,raw.policy)?raw.policy:'balanced',
     turn:Number.isInteger(raw?.turn)&&raw.turn>=0?raw.turn%order.length:0,
     stories:readStories(raw?.stories),finds:readDiscoveries(raw?.finds),ward:{},workshop:{}};
+  const rounds=readRounds(raw?.rounds);
+  if(rounds)out.rounds=rounds;
+  if(isTradition(raw?.banner))out.banner=raw.banner;
+  if(raw?.recap===true)out.recap=true;
   if(validToken(raw?.pin)&&!automatic(raw.pin))out.pin=raw.pin;
   for(const [key,items] of Object.entries({ward:care,workshop:workshops})){
     for(const [id,item] of Object.entries(items)){
@@ -93,7 +101,7 @@ export const policy=s=>s.board?.service?.policy||'balanced';
 export const slipFor=(s,k)=>dailyJob(s,k,s.board?.day?.slips?.[k])||dailyJob(s,k);
 export function postSlips(s){
   const day=s.board.day;
-  if(currentAge(s)<2||!day)return false;
+  if(!day||currentAge(s)<2&&!s.wheel)return false;
   let changed=false;
   for(const k of day.offers){
     if(savedDailyJob(k,day.slips?.[k])||day.done.includes(k))continue;
@@ -104,12 +112,13 @@ export function postSlips(s){
 }
 export function restoreContributions(b,d,w){
   if(b.day){
+    if(d.callSent===true)b.day.callSent=true;
     for(const k of b.day.offers){
       const key=d.slips?.[k];
       if(savedDailyJob(k,key))(b.day.slips??={})[k]=key;
     }
     const r=d.companion,job=savedDailyJob(r?.job,b.day.slips?.[r?.job]);
-    if(job&&b.day.done.includes(job.kind)&&known(r.member))b.day.companion={member:r.member,job:r.job};
+    if(job?.support&&b.day.done.includes(job.kind)&&known(r.member))b.day.companion={member:r.member,job:r.job};
   }
   const c=w?.companion;
   if(b.week&&recruit(c?.member)&&b.week.done.length>=2&&b.week.done.includes(c.kind))
@@ -125,6 +134,7 @@ export function weekNote(s){
 }
 export function serviceTitle(key){
   const [type,id]=key.split('-');
+  if(type==='round')return roundTitle(id);
   if(type==='school')return known(id)?'Practice with '+person(id):duties.school;
   if(type==='step')return 'Complete '+jobsText[id];
   if(type==='daily')return jobs.map(k=>savedDailyJob(k,id)).find(Boolean)?.task||duties.daily;
@@ -140,10 +150,10 @@ export function stepOptions(s,away=[]){
   const {week:w,run,away:sent}=s.board,p=projects.find(p=>p.id===w?.id),era=currentAge(s);
   if(!p||era<2||w.closed||w.companion||w.done.length<(era===3?1:2))return [];
   const working=[run,sent].filter(Boolean).map(t=>weeklyKind(s,t.kind));
-  return p.steps.filter(t=>!w.done.includes(t.kind)&&!working.includes(t.kind))
+  return civicSteps(s,p).filter(t=>!w.done.includes(t.kind)&&!working.includes(t.kind))
     .map(t=>({...t,member:home(s,away).find(h=>recruit(h)&&trained(s,h,t.kind))})).filter(t=>t.member);
 }
-function proposals(s,away,source){
+function proposals(s,away,source,now){
   const b=s.board,v=b.service,free=home(s,away),tasks=[];
   const prefs=storyPreference(s),preferred=Object.values(servicePriorities(s));
   function add(type,id,job,detail,restrict=()=>true){
@@ -151,7 +161,9 @@ function proposals(s,away,source){
     for(const h of free)for(const kind of job.kinds){
       if(!eligible(s,h,kind)||!restrict(h,kind))continue;
       const weight=8*Number(recruit(h))+4*Number(!assignment(s,h))+2*Number(trained(s,h,kind))+
-        Number(people[h].kind===kind)+2*Number(prefs.includes(kind));
+        Number(people[h].kind===kind)+2*Number(prefs.includes(kind))+
+        (type==='round'&&!marked(s,job,kind)?4:0)-
+        (type==='round'&&v.rounds?.log.slice(0,2).some(e=>e.member===h)?6:0);
       qualified.push({member:h,kind,weight});
     }
     if(qualified.length)tasks.push({type,key:token(type,id),id,title:job.title,detail,job,
@@ -164,9 +176,9 @@ function proposals(s,away,source){
     add('step',t.kind,{...t,kinds:[t.kind]},'Fill one weekly step. No XP, stock or other credit.',
       (h,k)=>recruit(h)&&trained(s,h,k));
   }
-  if(!b.day?.companion)for(const k of b.day?.done||[]){
+  if(currentAge(s)>=2&&!b.day?.companion)for(const k of b.day?.done||[]){
     const slip=savedDailyJob(k,b.day.slips?.[k]);
-    if(slip)add('daily',slip.id,{...slip,title:slip.task,kinds:[slip.support]},slip.result);
+    if(slip?.support)add('daily',slip.id,{...slip,title:slip.task,kinds:[slip.support]},slip.result);
   }
   for(const q of weeklyOffers(s))add('weekly',q.id,q,q.line);
   for(const type of ['local','neighbor'])for(const t of potentialStories(s,type))
@@ -191,10 +203,12 @@ function proposals(s,away,source){
         (h,k)=>h!==pupil&&trained(s,h,k));
     }
   }
+  for(const q of roundOffers(s,now))add('round',q.id,q,q.line);
   // Keep the next duty in rotation. A featured story can move a later
   // duty up one place without starving other kinds of work.
   const rank=t=>{
     if(v.pin===t.key)return -20;
+    if(t.type==='round')return 8;
     if(t.type==='step')return -12;
     if(t.type==='daily')return -10;
     const i=order.indexOf(t.type),rotation=(i-v.turn+order.length)%order.length;
@@ -205,10 +219,10 @@ function proposals(s,away,source){
 }
 // At most one lead, story, weekly intervention, etc. per service. Reserve
 // a different person for each, while leaving every actual crew untouched.
-export function servicePlan(s,away=[],source='plan'){
+export function servicePlan(s,away=[],source='plan',now){
   const b=s.board,v=b?.service;
   if(!v||!s.company?.enlisted?.length)return {active:[],options:[]};
-  const list=proposals(s,away,source),active=[],options=[],used=new Set(),types=new Set();
+  const list=proposals(s,away,source,now),active=[],options=[],used=new Set(),types=new Set();
   for(const t of list){
     const row={...t,...t.candidates[0]};
     if(!automatic(t.key)&&!options.some(x=>x.key===t.key))options.push(row);
@@ -242,8 +256,9 @@ export function pinService(s,key){
   else return false;
   return true;
 }
-function apply(s,t){
+function apply(s,t,invite){
   const b=s.board,v=b.service,{type,job,id,member,kind}=t;
+  if(type==='round')return takeRound(s,t,invite);
   if(type==='discovery')return markDiscovery(s,id,member,kind);
   if(type==='local'||type==='neighbor')return earnStory(s,id,member,kind);
   if(type==='weekly')return grantWeekly(s,job,member,kind);
@@ -256,15 +271,15 @@ function apply(s,t){
   if(type==='school')teachRecruits(s,[[id,member,kind]]);
   return true;
 }
-export function serve(s,source,away=[]){
+export function serve(s,source,away=[],kind=null,now){
   const v=s.board?.service;
   if(!v||!s.company?.enlisted?.length)return '';
   retirePin(s);
-  const {active}=servicePlan(s,away,source);
-  if(!active.length)return '';
-  const receipts=[],lines=[];
+  const {active}=servicePlan(s,away,source,now);
+  const answer=kind?finishCall(s,kind):'';
+  const receipts=[],lines=answer?[answer]:[];
   for(const t of active){
-    if(!apply(s,t))continue;
+    if(!apply(s,t,!answer))continue;
     const {key,member,kind,type}=t;
     receipts.push({key,member,kind});
     lines.push(person(member)+' · '+(type==='step'?'Weekly ✓ ':type==='discovery'?'Atlas · ':'')+t.title);

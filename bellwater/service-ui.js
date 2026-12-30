@@ -1,7 +1,10 @@
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=34';
+import {openCall,latestRound} from './rounds.js?v=35';
+import {traditions} from './traditions.js?v=35';
+import {civicRule} from './civic-week.js?v=35';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=35';
 import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=34';
 import {completedFinds,openDiscovery,paintDiscoveries,discoveryHTML} from './service-discoveries.js?v=34';
-import {weeklyHelp} from './service-week.js?v=34';
+import {weeklyHelp} from './service-week.js?v=35';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
 import {busy,register,person,post,jobsText} from './company.js?v=33';
 import {paintCompany} from './company-art.js';
@@ -26,14 +29,17 @@ export function hallLine(s){
 export function serviceReport(s,{btn,small},shown=false){
   if(!s.company?.enlisted?.length)return '';
   const v=s.board.service,d=openDiscovery(s),n=seen(s),help=weeklyHelp(s),last=lastClass(s);
+  const call=openCall(s),lastRound=latestRound(s),rule=civicRule(s);
   const invite=d&&!d.quiet&&!shown?btn('discoveries',(d.step===undefined?'Investigate · ':'Resume · ')+d.title,d.notice,'glow'):'';
   const news=['local','neighbor'].map(type=>{
     const t=latestStory(s,type);
     return t?.unread?btn(links[type],t.title,person(t.member)+' · '+t.line):'';
   }).join('');
   return invite+'<details class="svcReport"><summary>Handled by the guild'+(n?' · '+n+' new':'')+'</summary>'+
-    news+(dailyNote(s)?small(dailyNote(s)):'')+(weekNote(s)?small(weekNote(s)):'')+
-    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly']).map(small).join('')+
+    news+(call||lastRound?btn('rounds',call?'Optional call · '+call.title:lastRound.title,
+        call?person(call.member)+' · '+call.ask:lastRound.line):'')+
+    (rule?btn('weekly',rule.title,rule.effect):'')+(dailyNote(s)?small(dailyNote(s)):'')+(weekNote(s)?small(weekNote(s)):'')+
+    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly','round']).map(small).join('')+
     (last.length?small('Last class · '+lessonNames(last)):'')+
     btn('service','Guild service · '+title(s),'View occupations and priorities.')+'</details>';
 }
@@ -70,7 +76,7 @@ export function servicePages(ui){
       person(r.member)+' · '+(r.spent?'Used 1 reclaimed '+stock+' for '+devices[r.spent].name+'.':
         'Save 1 '+stock+' on one invention. Keep the part if neighbors cover a shortage.')).join(' ');
     const district=Object.entries(v.ward).map(([id,r])=>person(r.member)+' · '+care[id].title).join(' / ');
-    const log=recent(v);
+    const call=openCall(s),lastRound=latestRound(s),log=recent(v);
     const last=log.length?tag('Last service')+log.map(small).join(''):'';
     const occupations=all.map(h=>member(h,person(h)+' · '+post(s,h),occupation(s,h,plan),ui)).join('');
     return cols(heading(ageNames[era]+' · '+(all.length-busyCount)+' home · '+busyCount+' away','Guild service')+
@@ -84,6 +90,7 @@ export function servicePages(ui){
       tag('From the guildhall')+
       btn('discoveries',d?d.title:'Guild discoveries · '+completedFinds(s).length+'/6',
         d?(d.quiet?'Saved in Atlas · ':'')+d.notice:'Find optional expeditions through service.',d?'glow':'')+
+      btn('rounds',call?'Optional call · '+call.title:'Guild rounds',call?.ask||lastRound?.line||'What the guild does between projects.')+
       storyButton('local')+storyButton('neighbor')+
       (seen(s)||completedFinds(s).length||featuredStory(s,'local')||featuredStory(s,'neighbor')?
         btn('serviceQuay','View the waterfront scenes','','plain'):'')+
@@ -91,12 +98,15 @@ export function servicePages(ui){
       btn('daily','Daily requests',dailyNote(s)||'One request earns a packed lunch.')+
       (district?btn('bo-families','Neighborhood care',district):'')+
       (workshop?btn('inventions','Workshop salvage',workshop):'')+
-      last+btn('company','Guildhall','','plain'));
+      last+btn('hall','Guildhall','','plain'));
   }
   function choices(s){
     const v=s.board.service,plan=servicePlan(s);
-    const pins=plan.options.filter(t=>t.key!==v.pin).map(t=>
-      btn('svc-pin-'+t.key,'Pin · '+t.title,[person(t.member)+' · '+jobsText[t.kind],t.detail])).join('');
+    const pin=t=>btn('svc-pin-'+t.key,'Pin · '+t.title,[person(t.member)+' · '+jobsText[t.kind]+
+      (t.type==='round'?' · '+traditions[t.job.tradition].name:''),t.detail]);
+    const options=plan.options.filter(t=>t.key!==v.pin),rounds=options.filter(t=>t.type==='round');
+    const pins=options.filter(t=>t.type!=='round').map(pin).join('')+
+      (rounds.length?'<details class="bwKeeps"><summary>Optional rounds · '+rounds.length+'</summary>'+rounds.map(pin).join('')+'</details>':'');
     const group=Object.entries(policies).map(([id,[name,detail]])=>
       btn('svc-policy-'+id,(id===v.policy?'✓ ':'')+name,detail,id===v.policy?'prime':'',id===v.policy)).join('');
     return cols(heading('Guild service · Change anytime','Standing policy')+

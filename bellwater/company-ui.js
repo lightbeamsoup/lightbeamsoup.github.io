@@ -2,17 +2,17 @@ import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=33';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=34';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=35';
 import {roster,thresholds} from './guild.js?v=32';
-import {hallLine} from './service-ui.js?v=34';
-import {occupation} from './service.js?v=34';
-import {work,leaders} from './board.js?v=34';
+import {hallLine} from './service-ui.js?v=35';
+import {occupation} from './service.js?v=35';
+import {work,leaders} from './board.js?v=35';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=34';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=34';
+import {trainingTrips,canPlan} from './training-trips.js?v=35';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=35';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=33';
 
-import {skillEffect} from './upgrades.js?v=34';
+import {skillEffect} from './upgrades.js?v=35';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -142,6 +142,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (face.length?face.map(h=>list(s,h)).join(''):'')+hallPractice(s,members),
       (training(s)?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       btn('co-list','Members & recruitment',offers.length?offers.length+' waiting at the hall · '+join(offers.slice(0,3)):'Crafts, wishes and assignments')+
+      btn('hall','Visit the Guildhall','Meet the guild · Traditions and Age I memories')+
       btn('service','Guild service',hallLine(s),'glow')+
       (s.company.enlisted.length?coaching(s):'')+
       tag('Expedition seats')+small(summary)+all.map(id=>crewButton(s,id)).join('')+

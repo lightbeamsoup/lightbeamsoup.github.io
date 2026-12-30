@@ -1,5 +1,6 @@
 // Each plan adds one route to one contribution. The original route stays
 // open. Its alternative never belongs to another step on this project.
+import {civicWeek} from './civic-week.js?v=35';
 import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
 import {people,person,jobsText,joined,busy,recorded} from './company.js?v=33';
@@ -52,7 +53,9 @@ const plans={
   ]
 };
 
-function proposal(p,[from,to,detail]){
+function proposal(p,[from,to,detail],s){
+  const q=s&&civicWeek(s);
+  if(q)detail=q.title+' · '+q.steps.find(t=>t.kind===to).title+'.';
   return {id:p.id,title:p.name,from,to,kinds:[to,from],detail,
     line:jobsText[from]+' can cover '+jobsText[to]+'. '+detail};
 }
@@ -63,7 +66,7 @@ export function weeklyOffers(s){
   const p=projects.find(p=>p.id===w.id);
   if(!p||p.age>currentAge(s))return [];
   return plans[p.id].filter(([from,to])=>!w.done.includes(to)&&(from!=='ore'||s.hauled))
-    .map(plan=>proposal(p,plan));
+    .map(plan=>proposal(p,plan,s));
 }
 export const weeklyOffer=s=>weeklyOffers(s)[0]||null;
 
@@ -78,18 +81,18 @@ export function grantWeekly(s,offer,member,kind){
 
 // Keep only the author and the key to a known plan. The project and its
 // completion marks stay authoritative, including while a renewal is open.
-function recover(w,raw){
+function recover(w,raw,s){
   if(!raw||raw.id!==w.id||typeof raw.member!=='string'||!Object.hasOwn(people,raw.member))return null;
   const p=projects.find(p=>p.id===w.id);
   const plan=p&&plans[p.id].find(([from,to])=>raw.to===to&&[from,to].includes(raw.kind));
-  return plan?proposal(p,plan):null;
+  return plan?proposal(p,plan,s):null;
 }
 export function restoreWeeklyHelp(w,raw){
   if(!recover(w,raw))return;
   w.help={id:w.id,to:raw.to,member:raw.member,kind:raw.kind,used:raw.used===true&&w.done.includes(raw.to)};
 }
 export function weeklyHelp(s){
-  const w=s.board?.week,h=w?.help,q=recover(w,h);
+  const w=s.board?.week,h=w?.help,q=recover(w,h,s);
   if(!q)return null;
   const active=!w.closed&&!w.done.includes(q.to);
   const line=active?q.line:h.used?jobsText[q.from]+' covered '+jobsText[q.to]+'.':
