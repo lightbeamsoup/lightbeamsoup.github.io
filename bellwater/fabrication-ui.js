@@ -1,16 +1,21 @@
-import {elapse} from './campaign.js?v=46';
+import {elapse} from './campaign.js?v=47';
 import {currentAge} from './campaign-age.js';
-import {titles} from './chapters.js?v=46';
-import {connected} from './connection.js?v=46';
-import {fieldBrief} from './field-orders.js?v=46';
-import {hour} from './resource-ledger.js?v=46';
+import {titles} from './chapters.js?v=47';
+import {connected} from './connection.js?v=47';
+import {fieldBrief} from './field-orders.js?v=47';
+import {trailGear} from './trail-orders.js?v=47';
+import {jobs,jobsText} from './company.js?v=47';
+import {supplyReceipt} from './service.js?v=47';
+import {hour} from './resource-ledger.js?v=47';
 import {relics,outfit,issued,learned} from './equipment.js';
-import {worksKeepsakes} from './works-keepsakes.js?v=46';
+import {worksKeepsakes} from './works-keepsakes.js?v=47';
 import {paintWorkshop} from './fabrication-art.js?v=46';
 import {readWorks,products,orders,plans,worksLimits,priceText,makeOffer,make,setOrder,produce,
-  patternName,productName,labour,selectedMethod,selectMethod,worksMethods,sharedMethods,investment,invest,collectParcel} from './fabrication.js?v=46';
+  setProvision,provisionNote,
+  patternName,productName,labour,selectedMethod,selectMethod,worksMethods,sharedMethods,investment,invest,collectParcel} from './fabrication.js?v=47';
 
-const tabs={make:'Make',build:'Build',teach:'Teach',keeps:'Keepsakes'};
+const tabs={make:'Make',build:'Build',teach:'Teach',supply:'Supply',keeps:'Keepsakes'};
+const routesFor=k=>'Wisp · '+jobs.filter(job=>trailGear(job).includes(k)).map(job=>jobsText[job]).join(' · ');
 const label=id=>products[id].toLowerCase();
 function projectRows(s){
   return worksKeepsakes(s).filter(row=>row.age<=currentAge(s));
@@ -55,6 +60,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
         }else if(!pending){
           if(type==='make'){ok=make(s,id);if(ok)message='Made 1 '+label(id)+'.'}
           if(type==='order')ok=setOrder(s,id);
+          if(type==='supply'&&/^[012]$/.test(id))ok=setProvision(s,Number(id));
           if(type==='method'||type==='ally')ok=selectMethod(s,id,type==='ally');
           if(type==='claim'){
             const project=projectRows(s).find(p=>p.id===Number(cmd.split('-')[4])&&p.earned);
@@ -92,6 +98,25 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
       small(forecast(s))+small('One item per hour after deliveries. Choose Both to favor the emptier shelf. Full shelves pause automatically.'+
         (s.life?.priority==='flour'?' Fill the pantry protects 9 flour on automatic orders.':''))+'</div>';
   }
+  function supply(s,w){
+    const current=String(w.supply?.limit||0),last=supplyReceipt(s);
+    const line=(id,work)=>{
+      const n=w[id];
+      return '<div><b>'+products[id]+'</b>'+small(work)+small(n>1?
+        'One use · '+n+' → '+(n-1)+' on the shelf.':'Need '+(2-n)+' more to keep 1 in reserve.')+'</div>';
+    };
+    return tag('Crew supplies · Optional')+
+      small('When a Wisp crew fills the first daily request, a practiced helper at home can cover a second. Standing orders count.')+
+      (!s.company?.enlisted?.length?btn('company','Recruit a guild member','Crew supplies start with your first hire.','plain'):'')+
+      '<div class="fabSupply">'+line('parts','Repair, salvage or survey crew')+
+      line('kits','Woodcutting, grain or rescue crew')+'</div>'+
+      tag('Weekly spending limit')+
+      segments({0:'Off',1:'1 item',2:'2 items'},current,'fab-do-supply-','Choose a weekly limit for crew supplies')+
+      small(provisionNote(s)||'Off · The guild leaves both shelves alone.')+
+      (last?'<div class="fieldNote">'+esc(last)+'</div>':'')+
+      small('At most 1 spare per day. The allowance renews on Monday in your home time zone. Changing settings keeps earlier spending on the books.')+
+      btn('daily','Today’s requests →','','plain')+btn('routes','Crew standing orders →','','plain');
+  }
   function project(s,type,id){
     const offer=investment(s,type,id);
     if(!offer)return '';
@@ -121,7 +146,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
   }
   function teach(s,w){
     if(!w.built.includes('bench'))return tag('Teach a crew')+project(s,'build','bench')+
-      small('Once the bench is ready, teach patterns copied in Gear. Existing patterns count.')+btn('gear','Open Gear','','plain');
+      small('Teach a pattern copied in Gear. Assign it for automatic help on matching Wisp dispatches, even while you wear the original.')+btn('gear','Open Gear','','plain');
     const methods=worksMethods(s),allies=sharedMethods(s),key=selectedMethod(s),ally=selectedMethod(s,true);
     const kit=outfit(s),region=currentAge(s)===3;
     const copy=Object.keys(relics).filter(k=>learned(s,k));
@@ -130,12 +155,13 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
       const active=(a?ally:key)===k;
       const [item,stock,n]=labour(k);
       const detail=a?'Extra regional order when this move applies.':'Saves '+n+' '+stock+' per '+label(item)+'.';
-      const overlap=!a&&(kit.pattern===k||kit[k])?' Already carried. Production still benefits.':'';
+      const overlap=!a&&(kit.pattern===k||kit[k])?' Already carried. Assign for production and dispatch.':'';
       return btn('fab-do-'+(a?'ally':'method')+'-'+(active?'off':k),
-        (active?'✓ ':'')+patternName(k)+(active?' · Stand down':' · Assign'),detail+overlap,active?'checked':'');
+        (active?'✓ ':'')+patternName(k)+(active?' · Stand down':' · Assign'),[detail+overlap,routesFor(k)],active?'checked':'');
     };
     const base=tag('Crew · '+(key?patternName(key):'None'))+
-      small('Keep one more technique available. It shares your normal order. Switch freely for future departures without changing your gear.')+
+      small('On a matching Wisp dispatch, your captain can automatically use one assigned method to aid a search, mark a way back or teach a skill. Wearing the item alone gives no automatic help.')+
+      small('On story outings, you decide whether to let the captain use a matching order. A crew technique shares your normal order. Switch freely before leaving.')+
       examples(s,copy)+
       methods.map(k=>assigned(k,false)).join('')+
       copy.filter(k=>!methods.includes(k)).map(k=>project(s,'teach',k)).join('')+
@@ -173,7 +199,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     const {type,id}=pending,offer=investment(s,type,id);
     if(!offer)return btn('fab-tab-'+page,'Back to the workshop');
     return tag('One-time investment')+'<h3>'+esc(offer.title)+'</h3>'+small(offer.effect)+
-      (type==='build'?'':examples(s,[id],type==='share'))+
+      (type==='build'?'':small(routesFor(id))+examples(s,[id],type==='share'))+
       '<div class="fieldNote"><b>'+priceText(offer.price)+'</b>'+small(offer.why||offer.after)+'</div>'+
       (offer.why?btn('fab-tab-make','Make supplies'):btn('fab-do-accept-'+type+'-'+id,'Confirm · '+offer.title,'Spend these supplies permanently.','prime'))+
       btn('fab-tab-'+page,'Cancel','','plain');
@@ -183,12 +209,13 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     const w=readWorks(s.works),rows=projectRows(s);
     const parcels=rows.filter(r=>r.earned&&!w.claimed.includes(r.id)).length;
     const title='Industry workshop';
-    const content=pending?review(s):({make:workshop,build,teach,keeps})[page](s,w,rows);
+    const content=pending?review(s):({make:workshop,build,teach,supply,keeps})[page](s,w,rows);
     const description='Workshop on the quay. '+w.built.map(k=>plans[k].name).concat(rows.filter(r=>r.earned).map(r=>r.name)).join(', ');
     const notes={
       make:'For a major load, 1 part covers its ore cost or 1 kit covers its timber cost. You can also invest goods here. Recipes protect 3 flour, 2 ore and 4 timber.',
       build:'Each building stays in town. Review the effect and remaining stores before you commit.',
       teach:'A hero brings a signature. The guild copies a pattern. Teach that pattern here to keep its method available when you change gear.',
+      supply:'The crew spends a spare only when a free helper can finish another request. This gives daily credit only. No extra lunch, salvage, field practice or discoveries.',
       keeps:'Each lantern on the line comes from an outing. A replay can light a lantern without changing your original story.'
     };
     return '<div class="fabBook"><div class="fabHead"><h2>'+title+'</h2>'+

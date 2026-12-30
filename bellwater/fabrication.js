@@ -3,6 +3,7 @@
 // object with its source town until the first successful production run.
 import {relics,learned} from './equipment.js';
 import {currentAge} from './campaign-age.js';
+import {homeCalendar} from './clock.js';
 
 export const products={parts:'Machine part',kits:'Construction kit'};
 export const orders={off:'Off',parts:'Parts',kits:'Kits',both:'Both'};
@@ -29,11 +30,21 @@ const whitelist=(raw,list)=>Array.isArray(raw)?list.filter(k=>raw.includes(k)):[
 const amount=(n,max)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 const owns=(w,id)=>Array.isArray(w?.built)&&w.built.includes(id);
 const limit=w=>owns(w,'siding')?4:2;
+// Record only the latest spending day and total for its home week. Turning
+// the program off, changing its limit or passing a week never banks credit.
+const budget=n=>n===1||n===2?n:0;
+function readSupply(raw){
+  const limit=budget(raw?.limit),used=budget(raw?.used),day=raw?.day;
+  if(used&&typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&Number.isFinite(Date.parse(day)))
+    return {limit,used,day};
+  return limit?{limit}:null;
+}
 export function readWorks(raw){
   const built=whitelist(raw?.built,Object.keys(plans)),max=limit({built});
   const methods=built.includes('bench')?whitelist(raw?.methods,keys):[];
   const shared=built.some(k=>plans[k].partner)?whitelist(raw?.shared,methods):[];
-  return {parts:amount(raw?.parts,max),kits:amount(raw?.kits,max),built,
+  const supply=readSupply(raw?.supply);
+  return {parts:amount(raw?.parts,max),kits:amount(raw?.kits,max),built,...(supply?{supply}:{}),
     claimed:whitelist(raw?.claimed,[0,1,2,3,4,5,6,7,8]),
     order:typeof raw?.order==='string'&&Object.hasOwn(orders,raw.order)?raw.order:'off',methods,shared,
     method:methods.includes(raw?.method)?raw.method:null,ally:shared.includes(raw?.ally)?raw.ally:null};
@@ -42,6 +53,51 @@ export const worksLimits=s=>({parts:limit(s.works),kits:limit(s.works)});
 export const worksStock=s=>!s.car?'':(s.works?.parts||0)+'/'+limit(s.works)+' machine parts · '+
   (s.works?.kits||0)+'/'+limit(s.works)+' construction kits';
 export const canteen=s=>!!(s.car&&owns(s.works,'canteen'));
+
+export function setProvision(s,n){
+  if(!s.car||![0,1,2].includes(n))return false;
+  s.works=readWorks({...s.works,supply:{...s.works?.supply,limit:n}});
+  return true;
+}
+export function provisionStatus(s,now=Date.now()){
+  const plan=readSupply(s.works?.supply);
+  if(!s.car||!plan?.limit)return null;
+  const {day,week}=homeCalendar(s.almanac?.zone,now);
+  const used=plan.day>=week?plan.used:0;
+  const remaining=Math.max(0,plan.limit-used);
+  const why=plan.day>=day?'Daily limit reached.':!remaining?'Weekly limit reached.':'';
+  return {day,used,remaining,limit:plan.limit,why};
+}
+export function provisionNote(s,now=Date.now()){
+  const p=provisionStatus(s,now);
+  if(!p)return '';
+  const stock=s.works.parts>1||s.works.kits>1;
+  return 'Crew supplies · '+p.remaining+' of '+p.limit+' left this week. '+
+    (p.why||(s.board?.day?.done?.length?'Today’s first request is already done.':
+      !stock?'Waiting for a spare.':'One extra daily with a free helper.'));
+}
+const provisionGoods={repair:'parts',ore:'parts',survey:'parts',timber:'kits',flour:'kits',rescue:'kits'};
+export const provisionName=k=>products[provisionGoods[k]]?.toLowerCase();
+export function provisionOffer(s,k,now=Date.now()){
+  if(typeof k!=='string'||!Object.hasOwn(provisionGoods,k))return null;
+  const p=provisionStatus(s,now);
+  if(!p)return null;
+  const good=provisionGoods[k],name=provisionName(k);
+  const why=p.why||(s.works[good]>1?'':'Keep the last '+name+'. Need 2 on the shelf.');
+  return {...p,good,name,ready:!why,why,label:why||'1 '+name+' for a second daily if a practiced helper is free.'};
+}
+// Called only after the service roster and the second posted request have
+// been matched. Never convert raw goods to cover a short shelf here.
+export function useProvision(s,k,now=Date.now()){
+  const p=provisionOffer(s,k,now);
+  if(!p?.ready)return '';
+  const w=readWorks(s.works);
+  if(w[p.good]<=1)return '';
+  w[p.good]--;
+  w.supply={limit:p.limit,day:p.day,used:p.used+1};
+  s.works=w;
+  return 'Used 1 '+p.name+' · '+w[p.good]+' left';
+}
 export const worksMethods=s=>s.car&&owns(s.works,'bench')?keys.filter(k=>learned(s,k)&&s.works.methods?.includes(k)):[];
 export const sharedMethods=s=>s.car&&currentAge(s)===3&&s.works?.built?.some(k=>plans[k]?.partner)?
   worksMethods(s).filter(k=>s.works.shared?.includes(k)):[];

@@ -25,7 +25,7 @@ function transfer(id,key,service,label,detail){
 }
 
 function post(id,label,detail,when,effect){
-  return move(id,'Before either order',label,detail,t=>t.phase==='battle'&&!t.L&&!t.R&&!t.call&&
+  return move(id,'Before either order',label,detail,t=>['battle','captain'].includes(t.phase)&&!t.L&&!t.R&&!t.call&&
     t.s&&!t.s.end&&when(t.s),t=>effect(t.s));
 }
 

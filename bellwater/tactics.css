@@ -39,3 +39,17 @@
   .fieldMenu summary small {font-size:12px}
   .kitLine,#fieldOrders .actionGear {padding:7px 9px}
 }
+
+.fieldMenu .watchBadge {
+  display:inline-block;margin-left:7px;padding:3px 7px;border-radius:5px;
+  background:#215d50;color:#fff6dc;font:650 12px/1.3 system-ui
+}
+.fieldMenu .watchControl {
+  display:grid;gap:5px;padding:9px 11px;font:500 13px/1.35 system-ui;
+  color:#214e45;background:#e3f0db;border-bottom:1px solid #b4aa85;
+}
+#fieldOrders .watchControl button {
+  min-height:44px;padding:8px 10px;background:#195447;color:#fff6dc;
+  font:650 14px/1.25 system-ui;border:1px solid #114d42;border-radius:7px
+}
+#fieldOrders .watchControl button[data-watch=off] {background:#fff6dc;color:#195447}

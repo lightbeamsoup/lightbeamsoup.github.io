@@ -1,11 +1,11 @@
 import {
   founders,jobs,pairs,readCompany,readLessons,isCrew,seats,joined,career,recorded,pairState,onField
-} from './company.js?v=46';
-import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=46';
+} from './company.js?v=47';
+import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=47';
 
 // Compare the actual field records before and after one job. A crew can
 // practice together even when every member has already tried the job solo.
-function progress(before,after,hero,kind){
+function progress(before,after,hero,kind,priority){
   const party=isCrew(hero)?seats(before,hero):founders.includes(hero)&&joined(before,hero)?[hero]:[];
   const members=jobs.includes(kind)&&party.length>=(isCrew(hero)?2:1)?party:[];
   const learners=[],shared=[],wishes=[];
@@ -20,7 +20,7 @@ function progress(before,after,hero,kind){
     if(!prior.ready&&stage>prior.fields.length)shared.push({id,stage});
   }
   const trial=members.includes('fen')&&before.company?.pupil?.stage==='try'&&after.company.pupil?.stage==='trial';
-  const lessons=members.length?mentoringPlan(before,kind,members):[];
+  const lessons=members.length?mentoringPlan(before,kind,members,false,priority):[];
   return {kind,members,learners,pairs:shared,wishes,trial,bonus:practiceBonus(members,learners),
     ...(lessons.length?{lessons}:{})};
 }
@@ -31,18 +31,18 @@ const snapshot=s=>({...s,company:readCompany(s.company)});
 
 // The same prediction works for idle crews and a saved outing with locked
 // seats. It needs neither the random search roll nor the eventual clue.
-export function fieldTraining(s,hero,kind){
+export function fieldTraining(s,hero,kind,priority){
   const next=snapshot(s);
   onField(next,hero,kind);
-  return progress(s,next,hero,kind);
+  return progress(s,next,hero,kind,priority);
 }
 
 // Record the result before founder XP changes. Earlier XP may already have
 // satisfied a craft, even if this is the founder's first crew practice.
-export function trainField(s,hero,kind,found){
+export function trainField(s,hero,kind,found,priority){
   const before=snapshot(s);
   let story=onField(s,hero,kind,found);
-  const training=progress(before,s,hero,kind);
+  const training=progress(before,s,hero,kind,priority);
   if(training.lessons){
     teachRecruits(s,training.lessons);
     story=[story,'Mentoring · '+lessonNames(training.lessons)].filter(Boolean).join(' · ');

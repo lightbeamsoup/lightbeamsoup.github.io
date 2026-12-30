@@ -4,6 +4,8 @@ import {fresh,elapse} from './campaign.js';
 import {prepareBoard,work,plan,leave,step} from './board.js';
 import {applicants,hire,register,crewPlan} from './company.js';
 import {actions} from './wisp.js';
+import {relics,blueprint} from './equipment.js';
+import {trailGear} from './trail-orders.js';
 import {routes} from './atlas.js';
 import {searchOdds} from './field-summary.js';
 
@@ -128,6 +130,32 @@ test('Over all four-seat lineups and captains, high investment leaves room for s
     }
   }
 });
+test('An optimized workshop keeps the last five percentage points for crew and town advantages',t=>{
+  for(const age of [2,3]){
+    const s=model(2,true);
+    if(age===3)s.age.results.exchange={};
+    for(const [key,r] of Object.entries(relics))Object.assign(s.age.results,{[r[2]]:{},[blueprint(key)]:{}});
+    const names=register(s),layouts=groups(names).flatMap(g=>g.map(c=>[c,...g.filter(h=>h!==c)]));
+    let caps=0,count=0;
+    for(const k of kinds){
+      s.age.gear.standard=work[k][2];
+      s.board.tool=work[k][3];
+      const methods=trailGear(k);
+      s.works={built:['bench','ironfall'],methods,method:methods[0],shared:methods,ally:methods[1]};
+      const home={...s,works:{...s.works,method:null,ally:null}};
+      for(const team of layouts){
+        s.company.teams[river]=team;
+        const before=plan(home,k,river,false,now),after=plan(s,k,river,false,now);
+        assert.equal(after.odds,Math.max(before.odds,Math.min(90,searchOdds(before.points+4))));
+        if(after.odds===95)caps++;
+        count++;
+      }
+    }
+    t.diagnostic('Age '+age+' · '+count+' optimized searches with taught gear · '+(100*caps/count).toFixed(1)+'% reached 95%');
+    assert.ok(caps/count<.1);
+  }
+});
+
 test('A hundred Wisp runs cannot replace even one post-landing shift of regular production in either fixture',t=>{
   for(const age of [1,2]){
     const s=model(age);

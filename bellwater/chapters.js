@@ -1,10 +1,11 @@
-import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=46';
-import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=46';
+import {captainPlan,handoff,passWatch,automatic,followUp,replayAid,crewNight} from './story-captain.js?v=47';
+import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=47';
+import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=47';
 import {replayCelebration} from './celebrations.js?v=46';
 import {tally,takeStock} from './playtime.js?v=32';
-import {councilAdvance} from './council.js?v=46';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=46';
-import {deed,ridgeDelivery} from './board.js?v=46';
+import {councilAdvance} from './council.js?v=47';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=47';
+import {deed,ridgeDelivery} from './board.js?v=47';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=38';
@@ -12,16 +13,16 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=46';
+import {assignment,jobs} from './assignments.js?v=47';
 import {roster} from './guild.js?v=46';
-import {move} from './campaign.js?v=46';
+import {move} from './campaign.js?v=47';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=46';
 import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=46';
 import {dedications} from './bells.js?v=46';
 import {episodes as iron} from './iron.js?v=46';
-import {episodes as works} from './works.js?v=46';
+import {episodes as works} from './works.js?v=47';
 import {episodes as highrail} from './highrail.js?v=46';
 import {episode as exchange} from './exchange.js?v=46';
 
@@ -98,6 +99,8 @@ export function openEpisode(s,id,extra=null){
   if(!prior&&(regional||isAssignment(id))){
     ctx.ordersV=1;
     ctx.fieldPlan=fieldPlan(s,id,cargo);
+    const captain=captainPlan(s,id,ctx.fieldPlan);
+    if(captain)ctx.captain=captain;
     if(cargo)ctx.cargo={stock:cargo.stock,cost:cargo.cost};
   }
   // A saved crossing replays the patrol and recharge rules it started with.
@@ -130,7 +133,13 @@ export function openEpisode(s,id,extra=null){
 }
 function takeOrder(current,cmd,ctx){
   if(techniqueCommand(cmd))return applyTechnique(current,cmd);
+  if(handoff(cmd))return passWatch(current,cmd);
   const {state,module}=current;
+  if(automatic(cmd)){
+    if(cmd.startsWith('night:'))return current.id==='shift'&&current.entrusted&&
+      legal(module.view(state,current.ctx),'auto')&&!!crewNight(current,cmd);
+    return replayAid(current,cmd);
+  }
   if(!legal(module.view(state,current.ctx),cmd))return false;
   current.feedback='';
   module.act(state,cmd,ctx);
@@ -139,8 +148,24 @@ function takeOrder(current,cmd,ctx){
 export function play(s,current,cmd){
   if(!current||s.age.active!==current.id||s.age.files[current.id]?.ctx!==current.ctx)return false;
   const {id,ctx,state,module,used=[]}=current;
+  // Internal orders can only come from a recorded departure or the crew.
+  if(automatic(cmd))return false;
+  const log=s.age.files[id].orders;
+  if(id==='shift'&&cmd==='auto'&&current.entrusted){
+    if(!legal(module.view(state,ctx),cmd))return false;
+    const recorded=crewNight(current);
+    log.push(recorded);
+    return true;
+  }
   if(!takeOrder(current,cmd,ctx))return false;
-  if(!state.done){s.age.files[id].orders.push(cmd);return true}
+  if(!state.done){
+    log.push(cmd);
+    if(current.entrusted&&!techniqueCommand(cmd)){
+      const aid=followUp(current);
+      if(aid)log.push(aid);
+    }
+    return true;
+  }
   delete s.age.files[id];
   s.age.active=null;
   if(id===freeRun){
@@ -165,6 +190,10 @@ export function play(s,current,cmd){
       if(used.length)r.dispatch.used=used.slice();
       if(ctx.cargo)r.dispatch.cargo={...ctx.cargo,id:ctx.fieldPlan.load};
       r.delivery=delivery(s,id);
+    }
+    if(current.captainNotes?.length){
+      const receipt=connected(id)?r.fieldReceipt:r.dispatch;
+      receipt.captainNotes=current.captainNotes.slice();
     }
     s.age.results[id]=r;
     receive(s,id);
@@ -200,7 +229,8 @@ export function undoTrip(s,current,restart=false){
   const {id,ctx}=current;
   const file=s.age.files[id];
   if(s.age.active!==id||file?.ctx!==ctx||!file.orders.length)return null;
-  if(!connected(id)&&(restart||!techniqueCommand(file.orders.at(-1))))return null;
+  const last=file.orders.at(-1);
+  if(!connected(id)&&(restart||!(techniqueCommand(last)||handoff(last)||automatic(last))))return null;
   const before=file.orders;
   file.orders=restart?[]:before.slice(0,-1);
   const next=openEpisode(s,id);

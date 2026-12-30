@@ -1,11 +1,11 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=46';
+import {move} from './campaign.js?v=47';
 import {delivery} from './industry.js?v=46';
 import {charter,agreements} from './reedbank.js?v=38';
 import {priorities,setPriority,trade} from './settlement.js?v=38';
-import {hour,resourceLedger} from './resource-ledger.js?v=46';
-import {signed} from './resource-ledger-ui.js?v=46';
+import {hour,resourceLedger} from './resource-ledger.js?v=47';
+import {signed} from './resource-ledger-ui.js?v=47';
 import {showMenu} from './menus.js?v=43';
 import {beforeLeaving} from './optional-paths.js?v=46';
 

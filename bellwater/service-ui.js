@@ -1,16 +1,16 @@
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=46';
-import {openCall,latestRound} from './rounds.js?v=46';
-import {traditions} from './traditions.js?v=46';
-import {civicRule} from './civic-week.js?v=46';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=46';
-import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=46';
-import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=46';
-import {weeklyHelp} from './service-week.js?v=46';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=47';
+import {openCall,latestRound} from './rounds.js?v=47';
+import {traditions} from './traditions.js?v=47';
+import {civicRule} from './civic-week.js?v=47';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=47';
+import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=47';
+import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=47';
+import {weeklyHelp} from './service-week.js?v=47';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,register,person,post,jobsText,crewName} from './company.js?v=46';
+import {busy,register,person,post,jobsText,crewName} from './company.js?v=47';
 import {paintCompany} from './company-art.js';
-import {lastClass,lessonNames} from './mentoring.js?v=46';
-import {devices} from './research.js?v=46';
+import {lastClass,lessonNames} from './mentoring.js?v=47';
+import {devices} from './research.js?v=47';
 
 const links={local:'locals',neighbor:'exchanges'};
 const seen=s=>unreadStories(s,'local')+unreadStories(s,'neighbor');

@@ -3,8 +3,8 @@
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
 import {isAssignment,route,preview,chapterReady} from './industry.js?v=46';
 import {fieldKit,stats,roster} from './guild.js?v=46';
-import {episodes,titles,available} from './chapters.js?v=46';
-import {scouts,odds} from './campaign.js?v=46';
+import {episodes,titles,available} from './chapters.js?v=47';
+import {scouts,odds} from './campaign.js?v=47';
 import {resources} from './iron-seam.js?v=46';
 import {valveTurns} from './iron-kiln.js?v=40';
 import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
@@ -15,9 +15,9 @@ import {provisions} from './highrail-trial.js?v=46';
 import {supportName} from './gear-guide.js?v=46';
 import {timetableCount} from './exchange.js?v=46';
 
-import {connected,connectionEpisodes} from './connection.js?v=46';
-import {fieldBrief,fieldSummary} from './field-orders.js?v=46';
-import {regionalKit,regionalStats} from './connection-gear.js?v=46';
+import {connected,connectionEpisodes} from './connection.js?v=47';
+import {fieldBrief,fieldSummary} from './field-orders.js?v=47';
+import {regionalKit,regionalStats} from './connection-gear.js?v=47';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];

@@ -104,7 +104,7 @@ function start(s){
   s.rota=schedule(s);s.phase=s.independent?'send':'rota';
   s.notice='';
 }
-function runBell(s,auto){
+export function runBell(s,auto){
   const rota=auto?schedule(s):s.rota;
   const result=resolve(s,rota);
   const entry={event:nextBell(s),rota:rota.slice(),...result,auto};

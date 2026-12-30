@@ -142,10 +142,12 @@ export const townHelp={
   brief:[
     ['Pick a party','Change the traveling party to compare practice, search odds and who can still help at home. Check your field tool before leaving.'],
     ['Lead the trail','Choose each stop yourself. You start with two stamina. A matching civic project and lunch can each add one. Leading uses your packed lunch or pays the flour shown, even if you turn back. Finishing a marked site guarantees its reward.'],
+    ['Find a technique','Open ✦ Lead to see the moves packed for this job and the stops where they work. An assigned workshop method can help a sent crew even if the hero keeps the original.'],
     ['Send a crew','When available, Send skips the trail. On ordinary jobs the roll decides the clue. On a marked site it decides recovery and practice.']
   ],
   run:[
     ['Choose a bend','Tap a reachable stop on the map or use its button. Look ahead for cargo, a chance to rest or a clue before spending your last stamina.'],
+    ['Look for ✦','A matching signature can replace one ordinary action or the first turn against a sentry. Keep it for later or pass it up.'],
     ['Know your target','Two loads chart a route. Three earn a search tip. A cache and a sentry core point to the same clue. You can take one clue per trip.'],
     ['Pause safely','Save & close keeps your place. Return through Wisp and choose Resume to finish the trail.']
   ],

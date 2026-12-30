@@ -14,6 +14,9 @@
 #desk .fabQuay>.fabStock+small{color:#6b4727;line-height:1.5;font-weight:600;text-align:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #cbbb90}
 .fabOrders{border-top:1px solid #cbbb90;margin-top:14px;padding-top:12px}
 .fabOrders .fabTabs{margin-block:8px}
+.fabSupply{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.fabSupply>div{border:1px solid #cfb487;background:#fff8ea;border-radius:8px;padding:10px;color:#204841;font-size:14px}
+.fabLayout .eyebrow+.fabTabs{margin:8px 0}
 .fabExamples{margin-top:8px;border-block:1px solid #ccbf9f}
 .fabExamples>div{border-left:2px solid #a78854;margin:10px 0;padding-left:10px}
 .fabExamples>div>div{margin-top:7px;font-size:14px}
@@ -42,4 +45,10 @@
   .fabHead{padding-bottom:6px;margin-bottom:9px}
   .fabStock div{padding:4px}
   .fabStock b{font-size:18px}
+}
+@media(max-width:420px){
+  .fabHead .fabTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .fabHead .fabTabs button{grid-column:span 2}
+  .fabHead .fabTabs button:nth-child(n+4){grid-column:span 3}
+  .fabSupply{grid-template-columns:1fr}
 }

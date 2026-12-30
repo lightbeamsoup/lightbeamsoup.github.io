@@ -1,13 +1,13 @@
 import {celebrationNote} from './celebrations.js?v=46';
 import {showMenu} from './menus.js?v=43';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {kitBrief,majorLoads} from './field-ui.js?v=46';
-import {fieldReceipt} from './field-orders.js?v=46';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=46';
-import {councilOrders,setCouncilOrder} from './council.js?v=46';
+import {kitBrief,majorLoads} from './field-ui.js?v=47';
+import {fieldReceipt} from './field-orders.js?v=47';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=47';
+import {councilOrders,setCouncilOrder} from './council.js?v=47';
 import {bands,totals} from './playtime.js?v=32';
-import {tools} from './board.js?v=46';
-import {equipFieldTool} from './field-tools.js?v=46';
+import {tools} from './board.js?v=47';
+import {equipFieldTool} from './field-tools.js?v=47';
 import {trailTools} from './ridge-runs.js?v=40';
 
 const $=id=>document.getElementById(id);

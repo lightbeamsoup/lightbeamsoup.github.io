@@ -1,10 +1,10 @@
 import {currentAge} from './campaign-age.js?v=32';
-import {busy,founders,jobs,jobsText,people,person,recorded,register} from './company.js?v=46';
+import {busy,founders,jobs,jobsText,people,person,recorded,register} from './company.js?v=47';
 
 // The class uses the guild as it stood before the report. A first trip
 // creates a teacher for the next report. Nobody teaches a skill just learned
 // at this session or pulls a member away from an expedition in progress.
-export function mentoringPlan(s,kind,party=[],standing=false){
+export function mentoringPlan(s,kind,party=[],standing=false,priority=null){
   if(!s.company?.enlisted?.length||!jobs.includes(kind))return [];
   const capacity=currentAge(s);
   const present=register(s).filter(h=>party.includes(h)||!busy(s,h));
@@ -14,6 +14,11 @@ export function mentoringPlan(s,kind,party=[],standing=false){
   const focus=h=>Number(people[h].kind===kind);
   pupils.sort((a,b)=>skills[a].length-skills[b].length||focus(b)-focus(a));
   const rows=[];
+  if(priority){
+    const [p,m,k]=priority;
+    if(pupils.includes(p)&&party.includes(m)&&teachers.includes(m)&&skills[m].includes(k)&&!skills[p].includes(k)&&
+       (k===kind||capacity>1&&people[p].kind===k))rows.push(priority);
+  }
   function teach(h,k){
     if(skills[h].includes(k))return false;
     const mentor=teachers.find(t=>skills[t].includes(k));
@@ -25,9 +30,9 @@ export function mentoringPlan(s,kind,party=[],standing=false){
   // the extra seats can cover another known job, even on a familiar route.
   for(const h of pupils){
     if(rows.length===capacity)break;
-    teach(h,kind);
+    if(h!==rows[0]?.[0])teach(h,kind);
   }
-  let extra=Math.min(capacity-1,capacity-rows.length);
+  let extra=Math.min(capacity-1-Number(rows.some(r=>r[2]!==kind)),capacity-rows.length);
   for(const h of pupils){
     if(!extra)break;
     if(rows.some(([p])=>p===h))continue;

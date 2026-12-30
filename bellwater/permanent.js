@@ -1,18 +1,18 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {meetings,aidLine,names} from './town-votes.js?v=46';
-import {localSource} from './search-help.js?v=46';
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=46';
-import {available,titles} from './chapters.js?v=46';
+import {meetings,aidLine,names} from './town-votes.js?v=47';
+import {localSource} from './search-help.js?v=47';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=47';
+import {available,titles} from './chapters.js?v=47';
 import {projects} from './projects.js?v=34';
-import {weeklyHelp} from './service-week.js?v=46';
+import {weeklyHelp} from './service-week.js?v=47';
 import {currentAge} from './campaign-age.js?v=32';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=46';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=47';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=38';
 import {familyView} from './family.js?v=25';
 import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=46';
-import {plans as workshops,investment,priceText} from './fabrication.js?v=46';
+import {plans as workshops,investment,priceText} from './fabrication.js?v=47';
 import {supplies} from './equipment.js';
 
 export function permanent(s){

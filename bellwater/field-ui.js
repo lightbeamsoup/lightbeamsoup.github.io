@@ -1,8 +1,11 @@
+import {jobs,crossingAdvice} from './assignments.js?v=47';
+import {chapterLine} from './doctrines.js?v=47';
+import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=47';
 import {relics,issued} from './equipment.js';
 import {isAssignment} from './industry.js?v=46';
-import {fieldOptions,fieldSummary,fieldBrief,loadsFor,loadId} from './field-orders.js?v=46';
-import {worksStock} from './fabrication.js?v=46';
-import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=46';
+import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=47';
+import {worksStock} from './fabrication.js?v=47';
+import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=47';
 
 function add(root,tag,cls,text){
   const node=document.createElement(tag);
@@ -34,6 +37,10 @@ export function kitBrief(el,s,id,allowChange=false){
     add(row,'b','',a.label);
     add(row,'span','',readyLine(a));
   }
+  const captain=captainPlan(s,id,fieldPlan(s,id));
+  if(captain)add(box,'p','intro',captain.ready?captainName(captain)+
+    ' can use a taught order if you hand over gear during this outing. You keep all route and story decisions.':
+    'Seat at least two members together in Guild → Crews before departing to let a captain handle taught orders.');
   if(allowChange)add(box,'button','reconsider','Compare & change gear').onclick=allowChange;
   const k=keepsakeIndex(id);
   if(k>=0){
@@ -91,10 +98,43 @@ export function majorLoads(el,s,id,depart,replace,returnHere){
   works.onclick=openWorkshop;
 }
 
+function crossingHint(box,current){
+  const advice=crossingAdvice(current.state);
+  if(!advice)return;
+  box.hidden=false;
+  const menu=add(box,'details','fieldMenu');
+  add(menu,'summary','','When should I use my kit?');
+  add(menu,'p','',advice+' You choose when to use it. Once per bank.');
+}
+function watchControl(menu,current,all,go){
+  const c=current.ctx.captain;
+  if(!c)return;
+  if(!c.ready){
+    add(menu,'p','','Captain unavailable · Seat two members together in Guild → Crews before your next departure.');
+    return;
+  }
+  if(!canHandOff(current,all))return;
+  const choices=all.filter(o=>!o.spent&&c.keys.includes(o.id)).map(o=>o.label);
+  const content=add(menu,'div','watchControl');
+  add(content,'b','',captainName(c));
+  const timing=current.id==='cPosts'?'Only when you open Ask a captain with both posts free. ':
+    current.id==='shift'?'Checks each bell, including the crew’s independent shift. ':'Checks now and after your orders. ';
+  const practice=c.experience<3?'Waits for a clear need.':c.doctrine==='efficient'?'Acts sooner on delays.':
+    c.experience>=6?'Spots smaller risks.':'Spots smaller risks in their specialty.';
+  add(content,'span','',priorities[c.doctrine]+' '+c.experience+'/6 jobs practiced. '+practice);
+  if(c.chapter)add(content,'span','',chapterLine(c.chapter));
+  add(content,'span','',timing+'May use '+choices.join(' or ')+'. Spends the same uses as you. No purchases or route choices.');
+  const button=add(content,'button','',current.entrusted?'Take back the orders':'Let '+c.name+' handle these orders');
+  button.type='button';
+  button.dataset.watch=current.entrusted?'off':'on';
+  button.onclick=()=>go('watch:'+button.dataset.watch);
+}
+
 export function orderStrip(current,go,rewind){
   const box=document.getElementById('fieldOrders');
   box.replaceChildren();
   box.hidden=true;
+  if(current&&Object.hasOwn(jobs,current.id))return crossingHint(box,current);
   if(!current?.ctx.fieldPlan)return;
   const all=fieldOptions(current);
   if(!all.length)return;
@@ -108,6 +148,11 @@ export function orderStrip(current,go,rewind){
   if(all.every(a=>a.spent)){box.hidden=!current.feedback;return}
   const menu=add(box,'details','fieldMenu');
   const summary=add(menu,'summary','',ready.length?'Use gear · '+ready.length+' ready':'Packed gear');
+  if(canHandOff(current,all)){
+    const name=current.ctx.captain.name;
+    add(summary,'span','watchBadge',current.entrusted?name+' on watch':'Crew available');
+    watchControl(menu,current,all,go);
+  }else if(current.ctx.captain&&!current.ctx.captain.ready)watchControl(menu,current,all,go);
   if(ready.length){
     menu.classList.add('ready');
     add(summary,'small','',ready.map(a=>a.move.label).join(' · '));

@@ -1,4 +1,4 @@
-import {resourceLedger} from './resource-ledger.js?v=46';
+import {resourceLedger} from './resource-ledger.js?v=47';
 import {lunchCost} from './settlement.js?v=38';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};

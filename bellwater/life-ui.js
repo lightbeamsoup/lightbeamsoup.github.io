@@ -1,15 +1,15 @@
-import {worksStock,orders} from './fabrication.js?v=46';
+import {worksStock,orders} from './fabrication.js?v=47';
 import {festivalLabel} from './festivals.js?v=42';
-import {regionalGuide} from './activities.js?v=46';
-import {readShipping} from './council.js?v=46';
-import {latestStory} from './service-stories.js?v=46';
+import {regionalGuide} from './activities.js?v=47';
+import {readShipping} from './council.js?v=47';
+import {latestStory} from './service-stories.js?v=47';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=38';
 import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=46';
-import {ledgerHTML} from './resource-ledger-ui.js?v=46';
-import {policyPreview,agreementPreview} from './forecast.js?v=46';
+import {rateSummary} from './resource-ledger.js?v=47';
+import {ledgerHTML} from './resource-ledger-ui.js?v=47';
+import {policyPreview,agreementPreview} from './forecast.js?v=47';
 import {festivalAction} from './almanac.js?v=34';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){

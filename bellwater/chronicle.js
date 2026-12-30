@@ -1,15 +1,15 @@
-import {fieldReceipt} from './field-orders.js?v=46';
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=46';
+import {fieldReceipt} from './field-orders.js?v=47';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=47';
 import {celebrationPages} from './celebrations.js?v=46';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=46';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=47';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=46';
+import {studies,devices} from './research.js?v=47';
 import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=46';

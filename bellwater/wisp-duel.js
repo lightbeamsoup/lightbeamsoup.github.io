@@ -1,5 +1,6 @@
 // A new outing snapshots its combat age. The underlying river / railway
 // maps keep their job names. The patrol follows the crew’s departure age.
+import {trailOpportunity,useTrailChoice} from './trail-orders.js?v=47';
 const attacks={
   bite:{name:'Bite',power:1,reply:'Parry',hint:'Parry to turn its teeth aside.'},
   slam:{name:'Slam',power:2,reply:'Dodge',hint:'Dodge the hammer or take its weight.'},
@@ -102,6 +103,14 @@ function spend(s,hit){
 }
 function possible(s,result={haul:-1,core:false}){
   if(exposed(s))result.core=true;
+  if(s.turns===3&&s.kit.trailOrder){
+    const order=trailOpportunity(s);
+    if(order?.change.hit){
+      const next={...s};
+      useTrailChoice(next,order);
+      possible(next,result);
+    }
+  }
   for(const guard of [false,true]){
     if(guard&&(s.intent==='wind'||s.foe<=1))continue;
     const hit=exchange(s,guard);

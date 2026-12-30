@@ -1,6 +1,7 @@
 import {dutyView,dutyAct} from './wisp-duty.js?v=32';
-import * as duel from './wisp-duel.js?v=32';
+import * as duel from './wisp-duel.js?v=47';
 import {skies} from './weather.js';
+import {readTrailOrder,trailChoice,trailOpportunity,trailScene,useTrailChoice} from './trail-orders.js?v=47';
 import {matchesTrail,trailOffer} from './civic-trail.js?v=42';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
@@ -147,6 +148,8 @@ export function createRun(seed,kind,kit={},replay=false){
   const equipment={age,standard,tool,specialty,bonus,lunch};
   if(!replay||kit.combat!==undefined)equipment.combat=kit.combat??age;
   if([2,3].includes(kit.duty))equipment.duty=kit.duty;
+  const order=kit.trailOrder&&readTrailOrder(kind,{...equipment,trailOrder:kit.trailOrder});
+  if(order)equipment.trailOrder=order;
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
   if(kit.passage===true)equipment.passage=true;
@@ -245,6 +248,8 @@ function route(s){
       step.detail+=' · Passage for 1';
     const help=trailOffer(s,units,n.type);
     if(help)step.detail+=' · '+help.label;
+    const move=trailOpportunity(s,n);
+    if(move)step.detail+=' · ✦ '+move.label;
     return {...step,node:i};
   });
 }
@@ -328,6 +333,8 @@ export function actions(s,clueLabel=findLabel(s)){
   const help=trailOffer(s,units);
   // Keep this rare choice above the fold, with the usual first move intact.
   if(help)choices.splice(1,0,help);
+  const order=trailChoice(s,units,odds,clueLabel);
+  if(order)choices.splice(help?2:1,0,order);
   return choices;
 }
 function stopChoices(s,clueLabel){
@@ -398,7 +405,9 @@ export function act(s,id){
   }
   const n=s.nodes[s.pos],j=job(s);
   const lucky=roll(s.seed,500+s.pos)%100<chance(s,n);
-  if(id==='assist'){
+  if(id.startsWith('trail-')){
+    if(useTrailChoice(s,step,lucky))return true;
+  }else if(id==='assist'){
     s.load+=step.load;s.stamina+=step.rest;
     if(step.key)s.clue=true;
     if(step.shield)s.shield=true;
@@ -463,11 +472,17 @@ function threatText(s){
 }
 
 export function summary(s){
+  const result=scene(s);
+  const prompt=trailScene(s);
+  return prompt?{...result,body:result.body+' ✦ '+prompt}:result;
+}
+function scene(s){
   const n=s.nodes[s.pos],j=job(s);
   const quote=s.stamina+'/4 stamina · '+s.load+'/3 '+j.unit+(s.find?' · '+findLabel(s)+' ✓':s.clue?' · Key':'')+(s.shield?' · Shield':'')+(canPass(s)?' · Passage':'');
   if(s.phase==='threat'&&s.kit.combat){
     const v=duel.describe(s,units);
-    return {...v,quote:v.quote+' · '+quote};
+    const turn=s.orders.at(-1)?.startsWith('trail-')?s.line:'';
+    return {...v,body:turn?turn+' '+v.body:v.body,quote:v.quote+' · '+quote};
   }
   switch(s.phase){
     case 'duty':{
@@ -516,6 +531,18 @@ export function trailInsights(run,guide){
         if(focus<0)focus=lines.length;
         lines.push('Bend '+next.col+' · Folding catwalk crossed two lanes.');
       }
+    }else if(id.startsWith('trail-')){
+      const order=trailChoice(s,units,odds);
+      if(order?.id!==id)return [];
+      if(order.change.key)key=order.source+' key';
+      if(order.change.shield)shield=order.source+' shield';
+      let result=order.result;
+      if(order.change.copy){
+        const die=1+roll(s.seed,500+s.pos)%100,p=chance(s,n);
+        result=result.replace('Try for clue',die+' against '+p+'% · '+(die<=p?'Copied ':'Missed ')+(run.follow?'record clue':'clue'));
+      }
+      detail.push(order.source+' · '+order.label+' · '+result);
+      focus=lines.length;
     }else if(id==='assist'){
       const help=trailOffer(s,units);
       if(!help)return [];

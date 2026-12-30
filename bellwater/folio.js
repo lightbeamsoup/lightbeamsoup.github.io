@@ -1,25 +1,26 @@
-import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=46';
-import {guideText} from './region-guide.js?v=46';
-import {regions,connectionIds,tripInfo,connected} from './connection.js?v=46';
+import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=47';
+import {guideText} from './region-guide.js?v=47';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=47';
 import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=46';
-import {keepsakeIndex} from './works-keepsakes.js?v=46';
-import {fieldBrief} from './field-orders.js?v=46';
-import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=46';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=46';
+import {keepsakeIndex} from './works-keepsakes.js?v=47';
+import {trailGear} from './trail-orders.js?v=47';
+import {fieldBrief} from './field-orders.js?v=47';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=47';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=47';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=43';
-import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=46';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=47';
 import {itemArt} from './keepsakes.js?v=46';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=46';
-import {campaignStep} from './guidance.js?v=46';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=46';
+import {campaignStep} from './guidance.js?v=47';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=47';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=46';
-import {skillEffect} from './upgrades.js?v=46';
-import {jobsText,tricks} from './company.js?v=46';
-import {tools,work} from './board.js?v=46';
-import {jobs,paintCrossing} from './assignments.js?v=46';
-import {available,titles} from './chapters.js?v=46';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=46';
+import {skillEffect} from './upgrades.js?v=47';
+import {jobsText,tricks} from './company.js?v=47';
+import {tools,work} from './board.js?v=47';
+import {jobs,paintCrossing} from './assignments.js?v=47';
+import {available,titles} from './chapters.js?v=47';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=47';
 import {townName} from './towns.js?v=32';
 import {portrait} from './relics.js';
 
@@ -477,6 +478,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
   const el=open('Reclamation Guild · Equipment','Quartermaster',()=>locker(s,start,save,back,null,trip.id));
   const kit=outfit(s);
   const before=s.orin&&expeditionStats(s,trip.id);
+  const wisp=id=>'✦ Wisp · '+Object.keys(work).filter(k=>trailGear(k).includes(id)).map(k=>jobsText[k]).join(' · ');
   const compare=(b,key)=>changes(b,trip,gearComparison(s,trip.id,key,before));
   const redraw=key=>{
     const target=el.querySelector('[data-equip="'+key+'"]');
@@ -575,6 +577,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
         add(b,'small','patternUse',use);
         if(lesson)b.dataset.study=k;
       }
+      add(b.querySelector('.gearWords')||b,'small','patternUse',(s.car?'':'From Age II · ')+wisp(k));
       b.dataset.goal='recipe-'+k;
     }
     if(kit.pattern){
@@ -594,7 +597,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
     target.scrollIntoView({block:'center'});
   }
   section('Signatures','Signatures · '+book.length+' / '+Object.keys(relics).length+' found');
-  add(el,'p','intro','Each hero wears one signature. The first equips automatically. Switch here for free. Patterns work independently.');
+  add(el,'p','intro','Each hero wears one signature. The first equips automatically. Switch here for free. Patterns work independently. ✦ marks jobs where this item offers a new move on a trail you lead.');
   for(const [id,name] of Object.entries(heroNames)){
     const active=signature(s,id);
     add(el,'h3','group',name+' · '+(active?relics[active][1]:'Empty slot'));
@@ -611,6 +614,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
         }
         const technique=techniques.find(a=>a.id===k);
         if(g.equipped&&technique)copy.unshift(technique.phase+' · '+technique.label+' · '+technique.detail);
+        copy.push(wisp(k));
         const pair=add(line,'div','gearPair');
         b=toggle(pair,k,k,title,copy,g.equipped,redraw,g.equipped?'Equipped · '+name:'Stored · Equip on '+name);
         if(!g.equipped)compare(b,k);
