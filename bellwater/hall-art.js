@@ -418,12 +418,19 @@ export function paintHall(canvas,h,t=0){
 // The review is a reconstruction, never a claim about who was present at
 // the crossing. Only the original founders and surviving river records appear.
 export function paintFoundingHall(canvas,s){
+  paintRememberedHall(canvas,s,1);
+}
+
+export function paintRememberedHall(canvas,s,age,bells=[]){
   const r=s.age?.results||{};
   const seats=[{id:'mara',x:159,y:119},{id:'tess',x:222,y:119}];
   if(s.orin)seats.push({id:'orin',x:100,y:131});
   if(s.second)seats.push({id:'pip',x:283,y:131});
+  if(age>=2&&r.apprentice)seats.push({id:'fen',x:127,y:165},{id:'jo',x:256,y:165});
   paintHall(canvas,{
-    age:1,phase:'dusk',wheel:s.wheel,ending:s.ending,machine:s.machine,stamp:r.departure?.stamp,
-    supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats
+    age,phase:['','dusk','morning','night'][age],wheel:s.wheel,ending:s.ending,machine:s.machine,
+    stamp:r.departure?.stamp,supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats,
+    ...(age>=2?{car:s.car,civic:r.yard?.civic,bells}:{}),
+    ...(age>=3?{captain:r.cSignature?.captain,dedication:r.cStation?.dedication}:{}),
   });
 }

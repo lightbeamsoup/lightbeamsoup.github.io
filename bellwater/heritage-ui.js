@@ -7,7 +7,7 @@ import {landmarks,districtName} from './districts.js?v=36';
 import {shelf as sketchesByAge} from './sketchbook.js?v=38';
 import {editions,completed,unlocked} from './festivals.js';
 import {familyView} from './family.js?v=25';
-import {paintFoundingHall,paintTrophy} from './hall-art.js?v=36';
+import {paintFoundingHall,paintTrophy} from './hall-art.js?v=41';
 import {traditions,honors,hallTradition} from './traditions.js?v=38';
 import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=38';
 import {ageNames,currentAge} from './campaign-age.js?v=32';
@@ -89,7 +89,6 @@ export function heritagePages(ui){
       (pieces?tag('On the shelves · '+shelf.length)+
         small('Tap a miniature to visit its district. Each job gets one landmark bonus, even with several dedications.')+pieces+
         btn('weekly','Weekly project','See the work behind each landmark.','plain'):'')+
-      btn('retrospect','Age I catch-up','Which early decisions still show?','plain')+
       btn('hall','Visit the Guildhall','','plain'),honorsList);
   }
   function rounds(s){
@@ -183,6 +182,7 @@ export function heritagePages(ui){
       (occasions.length?fold('River festivals · '+occasions.filter(t=>completed(s,t)).length+'/'+occasions.length,
         occasions.map(t=>btn('feast-'+t.key,(completed(s,t)?'Replay · ':'Attend · ')+t.title,t.name)).join('')):'')+
       btn('sketches','Nia’s Age I sketches · '+sketches.owned.length+'/'+sketches.ids.length,'View original pages and later drawings.','plain')+
+      btn('hb-room-1','Guildhall through the ages','Browse the guild’s illustrated album.')+
       btn('chronicle','Read the chronicle','Revisit the original entries.','plain'));
   }
   function paint(s,body){

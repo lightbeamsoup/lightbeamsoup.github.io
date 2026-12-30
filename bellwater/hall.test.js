@@ -8,7 +8,8 @@ import {projects as railway,beneficiary} from './industry.js';
 import {bellStatus} from './bell-status.js';
 import {hallView} from './hall.js';
 import {hallPages} from './hall-ui.js';
-import {paintHall,paintFoundingHall} from './hall-art.js';
+import {paintHall,paintFoundingHall,paintRememberedHall} from './hall-art.js';
+import {hallAlbum,hallbookPages} from './hallbook.js';
 
 function town(age=1){
   const now=Date.UTC(2026,3,5);
@@ -39,7 +40,7 @@ test('Hall visits, including the first visit on an older slot, never advance the
       assert.equal(h.mementos.length,0);
     }
     assert.doesNotMatch(html,/undefined|\bnull\b/);
-    for(const id of ['co-person-mara','company','service','rounds','weekly','traditions','retrospect',
+    for(const id of ['co-person-mara','company','service','rounds','weekly','traditions','hallbook',
       'districts','wisp','atlas','gear','view-training','family'])assert.ok(html.includes('data-do="'+id+'"'));
     assert.equal(JSON.stringify(s),before);
   }
@@ -153,4 +154,84 @@ test('The hall puts register, dedication and in-progress work above the artwork'
   for(const target of ['company','pavilion','resume','return'])
     assert.ok(top.includes('data-do="'+target+'"'),target);
   assert.match(top,/Ring a bell · 0\/4/);
+});
+
+test('Guildhall album follows each slot and reveals no later records or collectible progress',()=>{
+  const ids=['room-1','shed','fire','room-2','train','bench','room-3','clock','chapter'];
+  for(const [age,count] of [2,3,6,9].entries()){
+    const s=town(age),before=JSON.stringify(s);
+    const pages=hallAlbum(s);
+    assert.deepEqual(pages.map(p=>p.id),ids.slice(0,count));
+    const ui=hallbookPages({esc:String,tag:String,small:String,btn:(id,label)=>id+' '+label});
+    assert.equal(ui.select(s,'hallbook'),'hallbook');
+    const html=ui.views.hallbook(s);
+    assert.ok(html.includes('data-hb="'+ids[count-1]+'"'));
+    assert.equal(html.includes('River records & open stories'),age<2);
+    if(age<2)assert.doesNotMatch(html,/Age II|chapter hall|workshop blueprint/i);
+    if(age<3)assert.doesNotMatch(html,/Age III|salted paper|photograph/i);
+    assert.doesNotMatch(html,/undefined|\bnull\b|to collect/i);
+    assert.equal(JSON.stringify(s),before);
+  }
+});
+
+test('The hall artists follow the wheel, keeper, carriage, heat and signatures in an older save',()=>{
+  const s=town(3),r=s.age.results;
+  const entries=()=>Object.fromEntries(hallAlbum(s).map(p=>[p.id,p]));
+  const first=entries();
+  assert.deepEqual([first.shed.wheel,first.fire.ending,first.train.car,first.bench.civic],['oak','keeper','people','glass']);
+  assert.match(first.fire.line,/Pipkin/);
+  assert.match(first.chapter.alt,/Vela wears.*Jo carries/);
+  Object.assign(s,{wheel:'patch',ending:'lamp',car:'freight'});
+  r.yard.civic='baths';
+  r.cDesk={firstCaptain:'Nell',relief:'Ren',host:'reedbank'};
+  r.cSignature={captain:'Ren',deputy:'Nell'};
+  const later=entries();
+  assert.deepEqual([later.shed.wheel,later.fire.ending,later.train.car,later.bench.civic],['patch','lamp','freight','baths']);
+  for(const id of ['shed','fire','train','bench'])assert.notEqual(later[id].line,first[id].line);
+  assert.match(later.chapter.alt,/Ren wears.*Nell carries/);
+  assert.match(later.chapter.details[0],/traded places/);
+  delete r.yard;
+  delete r.cSignature;
+  assert.ok(!entries().bench&&!entries().chapter);
+  for(const deputy of [undefined,'Nell','Mara','unknown','constructor']){
+    r.cSignature={captain:'Nell',deputy};
+    assert.ok(!entries().chapter);
+  }
+});
+
+test('Reconstructed rooms keep the chapter out of the teaching hall and current rosters out of every age',()=>{
+  const s=town(3);
+  const draw=()=>[1,2,3].map(age=>scene(s,(c,t)=>paintRememberedHall(c,t,age)));
+  const first=draw();
+  assert.equal(new Set(first).size,3);
+  s.company=readCompany({enlisted:['rue','noll','jo'],pins:['jo']});
+  s.board.service.banner='compass';
+  s.board.away={hero:'crewRiver',kind:'ore'};
+  assert.ok(draw().every((art,i)=>art===first[i]));
+  s.age.results.cStation.dedication='freight';
+  assert.deepEqual(draw().map((art,i)=>art!==first[i]),[false,false,true]);
+  s.age.results.yard.civic='baths';
+  assert.deepEqual(draw().map((art,i)=>art!==first[i]),[false,true,true]);
+});
+
+test('Reading and enlarging an older page preserves Back and leaves report invitations alone',()=>{
+  const s=town(3);
+  s.board.service.recap=true;
+  const before=JSON.stringify(s);
+  const ui=hallbookPages({esc:String,tag:String,small:String,btn:(id,label)=>id+' '+label});
+  const show=id=>{
+    assert.equal(ui.select(s,id),'hallbook');
+    return ui.views.hallbook(s);
+  };
+  assert.match(show('hb-room-1'),/retrospect River records/);
+  const art=show('hb-fire'),restore=ui.snapshot();
+  assert.match(art,/data-hb="fire"/);
+  assert.match(show('hb-zoom'),/Back to album/);
+  assert.equal(ui.key(),'hallbook-picture');
+  assert.equal(show('hb-return'),art);
+  show('hb-train');
+  restore();
+  assert.equal(ui.key(),'hallbook');
+  assert.equal(ui.views.hallbook(s),art);
+  assert.equal(JSON.stringify(s),before);
 });

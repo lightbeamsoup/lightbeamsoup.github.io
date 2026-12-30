@@ -12,7 +12,7 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 ## Playable now · Three ages on one save
 
-**Returning after Age I** · Open **Report → Catch up · Age I** or **Guild → Remember Age I**. Compare the ferry shed to the present Guildhall, find unfinished river stories, and follow your first decisions around the district map. The trophy wall shows which traditions your town has earned. Visit opens the map, with the Quay and its original stops still within reach.
+**Returning after Age I** · The Report offers **Catch up · Age I** once. Revisit it under **Journal → Guildhall through the ages → Age I → River records & open stories**. Compare the ferry shed to the present Guildhall, find unfinished river stories, and follow your first decisions around the district map. The trophy wall shows which traditions your town has earned. Visit opens the map, with the Quay and its original stops still within reach.
 
 **How to enter** · Ring the traveling bell to finish Industry. The next story action in Report, Chapters and at the quay asks for the first exchange if it is still unsigned. Sign any valid agreement. The postbag opens even after four local services. A town with an agreement can go straight to **The unaddressed letter**. The first four dedications keep their existing benefits.
 
@@ -157,7 +157,7 @@ Each town remembers up to 16 short scene IDs per place. A repaired mill, a famil
 
 **Consequences** · Show permanence when making a choice, including the wheel, first drive, landing, keeper, first train, Industry forks, mentors, crafts, dedications and agreements. Distinguish a draft, a single search and a changeable policy. Practice keeps the town’s first outcome. A recovered station sign can now go back up at Reedbank on a newly started train trip. Existing trips keep the inputs with which they began.
 
-**Journal** · Overview holds the campaign log, links to Nia’s almanac, guild report, upgrades, play statistics and the illustrated town chronicle. Stores breaks down the coming shift. Waterfront opens a checklist of places and the festival book. The almanac holds sketches and pennants. The chronicle holds first accomplishments and their dates.
+**Journal** · Overview holds the campaign log, links to Nia’s almanac, guild report, upgrades, play statistics, the illustrated town chronicle and Guildhall through the ages. Stores breaks down the coming shift. Waterfront opens a checklist of places and the festival book. The almanac holds sketches and pennants. The chronicle holds first accomplishments and their dates.
 
 **Memories and life on the quay** · The report and journal open the illustrated chronicle. Filter by People, Town or Valley and turn through five entries at a time. Celebrations gathers earned scenes once the first one is unlocked. A new first in town gets a brief illustrated announcement that leaves controls usable. The permanent record derives the page from the town, storing only a key, home date and age. The Belfry and generator record a win on its home day even when the player comes back tomorrow. Crew absences, family choices, the apprenticeship, work shifts, light and weather change small waterfront scenes. There are no new attendance rewards. Nia’s sketches remain optional.
 
@@ -296,9 +296,21 @@ Lead for free retries, an optional margin note and a short puzzle. Send an avail
 
 **Trophy wall** · Blue lanterns, The open atlas, The shared forge and The long table each recognize two distinct marks. Early decisions, dedicated sites and different skills used on that tradition’s rounds qualify. The wall shows the evidence. For example, teaching Fen and fitting the saw or winch can already earn the forge. Flying one banner is optional. Preview its alternate job for the current invitation before changing colors. The original job stays available. The banner waits for all traveling parties to return before it can change. It has no passive production or combat multiplier. Later ages can add another reason to fly an existing banner without a second slot.
 
-### Remember Age I
+### Guildhall through the ages
 
-**Implemented for every slot** · The first report after the train offers **Catch up · Age I** until opened. Reopen from **Guild → Remember Age I** or the Chronicle at any age. The ferry shed is a reconstruction from saved facts, including the wheel, Belfry ending, drive, early founders and any surviving timetable stamp. The short version shows what survived and where to look today. Expand the other pages for details such as the number of extra landing orders, the Reedbank outcome and the signal lines. Finished shipments remain finished. An old town without a detailed receipt leaves that detail out.
+**Implemented in Ages I–III** · Open **Journal → Guildhall through the ages** beside the town chronicle. The same album is in the Guildhall under **People & memories** and at the foot of the Chronicle. It opens on the last available page in campaign order. Pick an age to see the room, browse its pictures by title or turn from one age to the next. Tap a picture to enlarge it. Back returns to the same page.
+
+| Age | Hall record | Pictures |
+| --- | --- | --- |
+| I · Rediscovery | Mara remembers the ferry shed and table | Nia’s ink drawing follows the wheel repair. Her firelight study shows the outcome at the Belfry. |
+| II · Industry | Fen remembers the teaching hall and its apprentices | Nia paints the first carriage from a hall window. Tess sketches a plan for her bench after the town chooses how to use the steam. |
+| III · Connection | Orin remembers the chapter hall and its visitors | Tess photographs the dispatch clock. When the chapter signs, Nia makes a print of its captain and deputy with the founders. The seal and key follow the actual handover. |
+
+**Existing towns** · The album reconstructs each room from the decisions saved for its period, without importing today’s crew, weather or service activity. Its personal accounts are short pieces of fiction. Completed decisions supply the pictures retroactively. Leave unearned pages out of the index and omit the portrait when a signature lacks either name. Opening the album changes no save data, rewards, story credit or sketchbook totals. The six works are separate from Nia’s 22 collectible pages. The early photographs mark a change in how people record their lives and carry no research cost.
+
+**Future direction** · Keep one room and a few personal records per age. Try a wider photograph showing the surrounding district in Age IV and a color photograph of a new class around the same table in Age V. Revisit the medium when those technologies are settled.
+
+**River records & open stories** · The first report after the train offers **Catch up · Age I** until opened. A reviewed town keeps its existing dismissal. Reopen the checklist at the foot of any Age I album page. Browsing the early pages before the first train leaves the invitation intact. The ferry shed is a reconstruction from saved facts, including the wheel, Belfry ending, drive, early founders and any surviving timetable stamp. The short version shows what survived and where to look today. Expand the other pages for details such as the number of extra landing orders, the Reedbank outcome and the signal lines. Finished shipments remain finished. An old town without a detailed receipt leaves that detail out.
 
 The review shows the current banner honors and river dedications. It identifies four Age I guild stories and two investigations, family conversations, unlocked festivals and eleven original sketch pages. These belong to Age I even if earned later. Pick an available missing story or lead to pin it as the next eligible service duty, replacing the single existing pin if necessary. A busy crew, missing skill or another active investigation can delay a lead. A story can be read and a festival revisited from here. The recap itself changes only the report invitation flag. It never backdates attendance, fabricates a crew assignment, consumes weekly credit or makes a family choice.
 
