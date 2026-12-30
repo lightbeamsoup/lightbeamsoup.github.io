@@ -1,4 +1,5 @@
-import {hallView,stations} from './hall.js?v=36';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=37';
+import {hallView,stations} from './hall.js?v=37';
 import {paintHall} from './hall-art.js?v=36';
 import {bellStatus} from './bell-status.js?v=36';
 import {applicants,person} from './company.js?v=33';
@@ -49,7 +50,10 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       '<button class="hallAll" data-do="co-list">All members · '+(h.home.length+h.away.length)+
       (offers?' · '+offers+(offers===1?' applicant':' applicants'):'')+' →</button></div>'+
       '<div class="hallLists"><section>'+tag('Orders & visitors')+
-      (h.lead?link('discoveries',h.lead.title,'Guild discovery · '+h.lead.notice,h.lead.quiet?'':'glow'):'')+
+      link('discoveries','Guild discoveries',[
+        discoverySummary(s),h.lead?(h.lead.quiet?'Saved · ':'Open · ')+h.lead.title:
+          potentialFinds(s).length?'Optional investigations from members at home.':'Revisit the endings you kept in the Atlas.'
+      ],h.lead&&!h.lead.quiet?'glow':'')+
       (s.age.results.cPostbag?link('region','Regional routes','Continue the campaign or follow a side route.'):
         s.age.results.exchange?link('chapters','Connection chapters','The unaddressed letter opens the regional routes.'):
         s.car?link('chapters','Industry assignments','Railway projects and dedications.'):'')+

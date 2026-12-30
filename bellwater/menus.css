@@ -30,6 +30,10 @@ dialog form.menuBar button:last-child,#closeDesk {
   width:44px;min-height:46px;flex:none;font:30px/1 system-ui;margin-left:auto;
 }
 dialog :is(.menuBar,.deskBar) button {border-radius:7px}
+@media(min-width:700px){
+  dialog form.menuBar button.closeToHall,#closeDesk.closeToHall {width:auto;min-width:72px;gap:5px;padding:0 8px}
+  dialog .closeToHall::before {content:"To hall";font:600 14px/1.2 system-ui;color:#ffedbd}
+}
 dialog :is(.menuBar,.deskBar) button:focus-visible {outline:2px solid #ffcd7d;outline-offset:-3px}
 @media (hover:hover) {
   dialog :is(.menuBar,.deskBar) button:hover {background-color:#fff1c816}

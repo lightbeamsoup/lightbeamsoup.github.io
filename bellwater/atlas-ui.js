@@ -1,15 +1,15 @@
-import {openDiscovery,completedFinds} from './service-discoveries.js?v=34';
+import {openDiscovery,discoverySummary} from './service-discoveries.js?v=37';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
 import {localSource as covered} from './search-help.js?v=34';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=34';
 import {work,tools} from './field-sites.js?v=34';
-import {equipFieldTool} from './field-tools.js?v=35';
+import {equipFieldTool} from './field-tools.js?v=37';
 import {canWork,jobsText as names} from './company.js?v=33';
 import {devices,studies} from './research.js?v=34';
 import {fieldTraining} from './field-training.js?v=33';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=35';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=37';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 function bonus(s,k){
@@ -103,7 +103,7 @@ export function atlasPages({btn,cols,heading,tag,para,small,done,esc,light,scout
       small('Tap a place · Gold leads · Blue returns · Green routes')+
       para(land.trace)+tag(found.length+' / '+(s.car?12:6)+' investigations')+
       (s.age.results.cPostbag?btn('region','Age III · Regional routes','Explore the four routes beyond the valley.','glow'):'')+
-      btn('discoveries','Guild discoveries · '+completedFinds(s).length+'/6',d?d.title+' · '+d.notice:'Extra trails marked by members at home.',d?'glow':'')+
+      btn('discoveries','Guild discoveries',[discoverySummary(s),d?d.title+' · '+d.notice:'Extra trails marked by members at home.'],d&&!d.quiet?'glow':'')+
       btn('sketches','Nia’s sketchbook','Earlier visits stay open. Draw as many available pages as you like.','plain')+
       small(searchHelp)+
       btn('research','Research & equipment','','plain'),

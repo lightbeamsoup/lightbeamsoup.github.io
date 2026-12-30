@@ -1,9 +1,10 @@
 import {person,jobsText} from './company.js?v=33';
-import {servicePlan,serviceTitle} from './service.js?v=35';
+import {servicePlan,serviceTitle} from './service.js?v=37';
 import {stories} from './service-stories.js?v=34';
-import {discoveries,openDiscovery} from './service-discoveries.js?v=34';
+import {discoveryPin} from './service-ui.js?v=37';
+import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=37';
 import {landmarks,districtName} from './districts.js?v=36';
-import {shelf as sketchesByAge} from './sketchbook.js';
+import {shelf as sketchesByAge} from './sketchbook.js?v=37';
 import {editions,completed,unlocked} from './festivals.js';
 import {familyView} from './family.js?v=25';
 import {paintFoundingHall,paintTrophy} from './hall-art.js?v=36';
@@ -133,26 +134,34 @@ export function heritagePages(ui){
     const family=familyView(s).scenes.filter(t=>['bank','crossing','bench'].includes(t.id));
     const occasions=editions.filter(t=>t.era===1&&unlocked(s,t));
     const sketches=sketchesByAge(s)[0];
-    const catalog=[...stories,...discoveries].filter(t=>t.age===1);
+    const catalog=stories.filter(t=>t.age===1);
     let count=0;
     const work=catalog.map(t=>{
-      const type=t.type||'discovery',key=type+'-'+t.id;
-      const row=t.type?v.stories.book[t.id]:v.finds.find(f=>f.id===t.id);
+      const key=t.type+'-'+t.id,row=v.stories.book[t.id];
       if(row){
-        const to=type==='local'?'locals':type==='neighbor'?'exchanges':'discoveries';
-        const complete=t.type||row.choice!==undefined;
-        if(complete)count++;
-        const detail=t.type?person(row[0])+' · '+t.turns[row[2]].line:
-          person(row.member)+' · '+(complete?t.endings[row.choice][0]:row.id===lead?.id?'Investigate in the Atlas.':'Waiting');
-        return btn(to,(complete?'✓ ':'Investigate · ')+t.title,detail);
+        count++;
+        return btn(t.type==='local'?'locals':'exchanges','✓ '+t.title,person(row[0])+' · '+t.turns[row[2]].line);
       }
       const offer=options.find(a=>a.key===key),pinned=key===v.pin;
-      const need=!s.company.enlisted.length?'Welcome a recruit first.':!t.type&&lead?'Resolve “'+lead.title+'” in the Atlas first.':
-        t.neighbor&&!s.landing?'Open the landing first.':t.open&&!t.open(s)?'Visit the Belfry first.':'A free member needs '+t.kinds.map(k=>jobsText[k]).join(' or ')+'.';
+      const need=!s.company.enlisted.length?'Welcome a recruit first.':t.type==='neighbor'&&!s.landing?'Open the landing first.':
+        t.open&&!t.open(s)?'Visit the Belfry first.':'A free member needs '+t.kinds.map(k=>jobsText[k]).join(' or ')+'.';
       return btn('history-pin-'+key,(pinned?'Unpin · ':offer?'Pin · ':'Open later · ')+t.title,
         pinned?'First in line when the right person is home.':offer?person(offer.member)+' · '+jobsText[offer.kind]+(v.pin?' · Replaces '+serviceTitle(v.pin):' · Next eligible return'):need,
         pinned?'glow':'',!pinned&&!offer);
     }).join('');
+    const {done,total,open}=discoveryProgress(s,1);
+    const trails=discoveries.filter(t=>t.age===1).map(t=>{
+      const row=v.finds.find(f=>f.id===t.id);
+      if(row?.choice!==undefined)return btn('discoveries','✓ '+t.title,person(row.member)+' · '+t.endings[row.choice][0]);
+      if(row)return btn('discoveries',(row.step===undefined?'Investigate · ':'Resume · ')+t.title,
+        'Choose and keep an ending to finish this discovery.','glow');
+      if(lead)return small('Still to find · '+t.title);
+      return discoveryPin(s,t,options,btn,'history-pin-');
+    }).join('');
+    const advice=done===total?'You kept an ending for each discovery. Revisit both in your Atlas.':lead?
+      'Keep an ending for “'+lead.title+'” before another lead can appear.':
+      'Pin a search, then finish a Wisp trail with a matching skill at home. Guild service marks the trail for you to investigate.';
+    const next=!open&&done<total?btn('discoveries',lead?'Continue · '+lead.title:'Open guild discoveries',lead?ageNames[lead.age]+' · One open lead at a time.':'See every age and plan a trail.','plain'):'';
     const line=p=>'<div class="bwLine"><b>'+esc(p.title)+'</b>'+small(p.line)+'</div>';
     const short=pages.filter((_,i)=>i<3||i===pages.length-1);
     const other=pages.filter(p=>!short.includes(p));
@@ -166,8 +175,9 @@ export function heritagePages(ui){
       btn('traditions','Banners earned · '+earned.length+'/4',earned.map(t=>t.name).join(' · ')||'Past decisions count toward your first tradition.')+
       btn('districts','Explore the town map',buildings.length?buildings:'A dedication will leave a landmark here.')+
       tag('Still available in later ages')+
-      small('These are Age I stories, whenever you find them. A pin puts one first on a real return. No missed weeks to make up.')+
-      fold('Guild stories & discoveries · '+count+'/6',work+btn('service','Review guild service','','plain'))+
+      fold('Guild discoveries · '+done+'/'+total+(open?' · 1 open':''),small(advice)+trails+next,done<total)+
+      fold('Guild stories · '+count+'/'+catalog.length,small('Pin one story to put it first when work returns. Stories and discoveries share one service pin.')+
+        work+btn('service','Review guild service','','plain'))+
       (family.length?fold('Family memories · '+family.filter(t=>t.selected).length+'/'+family.length,
         family.map(t=>btn('scene-'+t.id,(t.selected?'✓ ':'Listen · ')+t.title,t.selected?t.headline:'Still open. Choose when you visit.')).join('')):'')+
       (occasions.length?fold('River festivals · '+occasions.filter(t=>completed(s,t)).length+'/'+occasions.length,

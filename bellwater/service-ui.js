@@ -1,9 +1,9 @@
 import {openCall,latestRound} from './rounds.js?v=35';
 import {traditions} from './traditions.js?v=35';
 import {civicRule} from './civic-week.js?v=35';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=35';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=37';
 import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=34';
-import {completedFinds,openDiscovery,paintDiscoveries,discoveryHTML} from './service-discoveries.js?v=34';
+import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=37';
 import {weeklyHelp} from './service-week.js?v=35';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
 import {busy,register,person,post,jobsText} from './company.js?v=33';
@@ -58,6 +58,33 @@ export function relayRule(s){
        need)+
     'Standing orders and donations give only their own credit.';
 }
+// Share the actual service plan with the Age I review. A pin chooses the duty,
+// never the worker. If an outing takes this member, a qualified substitute can help.
+export function discoveryPin(s,d,options,btn,prefix){
+  const v=s.board.service,key='discovery-'+d.id;
+  const offer=options.find(t=>t.key===key),pinned=key===v.pin;
+  const skills=d.kinds.map(k=>jobsText[k]).join(' or ');
+  const blockers=!s.company.enlisted.length?'Recruit a guild member first.':
+    !offer?'At home, someone needs '+skills+'.':'';
+  const match=offer?person(offer.member)+' · '+jobsText[offer.kind]:'';
+  const action=pinned?'Unpin':offer?'Pin':'Waiting';
+  const reason=blockers||match+(pinned?' · First on the next eligible return.':
+    v.pin?' · Replaces '+serviceTitle(v.pin):' · Pin to search first.');
+  return btn(prefix+key,action+' · '+d.title,reason,pinned?'glow':'',!pinned&&!offer);
+}
+function searchPanel(s,{btn,small,tag}){
+  const leads=potentialFinds(s);
+  if(!leads.length)return '';
+  const {options}=servicePlan(s);
+  const byAge=ageNames.slice(1,currentAge(s)+1).map((name,i)=>{
+    const group=leads.filter(d=>d.age===i+1);
+    return group.length?tag(name+' · Still to find')+group.map(d=>discoveryPin(s,d,options,btn,'lead-pin-')).join(''):'';
+  }).join('');
+  const go=!s.company.enlisted.length?btn('co-list','Members & recruitment','Welcome a recruit to start guild service.'):
+    btn('wisp','Take a Wisp trail','Leave a matching member at home. Any job can bring back a lead.');
+  return tag('Find a trail')+small('A pin puts this search first on the next return. Finish a Wisp trail, settle an Atlas site or complete new campaign work while a qualified member stays home.')+
+    byAge+go;
+}
 export function servicePages(ui){
   const {btn,small,heading,cols,tag,para,done,esc}=ui;
   function home(s){
@@ -88,8 +115,9 @@ export function servicePages(ui){
       '<details><summary>Who is doing what? · '+all.length+'</summary>'+occupations+'</details>'+
       btn('co-list','Members & recruitment',mentor.length?'Last class · '+lessonNames(mentor):'Lessons, skills and applicants.'),
       tag('From the guildhall')+
-      btn('discoveries',d?d.title:'Guild discoveries · '+completedFinds(s).length+'/6',
-        d?(d.quiet?'Saved in Atlas · ':'')+d.notice:'Find optional expeditions through service.',d?'glow':'')+
+      btn('discoveries','Guild discoveries · '+completedFinds(s).length+'/'+discoveries.length,
+        [discoverySummary(s),d?(d.quiet?'Saved in Atlas · ':'Investigate · ')+d.title:
+          potentialFinds(s).length?'Pin a search for an optional expedition.':'Read the endings you kept.'],d&&!d.quiet?'glow':'')+
       btn('rounds',call?'Optional call · '+call.title:'Guild rounds',call?.ask||lastRound?.line||'What the guild does between projects.')+
       storyButton('local')+storyButton('neighbor')+
       (seen(s)||completedFinds(s).length||featuredStory(s,'local')||featuredStory(s,'neighbor')?
@@ -132,7 +160,7 @@ export function servicePages(ui){
     return heading('Visit · The guild at home','Life on the quay')+cols((pages[0]||'')+(pages[2]||''),(pages[1]||'')+btn('service','Guild service','','plain'));
   }
   const views={service:home,servicePolicy:choices,locals:s=>storyHTML(s,'local'),exchanges:s=>storyHTML(s,'neighbor'),
-    serviceQuay:quay,discoveries:s=>discoveryHTML(s,ui)};
+    serviceQuay:quay,discoveries:s=>discoveryHTML(s,ui,searchPanel(s,ui))};
   function paint(s,body){
     body.querySelectorAll('[data-company]').forEach(paintCompany);
     paintDiscoveries(s,body);paintStories(s,body);

@@ -1,6 +1,6 @@
 import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=35';
 import {matchesCall} from './rounds.js?v=35';
-import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=35';
+import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=37';
 import {localSource} from './search-help.js?v=34';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';

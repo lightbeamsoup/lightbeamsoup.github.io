@@ -1,4 +1,4 @@
-import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=35';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=37';
 import {boroughTool} from './borough.js?v=34';
 import {jobs,jobsText} from './company.js?v=33';
 import {standards,outfit} from './equipment.js';

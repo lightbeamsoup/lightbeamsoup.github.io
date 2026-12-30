@@ -31,6 +31,9 @@ test('Hall visits, including the first visit on an older slot, never advance the
     const page=hallPages({esc:String,btn:(id,name,detail)=>'<button data-do="'+id+'">'+name+' '+detail+'</button>',tag:String,small:String});
     const html=page.views.hall(s);
     assert.equal(h.age,age||1);
+    assert.match(html,/data-do="discoveries">Guild discoveries Age I 0\/2/);
+    assert.equal(html.includes('Age II 0/2'),age>=2);
+    assert.equal(html.includes('Age III 0/2'),age>=3);
     if(!age){
       assert.deepEqual(h.home,['mara','tess']);
       assert.equal(h.mementos.length,0);

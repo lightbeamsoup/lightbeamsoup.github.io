@@ -3,10 +3,10 @@ import {localSource} from './search-help.js?v=34';
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
 import {boroughBonus,boroughTool,census} from './borough.js?v=34';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=35';
-import {episodes,available as chapterAvailable} from './chapters.js?v=36';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=37';
+import {episodes,available as chapterAvailable} from './chapters.js?v=37';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=30';
-import {elapse} from './campaign.js?v=35';
+import {elapse} from './campaign.js?v=37';
 import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=33';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=32';
 import {standards,outfit,relics} from './equipment.js';
@@ -16,7 +16,7 @@ import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
 import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=34';
 import {lunchCost,mealPrice,room} from './settlement.js?v=33';
-import {permanent} from './permanent.js?v=36';
+import {permanent} from './permanent.js?v=37';
 
 export {standardEffect} from './gear-guide.js?v=32';
 export const skillEffect={
