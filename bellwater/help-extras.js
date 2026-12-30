@@ -3,7 +3,7 @@
 const pages={
   overview:[
     ['Find your next step','Use Chapters to continue a story. In Records, tap Replay archive to reread first reports or play past outings. Expand the age notes below to review the decisions you kept.'],
-    ['Check your kit','Field equipment lists the tools and training you have fitted. Open Gear in town to compare alternatives for your next trip.'],
+    ['Check your kit','Field equipment lists the tools and training you have fitted. Choose Guild → Gear or Town → By task → Gear to compare equipment for your next trip.'],
     ['Follow a lead','Open Stores for hourly income and costs. Waterfront lists places to read, sketch or visit for weekly credit.']
   ],
   stores:[

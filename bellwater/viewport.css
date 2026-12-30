@@ -50,9 +50,8 @@ main {
 footer {margin:5px 4px}
 #tip {font-size:12px}
 #tip:after {content:none}
-@media (min-width:320px) {#gear {display:inline-flex}}
 @media (min-width:320px) and (max-width:339px) {
-  header:has(#gear) .where #guild {padding-right:4px}
+  header .where #guild {padding-right:4px}
   #guild.ready:after {right:-1px;top:5px}
 }
 @media (min-width:760px) {

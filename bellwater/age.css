@@ -175,8 +175,6 @@
   #pages .standardRack,#pages .packList {grid-template-columns:1fr}
   #pages .standardRack .gearChoice {flex-direction:row;align-items:center}
   #pages .training .gearChoice {flex-direction:column;align-items:start}
-  header:has(#gear) .where {gap:6px}
-  #gear {display:none}
 }
 @media(orientation:landscape) and (max-height:450px) {
   #folio {padding:14px 18px;max-height:95svh;width:min(680px,96%)}
