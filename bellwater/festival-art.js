@@ -1,7 +1,7 @@
 // Postcards from the six celebrations. Keep the skyline tied to the edition
 // being played, so an old invitation still looks like the town of its day.
 import {brushes,ink,wood,timber,gold,mint,ivory,sea} from './craft-art.js';
-import {bell,light} from './chronicle-art.js?v=27';
+import {bell,light} from './chronicle-art.js?v=39';
 import {keeper,skiff} from './sprites.js';
 import {coach} from './highrail-scenes.js';
 

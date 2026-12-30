@@ -1,6 +1,6 @@
 import {readFestivals} from './festivals.js?v=34';
 import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=32';
-import {readChronicle,recordChronicle} from './chronicle.js?v=38';
+import {readChronicle,recordChronicle} from './chronicle.js?v=39';
 import {readBorough,onMilestone} from './borough.js?v=38';
 import {readCompany} from './company.js?v=38';
 import {readAtlas} from './atlas.js?v=28';

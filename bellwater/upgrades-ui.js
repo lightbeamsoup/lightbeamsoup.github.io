@@ -1,6 +1,6 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
 import {pinnedGoals} from './goal-pins.js?v=38';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=38';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=39';
 import {jobs,jobsText,person,register,crewName} from './company.js?v=38';
 import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=38';
 import {trainingMode,departureNote} from './training-ui.js?v=38';
@@ -8,7 +8,7 @@ import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=38';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=32';
 import {studies} from './research.js?v=38';
-import {scouts,odds} from './campaign.js?v=38';
+import {scouts,odds} from './campaign.js?v=39';
 import {priorities,room} from './settlement.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=38';
 import {skies} from './weather.js';

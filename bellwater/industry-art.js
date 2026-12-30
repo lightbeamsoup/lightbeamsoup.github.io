@@ -1,7 +1,7 @@
 // Small, still paintings of the first reports. Paint from the original
 // commission record so a practice run can never change an old illustration.
 import {brushes,ink,timber,shadow,wood,ivory,gold,sea,mint} from './craft-art.js';
-import {bell,engine,house as cottage,light} from './chronicle-art.js?v=27';
+import {bell,engine,house as cottage,light} from './chronicle-art.js?v=39';
 import {cabin,pine,person,track,coach,snow,teal,scarlet} from './highrail-scenes.js';
 import {skiff} from './sprites.js';
 
@@ -234,6 +234,64 @@ function ironBell(b,r){
   for(const x of [77,112])chain(b,x,-3,4);
   board(68,11,56,6);place(b,96,43,2,()=>bell(b,0,0));
   box(80,43,34,2,accent(r));glint(b,76,27);sparks(b,24,11,145,58);
+}
+// Five households light the old ferry lane. The children have just turned
+// back towards the crowd at the railway.
+function yardParty(b){
+  const {box,disc,line,glow,wash}=b;
+  sky(b,true,116,10,'#201e50','#eb7966');
+  distant(b,44,'#52416b');
+  ripples(b,43,116);
+  for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+      const x=96+side*(35+24*j),y=47+7*j;
+      place(b,x,y,.9+.5*j,()=>house(b,0,0));
+      glow(x,y-8,14,'#ffaf6055');
+    }
+  }
+  wash(0,54,192,36,'#533955','#1d213c');
+  for(let i=0;i<41;i++){
+    const w=12+round(i*1.8);
+    box(96-w,49+i,w*2,1,i%5===4?'#634355':'#955b5c');
+    for(let j=0;j<5;j++)box(96-w+(j*27+i*19)%(2*w),49+i,3+i%5,1,i%2?'#f9aa7075':'#44295256');
+    for(const side of [-1,1])box(96+side*w,49+i,3,1,brass);
+  }
+  for(const x of [30,162])post(b,x,2,66);
+  for(let x=30;x<=162;x++)box(x,5+round(12*sin(Math.PI*(x-30)/132)),1,2,ink);
+  for(const x of [44,70,96,122,148]){
+    const y=5+round(12*sin(Math.PI*(x-30)/132));
+    line(x,y,x,y+6,ink);
+    glow(x,y+11,21,'#ffad4985');
+    place(b,x,y+11,.58,()=>light(b,0,0));
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<5;i++){
+      const x=96+side*(28+i*15),y=57+i*7,size=.65+i*.2;
+      const sleeve=[teal,berry,brass,spruce,scarlet][(i+side+1)%5];
+      worker(b,x,y,size,sleeve,i%2?timber:wood,i%3?'#cd8159':'#fcbb84');
+      const a=x-side*round(10*size),h=y-round(17*size);
+      line(x-side*4,y-round(10*size),a,h,ink,5);
+      line(x-side*4,y-round(10*size),a,h,sleeve,3);
+      disc(a,h-1,2,ivory);
+    }
+  }
+  sparks(b,14,27,163,51);
+  for(const [x,y,d,color,scarf] of [[109,76,1,teal,mint],[83,83,-1,berry,gold]]){
+    disc(x,y,14,'#4326399c',3);
+    place(b,x,y,1.25,()=>{
+      for(let i=0;i<18;i++)box(d*(i+3),-12-round(i*.32+2*sin(i*.4)),2,3,scarf);
+      // Lift one boot and swing the opposite arm ahead.
+      line(0,-7,d*7,-4,ink,4);
+      line(d*7,-4,d*8,-6,ink,3);
+      worker(b,0,-3,1,color,timber);
+      box(-d*3-1,-4,4,5,ink);
+      box(-5,-17,11,3,scarf);
+      box(-4,-24,9,2,scarf);
+      line(-d*4,-12,-d*8,-15,ink,4);
+      disc(-d*8,-15,2,'#ffbd7b');
+    });
+  }
+  for(const [x,y] of [[57,32],[130,43],[94,71],[46,76]])glint(b,x,y);
 }
 function yard(b,r){
   const {box,line,glow,disc,board,wash}=b;
@@ -487,7 +545,7 @@ function exchange(b,r){
   if(joint)glint(b,115,20);
   for(let i=0;i<Math.min(4,r?.local?.length||0);i++)disc(85+i*7,86,2,mint);
 }
-const pictures={firstBell,seam,kiln,gear,ironBell,yard,apprentice,shift,crewBell,pass,convoy,trial,lineBell,exchange};
+const pictures={firstBell,seam,kiln,gear,ironBell,yard,yardParty,apprentice,shift,crewBell,pass,convoy,trial,lineBell,exchange};
 export function paintIndustry(canvas,id,s){
   if(!Object.hasOwn(pictures,id))return;
   const c=canvas.getContext('2d');

@@ -2,12 +2,12 @@ import {heatChange} from './search-help.js?v=38';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
 import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
-import {scouts,odds} from './campaign.js?v=38';
+import {scouts,odds} from './campaign.js?v=39';
 import {fieldKit,stats} from './guild.js?v=38';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
-import {count as requests} from './works-yard.js';
+import {count as requests,partyLane} from './works-yard.js?v=39';
 import {showMenu} from './menus.js?v=38';
 import {beforeLeaving} from './optional-paths.js?v=38';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
@@ -85,7 +85,8 @@ export function optionalRecord(id,r){
     case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays are for practice.';
     case 'seam':return 'Journals '+(r.pages||0)+'/3 · '+(r.pages===3?'Ivo’s story heard':'optional story')+' · '+(r.oil>=2?'+1 kiln patch':'No bonus patch');
     case 'gear':return r.spares?'Spare pinions · +2 hoist pulls on this trip.':'Skipped the optional pinions.';
-    case 'yard':return 'Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped');
+    case 'yard':return 'First plan · Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped')+
+      (partyLane(r)?' · Five lanterns · Chronicle → Town':' · Meet all five requests on a replay for a celebration.');
     case 'apprentice':return (r.marks>=4?'+1 shift part':'No bonus part')+' · '+(r.mail?'+1 map on shift':'Optional mail route skipped');
     case 'shift':return r.shifts?.length===4?'Lantern market served.':'Optional market night skipped.';
     case 'pass':return passFinds(r.discoveries||[],r.bearings);
@@ -164,8 +165,8 @@ export function decisionPreview(s,{id,state},cmd){
   if(id==='yard'&&cmd==='finish'){
     const n=requests(state);
     return {title:'The first evening',choice:cmd,command:cmd,rows:[[cmd,'Adopt this layout',state.delivered.length+' of 5 deliveries made. '+n+' of 5 household requests met.',
-      (n>=2?'+1 opening heat.':'Two requests earn 1 opening heat.')+' '+(n>=3?'+1 part on the night shift.':'Three requests earn 1 part on shift.')]],
-      note:'The crew will keep this layout. Close to revise it or retry the opening for free.'};
+      (n<2?'Two requests earn 1 opening heat.':state.openingBonus===false?'Retry for +1 opening heat under the new lane rule.':'+1 opening heat.')+' '+(n>=3?'+1 part on the night shift.':'Three requests earn 1 part on shift.')]],
+      note:'The crew will keep this layout. '+(n===5?'The whole street will celebrate.':'Close to revise it, or earn the celebration on a free replay.')};
   }
   if(!Object.hasOwn(choices,id))return null;
   const [title,options,shared='']=choices[id];

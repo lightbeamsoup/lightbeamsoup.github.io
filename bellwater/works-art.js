@@ -3,7 +3,7 @@ import {wave,cellars} from './works-flood.js';
 // Canal-side factory, brass training desk and overnight dispatch board.
 // The miniature streets share a grid with the town planner and surveyor.
 import {range,row,loc,distance} from './works-common.js';
-import {lot,at,valid,works,names,households,pleased,heatCost} from './works-yard.js';
+import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=39';
 import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=27';
 import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js';
 
@@ -233,6 +233,7 @@ function render(canvas){
   }
   function district(s){
     const survey=['walk','ash'].includes(s.phase);
+    const lanes=!survey&&s.found.includes(13)&&ready(s)?clearLanes(s.build):[];
     wash(0,0,384,180,spruce,jade,slate);
     for(let i=0;i<38;i++)rect((i*53+t*11)%384,i*7%16,6,1,aqua);
     for(let j=0;j<32;j++)rect(11*j,162,5,18,brown);
@@ -267,12 +268,17 @@ function render(canvas){
         txt(x,y+14,id==='hall'?'Hall':names[id],11,ok?white:rose);
         if(!ok)txt(x+19,y-10,'!',16,rose);
         if(id===s.move)edge(x-28,y-21,56,43,white,2);
+      }else if(lanes.includes(n%5)){
+        rect(x-10,y-23,21,48,spruce);
+        for(let j=-21;j<24;j+=6)rect(x-8,y+j,17,4,'#43816e');
+        for(const d of [-1,1])rect(x+9*d,y-23,1,48,mint);
+        for(let j=0;j<4;j++)rect(x+(j%2?-4:1),y-20+j*12,3,5,pale);
       }else{
         rect(x-5,y,11,2,silver);rect(x-1,y-4,2,11,silver);
       }
     }
     for(let i=0;i<3;i++)tree(355,46+i*49,11,false);
-    rect(106,163,153,17,ink);txt(182,172,survey?'Lit lots · Move':'Railway',12,silver);
+    rect(106,163,153,17,ink);txt(182,172,survey?'Lit lots · Move':lanes.length?'Railway · Lane ✓':'Railway',12,silver);
   }
   function flood(s){
     g.drawImage(nightTown,0,0);

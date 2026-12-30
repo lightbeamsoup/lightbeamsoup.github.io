@@ -1,12 +1,12 @@
-import {festivalBook,hangKeepsakes} from './festival-ui.js?v=38';
+import {festivalBook,hangKeepsakes} from './festival-ui.js?v=39';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=34';
-import {ageLabel, currentAge} from './guild-library.js?v=38';
+import {ageLabel, currentAge} from './guild-library.js?v=39';
 import {traceRoute} from './trace.js?v=38';
 import {regional,guideText,ridgePack} from './region-guide.js?v=38';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
 import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,history} from './connection.js?v=38';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=38';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=39';
 import {riverLayers} from './connection-art.js?v=38';
 import {paintStation} from './design/station-art.js';
 import {showMenu,leaveFor} from './menus.js?v=38';
@@ -16,29 +16,29 @@ import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arriv
 import {quayNews} from './quay-news.js?v=38';
 import {chapterChoice} from './decisions.js?v=38';
 import {bellStatus} from './bell-status.js?v=38';
-import {openPavilion} from './pavilion.js?v=38';
-import {recordChronicle} from './chronicle.js?v=38';
-import {celebrate} from './chronicle-ui.js?v=38';
+import {openPavilion} from './pavilion.js?v=39';
+import {recordChronicle,laneCelebration} from './chronicle.js?v=39';
+import {celebrate} from './chronicle-ui.js?v=39';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=38';
-import {offerForecast} from './forecast.js?v=38';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=38';
-import {paintIndustry} from './industry-art.js?v=27';
+import {offerForecast} from './forecast.js?v=39';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=39';
+import {paintIndustry} from './industry-art.js?v=39';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
 import {daybook} from './daybook.js?v=38';
-import {campaignStep} from './guidance.js?v=38';
+import {campaignStep} from './guidance.js?v=39';
 import {unreadStories,featuredStory} from './service-stories.js?v=38';
 import {completedFinds} from './service-discoveries.js?v=38';
-import {guildBoard} from './board-ui.js?v=38';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=38';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=38';
+import {guildBoard} from './board-ui.js?v=39';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=39';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=39';
 import {gearGuide} from './gear-guide.js?v=32';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=38';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=39';
 import {jobs} from './assignments.js?v=38';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=36';
 import {makeDistricts} from './district-art.js?v=36';
@@ -80,7 +80,11 @@ const investigating=()=>s.leader==='self'&&!s.tunnel;
 const actor=()=>scouts.find(p=>p.id===s.leader);
 const save=()=>{
   const memory=recordChronicle(s);
-  if(memory){celebrate(memory);chime(memoryMusic(memory))}
+  if(memory){
+    // The full-screen scene already announces this page. Keep the five lanterns visible.
+    if(memory.id!=='yardParty'||!celebrating())celebrate(memory);
+    chime(memoryMusic(memory));
+  }
   $('saved').textContent=saveTown(s)?'Saved on this device':'Storage unavailable · Use a browser with local storage';
 };
 function promenade(lanterns=false,destination='quay'){
@@ -174,6 +178,7 @@ function reportStory(id,extra){
   visit.onclick=()=>readPlace(stop);
   return true;
 }
+const celebrating=()=>s.age.notice==='yardWelcome'||s.age.notice==='yardParty';
 function project(){
   const r=s.age.results;
   if(s.age.legacy){
@@ -185,6 +190,15 @@ function project(){
   }else if(s.age.notice){
     const id=s.age.notice,report=r[id],gift=newlyFound(id);
     const copied=Object.keys(relics).find(k=>blueprint(k)===id);
+    const party=celebrating()&&laneCelebration(s);
+    if(party){
+      const first=id==='yardWelcome';
+      describe('The cinder lots · 5/5 requests',party.title,party.story,
+        first?'“Tomorrow,” says Sela, “we’ll race them.”':'Replay · Your first plan and rewards are unchanged.');
+      $('hall').setAttribute('aria-label','The twins run down a lantern-lit street between two rows of cheering neighbors.');
+      button('continue',first?'See the works report':'Back to town','Saved in Journal → Chronicle → Town','bell','pick');
+      return;
+    }
     if(report&&connected(id)){
       const {name,n,total,branch}=tripInfo(id),main=nextTrip(s),free=id===freeRun;
       const {ready}=branchProgress(s);
@@ -630,7 +644,7 @@ function show(){
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
-  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?districtName(s,district):s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
+  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?districtName(s,district):celebrating()?'The cinder lots':s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
   $('place').querySelector('.eyebrow').textContent=visiting?'Visit · '+ageLabel(s):ageLabel(s);
   $('hall').setAttribute('aria-label',visiting?districtName(s,district)+' · '+ageLabel(s):inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bellCount(s)+' of three bells restored.');
   $('markers').replaceChildren();$('actions').replaceChildren();
@@ -669,7 +683,10 @@ function sceneAction(cmd){
 function act(id,focus=null){
   if(id.startsWith('step-')&&current){
     if(play(s,current,id.slice(5))){
-      if(!s.age.active){current=null;rememberArrival(s)}
+      if(!s.age.active){
+        current=null;rememberArrival(s);
+        if(s.age.notice==='yard'&&s.age.results.yard?.laneParty)s.age.notice='yardWelcome';
+      }
       save();show();
       if(connected(current?.id))$('orders').scrollTop=0;
     }
@@ -688,7 +705,7 @@ function act(id,focus=null){
   if(id==='book'){chapters(s,start,returnToTown);return}
   if(id==='fresh'){switchTown();return}
   if(id==='stay'||id==='continue'){
-    s.age.legacy=false;s.age.notice=null;save();show();return;
+    s.age.legacy=false;s.age.notice=s.age.notice==='yardWelcome'?'yard':null;save();show();return;
   }
   if(id==='belfry'||id==='generator'){
     leaveFor('./'+id+'.html'+(id==='belfry'&&s.car?'?sail=again':''));
@@ -855,6 +872,12 @@ function draw(now){
   if(current&&!visiting){
     const c=$('hall').getContext('2d');c.save();
     try{current.module.paint($('hall'),current.state,current.ctx,t)}finally{c.restore()}
+  }else if(!visiting&&celebrating()){
+    if(lastPainting!=='yardParty'){
+      paintIndustry($('hall'),'yardParty',s);
+      lastPainting='yardParty';
+    }
+    return;
   }else if(!visiting&&s.age.notice==='cStation'){
     if(lastPainting!==s.age.results.cStation){
       paintStation($('hall'),s.age.results.cStation.dedication==='freight',true);

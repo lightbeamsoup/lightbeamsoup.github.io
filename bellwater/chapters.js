@@ -1,3 +1,4 @@
+import {partyLane} from './works-yard.js?v=39';
 import {tally,takeStock} from './playtime.js?v=32';
 import {councilAdvance} from './council.js?v=38';
 import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=38';
@@ -11,14 +12,14 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
 import {assignment,jobs} from './assignments.js?v=38';
 import {roster} from './guild.js?v=38';
-import {move} from './campaign.js?v=38';
+import {move} from './campaign.js?v=39';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=32';
 import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
 import {dedications} from './bells.js?v=38';
 import {episodes as iron} from './iron.js?v=32';
-import {episodes as works} from './works.js?v=27';
+import {episodes as works} from './works.js?v=39';
 import {episodes as highrail} from './highrail.js?v=38';
 import {episode as exchange} from './exchange.js?v=30';
 
@@ -95,9 +96,13 @@ export function openEpisode(s,id,extra=null){
   let state;
   try{
     state=module.initial(ctx);
-    for(const cmd of file.orders){
+    // A higher starting heat can invalidate a recorded burn at the cap.
+    // Freeze only the pre-upgrade prefix. Fresh openings and retries use the new lane.
+    const oldHeat=id==='yard'?(file.legacyHeatOrders??=file.orders.length):0;
+    const earlier=oldHeat?{...ctx,legacyHeat:true}:ctx;
+    for(const [index,cmd] of file.orders.entries()){
       if(state.done||!legal(module.view(state,ctx),cmd))throw Error('Unexpected command');
-      module.act(state,cmd,ctx);
+      module.act(state,cmd,index<oldHeat?earlier:ctx);
     }
     if(state.done)throw Error('Completed file');
     if(departure){
@@ -158,6 +163,10 @@ export function play(s,current,cmd){
     if(id==='convoy'&&state.result.crosswind)s.age.results[id].windStar=true;
     if(id==='cPosts'&&state.result.rescueCell||id==='cBrassWarden'&&state.result.brassStorm)s.age.results[id].stormStar=true;
     s.age.notice='replay';
+    if(id==='yard'&&state.result.laneParty){
+      if(!partyLane(s.age.results.yard))s.age.results.yard.laneParty=state.result.laneParty;
+      s.age.notice='yardParty';
+    }
   }
   return true;
 }

@@ -6,7 +6,7 @@ export const households={
   3:['An old seed chest','A gardener offers beans his mother grew before the flood. He needs space to try them.','Plant a garden by the new hall.','garden'],
   5:['The steep lane','Jo brings coal to the old pottery by hand. One night the last step gave way.','Put a lamp by the lift.','lamp'],
   9:['The window seat','Fen’s neighbor sleeps by day after a long shift. Every hammer blow rattles the shutters.','Keep the press off both side streets.','quiet'],
-  13:['The ferryman’s twins','The twins race the first train home. The yard fence has cut their route in half.','Leave all three lots in column C empty.','path']
+  13:['The ferryman’s twins','The twins race the first train home. The yard fence has cut their route in half.','Keep one whole column clear · B, C or D.','path']
 };
 const terrain=['home','scrap','ash','home','wood','home','ash','wood','scrap','home','scrap','ash','gate','home','ash'];
 export const lot=n=>terrain[n];
@@ -25,7 +25,7 @@ const rules=[
 ];
 const short=['Intake on river','Boiler by intake','Press by boiler','Lift by press on rail','Hall at edge near boiler','Screen by press','Garden by hall','Lamp by lift'];
 const surveys='Move to a neighboring lot. Talk to three households or meet all five for more requests. Maps reveal a house from anywhere. Cover keeps you out of the ash. Parts and cover left over help at the opening.';
-const planning='Tap any empty lot to build. Tap a building to move or remove it. Shared edges count, diagonals do not.\n\n'+short.map((v,i)=>i+1+' · '+v).join('\n')+'\n\nOnly the first five are required. Satisfying three requests gives the new crew one extra part during the night shift. Use Tess’s plan if you need a working example.';
+const planning='Tap any empty lot to build. Tap a building to move or remove it. Shared edges count, diagonals do not.\n\n'+short.map((v,i)=>i+1+' · '+v).join('\n')+'\n\nOnly the first five buildings are required. The twins need a straight lane from river to rail. Leave all three lots empty in B, C or D. Two requests give an extra unit of starting heat. Three earn one extra part for the night crew. All five bring the neighbors together to celebrate. Tess’s plan is a starting point.';
 export function initial(ctx){
   return {...provisions('yard',ctx),pos:12,seen:[12],found:[],known:[],build:{},piece:'intake',move:null,
     jobs:[],turn:0,heat:0,delivered:[],notes:[],draft:null};
@@ -45,14 +45,32 @@ export function valid(s,id){
     case 'lamp':return near('lift');
   }
 }
+// The ferry lane is one unbroken street, never a zigzag between lots.
+export function clearLanes(build){
+  const used=Object.values(build);
+  return [1,2,3].filter(col=>!used.some(n=>n%5===col));
+}
 export function pleased(s,n){
   const pledge=households[n][3];
   if(pledge==='quiet')return s.build.press!==undefined&&![0,4].includes(s.build.press%5);
-  if(pledge==='path')return !Object.values(s.build).some(x=>x%5===2);
+  if(pledge==='path')return clearLanes(s.build).length>0;
   return valid(s,pledge);
 }
 export const count=s=>s.found.filter(n=>pleased(s,n)).length;
 export const ready=s=>works.slice(0,5).every(k=>valid(s,k));
+// Old receipts kept the score and plan but not the list of homes visited.
+// Recognize a complete street without rewriting the first report or its rewards.
+function celebrationLane(build){
+  if(!build||typeof build!=='object')return;
+  const lots=works.map(k=>build[k]);
+  if(new Set(lots).size!==works.length||!lots.every(n=>Number.isInteger(n)&&n>=0&&n<15))return;
+  const ward={build,found:Object.keys(households).map(Number)};
+  if(ready(ward)&&count(ward)===5)return 'ABCDE'[clearLanes(build)[0]];
+}
+export function partyLane(receipt){
+  if(['B','C','D'].includes(receipt?.laneParty))return receipt.laneParty;
+  if(receipt?.visits===undefined&&receipt?.requests===4)return celebrationLane(receipt.build);
+}
 export const at=(s,n)=>works.find(k=>s.build[k]===n);
 const nextPiece=s=>works.find(k=>s.build[k]===undefined)||null;
 const planSpots=s=>range(15).map(n=>spot('lot'+n,loc(n)+' · '+(at(s,n)?building(s,at(s,n)):'Open lot'),53+n%5*61,41+row(n)*48,59,46));
@@ -92,14 +110,21 @@ function showOrder(s){
   if(s.parts&&s.heat<7)actions.push(alt('burn','Feed press · 1 part'));
   if(s.cover&&s.heat<7)actions.push(alt('share','Insulate · 1 cover'));
   actions.push(alt('save','Store heat for later'));
-  return scene(s,name,text,s.notice||'Serve three requests. Heat above 7 escapes through the chimney.',actions,[],
-    'Each home sends a request. Send heat if you have enough, or store it for the next visit. A part raises heat by 2, cover by 1. The boiler adds 2 after every visit. Meet at least three requests.\n\n'+
+  return scene(s,name,text,s.notice||'Make three deliveries. Heat above 7 escapes through the chimney.',actions,[],
+    'These five deliveries are separate from the layout requests. Send heat now or store it for the next visit. A part raises heat by 2, cover by 1. The boiler adds 2 after every visit. Make at least three deliveries.\n\n'+
     s.jobs.slice(s.turn).map(n=>opening[n][0]+' · '+heatCost(s,n)+' heat').join('\n'),
-    'Heat '+s.heat+' / 7 · Served '+s.delivered.length+' / 3');
+    'Heat '+s.heat+' / 7 · Deliveries '+s.delivered.length+' / 5 · Need 3');
 }
-function beginOpening(s){
+function beginOpening(s,legacyHeat=false){
   s.phase='open';s.jobs=s.civic==='glass'?[0,3,2,4,1]:[1,4,3,0,2];
-  s.heat=(s.drive==='torque'?5:4)+Number(count(s)>=2);
+  // Reproduce the heat already spent in pre-lane saves. A new point could
+  // otherwise fill the boiler early and invalidate a recorded fuel order.
+  const met=s.found.filter(n=>{
+    if(legacyHeat&&households[n][3]==='path')return clearLanes(s.build).includes(2);
+    return pleased(s,n);
+  });
+  s.openingBonus=met.length>=2;
+  s.heat=(s.drive==='torque'?5:4)+Number(s.openingBonus);
   s.turn=0;s.delivered=[];s.notes=[];s.draft={parts:s.parts,cover:s.cover};s.notice='';
 }
 export function view(s){
@@ -120,13 +145,13 @@ export function view(s){
       if(s.found.length>=3)actions.push(go('council','Meet the council'));
       if(s.maps&&left.some(n=>!s.known.includes(n)))actions.push(alt('read','Locate a home · 1 map'));
       if(left.length)actions.push(alt('ask','Ask for directions'));
-      return box('Door to door','Visit three homes. Tap a lit lot to move there. Later you can build on any lot.',
+      return box('Door to door','Visit three homes to meet the council, or all five to hear every request. Tap a lit lot to move.',
         s.notice||'The lights in the windows move with you. The ash glows red in the low sun.',actions,
         around(s).map(n=>spot('lot'+n,'Walk to '+loc(n),53+n%5*61,41+row(n)*48,59,46)),surveys,'Homes visited · '+s.found.length+' / 5');
     }
     case 'resident':{
       const [name,text,request]=households[s.pos];
-      return box(name,text,request,[go('pledge','Record the request','Gain 1 cover for the opening'),alt('salvage','Accept spare machinery','Gain 1 part for the opening')],[],surveys);
+      return box(name,text,request,[go('pledge','Record it · Take cover','Gain 1 cover'),alt('salvage','Record it · Take a part','Gain 1 spare part')],[],surveys);
     }
     case 'ash':return box('An old ash pit',
       'The old chimney fell across the lane. Spend a spare part or let Orin clear the way with his crew.',
@@ -141,10 +166,13 @@ export function view(s){
       const actions=[];
       if(ready(s))actions.push(go('test','Test the works'));
       if(id)actions.push(alt('select','Choose a building'));
-      actions.push(alt('requests','Requests · '+count(s)+' / '+s.found.length),alt('example','Tess’s plan'));
+      actions.push(alt('requests','Requests · '+count(s)+' / 5'),alt('example','Tess’s plan'));
+      const tip=broken?'Red fault · '+short[works.indexOf(broken)]+'. Tap to move it.':
+        !id&&count(s)===5?'All five households have a place here. Test the works to open the ward.':
+        'Tap an open lot to build. The river is above, the railway below.';
       return box(id?'Site the '+building(s,id).toLowerCase():'The new ward',
         id?rules[works.indexOf(id)]:'Tap any building to move it. Check the five required connections.',
-        s.notice||(broken?'Red fault · '+short[works.indexOf(broken)]+'. Tap to move it.':'Tap an open lot to build. The river is above, the railway below.'),actions,
+        s.notice||tip,actions,
         planSpots(s),planning,'Connected · '+works.slice(0,5).filter(k=>valid(s,k)).length+' / 5');
     }
     case 'select':return box('What goes next?','Tap a building on the plan to select it. Gold marks a civic request.',s.notice||'You can change the layout until the first opening.',
@@ -154,22 +182,29 @@ export function view(s){
     case 'example':return box('Tess’s plan','A compact line leaves the east street open. Copy the five machines and place the rest yourself?',
       'A1 intake · A2 boiler · B2 press · B3 lift · A3 civic hall.',
       [go('copy','Use this layout'),alt('plan','Keep my plan')],[],planning);
-    case 'requests':return box('The petitions','Gold checks show the households your design helps. Three earn 1 part for the night crew.',
-      'Homes on the other side of the street can still reach the new ward.',[go('plan','Back to the lots')],[],planning);
+    case 'requests':{
+      const lanes=clearLanes(s.build).map(col=>'ABCDE'[col]);
+      const message=!s.found.includes(13)?'Each request belongs to a household you visited.':
+        lanes.length?'Clear from river to rail · '+lanes.join(' or ')+'.':'The twins need three empty lots in a straight line, from river to rail.';
+      return box('The petitions',s.found.length<5?
+        'You heard '+s.found.length+' of 5 households. Visit all five before the council on a replay to hear the rest.':
+        'Three requests earn a part for the night crew. Meet all five and the neighbors will celebrate.',
+        message,[go('plan','Back to the lots')],[],planning,'Layout requests · '+count(s)+' / 5');
+    }
     case 'test':return box('First steam',
-      'Serve three of five requests. Spend heat to help a family, or save it. The boiler adds 2 after each visit.',
-      (s.drive==='torque'?'Torque starts at 5 heat. ':'Speed starts at 4 heat and earns a spare part. ')+(count(s)>=2?'Two requests met give +1 heat.':'Two layout requests give +1 heat.'),
+      'Make three of five heat deliveries to open the ward. These are separate from the layout requests. The boiler adds 2 after each visit.',
+      (s.drive==='torque'?'Torque starts at 5 heat. ':'Speed starts at 4 heat and earns a spare part. ')+(count(s)>=2?'Your layout earns +1 heat.':'Two layout requests give +1 heat.'),
       [go('open','Open the valves'),alt('plan','Adjust the layout')]);
     case 'open':return showOrder(s);
     case 'report':{
-      const good=s.delivered.length>=3;
+      const good=s.delivered.length>=3,perfect=count(s)===5;
       return box('The first evening',s.delivered.length+' of 5 deliveries made. '+(good?'Tess leaves her brass gauge for the next shift.':'Three deliveries are needed. The crew can rerun the trial.'),
-        s.civic==='glass'?'Green tips press against the first pane. The lamps stay lit long after dusk.':'Under the yellow roof, Sela sits with her feet in warm water for the first time in years.',
-        [...good?[go('finish','Adopt the ward plan')]:[],alt('retry','Retry the opening'),alt('edit','Revise the layout')]);
+        good&&perfect?'Open the ward to celebrate with all five households.':s.civic==='glass'?'Green tips press against the first pane. The lamps stay lit long after dusk.':'Under the yellow roof, Sela sits with her feet in warm water for the first time in years.',
+        [...good?[go('finish','Adopt the ward plan')]:[],alt('retry','Retry the opening'),alt('edit','Revise the layout')],[],planning,'Layout requests · '+count(s)+' / 5');
     }
   }
 }
-export function act(s,id){
+export function act(s,id,ctx){
   if(floodPhases.includes(s.phase))return floodAct(s,id);
   const old=s.phase;
   s.notice='';
@@ -204,7 +239,7 @@ export function act(s,id){
   }else if(old==='select'&&id.startsWith('pick')){s.piece=works[Number(id.slice(4))];s.phase='plan'}
   else if(id==='copy'){s.build={intake:0,boiler:5,press:6,lift:11,hall:10};plan(s)}
   else if(id==='plan'){s.phase='plan';s.move=null}
-  else if(id==='open'){if(s.drive==='speed')s.parts++;beginOpening(s)}
+  else if(id==='open'){if(s.drive==='speed')s.parts++;beginOpening(s,ctx?.legacyHeat)}
   else if(old==='open'){
     const n=s.jobs[s.turn],cost=heatCost(s,n);
     if(id==='burn'||id==='share'){
@@ -217,11 +252,15 @@ export function act(s,id){
     s.notice=id==='serve'?'Warm steam fills the pipes. +2 heat for the next call.':'The crew banks the fire. +2 heat.';
     if(s.turn===5)s.phase='report';
   }else if(old==='report'){
-    if(id==='finish')finish(s,{civic:s.civic,build:s.build,requests:count(s),delivered:s.delivered,stamp:!!s.stamp},
-      civicName(s.civic)+' · '+count(s)+' neighborhood requests · '+s.delivered.length+' deliveries'+(s.stamp?' · Potter’s stamp':''));
-    else{
+    if(id==='finish'){
+      const requests=count(s),visits=s.found.length;
+      const receipt={civic:s.civic,build:s.build,requests,visits,delivered:s.delivered,stamp:!!s.stamp};
+      if(requests===5)receipt.laneParty=celebrationLane(s.build);
+      finish(s,receipt,
+        civicName(s.civic)+' · '+requests+' neighborhood requests · '+s.delivered.length+' deliveries'+(s.stamp?' · Potter’s stamp':''));
+    }else{
       Object.assign(s,s.draft);
-      if(id==='retry')beginOpening(s);
+      if(id==='retry')beginOpening(s,ctx?.legacyHeat);
       else{if(s.drive==='speed')s.parts--;plan(s)}
     }
   }else s.phase=id;
