@@ -3,7 +3,7 @@ import {festivals,editions,findEdition,completed,unlocked,festivalRecord,seeInvi
 import {paintToken} from './festival-tokens.js?v=33';
 import {guestTurn} from './festival-play.js?v=33';
 import {paintFestival} from './festival-art.js?v=40';
-import {showMenu} from './menus.js?v=38';
+import {showMenu} from './menus.js?v=43';
 import {festivalScore} from './music.js?v=33';
 import {localLight} from './clock.js';
 
@@ -140,6 +140,7 @@ export function festivalBook({get,save,redraw,walk}){
     if(seeInvitations(s)){save();redraw()}
   }
   function perform(e,choices=null,moves=[],assisted=false){
+    dialog.dataset.performance=e.id;
     const s=get();
     if(s!==bookTown||!unlocked(s,e))return dialog.close();
     const saved=festivalRecord(s,e),keepsake=choices===null&&!!saved;

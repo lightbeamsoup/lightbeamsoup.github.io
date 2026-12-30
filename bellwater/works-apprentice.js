@@ -1,4 +1,4 @@
-import {primary as go,button as alt,spot,range,row,loc,distance,scene,provisions,finish,cap} from './works-common.js';
+import {primary as go,button as alt,spot,range,row,loc,distance,scene,provisions,finish,cap} from './works-common.js?v=43';
 
 // Each tram trip teaches a new handoff. A repaired machine retains its
 // setting even if the player decides to demonstrate a different route.

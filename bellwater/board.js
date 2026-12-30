@@ -1,7 +1,7 @@
 import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=38';
 import {trailHelp} from './civic-trail.js?v=42';
 import {matchesCall} from './rounds.js?v=38';
-import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=42';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=43';
 import {localSource} from './search-help.js?v=42';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=38';
@@ -277,11 +277,14 @@ export function requestMatch(s,k){
 // rules as a return. Changing the party never spends the pin or earns credit.
 export function homePreview(s,k,h,source='field'){
   if(!s.company?.enlisted?.length)return [];
+  return homePlanner(s,k,h,source)().active;
+}
+export function homePlanner(s,k,h,source,now){
   const b=s.board,{daily,weekly}=requestMatch(s,k);
   const day=daily?{...b.day,done:[...b.day.done,dailyKind(s,k)]}:b.day;
   const week=weekly?{...b.week,done:[...b.week.done,weeklyKind(s,k)]}:b.week;
   const projected={...s,board:{...b,day,week}};
-  return servicePlan(projected,party(s,h),source).active;
+  return servicePlanner(projected,party(s,h),source,now);
 }
 export function purposes(s,k){
   const {daily,weekly}=requestMatch(s,k);

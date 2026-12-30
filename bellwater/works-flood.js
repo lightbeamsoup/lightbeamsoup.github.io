@@ -1,4 +1,4 @@
-import {scene,spot,button as alt,primary as go,range} from './works-common.js';
+import {scene,spot,button as alt,primary as go,range} from './works-common.js?v=43';
 
 const swells=[
   [[3,1,0],[1,2,2],[0,1,4],[2,3,0],[2,1,2],[0,4,2],[2,0,4]],

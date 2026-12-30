@@ -1,10 +1,10 @@
 import {person,jobsText} from './company.js?v=38';
-import {servicePlan,serviceTitle} from './service.js?v=42';
+import {servicePlan,serviceTitle} from './service.js?v=43';
 import {stories} from './service-stories.js?v=38';
-import {discoveryPin} from './service-ui.js?v=42';
+import {discoveryPin} from './service-ui.js?v=43';
 import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=38';
 import {landmarks,districtName} from './districts.js?v=42';
-import {shelf as sketchesByAge} from './sketchbook.js?v=38';
+import {shelf as sketchesByAge} from './sketchbook.js?v=43';
 import {editions,completed,unlocked} from './festivals.js?v=42';
 import {familyView} from './family.js?v=25';
 import {paintFoundingHall,paintTrophy} from './hall-art.js?v=41';

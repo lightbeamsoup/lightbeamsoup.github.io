@@ -1,5 +1,6 @@
 // The title screen illustrates an unsaved town in local light. Never read a town or
 // import the campaign until the signed-in player can open a save.
+import {helpButton} from './screen-help.js?v=43';
 import {localLight} from './clock.js';
 import {makeTown} from './town.js?v=42';
 
@@ -57,7 +58,7 @@ export function gate(){
     close.title='Close and return to the game';
     close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
     close.onclick=reveal;
-    bar.append(heading,close);
+    bar.append(heading,helpButton(),close);
     return bar;
   }
 
@@ -68,7 +69,12 @@ export function gate(){
     const heading=document.createElement('h2');
     heading.textContent=title;
     heading.tabIndex=-1;
-    content.replaceChildren(menu?navigation(heading,menu):heading);
+    if(menu)content.replaceChildren(navigation(heading,menu));
+    else {
+      const top=document.createElement('div');top.className='bw-helpHeading';
+      top.append(heading,helpButton());
+      content.replaceChildren(top);
+    }
     content.parentElement.scrollTop=0;
     heading.focus({preventScroll:true});
     changed();
@@ -117,6 +123,7 @@ export function gate(){
 
   function busy(message){
     show('Bellwater');
+    content.querySelector('.screenHelpLink').hidden=true;
     const note=document.createElement('p');
     note.setAttribute('role','status');
     note.className='bw-busy';

@@ -1,4 +1,5 @@
 // The same controls sit next to Cloud on the quay and both battle pages.
+import {helpButton} from './screen-help.js?v=43';
 export function mountSound(player){
   const button=document.createElement('button');
   button.type='button';
@@ -39,6 +40,7 @@ export function mountSound(player){
     <input id="musicVolume" type="range" min="0" max="100" step="1">
   </div>`;
   document.querySelector('header .bw-cloud').before(button);
+  panel.querySelector('#soundClose').before(helpButton());
   document.body.append(panel);
   const enabled=panel.querySelector('#musicEnabled'),volume=panel.querySelector('#musicVolume');
   const title=panel.querySelector('#musicTitle'),status=panel.querySelector('#musicStatus');

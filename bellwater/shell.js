@@ -1,5 +1,7 @@
-import {installMenus} from './menus.js?v=38';
+import {installMenus} from './menus.js?v=43';
+import {installHelp} from './screen-help.js?v=43';
 installMenus();
+installHelp();
 document.querySelector('.where a[aria-current]')?.addEventListener('click',event=>{
   if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey)event.preventDefault();
 });

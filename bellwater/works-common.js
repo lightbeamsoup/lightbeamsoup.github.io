@@ -8,7 +8,7 @@ export const distance=(i,j,w=5)=>Math.abs(row(i,w)-row(j,w))+Math.abs(i%w-j%w);
 export const range=n=>Array.from({length:n},(_,i)=>i);
 export const cap=(n,limit=9)=>Math.min(limit,Math.max(n,0));
 export const civicName=k=>k==='glass'?'Glasshouses':'Evening baths';
-export const supplies=s=>'Parts '+s.parts+' · Cover '+s.cover+' · Maps '+s.maps;
+export const supplies=s=>(s.supplyLabel?s.supplyLabel+' · ':'')+'Parts '+s.parts+' · Cover '+s.cover+' · Maps '+s.maps;
 export const letter=n=>String.fromCharCode(65+n);
 export const loc=(i,w=5)=>letter(i%w)+(row(i,w)+1);
 export function provisions(id,ctx){

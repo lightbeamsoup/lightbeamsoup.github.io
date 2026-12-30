@@ -2,8 +2,8 @@
 // a mutually exclusive alternative never appears as unfinished work.
 import {meetings,aidLine,names} from './town-votes.js?v=42';
 import {localSource} from './search-help.js?v=42';
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=42';
-import {available,titles} from './chapters.js?v=42';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=43';
+import {available,titles} from './chapters.js?v=43';
 import {projects} from './projects.js?v=34';
 import {weeklyHelp} from './service-week.js?v=38';
 import {currentAge} from './campaign-age.js?v=32';

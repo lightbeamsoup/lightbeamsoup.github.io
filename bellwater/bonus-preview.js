@@ -3,10 +3,10 @@
 import {visit,settleAtlas} from './atlas.js?v=28';
 import {localSource} from './search-help.js?v=42';
 import {crewPlan,jobsText} from './company.js?v=38';
-import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=42';
-import {staminaPreview} from './upgrades.js?v=42';
+import {plan,nameOf,leaders,dedicate,activeProject,institutions} from './board.js?v=43';
+import {staminaPreview} from './upgrades.js?v=43';
 import {townForks} from './town-forks.js?v=42';
-import {guildForks} from './guild-forks.js?v=42';
+import {guildForks} from './guild-forks.js?v=43';
 
 function weekly(s,now){
   const p=activeProject(s.board);

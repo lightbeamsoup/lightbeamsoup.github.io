@@ -1,4 +1,4 @@
-import {partyLane} from './works-yard.js';
+import {partyLane} from './works-yard.js?v=43';
 
 // A keepsake recognizes one complete outing. Never add scores across replays
 // or put a replay's supplies, choices or personal discoveries in the first report.
