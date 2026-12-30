@@ -11,7 +11,7 @@ import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connect
 import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=48';
 import {riverLayers} from './connection-art.js?v=47';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=48';
+import {useTownHelp} from './screen-help.js?v=49';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
@@ -653,7 +653,7 @@ function show(){
   $('stage').classList.toggle('townMap',visiting&&district==='town');
   $('districtBar').hidden=!visiting||festival;
   $('quayBar').hidden=!visiting;
-  $('visit').lastElementChild.textContent=visiting?'Return':current?'Town':'Visit';
+  $('visit').lastElementChild.textContent=visiting?'Return':current?'Pause':'Visit';
   $('guild').classList.toggle('ready',needsTraining(s));
   $('stage').classList.toggle('activity',!!current&&!visiting);
   $('stores').hidden=!!current;
@@ -959,6 +959,7 @@ $('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],sceneAction,sc
 $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
 $('gear').onclick=()=>locker(s,start,save);
 $('gear').addEventListener('inspect',e=>locker(s,start,save,null,e.detail));
+$('townMap').onclick=()=>desk.open('directory');
 $('guild').onclick=()=>desk.open('hall');
 let swipe;
 $('view').addEventListener('pointerdown',e=>{

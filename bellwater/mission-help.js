@@ -53,7 +53,7 @@ export function missionRows({id,state,ctx},scene={},suppliesFirst=false){
   if(ctx.fieldPlan&&(ctx.fieldPlan.load||Object.keys(ctx.fieldPlan.tools).length)){
     rows.push(['Field orders','Open Packed gear to see when you can act. Use one personal, pattern or crew technique, one ally technique and one major load if packed. Undo immediately to change your mind.']);
   }
-  rows.push(['Taking a break','Town saves this step. Resume from Chapters with the same supplies. Open Hint when available for more direct help.']);
+  rows.push(['Taking a break','Pause saves this step and returns you to town. Resume from Chapters with the same supplies. Open Hint when available for more direct help.']);
   return rows;
 }
 

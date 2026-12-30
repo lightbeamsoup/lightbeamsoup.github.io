@@ -1,6 +1,6 @@
 import {guildHelp} from './help-guild.js?v=48';
 import {townHelp} from './help-town.js?v=48';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=48';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=49';
 import {extraHelp} from './help-extras.js?v=48';
 
 const menus={
@@ -146,7 +146,7 @@ function projectRows({s,inside,picking,celebrating}){
     s.age.results.lineBell?['Connect the region','Follow the next project for the main line. Regional routes lists available side trips and signed reports. A saved outing keeps its original kit.']:
       ['Build the railway','Check the next assignment and compare support before you dispatch. Bells records sponsors. Gear changes future expeditions.'];
   return [step,['Town stores','Flour feeds people, timber builds projects and ore supplies the workshop. Journal → Stores shows production, consumption and space. Mission counters have their own rules.'],
-    ['Find a short job','Report shows pins and current requests. Wisp offers quick outings. Guild opens the hall for people and service. Visit lets you walk around town.']];
+    ['Find a short job','Report shows pins and current requests. Wisp offers quick outings. Guild opens the hall for people and service. Town opens the map and district services. Visit lets you walk around town.']];
 }
 
 // Routing follows the live view, including tabs and puzzle phases inside
