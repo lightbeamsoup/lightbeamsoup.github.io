@@ -5,9 +5,9 @@ import {regionTips} from './help-region.js?v=43';
 import {councilTips} from './help-council.js?v=43';
 import {branchTips} from './help-branches.js?v=43';
 import {townHelp} from './help-town.js?v=43';
-import {benefits,preview} from './industry.js?v=30';
+import {benefits,preview} from './industry.js?v=46';
 import {supplies} from './equipment.js';
-import {tools} from './field-sites.js?v=42';
+import {tools} from './field-sites.js?v=46';
 import {trailNote} from './civic-trail.js?v=42';
 
 // Only show counters in phases where they apply. For instance a return
@@ -50,6 +50,9 @@ export function missionRows({id,state,ctx},scene={},suppliesFirst=false){
     const {parts=0,scouts=0,guards=0}=ctx.support;
     rows.push(['Packed at departure','Parts '+parts+' · Scouts '+scouts+' · Guards '+guards+'. These bonuses are already included. Gear adds its own effects. Resuming costs nothing.']);
   }
+  if(ctx.fieldPlan&&(ctx.fieldPlan.load||Object.keys(ctx.fieldPlan.tools).length)){
+    rows.push(['Field orders','Open Packed gear to see when you can act. Use one personal, pattern or crew technique, one ally technique and one major load if packed. Undo immediately to change your mind.']);
+  }
   rows.push(['Taking a break','Town saves this step. Resume from Chapters with the same supplies. Open Hint when available for more direct help.']);
   return rows;
 }
@@ -70,6 +73,7 @@ export function shipmentRows(s,id){
   return [
     ['Before you depart','Choosing a shipment starts the assignment and pays the listed cost once. Take none to start with the support already shown.'],
     ...rows,episodeTips[id],
+    ['Major loads','Replace the small shipment with one special action. Check its price, then confirm. Use it from Packed gear at the right stage. Completed outings let you try it for free.'],
     ['What stays','A bell sponsor and shared pattern can pack free support. Two shipments of each kind fit. Gear bonuses apply separately. Gear and patterns stay yours.']
   ];
 }

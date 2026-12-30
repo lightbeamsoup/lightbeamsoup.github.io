@@ -1,9 +1,9 @@
 // Optional field assignments. Each commission plays on two hand-authored banks.
 // The skiff can outrun a patrol, pin it or spend orders breaking through.
 import {drawBank} from './crossing-art.js?v=32';
-import {members} from './guild.js?v=38';
+import {members} from './guild.js?v=46';
 import {newlyFound,standards} from './equipment.js';
-import {patternBenefit} from './gear-guide.js?v=32';
+import {patternBenefit} from './gear-guide.js?v=46';
 export const jobs={
   jobMara:{
     hero:'mara',job:'The lost floats',prize:'Reed charm',perk:'+1 healing with Mend',

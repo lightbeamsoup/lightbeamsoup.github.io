@@ -1,8 +1,8 @@
-import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=43';
-import {boroughTool} from './borough.js?v=42';
-import {jobs,jobsText} from './company.js?v=38';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=46';
+import {boroughTool} from './borough.js?v=46';
+import {jobs,jobsText} from './company.js?v=46';
 import {standards,outfit} from './equipment.js';
-import {trailAge} from './field-sites.js?v=42';
+import {trailAge} from './field-sites.js?v=46';
 import {dutyRates} from './wisp-duty.js?v=32';
 import {trailCosts} from './wisp.js?v=42';
 

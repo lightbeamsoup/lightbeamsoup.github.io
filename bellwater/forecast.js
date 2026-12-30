@@ -1,13 +1,13 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=43';
-import {delivery} from './industry.js?v=30';
+import {move} from './campaign.js?v=46';
+import {delivery} from './industry.js?v=46';
 import {charter,agreements} from './reedbank.js?v=38';
 import {priorities,setPriority,trade} from './settlement.js?v=38';
-import {hour,resourceLedger} from './resource-ledger.js?v=38';
-import {signed} from './resource-ledger-ui.js?v=38';
+import {hour,resourceLedger} from './resource-ledger.js?v=46';
+import {signed} from './resource-ledger-ui.js?v=46';
 import {showMenu} from './menus.js?v=43';
-import {beforeLeaving} from './optional-paths.js?v=40';
+import {beforeLeaving} from './optional-paths.js?v=46';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
 const fits=s=>s.flour>=4&&s.timber>=8;
@@ -18,8 +18,8 @@ const changes={
   winch:['Power the winch','Spend 2 flour for 4 timber only when a full load fits and the flour reserve is safe. Landing order · 4 timber for 2 power and 2 flour. +1 oar turn per tidal reach and +1 foundry metal. Age II · +1 brace per descent, +1 hoist pull and +1 kiln pull (shared with Pipkin).'],
   mill:['Beside the mill','Pay 4 flour and 8 timber once. Each ferry delivers 2 ore and 1 timber. +1 hull on the crossing to Reedbank. +1 wood at the foundry.'],
   quay:['At the quay','Pay 4 flour and 8 timber once. Each ferry delivers 3 ore. +1 cargo slot on the crossing to Reedbank. +1 metal at the foundry.'],
-  torque:['High torque','+1 pump strength and opening heat at the yard. Jo gets +1 part. Save 1 wear on odd press bells. Ironfall offers its local rate. Convoy · +1 Hook damage and +1 lift per Crank. Trials · +1 starting steam.'],
-  speed:['High speed','+1 part at the yard. Jo gets +1 map. Gain a part on bell 2 and every third bell after it on shift. Convoy · +1 starting steam per fight (cap 8).']
+  torque:['High torque','+1 pump strength and opening heat at the yard. Jo gets +1 part. Save 1 wear on odd press bells. Ironfall offers its local rate. Convoy · +1 Hook damage and +1 lift per Crank. Trials · +1 starting steam. Workshop · save 1 ore per machine part.'],
+  speed:['High speed','+1 part at the yard. Jo gets +1 map. Gain a part on bell 2 and every third bell after it on shift. Convoy · +1 starting steam per fight (cap 8). Workshop · save 2 timber per construction kit.']
 };
 // What the crew can reasonably promise now. Leave the later uses for play.
 const proposals={

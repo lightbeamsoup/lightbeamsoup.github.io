@@ -1,8 +1,10 @@
-import {replayCelebration} from './celebrations.js?v=43';
+import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=46';
+import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=46';
+import {replayCelebration} from './celebrations.js?v=46';
 import {tally,takeStock} from './playtime.js?v=32';
-import {councilAdvance} from './council.js?v=42';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=42';
-import {deed,ridgeDelivery} from './board.js?v=43';
+import {councilAdvance} from './council.js?v=46';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=46';
+import {deed,ridgeDelivery} from './board.js?v=46';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=38';
@@ -10,18 +12,18 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=38';
-import {roster} from './guild.js?v=38';
-import {move} from './campaign.js?v=43';
+import {assignment,jobs} from './assignments.js?v=46';
+import {roster} from './guild.js?v=46';
+import {move} from './campaign.js?v=46';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
-import {lessonsById} from './keepsakes.js?v=32';
-import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
-import {dedications} from './bells.js?v=38';
-import {episodes as iron} from './iron.js?v=40';
-import {episodes as works} from './works.js?v=43';
-import {episodes as highrail} from './highrail.js?v=40';
-import {episode as exchange} from './exchange.js?v=30';
+import {lessonsById} from './keepsakes.js?v=46';
+import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=46';
+import {dedications} from './bells.js?v=46';
+import {episodes as iron} from './iron.js?v=46';
+import {episodes as works} from './works.js?v=46';
+import {episodes as highrail} from './highrail.js?v=46';
+import {episode as exchange} from './exchange.js?v=46';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,
   ...lessonsById,...dedications,...iron,...works,...highrail,exchange,...connectionEpisodes};
@@ -84,28 +86,37 @@ export function openEpisode(s,id,extra=null){
   const prior=s.age.files[id];
   const regional=connected(id);
   if(!prior&&extra&&!isAssignment(id)&&!regional)return null;
-  const plan=regional?null:preview(s,id,prior?null:extra);
-  const departure=regional&&!prior?departurePlan(s,id,extra||'none'):null;
+  const requested=!prior&&loadId(extra);
+  const cargo=requested?orderPrice(s,id,extra):null;
+  if(requested&&!cargo)return null;
+  // A major load replaces the usual shipment or regional cart.
+  const plan=regional?null:preview(s,id,prior||cargo?null:extra);
+  const departure=regional&&!prior?departurePlan(s,id,cargo?'none':extra||'none'):null;
   if(regional?!prior&&!departure:!plan.ok)return null;
   const file=prior||{ctx:regional?departure.ctx:context(s,plan),orders:[]};
   const ctx=file.ctx;
+  if(!prior&&(regional||isAssignment(id))){
+    ctx.ordersV=1;
+    ctx.fieldPlan=fieldPlan(s,id,cargo);
+    if(cargo)ctx.cargo={stock:cargo.stock,cost:cargo.cost};
+  }
   // A saved crossing replays the patrol and recharge rules it started with.
   if(!prior&&Object.hasOwn(jobs,id))ctx.wardenRules=3;
   if(!prior&&id==='kiln')ctx.pressure=true;
   if(!prior&&id==='convoy'){ctx.convoyRules=2;ctx.watchReview=true;ctx.braced=true}
-  let state;
+  const current={id,ctx,module,used:[],feedback:''};
   try{
-    state=module.initial(ctx);
+    const state=current.state=module.initial(ctx);
     // A higher starting heat can invalidate a recorded burn at the cap.
     // Freeze only the pre-upgrade prefix. Fresh openings and retries use the new lane.
     const oldHeat=id==='yard'?(file.legacyHeatOrders??=file.orders.length):0;
     const earlier=oldHeat?{...ctx,legacyHeat:true}:ctx;
     for(const [index,cmd] of file.orders.entries()){
-      if(state.done||!legal(module.view(state,ctx),cmd))throw Error('Unexpected command');
-      module.act(state,cmd,index<oldHeat?earlier:ctx);
+      if(state.done||!takeOrder(current,cmd,index<oldHeat?earlier:ctx))throw Error('Unexpected command');
     }
     if(state.done)throw Error('Completed file');
-    if(departure){
+    if(cargo)chargeLoad(s,cargo);
+    else if(departure){
       for(const [k,v] of Object.entries(departure.cost))s[k]-=v;
     }else if(!prior&&plan.cost)s[plan.stock]-=plan.cost;
     s.age.files[id]=file;
@@ -115,13 +126,20 @@ export function openEpisode(s,id,extra=null){
     delete s.age.files[id];s.age.active=null;
     return null;
   }
-  return {id,ctx,state,module};
+  return current;
+}
+function takeOrder(current,cmd,ctx){
+  if(techniqueCommand(cmd))return applyTechnique(current,cmd);
+  const {state,module}=current;
+  if(!legal(module.view(state,current.ctx),cmd))return false;
+  current.feedback='';
+  module.act(state,cmd,ctx);
+  return true;
 }
 export function play(s,current,cmd){
   if(!current||s.age.active!==current.id||s.age.files[current.id]?.ctx!==current.ctx)return false;
   const {id,ctx,state,module}=current;
-  if(!legal(module.view(state,ctx),cmd))return false;
-  module.act(state,cmd,ctx);
+  if(!takeOrder(current,cmd,ctx))return false;
   if(!state.done){s.age.files[id].orders.push(cmd);return true}
   delete s.age.files[id];
   s.age.active=null;
@@ -139,8 +157,13 @@ export function play(s,current,cmd){
   }
   if(!s.age.results[id]){
     const r=state.result;
+    if(connected(id)&&(current.used.length||ctx.cargo))r.fieldReceipt={
+      used:current.used.slice(),...ctx.cargo&&{cargo:{...ctx.cargo,id:ctx.fieldPlan.load}}
+    };
     if(isAssignment(id)){
       r.dispatch={support:ctx.support,kit:ctx.kit,order:ctx.order,cost:ctx.cost};
+      if(current.used.length)r.dispatch.used=current.used.slice();
+      if(ctx.cargo)r.dispatch.cargo={...ctx.cargo,id:ctx.fieldPlan.load};
       r.delivery=delivery(s,id);
     }
     s.age.results[id]=r;
@@ -164,6 +187,10 @@ export function play(s,current,cmd){
     if(id==='cPosts'&&state.result.rescueCell||id==='cBrassWarden'&&state.result.brassStorm)s.age.results[id].stormStar=true;
     s.age.notice=replayCelebration(id,s.age.results[id],state.result)||'replay';
   }
+  if(current.used.length){
+    const name=keepWork(s,id);
+    if(name)current.keepsake={name,id,index:keepsakeIndex(id)};
+  }
   return true;
 }
 
@@ -172,7 +199,8 @@ export function play(s,current,cmd){
 export function undoTrip(s,current,restart=false){
   const {id,ctx}=current;
   const file=s.age.files[id];
-  if(!connected(id)||s.age.active!==id||file?.ctx!==ctx||!file.orders.length)return null;
+  if(s.age.active!==id||file?.ctx!==ctx||!file.orders.length)return null;
+  if(!connected(id)&&(restart||!techniqueCommand(file.orders.at(-1))))return null;
   const before=file.orders;
   file.orders=restart?[]:before.slice(0,-1);
   const next=openEpisode(s,id);

@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {passPaint as paint} from './highrail-atlas.js?v=40';
+export {passPaint as paint} from './highrail-atlas.js?v=46';
 
 // Four-neighbor hikes. Gates require two of three independent survey fixes.
 // Dots are level ground, # is impassable. A refuge restores warmth once.
@@ -49,7 +49,7 @@ export function cost(s,i){
   return 0;
 }
 const start=s=>areas[s.area].map.join('').indexOf('@');
-function reveal(s){
+export function reveal(s){
   const [x,y]=[s.at%7,Math.floor(s.at/7)];
   for(let i=0;i<28;i++){
     const d=Math.abs(x-i%7)+Math.abs(y-Math.floor(i/7));

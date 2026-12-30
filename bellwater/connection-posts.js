@@ -13,8 +13,8 @@ const signatureUse={
 };
 const patternUse={lining:'Keep the first exposed Signal in a surge. Damage still gets through.',
   lantern:'Find a signal trail. +8 points on all three inspections.',
-  seal:'No battle bonus. The books are for checking fares.',
-  hook:'No battle bonus. The clips help a relief runner.'};
+  seal:'No automatic battle bonus. Check field orders for a stair pass.',
+  hook:'No automatic battle bonus. Check field orders for a second harness.'};
 const callName=k=>issue.ally[k][0].split(' · ')[0];
 const sponsor=s=>s.age.results.firstBell?.choice;
 export function rescueKit(s,current=true){

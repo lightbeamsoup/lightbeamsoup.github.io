@@ -1,12 +1,14 @@
-import {exactEffects} from './industry-choices.js?v=43';
-import {guideText} from './region-guide.js?v=43';
-import {regionalKit} from './connection-gear.js?v=42';
-import {rescueKit} from './connection-posts.js?v=38';
+import {exactEffects} from './industry-choices.js?v=46';
+import {guideText} from './region-guide.js?v=46';
+import {kitBrief,majorLoads} from './field-ui.js?v=46';
+import {fieldBrief,fieldReceipt,loadId} from './field-orders.js?v=46';
+import {regionalKit} from './connection-gear.js?v=46';
+import {rescueKit} from './connection-posts.js?v=46';
 import {showMenu} from './menus.js?v=43';
-import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=42';
+import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=46';
 import {rights} from './connection-summit.js?v=38';
 import {paintStation} from './design/station-art.js';
-import {outfit,standards,relics} from './equipment.js';
+import {outfit,standards,relics,issued} from './equipment.js';
 
 const $=id=>document.getElementById(id);
 function add(root,tag,cls,text){
@@ -33,12 +35,13 @@ const issue=s=>{
 };
 export function pack(s,id,depart,equip){
   const opts=cartOptions(s,id);
-  if(!opts.length&&!regionalKit[id])return false;
+  const moves=fieldBrief(id);
+  if(!opts.length&&!regionalKit[id]&&!moves.some(m=>loadId(m.id)||issued(s,m.id)))return false;
   const review=()=>{
     const practice=!!s.age.results[id];
     $('folio').dataset.departure=id;
     const storm=id==='cPosts'||id==='cBrassWarden';
-    const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Practice · No cost or new rewards'):'Age III · Departure');
+    const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Replay · No cost or change to history'):'Age III · Departure');
     if(storm){
       const cell=id==='cPosts';
       const prize=cell?'A relay cell holds spare charge.':'Fen can work from a storm tracing.';
@@ -52,6 +55,7 @@ export function pack(s,id,depart,equip){
       const change=add(el,'button','reconsider','Compare & change gear');
       change.onclick=()=>{$('folio').close();equip()};
     }
+    kitBrief(el,s,id,!regionalKit[id]&&(()=>{$('folio').close();equip()}));
     if(opts.length)add(el,'p','long','One cart for this departure. Either free route works with empty stores. An order from the workshop is paid once. Restarts keep the load.');
     const choices=add(el,'div','cartOptions');
     const cards=cartOptions(s,id);
@@ -79,6 +83,7 @@ export function pack(s,id,depart,equip){
       $('folio').close();
       depart(pick.id);
     };
+    majorLoads(el,s,id,depart,'or travel with your regular kit',review);
     back(el,'Stay in town');
     showMenu($('folio'),'cart',()=>review,'reset')();
   };
@@ -173,6 +178,8 @@ export function routeJournal(root,s,go){
     for(const k of list){
       add(group,'b','',tripInfo(k).title);
       add(group,'p','',s.age.results[k].summary||goal);
+      const log=fieldReceipt(k,s.age.results[k].fieldReceipt);
+      if(log)add(group,'p','',log);
     }
   }
   if(s.age.results.cPostbag){

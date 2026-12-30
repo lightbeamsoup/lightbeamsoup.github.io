@@ -1,7 +1,7 @@
-import * as yard from './works-yard.js?v=43';
-import * as apprentice from './works-apprentice.js?v=43';
-import * as shift from './works-shift.js?v=43';
-import {paint} from './works-art.js?v=43';
+import * as yard from './works-yard.js?v=46';
+import * as apprentice from './works-apprentice.js?v=46';
+import * as shift from './works-shift.js?v=46';
+import {paint} from './works-art.js?v=46';
 
 function episode(m){
   return {initial:m.initial,view:m.view,paint,

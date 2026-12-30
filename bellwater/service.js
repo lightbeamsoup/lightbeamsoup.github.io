@@ -1,16 +1,16 @@
-import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=38';
-import {isTradition} from './traditions.js?v=38';
-import {civicSteps} from './civic-week.js?v=38';
+import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=46';
+import {isTradition} from './traditions.js?v=46';
+import {civicSteps} from './civic-week.js?v=46';
 // One town-wide plan. No timers, per-person queues or extra worker requests.
 import {currentAge} from './campaign-age.js?v=32';
-import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=38';
+import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=46';
 import {projects} from './projects.js?v=34';
-import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=38';
+import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=46';
 import {dailyJob,savedDailyJob} from './service-daily.js?v=42';
-import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=38';
-import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=38';
-import {devices,hasParts} from './research.js?v=38';
-import {teachRecruits} from './mentoring.js?v=38';
+import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=46';
+import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=46';
+import {devices,hasParts} from './research.js?v=46';
+import {teachRecruits} from './mentoring.js?v=46';
 
 export const policies={
   balanced:['Balanced','Help with current requests and share the remaining work across town.'],

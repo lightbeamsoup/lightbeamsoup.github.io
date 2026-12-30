@@ -1,6 +1,6 @@
 import {guildHelp} from './help-guild.js?v=43';
 import {townHelp} from './help-town.js?v=43';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=43';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=46';
 import {extraHelp} from './help-extras.js?v=43';
 
 const menus={
@@ -50,6 +50,7 @@ const menus={
     ['When it applies','Swap owned equipment freely. An outing in progress keeps its departure kit. Wisp and Atlas field tools have their own slot.']
   ],
   cart:[
+    ['Major loads','On selected routes, bring one optional action for ore, timber, flour or a finished good. Keep at least 3 flour, 4 timber and 2 ore when spending that resource. Gear and any ally give separate orders.'],
     ['Load the cart','Where offered, pick one load and check what it does for this mission. A free choice works even with empty stores. A paid load must leave a reserve of 3 flour, 2 timber or 2 ore for each material it uses.'],
     ['What gets spent','Depart confirms your kit and any quoted cost. Practice is free. A restart keeps this load without charging for it again.'],
     ['Equipment','The crew keeps personal gear after the trip. Local supplies belong to this mission. Tap Help during play for each use and refill.']
@@ -58,7 +59,7 @@ const menus={
     ['Energy · 3 per leg','Scree costs 1 energy and high water costs 2. A hearth restores up to 2.'],
     ['Rope · 1 per leg','Moving one lane is free. Jumping two lanes uses a rope unless the sail covers it. A rope can also pay for a decoy.'],
     ['Light · 1 per leg','Spend a light to signal or change the tide. The lamp and river service share the same extra light.'],
-    ['Choose a field tool','Equipment and route bonuses add to these starting amounts. Equipping a tool changes future departures. This outing costs no town stores.']
+    ['Choose a field tool','Equipment and route bonuses add to these starting amounts. Equipping a tool changes future departures. All trails have a free start. Only a confirmed major load on a new survey costs supplies.']
   ],
   regionalDecision:[
     ['Review the order','Check the immediate result and any optional work you would leave. Open the details for later effects if you want to read ahead.'],
@@ -90,6 +91,12 @@ const discoveries={
   tide:['Float tanks','Each valve raises one walkway by two and lowers its neighbor by one. Watch both readings. Refilling resets both ends for free.']
 };
 export function deskRows(key,page,s,{training,discovery,puzzle,ending,supplies}={}){
+  if(page==='fabrication')return [
+    ['Industry workshop','Make a machine part or construction kit from town stores. One replaces a full load of ore or timber on a fresh departure. You can always travel light.'],
+    ['Automatic orders','Choose a shelf or both. Each hour the workshop checks reserves after other orders. Full shelves or low stores pause work for free.'],
+    ['Teach and share','Build the bench and teach one copied pattern. The crew can use its technique even if the original stays home. A regional partner can take a separate turn on a matching outing.'],
+    ['Keepsakes','Finish a trip using a technique or major load. Each project gives one keepsake and one parcel, even if you first do it on a free replay.']
+  ];
   if(key==='bonusReview')return menus[key];
   if(key.startsWith('site-'))return Number.isInteger(s.atlas.log[key.slice(5)]?.choice)?menus.note:menus.site;
   if(key.startsWith('note-'))return menus.note;

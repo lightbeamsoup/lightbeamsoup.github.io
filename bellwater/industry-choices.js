@@ -1,17 +1,17 @@
-import {heatChange} from './search-help.js?v=42';
+import {heatChange} from './search-help.js?v=46';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
-import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
-import {scouts,odds} from './campaign.js?v=43';
-import {fieldKit,stats} from './guild.js?v=38';
+import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=46';
+import {scouts,odds} from './campaign.js?v=46';
+import {fieldKit,stats} from './guild.js?v=46';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
-import {celebrationNote} from './celebrations.js?v=43';
-import {count as requests} from './works-yard.js?v=43';
+import {celebrationNote} from './celebrations.js?v=46';
+import {count as requests} from './works-yard.js?v=46';
 import {showMenu} from './menus.js?v=43';
-import {beforeLeaving} from './optional-paths.js?v=40';
-import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
+import {beforeLeaving} from './optional-paths.js?v=46';
+import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=46';
 
 const keys=Object.keys(supplies);
 export const bellJobs=bell=>projects.flatMap(p=>p.ids).filter(id=>projects[phaseOf(id)].bell===bell);
@@ -32,7 +32,7 @@ export function industryLedger(s){
   const bells=projects.map(({bell})=>'<p><b>'+industryTitle(bell)+'</b><br>'+bellLine(s,bell)+'</p>');
   return '<div class="industryLedger"><details data-stock="industry"><summary>Dispatch rates & dedications · '+
     projects.filter(p=>s.age.results[p.bell]).length+'/4</summary><p><b>'+(s.age.results.exchange?'All assignments complete · practice is free':'Current project · optional paid shipments')+'</b><br>'+
-    (s.age.results.exchange?'':rates.join(' · '))+'</p><p>Discovery shipments, practice and starting with your own kit are always free.</p>'+
+    (s.age.results.exchange?'':rates.join(' · '))+'</p><p>Small shipments on discoveries, practice and your own kit are free. Optional major loads cost extra on a first visit. Use a machine part instead of ore or a construction kit instead of timber.</p>'+
     bells.join('')+'<p>Two points per supply including patterns. Completed jobs keep their first results. The four promises carry into the plans for Age III.</p></details></div>';
 }
 
@@ -66,8 +66,8 @@ const choices={
     shelf:['Open shelf','+2 starting steam each fight, up to 8.','The trials drop sharply at section four (+2 speed).']
   }],
   trial:['The first berth',{
-    ironfall:['Ironfall','First trip to Ironfall free in the exchange.','Age III · a brace for the stone arches and an inspector for High Station.'],
-    larkspur:['Larkspur','First trip to Larkspur free in the exchange.','Age III · a guide for the high switchback.']
+    ironfall:['Ironfall','First trip to Ironfall free in the exchange. Save 2 flour on the Ironfall foundry exchange.','Age III · a brace for the stone arches and an inspector for High Station.'],
+    larkspur:['Larkspur','First trip to Larkspur free in the exchange. Save 2 flour on the Larkspur timber exchange.','Age III · a guide for the high switchback.']
   },'Either agreement saves 2 timber on paid scout shipments. You can still trade with both and serve either town.']
 };
 export function optionalRecord(id,r){
@@ -123,9 +123,9 @@ function bellReview(s,id,choice){
 function firstChoices(s,id,state,cmd){
   const view=(title,rows,note)=>rows.some(([key])=>key===cmd)?{title,choice:cmd,command:cmd,rows,note}:null;
   if(id==='departure'&&state.phase==='choose')return view('The first train',[
-    ['people','Passenger coach','+1 flour per new Age II assignment, up to 24. Each night shift needs 1 extra ward favor.',
+    ['people','Passenger coach','+1 flour per new Age II assignment, up to 24. Each night shift needs 1 extra ward favor. Save 1 flour per machine part.',
       'Take the family into the cab for +2 starting steam on the next two convoy legs (cap 8). Passenger trial first.'],
-    ['freight','Freight wagon','+1 ore per new Age II assignment, up to 24. Each night shift needs 1 extra rail kit.',
+    ['freight','Freight wagon','+1 ore per new Age II assignment, up to 24. Each night shift needs 1 extra rail kit. Save 1 timber per construction kit.',
       '+1 part on the mountain pass. Freight trial first.']
   ],'Both cars have four spaces and make four stops. Both trials remain available. Return trains only deliver the first time you complete each assignment.');
   if(id!=='forge')return null;

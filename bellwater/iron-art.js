@@ -1,6 +1,6 @@
 import {brushes,ink,shadow,timber,wood,gold,mint,ivory,sea} from './craft-art.js';
 import {cell,range} from './iron-tools.js?v=27';
-import {oreGrid,reaches,visible,tile,relief,lineRuns,castPattern} from './iron-seam.js?v=40';
+import {oreGrid,reaches,visible,tile,relief,lineRuns,castPattern} from './iron-seam.js?v=46';
 import {lane,decks,blocked,pipes,dye,flood,tap,jet,impact} from './iron-kiln.js?v=40';
 import {molds,bed,tray,options,placed,bar,spent,charges,axle} from './iron-gear.js?v=27';
 import {scenery} from './iron-land.js';

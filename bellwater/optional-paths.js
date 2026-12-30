@@ -1,7 +1,7 @@
 // First-run boundaries only. Read the live episode and leave its saved
 // commands untouched. A review may lead back via an existing legal action.
 import {shipments} from './order.js?v=28';
-import {oreGrid} from './iron-seam.js?v=40';
+import {oreGrid} from './iron-seam.js?v=46';
 import {people} from './reedbank-jobs.js';
 
 const lines=[

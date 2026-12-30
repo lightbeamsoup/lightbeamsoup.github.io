@@ -1,4 +1,4 @@
-import {floodPhases,floodAct,floodView} from './works-flood.js?v=43';
+import {floodPhases,floodAct,floodView} from './works-flood.js?v=46';
 import {primary as go,button as alt,spot,range,row,loc,distance,scene,provisions,civicName,finish} from './works-common.js?v=43';
 
 export const households={
@@ -89,6 +89,7 @@ function visit(s,n){
     case 'wood':s.cover++;s.notice='Tess props up a broken gate with salvaged timber. +1 cover.';break;
     case 'scrap':s.parts++;s.notice='An old relay lies under the leaves. +1 part.';break;
     case 'ash':
+      if(s.walkways){s.notice='Fresh planks carry everyone across the ash. No cover spent.';break}
       if(s.cover){s.cover--;s.notice='The crew uses 1 cover to cross the ash.'}
       else s.phase='ash';
   }

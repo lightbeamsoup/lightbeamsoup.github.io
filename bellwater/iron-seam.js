@@ -81,7 +81,7 @@ function digView(s){
   return screen(floor.name,s.surveying?'Where to sound?':'Cut into the hill',body,s.note||
     'Tap a lit square beside any open tunnel. A star is ore. A rolled scroll holds a piece of the last shift.',
     actions,targets.map(i=>spot('cut'+i,(s.surveying?'Inspect':'Cut')+' row '+(1+Math.floor(i/7))+', column '+(1+i%7),cell(i),true,49)),
-    'Cut any outlined square. Find crystals and the red door. Each cut costs 1 oil. Red gas pockets take 3 more unless a brace holds. A blue jar adds '+(s.kit.charm?5:3)+'. The horn reveals a wide circle without spending oil.\n\nIf oil runs out, free candles keep you moving. Climb with oil twice for a kiln patch. Ivo makes sure you start the last gallery with at least two braces. Find three journals to hear the last shift’s story. Pip suggests short paths to samples, the door and the journal. Watch for jars and gas along the way. Undo also restores supplies.');
+    'Cut any outlined square. Find crystals and the red door. Each cut costs 1 oil.'+(s.escort===s.level?' Your porters light empty tunnel cuts for free.':'')+' Red gas pockets take 3 more unless a brace holds. A blue jar adds '+(s.kit.charm?5:3)+'. The horn reveals a wide circle without spending oil.\n\nIf oil runs out, free candles keep you moving. Climb with oil twice for a kiln patch. Ivo makes sure you start the last gallery with at least two braces. Find three journals to hear the last shift’s story. Pip suggests short paths to samples, the door and the journal. Watch for jars and gas along the way. Undo also restores supplies.');
 }
 function dig(s,id){
   if(id==='suggest'){s.mark=guideDig(s);s.note='A gold border marks Pip’s next cut.';return}
@@ -102,7 +102,8 @@ function dig(s,id){
     s.note='Three notes bounce off the cliff. Hidden stone shows through the dust.';return;
   }
   s.dug=[...s.dug,i];s.seen=[...new Set([...s.seen,...near(i)])];s.oil--;
-  if(kind==='!'){
+  if(kind==='.'&&s.escort===s.level){s.oil++;s.note='The porters carry the light down the empty tunnel. No oil spent.'}
+  else if(kind==='!'){
     if(s.drills){s.drills--;s.note='A brace catches the roof. Gas whistles out through a split seam.'}
     else{s.oil-=3;s.note='Gas eats three extra marks of oil. The gallery holds.'}
   }else if(kind==='+'){s.oil+=s.kit.charm?5:3;s.note=s.kit.charm?'The reed charm filters the water out of the jar. Five marks of oil saved.':'A sealed jar. Three marks of oil still good.'}

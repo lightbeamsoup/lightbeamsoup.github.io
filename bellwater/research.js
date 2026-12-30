@@ -1,6 +1,6 @@
 // Evidence is read from existing receipts, not a second currency. One working
 // model can be installed in town. The workshop keeps every proven design.
-import {person} from './company.js?v=38';
+import {person} from './company.js?v=46';
 import {atlasFinds} from './atlas.js?v=28';
 
 export const studies={

@@ -1,53 +1,55 @@
+import {orderStrip,openWorkshop} from './field-ui.js?v=46';
+import {worksStock} from './fabrication.js?v=46';
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=43';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=42';
-import {ageLabel, currentAge} from './guild-library.js?v=43';
+import {ageLabel, currentAge} from './guild-library.js?v=46';
 import {traceRoute} from './trace.js?v=40';
-import {regional,guideText,ridgePack} from './region-guide.js?v=43';
+import {regional,guideText,ridgePack} from './region-guide.js?v=46';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=42';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=43';
-import {riverLayers} from './connection-art.js?v=42';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=46';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=46';
+import {riverLayers} from './connection-art.js?v=46';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=43';
+import {useTownHelp} from './screen-help.js?v=46';
 import {showMenu,leaveFor} from './menus.js?v=43';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
-import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=42';
-import {quayNews} from './quay-news.js?v=42';
+import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=46';
+import {quayNews} from './quay-news.js?v=46';
 import {chapterChoice} from './decisions.js?v=42';
-import {bellStatus} from './bell-status.js?v=42';
-import {openPavilion} from './pavilion.js?v=43';
-import {celebration,partyNotice} from './celebrations.js?v=43';
-import {recordChronicle} from './chronicle.js?v=43';
-import {celebrate} from './chronicle-ui.js?v=43';
+import {bellStatus} from './bell-status.js?v=46';
+import {openPavilion} from './pavilion.js?v=46';
+import {celebration,partyNotice} from './celebrations.js?v=46';
+import {recordChronicle} from './chronicle.js?v=46';
+import {celebrate} from './chronicle-ui.js?v=46';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
-import {resourceLedger,rateSummary} from './resource-ledger.js?v=38';
-import {ledgerHTML} from './resource-ledger-ui.js?v=38';
-import {offerForecast} from './forecast.js?v=43';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=43';
+import {resourceLedger,rateSummary} from './resource-ledger.js?v=46';
+import {ledgerHTML} from './resource-ledger-ui.js?v=46';
+import {offerForecast} from './forecast.js?v=46';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=46';
 import {paintIndustry} from './industry-art.js?v=40';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=43';
-import {campaignStep} from './guidance.js?v=43';
-import {unreadStories,featuredStory} from './service-stories.js?v=38';
-import {completedFinds} from './service-discoveries.js?v=38';
-import {guildBoard} from './board-ui.js?v=45';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=43';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=43';
-import {gearGuide} from './gear-guide.js?v=32';
+import {daybook} from './daybook.js?v=46';
+import {campaignStep} from './guidance.js?v=46';
+import {unreadStories,featuredStory} from './service-stories.js?v=46';
+import {completedFinds} from './service-discoveries.js?v=46';
+import {guildBoard} from './board-ui.js?v=46';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=46';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=46';
+import {gearGuide} from './gear-guide.js?v=46';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
-import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=30';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=43';
-import {jobs} from './assignments.js?v=38';
+import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=46';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=46';
+import {jobs} from './assignments.js?v=46';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
 import {makeDistricts} from './district-art.js?v=42';
-import {civicRule} from './civic-week.js?v=38';
-import {latestRound} from './rounds.js?v=38';
-import {hallTradition} from './traditions.js?v=38';
-import {makeTown} from './town.js?v=42';
+import {civicRule} from './civic-week.js?v=46';
+import {latestRound} from './rounds.js?v=46';
+import {hallTradition} from './traditions.js?v=46';
+import {makeTown} from './town.js?v=46';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -59,7 +61,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)');
 let s=loadTown(),festival=false,visiting=false,picking=false,tunnel,painted=-100;
 let current=s.age.active?openEpisode(s,s.age.active):null;
 let scene=null,places,light,festivalHeard=false;
-let unread=[],reading=null;
+let unread=[],reading=null,lastKeepsake=null;
 useTownHelp(()=>({s,current,scene,visiting,district,festival,picking,inside:investigating(),celebrating:!!celebrating()}));
 const art={
   flour:'M5 21 18 6M16 8q-2-6 6-6-1 7-6 6ZM12 13Q7 11 11 5q4 3 1 8Zm-5 5q-5-2-1-8 4 3 1 8Zm5-5q2 5 9 0-3-4-9 0Zm-5 5q2 6 9 0-4-4-9 0Z',
@@ -256,6 +258,7 @@ function project(){
       report?.summary||'Your first outcome and all permanent choices are unchanged.',
       pays[id]||'The crew takes a well-earned rest.');
     button('continue','Back to town');
+    if(id==='departure'&&s.car)button('newWorkshop','Tess opens the workshop','Make cargo here or travel light. Automatic production starts off.','wheel','pick').onclick=openWorkshop;
     if(!s.hideGuide&&['mill','reedbank','departure'].includes(id)){
       const [who,title,place]={
         mill:['Nia','Can we go to the river?','family'],
@@ -581,7 +584,7 @@ function tickClock(){
 function start(id,extra){
   if(!available(s,id))return;
   if(connected(id)&&!s.age.files[id]&&extra===undefined){
-    if(tripInfo(id).branch===3){ridgePack(s,id,start,save);return}
+    if(tripInfo(id).branch===3){ridgePack(s,id,start,save,()=>locker(s,start,save,id));return}
     const town=s;
     if(pack(s,id,cart=>{if(s===town&&!s.age.files[id])start(id,cart)},()=>locker(s,start,save,id)))return;
   }
@@ -662,6 +665,11 @@ function show(){
   else{
     project();
     if(s.age.notice){
+      if(lastKeepsake&&s.age.keepsakes?.[lastKeepsake.index]===lastKeepsake.id&&!s.works?.claimed?.includes(lastKeepsake.index)){
+        const gift=button('parcel',lastKeepsake.name+' · Workshop keepsake','Choose a free machine part or construction kit in Keepsakes.','bell','pick');
+        gift.onclick=()=>desk.open('parcels');
+        $('actions').prepend(gift);
+      }
       const invitation=editions.find(e=>e.source===s.age.notice&&unlocked(s,e)&&!completed(s,e));
       if(invitation){
         const b=button('festivalBook','Festival · '+invitation.title,invitation.name+' · Play anytime','bell','pick');
@@ -670,10 +678,12 @@ function show(){
     }
   }
   $('view').classList.toggle('tracing',!visiting&&current?.id==='cCouncilMap'&&!!scene.spots?.length);
-  routeStrip(s,visiting?null:current,scene,restart=>{
+  const rewind=restart=>{
     const next=undoTrip(s,current,restart);
     if(next){current=next;save();show();$('orders').scrollTop=0}
-  });
+  };
+  routeStrip(s,visiting?null:current,scene,rewind);
+  orderStrip(visiting?null:current,sceneAction,()=>rewind(false));
   if(!visiting)offerForecast(s,current,$('actions'));
   if(!visiting)offerDecision(s,current,$('actions'));
   $('actions').classList.toggle('compact',$('actions').childElementCount>=3);
@@ -691,6 +701,7 @@ function sceneAction(cmd){
 function act(id,focus=null){
   if(id.startsWith('step-')&&current){
     if(play(s,current,id.slice(5))){
+      lastKeepsake=current.keepsake;
       if(!s.age.active){
         current=null;rememberArrival(s);
         const id=s.age.notice;
@@ -701,6 +712,7 @@ function act(id,focus=null){
     }
     return;
   }
+  lastKeepsake=null;
   if(id==='visit'&&current&&!visiting){s.age.active=null;current=null;save();show();return}
   if(id.startsWith('open-')){start(id.slice(5));return}
   if(id==='equipment'){
@@ -739,7 +751,10 @@ function act(id,focus=null){
   show();
 }
 let shownLedger='';
+$('makeGoods').onclick=()=>desk.open('fabrication');
 function journalStores(){
+  $('makeGoods').hidden=!s.car;
+  if(s.car)$('makeGoods').textContent='Industry workshop · '+worksStock(s)+' →';
   $('journalRates').textContent=rateSummary(s)+'  ›';
   const html=ledgerHTML(s)+industryLedger(s);
   if(html===shownLedger)return;
@@ -794,7 +809,7 @@ function journal(page='overview'){
   }
   if(s.car){
     const r=s.age.results;
-    note('Industry · Standing orders',opening(s)+' Survey shipments and practice are free. See Stores for current prices and crew discounts.');
+    note('Industry · Standing orders',opening(s)+' Small survey shipments and practice are free. Major loads cost extra on a first visit. See Stores for current prices and crew discounts.');
     note('The traveling bell · Dedications',projects.map(p=>industryTitle(p.bell)+' · '+bellLine(s,p.bell)).join('\n'));
     for(const p of projects){
       const history=p.ids.filter(id=>r[id]).map(id=>industryTitle(id)+' · '+r[id].summary+' '+optionalRecord(id,r[id]));
@@ -921,8 +936,8 @@ function frame(now){
 }
 function sync(){
   if($('festivals').open)$('festivals').close();
-  if($('folio').open&&$('pages').querySelector('[data-decision],.bellGallery,[data-depart],[data-route],[data-crossings],[data-policy]'))$('folio').close();
-  s=loadTown();reading=null;current=s.age.active?openEpisode(s,s.age.active):null;
+  if($('folio').open&&$('pages').querySelector('[data-pack],[data-decision],.bellGallery,[data-depart],[data-route],[data-crossings],[data-policy]'))$('folio').close();
+  s=loadTown();reading=null;lastKeepsake=null;current=s.age.active?openEpisode(s,s.age.active):null;
   if(current)visiting=false;
   picking=false;show();desk.arrive();
 }

@@ -1,22 +1,25 @@
-import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=43';
-import {guideText} from './region-guide.js?v=43';
-import {regions,connectionIds,tripInfo,connected} from './connection.js?v=42';
-import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=32';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=43';
+import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=46';
+import {guideText} from './region-guide.js?v=46';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=46';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=46';
+import {keepsakeIndex} from './works-keepsakes.js?v=46';
+import {fieldBrief} from './field-orders.js?v=46';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=46';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=46';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=43';
-import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=43';
-import {itemArt} from './keepsakes.js?v=32';
-import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
-import {campaignStep} from './guidance.js?v=43';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=43';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=38';
-import {skillEffect} from './upgrades.js?v=43';
-import {jobsText,tricks} from './company.js?v=38';
-import {tools,work} from './board.js?v=43';
-import {jobs,paintCrossing} from './assignments.js?v=38';
-import {available,titles} from './chapters.js?v=43';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=43';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=46';
+import {itemArt} from './keepsakes.js?v=46';
+import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=46';
+import {campaignStep} from './guidance.js?v=46';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=46';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=46';
+import {skillEffect} from './upgrades.js?v=46';
+import {jobsText,tricks} from './company.js?v=46';
+import {tools,work} from './board.js?v=46';
+import {jobs,paintCrossing} from './assignments.js?v=46';
+import {available,titles} from './chapters.js?v=46';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=46';
 import {townName} from './towns.js?v=32';
 import {portrait} from './relics.js';
 
@@ -80,7 +83,7 @@ export function archive(s,start,period){
   const paused=groups.find(g=>g.entries.some(e=>e.paused));
   period=period||paused?.age||groups.filter(g=>ages.includes(g.age)).at(-1)?.age||1;
   const el=open('Guild records','Replay archive',()=>archive(s,start,period));
-  add(el,'p','intro','Replay without changing choices or collecting XP twice. Earn watch marks and, in Age III, storm assists. Resume with the crew you sent.');
+  add(el,'p','intro','Replay without changing choices or collecting XP twice. Earn watch marks and, in Age III, storm assists. Resume with the crew you sent.'+(s.car?' Pack a major load for free on a fresh replay. Use gear or cargo to earn a workshop keepsake once per project.':''));
   const count=n=>groups.filter(g=>g.age===n).reduce((sum,g)=>sum+g.entries.length,0);
   const panels=add(el,'div','archivePanels');
   function draw(n){
@@ -97,6 +100,9 @@ export function archive(s,start,period){
       for(const item of group.entries){
         const btn=row(d,item.title,item.line,()=>startReplay(item.id),'achieved');
         btn.dataset.replay=item.id;
+        const index=keepsakeIndex(item.id);
+        if(!item.paused&&index>=0&&!s.age.keepsakes?.[index]&&fieldBrief(item.id).some(m=>m.id.startsWith('load-')||issued(s,m.id)))
+          add(btn,'small','chapterStatus','Workshop keepsake available · Use a field order');
         add(btn,'small','chapterStatus',(item.paused?'Resume':'Replay')+(item.reward?' · '+item.reward:''));
       }
     }
@@ -462,6 +468,7 @@ function changes(button,trip,delta){
   add(strip,'span','gearCompareTitle',title+' · '+(delta.replaces==='Empty slot'?'Empty slot':'Replaces '+delta.replaces));
   if(delta.gain.length)add(strip,'span','gearGain','Gain · '+delta.gain.join(' · '));
   if(delta.loss.length)add(strip,'span','gearLoss','Lose · '+delta.loss.join(' · '));
+  for(const change of delta.techniques)add(strip,'span',change.startsWith('Gain')?'gearGain':change.startsWith('Lose')?'gearLoss':'gearCounts',change);
   if(delta.same)add(strip,'span','gearSame',delta.same);
   if(delta.details.length)add(strip,'span','gearCounts',delta.details.join(' · '));
 }
@@ -493,8 +500,10 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
   add(words,'small','',Object.keys(heroNames).filter(id=>signature(s,id)).length+' / 4 signatures equipped · '+
     (kit.pattern?gearGuide(s,kit.pattern).patternLine:'No shared pattern'));
   if(!s.orin)add(words,'small','',standardEffect(s,kit.standard).join(' '));
+  const techniques=fieldBrief(trip.id);
   function otherTools(){
     overview(el);
+    if(s.car)row(el,'Industry workshop','Make expedition cargo, teach patterns and collect keepsakes.',openWorkshop);
     row(el,'Wisp · Field tools',(tool?'Equipped · '+tool.join(' · '):'No tool equipped. Choose one for short outings.')+
       ' '+(s.board?.tools.length||0)+' / '+Object.keys(tools).length+' owned.',()=>$('board').dispatchEvent(new Event('kit')));
     row(el,'Research · Tess’s workbench','Prove designs and build new Wisp tools from atlas finds.',()=>$('board').dispatchEvent(new Event('research')));
@@ -509,6 +518,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
     locker(s,start,save,back,null,id);
     $('gearTrip').focus({preventScroll:true});
   });
+  kitBrief(el,s,trip.id);
   add(el,'p','intro','Tap to switch for free. Changing crew kit also swaps its Wisp and Search bonuses.');
   const jumps=add(el,'div','gearJumps');
   function section(name,text){
@@ -540,7 +550,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
   }
   section('Patterns','Workshop patterns · '+recipes.length+' / '+Object.keys(relics).length+' learned');
   add(el,'p','intro',(s.taught?'':'Finish The apprentice with Fen. ')+
-    'Copy any signature, even a stored one. Keep the original and every pattern. One shared pattern adds free support to new Age II assignments.');
+    'Copy any signature, even a stored one. Keep the original and every pattern. One shared pattern adds free support in Age II and can bring a stored signature’s technique in Ages II and III.');
   if(!book.length)add(el,'p','intro','Earn a signature below to see its lesson here.');
   else{
     if(s.taught&&recipes.length<book.length)add(el,'p','intro',kit.pattern?
@@ -549,7 +559,9 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
     for(const k of book){
       const g=gearGuide(s,k);
       let b;
-      const use=trip.industrial?trip.label+' · '+supportUse(g.key,trip.id):g.use;
+      const technique=techniques.find(a=>a.id===k);
+      const use=(trip.industrial?trip.label+' · '+supportUse(g.key,trip.id):g.use)+
+        (technique?' · '+technique.phase+' · '+technique.label:'');
       if(g.known){
         const copy=[g.name+' · '+g.bonus];
         if(g.selected||!trip.industrial)copy.push(use);
@@ -594,9 +606,11 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
       if(g.found){
         if(trip.industrial){
           const perk=chapterPerk(trip.id,k);
-          if(g.equipped)copy[0]=trip.label+' · '+(perk||'No bonus on this trip.');
+          if(g.equipped)copy[0]=trip.label+' · '+(perk||'No passive bonus.');
           else copy.shift();
         }
+        const technique=techniques.find(a=>a.id===k);
+        if(g.equipped&&technique)copy.unshift(technique.phase+' · '+technique.label+' · '+technique.detail);
         const pair=add(line,'div','gearPair');
         b=toggle(pair,k,k,title,copy,g.equipped,redraw,g.equipped?'Equipped · '+name:'Stored · Equip on '+name);
         if(!g.equipped)compare(b,k);
@@ -635,9 +649,10 @@ export function dispatch(s,id,start,save){
   thumbnail(panel,v.kit.standard);
   const words=add(panel,'div','gearWords');
   add(words,'b','',gear.name+' · '+effect);
-  add(words,'small','',bonuses.length?bonuses.join('\n'):'No signature bonuses for this assignment.');
+  add(words,'small','',bonuses.length?bonuses.join('\n'):'No passive signature bonuses. Check Techniques for moves.');
   const change=add(panel,'button','repack','Change');
   change.onclick=()=>locker(s,start,save,id);
+  kitBrief(el,s,id);
   add(el,'h3','group','Support already packed');
   if(source.length)add(el,'p','intro',source.join('\n'));
   const counts=add(el,'button','supportCounts',Object.entries(v.support).map(([k,n])=>supplies[k].name+' '+n+'/2').join('   ·   '));
@@ -645,7 +660,9 @@ export function dispatch(s,id,start,save){
   if(id==='gear')add(el,'p','intro','Guards, the Reed charm and Copper lining add up to 3 heat tolerance in total.');
   if(id==='trial')add(el,'p','intro','Starting steam is capped at 8, including bonuses from gear.');
   if(id==='yard'&&s.age.results.yard)add(el,'p','intro','Practice is free. Visit all five households and meet their requests to celebrate. Your first plan and rewards stay as recorded.');
-  else add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Discoveries and rewards stay as first recorded.':'Choose one shipment or take none. Your choice starts the assignment. '+optionalRecord(id)));
+  else add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Keep your first report and earn any missing workshop keepsake.':'Choose a small shipment below to depart, pack a major load, or leave with your kit. '+optionalRecord(id)));
+  const jump=add(el,'button','loadJump','Pack a major load ↓');
+  jump.onclick=()=>el.querySelector('.majorLoads')?.scrollIntoView({block:'start'});
   const box=add(el,'div','packList'),before=expeditionStats(s,id);
   if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip.');
   for(const k of Object.keys(supplies)){
@@ -657,4 +674,5 @@ export function dispatch(s,id,start,save){
   }
   const go=row(box,'Use current kit','Start without a shipment.',()=>start(id,null),'achieved');
   go.dataset.pack='none';
+  majorLoads(el,s,id,code=>start(id,code),'instead of a support shipment',()=>dispatch(s,id,start,save));
 }

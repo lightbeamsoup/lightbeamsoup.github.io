@@ -1,7 +1,7 @@
 // A single route table governs unlocks, dispatch, progress and the journal.
 // A first report is also the receipt. It is never consumed by prestige.
 import {outfit,relics,supplies} from './equipment.js';
-import {agreementPlan} from './exchange.js?v=30';
+import {agreementPlan} from './exchange.js?v=46';
 
 export const projects=[
   {name:'The second drive',bell:'firstBell',ids:['seam','kiln','gear']},

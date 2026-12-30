@@ -1,3 +1,4 @@
+import {paintWorksMark} from './fabrication-art.js?v=46';
 import {ambientArt,waterfrontLife} from './ambient.js?v=25';
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js?v=34';
@@ -87,7 +88,7 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js?v=42';
+import {paintBorough} from './borough-art.js?v=46';
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
@@ -1045,6 +1046,7 @@ export function makeTown(canvas){
       if(double)railway(s.car==='people'?'freight':'people',t,21);
     }
     if(s.sign)stationSign();
+    if(s.car&&s.works?.built?.length)paintWorksMark(c,s,156,56);
     if(s.wheel){
       for(let i=0;i<6;i++){
         const f=(t*.55+i/6)%1;

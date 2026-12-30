@@ -1,6 +1,6 @@
 import {scene,person,track,coach,rose,snow,teal,slate,scarlet,blue} from './highrail-scenes.js';
 import {ink,shadow,wood,timber,ivory,gold,sea,mint} from './craft-art.js';
-import {grades,weight,manifest,supply,titles,ticketPlan} from './highrail-trial.js?v=40';
+import {grades,weight,manifest,supply,titles,ticketPlan} from './highrail-trial.js?v=46';
 import {drawFighter} from './fighters.js';
 const {sin,cos}=Math;
 // Match the names on the manifest. The third run remembers the workshop

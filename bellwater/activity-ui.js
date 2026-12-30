@@ -1,11 +1,11 @@
-import {ageNames,currentAge} from './guild-library.js?v=43';
-import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=43';
-import {activityTargets} from './activity-credit.js?v=43';
-import {markSeen} from './activities.js?v=43';
-import {pinControl} from './upgrades-ui.js?v=43';
-import {nameOf,site} from './board.js?v=43';
-import {trainingMode,trainingRule} from './training-ui.js?v=43';
-import {isCrew,seats,person} from './company.js?v=38';
+import {ageNames,currentAge} from './guild-library.js?v=46';
+import {activityPlan,selectActivities,areas,kinds,toggleActivity} from './activity-plan.js?v=46';
+import {activityTargets} from './activity-credit.js?v=46';
+import {markSeen} from './activities.js?v=46';
+import {pinControl} from './upgrades-ui.js?v=46';
+import {nameOf,site} from './board.js?v=46';
+import {trainingMode,trainingRule} from './training-ui.js?v=46';
+import {isCrew,seats,person} from './company.js?v=46';
 
 const initial=()=>({area:'all',age:'all',kind:'all',multi:false,pinned:false,party:''});
 const descriptions={

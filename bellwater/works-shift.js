@@ -27,16 +27,16 @@ export const priorities={
   neighbors:['Hearth first','Start with 2 ward favors']
 };
 const handbook='Each petition served without relief earns one mark. Keep all twelve promises, including the market, for a celebration. Tap a worker to trade their post for the open job. Assignments lock only when the bell rings. Watch the forecast and the projected totals.\n\nStores adds 3 parts. Service clears 3 wear. The press spends 2 parts to produce 2 rail kits and adds 2 wear. If wear reaches 6, the press won’t start. The ward earns a favor. Each post runs once, in that order.\n\nFen makes an extra kit at the press, Ivo clears an extra wear at service and Jo earns an extra ward favor. Unattended work uses these same rules. Crew orders try to meet both quotas and keep wear below 6. If the shift falls short, retry or ask for a relief crew.';
-const nextBell=s=>nights[s.night].order[s.turn];
+const nextBell=s=>s.wire?.[s.turn]||nights[s.night].order[s.turn];
 const nearEnd=s=>s.turn>=nights[s.night].order.length;
 export function initial(ctx){
   const s=provisions('shift',ctx),r=ctx.results||{},learner=r.apprentice||{};
   const help=Number((r.yard?.requests||0)>=3)+Number((learner.marks||0)>=4);
   return {...s,resource:{parts:s.parts+help+(s.civic==='glass'?1:0),cover:s.cover+(s.civic==='baths'?1:0),maps:s.maps+Number(!!learner.mail)},
     method:learner.method==='adapt'?'adapt':'pause',night:0,operator:null,bonus:help,
-    policy:'steady',log:[],medals:[],review:0,turn:0,independent:false,extra:0,drill:0,pledges:[]};
+    ...ctx?.ordersV===1?{cart:false}:{},policy:'steady',log:[],medals:[],review:0,turn:0,independent:false,extra:0,drill:0,pledges:[]};
 }
-export const workload=s=>nights[s.night].demand.map((n,i)=>n+Number(i===Number(s.people))+promises(s)[i]);
+export const workload=s=>nights[s.night].demand.map((n,i)=>n+Number(i===Number(s.people))+promises(s)[i]+(s.cart?i+1:0));
 export const progress=s=>s.load.map((x,i)=>Math.min(x,workload(s)[i]));
 export const passed=s=>workload(s).every((n,i)=>s.load[i]>=n)&&s.wear<6;
 export const vacancy=rota=>range(4).find(i=>!rota.includes(i));
@@ -51,28 +51,33 @@ export function resolve(s,rota){
   const event=nextBell(s),job=post=>rota.indexOf(post);
   let risk=false,idle='',spent=0;
   if(event==='calm')parts++;
-  if(['grit','mud','ice'].includes(event)){
+  if(s.insulatedAt!==s.turn&&['grit','mud','ice'].includes(event)){
     if(cover){cover--;spent++;risk=true}
     else if(event==='grit')wear+=2;
     else parts=cap(parts-(event==='ice'?1:2),99);
   }
-  if(job(0)!==-1)parts+=3+Number(s.operator==='ivo');
-  if(job(2)!==-1)wear=cap(wear-3-Number(job(2)===1)-Number(s.method==='pause'));
-  if(job(1)!==-1){
+  // A single crew can volunteer at the empty post at this bell. Other
+  // actions last only until dawn. Use the same effects in schedule() and play.
+  const help=s.reliefAt===s.turn;
+  if(job(0)!==-1||help)parts+=3+Number(s.operator==='ivo');
+  if(job(2)!==-1||help)wear=cap(wear-3-Number(job(2)===1)-Number(s.method==='pause'));
+  if(job(1)!==-1||help){
     if(wear>=6)idle='High wear stopped the press.';
-    else if(parts<2)idle='The press needed 2 parts.';
+    else if(parts<(s.die?1:2))idle=s.die?'The press needed 1 part.':'The press needed 2 parts.';
     else{
-      parts-=2;
+      parts-=s.die?1:2;
       rail+=2+Number(job(1)===0);
-      wear+=2+Number(event==='crowd');
+      if(s.die&&s.turn%2===1)ward++;
+      wear+=2+Number(event==='crowd'&&s.insulatedAt!==s.turn);
       if(s.drive==='torque'&&s.turn%2===0)wear--;
     }
   }
-  if(job(3)!==-1)ward+=1+Number(job(3)===2)+Number(event==='feast');
+  if(help)ward++;
+  if(job(3)!==-1||help)ward+=1+Number(job(3)===2)+Number(event==='feast');
   if(s.operator==='fen'&&s.turn%3===2)wear=cap(wear-1);
   if(s.method==='adapt'&&parts===0)parts++;
   if(s.drive==='speed'&&s.turn%3===1)parts++;
-  const note=idle|| (risk?'Cover kept out the '+weather[event][0].toLowerCase()+'.':
+  const note=idle||(help?'The cook serves the ward and covers the empty post.':risk?'Cover kept out the '+weather[event][0].toLowerCase()+'.':
     (job(2)!==-1?'The drive runs smoothly.':'The line fills its orders.'));
   return {parts,cover,wear,load:[rail,ward],note,idle,spent};
 }
@@ -93,7 +98,7 @@ export function schedule(s){
   return best.slice();
 }
 function start(s){
-  s.turn=0;s.log=[];s.extra=0;s.independent=s.night>=2;
+  s.turn=0;s.log=[];s.extra=0;delete s.reliefAt;delete s.die;delete s.insulatedAt;s.independent=s.night>=2;
   Object.assign(s,plannedReserves(s,s.policy));
   s.wear=0;s.load=[s.policy==='express'?2:0,s.policy==='neighbors'?2:0];
   s.rota=schedule(s);s.phase=s.independent?'send':'rota';
@@ -124,6 +129,12 @@ function nightReport(s){
   actions.push(alt('review','Read the shift log'),alt('again','Try another plan'));
   if(optional&&!win)actions.push(alt('skip','Close without a prize'));
   return scene(s,title,counts(s)+'. '+(win?'Both orders met.':'Meet both orders and finish below 6 wear.'),
+    win&&s.cart&&!s.extra?[
+      'The dawn cart rolls away. Jo slips a handwritten menu under the bowl.',
+      'The cart brings clean goggles through the ash. Ivo can read Jo’s menu this time.',
+      'Nobody waits at the window. Someone has left three hot bowls on the cart.',
+      'The market cooks sign the cart with floury hands. Fen traces a name she knows.'
+    ][s.night]:
     win?(s.extra?'The neighbors helped close the gap. The first report stays in the ledger.':
       n?n+' idle press bells. The crew covered the lost time.':'Every scheduled press run went ahead.'):
       'Retry this night or call for relief. A relief crew clears the backlog but earns no service marks.',
@@ -138,7 +149,8 @@ function review(s){
     handbook,'Bell '+(s.review+1)+' of '+s.log.length+(rec.auto?' · Crew':' · Coached'));
 }
 const service=s=>s.medals.reduce((n,r)=>n+(r.extra?0:r.requests.length),0);
-const summary=s=>s.medals.filter(r=>!r.extra).length+' clean shifts · '+s.medals.reduce((n,r)=>n+r.unattended,0)+' bells led by the crew';
+const dawn=s=>s.medals.filter(m=>m.cart).length;
+const summary=s=>s.medals.filter(r=>!r.extra).length+' clean shifts · '+s.medals.reduce((n,r)=>n+r.unattended,0)+' bells led by the crew'+(dawn(s)?' · '+dawn(s)+' dawn cart'+(dawn(s)===1?'':'s'):'');
 export function view(s){
   const l=nights[s.night],name=policy(s);
   const box=(...args)=>scene(s,...args);
@@ -161,25 +173,28 @@ export function view(s){
       (s.people?'The passenger train needs 1 extra ward favor.':'The freight train needs 1 extra rail kit.')+' Finish below 6 wear.',
       [s.night===1?go('drill','Rehearse three emergencies'):go('desk','Open the night desk')],[],handbook,'Shift '+(s.night+1)+' · '+name+' leads');
     case 'forecast':return box('The weather wire',
-      'Each map reveals another bell. Cover cancels a frost, ash wind or bogged cart for the crew.',
+      s.wire?'The forecast is reversed. The first ash wind has become a fair day.':'Each map reveals another bell. Cover cancels a frost, ash wind or bogged cart for the crew.',
       'Ash adds 2 wear. Mud takes 2 parts. Frost takes 1. Extra riders add wear at the press.',
       [go('strategy','Set standing orders')],[],handbook+'\n\n'+Object.values(weather).map(v=>v.join(' · ')).join('\n'));
     case 'strategy':return box('Set a priority',
-      'Meet both orders and finish below 6 wear. Pick your opening reserve.',
+      s.cart?'The dawn cart adds 1 rail kit and 2 ward favors. Supper and dry tools for the incoming shift.':'Meet both orders and finish below 6 wear. Pick your opening reserve.',
       'Rail kits needed · '+workload(s)[0]+'    Ward favors · '+workload(s)[1],
-      Object.entries(priorities).map(([id,[title,detail]])=>alt(id,title,detail)),[],handbook,l.name);
+      [...Object.entries(priorities).map(([id,[title,detail]])=>alt(id,title,detail)),
+        ...s.cart===undefined?[]:[alt('cart',s.cart?'Leave the dawn cart':'Take the dawn cart',s.cart?'Remove its extra orders.':'Optional · +1 rail, +2 ward · A story, no extra marks.')]],[],handbook,l.name);
     case 'rota':{
       const p=resolve(s,s.rota),event=nextBell(s);
       const actions=[go('bell','Ring this bell'),alt('suggest','Use '+name+'’s plan')];
       if(s.turn)actions.push(alt('auto','Crew runs the rest'),alt('review','Read the shift log'));
       else actions.push(alt('again','Change orders'));
-      return box(weather[event][0],'Tap a worker to swap with '+posts[vacancy(s.rota)]+'. Finish both orders below 6 wear.',
-        p.idle||s.notice||weather[event][1]+' Check the forecast totals below the crew.',actions,
+      const context=s.reliefAt===s.turn?'Cook at '+posts[vacancy(s.rota)]+' · +1 ward. ':
+        s.die?'Press · 1 part, +1 ward on even bells. ':s.insulatedAt===s.turn?'Crew sheltered. ':'';
+      return box(weather[event][0],context+'Tap a worker to swap with '+posts[vacancy(s.rota)]+'. Finish both orders below 6 wear.',
+        p.idle||s.notice||(s.insulatedAt===s.turn?'No weather loss this bell.':weather[event][1])+' Check the forecast totals below the crew.',actions,
         range(3).map(i=>spot('post'+i,crew[i]+' trades '+posts[s.rota[i]]+' for '+posts[vacancy(s.rota)],68+124*i,77,119,81)),
         handbook,'Bell '+(s.turn+1)+' / '+l.order.length+' · '+name);
     }
     case 'send':return box('The keys change hands',
-      'The crew will choose their own posts every bell. You can read the whole log when the whistle blows.',
+      s.die||s.reliefAt===s.turn?'The crew will run independently. '+(s.die?'The press uses 1 part and serves the ward on even bells. ':'')+(s.reliefAt===s.turn?'The cook serves the ward and covers the first vacancy.':''):'The crew will choose their own posts every bell. You can read the whole log when the whistle blows.',
       name+' checks the order sheet. “Go on. Enjoy the evening.”',
       [go('auto','Leave the works to '+name),alt('again','Revisit the plan')],[],handbook,l.name);
     case 'report':return nightReport(s);
@@ -209,7 +224,10 @@ export function act(s,id){
     case 'desk':case 'request':hear(s,id);break;
     case 'drill':case 'lesson':drillAct(s,id);break;
     case 'lead':s.operator=id;s.phase='brief';break;
-    case 'strategy':s.policy=id;start(s);break;
+    case 'strategy':
+      if(id==='cart'){if(s.cart!==undefined)s.cart=!s.cart}
+      else {s.policy=id;start(s)}
+      break;
     case 'rota':case 'send':
       if(id.startsWith('post')){
         s.rota[Number(id.slice(4))]=vacancy(s.rota);s.notice='';
@@ -217,17 +235,17 @@ export function act(s,id){
       else if(id==='auto'){while(!nearEnd(s))runBell(s,true)}
       else if(id==='suggest'){s.rota=schedule(s);s.notice='The crew has balanced the posts for this bell.'}
       else if(id==='review'){s.resume=old;s.review=s.log.length-1;s.phase='review'}
-      else s.phase='desk';
+      else {delete s.wire;s.phase='desk'}
       break;
     case 'report':
       if(id==='review'){s.resume=old;s.review=0;s.phase=id}
-      else if(id==='again')s.phase='desk';
+      else if(id==='again'){delete s.wire;s.phase='desk'}
       else if(id==='relief')s.phase=id;
       else if(id==='skip')s.phase='office';
       else{
         if(s.extra==='home')s.resource.cover++;
         if(s.extra==='dock')s.resource.parts++;
-        s.medals.push({requests:s.pledges.slice(),extra:s.extra,load:s.load,wear:s.wear,unattended:s.log.filter(r=>r.auto).length});
+        s.medals.push({...s.cart&&!s.extra?{cart:true}:{},requests:s.pledges.slice(),extra:s.extra,load:s.load,wear:s.wear,unattended:s.log.filter(r=>r.auto).length});
         s.phase='next';
       }
       break;
@@ -237,11 +255,13 @@ export function act(s,id){
       break;
     case 'relief':
       s.extra=id;s.wear=0;
+      if(s.cart)s.cart=false;
       s.load=s.load.map((v,i)=>Math.max(v,workload(s)[i]));
       s.phase='report';break;
-    case 'next':if(id==='another'){s.night++;s.pledges=[];s.phase='brief'}else s.phase='office';break;
+    case 'next':if(id==='another'){s.night++;s.pledges=[];delete s.wire;if(s.cart)s.cart=false;s.phase='brief'}else s.phase='office';break;
     case 'office':
-      finish(s,{operator:s.operator,shifts:s.medals,maintenance:true,service:service(s)},policy(s)+' runs the works · '+summary(s)+' · Service marks '+service(s)+'/12');
+      finish(s,{operator:s.operator,shifts:s.medals,maintenance:true,service:service(s)},policy(s)+' runs the works · '+summary(s)+' · Service marks '+service(s)+'/12'+
+        (dawn(s)?'. The morning crew find hot soup and dry tools under a blanket. Someone has mended the wheels on the cart.':''));
       break;
     default:s.phase=id;
   }

@@ -7,7 +7,10 @@ const swells=[
 export const cellars=['The kiln','Archive','Tool store'];
 export const floodPhases=['alarm','rush','waterlog','found'];
 export function wave(s,i=s.saved.length){
-  return swells[s.deep?1:0][i];
+  const tide=swells[s.deep?1:0][i];
+  // Predict the same wave in the hint, board and resolver.
+  if(s.sump)return [tide[0],Math.max(0,tide[1]-1),tide[2]];
+  return tide;
 }
 const length=s=>swells[s.deep?1:0].length;
 const manual='The next wave is marked above the water. Each round, pump one cellar by tapping it or give the crew an order. Water arrives after your action. A cellar above 6 loses a crate. Protect at least two of the four crates to earn the bonus.\n\nOrin drains both outside cellars. Mara softens the whole wave. A spare part can drive three pumps once. One cover catches one overflow. Having maps reveals future waves. You can rewind any order.';
@@ -15,12 +18,12 @@ export const pumpStrength=s=>s.drive==='torque'?6:5;
 export const outside=s=>s.kit.hook?3:2;
 export function startFlood(s,deep){
   s.deep=deep;
-  s.reserve={parts:s.parts,cover:s.cover};
+  s.reserve={parts:s.parts,cover:s.cover};s.rescued=false;
   s.water=deep?[4,2,5]:[3,3,2];s.saved=[];s.lost=0;s.phase='rush';s.notice='';
 }
 function order(s,id){
   const surge=wave(s),strength=pumpStrength(s);
-  s.saved.push({water:s.water,parts:s.parts,cover:s.cover,lost:s.lost});
+  s.saved.push({rescued:s.rescued,water:s.water,parts:s.parts,cover:s.cover,lost:s.lost});
   if(id==='all')s.parts--;
   let overflow=0,blocked=0;
   s.water=s.water.map((n,i)=>{
@@ -28,12 +31,14 @@ function order(s,id){
     const rise=Math.max(0,surge[i]-Number(id==='mara'));
     const next=Math.max(0,n-take)+rise;
     if(next>6){
-      if(s.cover){s.cover--;blocked++}
+      if(s.volunteers&&!s.rescued){s.rescued=true;blocked++}
+      else if(s.cover){s.cover--;blocked++}
       else{s.lost++;overflow++}
     }
     return Math.min(6,next);
   });
-  s.notice=overflow?'A crate slips away. Rewind to try a different order.':blocked?'A flood board catches the crate. Cover used · '+blocked+'.':'';
+  const helped=s.rescued&&!s.saved.at(-1).rescued;
+  s.notice=overflow?'A crate slips away. Rewind to try a different order.':helped?'The kitchen crew pass the crate up the steps without spending cover.':blocked?'A flood board catches the crate. Cover used · '+blocked+'.':'';
   if(s.saved.length===length(s))s.phase='waterlog';
 }
 export function floodView(s){
@@ -48,7 +53,7 @@ export function floodView(s){
       if(s.parts)actions.push(alt('all','All −4 · Spend 1 part'));
       if(s.saved.length)actions.push(alt('undo','Rewind one wave'));
       const map=range(Math.min(s.maps+1,length(s)-s.saved.length)).map(i=>'Wave '+(s.saved.length+i+1)+' · '+wave(s,s.saved.length+i).join(' / '));
-      return show('Hold the tide','Tap one cellar to drain '+pumpStrength(s)+' or choose an order. Keep water at 6 or less.',
+      return show('Hold the tide',(s.sump?'Pump cuts 1 from each rising archive wave. ':s.volunteers&&!s.rescued?'Volunteers catch the first overflow. ':'')+'Tap one cellar to drain '+pumpStrength(s)+' or choose an order. Keep water at 6 or less.',
         s.notice||'Gold shows the incoming wave. Cover '+s.cover+' · Parts '+s.parts+'. The tide falls after '+length(s)+' waves.',
         actions,range(3).map(i=>spot('pump'+i,cellars[i]+' · '+s.water[i]+' rising by '+wave(s)[i],68+124*i,93,117,153)),
         manual+'\n\n'+map.join('\n'),'Wave '+(s.saved.length+1)+' / '+length(s)+' · Crates '+Math.max(0,4-s.lost)+' / 4');

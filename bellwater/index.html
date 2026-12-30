@@ -38,7 +38,9 @@
   <link rel="stylesheet" href="connection.css?v=36">
   <link rel="stylesheet" href="festivals.css?v=33">
   <link rel="stylesheet" href="screen-help.css?v=43">
-  <script type="module" src="shell.js?v=43"></script>
+  <link rel="stylesheet" href="fabrication.css?v=46">
+  <link rel="stylesheet" href="tactics.css?v=46">
+  <script type="module" src="shell.js?v=46"></script>
 </head>
 <body>
   <main hidden>
@@ -87,6 +89,7 @@
             <h2 id="heading" tabindex="-1"></h2>
             <p id="narration"></p>
             <div id="routeStrip" hidden></div>
+            <div id="fieldOrders" hidden></div>
             <div id="actions"></div>
           </div>
         </div>
@@ -141,6 +144,7 @@
       <button id="openStats">Play statistics · Resource history and time played</button>
     </div>
     <div id="storesPage" hidden>
+      <button id="makeGoods" hidden aria-haspopup="dialog"></button>
       <div id="storeLedger"></div>
       <button id="storeOrders" class="solid">Manage standing orders →</button>
     </div>
@@ -233,6 +237,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=45" data-entry="age"></script>
+  <script type="module" src="account.js?v=46" data-entry="age"></script>
 </body>
 </html>

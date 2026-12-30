@@ -1,6 +1,6 @@
-import * as pass from './highrail-pass.js?v=40';
+import * as pass from './highrail-pass.js?v=46';
 import * as convoy from './highrail-convoy.js?v=38';
-import * as trial from './highrail-trial.js?v=40';
+import * as trial from './highrail-trial.js?v=46';
 
 // The renderer and log replayer only ever see legal, deterministic orders.
 function build({initial,view,act,paint}){

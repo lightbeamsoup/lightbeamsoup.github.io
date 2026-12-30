@@ -3,7 +3,7 @@ import {supplies} from './equipment.js';
 
 // A playable preview of the next age. Two towns share one line. Every local
 // crew has a fallback, so declining a bid never costs a relationship.
-const orders=[
+export const orders=[
   [
     ['parts','The mine pump','Raise the intake before the river floods.','Ivo saves a seam of tin for the high station.','Ivo leaves the lower mine to the water.'],
     ['guards','The school boat','Escort Ren’s class over the pass.','The children go home with bags of seed.','Ren takes the children on a river walk.']
@@ -39,7 +39,7 @@ function initial(ctx){
   return {phase:'plan',day:0,partner,stock,points:[0,0],notes:[],local:[],pass:true,selected:null};
 }
 const btn=(id,label,primary=false,disabled=false)=>({id,label,primary,disabled});
-const available=(s,i)=>s.stock[orders[s.day][i][0]]>0||s.partner===i&&s.pass;
+export const available=(s,i)=>s.stock[orders[s.day][i][0]]>0||s.partner===i&&s.pass;
 // Four services, each with two bids and one local option. Count the
 // reachable itineraries with this manifest, including the partner waiver.
 export function timetableCount({partner,stock}){
@@ -75,6 +75,7 @@ function view(s){
     v.actions=names.map((n,i)=>btn('pick'+i,n+' · '+orders[s.day][i][1],i===s.partner));
     v.spots=names.map((n,i)=>({id:'pick'+i,label:n,x:101+i*182,y:85,w:162,h:96,bare:true}));
     v.actions.push(btn('town','Run the local train'));
+    if(s.parallel===s.day)v.body='The local crew takes '+localTrips[s.day][0]+'. Both bids include that trip today.';
   }else if(s.phase==='local'){
     const [title,line]=localTrips[s.day];
     v.title=title;v.body='No supplies needed. Both partners follow their own plans. Neither gains a promise.';
@@ -84,9 +85,11 @@ function view(s){
     const i=s.selected,[k,title,copy,success]=orders[s.day][i],free=i===s.partner&&s.pass;
     v.title=title;v.body=copy+' '+(free?'Free trip.':'Cost · '+fare(k)+'.');
     v.quote=success;
+    if(s.parallel===s.day)v.body+=' Also runs '+localTrips[s.day][0]+'.';
     v.actions=[btn('send',available(s,i)?'Serve '+names[i]:'Out of '+supplies[k].name.toLowerCase(),true,!available(s,i)),btn('back','Read both offers')];
   }else if(s.phase==='report'){
     v.title='Replies from the line';v.body=s.notes.at(-1)[0];v.quote=s.notes.at(-1)[1];
+    if(s.parallel===s.day)v.quote+=' '+s.notes.at(-1)[2];
     v.actions=[btn('next',s.day<3?'Take the next bids':'Read the agreement',true)];
   }else{
     v.title=outcome(s);v.kicker='The first exchange';
@@ -112,7 +115,7 @@ function act(s,id,ctx){
       s.points[i]++;
     }
     const replies=orders[s.day].map((a,j)=>a[j===i?3:4]);
-    if(i===null){
+    if(i===null||s.parallel===s.day){
       s.local.push(s.day);
       replies.push(localTrips[s.day][1]);
     }
@@ -122,7 +125,7 @@ function act(s,id,ctx){
   if(id==='next'){
     s.selected=null;s.phase=++s.day===4?'agreement':'plan';
   }
-  if(id==='restart')Object.assign(s,initial(ctx));
+  if(id==='restart'){delete s.parallel;Object.assign(s,initial(ctx))}
   if(id==='sign'){
     s.done=true;s.result={points:s.points,local:s.local,notes:s.notes,office:outcome(s),summary:outcome(s)+' · Ironfall '+s.points[0]+' · Larkspur '+s.points[1]+' · Bellwater '+s.local.length+'.'};
   }
@@ -156,7 +159,7 @@ function paint(canvas,s,ctx,t){
     const offer=orders[s.day]?.[i];
     if(offer){
       label(x,y+78,offer[1],ivory,12);
-      label(x,y+95,s.pass&&s.partner===i?'First trip free':fare(offer[0]),available(s,i)?gold:'#ffa38f');
+      label(x,y+95,s.pass&&s.partner===i?(s.points[i]?'Return trip free':'First trip free'):fare(offer[0]),available(s,i)?gold:'#ffa38f');
     }else label(x,y+84,'Agreement ready',gold,12);
     for(let k=0;k<4;k++)disc(x-24+k*16,y+113,5,k<s.points[i]?mint:ink);
   }
