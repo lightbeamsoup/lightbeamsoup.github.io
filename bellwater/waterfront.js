@@ -1,7 +1,7 @@
 import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
-import {residents} from './borough.js?v=34';
+import {residents} from './borough.js?v=38';
 import {familyView} from './family.js?v=25';
-import {festivalLine,neighbors} from './settlement.js?v=33';
+import {festivalLine,neighbors} from './settlement.js?v=38';
 import {stationLife,inheritance,projects,beneficiary,isBell,route} from './industry.js?v=30';
 import {placeStatus} from './almanac.js?v=34';
 import {projects as civicProjects} from './projects.js?v=34';

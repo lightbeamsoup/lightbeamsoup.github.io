@@ -1,4 +1,4 @@
-import {person} from './company.js?v=33';
+import {person} from './company.js?v=38';
 import {nations,relations,remember,milestone} from './neighbors.js?v=26';
 export {milestone as onMilestone};
 const pick=(value,choices)=>choices.includes(value)?value:null;
@@ -18,13 +18,14 @@ export function readBorough(raw={}){
 }
 
 export const plans={
-  green:{key:'square',site:'green',title:'Willow green',detail:'Keep the river view. Osa offers a better rate. Volunteers help survey crews.'},
-  market:{key:'square',site:'market',title:'Market square',detail:'Move stalls into the square. Two more families can count on food. Bakers help grain searches.'},
+  green:{key:'square',site:'green',title:'Willow green',cue:'Keep the river view open for everyone.',detail:'Keep the river view. Osa offers a better rate. Volunteers help survey crews.'},
+  market:{key:'square',site:'market',title:'Market square',cue:'Make room for the bakers and feed more families.',detail:'Move stalls into the square. Two more families can count on food. Bakers help grain searches.'},
   cottages:{key:'homes',site:'hill',title:'Hillside cottages',detail:'Six homes on the upper lane. Freight will need to use the quay.'},
   lofts:{key:'homes',site:'quay',title:'Quayside lofts',detail:'Four homes above the shops and a rescue watch at the steps. Leave the hill for the depot.'},
   siding:{key:'depot',site:'hill',title:'Hillside siding',detail:'Route carts up the incline. Help on iron searches. Homes must go above the shops.'},
   lift:{key:'depot',site:'quay',title:'Quay hoist',detail:'Unload timber at the pier. Help on timber searches. Leave the hill for cottages.'}
 };
+export const plotJob={green:'survey',market:'flour',lofts:'rescue',siding:'ore',lift:'timber'};
 export const groups={square:'The commons',homes:'New homes',depot:'Freight depot'};
 const reserve={flour:3,timber:2,ore:2};
 const cap={flour:24,timber:48,ore:24};

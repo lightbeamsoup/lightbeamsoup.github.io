@@ -1,10 +1,16 @@
 // The local contribution can come from a district OR a route. Project the
 // actual availability after a proposal, including service lost as heat moves.
 import {atlasBonus} from './atlas.js?v=28';
-import {boroughBonus} from './borough.js?v=34';
-import {jobsText} from './company.js?v=33';
+import {boroughBonus} from './borough.js?v=38';
+import {jobsText} from './company.js?v=38';
 
 export const localSource=(s,k,except)=>atlasBonus(s,k,except)||boroughBonus(s,k);
+// Mention overlapping help before a commitment without pricing the decision.
+export function localHelp(s,k){
+  if(!k)return '';
+  const prior=localSource(s,k);
+  return jobsText[k]+(prior?' · Already supported by '+prior+'.':' · New help for crews.');
+}
 export function searchChange(s,next,keys){
   const out=[];
   for(const k of keys){

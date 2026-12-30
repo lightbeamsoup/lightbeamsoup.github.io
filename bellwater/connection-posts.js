@@ -13,8 +13,8 @@ const signatureUse={
 };
 const patternUse={lining:'Keep the first exposed Signal in a surge. Damage still gets through.',
   lantern:'Find a signal trail. +8 points on all three inspections.',
-  seal:'No battle bonus. Issue again for the head count to skip the ticket sort.',
-  hook:'No battle bonus. Issue again for the head count to clip in a relief runner.'};
+  seal:'No battle bonus. The books are for checking fares.',
+  hook:'No battle bonus. The clips help a relief runner.'};
 const callName=k=>issue.ally[k][0].split(' · ')[0];
 const sponsor=s=>s.age.results.firstBell?.choice;
 export function rescueKit(s,current=true){
@@ -71,7 +71,7 @@ function approach(t,ctx){
   }
   if(t.phase==='weather')return {art,title:'When to climb',status,body:'The wind is rising. If either post falls, everyone withdraws. Retry for free with the same discoveries.',
     actions:[action('rain','Follow the river','Normal hits. The echo surges every third turn.',true),
-      action('storm','Take the exposed stair','Hard storm · both enemies hit for 2 more. '+(ctx.stormEarned?'★ Relay cell already earned.':ctx.combatRules===2?'Win a relay cell · +1 starting charge against the brass heron.':'Same reward.')),
+      action('storm','Take the exposed stair','Hard storm · both enemies hit for 2 more. '+(ctx.stormEarned?'★ Relay cell already earned.':ctx.combatRules===2?'Win a relay cell to carry spare charge.':'Same reward.')),
       action('map','Check the other banks')]};
   if(t.phase==='ally'){
     const access={sella:ctx.facts.buoys&&ctx.facts.launch,osa:ctx.facts.warning,brin:ctx.facts.collar,iven:ctx.facts.reader};
@@ -135,7 +135,7 @@ function review(t,ctx){
   const hint='Get six across, light three lamps and stop the guardian. Zero at either post forces retreat. The relay acts first. Three lamps silence the echo and open the stair. Mark boosts Arc now. Reverse needs a mark and a lamp at the start. Only Reverse keeps the lift running. Captains never cut the lift, spend a call or order a retreat.';
   const base={art:'platform',status,hint};
   if(s.end==='count'){
-    const reward=ctx.stormEarned?' ★ Relay cell already earned.':s.kit.storm?' ★ Relay cell · +1 charge against the brass heron.':' Replay in a storm to earn the relay cell.';
+    const reward=ctx.stormEarned?' ★ Relay cell already earned.':s.kit.storm?' ★ Relay cell · spare charge for a later outing.':' Replay in a storm to earn the relay cell.';
     const route=ctx.practice?'The original rescue and mail route stay unchanged.':receipt(s,'release').route;
     return {...base,title:'One answer too many',body:'All six have crossed. A seventh shadow moves behind the glass. Take the head count and decide who will stand the watch.',
       quote:t.note,actions:[action('file','Bring Orin the tickets',route+(ctx.combatRules===2?reward:''),true)]};
@@ -243,7 +243,7 @@ export const posts={
     return {summary:'All six crossed in '+(s.turn-1)+' turns. '+receipt(s,'release').route+
         ' Turn '+r.turn+' · '+r.orders+' ('+r.authors+'). '+(r.called?callName(t.called)+' answered. '+
           (r.miss?'Without that call the crew would have withdrawn.':''):'The crew used no call.')+
-          (cell?' Storm relay cell · +1 charge against the brass heron.':''),
+          (cell?' Storm relay cell · spare charge for a later outing.':''),
       ...(cell?{rescueCell:true}:{}),
       machine:s.cut?'cut':s.reversed?'reversed':'stalled',rescueCall:t.called,heardName:t.calledName,
       rescueTurns:s.turn-1,seenPorter:s.finds.includes('porter'),rescueStair:s.stairs,

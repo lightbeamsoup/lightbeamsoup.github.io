@@ -1,17 +1,17 @@
-import {showMenu} from './menus.js?v=37';
+import {showMenu} from './menus.js?v=38';
 import {music,chime} from './music.js?v=33';
 import {fightMusic} from './score.js?v=33';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
-import {fieldKit,effect} from './guild.js?v=32';
+import {fieldKit,effect} from './guild.js?v=38';
 import {freshAtlas,readAtlas,startTrip,restoreTrip,embark,crossing,sites} from './expedition.js?v=17';
-import {makeJourney} from './journey.js?v=37';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=37';
+import {makeJourney} from './journey.js?v=38';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=38';
 import {makeScene} from './scene.js?v=3';
 import {makeLanding} from './homecoming.js';
 import {portrait} from './relics.js';
 import {replay as oldBelfry} from './rules.js';
-import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=32';
+import {skills,targets as types,names as enemyName,begin,cast,allowed,tick,replay,captain,FULL,RECOVERY} from './belfry-fight.js?v=38';
 
 const $=id=>document.getElementById(id);
 const key=slotKey('bellwater.belfry.4');
@@ -234,6 +234,7 @@ function previewEnding(id){
   const town=loadTown();
   if(town.ending||!town.orin)return land(id);
   const dialog=$('firstBellPreview'),confirm=$('confirmBell');
+  dialog.querySelector('.choiceEffects').open=false;
   confirm.textContent='Confirm · '+(id==='keeper'?'Bring Pipkin home':'Light the quay');
   confirm.onclick=()=>{dialog.close();land(id)};
   showMenu(dialog,'firstBellPreview',()=>()=>previewEnding(id),'reset')();

@@ -1,20 +1,20 @@
-import {serviceReport} from './service-ui.js?v=37';
+import {serviceReport} from './service-ui.js?v=38';
 import {invitations} from './festivals.js?v=34';
-import {pinnedGoals} from './goal-pins.js?v=33';
-import {upgrades} from './upgrades.js?v=37';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=37';
-import {activityViews} from './activity-ui.js?v=37';
-import {trainingPanel} from './training-ui.js?v=37';
-import {weeklyTitle,regionalGuide} from './activities.js?v=37';
-import {advice,invitation} from './guidance.js?v=37';
-import {rateSummary} from './resource-ledger.js?v=33';
+import {pinnedGoals} from './goal-pins.js?v=38';
+import {upgrades} from './upgrades.js?v=38';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=38';
+import {activityViews} from './activity-ui.js?v=38';
+import {trainingPanel} from './training-ui.js?v=38';
+import {weeklyTitle,regionalGuide} from './activities.js?v=38';
+import {advice,invitation} from './guidance.js?v=38';
+import {rateSummary} from './resource-ledger.js?v=38';
 import {festivalAction} from './almanac.js?v=34';
-import {memories} from './chronicle.js?v=34';
+import {memories} from './chronicle.js?v=38';
 import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=37';
+import {nameOf,work,lastField} from './board.js?v=38';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;

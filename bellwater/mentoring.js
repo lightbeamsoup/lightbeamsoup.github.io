@@ -1,5 +1,5 @@
 import {currentAge} from './campaign-age.js?v=32';
-import {busy,founders,jobs,jobsText,people,person,recorded,register} from './company.js?v=33';
+import {busy,founders,jobs,jobsText,people,person,recorded,register} from './company.js?v=38';
 
 // The class uses the guild as it stood before the report. A first trip
 // creates a teacher for the next report. Nobody teaches a skill just learned

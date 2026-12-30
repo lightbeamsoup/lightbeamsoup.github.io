@@ -1,8 +1,8 @@
-import {discoverySummary,potentialFinds} from './service-discoveries.js?v=37';
-import {hallView,stations} from './hall.js?v=37';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=38';
+import {hallView,stations} from './hall.js?v=38';
 import {paintHall} from './hall-art.js?v=36';
-import {bellStatus} from './bell-status.js?v=36';
-import {applicants,person} from './company.js?v=33';
+import {bellStatus} from './bell-status.js?v=38';
+import {applicants,person} from './company.js?v=38';
 import {paintCompany} from './company-art.js';
 
 const route={table:'wisp',board:'service',bench:'view-training',map:'atlas',rack:'gear',fire:'family',honors:'traditions'};

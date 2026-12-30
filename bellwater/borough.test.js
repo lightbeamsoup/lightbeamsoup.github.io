@@ -256,13 +256,13 @@ test('A draft names shared Atlas and district help before an irreversible vote o
   const ui=boroughPages({btn:text,cols:text,heading:text,tag:text,para:text,small:text,stash:text,done:text,esc:text});
   s.atlas={log:{ring:{choice:0}}};
   assert.equal(ui.select(s,'bo-draft-green'),'review');
-  assert.match(ui.views.review(s),/Survey · \+0 extra. Existing \+5 from High mooring/i);
+  assert.match(ui.views.review(s),/Survey · Already supported by High mooring/i);
   assert.equal(s.borough.square,null);
   s.borough.homes='quay';
   s.life.heat='share';
   const before=structuredClone(s);
-  assert.match(ui.views.floor(s),/Rescue · \+0 extra. Existing \+5 from Loft watch/);
-  assert.match(ui.views.floor(s),/Salvage · \+5 search points/);
+  assert.match(ui.views.floor(s),/Rescue · Already supported by Loft watch/);
+  assert.match(ui.views.floor(s),/Salvage · New help for crews/);
   assert.deepEqual(s,before);
 });
 

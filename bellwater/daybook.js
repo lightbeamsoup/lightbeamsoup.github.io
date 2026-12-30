@@ -1,13 +1,13 @@
 import {festivalLabel} from './festivals.js?v=34';
-import {riverLayers} from './connection-art.js?v=36';
-import {history} from './connection.js?v=36';
-import {showMenu} from './menus.js?v=37';
+import {riverLayers} from './connection-art.js?v=38';
+import {history} from './connection.js?v=38';
+import {showMenu} from './menus.js?v=38';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=37';
+import {prepareBoard} from './board.js?v=38';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=34';
-import {makeTown} from './town.js?v=35';
-import {sketchbook} from './sketchbook.js?v=37';
+import {makeTown} from './town.js?v=38';
+import {sketchbook} from './sketchbook.js?v=38';
 
 const $=id=>document.getElementById(id);
 const title=name=>name[0].toUpperCase()+name.slice(1);

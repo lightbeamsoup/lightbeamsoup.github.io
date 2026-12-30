@@ -96,10 +96,10 @@ function mainView(s,ctx){
     actions:[a('tower','Invite Lysa aboard',true),a('home','Stay in Reedbank')]};
   if(s.page==='charter')return {...town,title:'The first sailing',body:'Preview one ferry charter. You can still switch before bringing Lysa home.',
     quote:'“One crossing is easy,” Orin says. “Who will we carry tomorrow?”',
-    actions:[...s.pledges.flatMap((p,j)=>p===null?[]:[a('pick-'+j,agreements[j][0]+' · '+['+1 timber/h','+1 flour/h','+1 XP'][j])]),a('home','Stay in Reedbank')],
-    hint:agreements.map((r,i)=>people[i]+' · '+r[0]+' · '+r[1]+'. '+r[3]).join('\n\n')+'\n\nOnly neighbors you have helped can take a charter. You can still go back and finish another job.'};
-  const [title,effect,line,hint]=agreements[s.choice??0];
-  return {...town,kicker:'A place on the ferry',title,body:line+' '+effect+'.',hint,
+    actions:[...s.pledges.flatMap((p,j)=>p===null?[]:[a('pick-'+j,agreements[j][0])]),a('home','Stay in Reedbank')],
+    hint:agreements.map((r,i)=>people[i]+' · '+r[0]+' · '+r[2]).join('\n\n')+'\n\nOnly neighbors you have helped can take a charter. You can still go back and finish another job.'};
+  const [title,effect,line]=agreements[s.choice??0];
+  return {...town,kicker:'A place on the ferry',title,body:line,hint:'The charter is permanent when you bring Lysa home. You can still go back to help another neighbor.',
     quote:'Lysa climbs into Orin’s skiff. She puts her hammer on the bench. “I’d forgotten how the river smells.”',
     actions:[a('depart','Bring Lysa home',true,effect),a('charter','Review the charter')]};
 }

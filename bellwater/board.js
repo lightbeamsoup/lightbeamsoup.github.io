@@ -1,26 +1,26 @@
-import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=35';
-import {matchesCall} from './rounds.js?v=35';
-import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=37';
-import {localSource} from './search-help.js?v=34';
+import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=38';
+import {matchesCall} from './rounds.js?v=38';
+import {serve,servicePlan,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=38';
+import {localSource} from './search-help.js?v=38';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=33';
-import {trainField,packTraining,readTraining} from './field-training.js?v=33';
-import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=33';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=34';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=34';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=33';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=38';
+import {trainField,packTraining,readTraining} from './field-training.js?v=38';
+import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=38';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=38';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=38';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=38';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=34';
-import {deposit,lunchCost,mealPrice} from './settlement.js?v=33';
+import {boroughTool,onMilestone} from './borough.js?v=38';
+import {deposit,lunchCost,mealPrice} from './settlement.js?v=38';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
 // All town, guild and outing work goes through credit(). The board never
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=32';
+import {roster,members} from './guild.js?v=38';
 import {projects} from './projects.js?v=34';
-import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=35';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=38';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=35';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};

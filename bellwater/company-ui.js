@@ -1,18 +1,18 @@
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
-} from './company.js?v=33';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=37';
-import {roster,thresholds} from './guild.js?v=32';
-import {hallLine} from './service-ui.js?v=37';
-import {occupation} from './service.js?v=37';
-import {work,leaders} from './board.js?v=37';
+} from './company.js?v=38';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=38';
+import {roster,thresholds} from './guild.js?v=38';
+import {hallLine} from './service-ui.js?v=38';
+import {occupation} from './service.js?v=38';
+import {work,leaders} from './board.js?v=38';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=37';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=37';
-import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=33';
+import {trainingTrips,canPlan} from './training-trips.js?v=38';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=38';
+import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=38';
 
-import {skillEffect} from './upgrades.js?v=37';
+import {skillEffect} from './upgrades.js?v=38';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -184,19 +184,19 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   }
   function craftProgress(h,card,held){
     const {ready,branch,complete,tried,taught}=card;
-    const milestone='Practice the chosen job and '+card.later.toLowerCase()+' in Age II for +10.';
     if(!ready)return small(card.first+' or finish two kinds of fieldwork ('+card.fields.length+'/2).')+
-      small('Choose one permanent craft for +6 search points. '+milestone)+
+      small('Each founder can learn one permanent craft. It helps with searches on matching jobs.')+
       card.branches.map(([,name,k])=>small(name+' · '+jobsText[k])).join('');
-    if(!branch)return small('Preview each craft. Gain 6 or 10 search points on matching jobs, alone or with a crew. '+milestone)+
+    if(!branch)return small('Choose one permanent craft for '+person(h)+'. It helps with matching searches, alone or with a crew.')+
       (held?small('Finish the current outing to choose.'):'')+
       card.branches.map(([id,name,k,detail])=>btn('co-path-'+h+'-'+id,name+' · '+jobsText[k],detail,'glow',held)).join('');
-    const [,name,k,story]=branch;
+    const [,name,k,,story]=branch;
     return done(name,jobsText[k]+' · +'+(complete?10:6)+' search points')+
       (tried?para(story):'')+
       (complete?done('A letter home',card.letter):
-        tag('To reach +10')+small((tried?'✓ ':'○ ')+'Complete “'+work[k][0]+'”.')+
-        small((taught?'✓ ':'○ ')+card.later+' in Age II.'));
+        tag('Practice the craft')+small((tried?'✓ ':'○ ')+'Complete “'+work[k][0]+'”.')+
+        (taught?small('✓ '+card.later+' in Age II.'):
+          '<details class="choiceEffects"><summary>Show the next milestone · Age II</summary>'+small(card.later+' in Age II to take the practiced craft to +10.')+'</details>'));
   }
   // A missing skill opens the matching briefing. If a recruit still needs
   // seats, keep that one intention in menu history until they can set out.
@@ -256,7 +256,8 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     const r=s.age.results;
     const work=h==='jo'&&r.apprentice?'Jo runs the hot bench alone. '+(r.apprentice.method==='adapt'?'On shift she replaces the last part when the bins run dry.':'On shift her inspection clears 1 extra wear at Service.'):
       h==='fen'&&r.apprentice?'Fen taught Jo to run the shuttle. The forge can stay open while Fen is in the field.':'';
-    const lead=r.shift?.operator===h?(h==='fen'?'Fen’s watch brings 1 extra starting steam to convoys and trials.':'Ivo’s stores give Mara +1 Arc damage on the convoy.'):'';
+    const lead=r.shift?.operator===h&&(r.convoy||s.age.files?.convoy)?
+      (h==='fen'?'Fen’s watch brings 1 extra starting steam to convoys and trials.':'Ivo’s stores give Mara +1 Arc damage on the convoy.'):'';
     const bioCard=heading(place+' · '+post(s,h),p.name)+picture([h])+tag(jobsText[p.kind]+' crew role')+
       (card?para(p.wish):para([work,lead].filter(Boolean).join(' ')||p.line))+
       (trick?small('Wisp · '+skillEffect[trick]):'');
@@ -382,28 +383,29 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (p.fields.length?para(p.first)+small('Shared work · '+log(p.fields)):
         para('Seat both members in the same crew and finish two different kinds of fieldwork. Commands and personal outings count equally.'))+
       (p.ready?para(p.scene)+(p.choice?done(p.choice[1],p.choice[2]+' Together · '+jobsText[p.choice[0]]+' +8'):
-        small('Pick a lasting technique. The pair must travel together to use it.')+
-        p.choices.map(([k,label,result])=>btn('co-pair-'+pair+'-'+k,label+' · '+jobsText[k]+' +8',result,'prime',!ready)).join('')):'')+
+        small('Choose one lasting technique. It helps with searches when both travel together.')+
+        p.choices.map(([k,label])=>btn('co-pair-'+pair+'-'+k,label,jobsText[k],'prime',!ready)).join('')):'')+
       (!duo?btn('co-list','Find both members'):seatPair(s,p.ids,pair))+back(),
       tag('Partners')+list+btn('co-teach','The teaching bench','Help Fen take an independent shift.'));
   }
   function teachPage(s){
     const pupil=s.company.pupil,m=pupil?.mentor||'mara',stage=pupil?.stage;
     let work='';
-    if(!s.car||!joined(s,'fen'))work=para('Welcome Fen after the forge. The first train brings a faulty relay and a chance to teach a diagnosis.')+
+    if(!s.car||!joined(s,'fen'))work=para('Welcome Fen after the forge. Lessons begin when the first train runs.')+
       (applicants(s).includes('fen')?btn('co-hire-fen-teach','Welcome Fen',post(s,'fen')+' · Free','prime'):'')+
       btn('co-list','Members & recruitment');
     else if(busy(s,'fen'))work=para('Fen is in the field. Finish that job to continue.')+btn('wisp','Check fieldwork');
-    else if(!pupil)work=tag('Permanent · Preview both mentors')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
-      member('mara','Mara · Listen','Fen learns to read a vibration. Easier caches instead of impact protection.','co-lesson-mara','',busy(s,'mara'))+
-      member('tess','Tess · Mark the shaft','Fen learns quick fitting. Cheaper hauling instead of impact protection.','co-lesson-tess','',busy(s,'tess'));
+    else if(!pupil)work=tag('Choose one permanent mentor')+para('The mail relay rattles. Fen holds a wrench to the casing. Who will show Fen how to listen?')+
+      small('When Fen signs, the new Wisp skill replaces free dodging, free grounding and protection from heavy blows.')+
+      member('mara','Mara · Listen','Follow the faintest rattle. A good ear helps Fen open caches with less effort.','co-lesson-mara','',busy(s,'mara'))+
+      member('tess','Tess · Mark the shaft','Mark one turn in chalk. A knack for fittings makes hauling easier.','co-lesson-tess','',busy(s,'tess'));
     else if(stage==='try'){
       work=tag('Field trial')+para('Seat Fen and '+person(m)+' in the same crew. Finish a repair job together to try the test on a working crossing.')+
         seatPair(s,[m,'fen'],'apprentice');
     }else if(stage==='seal'||stage==='signed')work=stage==='signed'?
       done('Fen signs the report','Crews with Fen gain +8 on repairs. Lead with Fen for '+(m==='mara'?'easier caches.':'cheaper hauling.')+' '+person(m)+' can travel independently.')+btn('co-person-fen','Assign Fen'):
       tag('The handoff')+para('Fen tightens the belt. A bag of letters slides down the chute. The blank under “Tested by” is waiting.')+
-      btn('co-lesson-sign','Give Fen the stamp','Fen gains the new field skill and +8 on crew repairs. New kinds of faults still come to you.','prime');
+      btn('co-lesson-sign','Give Fen the stamp','Fen can handle familiar repairs alone. As Wisp guide, Fen trades free dodging, free grounding and protection from heavy blows for '+(m==='mara'?'an easier way to open caches.':'a lighter haul.'),'prime');
     else work=tag(stage==='observe'?'The first pulse':'Fen takes the wrench')+
       para(stage==='observe'?(m==='mara'?'Mara hums in time with the wheel.':'Tess draws a chalk line on the wheel.')+
         ' One knock per turn, even with the belt lifted clear. Where should Fen look?':

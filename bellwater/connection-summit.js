@@ -210,8 +210,8 @@ const watch={
   result:(t,ctx)=>({party:t.party,relieved:true,summary:relief(ctx)+' signed for the watch. All twelve pupils got home. '+(t.party==='family'?'The family rode down together.':'The family walked down with an escort.')+' The last operator left a coat on the hook.'})
 };
 export const rights={
-  passage:['Public passage','A public concourse protects one passenger place across a proven transfer. The guide rides through. Add 1 energy on Lantern stairs.','Bring the winch by trail or on the next shipment. The protected place cannot carry bulk cargo.'],
-  freight:['Common freight','A distribution hall seals one compatible handoff between carriers. The winch travels by crane. Add 1 rope in Echo tunnel.','The guide needs local relief or an escort. The seal uses a spare transfer and cannot carry a person.']
+  passage:['Public passage','A public concourse protects one passenger place across a proven transfer. The guide rides through.','Bring the winch by trail or on the next shipment. The protected place cannot carry bulk cargo.','Add 1 starting energy and raise the cap by 1 on Lantern stairs.'],
+  freight:['Common freight','A distribution hall seals one compatible handoff between carriers. The winch travels by crane.','The guide needs local relief or an escort. The seal uses a spare transfer and cannot carry a person.','Add 1 rope in Echo tunnel.']
 };
 function service(f,id){
   if(id==='passage')return f.train==='freight'?'The teacher rides home from the classroom launch on an iron day.':'The guide keeps a place on the crowded school return.';
@@ -227,7 +227,7 @@ const station={
         [action('trail','Haul the winch by trail','A team takes the switchback.'),action('ship','Send it on the next train','Use the next ordinary shipment.')]),
         action('change','Compare the other station')]:
       [choice('ring','Ring for '+right[0],'Permanent · Commission the regular return.',
-        right.join(' ')+' '+service(f,t.plan)+' Your other obligations and all earlier bells stay in force. This dedication is permanent.'),
+        service(f,t.plan)+' Your other obligations and all earlier bells stay in force. This dedication is permanent.'),
         action('change','Rehearse the other station','No charge and no permanent choice yet.')];
     return {title:right?right[0]:'Who keeps the connection?',art:'station',actions,
       body:right?service(f,t.plan)+' '+right[2]:'One teacher and a storm winch need the same connection. Rehearse the first departure under each dedication. Only ringing the bell makes it permanent.',

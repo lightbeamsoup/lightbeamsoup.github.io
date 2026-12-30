@@ -3,13 +3,13 @@ import {outfit} from './equipment.js';
 // Distinct experiences, rather than repeated orders, grant the crew experience.
 export const members={
   mara:{name:'Mara',role:'Mill mage',wish:'Trace the water all the way to the sea with Nia.',
-    paths:[['arc','Stormcaller','Arc deals 5 to each target. Convoy Arc +1.'],['mend','Lifebinder','Mend restores up to 10 health. Convoy Mend +1.']]},
+    paths:[['arc','Stormcaller','Arc deals 5 to each target.','Convoy Arc +1.'],['mend','Lifebinder','Mend restores up to 10 health.','Convoy Mend +1.']]},
   orin:{name:'Orin',role:'Ferryman',wish:'Get the children across the river in every season.',
-    paths:[['guard','River wall','Guard lasts 4 seconds. Convoy wall +1.'],['hook','Line master','Harpoon delays a hit by 3.5 seconds. Convoy hook +1.']]},
+    paths:[['guard','River wall','Guard lasts 4 seconds.','Convoy wall +1.'],['hook','Line master','Harpoon delays a hit by 3.5 seconds.','Convoy hook +1.']]},
   tess:{name:'Tess',role:'Millwright',wish:'Build a machine anyone in the valley can repair.',
-    paths:[['start','Quick fit','Generator starts 3 seconds ahead. Convoy repairs +1.'],['insulate','Insulation','Wisp shock damage −1. Convoy hull +1 per car.']]},
+    paths:[['start','Quick fit','Generator starts 3 seconds ahead.','Convoy repairs +1.'],['insulate','Insulation','Wisp shock damage −1.','Convoy hull +1 per car.']]},
   pip:{name:'Pip',role:'Guild surveyor',wish:'Bring a forgotten village back onto the map.',
-    paths:[['track','Trail reader','Sign chance +8 points. Mountain sight +1.'],['dispatch','Signal runner','Reveal a signal route. Forecast one more convoy turn.']]}
+    paths:[['track','Trail reader','Sign chance +8 points.','Mountain sight +1.'],['dispatch','Signal runner','Reveal a signal route.','Forecast one more convoy turn.']]}
 };
 export const thresholds=[0,2,5,9,14,24,31,38];
 export function roster(s){

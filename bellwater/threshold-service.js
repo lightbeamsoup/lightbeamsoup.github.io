@@ -1,5 +1,6 @@
-import {button as B,mark,promise,paper,episode,shortest} from './threshold-common.js?v=31';
-import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=32';
+import {storyOrder} from './connection-choices.js?v=38';
+import {button as B,mark,paper,episode,shortest} from './threshold-common.js?v=31';
+import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=38';
 
 // Three drums share a shaft. The gear ratios change with the recording.
 // All operations are cyclic, so every reachable state has a route home.
@@ -37,8 +38,8 @@ export const bench=episode('Bench','A plate for other hands','ore','Calibrate a 
     if(t.phase==='choose')return paper('One pattern for the traveling press',
       'Fen has made a plate that anyone can read. The press has one spare die. The apprentices will take it on the night walk.',
       'Both patterns read the same call. The reader keeps their personal technique.',
-      [promise('quick','Quick release','Save 2 beats on each first walk, minimum 1.','Cut a quick release? The first outward walk of each trial costs 2 fewer beats, down to 1. No extra heat capacity on the rescue carts.'),
-        promise('damped','Felt damping','+1 beat per trial and +1 heat capacity on each rescue cart.','Use felt damping? Each trial gains 1 beat and each rescue cart holds 1 extra heat. No first walk discount.')]);
+      [storyOrder('quick','Quick release','The catch springs open for a quicker start.','Cut a quick release? The first outward walk of each trial costs 2 fewer beats, down to 1. No extra heat capacity on the rescue carts.'),
+        storyOrder('damped','Felt damping','Felt buys time and shields the carts from heat.','Use felt damping? Each trial gains 1 beat and each rescue cart holds 1 extra heat. No first walk discount.')]);
     const path=tuning(t),ok=!path.length;
     return paper('Plate '+(t.k+1)+' · '+['The sill','The whistle','The high air'][t.k],
       ok?'Three zeroes. The plate carries the whole message without a hand on the shaft.':
@@ -196,13 +197,13 @@ export const network=episode('Network','The listening posts','timber','Run cable
   (t,ctx)=>{
     if(t.phase==='choose')return paper('Two urgent messages',
       'The river crews cannot hear replies over the boiler. The climbers cannot hear a gust until it hits. There is enough cable for one permanent service.',
-      ctx.facts.dedication?'High Station is signed. The new service will help at the final rescue and in practice.':'The new service also helps at the High Station.',
-      [B('river','Run beside the river','Relay a reply through boiler noise. Extra cooling at the last rescue. Adds 1 light to Wisp’s ridge kit, shared with the Prism lamp.'),
-        B('ridge','Climb the ridge','Time the final climb through gusts. Free shelter at the last rescue.')]);
+      'You can rewind the cable before signing. Changing lines means laying it all over again.',
+      [B('river','Run beside the river','Send a reply through boiler noise.'),
+        B('ridge','Climb the ridge','Warn the climbers when the wind will turn.')]);
     if(t.phase==='sign')return paper('One signal for the whole line',
       'Fen lowers the test shutter. Every linked receiver shakes at once. '+t.houses+' posts answer, including '+t.complete+' complete districts.',
       'A staffed post can now read a familiar warning without the inventor or the plate.',
-      [promise('sign','Open the '+t.service+' service','Make the service permanent.',
+      [storyOrder('sign','Open the '+t.service+' service',t.service==='river'?'Make the river line permanent. The ridge goes without a wind warning.':'Make the ridge line permanent. The boiler crews go without a signal.',
         t.service==='river'?'Open river relays? Hear the boiler reply and vent two heat after each steam order at the final rescue. Wisp gets one extra light on the ridge, shared with the lamp. You give up automatic gust shelter.':
           'Open ridge relays? Time the final climb through gusts and shelter on every gust in the final rescue. You give up extra cooling and the free light on Wisp’s trails.'),
         B('change','Rewind the cable','Redraw all three districts to choose the other service.')]);
@@ -212,11 +213,11 @@ export const network=episode('Network','The listening posts','timber','Run cable
     const undo=[B('back','Wind one length back','Lift the last post.',t.path.length===1),B('reset','Restart this district','Keep the earlier cable runs.',t.path.length===1)];
     if(target===undefined)return paper('The last hook in district '+(t.k+1),
       complete?'Every house can hear this line.':'The four numbered hooks are joined. '+(g.length-t.path.length)+' homes are beyond the cable.',
-      'Extra houses appear in the signed record. A full district also lights a spare lamp at the final rescue.',
+      'Extra houses appear in the signed record. Each full district also keeps a spare lamp ready.',
       [{...B('seal','Close the district',t.path.length+' posts linked.',false,true),...(complete?{}:{confirm:'Leave these homes unlinked? You can rewind the cable now for a full district and a spare rescue lamp.'})},...undo]);
     return paper((t.k===0?'The mill yard':t.k===1?'The cut':'The far quay')+' · '+t.service+' line',
       neighbors.length?'Join numbered hooks in order with a single cable. Step to a neighbor, never back over laid wire. Optional challenge · pass every house.':'No room to continue. Wind back until you can reach the next hook.',
-      'One full district gives one extra lamp for the final rescue.',
+      'Cover every house here to put a spare lamp aside.',
       [...neighbors.map(i=>B('lay'+i,addressOf(i),i===target?'Next hook':'Add this house.')),...undo],
       ['District '+(t.k+1)+'/3','Next '+addressOf(target),t.path.length+'/'+g.length+' posts'],
       route?'Lay the next length to '+addressOf(+route[0].slice(3))+'.':'Wind back. This path cannot link all four hooks.',

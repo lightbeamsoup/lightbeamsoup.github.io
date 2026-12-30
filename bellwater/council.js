@@ -1,12 +1,12 @@
 // The two dispatch desks use a single bounded freight order. Councils make
 // their own offers using the same service proofs as the player, never a timer.
 import {collectTime,takeStock} from './playtime.js?v=32';
-import {contract,deal} from './borough.js?v=34';
+import {contract,deal} from './borough.js?v=38';
 import {nations} from './neighbors.js?v=26';
-import {chart,cove,grove,brake} from './council-banks.js?v=31';
-import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=31';
-import {commissions} from './council-contracts.js?v=31';
-import {councilArt} from './council-art.js?v=31';
+import {chart,cove,grove,brake} from './council-banks.js?v=38';
+import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=38';
+import {commissions} from './council-contracts.js?v=38';
+import {councilArt} from './council-art.js?v=38';
 
 export const council=[chart,cove,grove,brake,wire,cargo,pact,watch,...commissions];
 for(const ep of council)ep.paint=(c,t,ctx,time)=>councilArt(c,ep.id,t,ctx,time);

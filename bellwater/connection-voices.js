@@ -1,9 +1,10 @@
+import {storyOrder} from './connection-choices.js?v=38';
 // The mail, receiver and chapter share one report. A copied tool is never proof
 // of a message arriving. Each receiver still needs a willing operator.
-import {posts} from './connection-posts.js?v=32';
+import {posts} from './connection-posts.js?v=38';
 import {paintLetters,paintCord,paintCount} from './connection-signal-art.js?v=32';
 import {outfit} from './equipment.js';
-import {chapter} from './connection-desk.js?v=33';
+import {chapter} from './connection-desk.js?v=38';
 
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const meal=ctx=>ctx.cart==='parts';
@@ -43,8 +44,8 @@ const post={
     return {title:'A flower turns white',body:'When the river rises, Osa’s cuttings close. Even a child can spot a warning. But the bell will tell the train when to stop. Who tells you it has?',
       quote:'Osa asks for a steward if the cuttings stay here.',
       actions:[
-        {...A('bed','Tend a bed at school','The steward can signal locally. Osa can shelter both posts once.'),confirm:'The steward can use the graft at High Station. Both choices let Osa protect the two posts once.'},
-        {...A('island','Leave the roots on the island','Read Osa’s flags from the bluff. The school keeps its steward.'),confirm:'Only the watch flag is available at High Station. Osa keeps the source private. Both choices let her protect the two posts once.'}]};
+        storyOrder('bed','Tend a bed at school','The steward will tend the graft and signal locally.','The steward can use the graft at High Station. Both choices let Osa protect the two posts once.'),
+        storyOrder('island','Leave the roots on the island','Read Osa’s flags from the bluff. The school keeps its steward.','Only the watch flag is available at High Station. Osa keeps the source private. Both choices let her protect the two posts once.')]};
   },
   act(t,cmd,ctx){
     const next=meal(ctx)?'school':'meal';
@@ -128,8 +129,8 @@ const count={
       body:f.heardName?'“Pip,” says Eira, trying his name in return.':f.seenPorter?'The porter nods. “Eira.” The keeper lifts both hands.':
         'A seventh voice comes through the metal. The keeper opens its hands for the first time in a hundred winters.',
       quote:'“Who tells the last watch it’s safe to come home?”',
-      actions:[{...A('home','Bring the keeper home','A courier covers warnings until the chapter takes over.'),confirm:'Eira comes to the quay. A courier covers this tower. The manual lookout would instead give an early warning for a future flight. Both choices leave the lift as you found it.'},
-        {...A('watch','Keep a manual watch','A relief crew joins Eira in the tower.'),confirm:'The tower keeps its lookout and can warn a future flight. A local crew stays with Eira. Bringing her home would rely on a courier.'}]};
+      actions:[storyOrder('home','Bring the keeper home','A courier covers warnings until the chapter takes over.','Eira comes to the quay. A courier covers this tower. The manual lookout would instead give an early warning for a future flight. Both choices leave the lift as you found it.'),
+        storyOrder('watch','Keep a manual watch','A relief crew joins Eira in the tower.','The tower keeps its lookout and can warn a future flight. A local crew stays with Eira. Bringing her home would rely on a courier.')]};
     if(t.phase==='walk')return {title:'A door beneath the stair',status,body:'A brass threshold sits above the tide line. Muddy boot prints run along the dry side. The pattern of cuts is familiar.',
       actions:[A('rub','Take a rubbing','Skip the first inspection on the brass threshold route.'),A('leave','Mark it for the guild','The expedition stays open. Take the print on your return.')]};
     if(t.phase==='rub')return {title:'The fourth impression',body:'Three cuts fit the ring. A faint fourth stroke was made from inside. Behind the wall a weight knocks once and stops.',

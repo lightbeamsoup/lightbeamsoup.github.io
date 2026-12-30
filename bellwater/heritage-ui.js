@@ -1,17 +1,17 @@
-import {person,jobsText} from './company.js?v=33';
-import {servicePlan,serviceTitle} from './service.js?v=37';
-import {stories} from './service-stories.js?v=34';
-import {discoveryPin} from './service-ui.js?v=37';
-import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=37';
+import {person,jobsText} from './company.js?v=38';
+import {servicePlan,serviceTitle} from './service.js?v=38';
+import {stories} from './service-stories.js?v=38';
+import {discoveryPin} from './service-ui.js?v=38';
+import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=38';
 import {landmarks,districtName} from './districts.js?v=36';
-import {shelf as sketchesByAge} from './sketchbook.js?v=37';
+import {shelf as sketchesByAge} from './sketchbook.js?v=38';
 import {editions,completed,unlocked} from './festivals.js';
 import {familyView} from './family.js?v=25';
 import {paintFoundingHall,paintTrophy} from './hall-art.js?v=36';
-import {traditions,honors,hallTradition} from './traditions.js?v=35';
-import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=35';
+import {traditions,honors,hallTradition} from './traditions.js?v=38';
+import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=38';
 import {ageNames,currentAge} from './campaign-age.js?v=32';
-import {civicRule} from './civic-week.js?v=35';
+import {civicRule} from './civic-week.js?v=38';
 
 // Read through the same receipts as the hall and the campaign. Do not use
 // today's town to infer how an unrecorded Age I encounter played out.

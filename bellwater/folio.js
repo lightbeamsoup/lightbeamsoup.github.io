@@ -1,22 +1,22 @@
-import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=37';
-import {guideText} from './region-guide.js?v=37';
-import {regions,connectionIds,tripInfo,connected} from './connection.js?v=36';
+import {ageNames,ageTitles,currentAge,crossingStatus,replayGroups,episodeAge} from './guild-library.js?v=38';
+import {guideText} from './region-guide.js?v=38';
+import {regions,connectionIds,tripInfo,connected} from './connection.js?v=38';
 import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=32';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=37';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=38';
 import {newlyFound,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
-import {showMenu,leaveFor} from './menus.js?v=37';
-import {bellLine,optionalRecord} from './industry-choices.js?v=37';
+import {showMenu,leaveFor} from './menus.js?v=38';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=38';
 import {itemArt} from './keepsakes.js?v=32';
 import {projects,commissions,stageTitle,progress,preview,inheritance,ageComplete,route} from './industry.js?v=30';
-import {campaignStep} from './guidance.js?v=37';
-import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=37';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=32';
-import {skillEffect} from './upgrades.js?v=37';
-import {jobsText} from './company.js?v=33';
-import {tools,work} from './board.js?v=37';
-import {jobs,paintCrossing} from './assignments.js?v=32';
-import {available,titles} from './chapters.js?v=37';
-import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=37';
+import {campaignStep} from './guidance.js?v=38';
+import {riverChapters,episodeStatus,standaloneProgress} from './chapter-log.js?v=38';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=38';
+import {skillEffect} from './upgrades.js?v=38';
+import {jobsText,tricks} from './company.js?v=38';
+import {tools,work} from './board.js?v=38';
+import {jobs,paintCrossing} from './assignments.js?v=38';
+import {available,titles} from './chapters.js?v=38';
+import {slot,otherTown,switchTown,scouts,odds} from './campaign.js?v=38';
 import {townName} from './towns.js?v=32';
 import {portrait} from './relics.js';
 
@@ -203,7 +203,8 @@ export function guild(s,start,save,focus){
     if(active)add(card,'p','rank',relics[active][1]+' · '+gearGuide(s,active).personal);
     if(person.level>=6)add(card,'p','rank','Mentor · Can teach a pattern to Fen on request.');
     const line=add(card,'div','training');
-    for(const [key,title,text] of hero.paths){
+    const effects=exactEffects(card);
+    for(const [key,title,text,later] of hero.paths){
       const b=add(line,'button','talent');
       b.dataset.train=key;b.disabled=person.level<2;
       b.setAttribute('aria-pressed',String(key===person.skill));
@@ -215,7 +216,11 @@ export function guild(s,start,save,focus){
         b.focus({preventScroll:true});
       };
       add(b,'b','',title);add(b,'small','',text);
-      add(b,'small','','Wisp · '+skillEffect[key]);
+      add(b,'small','','Wisp · '+tricks[key]);
+      const reached=key==='track'?'pass':'convoy';
+      if(s.age.files[reached]||s.age.results[reached])add(b,'small','',later);
+      add(effects,'b','',title);
+      add(effects,'p','',later+' Wisp · '+skillEffect[key]);
     }
     const job=Object.keys(jobs).find(key=>jobs[key].hero===id);
     if(!s.age.results[job]||s.age.files[job])jobLink(card,s,job,start);
@@ -242,9 +247,10 @@ function waiting(s,id){
 export function needsTraining(s){
   return Object.entries(roster(s)).some(([id,p])=>!waiting(s,id)&&p.level>=2&&!p.skill);
 }
-export function info(title,copy,spots,choose){
-  const el=open('Field notes',title,()=>info(title,copy,spots,choose));
-  add(el,'p','long',copy||'Tap the scene to inspect a marker. Each decision saves automatically.');
+export function info(title,copy,spots,choose,effects){
+  const el=open('Field notes',title,()=>info(title,copy,spots,choose,effects));
+  if(copy||!effects)add(el,'p','long',copy||'Tap the scene to inspect a marker. Each decision saves automatically.');
+  if(effects)add(exactEffects(el),'p','long',effects);
   if(spots.length){
     add(el,'h3','group','Actions in the scene');
     for(const spot of spots)row(el,spot.label,'',spot.disabled?null:()=>choose(spot.id));

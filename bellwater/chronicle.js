@@ -2,11 +2,11 @@ import {festivalMemories} from './festivals.js?v=34';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=33';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=38';
 import {familyView} from './family.js?v=25';
-import {hearth} from './hearth.js?v=31';
+import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=34';
+import {studies,devices} from './research.js?v=38';
 import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=30';

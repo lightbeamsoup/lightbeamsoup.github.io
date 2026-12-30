@@ -4,7 +4,7 @@ import {plates,drawPlate} from './ridge-sketches.js?v=31';
 import {pages,pageIndex,selectStudy} from './almanac.js?v=34';
 import {versions,pageNo as folio} from './sketch-paths.js?v=32';
 import {returnSketch,returnNotes} from './sketch-returns.js?v=32';
-import {showMenu} from './menus.js?v=37';
+import {showMenu} from './menus.js?v=38';
 
 const studies=[
   ['Mara lights the mill beside Nia and a silver fish.', 'I drew the fish first. Mum had to fit in the space I left.'],

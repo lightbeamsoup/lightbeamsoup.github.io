@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="gate.css?v=15">
   <link rel="stylesheet" href="viewport.css?v=20">
   <link rel="stylesheet" href="sound-panel.css">
-  <link rel="stylesheet" href="menus.css?v=37">
-  <script type="module" src="shell.js?v=37"></script>
+  <link rel="stylesheet" href="menus.css?v=38">
+  <script type="module" src="shell.js?v=38"></script>
 </head>
 <body>
   <main hidden>
@@ -130,16 +130,22 @@
     <form method="dialog"><button aria-label="Close comparison" autofocus>×</button></form>
     <div class="eyebrow">Permanent choice · First bell</div>
     <h2 id="firstBellTitle">Where will Pipkin stay?</h2>
-    <p>Both paths free Pipkin, recover the gears and prevent one hit on the way to Reedbank. Neither changes hourly production. Replays keep the first choice.</p>
-    <h3>Bring Pipkin home</h3>
-    <p>Pipkin can untie a knot at the Locks on the first train. +1 oil per iron descent and +1 pull at the kiln. The kiln bonus is shared with the winch. Having both still gives +1 pull.</p>
-    <h3>Salvage the brass ring</h3>
-    <p>Pipkin stays at the tower. The beacon lights the quay. +1 sounding per iron descent and +1 flash at the kiln.</p>
+    <p>Both choices free Pipkin and recover the gears. Replays keep your first choice.</p>
+    <p><b>Bring Pipkin home</b> and make a place for the keeper in Bellwater.</p>
+    <p><b>Salvage the brass ring</b> to light the quay. Pipkin stays free at the tower.</p>
+    <details class="choiceEffects">
+      <summary>Show exact effects · includes later stories</summary>
+      <p>Both paths prevent one hit on the way to Reedbank. Neither changes hourly production.</p>
+      <h3>Bring Pipkin home</h3>
+      <p>Pipkin can untie a knot at the Locks on the first train. +1 oil per iron descent and +1 pull at the kiln. The kiln bonus is shared with the winch. Having both still gives +1 pull.</p>
+      <h3>Salvage the brass ring</h3>
+      <p>Pipkin stays at the tower. The beacon lights the quay. +1 sounding per iron descent and +1 flash at the kiln.</p>
+    </details>
     <form method="dialog">
       <button type="button" class="solid" id="confirmBell"></button>
       <button>Back to choices</button>
     </form>
   </dialog>
-  <script type="module" src="account.js?v=37" data-entry="app"></script>
+  <script type="module" src="account.js?v=38" data-entry="app"></script>
 </body>
 </html>

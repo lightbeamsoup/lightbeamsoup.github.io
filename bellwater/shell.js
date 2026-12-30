@@ -1,4 +1,4 @@
-import {installMenus} from './menus.js?v=37';
+import {installMenus} from './menus.js?v=38';
 installMenus();
 document.querySelector('.where a[aria-current]')?.addEventListener('click',event=>{
   if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey)event.preventDefault();

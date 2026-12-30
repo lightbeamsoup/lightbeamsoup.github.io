@@ -1,3 +1,4 @@
+import {storyOrder} from './connection-choices.js?v=38';
 // The postbag and viaduct. All time below is measured in orders.
 // A timetable never runs the mill or signs another town's agreement.
 import {offers,status,possible,describe,explain,through,lessons} from './connection-crossing.js?v=30';
@@ -42,8 +43,8 @@ const postbag={
       return {...base,title:office(ctx),body:service,
         quote:count+berth(ctx)+' preserved.',
         actions:e.office==='Seasonal service'?
-          [sign('ironfall','Train the smiths first','Start the descent at zero heat.','Start at zero heat. Larkspur would lend an escort at the workshop spur. Both bids stay open.'),
-            sign('larkspur','Train the lift crew first','Cut one change at the workshop spur.','Give the spur an escort. A passenger coach, Kiln watch or a portable jig can already cover this duty. Ironfall would cool the first shoe instead.')]:
+          [storyOrder('ironfall','Train the smiths first','Brin can cool a brake shoe before the descent.','Start at zero heat. Larkspur would lend an escort at the workshop spur. Both bids stay open.'),
+            storyOrder('larkspur','Train the lift crew first','Iven can spare an escort at the workshop spur.','Give the spur an escort. A passenger coach, Kiln watch or a portable jig can already cover this duty. Ironfall would cool the first shoe instead.')]:
           [A('arch','Visit the Old viaduct','Keep the office and its original agreements.',false,true)]};
     }
     if(t.phase==='arch')return {...base,art:'bridge',title:'A hairline in the housing',
@@ -109,7 +110,7 @@ const crossing={
     const proof=Object.values(lessons(mode,t.orders));
     if(s.complete)actions.unshift(sign('sign','Sign the crossing',n===3?'One optional crew still fits.':'All four promises met.',
       'Keep these bookings. '+proof.join(' ')+(n===3?' Leaving now passes up the signal crew or fitters.':'')+
-      ' The storm always has a free manual solution. The through train is decided later.'));
+      ' The through train is decided later. You can always lead a detour yourself for free.'));
     return {art:'bridge',title:s.complete?'The last whistle':'Bell '+(n+1)+' of four',
       body:s.complete?'All twelve pupils, both letters, the pump and both iron loads arrived. '+proof.join(' '):
         'One train out and back per bell. '+(forced?'Pair this order with the '+side+' to keep every promise.':s.assisted?name+' has already helped.':name+' · '+method),
@@ -168,8 +169,8 @@ const junction={
       body:'The buds warned the watch before the river rose. Ren hangs his last letter on the platform hook. No address, just a tower.',
       quote:'One platform. Which party should meet it directly?',
       actions:[
-        sign('market','Market steps','Class steps off here. Take the brake by cart.','A short walk to lessons and a public storm shelter. The brake needs a cart. A workshop spur would save that trip and require a school escort.'),
-        sign('spur','Workshop spur','Brake rolls straight in. Escort the class.','Heavy parts roll straight onto the test bed. The class needs an escort. The market would give direct school access and a storm shelter.')]};
+        storyOrder('market','Market steps','Class steps off here. Take the brake by cart.','A short walk to lessons and a public storm shelter. The brake needs a cart. A workshop spur would save that trip and require a school escort.'),
+        storyOrder('spur','Workshop spur','Brake rolls straight in. Escort the class.','Heavy parts roll straight onto the test bed. The class needs an escort. The market would give direct school access and a storm shelter.')]};
   },
   act(t,id,ctx){
     t.note='';
@@ -295,11 +296,11 @@ const contract={
       actions:[A('lock','Promise Brin the whole pier','Try closing the landing after dusk.'),
         ...Object.entries(terms).map(([k,[label,detail]])=>A(k,label,k==='winch'&&!winch?'Late class · the practice crew are still at the lift.':detail,k==='winch'&&!winch))]};
     const fLine=through.freight,pLine=through.pupils;
-    const bid=(id,v)=>sign(id,'Train · '+v.train,v.boat+' · '+v.storm,
-      v.partner+' fit the spare hull. '+v.later+' '+(id==='freight'?'The passenger train would get a barge crane instead.':'The freight train would get a heated classroom instead.')+
+    const bid=(id,v)=>storyOrder(id,'Train · '+v.train,v.boat+' · '+(id==='freight'?'A warm cabin for the class.':'A barge crane for Brin.'),
+      v.storm+' '+v.partner+' fit the spare hull. '+v.later+' '+(id==='freight'?'The passenger train would get a barge crane instead.':'The freight train would get a heated classroom instead.')+
       ' '+terms[t.remedy][0]+'. Keep the first car, berth and exchange. One train contract only.');
     return {art:'bridge',status,title:'Which train runs through?',
-      body:terms[t.remedy][1]+' One through train, one spare hull. Both bids leave the public landing clear.',
+      body:terms[t.remedy][1]+' One through train, one spare hull. You keep the first car, berth and exchange. Both bids leave the public landing clear.',
       quote:(ctx.town.car==='people'?'The first coach keeps its school run.':'The first wagon keeps its freight run.')+
         (r.reedbank?.charter==='school'?' Orin’s school ferry still runs.':' Orin keeps his ferry charter.'),
       actions:[bid('freight',fLine),bid('people',pLine),A('change','Revise the landing','Keep both bids open.')]};

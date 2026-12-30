@@ -1,10 +1,10 @@
-import {compareStation} from './connection-ui.js?v=37';
-import {nextTrip,tripInfo} from './connection.js?v=36';
+import {compareStation} from './connection-ui.js?v=38';
+import {nextTrip,tripInfo} from './connection.js?v=38';
 import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=30';
 import {supplies,outfit,relics} from './equipment.js';
-import {dedications} from './bells.js?v=32';
-import {bellJobs} from './industry-choices.js?v=37';
-import {showMenu} from './menus.js?v=37';
+import {dedications} from './bells.js?v=38';
+import {bellJobs,exactEffects} from './industry-choices.js?v=38';
+import {showMenu} from './menus.js?v=38';
 
 const kinds=Object.keys(supplies);
 const unlock=['Ride the first train','Finish the second gear','Finish the night crew','Complete the carriage trials'];
@@ -93,8 +93,10 @@ export function openPavilion(s,start,story,focus){
   if(b.picked){
     add(panel,'p',null,b.picked.house+' · '+supply(b.choice)+' on each matching assignment.'+
       (b.picked.both?' Your equipped pattern fills the second slot on new departures.':''));
+    let later;
     for(const job of b.picked.assignments){
-      const row=add(panel,'div','bellJob');
+      const known=job.done||s.age.files[job.id]||job.id===upcoming;
+      const row=add(known?panel:(later??=exactEffects(panel)),'div','bellJob');
       add(row,'b',null,industryTitle(job.id));
       add(row,'span',null,job.effect);
       add(row,'small',null,job.practice?'Practice only':job.done?'✓ Recorded':s.age.files[job.id]?'In progress':job.id===b.next?'Next use':'Later');
@@ -109,20 +111,27 @@ export function openPavilion(s,start,story,focus){
         ironBell:{scouts:'See the grade ahead',guards:'An escort for the coach',parts:'Greater brake tolerance with a passenger car'},
         crewBell:{scouts:'A spare cord for the line test',guards:'Relief ready at home',parts:'Borrowed repair help'},
         lineBell:{scouts:'Take the pump by pass',guards:'Ferry the class',parts:'Borrow a coupling'}};
-      add(panel,'p','bellRule','Age III · '+detail[b.id][b.picked.kind]+' · '+title+'.');
-      if(s.age.results[target]||nextTrip(s)===target)link((s.age.results[target]?'Replay · ':'Open · ')+title,()=>start(target));
+      const reached=s.age.results[target]||s.age.files[target]||nextTrip(s)===target;
+      add(reached?panel:exactEffects(panel),'p','bellRule','Age III · '+detail[b.id][b.picked.kind]+' · '+title+'.');
+      if(reached)link((s.age.results[target]?'Replay · ':'Open · ')+title,()=>start(target));
     }
-    else add(panel,'p',null,'Next use after more story progress · '+next);
+    else add(panel,'p',null,'Your sponsor will join you again as the story unfolds.');
   }else if(b.recorded){
     add(panel,'p',null,'The dedication is recorded, but this save has no sponsor listed. Practice keeps the original record.');
     link('View chapters',story);
   }else{
-    add(panel,'p',null,(b.ready?'Choose one sponsor. ':b.unlock+' to unlock this dedication. ')+
-      'First use · '+next+'.');
+    add(panel,'p',null,b.ready?'Choose one permanent sponsor for '+melodies[b.id][2]+'.':b.unlock+' to unlock this dedication.');
     if(upcoming&&b.options[0].assignments.some(a=>a.practice&&a.id===upcoming))
       add(panel,'p','bellRule',industryTitle(upcoming)+' comes before this bell. The bonus will apply there in practice only.');
-    for(const o of b.options){
+    if(b.ready)for(const o of b.options){
       const row=add(panel,'div','bellJob');
+      add(row,'b',null,o.house);
+      add(row,'span',null,beneficiary(b.id,o.kind)[1]);
+    }
+    const more=exactEffects(panel);
+    if(next)add(more,'p',null,'First use · '+next+'.');
+    for(const o of b.options){
+      const row=add(more,'div','bellJob');
       add(row,'b',null,o.house);
       add(row,'span',null,o.effect);
       add(row,'small',null,supply(o.kind)+(o.both?' · 2/2 on departure':''));

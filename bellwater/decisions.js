@@ -26,12 +26,5 @@ export function chapterChoice(id,v,practice){
   const action=v.actions.find(a=>choices?.[a.id]);
   if(!action)return v;
   const kicker=practice?'Practice · Original choice stands':choices[action.id];
-  if(practice)return {...v,kicker};
-  const effects={
-    oak:'Oak needs more water to start. After meals, store three flour each hour with oak or one with patches.',
-    people:'Each new Industry assignment brings one flour by coach or one ore by wagon on its first return. Hourly production stays the same.',
-    glass:'The main pipe sets the first hall’s benefit. The council can heat both halls later.',
-    sign:id==='trial'?'Both regions stay open for trade. This partner grants the first free trip in the exchange.':null
-  };
-  return {...v,kicker,...(effects[action.id]?{body:effects[action.id]}:{})};
+  return {...v,kicker};
 }

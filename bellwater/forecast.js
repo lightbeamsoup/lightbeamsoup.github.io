@@ -1,13 +1,13 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=37';
+import {move} from './campaign.js?v=38';
 import {delivery} from './industry.js?v=30';
-import {charter,agreements} from './reedbank.js?v=29';
-import {priorities,setPriority,trade} from './settlement.js?v=33';
-import {hour,resourceLedger} from './resource-ledger.js?v=33';
-import {signed} from './resource-ledger-ui.js?v=33';
-import {showMenu} from './menus.js?v=37';
-import {beforeLeaving} from './optional-paths.js?v=28';
+import {charter,agreements} from './reedbank.js?v=38';
+import {priorities,setPriority,trade} from './settlement.js?v=38';
+import {hour,resourceLedger} from './resource-ledger.js?v=38';
+import {signed} from './resource-ledger-ui.js?v=38';
+import {showMenu} from './menus.js?v=38';
+import {beforeLeaving} from './optional-paths.js?v=38';
 
 const names={flour:'Flour',timber:'Timber',ore:'Ore'};
 const fits=s=>s.flour>=4&&s.timber>=8;
@@ -20,6 +20,17 @@ const changes={
   quay:['At the quay','Pay 4 flour and 8 timber once. Each ferry delivers 3 ore. +1 cargo slot on the crossing to Reedbank. +1 metal at the foundry.'],
   torque:['High torque','+1 pump strength and opening heat at the yard. Jo gets +1 part. Save 1 wear on odd press bells. Ironfall offers its local rate. Convoy · +1 Hook damage and +1 lift per Crank. Trials · +1 starting steam.'],
   speed:['High speed','+1 part at the yard. Jo gets +1 map. Gain a part on bell 2 and every third bell after it on shift. Convoy · +1 starting steam per fight (cap 8).']
+};
+// What the crew can reasonably promise now. Leave the later uses for play.
+const proposals={
+  oak:['Spend 4 timber for a stronger wheel.', 'Tess needs 4 timber at the end of the repair. Oak takes more water to start, but grinds more flour each hour.'],
+  patch:['Keep your timber and patch the rim.', 'The lighter rim turns with less water. You keep your timber, but the mill makes less flour each hour.'],
+  saw:['Cut a steady supply of timber.', 'The saw cuts a little timber every hour without drawing on the pantry.'],
+  winch:['Trade spare flour for bigger hauls.', 'The crew eats 2 flour per haul. They wait until the entire load fits and your flour reserve is safe.'],
+  mill:['4 flour and 8 timber · Mixed cargo', 'Spend 4 flour and 8 timber once. The ferry leaves room for timber beside the ore.'],
+  quay:['4 flour and 8 timber · Ore only', 'Spend 4 flour and 8 timber once. The ferry devotes its whole hold to ore.'],
+  torque:['Pull heavier loads.', 'Both drives will run. Tess can gear the shaft to pull a heavy load without stalling.'],
+  speed:['Turn the line faster.', 'Both drives will run. Tess can gear the shaft for quicker turns with lighter loads.']
 };
 const drive=id=>id==='saw'||id==='winch';
 
@@ -82,7 +93,6 @@ function reasons(plan){
     const n=plan.ready;
     notes.add(n===0?'Landing supplies already in store.':
       '4 flour and 8 timber ready '+(n===null?'after more than six shifts.':n===1?'next shift.':'in '+n+' shifts.'));
-    notes.add('Industry adds the other drive later.');
   }
   if(plan.oneTime)notes.add(plan.oneTime+' · Once on completion.');
   return [...notes].join(' ');
@@ -121,10 +131,11 @@ export function policyPreview(s,id,btn){
 
 export function agreementPreview(s,key,o,btn){
   const id=key+'-'+o.id,plan=planShift(s,'trade-'+id);
-  const price=o.cost+' '+o.stock;
-  if(!plan)return btn('trade-'+id,o.name+' · Send '+price,o.benefit+' Need '+(o.cost-s[o.stock])+' more.','',true);
+  const price=o.cost+' '+o.stock,purpose=o.purpose||o.benefit;
+  if(!plan)return btn('trade-'+id,o.name+' · Send '+price,purpose+' Need '+(o.cost-s[o.stock])+' more.','',true);
   return '<details class="shiftTrade" data-review="'+id+'"><summary>Review '+o.name+' · '+price+
-    '<small>'+o.benefit+'</small></summary>'+comparison(plan)+
+    '<small>'+purpose+'</small></summary>'+
+    '<details class="choiceEffects"><summary>Compare production &amp; consumption</summary><p>'+o.benefit+'</p>'+comparison(plan)+'</details>'+
     btn('trade-'+id,'Sign with '+o.name,'Pay '+price+' once. This takes the only berth on this route.','prime')+'</details>';
 }
 
@@ -152,18 +163,25 @@ function inspect(s,options,id,refresh=false){
   const plan=planShift(s,id);
   if(!plan){dialog.close();return}
   const ferry=charter.includes(id);
-  const detail=ferry?agreements[charter.indexOf(id)][1]+'. '+agreements[charter.indexOf(id)][3]:changes[id][1];
+  const charterOffer=agreements[charter.indexOf(id)];
+  const pitch=ferry?charterOffer[2]+' '+charterOffer[1]+'.':proposals[id][1];
+  const detail=ferry?charterOffer[3]:changes[id][1];
   document.getElementById('folioKicker').textContent='Production preview · Permanent choice';
   document.getElementById('folioTitle').textContent=heading(id);
   const picker=options.size===1?'':'<div class="shiftPlans" role="group" aria-label="Compare options">'+
     [...options.keys()].map(k=>'<button data-plan="'+k+'" aria-pressed="'+(id===k)+'">'+label(k)+'</button>').join('')+'</div>';
   const apply=ferry?'Bring Lysa home · '+label(id):'Confirm · '+label(id);
   const second=id==='torque'||id==='speed';
-  const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III · This drive favors '+(id==='torque'?'heavy freight.':'frequent light trains.'):'';
+  const shared=second?' Both settings run the saw and winch and save 1 ore on paid parts shipments. Age III · This drive favors '+(id==='torque'?'heavy freight.':'frequent light trains.'):drive(id)?' Industry adds the other drive later.':'';
   const warning=options.get(id).warning;
   const last=warning?'<p class="shiftDetail"><b>Last chance · '+warning.short+'</b><br>'+warning.details.join(' ')+' Replays keep your first choices.</p>'+
     '<button class="reconsider" data-stay="depart">'+warning.back+'</button>':'';
-  pages.innerHTML=picker+'<p class="shiftDetail">'+detail+shared+'</p>'+last+comparison(plan)+
+  const same=refresh&&pages.querySelector('[data-commit]')?.dataset.commit===id;
+  const keep=cls=>same&&pages.querySelector('.'+cls)?.open?' open':'';
+  pages.innerHTML=picker+'<p class="shiftDetail">'+pitch+(plan.oneTime?' On completion · '+plan.oneTime:'')+'</p>'+last+
+    '<details class="choiceEffects production"'+keep('production')+'><summary>Compare production &amp; consumption</summary>'+comparison(plan)+'</details>'+
+    '<details class="choiceEffects laterEffects"'+keep('laterEffects')+'><summary>Show exact effects · includes later stories</summary>'+
+    '<p class="shiftDetail">'+detail+shared+'</p></details>'+
     '<button class="solid" data-commit="'+id+'">'+apply+'</button>';
   for(const pick of pages.querySelectorAll('[data-plan]')){
     pick.onclick=()=>inspect(s,options,pick.dataset.plan);
@@ -187,8 +205,7 @@ export function offerForecast(s,current,actions){
   for(const b of actions.children){
     const id=choiceFor(s,current,b.dataset.act);
     if(!id||b.disabled)continue;
-    const plan=planShift(s,id);
-    if(!plan)continue;
+    if(!planShift(s,id))continue;
     const warning=current?.id==='reedbank'?beforeLeaving(current,'depart'):null;
     const stay=warning&&[...actions.children].find(el=>el.dataset.act==='step-'+warning.stay);
     options.set(id,{apply:b.onclick,warning,stay:stay?.onclick});
@@ -196,9 +213,8 @@ export function offerForecast(s,current,actions){
     b.setAttribute('aria-haspopup','dialog');
     const info=b.querySelector('small');
     if(!info)continue;
-    const totals=plan.rows.filter(r=>r.id!=='ore'||s.landing||id==='mill'||id==='quay')
-      .map(r=>signed(r.delta)+' '+r.id).join(' · ');
-    info.textContent=(warning?'Ends this visit · ':'Preview · ')+totals+' / hr';
+    const proposal=charter.includes(id)?label(id):proposals[id][0];
+    info.textContent=(warning?'Ends this visit · ':'Preview · ')+proposal;
   }
   // A real shift can pass with the comparison open. Keep its selected tab
   // current and discard callbacks for a town or choice that has since gone.

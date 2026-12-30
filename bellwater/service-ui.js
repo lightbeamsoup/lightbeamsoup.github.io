@@ -1,15 +1,15 @@
-import {openCall,latestRound} from './rounds.js?v=35';
-import {traditions} from './traditions.js?v=35';
-import {civicRule} from './civic-week.js?v=35';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=37';
-import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=34';
-import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=37';
-import {weeklyHelp} from './service-week.js?v=35';
+import {openCall,latestRound} from './rounds.js?v=38';
+import {traditions} from './traditions.js?v=38';
+import {civicRule} from './civic-week.js?v=38';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=38';
+import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=38';
+import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=38';
+import {weeklyHelp} from './service-week.js?v=38';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,register,person,post,jobsText} from './company.js?v=33';
+import {busy,register,person,post,jobsText} from './company.js?v=38';
 import {paintCompany} from './company-art.js';
-import {lastClass,lessonNames} from './mentoring.js?v=33';
-import {devices} from './research.js?v=34';
+import {lastClass,lessonNames} from './mentoring.js?v=38';
+import {devices} from './research.js?v=38';
 
 const links={local:'locals',neighbor:'exchanges'};
 const seen=s=>unreadStories(s,'local')+unreadStories(s,'neighbor');

@@ -36,6 +36,11 @@ test('Every craft previews the matching founder and crew with practice and miles
     const id='co-path-'+h+'-'+branches[0][0];
     const {options}=preview(s,id);
     assert.equal(options.length,2);
+    for(const [i,o] of options.entries()){
+      assert.ok(o.cue.includes(branches[i][3]));
+      assert.ok(!o.cue.includes(branches[i][4]));
+      assert.doesNotMatch(o.cue,/Age II|[+]\d|points/);
+    }
     assert.doesNotMatch(options[0].extra,/practice /);
     assert.match(options[1].extra,/practice /);
     for(const o of options){

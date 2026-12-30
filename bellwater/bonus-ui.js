@@ -1,5 +1,5 @@
-import {bonusPreview} from './bonus-preview.js?v=37';
-import {showMenu} from './menus.js?v=37';
+import {bonusPreview} from './bonus-preview.js?v=38';
+import {showMenu} from './menus.js?v=38';
 
 const format=(pair,unit='%')=>pair.map(v=>v+unit).join(' → ');
 function add(root,tag,cls,text){
@@ -47,9 +47,16 @@ export function compareBonuses({desk,body,town,focus,leader,id,submit,restore}){
   const title=add(header,'div');
   add(title,'div','eyebrow',id.startsWith('chooseFamily-')?'Lasting memory · Preview':'Permanent choice · Preview');
   add(title,'h2','',model.title);
+  add(root,'p','bonusNote',model.intro);
+  const choices=add(root,'div','bonusCards');
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label','Select an option to review.');
+  const more=add(root,'details','choiceEffects');
+  add(more,'summary','',model.spoilers?'Show exact effects · includes later stories':'Show exact effects');
+  if(model.intro!==model.note)add(more,'p','bonusNote',model.note);
   let select;
   if(model.leaders.length){
-    const label=add(header,'label','','Compare searches for');
+    const label=add(add(more,'div','bonusHeader'),'label','','Compare searches for');
     select=add(label,'select');
     select.id='bonusLeader';
     for(const h of model.leaders)add(select,'option','',h.name).value=h.id;
@@ -61,13 +68,10 @@ export function compareBonuses({desk,body,town,focus,leader,id,submit,restore}){
       showOptions();
     };
   }
-  add(root,'p','bonusNote',model.note);
-  const choices=add(root,'div','bonusCards');
-  choices.setAttribute('role','group');
-  choices.setAttribute('aria-label','Compare effects. Select one option to review.');
+  const effects=add(more,'div','bonusCards bonusNumbers');
   if(model.options.some(o=>o.changes.length)){
     const tip=town.board.tip?' “With tip” shows one Wisp dispatch.':'';
-    add(root,'small','bonusHelp','Wisp and Atlas odds show this bonus alone, with current gear and practice.'+tip+
+    add(more,'small','bonusHelp','Wisp and Atlas odds show this bonus alone, with current gear and practice.'+tip+
       ' Above 70 points, every 2 points add 1% up to 95%.');
   }
   const foot=add(root,'div','bonusFoot');
@@ -84,16 +88,21 @@ export function compareBonuses({desk,body,town,focus,leader,id,submit,restore}){
   }
   function showOptions(){
     choices.replaceChildren();
+    effects.replaceChildren();
     for(const o of model.options){
       const el=add(choices,'button','bonusOption');
       el.dataset.option=o.id;
       el.disabled=!!o.disabled;
-      add(el,'span','bonusState',o.disabled?(o.cost.length||o.changes.length?'Compare only':'Unavailable'):'');
+      add(el,'span','bonusState',o.disabled?(o.blocked?'Unavailable':'Compare only'):'');
       add(el,'span','bonusTitle',o.label);
-      add(el,'span','bonusDetail',o.detail);
-      if(o.extra)add(el,'span','bonusDetail',o.extra);
+      add(el,'span','bonusDetail',o.cue);
+      if(o.blocked)add(el,'span','bonusCost',o.extra);
       if(o.cost.length)add(el,'span','bonusCost','Stores · '+o.cost.join(' · '));
-      for(const stat of o.changes)impact(el,stat);
+      const facts=add(effects,'section','bonusOption');
+      add(facts,'span','bonusTitle',o.label);
+      if(o.detail!==o.cue)add(facts,'span','bonusDetail',o.detail);
+      if(o.extra)add(facts,'span','bonusDetail',o.extra);
+      for(const stat of o.changes)impact(facts,stat);
       el.onclick=()=>choose(o);
     }
     choose(model.options.find(o=>o.id===pick));
@@ -107,5 +116,6 @@ export function compareBonuses({desk,body,town,focus,leader,id,submit,restore}){
     if(selected)submit(pick);
   };
   showOptions();
+  if(model.note===model.intro&&model.options.every(o=>o.detail===o.cue&&!o.extra&&!o.changes.length))more.remove();
   finish();
 }

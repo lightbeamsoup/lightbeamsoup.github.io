@@ -78,7 +78,13 @@ test('Standing agreements compare next-hour net, interests and one-time payments
   const s=town();
   s.timber=9;
   s.flour=4;
-  const {options,note}=review(s,'trade-river-orchard');
+  const {options,note,intro}=review(s,'trade-river-orchard');
+  assert.match(intro,/one partner/);
+  assert.doesNotMatch(intro,/2-for-2/);
+  for(const o of options){
+    assert.match(o.cue,/runs low/);
+    assert.doesNotMatch(o.cue,/below|[+]\d|charter/);
+  }
   assert.match(note,/before restoring power/);
   assert.match(options[0].extra,/food capacity/);
   assert.match(options[1].extra,/timber \+2 → \+3/);

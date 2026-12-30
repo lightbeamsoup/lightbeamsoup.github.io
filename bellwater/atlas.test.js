@@ -125,8 +125,8 @@ test('Board controls render and route a manual trip, a return trip and a crew vi
   assert.match(press('atlas'),/at-site-ring/);
   const ring=press('at-site-ring');
   assert.match(ring,/at-look-0/);
-  assert.match(ring,/Survey · \+5 search points/);
-  assert.match(ring,/Repair · \+5 search points/);
+  assert.match(ring,/Survey · New help for crews/);
+  assert.match(ring,/Repair · New help for crews/);
   press('at-look-0');press('at-look-1');
   const first=press('at-set-1');
   assert.match(first,/Folding catwalk/);
@@ -221,14 +221,15 @@ test('Atlas shows the other bank before commitment, including a shared district 
   const points=kind=>plan(s,kind,'patrol',false,s.at,true).points;
   const before=points('survey'),repair=points('repair');
   const goal=id=>upgrades(s).find(a=>a.id==='atlas-'+id).effect;
-  assert.match(press('atlas'),/New \+5 available · Repair/);
-  assert.match(press('at-site-ring'),/Survey · \+0 extra\. Existing \+5 from Willow surveyors/);
+  assert.match(press('atlas'),/New help for crews · Repair/);
+  assert.match(press('at-site-ring'),/Survey · Already supported by Willow surveyors/);
   assert.match(goal('ring'),/Survey · \+0 extra/);
   press('at-look-0');
   const opened=press('at-trace-ring');
   assert.ok(opened.includes('Compare both endings for free'));
   assert.ok(opened.indexOf('at-look-1')<opened.indexOf('at-set-0'));
-  assert.match(opened,/Only Repair adds search points now/);
+  assert.match(opened,/Repair · New help for crews/);
+  assert.doesNotMatch(opened,/Favor the job|Return in Age II to learn/);
   assert.doesNotMatch(opened,/at-set-1/);
   const both=press('at-look-1');
   assert.match(both,/at-set-1/);
@@ -261,13 +262,13 @@ test('Atlas reviews show a shared total even after reload and a later source tak
     press('at-look-1');
     press('at-set-'+index);
   }
-  assert.match(press('atlas'),/Story & evidence · No extra search points/);
+  assert.match(press('atlas'),/Story & evidence · Jobs already supported/);
   press('at-site-ring');
   press('at-look-0');
   const choice=press('at-look-1');
-  assert.match(choice,/Both jobs have \+5/);
-  assert.match(choice,/Existing \+5 from Iron cut/);
-  assert.match(choice,/Existing \+5 from Old viaduct/);
+  assert.doesNotMatch(choice,/Favor the job|Both jobs have/);
+  assert.match(choice,/Already supported by Iron cut/);
+  assert.match(choice,/Already supported by Old viaduct/);
   press('at-set-0');
   reload(s);
   assert.match(press('at-site-seam'),/shared with High mooring/);

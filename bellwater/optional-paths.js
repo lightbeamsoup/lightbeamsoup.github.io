@@ -8,19 +8,22 @@ const lines=[
   [2,'Locks','light keepers or their lens'],[3,'Post','ridge choir or its organ'],
   [4,'Pump','Fen’s cousins or the mold'],[5,'Crossing','climbing club or its ropes']
 ];
-function skip(short,title,details,back,stay){
-  return {short,title,details,back,stay};
+// When the full explanation gives away a later story or a reward, keep
+// the route and its requirements visible in a separate warning.
+function skip(short,title,details,back,stay,warning){
+  return {short,title,details,back,stay,warning};
 }
 export function beforeLeaving({id,state:t},cmd){
   switch(id+'-'+cmd){
     case 'order-finish':{
       const left=shipments(t);
       if(!left.length)break;
+      const orders=left.map(j=>j.name+' · '+(j.need?'Need '+j.need+' more':'Ready now'));
       return skip('Closes '+left.length+' village '+(left.length===1?'order':'orders'),'Deliver the kit now?',[
         'Sending now records '+t.sent.length+' of 3 extras. Mara, Orin and Tess each earn 1 XP either way.',
-        ...left.map(j=>j.name+' · '+(j.need?'Need '+j.need+' more':'Ready now')),
+        ...orders,
         'Each extra adds 1 flour and 1 timber once, up to storage limits. Keep making supplies without a time limit.'
-      ],'See village orders','orders');
+      ],'See village orders','orders',['You can keep making supplies without a time limit.',...orders]);
     }
     case 'reedbank-next':
       if(t.page==='reach'&&t.river.index===0&&!t.rescue)
@@ -43,7 +46,10 @@ export function beforeLeaving({id,state:t},cmd){
       return skip('Closes village orders · '+n+'/3 filled','Leave the foundry?',[
         ...(n>=2?['Your masterwork is ready.']:['Two orders earn Tess 1 extra XP and improve the '+(t.tool==='lens'?'lens from +12 to +16 sign points.':'brace from 4 to 6 seconds of repair progress.')]),
         'Three orders teach Fen both trades for later demonstrations. Return to the forge and choose Village orders.'
-      ],'Return to the forge','back');
+      ],'Return to the forge','back',[
+        n>=2?'Your masterwork is ready.':'Fill two orders for a masterwork.',
+        'Fill all three for Fen to learn both trades. Return to the forge and choose Village orders.'
+      ]);
     }
     case 'survey-send':{
       const other=t.routes.length<2;
@@ -51,7 +57,10 @@ export function beforeLeaving({id,state:t},cmd){
       return skip('Closes '+(!t.hamlet?(other?'Lowfern and the other route':'Lowfern'):'the other route'),'File Pip’s chart?',[
         ...(t.hamlet?[]:['Deliver Lowfern’s mail for 1 Pip XP and the chance to wire Ina’s mail spur at the signal house.']),
         ...(other?['Chart '+(t.route==='road'?'Kestrel Ridge':'the flooded road')+' to record both routes and explore the other approach.']:[])
-      ],t.hamlet?'Chart the other route':'Deliver Lowfern’s mail',t.hamlet?'other':'village');
+      ],t.hamlet?'Chart the other route':'Deliver Lowfern’s mail',t.hamlet?'other':'village',[
+        ...(t.hamlet?[]:['Lowfern is still waiting for its mail.']),
+        ...(other?['The chart is missing '+(t.route==='road'?'Kestrel Ridge.':'the flooded road.')]:[])
+      ]);
     }
     case 'signal-fix7':{
       const open=lines.filter(([i])=>!t.doneJobs.includes(i));
@@ -60,14 +69,14 @@ export function beforeLeaving({id,state:t},cmd){
       return skip('Closes the remaining lines','Leave the switchboard?',[
         ...open.map(([,name,load])=>name+' · Saves one space for the '+load+' on the first train.'),
         ...(mail?['Lowfern · Ina’s mail rides the train. Adds 1 scout at the Industry exchange. This is separate from Post.']:[])
-      ],'Keep wiring');
+      ],'Keep wiring',undefined,['Unfinished lines · '+[...open.map(([,name])=>name),...(mail?['Lowfern']:[])].join(', ')+'.']);
     }
     case 'seam-climb':
       if(!t.dug.includes(oreGrid(t).indexOf('s')))
         return skip('Leaves a journal behind','Leave this gallery?',[
           'The journal tells part of Ivo’s story. Leaving two galleries with oil earns a separate kiln patch. More digging uses oil.',
           'Keep digging and ask Pip to find the journal. Undo a cut to restore oil.'
-        ],'Stay in the gallery');
+        ],'Stay in the gallery',undefined,['Digging costs oil. Ask Pip to help find the journal, or undo a cut to recover oil.']);
       break;
     case 'gear-cool':
       if(t.batch===1)return skip('Skips spare pinions','Take the gear to the mill?',[
@@ -77,13 +86,15 @@ export function beforeLeaving({id,state:t},cmd){
     case 'yard-layout':
       if(t.phase==='found')return skip('Closes the East Annex','Leave the cellar?',[
         'Save at least two crates in the annex to recover the potter’s stamp and a part for this project.'
-      ],'Go to the East Annex','annex');
+      ],'Go to the East Annex','annex',['There’s still time to save two crates in the annex.']);
       break;
     case 'apprentice-exam':
       if(t.lesson===2)return skip('Skips the mail route','Start the operator test?',[
         'The fourth trip restores the post line and adds 1 map to the night shift.',
         'Pattern cards · '+t.marks+' collected. '+(t.marks>=4?'The shift part is secured.':'Four earn 1 shift part. The mail route has two cards.')
-      ],'Restore the post line','another');
+      ],'Restore the post line','another',[
+        'The post line still needs a crew. There are two pattern cards on that route. You have '+t.marks+' so far.'
+      ]);
       break;
     case 'shift-office':
       if(t.night===2)return skip('Skips the lantern market','Transfer the workshop?',[
@@ -97,7 +108,9 @@ export function beforeLeaving({id,state:t},cmd){
         ...(tracks?['Tracks · '+['One fewer hound in the first fight.','Each wisp starts with 3 less health.','Pip can learn the watchword before battle. He can also read it during the fight.'][t.area]]:[]),
         ...(flag?['Third flag · One extra spare for the convoy.']:[]),
         ...(t.area===2?['Comparing routes takes you off the last slope.']:[])
-      ],'Keep exploring','back');
+      ],'Keep exploring','back',[
+        'You can still search this slope.'+(t.area===2?' Comparing routes takes you off the last slope.':'')
+      ]);
     }
   }
   return null;

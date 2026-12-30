@@ -1,9 +1,10 @@
-import {guideText} from './region-guide.js?v=37';
-import {regionalKit} from './connection-gear.js?v=36';
-import {rescueKit} from './connection-posts.js?v=32';
-import {showMenu} from './menus.js?v=37';
-import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=36';
-import {rights} from './connection-summit.js?v=31';
+import {exactEffects} from './industry-choices.js?v=38';
+import {guideText} from './region-guide.js?v=38';
+import {regionalKit} from './connection-gear.js?v=38';
+import {rescueKit} from './connection-posts.js?v=38';
+import {showMenu} from './menus.js?v=38';
+import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=38';
+import {rights} from './connection-summit.js?v=38';
 import {paintStation} from './design/station-art.js';
 import {outfit,standards,relics} from './equipment.js';
 
@@ -38,8 +39,10 @@ export function pack(s,id,depart,equip){
     const storm=id==='cPosts'||id==='cBrassWarden';
     const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Practice · No cost or new rewards'):'Age III · Departure');
     if(storm){
-      const prize=id==='cPosts'?'Relay cell · +1 starting charge against the brass heron.':'Storm tracing · Fen can turn two pins on the final plate.';
+      const cell=id==='cPosts';
+      const prize=cell?'A relay cell holds spare charge.':'Fen can work from a storm tracing.';
       add(el,'p','long',(stormWon(s,id)?'★ Storm won · ':'Win in a storm on any visit · ')+prize);
+      add(exactEffects(el),'p','long',cell?'Relay cell · +1 starting charge against the brass heron.':'Storm tracing · Fen can turn two pins on the final plate.');
     }
     if(regionalKit[id]){
       add(el,'h3','group',issue(s));
@@ -81,6 +84,15 @@ export function pack(s,id,depart,equip){
   review();
   return true;
 }
+function consequences(el,options){
+  const later=options.filter(o=>o.effects);
+  if(!later.length)return;
+  const notes=exactEffects(el);
+  for(const o of later){
+    add(notes,'h3','',o.label);
+    add(notes,'p','long',o.effects);
+  }
+}
 export function compareStation(el,selected){
   const grid=add(el,'div','stationPairs');
   for(const [key,[title,benefit,cost]] of Object.entries(rights)){
@@ -92,12 +104,13 @@ export function compareStation(el,selected){
     add(card,'p','',benefit);
     add(card,'p','',cost);
   }
+  consequences(el,Object.values(rights).map(([label,,,effects])=>({label,effects})));
 }
 export function confirmOrder(current,a,apply){
   const {id,module,state,ctx}=current;
   const items=a.id==='retry'?[]:module.view(state,ctx).actions.filter(o=>o.confirm);
   const el=open(a.label,ctx.practice?'Practice · Original result stays':'Age III · Review order');
-  if(id==='cStation')compareStation(el,state.plan);
+  if(id==='cStation'&&a.id==='ring')compareStation(el,state.plan);
   if(items.length>1){
     const list=add(el,'div','decisionGrid');
     for(const option of items){
@@ -106,6 +119,7 @@ export function confirmOrder(current,a,apply){
       add(card,'p','',option.confirm);
     }
   }else add(el,'p','long',a.confirm);
+  consequences(el,items);
   add(el,'p','decisionFoot',id===freeRun?'A fresh route follows each return. No story decision changes.':ctx.practice?'Replays leave all permanent decisions unchanged.':'Undo is available until the outing is finished. The first report is permanent.');
   const yes=add(el,'button','solid','Confirm · '+a.label);
   yes.dataset.decision=a.id;

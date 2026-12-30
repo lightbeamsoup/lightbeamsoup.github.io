@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js?v=32';
+export {convoyPaint as paint} from './highrail-battle.js?v=38';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -169,7 +169,7 @@ function spareFromBook(s,k){
 }
 function watchword(s){
   const steps=s.name===2?'Use Pip’s Call Hallow':'Pip reads both halves, then calls';
-  return 'Break both clamps. '+steps+' for +1 trial sight. Disable for +1 safety stop.';
+  return 'Break both clamps. '+steps+' to bring the watcher home. Disabling ends the rescue.';
 }
 function status(s){
   if(s.leg===2)return 'Lift '+s.lift+'/10';
@@ -192,7 +192,7 @@ function battleView(s,k,common){
     const title=s.leg===3&&s.name===2&&open(s)?'Pip can call Hallow':'Defend the train';
     const busy=i=>s.crew.includes(i)||resting(s,i);
     const roles=['Magic',cooling(s,'sweep')?'Sweep rests':'Hook',cooling(s,'crank')?'Crank rests':'Drive',s.leg===3?'Name':'Mark'];
-    const warning=s.leg===3&&open(s)?'Trial bonus · Call Hallow for +1 sight. Disable the core for +1 safety stop.':braceCall(s)||s.line;
+    const warning=s.leg===3&&open(s)?'Call Hallow to gain a guide. Disable the core for stronger brakes and the rescue ends.':braceCall(s)||s.line;
     return {...base,title,quote:warning,actions:heroes.map((who,i)=>b('hero-'+i,who+(s.crew.includes(i)?' ✓':' · '+roles[i]),'',false,busy(i))),
       spots:heroes.flatMap((name,i)=>busy(i)?[]:[spot('hero-'+i,name,51+94*i,154,88,49)])};
   }
@@ -247,9 +247,11 @@ export function view(s,ctx){
   const k=equipment(ctx);
   const d=bouts[s.leg];
   const common={place:legs[s.leg],kicker:(s.crosswind?'Crosswind':'Escort')+' · '+(s.leg+1)+' / 4'};
+  if(s.leg===3&&['brief','orders','skill','target','disable'].includes(s.phase))
+    common.effects='Call Hallow for +1 sight on every trial. Disabling the watcher gives +1 safety stop instead.';
   if(s.phase==='disable')return {...common,title:'Disable Hallow?',
-    body:'This hit shuts down the watcher. Take the brake shoes for +1 safety stop in every trial. The rescue closes.',
-    quote:s.name===2?'Pip can still call Hallow home for +1 trial sight. No order spent yet.':'Pip can still read the name and call Hallow for +1 trial sight. No order spent yet.',
+    body:'This hit shuts down the watcher. You can take the brake shoes, but the rescue closes.',
+    quote:s.name===2?'Pip can still call Hallow home to guide the train. No order spent yet.':'Pip can still read the name and call Hallow home to guide the train. No order spent yet.',
     actions:[next('cancel','Keep fighting','Choose another order.'),b('disable','Disable Hallow','Take the brakes · Close rescue')]};
   if(s.phase==='wind')return {...common,title:'A crosswind rises',
     body:'Harder escort · Gusts rotate between cars. Block 3 with Wall or Screen, 5 every third turn.',
@@ -283,12 +285,12 @@ export function view(s,ctx){
     const source=s.name===2?'Known name':k.seal?'Seal reads both halves':'Lantern reads both halves';
     const rewards=[
       [b('armor','Extra cladding','+2 hull on every car.'),b('spares','Salvage the hinges','Two extra repair orders.')],
-      [b('rescue','Make room in the cab','+1 steam per turn. +1 spare in each trial.'),b('carry','Lend them the sled','The family takes the trail. +3 hull per car.')],
+      [b('rescue','Make room in the cab','The family can help tend the boiler.'),b('carry','Lend them the sled','The family walks. Reinforce the cars.')],
       [b('read',spare?'Brief the crew':'Read the station book',spare?source+' · Gain one spare.':'Find one half of the watchword.'),
         b('fuel','Collect the coal',fuel?'+'+fuel+' starting steam for the last watch.':'Already at full steam.',false,!s.legacy&&!fuel)]
     ];
     return {...common,title:events[s.leg][0],body:events[s.leg][1],
-      quote:s.leg===1?(k.people?'Taking the family adds 2 starting steam from the passenger stove on both remaining legs, up to 8.':'A space behind the last crates could keep the twins warm.'):
+      quote:s.leg===1?(k.people?'The stove in the passenger coach is still warm. Mara brings the twins a blanket.':'A space behind the last crates could keep the twins warm.'):
       s.leg===2?'“Someone was still stamping tickets up here last winter.”':'Nia counts heads twice. The crew do the same.',
       actions:rewards[s.leg]};
   }
