@@ -1,6 +1,7 @@
 import * as G from "./game.js?v=8";
 import { inspectTrip, examples, partners } from "./synergies.js?v=8";
-import { createJournal, tiers } from "./journal.js?v=9";
+import { createJournal, tiers } from "./journal.js?v=10";
+import { createDaily, specialty } from "./daily.js?v=10";
 import { morningBrief } from "./brief.js?v=9";
 import { createRecruit } from "./recruit.js?v=8";
 import { createParties, suggested, practice } from "./parties.js?v=8";
@@ -439,6 +440,23 @@ const journal = createJournal({
     if (route != null) routeInfo(route);
   },
 });
+const daily = createDaily({
+  ...ui,
+  journal,
+  recruits,
+  dispatch,
+  tutorial,
+  workbenchOffer,
+  skillIcon: (skill) => keeperTrades[skill]?.[0] || "Hammer",
+  openOrders: () => {
+    go(0);
+    game.querySelector("#dailyOrders").scrollIntoView({ block: "start" });
+  },
+  openShelf: () => {
+    go(0);
+    game.querySelector("#dailyShelf").scrollIntoView({ block: "start" });
+  },
+});
 function render() {
   current = mainActions = [];
   game.innerHTML = `<header><div class="wrap">
@@ -495,13 +513,13 @@ function banner() {
 }
 function shop() {
   const count = s.orders.filter((o) => o.done).length;
-  return `<div class="shopBooks">${journal.button()}${s.report.length ? btn(icon("ScrollText") + " Read the latest field report " + icon("ChevronRight"), report, "soft wide") : ""}
+  return `${daily.shortcut()}<div class="shopBooks">${journal.button()}${s.report.length ? btn(icon("ScrollText") + " Read the latest field report " + icon("ChevronRight"), report, "soft wide") : ""}
   </div>${recruits.cards()}
   ${section("Today’s orders", tag(count + " / 3 filled"))}
-  <div class="grid">${s.orders.map(orderCard).join("")}</div>
+  <div class="grid" id="dailyOrders">${s.orders.map(orderCard).join("")}</div>
   ${G.tomorrow(s) ? note("Tomorrow’s premium order · " + R[G.tomorrow(s).rid].name) : ""}
   ${section("Display shelf", tag(s.shelf.length + " / 3 listed"))}
-  <div class="grid">${[0, 1, 2]
+  <div class="grid" id="dailyShelf">${[0, 1, 2]
     .map((i) => {
       const entry = s.shelf[i];
       if (!entry)
@@ -906,6 +924,7 @@ function forge() {
       "The forge",
       btn(icon("Sparkles", 16) + " Skills", skills, "small soft"),
     ) +
+    daily.shortcut() +
     bench() +
     `<div class="paper tray">${Object.entries(M)
       .filter(
@@ -1263,19 +1282,40 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
     previousCtx?.hero ?? hero,
     previousCtx?.route,
   );
-  const redraw = (next, compare = ctx) => {
+  function rememberRecipe(next, compare = ctx) {
     const top = modal.scrollTop,
       open = Array.from(
         modal.querySelectorAll("details[open]"),
         (el) => el.classList[0],
       ).filter(Boolean);
-    craft(rid, next, order, hero, compare);
-    for (const key of open) {
-      const el = modal.querySelector("details." + key);
-      if (el) el.open = true;
-    }
-    if (next.from === opts.from) modal.scrollTop = top;
-  };
+    return () => {
+      craft(rid, next, order, hero, compare);
+      for (const key of open) {
+        const el = modal.querySelector("details." + key);
+        if (el) el.open = true;
+      }
+      if (next.from === opts.from) modal.scrollTop = top;
+    };
+  }
+  const redraw = (next, compare) => rememberRecipe(next, compare)();
+  const commit = () => tryCraft(rid, opts, order, hero, ctx);
+  const cost =
+    " · " + q.work + " work" + (q.gold ? " + " + q.gold + " gold" : "");
+  const needs = specialty(s, r.skill).needsChoice;
+  const pickSpecialty = (atCommit = false) =>
+    daily.picker(
+      r.skill,
+      rememberRecipe(opts),
+      { rid, opts },
+      atCommit
+        ? {
+            label: q.loss
+              ? "Review risk without a specialty"
+              : (from ? "Reforge" : "Craft") + " without a specialty" + cost,
+            run: commit,
+          }
+        : null,
+    );
   const update = (change) => redraw({ ...opts, ...change });
   show(
     from ? "Reforge" : "Craft item",
@@ -1283,6 +1323,7 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
       (precursor(rid) != null
         ? pathControl(rid, q, opts, order, hero, update)
         : "") +
+      daily.recipeNotice(rid, opts, q, () => pickSpecialty()) +
       (r.tier >= 3 ? coastForecast(rid, q) : forecast(rid, q)) +
       futureControl(rid, () => update({})) +
       (q.loss
@@ -1327,7 +1368,6 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
             opts.refine ? "" : "soft",
           )
         : "") +
-      (q.refund ? note("Specialty returns 1 " + M[q.refund]) : "") +
       (r.tier >= 3 && s.cleared >= 5
         ? "<h4>Party preview</h4>" +
           comparisonOptions(ctx) +
@@ -1340,12 +1380,8 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
         <input id="craftName" maxlength="24" autocomplete="off" placeholder="${r.name}" value="${esc(opts.name ?? from?.name ?? "")}"></label>`) +
       (q.error ? note(q.error) : "") +
       btn(
-        (q.loss ? "Review risk" : from ? "Reforge" : "Craft") +
-          " · " +
-          q.work +
-          " work" +
-          (q.gold ? " + 8 gold" : ""),
-        () => tryCraft(rid, opts, order, hero, ctx),
+        (q.loss ? "Review risk" : from ? "Reforge" : "Craft") + cost,
+        needs ? () => pickSpecialty(true) : commit,
         "wide commitCraft",
         !!q.error,
       ),
@@ -1520,32 +1556,18 @@ const keeperTrades = {
   Commerce: ["Coins", "Orders"],
   Dismantling: ["Pickaxe", "Recovery"],
 };
-const specialtyNames = { quality: "First craft", refund: "Save a staple" };
-
 function specialtyStatus(skill) {
-  const choice = s.specialty[skill],
-    used = s.used[skill];
-  if (rank(s.skills[skill]) < 2) return "Specialty at rank 2";
-  if (!choice)
-    return s.closed || used ? "Choose at dawn" : "Choose a specialty";
-  const spent = choice === "quality" ? !!used : used === "careful";
-  return (
-    specialtyNames[choice] +
-    " · " +
-    (spent ? "Used today" : s.closed ? "Ready at dawn" : "Ready")
-  );
+  return specialty(s, skill).status;
 }
-
 function keeperSpecialty(skill) {
-  const locked = s.closed || !!s.used[skill];
-  function choose(choice) {
-    if (s.specialty[skill] === choice) return;
+  const locked = !specialty(s, skill).editable;
+  function choose(selection) {
     const open = Array.from(
       modal.querySelectorAll(".keeperTrade[open]"),
       (el) => el.dataset.skill,
     );
     const top = modal.scrollTop;
-    action({ type: "specialty", skill, choice }, () => {
+    action(selection, () => {
       skills();
       for (const el of modal.querySelectorAll(".keeperTrade"))
         el.open = open.includes(el.dataset.skill);
@@ -1557,35 +1579,13 @@ function keeperSpecialty(skill) {
     note(
       locked
         ? "You can change this at dawn, before your first " + skill + " craft."
-        : "Pick one before your first " +
+        : "Choose before your first " +
             skill +
-            " craft today. It stays selected across days.",
+            " craft or reforge today. Your choice carries over.",
     ) +
-    '<div class="keeperOptions">' +
-    Object.entries(specialtyNames)
-      .map(([choice, label]) => {
-        const selected = s.specialty[skill] === choice;
-        const benefit =
-          choice === "quality"
-            ? "+5 base quality on the first craft."
-            : "Return one staple on the first careful craft if it spends one.";
-        return btn(
-          `<b>${selected ? "✓ " : ""}${label}</b><small>${benefit}</small>`,
-          () => choose(choice),
-          selected ? "selected" : "soft",
-          locked,
-          skill +
-            " · " +
-            label +
-            (selected ? " · Selected" : "") +
-            " · " +
-            benefit,
-        );
-      })
-      .join("") +
-    "</div>" +
+    daily.options(skill, choose) +
     note(
-      "Staples are iron, ashwood, linen and herbs. A careful craft with no staple still uses the daily chance.",
+      "Staples are iron, ashwood, linen and herbs. A Careful craft without a staple still uses the daily chance.",
     )
   );
 }
@@ -2796,6 +2796,11 @@ function closeDay(trips) {
         )
         .join("") +
       tomorrowWork() +
+      btn(
+        icon("NotebookPen", 17) + "Review daily checklist",
+        () => daily.open(() => closeDay(trips)),
+        "soft",
+      ) +
       note(
         "Closing ends all actions until 00:00 UTC · " +
           when(G.nextDawn(Date.now() + offset)) +
@@ -2859,6 +2864,8 @@ function guide() {
   <h4>One day at a time</h4>
   ${note("Start with the free Orchard Lane rescue. Spend work points on wares. Fill orders for 140% of value, put extras on the shelf or equip them. Send your party from the Map to close the shop.")}
   ${note("Dawn is 00:00 UTC · next at " + when(G.nextDawn(Date.now() + offset)) + ". Your shop waits if you miss a day. Closing is the only way to advance.")}
+  <h4>Daily checklist</h4>
+  ${note("Open your checklist in Shop or Forge. Tasks update automatically and you can close with any number left. At rank 2, choose a specialty for each crafting trade before using it. A craft or reforge locks only that trade until dawn. Choices carry over and bonuses refresh when the shop reopens.")}
   <h4>Work & upgrades</h4>
   ${note("Each day starts with 4 work plus up to 2 unused points from the last day. Missing days never stacks extra work. After Toll Bridge, visit the Forge to buy an improved workbench for 150 gold. It adds 1 work immediately and raises your daily allowance to 5 permanently.")}
   <h4>Skills & synergies</h4>

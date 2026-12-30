@@ -4,6 +4,17 @@
 
 Each login has one private shop. Guest play starts on the first action. Register to keep that shop across devices. Keep credentials safe. There is no email recovery.
 
+## Daily checklist
+
+Open **Daily checklist** in Shop or Forge, or review it before you close. Tap a task to jump to it. One filled order and one item on the shelf earn those checks. The work check shows when you can carry all remaining work into tomorrow, up to 2 points. Dispatch or rest is the last step. These goals are optional. Training, journal gifts, recruitment quests and the workbench appear separately as they become available.
+
+At **rank 2 (5 XP)** in a trade, choose its specialty before your first craft or reforge of the day. You can choose from the checklist or the recipe. The recipe shows the effect on that item. Choosing costs nothing and returns you to your recipe. If you skip, that trade has no bonus until dawn. A craft that earns rank 2 also locks the trade for today.
+
+- **First craft** adds 5 base quality on the first craft or reforge in that trade.
+- **Save a staple** returns one iron, ashwood, linen or herb on the first Careful craft in that trade. A regular craft locks the choice and leaves the refund available. A Careful recipe without a staple uses the chance and returns nothing.
+
+Your picks carry over. When the shop reopens at dawn the bonuses refresh and you can change each pick until you craft in that trade. Opening the checklist reads your current shop without changing your save or advancing the day.
+
 ## Keeper’s journal
 
 The **Field report** opens with a summary of each party’s outcome, XP and loot. Tap a story or bond to read it, or open **Full report & synergies** for the complete log and illustrated combinations. Reopening a report uses the saved results from that morning, even if you have changed equipment or spent work since then.
@@ -42,6 +53,7 @@ Run these commands from the repository root with Node 24.
 
 ```sh
 node emberbell/tests/engine.mjs
+node emberbell/tests/daily.mjs
 node emberbell/tests/brief.mjs
 node emberbell/tests/companions.mjs
 node emberbell/tests/stories.mjs

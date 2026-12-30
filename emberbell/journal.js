@@ -230,6 +230,14 @@ export const tiers = [
 ];
 const labels = ["Valley", "Coast", "Forest", "Abbey", "Bonds"];
 const emblems = ["Home", "Compass", "TreePine", "Moon", "Heart"];
+export function readyRewards(s) {
+  return [...chapters, ...bonds].filter((e) => {
+    if (!e.reward) return false;
+    const progress = storyState(s, e.id);
+    return progress.completed && !progress.claimed;
+  });
+}
+
 export function createJournal({
   state,
   btn,
@@ -257,12 +265,12 @@ export function createJournal({
       "</div>"
     );
   }
-  const available = (e) =>
-    e.reward &&
-    storyState(state(), e.id).completed &&
-    !storyState(state(), e.id).claimed;
+  function openReward() {
+    const [target] = readyRewards(state());
+    open(target?.region ?? (target ? 4 : undefined), target?.id);
+  }
   function button(compact = false) {
-    const ready = [...chapters, ...bonds].filter(available);
+    const ready = readyRewards(state());
     const target = ready[0];
     return btn(
       icon("BookOpen") +
@@ -270,7 +278,7 @@ export function createJournal({
         (target
           ? `<span class="storyCount">${ready.length}${compact ? "" : " to collect"}</span>`
           : ""),
-      () => open(target?.region ?? (target ? 4 : undefined), target?.id),
+      openReward,
       "soft wide journalButton",
       false,
       target ? "Journal · " + ready.length + " to collect" : "Journal",
@@ -306,7 +314,7 @@ export function createJournal({
     const s = state(),
       { unlocked, completed, claimed, visits } = storyState(s, e.id);
     const read = e.pair ? !!visits.length : completed;
-    const ready = available(e);
+    const ready = e.reward && completed && !claimed;
     const caption = e.pair
       ? e.pair.join(" & ") + " · " + visits.length + "/2"
       : ready
@@ -408,5 +416,5 @@ export function createJournal({
       )
     );
   }
-  return { open, button, forecast, goal, reportLink };
+  return { open, openReward, button, forecast, goal, reportLink };
 }

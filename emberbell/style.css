@@ -3525,3 +3525,266 @@ dialog:has(.journalTabs) {
     padding-inline: 6px;
   }
 }
+
+/* Daily checklist and per-trade specialties. */
+#dailyOrders,
+#dailyShelf {
+  scroll-margin-top: 132px;
+}
+.dailyShortcut,
+.specialtyAlert,
+.dayRow {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  width: 100%;
+  justify-content: flex-start;
+}
+.dailyShortcut {
+  margin: 0 0 12px;
+  color: #fff9e5;
+  background:
+    linear-gradient(110deg, #174c46f7, #235349ed 66%, #123e3ced),
+    url(assets/valley.webp) center 43% / cover;
+  padding: 12px 16px;
+  border: 1px solid #194b43;
+  border-radius: 13px;
+  box-shadow:
+    inset 0 0 0 2px #facd7933,
+    0 2px 5px #59321724;
+}
+.dailyShortcut .bookIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #ffdaa2;
+  background: #102f3080;
+  border: 1px solid #ffd88766;
+}
+.dailyShortcut.attention .bookIcon {
+  background: #ffe0a3;
+  color: #744223;
+}
+.dailyShortcut b {
+  font: 600 1.12rem/1.24 var(--serif);
+  letter-spacing: -0.03em;
+}
+.dailyShortcut small {
+  color: #d2e9dc;
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+.dailyShortcut.attention small {
+  color: #ffdf9a;
+}
+.dailyShortcut > span:nth-child(2),
+.specialtyAlert > span,
+.dayRow > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dayCount {
+  width: 56px;
+  color: #ffdf9a;
+  text-align: center;
+  font-weight: 900;
+}
+.dayCount progress,
+.daySheet progress {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+  height: 7px;
+}
+.dayCount progress {
+  accent-color: #ffda8f;
+}
+.dayCount progress::-webkit-progress-bar {
+  background: #132e2e;
+}
+.dayCount progress::-webkit-progress-value {
+  background: #ffda8f;
+}
+.dayCount progress::-moz-progress-bar {
+  background: #ffda8f;
+}
+dialog:has(.daySheet) {
+  width: min(94vw, 510px);
+}
+.daySheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dayHead,
+.dayHead b,
+.dayRow strong,
+.specialtyAlert strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dayHead {
+  justify-content: space-between;
+  color: #22574f;
+  font-size: 0.92rem;
+}
+.dayHead span {
+  font-weight: 800;
+}
+.daySheet h4 {
+  margin: 16px 0 6px;
+}
+.daySheet .note {
+  font-size: 0.84rem;
+}
+.daySheet .note + .dayRows,
+.dayRows + .note {
+  margin-top: 9px;
+}
+.daySheet progress {
+  accent-color: #217062;
+  height: 8px;
+}
+.dayRows,
+.choicePreview {
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.dayRow,
+.dayRow:disabled {
+  padding: 9px 13px;
+  min-height: 54px;
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.94rem;
+  line-height: 1.3;
+}
+.dayRow + .dayRow {
+  border-top: 1px solid #ebd9ba;
+}
+.dayRow > svg {
+  color: #895632;
+}
+.dayRow > svg:last-child {
+  color: var(--muted);
+}
+.dayRow strong,
+.specialtyAlert strong {
+  gap: 2px;
+  color: var(--ruby);
+  font-size: 0.8rem;
+}
+.dayRow.checked > svg:first-child,
+.dayRow.checked small {
+  color: #23644d;
+}
+.dayRow.pending {
+  background: #ffedc8;
+}
+.dayRow.pending b {
+  color: #84351f;
+}
+.dayRow small,
+.specialtyAlert small,
+.choicePreview small {
+  font-size: 0.81rem;
+  line-height: 1.37;
+  font-weight: 650;
+  margin-top: 2px;
+}
+.dayRow:hover:enabled {
+  background: #f9ebcf;
+  transform: none;
+}
+.todoCircle {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 50%;
+  margin-inline: 1px;
+  border: 1.8px solid #bb9168;
+}
+.specialtyAlert {
+  background: #ecf4df;
+  color: #254c39;
+  border: 1px solid #aec599;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  padding: 11px 13px;
+  border-radius: 10px;
+}
+.specialtyAlert small {
+  color: inherit;
+}
+.specialtyAlert.attention {
+  border-color: #d2a158;
+  color: #793618;
+  background: #ffeac0;
+}
+.specialtyAlert.locked {
+  border-color: #dec8a9;
+  color: var(--muted);
+  background: #f6ebd7;
+  padding-block: 8px;
+}
+.choicePreview {
+  padding: 12px 14px;
+}
+.inside > .keeperOptions {
+  margin: 0;
+  grid-template-columns: 1fr;
+}
+.inside > .keeperOptions button {
+  padding: 14px;
+}
+@media (max-width: 500px) {
+  .dailyShortcut,
+  .dayRow,
+  .specialtyAlert {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .dailyShortcut .bookIcon {
+    width: 32px;
+  }
+  .dailyShortcut b {
+    font-size: 1.04rem;
+  }
+  .dailyShortcut small {
+    font-size: 0.79rem;
+  }
+  .dayCount {
+    width: 42px;
+  }
+  .dayRow {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .specialtyAlert > svg,
+  .dailyShortcut > svg:last-child {
+    display: none;
+  }
+  .specialtyAlert strong,
+  .dayRow strong {
+    font-size: 0.76rem;
+  }
+  .dayRow.pending,
+  .dayRow.checked {
+    padding-inline: 8px;
+  }
+  .dayRow small,
+  .specialtyAlert small {
+    font-size: 0.78rem;
+  }
+}
