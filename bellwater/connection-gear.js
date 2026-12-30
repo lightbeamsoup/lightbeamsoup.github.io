@@ -1,7 +1,7 @@
 import {outfit} from './equipment.js';
 import {postStats} from './connection-posts.js?v=38';
 import {move as skiffOrder} from './threshold-watch.js?v=38';
-import {history,connectionEpisodes} from './connection.js?v=40';
+import {history,connectionEpisodes} from './connection.js?v=42';
 
 export const regionalKit={
   cSurvey:'Rigger’s tools brace the arch. Field lenses mark the high path. An existing brace or guide covers the same ground.',

@@ -8,6 +8,8 @@ import {projects as railway,beneficiary} from './industry.js';
 import {bellStatus} from './bell-status.js';
 import {hallView} from './hall.js';
 import {hallPages} from './hall-ui.js';
+import {companyPages} from './company-ui.js';
+import {servicePages} from './service-ui.js';
 import {paintHall,paintFoundingHall,paintRememberedHall} from './hall-art.js';
 import {hallAlbum,hallbookPages} from './hallbook.js';
 
@@ -144,7 +146,7 @@ test('Each dedication has its own shelf miniature or hanging bell without changi
   assert.ok(scene(s,paintFoundingHall)===original);
 });
 
-test('The hall puts register, dedication and in-progress work above the artwork',()=>{
+test('The hall puts dedication and in-progress work above the artwork',()=>{
   const s=town(2);
   const page=hallPages({esc:String,btn:()=>'',tag:String,small:String});
   assert.deepEqual(bellStatus(s),{pledges:0,total:4,ready:true});
@@ -154,6 +156,24 @@ test('The hall puts register, dedication and in-progress work above the artwork'
   for(const target of ['company','pavilion','resume','return'])
     assert.ok(top.includes('data-do="'+target+'"'),target);
   assert.match(top,/Ring a bell · 0\/4/);
+});
+
+test('Every hall has named shortcuts to Guild service, the member registry and crew controls before the picture',()=>{
+  const row=(...parts)=>parts.join(' ');
+  const ui={btn:row,cols:row,heading:row,tag:String,small:String,para:String,esc:String,done:row};
+  const room=hallPages(ui),company=companyPages(ui),service=servicePages(ui);
+  for(let age=0;age<=3;age++){
+    const s=town(age),before=JSON.stringify(s);
+    const top=room.views.hall(s).split('data-hall')[0];
+    for(const [id,label] of [['service','Service'],['co-list','Registry'],['company','Crews']]){
+      const button=top.split('data-do="'+id+'"')[1]?.split('</button>')[0];
+      assert.ok(button?.includes('aria-label=')&&button.includes('aria-hidden="true"')&&button.endsWith('</svg>'+label));
+    }
+    assert.match(service.views.service(s),/servicePolicy/);
+    assert.match(company.views[company.select(s,'co-list')](s),/Guild registry .*Members & recruitment/);
+    assert.match(company.views[company.select(s,'company')](s),/Expedition seats/);
+    assert.equal(JSON.stringify(s),before);
+  }
 });
 
 test('Guildhall album follows each slot and reveals no later records or collectible progress',()=>{

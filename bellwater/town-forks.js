@@ -1,11 +1,12 @@
 // Preview a real first decision on a separate town. The board still owns the
 // selected draft, charges and final action, including any eligibility recheck.
+import {aidLine,measure,meetingFor,passMeasure,shiftCue,laterPipe} from './town-votes.js?v=42';
 import {chooseFamily,familyView} from './family.js?v=25';
 import {councils,offers,trade,vote} from './settlement.js?v=38';
 import {nations,relations} from './neighbors.js?v=26';
-import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,plotJob,quote} from './borough.js?v=38';
-import {searchChange,localHelp} from './search-help.js?v=38';
-import {tools,work} from './field-sites.js?v=38';
+import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,plotJob,quote} from './borough.js?v=42';
+import {searchChange,localHelp} from './search-help.js?v=42';
+import {tools,work} from './field-sites.js?v=42';
 import {jobsText} from './company.js?v=38';
 import {resourceLedger} from './resource-ledger.js?v=38';
 import {signed} from './resource-ledger-ui.js?v=38';
@@ -116,12 +117,26 @@ function parcels(s,key){
     'This is the only open site. Building makes it permanent.'};
 }
 
+function ballot(s,key){
+  const m=meetingFor(key);
+  if(!m||!m.open(s)||s.borough[m.field])return;
+  const options=m.choices.map(k=>{
+    const after=structuredClone(s),{label,cue,poll}=measure(k);
+    passMeasure(after,k);
+    return {id:'bo-pass-'+k,label,cue,detail:poll,extra:aidLine(k),stats:[],after};
+  });
+  return {title:m.title,options,intro:'Both motions have two votes. Choose one permanent service for Wisp’s trails.',
+    note:'The service adds one optional action on a matching Wisp trail you lead. Existing trips, search odds and cargo limits stay the same.'};
+}
+
 function workshop(s){
   const b=s.borough;
   if(b.pipe||!s.life.heat||!s.age.results.yard)return;
   const options=[];
-  for(const [key,[label,text]] of Object.entries(motions)){
+  for(const [key,[name]] of Object.entries(motions)){
     if(b.shift&&key!=='pipe')continue;
+    const label=b.shift?'Install the second pipe':name;
+    const text=b.shift?laterPipe:shiftCue[key];
     const fee=motion(s,key),after=structuredClone(s),id=action(fee,'vote-'+key);
     if(!decide(after,key,assisted(fee))){
       options.push({id,label,detail:text,stats:[],disabled:true,extra:join(fee.reason,fee.help?.detail)});
@@ -131,11 +146,11 @@ function workshop(s){
     const change=population(s,after);
     const pipe=key==='pipe'&&!jobs.length&&!change?'Both halls already have heat. Separate lines add no search or food bonus.':'';
     options.push({id,label,after,stats:stats(jobs),cue:join(text,key==='pipe'?pipe:localHelp(s,jobs[0]),aid(fee)),detail:text+searchChange(s,after,jobs),
-      extra:join(change,pipe,aid(fee))});
+      extra:join(change,pipe,!b.shift&&aidLine(key),aid(fee))});
   }
   return {title:'The spare shift',options,note:b.shift?
     'A second pipe keeps the earlier vote for '+motions[b.shift][0]+'.':
-    'The pipe can follow another motion later. Laying it first spends the shift and closes both alternatives.'};
+    'Choose one lasting shift benefit. Only a pipe chosen first gives the trail valve. You can still buy ordinary pipes after either other motion.'};
 }
 
 function charter(s,key){
@@ -178,9 +193,10 @@ export function townForks(s,id){
   if(type==='vote')view=petition(s,key);
   if(type==='trade')view=agreement(s,key);
   if(type==='bo'){
-    const [,choice,item]=id.match(/^bo-(?:aid-)?(build|vote|gear|freight)-(\w+)$/)||[];
+    const [,choice,item]=id.match(/^bo-(?:aid-)?(build|vote|gear|freight|pass)-(\w+)$/)||[];
     if(choice==='build')view=parcels(s,item);
     if(choice==='vote')view=workshop(s);
+    if(choice==='pass')view=ballot(s,item);
     if(choice==='gear'||choice==='freight')view=charter(s,item);
   }
   return view?.options.some(o=>o?.id===id&&!o.disabled)?view:null;

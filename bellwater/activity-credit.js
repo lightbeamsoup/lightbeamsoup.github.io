@@ -1,17 +1,17 @@
 import {matchesCall,openCall} from './rounds.js?v=38';
-import {tripInfo,freeRun} from './connection.js?v=40';
+import {tripInfo,freeRun} from './connection.js?v=42';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=38';
-import {available,titles} from './chapters.js?v=40';
-import {campaignStep} from './guidance.js?v=40';
+import {deedKind,industryProject,requestMatch} from './board.js?v=42';
+import {available,titles} from './chapters.js?v=42';
+import {campaignStep} from './guidance.js?v=42';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=30';
 import {locations,visit} from './atlas.js?v=28';
 import {devices,evidence,hasParts,questions,studies} from './research.js?v=38';
-import {prizeAt,site,work} from './field-sites.js?v=38';
+import {prizeAt,site,work} from './field-sites.js?v=42';
 import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=38';
-import {groups,plans} from './borough.js?v=38';
+import {groups,plans} from './borough.js?v=42';
 import {councils,offers} from './settlement.js?v=38';
 import {relations,nations} from './neighbors.js?v=26';
 import {fieldTraining} from './field-training.js?v=38';
@@ -134,6 +134,9 @@ function decision(s,id){
     if(s.landing&&Object.hasOwn(groups,group)&&!b[group]&&(group!=='depot'||s.car))
       return target('Town · '+groups[group],'per-plot-'+group);
   }
+  if(id==='bo-quayVote'&&s.life.home&&!b.quayVote)return target('Town · Quay vote','per-quayVote');
+  if(id==='bo-valleyVote'&&s.age.results.cPostbag&&!b.valleyVote)return target('Town · Valley vote','per-valleyVote');
+  if(id==='bo-floor'&&b.shift&&!b.pipe)return target('Town · Second pipe','per-pipe');
   if(id==='bo-floor'&&s.age.results.yard&&!b.shift)return target('Town · Workshop vote','per-vote');
   if(id==='council'){
     const q=councils(s).find(q=>!s.life[q.id]);

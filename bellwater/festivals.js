@@ -1,5 +1,6 @@
 // Each invitation belongs to a story occurrence, never to a date. Earlier
 // editions can be played for the first time in a later town.
+import {launchPolicy} from './launch-policy.js?v=42';
 import {ageNames,currentAge} from './campaign-age.js?v=32';
 import {answerBell} from './almanac.js?v=34';
 
@@ -167,7 +168,8 @@ export function response(s,e){
 // Later institutions add a postscript. Never rewrite a first inscription.
 export function postscript(s,e){
   const r=s.age.results;
-  if(e.key==='rivers3'&&r.cCouncilExchange)return r.cCouncilExchange.councilService==='ward'?
+  const launch=e.key==='rivers3'&&launchPolicy(s);
+  if(launch)return launch==='ward'?
     'A later gathering · The clinic launch brings the nurse back for a dance.':'A later gathering · The library boat carries the guests’ recipes upriver.';
   if(e.key==='invention3'&&r.cHearthKey)return r.cHearthKey.hearthHeir==='nia'?
     'A later demonstration · Nia’s class plots the echoes on a map.':'A later demonstration · Jo’s pupils rebuild the latch from memory.';

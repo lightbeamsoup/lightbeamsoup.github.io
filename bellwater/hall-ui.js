@@ -1,12 +1,21 @@
 import {discoverySummary,potentialFinds} from './service-discoveries.js?v=38';
-import {hallView,stations} from './hall.js?v=41';
+import {hallView,stations} from './hall.js?v=42';
 import {paintHall} from './hall-art.js?v=41';
-import {bellStatus} from './bell-status.js?v=40';
+import {bellStatus} from './bell-status.js?v=42';
 import {applicants,person} from './company.js?v=38';
 import {paintCompany} from './company-art.js';
 
 const route={table:'wisp',board:'service',bench:'view-training',map:'atlas',rack:'gear',fire:'family',honors:'traditions'};
 const pin=(x,y)=>'style="left:'+x/384*100+'%;top:'+y/180*100+'%"';
+
+// These use the same destinations as the noticeboard, member list and crew desk.
+// Keep the labels visible even when the signs in the room are hidden.
+const shortcuts=[
+  ['service','Service','Guild service','M5 4h3m8 0h3v17H5V4M9 2h6v4H9zM8 11l1.5 1.5L12 10m2 1h2m-8 5h8'],
+  ['co-list','Registry','Registry · Members and recruitment','M6 3h14v18H6zM3 7h4M3 12h4M3 17h4M15 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10 16q3-5 6 0'],
+  ['company','Crews','Crews and assignments','M14 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 19a6 5 0 0 1 12 0M16 5a3 3 0 0 1 1 6m1 2q4 1 4 5M6 6a3 3 0 0 0-1 5m-1 2q-3 1-3 5']
+].map(([id,label,name,path])=>'<button data-do="'+id+'" aria-label="'+name+'">'+
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+label+'</button>').join('');
 
 export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
   let labels=true,view;
@@ -34,11 +43,14 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
     const pinned=h.tradition?' · '+h.tradition.name:'';
     const dispatch=(s.board.away?'<button data-do="return">Crew report →</button>':'')+
       (s.board.run?'<button data-do="resume">Resume trail →</button>':'');
-    const bellLink=bells?'<button data-do="pavilion"'+(bells.ready?' class="bellReady"':'')+'>'+
-      (bells.ready?bells.total===5?'Choose station':'Ring a bell':'Bells')+' · '+bells.pledges+'/'+bells.total+'</button>':'';
+    const count=bells?bells.pledges+'/'+bells.total:'';
+    const bellLabel=bells?(bells.ready?bells.total===5?'Choose station':'Ring a bell':'Bells')+' · '+count:'';
+    const bellLink=bells?'<button data-do="pavilion" aria-label="'+bellLabel+'"'+(bells.ready?' class="bellReady"':'')+'>'+
+      '<span>'+bellLabel+'</span><span class="hallBellCount">Bells '+count+'</span></button>':'';
     return '<div class="hallRoom'+(labels?'':' hallQuiet')+'">'+
       '<div class="hallHead"><div>'+tag(h.period)+'<h2>'+h.name+'</h2></div>'+
-      '<div class="hallTabs"><button data-do="company" aria-label="Register and crews"><span class="registerLabel">Register &amp; </span>Crews</button>'+bellLink+
+      '<div class="hallTabs hallShortcuts" role="group" aria-label="Guild shortcuts">'+shortcuts+'</div>'+
+      '<div class="hallTabs hallTools">'+bellLink+
       '<button class="hallToggle" aria-pressed="'+labels+'">'+(labels?'Hide signs':'Show signs')+
       '</button><button data-do="districts">Town →</button></div></div>'+
       (dispatch?'<div class="hallTabs hallDispatch">'+dispatch+'</div>':'')+

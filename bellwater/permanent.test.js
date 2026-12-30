@@ -27,7 +27,7 @@ test('The permanent overview only reads the town and offers navigation without p
       assert.doesNotMatch(row.next,/undefined|NaN/);
       for(const key of ['name','effect','source','group'])assert.ok(typeof row[key]==='string'&&row[key].length>0);
       assert.equal(typeof row.done,'boolean');
-      assert.match(row.action,/^(town|chapters|weekly|wisp|family|council|neighbors|ask-\w+|scene-\w+|bo-(group-\w+|valley|talk-\w+|floor)|port-\w+)$/);
+      assert.match(row.action,/^(town|chapters|weekly|wisp|family|council|neighbors|ask-\w+|scene-\w+|bo-(group-\w+|valley|talk-\w+|floor|quayVote|valleyVote)|port-\w+)$/);
       assert.doesNotMatch(row.effect,/undefined|NaN/);
     }
     assert.equal(rows.filter(r=>r.group==='Weekly projects').length,projects.filter(p=>p.age<=(car?2:1)).length);

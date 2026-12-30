@@ -1,10 +1,13 @@
+import {meetings,meetingFor,measure,passMeasure,names,aidLine,firstShift,shiftCue,laterPipe} from './town-votes.js?v=42';
+import {hearingPages} from './town-hearing-ui.js?v=42';
 import {latestStory} from './service-stories.js?v=38';
-import {localHelp} from './search-help.js?v=38';
-import {census,plans,plotJob,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=38';
+import {localHelp} from './search-help.js?v=42';
+import {census,plans,plotJob,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=42';
 import {nations,peoples,race} from './neighbors.js?v=26';
-import {paintPlan} from './borough-art.js?v=38';
+import {paintPlan} from './borough-art.js?v=42';
 
 export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
+  const hearing=hearingPages({btn,cols,heading,tag,para,small,done});
   let group='square',speaker='tide',notice='';
   const back=()=>btn('bo-borough','Back to the town plan','','plain');
   function assistance(fee,op,key,title){
@@ -26,7 +29,10 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       map()+para(c.need)+small('The steward looks after ordinary homes. No one leaves while you are away.'),
       btn('bo-sites',proposal,s.landing?'Commons, homes and a freight depot':'Preview the land. Reopen the landing to build.','prime')+
       btn('bo-families','Households & happiness',c.waiting?c.waiting+' families waiting':c.wards.map(w=>w.name+' · '+w.mood).join(' · '))+
-      btn('bo-floor','Workshop vote',s.age.results.yard?(b.shift?'Read the decision':'One saved shift. Three voices.'):'The crews meet after the first heat connection.')+
+      (b.hearing?btn('bo-hearing',b.hearing.before?'Second hearing · Signed':'Revisit earlier votes',
+        b.hearing.before?'Read what changed.':'One hearing for this town. Preview freely before signing.',b.hearing.before?'plain':'glow'):'')+
+      newVotes(s)+
+      btn('bo-floor','Age II · Workshop vote',s.age.results.yard?(b.shift?names[b.shift]+(b.pipe?' · Both halls connected':' · Second pipe available'):'One spare shift. Three voices.'):'The crews meet after the first heat connection.')+
       btn('bo-valley','The four neighbors','News, joint ventures and freight orders','glow')+
       btn('district-town','Town map','Choose a district','plain')+btn('walk','Visit the waterfront','','plain')+btn('life','Town life','','plain'));
   }
@@ -76,26 +82,51 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       assistance(p,'build',id,'Build')+
       btn('bo-sites','Compare sites','Keep the draft for now.')+btn('bo-clear-draft','Erase this draft','','plain')+back());
   }
+  const newVotes=s=>Object.entries(meetings).map(([key,m])=>{
+    const selected=s.borough[m.field];
+    return m.open(s)?btn('bo-'+key+'Vote','Age '+m.age+' · '+m.name,
+      selected?'✓ '+names[selected]:m.title,selected?'':'glow'):'';
+  }).join('');
+  function meeting(s,key){
+    const m=meetings[key],id=s.borough[m.field],ready=m.open(s);
+    return cols(heading('Age '+m.age+' · '+m.name,m.title)+para(ready?m.intro(s):m.opens)+
+      (id?para(measure(id).story):small('Two votes carry a motion. A no vote has no relationship penalty.')),
+      (ready?id?done(names[id],aidLine(id))+btn('wisp','Take a trail with Wisp')+
+        btn('chronicle','Read the Chronicle','Town · '+names[id],'plain'):
+        m.choices.map(k=>{
+          const {label,cue,poll}=measure(k);
+          return btn('bo-pass-'+k,label,cue+' '+poll,'glow');
+        }).join('')+small('Choose one permanent service. Preview either proposal for details.'):
+        (key==='quay'?btn('council','Homes & council'):btn('chapters','Chapters')))+back());
+  }
   function floor(s){
-    const b=s.borough;
-    const halls=!!s.age.results.yard,ready=halls&&s.life.heat;
-    const intro=halls?(s.age.results.yard.civic==='glass'?'The glasshouses took the first pipe.':'The baths took the first pipe.')+
-      (s.life.heat==='share'?' Both halls share the return line on shorter hours.':' The other hall still needs heat.'):'After the first heat connection, Fen brings the apprentices to the workshop meeting.';
-    const saved=b.shift?done(motions[b.shift][0],motions[b.shift][1]):'';
+    const b=s.borough,hall=s.age.results.yard;
+    const ready=!!hall&&s.life.heat,deferred=b.shift&&!b.pipe;
+    const intro=!hall?'Fen calls the meeting after the first heat connection.':
+      b.pipe?'Both halls have their own heat. The first hall still supplies expeditions.':
+      (hall.civic==='glass'?'The glasshouses took the first pipe.':'The baths took the first pipe.')+
+      (s.life.heat==='share'?' The wards already share steam on shorter hours. Separate pipes add no extra food or search points.':' The other hall still needs heat.');
+    const title=b.pipe?'Both halls connected':deferred?'The second pipe can wait':'Who gets the spare shift?';
+    const votes=ready&&!b.shift?para('Mill Row wants heat for seedlings. Foundry Bank wants late baths. Fen wants an evening off.')+
+      small('✓ Yes · × No · Two votes pass a motion. A no vote costs no friendship.')+
+      para('Choose one permanent shift benefit. You can buy a second pipe later and keep your choice. Only a pipe chosen first gives the repair valve.'):'';
     let options='';
-    for(const [id,[title,text]] of Object.entries(motions)){
-      if((b.shift&&id!=='pipe')||b.pipe)continue;
-      const m=motion(s,id);
-      const support=id==='pipe'?'':localHelp(s,id==='evening'?'rescue':'ore')+' ';
+    if(ready&&!b.pipe)for(const [id,[label]] of Object.entries(motions)){
+      if(b.shift&&id!=='pipe')continue;
+      const m=motion(s,id),support=id==='pipe'?'':localHelp(s,id==='evening'?'rescue':'ore');
       const poll=m.votes.map(([ward,yes])=>ward+(yes?' ✓':' ×')).join(' · ');
-      options+=btn('bo-vote-'+id,title+' · '+m.yes+'/3',text+' '+support+(m.n?m.price+'. ':'')+poll+(m.reason?' · '+m.reason:''),m.yes>=2?'glow':'',!!m.reason);
-      options+=assistance(m,'vote',id,'Lay the pipe');
+      const text=[deferred?laterPipe:shiftCue[id],m.n?m.price+'.':'',
+        support,(!deferred?poll:''),m.reason].filter(Boolean).join(' ');
+      options+=btn('bo-vote-'+id,deferred?'Install the second pipe':label+' · '+m.yes+'/3',text,m.yes>=2?'glow':'',!!m.reason);
+      options+=assistance(m,'vote',id,'Install the second pipe');
     }
-    return cols(heading('Workshop vote','Who gets the spare shift?')+para(b.pipe?'Both halls now have their own heat. The first hall still anchors the square.':intro)+
-      (ready?para('Mill Row backs heat for seedlings. Foundry Bank wants late baths. Fen wants an evening off. Two votes carry a motion.')+small(stash(s)):'')+
-      (b.pipe?done('The second pipe','Late baths and warm beds keep the volunteer crews coming.'):small('A deferred pipe can still be installed with spare ore.')),
-      ready?saved+options+small('Passing a motion commits this shift. A second pipe can still be added later. A district and an Atlas route cannot both help the same job.')+back():
-        btn('council','Homes & council',halls?'Decide who uses the return line first.':'Read today’s petitions.')+back());
+    const receipt=b.shift?done(names[b.shift],aidLine(b.shift))+para(firstShift[b.shift]):'';
+    return cols(heading('Age II · Workshop vote',title)+para(intro)+votes+receipt+
+      (ready&&!b.pipe?small(stash(s)):''),
+      (ready?options+(b.pipe?done('The second pipe',b.shift==='pipe'?'Repair crews can use Fen’s valve.':'Both halls stay open. Your original shift benefit remains.'):'')+
+        (b.shift?btn('wisp','Take a trail with Wisp','','plain'):small('An Atlas route and a district share a single search bonus. Wisp’s new actions work even when the job already has support.')):
+        btn('council','Homes & council',hall?'Decide who uses the return line first.':'Read today’s petitions.'))+
+      (b.hearing?.eligible?.includes('shift')?btn('bo-hearing','Revisit earlier votes','One hearing for this town.','plain'):'')+back());
   }
   function valley(s){
     return cols(heading('Diplomacy','Across the valley')+para(race(s,'tide'))+
@@ -126,13 +157,16 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
       assistance(fee,'freight',p.id,'Sign for freight')+
       small('A joint first service reduces the freight rate for both neighbors to 2 for 2.')+home);
   }
-  const views={borough,families,sites,review,floor,valley,embassy};
+  const views={borough,families,sites,review,floor,valley,embassy,...hearing.views,
+    quayVote:s=>meeting(s,'quay'),valleyVote:s=>meeting(s,'valley')};
   function select(s,id){
     if(id==='borough')return id;
     if(!id.startsWith('bo-'))return null;
     const assist=id.startsWith('bo-aid-');
     const [,action,key]=(assist?id.replace('bo-aid-','bo-'):id).split('-');
     notice='';
+    if(['hearing','terms','propose','revise','ratify'].includes(action))return hearing.select(s,id)||'hearing';
+    if(action==='pass'&&passMeasure(s,key))return meetingFor(key).field;
     if(action==='sites')group=home(s);
     if(Object.hasOwn(views,action))return action;
     if(action==='group'&&Object.hasOwn(groups,key)){group=key;return 'sites'}
@@ -152,8 +186,8 @@ export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landsca
     if(canvas)paintPlan(canvas,s,light());
   }
   function snapshot(){
-    const state=[group,speaker];
-    return ()=>{[group,speaker]=state};
+    const state=[group,speaker],restore=hearing.snapshot();
+    return ()=>{[group,speaker]=state;restore()};
   }
   return {snapshot,views,select,paint};
 }

@@ -1,20 +1,20 @@
-import {serviceReport} from './service-ui.js?v=38';
-import {invitations} from './festivals.js?v=34';
+import {serviceReport} from './service-ui.js?v=42';
+import {invitations} from './festivals.js?v=42';
 import {pinnedGoals} from './goal-pins.js?v=38';
-import {upgrades} from './upgrades.js?v=40';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=40';
-import {activityViews} from './activity-ui.js?v=40';
-import {trainingPanel} from './training-ui.js?v=38';
-import {weeklyTitle,regionalGuide} from './activities.js?v=40';
-import {advice,invitation} from './guidance.js?v=40';
+import {upgrades} from './upgrades.js?v=42';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=42';
+import {activityViews} from './activity-ui.js?v=42';
+import {trainingPanel} from './training-ui.js?v=42';
+import {weeklyTitle,regionalGuide} from './activities.js?v=42';
+import {advice,invitation} from './guidance.js?v=42';
 import {rateSummary} from './resource-ledger.js?v=38';
 import {festivalAction} from './almanac.js?v=34';
-import {memories} from './chronicle.js?v=40';
+import {memories} from './chronicle.js?v=42';
 import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=38';
+import {nameOf,work,lastField} from './board.js?v=42';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -84,6 +84,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       btn('works','Production & consumption',rateSummary(s))+
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
+      (s.borough.hearing?.eligible?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+
       (s.landing&&s.borough.square?btn('borough','Plan Bellwater','Homes, council and neighbors'):'')+
       btn('upgrades','Stats & upgrades','Search chances, combat, town and unfinished upgrades.')+
       btn('life','Town life','Family, trade and automation')+log(b)+

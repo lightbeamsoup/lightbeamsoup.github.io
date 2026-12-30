@@ -1,6 +1,7 @@
 import {dutyView,dutyAct} from './wisp-duty.js?v=32';
 import * as duel from './wisp-duel.js?v=32';
 import {skies} from './weather.js';
+import {matchesTrail,trailOffer} from './civic-trail.js?v=42';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
 // Four bends, each with a choice of banks. The map, encounter rolls and
@@ -149,6 +150,7 @@ export function createRun(seed,kind,kit={},replay=false){
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
   if(kit.passage===true)equipment.passage=true;
+  if(matchesTrail(kit.trailAid,kind))equipment.trailAid=kit.trailAid;
   if(kit.loan===true&&tool)equipment.loan=true;
   if(specialty&&typeof kit.guide==='string'&&/^[a-z]{1,16}$/.test(kit.guide))equipment.guide=kit.guide;
   if(kit.weather!==undefined)equipment.weather=kit.weather;
@@ -241,6 +243,8 @@ function route(s){
     }
     if(['threat','relic'].includes(n.type)&&canPass(s))
       step.detail+=' · Passage for 1';
+    const help=trailOffer(s,units,n.type);
+    if(help)step.detail+=' · '+help.label;
     return {...step,node:i};
   });
 }
@@ -320,6 +324,13 @@ function withPassage(s,choices){
 }
 export function actions(s,clueLabel=findLabel(s)){
   if(s.done)return [];
+  const choices=stopChoices(s,clueLabel);
+  const help=trailOffer(s,units);
+  // Keep this rare choice above the fold, with the usual first move intact.
+  if(help)choices.splice(1,0,help);
+  return choices;
+}
+function stopChoices(s,clueLabel){
   const n=s.nodes[s.pos];
   switch(s.phase){
     case 'travel':return route(s);
@@ -387,7 +398,13 @@ export function act(s,id){
   }
   const n=s.nodes[s.pos],j=job(s);
   const lucky=roll(s.seed,500+s.pos)%100<chance(s,n);
-  if(id==='passage'){
+  if(id==='assist'){
+    s.load+=step.load;s.stamina+=step.rest;
+    if(step.key)s.clue=true;
+    if(step.shield)s.shield=true;
+    s.line=step.line+' '+step.result+'.';
+    delete s.turns;
+  }else if(id==='passage'){
     s.load++;
     s.line='A local guide takes you around the '+(s.phase==='threat'?'sentry':'cache')+'. +'+units(s,1)+'. Civic passage used.';
     delete s.turns;
@@ -499,6 +516,12 @@ export function trailInsights(run,guide){
         if(focus<0)focus=lines.length;
         lines.push('Bend '+next.col+' · Folding catwalk crossed two lanes.');
       }
+    }else if(id==='assist'){
+      const help=trailOffer(s,units);
+      if(!help)return [];
+      if(help.key)key=s.kit.trailAid==='pilots'?'pilots’ key':'relay key';
+      if(help.shield)shield='Relay shield';
+      detail.push(help.label+' · '+help.result);
     }else if(id==='passage'){
       detail.push('civic passage gained '+units(s,1)+' in place of the '+(s.phase==='threat'?'fight':'cache'));
     }else if(id==='open'||id==='haul'){

@@ -6,7 +6,7 @@ import {lastClass,lessonNames} from './mentoring.js?v=38';
 import {featuredStory} from './service-stories.js?v=38';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=38';
 import {projects} from './projects.js?v=34';
-import {landmarks} from './districts.js?v=36';
+import {landmarks} from './districts.js?v=42';
 import {projects as works,beneficiary} from './industry.js?v=30';
 import {standards,supplies} from './equipment.js';
 import {hallTradition} from './traditions.js?v=38';

@@ -1,3 +1,4 @@
+import {launchStory} from './launch-policy.js?v=42';
 import {A,signed,spot} from './council-banks.js?v=40';
 
 // A hint is a path from the current position, also used for determining
@@ -252,15 +253,15 @@ const exchange={
   id:'councilExchange',title:'A day without Bellwater',after:'cStation',job:'survey',
   teaser:'Cover both fronts of the exchange, then charter a new civic service.',
   initial:({facts:f})=>({...exchangeStart(0),lease:f.councilCrane||'books',seal:f.councilSeal||'factors',lead:f.councilHost||'Mara'}),
-  view(t){
+  view(t,ctx){
     const p=t.order.length,plan=schedules[t.level],status=t.limits.map((n,i)=>worker(i,n-t.order.filter(j=>j===i).length));
     if(p===6){
       if(t.level<2)return {title:'Both fronts covered',body:t.level?'The last trial draws on the crane lease and the exchange seal. Each lends a single specialist.':'Night changes the duty roster. The school and clinic each need a guaranteed last shift.',
         actions:[A('next','Post the next watch')]};
       return {title:'The first day without our help',body:'The four councils staffed both fronts for nine watches. Choose one new standing service for Regional dispatch. Existing orders remain in force until you change them.',
         quote:t.lead+' · “When the light changes, someone will already be here.”',
-        actions:[signed('library','Open a traveling library','Free · Share the school’s lesson route.','Unlock a free three-stop library policy. Clinics keep local service. No goods move.'),
-          signed('ward','Charter a clinic launch','Free · Send a nurse with each pilot.','Unlock a free three-stop mobile clinic policy. Books stay in the schools. No goods move.')]};
+        actions:[signed('library','Open a traveling library','Free · Share the school’s lesson route.'+launchStory(ctx?.town,'library'),'Unlock a free three-stop library policy. Clinics keep local service. No goods move.'),
+          signed('ward','Charter a clinic launch','Free · Send a nurse with each pilot.'+launchStory(ctx?.town,'ward'),'Unlock a free three-stop mobile clinic policy. Books stay in the schools. No goods move.')]};
     }
     const answer=fit(t,t.order),[site,list]=plan[p],free=i=>t.limits[i]-t.order.filter(j=>j===i).length;
     const extra=t.level===2?' · '+(t.lease==='books'?'Teacher':'Fitter')+' and '+(t.seal==='learners'?'Pilot':'Clerk')+' lent':'';

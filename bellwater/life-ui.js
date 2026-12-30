@@ -1,6 +1,6 @@
-import {festivalLabel} from './festivals.js?v=34';
-import {regionalGuide} from './activities.js?v=40';
-import {readShipping} from './council.js?v=40';
+import {festivalLabel} from './festivals.js?v=42';
+import {regionalGuide} from './activities.js?v=42';
+import {readShipping} from './council.js?v=42';
 import {latestStory} from './service-stories.js?v=38';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
@@ -8,7 +8,7 @@ import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,
 import {forecast,skies} from './weather.js';
 import {rateSummary} from './resource-ledger.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=38';
-import {policyPreview,agreementPreview} from './forecast.js?v=40';
+import {policyPreview,agreementPreview} from './forecast.js?v=42';
 import {festivalAction} from './almanac.js?v=34';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -89,6 +89,10 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
       dispatchDesk(s)+(next?heading('An open seat',next.name)+para(next.story)+next.choices.map(c=>btn('vote-'+next.id+'-'+c.id,c.name,c.detail)).join('')+
         small('Your vote lasts. You can decide on a later visit.'):
         para(!s.ending?'The ferry families will bring their first petition after the first bell.':!s.age.results.yard?'The next meeting follows the choice of a civic hall in Industry.':'The council has heard both petitions.'))+
+      (s.life.home?btn('bo-quayVote','Quay vote',s.borough.quayVote?'The spare berth · Read the decision':'Decide who gets the spare berth.'):'')+
+      (s.life.heat?btn('bo-floor','Workshop vote',s.borough.shift&&!s.borough.pipe?'Second pipe available':'One spare shift. Three voices.'):'')+
+      (s.age.results.cPostbag?btn('bo-valleyVote','Valley vote','Meet the last train.'):'')+
+      (s.borough.hearing?.eligible?btn('bo-hearing','Revisit earlier votes','Once per town · Preview freely','glow'):'')+
       meetings.filter(q=>s.life[q.id]).map(q=>done(q.name,q.choices.find(c=>c.id===s.life[q.id]).result)).join('')+back());
   }
   function tradePage(s){

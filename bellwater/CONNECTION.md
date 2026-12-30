@@ -87,6 +87,12 @@ Six expeditions cover sixteen legs. Carry wood above the mist, bring pupils past
 
 The departure lists the actual effects of the seven field tools. **Public passage** adds 1 energy on Lantern stairs. **Common freight** adds 1 rope in Echo tunnel. A free run offers timber, flour or ore on fresh terrain. Two finds carry two units. The optional parcel makes three. Industry field limits still top the selected store up to one. Neighbors use the excess. One return can match daily and weekly supply requests. It never prints guild XP, clues, paid freight, new sketches or permanent rewards. A town stores one sequence number and its latest receipt.
 
+### The last train and the public launch · implemented
+
+The first letter opens the optional Valley vote in the town plan. Kitchen carts support grain crews. Relay posts help Wisp crews whose job has no other town action. A decision from an earlier age can still put a skiff, hoist or relief valve on the trail. See **Town votes** in DESIGN.md for the full rules. These options apply to ordinary led Wisp trails. The ridge expeditions keep their own energy and tool budgets.
+
+The Valley decision follows the public launch into the exchange, district and dispatch stories. The clinic and library each make three free stops. For returning towns, the one-time second hearing can change which service makes future visits once the current civic order finishes or is canceled. The original exchange report, signed terms and departures already underway keep their own histories. Future departures, Regional dispatch, the station and festival follow the current launch.
+
 ### Optional goals and celebrations
 
 **Implemented** · Keep one permanent report per outing. Two [illustrated celebrations](DESIGN.md#optional-goals-and-celebrations--implemented-in-ages-ii-and-iii) reward completing a whole route in one attempt. Both are available in practice and appear retroactively for qualifying saves. A replay keeps the original service, rescue lamps, parcel totals, regional facts and supplies.

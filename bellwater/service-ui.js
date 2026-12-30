@@ -1,7 +1,7 @@
 import {openCall,latestRound} from './rounds.js?v=38';
 import {traditions} from './traditions.js?v=38';
 import {civicRule} from './civic-week.js?v=38';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=38';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=42';
 import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=38';
 import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=38';
 import {weeklyHelp} from './service-week.js?v=38';
@@ -113,6 +113,8 @@ export function servicePages(ui){
         busyCount?'Work resumes when a qualified member comes home.':'Routine posts are covered. More skills, projects and milestones bring new opportunities.'))+
       small('Each return can help with up to '+era+(era===1?' duty':' duties')+'. Finish a Wisp trail, settle an Atlas site or complete new story work. Teaching here needs a new chapter. Standing orders can help at home, too.')+
       '<details><summary>Who is doing what? · '+all.length+'</summary>'+occupations+'</details>'+
+      (s.life.home||s.borough.shift||s.age.results.cPostbag?btn('borough','Town votes & Wisp help',
+        [s.borough.quayVote,s.borough.shift,s.borough.valleyVote].filter(Boolean).length+' services chosen · See what changes on the trail.','plain'):'')+
       btn('co-list','Members & recruitment',mentor.length?'Last class · '+lessonNames(mentor):'Lessons, skills and applicants.'),
       tag('From the guildhall')+
       btn('discoveries','Guild discoveries · '+completedFinds(s).length+'/'+discoveries.length,

@@ -1,7 +1,8 @@
 import {brushes,ink,shadow as plum,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {weatherSky,weatherAir} from './weather-art.js';
 import {waterfrontLife} from './ambient.js?v=25';
-import {districtOfProject} from './districts.js?v=36';
+import {districtOfProject} from './districts.js?v=42';
+import {launchPolicy} from './launch-policy.js?v=42';
 
 const {floor,round,sin,cos,PI}=Math;
 const copper='#e58845',tile='#c74032',red='#ee5840',teal='#27837a',green='#8dcc76',purple='#824a66',blue='#72ccea',cream='#fcd68e',jade='#327963';
@@ -223,6 +224,19 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
     box(x-22,y-19,2,19,ink);box(x-21,y-18,10,5,mode==='clinic'?red:mint);
     box(x+24,y-7,2,7,ink);box(x+23,y-8,4,5,gold);b.glow(x+25,y-7,9,'#ffd6788c');
   }
+  function skiff(x,y,rescue){
+    disc(x,y+5,24,'#14234179',2);
+    for(let n=0;n<7;n++){
+      box(x-23+n,y+n,47-2*n,1,ink);
+      if(n<5)box(x-21+n,y+n,43-2*n,1,n===0?gold:rescue?red:teal);
+    }
+    if(rescue){
+      disc(x+5,y,5,ink);disc(x+5,y,4,ivory);disc(x+5,y,2,red);
+      line(x-18,y-5,x-3,y+8,timber,2);line(x-18,y-5,x-3,y+8,cream);
+    }else{
+      for(const u of [-12,-5,2,9])box(x+u,y+1,3,4,u===2?cream:copper);
+    }
+  }
   function bell(x,y,active){
     disc(x,y-4,5,ink);box(x-5,y-3,11,7,ink);
     const tint=active?gold:'#716073';
@@ -340,6 +354,18 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
       if(y===139){pier(306,139,75);stack(337,137,2)}
       else{b.board(x-22,y,44,5);post(x-23,y)}
     }
+    if(h.quayVote==='yard'){
+      for(const x of [270,292])b.board(x,131,5,9);
+      person(279,132,blue,true,true);skiff(283,126,false);
+      post(250,135);
+      b.board(246,140,25,4);b.board(243,136,22,4);
+    }else if(h.quayVote==='pilots'){
+      for(const x of [256,290,324]){
+        post(x,161,x===290?gold:mint);
+        for(let y=154;y<161;y+=3)box(x-2,y,5,1,ivory);
+        if(lit)for(let i=0;i<3;i++)box(x-2+i,164+i*3,5-i,1,x===290?gold:mint);
+      }
+    }
     if(ward.mill){b.board(111,108,34,7);roof(128,90,34,10,teal);stack(118,109,2)}
     if(h.square==='market')stall(218,136,red);
     else if(h.square==='green'){tree(217,130,28);b.board(204,134,34,5)}
@@ -388,10 +414,21 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
       if(s.taught||r.forge)smoke(x+6,y);
     }
     house(55,117,84,51,plum);
-    if(s.machine==='winch'||r.gear){
+    if(s.machine==='winch'||r.gear||h.shift==='trial'){
       box(83,42,5,79,ink);line(84,44,121,63,ink,5);line(84,45,122,64,wood,2);
       const y=93;
-      motion.push(t=>{const top=y+sin(t)*12;line(122,64,122,top,ink);stack(117,top+9,1)});
+      const brake=h.shift==='trial';
+      if(brake){
+        b.cog(121,62,7,0);
+        line(124,67,133,54,ink,3);line(124,67,133,54,gold);
+        disc(134,54,4,ink);disc(134,54,3,red);box(133,52,2,1,ivory);lamps(134,54,red,12);
+      }
+      motion.push(t=>{
+        const top=y+(brake?Math.min(.4,sin(t)):sin(t))*12;
+        line(122,64,122,top,ink);
+        if(brake)for(const j of [-4,2])disc(123+j,top,4,plum);
+        stack(117,top+9,1);
+      });
     }
     if(s.machine==='saw'||r.gear){
       b.board(6,130,78,7);stack(10,130,2);
@@ -418,6 +455,15 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
         box(x,112,u-x,5,ink);box(x+1,113,u-x,3,wood);box(x+1,113,u-x,1,gold);
         box(u-2,106,5,9,timber);box(u-1,107,1,6,gold);
       }
+      if(h.pipe){
+        box(224,118,102,5,ink);box(225,119,100,3,timber);box(225,119,100,1,mint);
+        for(const x of [229,320])b.board(x,111,5,13);
+        if(h.shift==='pipe'){
+          b.cog(297,117,8,0);disc(297,117,5,tile);disc(297,117,2,ivory);
+          box(281,105,5,14,ink);box(282,106,2,12,gold);box(279,104,9,3,timber);
+          smoke(283,104);lamps(297,117,red,11);
+        }
+      }
     }else tree(330,124,26);
     if(ward.bank){box(355,125,13,10,wood);box(361,105,4,21,ink);box(355,108,9,3,copper);box(356,112,1,12,blue)}
     if(h.depot||h.homes){
@@ -426,6 +472,7 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
     }
     post(92,144);post(224,144,r.shift?.operator==='ivo'?copper:mint);post(375,144);
     motion.push(t=>ripples(t,163));
+    if(h.shift==='evening')motion.push(t=>skiff(130+sin(t*.5)*5,163+sin(t*1.4),true));
   }
   function station(){
     skyLine(true);viaduct(71);
@@ -472,6 +519,22 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
     }else if(r.convoy)stack(319,141,4);
     if(s.sign){box(54,76,4,61,timber);b.frame(29,82,55,11,teal);b.label(56,87,'REEDBANK',ivory,7)}
     if(r.survey){b.frame(40,99,31,19,ivory);line(45,109,57,103,teal,2);line(57,103,66,114,teal,2)}
+    if(h.valleyVote==='kitchens'){
+      b.board(248,133,43,5);
+      for(let j=0;j<3;j++){
+        const x=253+j*7;
+        disc(x,130,3,teal);box(x-3,128,7,2,ivory);box(x-2,128,5,1,copper);
+      }
+      disc(280,127,8,ink,6);box(270,122,21,3,ink);box(272,122,17,2,gold);
+      line(284,122,289,115,wood,2);smoke(277,121);lamps(280,122,gold,13);
+    }else if(h.valleyVote==='relays'){
+      post(284,138,mint);
+      line(273,121,294,121,ink,3);line(273,121,294,121,gold);
+      for(const x of [276,292]){
+        disc(x,126,4,ink);disc(x,126,3,gold);disc(x,126,1,timber);
+        box(x-1,129,3,9,ink);box(x,129,1,8,gold);box(x,134,4,2,gold);
+      }
+    }
     if(!s.car)for(let j=0;j<9;j++)tree(146+j*19,152+random(7),13);
     if(build.wire){
       const col=build.wire==='loads'?gold:build.wire==='dispatch'?blue:mint;
@@ -516,7 +579,8 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
       const school=r.cContract.train==='freight';
       motion.push(t=>ferry(192+12*sin(t*.21),125+sin(t),school?'school':'freight'));
     }
-    if(r.cCouncilExchange)motion.push(t=>ferry(295+6*cos(t*.42),152+sin(t),r.cCouncilExchange.councilService==='ward'?'clinic':'library'));
+    const launch=launchPolicy(s);
+    if(launch)motion.push(t=>ferry(295+6*cos(t*.42),152+sin(t),launch==='ward'?'clinic':'library'));
     motion.push(t=>ripples(t,166));
     if(r.cSignature)flag(142,48,banner?.color||gold);
     person(61,146,teal,false,true);person(138,149,purple,true);

@@ -2,7 +2,7 @@
 // Reconstruct each room from its own period. Today's members, clock, weather
 // and activity at the desk don't belong in an old drawing.
 import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=32';
-import {hallBells,hallNames} from './hall.js?v=41';
+import {hallBells,hallNames} from './hall.js?v=42';
 import {paintRememberedHall} from './hall-art.js?v=41';
 import {paintHallSketch} from './hall-sketches.js?v=41';
 import {paintHallPlate,chapterSitter} from './hall-plates.js?v=41';

@@ -1,21 +1,21 @@
 import {openCall} from './rounds.js?v=38';
 import {civicWeek,nextRenewal} from './civic-week.js?v=38';
 import {openDiscovery} from './service-discoveries.js?v=38';
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=40';
-import {titles,available} from './chapters.js?v=40';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=42';
+import {titles,available} from './chapters.js?v=42';
 import {jobs} from './assignments.js?v=38';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=40';
-import {campaignStep,news} from './guidance.js?v=40';
+import {standaloneProgress} from './chapter-log.js?v=42';
+import {campaignStep,news} from './guidance.js?v=42';
 import {applicants,joined} from './company.js?v=38';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
 import {studies,questions,evidence,devices,canCraft} from './research.js?v=38';
-import {plans,groups,contract} from './borough.js?v=38';
+import {plans,groups,contract} from './borough.js?v=42';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=38';
-import {prizeAt,site,work} from './field-sites.js?v=38';
-import {activeProject,nextProject,resource} from './board.js?v=38';
+import {prizeAt,site,work} from './field-sites.js?v=42';
+import {activeProject,nextProject,resource} from './board.js?v=42';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){
@@ -134,7 +134,10 @@ export function activities(s,training=false){
     if(!s.landing||s.borough[group]||group==='depot'&&!s.car||plans[draft]?.key===group)continue;
     add('bo-group-'+group,name,'Street plan · Compare locations and building costs.');
   }
+  if(s.life.home&&!s.borough.quayVote)add('bo-quayVote','Quay vote','Choose who uses the spare berth. One new option on led trails.');
   if(r.yard&&!s.borough.shift)add('bo-floor','Workshop vote','Decide who gets the spare shift.');
+  else if(s.borough.shift&&!s.borough.pipe)add('bo-floor','Second pipe','Optional · Keep your shift benefit and give both halls their own heat.',null,['bo-pipe']);
+  if(r.cPostbag&&!s.borough.valleyVote)add('bo-valleyVote','Valley vote','Choose a service for the last train.');
   const meetings=councils(s).filter(c=>!s.life[c.id]);
   if(meetings.length)add('council',meetings[0].name,'Council · '+meetings.length+' awaiting a vote.',null,meetings.map(m=>'vote-'+m.id));
   for(const o of offers(s))if(!s.life[o.key])add('port-'+o.key,o.title,'Trade · Compare permanent agreements and their costs.');

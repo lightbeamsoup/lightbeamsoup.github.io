@@ -1,5 +1,6 @@
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=42';
 import {celebrationPages} from './celebrations.js?v=40';
-import {festivalMemories} from './festivals.js?v=34';
+import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
@@ -174,7 +175,16 @@ function outdoors(s,add){
 }
 
 function settlement(s,add){
-  const b=s.borough;
+  const b=s.borough,old=b.hearing?.before;
+  const home=old?.home||s.life.home,square=old?.square||b.square,heat=old?.heat||s.life.heat,shift=old?.shift||b.shift;
+  if(old){
+    const list=Object.entries(old).map(([k,id])=>earlier[k][0]+' · '+names[id]+' → '+names[chosen(s,k)]+'.');
+    if(old.shift)list.push(firstShift[b.shift]);
+    add(townEvent('hearing','A second hearing','Nia slips a new sheet alongside the old one. “Both of these belong to us.” '+list.join(' '),'district',6));
+  }
+  for(const id of [b.quayVote,b.valleyVote]){
+    if(id)add(townEvent('civic-'+id,names[id],measure(id).story,'district',4));
+  }
   for(const p of projects){
     const choice=p.choices.find(o=>o.id===s.board?.built[p.id]);
     if(choice){
@@ -183,11 +193,11 @@ function settlement(s,add){
       add(memory);
     }
   }
-  if(s.life.home)add(townEvent('home','A place for Nell’s family',s.life.home==='row'?
+  if(home)add(townEvent('home','A place for Nell’s family',home==='row'?
     'On Mill Row, the boatbuilders leave their kitchen window open. A little sawdust gets into every loaf.':
     'The boatbuilders can unload a skiff at their own door. A supper lantern guides boats to the bank.','town',3));
-  if(b.square)add(townEvent('square',b.square==='green'?'A willow on the green':'The market square',
-    b.square==='green'?'Mina ties a survey ribbon to a low branch. By morning someone has added a swing.':
+  if(square)add(townEvent('square',square==='green'?'A willow on the green':'The market square',
+    square==='green'?'Mina ties a survey ribbon to a low branch. By morning someone has added a swing.':
     'Mina counts out twelve new stall spaces. A baker takes the first with a tray still hot from the oven.','district',4));
   if(b.homes)add(townEvent('homes',b.homes==='hill'?'Hillside cottages':'Quayside lofts',b.homes==='hill'?
     'Six doors open on the upper lane. The children work out which one gets the first light.':
@@ -195,12 +205,13 @@ function settlement(s,add){
   if(b.depot)add(townEvent('depot',b.depot==='hill'?'The hillside siding':'A hoist on the quay',b.depot==='hill'?
     'An iron wagon rolls away uphill. The driver, for once, walks beside it.':
     'The last of the oak clears the quay before the tide turns. The loaders have time to sit down.','district',4));
-  if(s.life.heat)add(townEvent('steam','The return line',s.life.heat==='share'?
+  if(heat)add(townEvent('steam','The return line',heat==='share'?
     'The council splits the spare steam. The two halls agree on a timetable.':
     'The council leaves the steam with the first hall. The other ward starts drawing plans for a second pipe.','town',2));
-  if(b.shift&&b.shift!=='pipe')add(townEvent('vote',b.shift==='evening'?'An evening off':'Tess gets a trial',
-    b.shift==='evening'?'The apprentices take their boots off before the sun sets. Fen spends the evening on the rescue steps.':
+  if(shift&&shift!=='pipe')add(townEvent('vote',shift==='evening'?'An evening off':'Tess gets a trial',
+    shift==='evening'?'The apprentices take their boots off before the sun sets. Fen spends the evening on the rescue steps.':
       'The crew spends a shift testing Tess’s hoist. A loaded iron basket rises above the bank.','district',3));
+  if(shift)add(townEvent('fenShift','Fen · '+names[shift],firstShift[shift],'district',5));
   if(b.pipe)add(townEvent('pipe','Steam for both halls','Warm water reaches the last taps. A fitter brings a tomato plant to the baths to celebrate.','district',4));
   for(const [id,p] of Object.entries(peoples)){
     if([s.life.river,s.life.rail].includes(id))add(fieldEvent('t-'+id,'A promise to '+p.voice,p.name+' share the work. Their boats and carts are on the regular timetable.','town',2));

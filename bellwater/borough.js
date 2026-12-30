@@ -13,6 +13,8 @@ export function readBorough(raw={}){
   return {square:pick(raw?.square,['green','market']),homes,depot:depot===homes?null:depot,
     draft:pick(raw?.draft,Object.keys(plans)),pipe:raw?.pipe===true,
     shift:pick(raw?.shift,['pipe','evening','trial']),accords,
+    quayVote:pick(raw?.quayVote,['yard','pilots']),valleyVote:pick(raw?.valleyVote,['kitchens','relays']),
+    launchOverride:pick(raw?.launchOverride,['ward','library']),hearing:null,
     berth:pick(raw?.berth,['joint','league']),lift:pick(raw?.lift,['joint','hearths']),
     events:remember(raw?.events)};
 }
