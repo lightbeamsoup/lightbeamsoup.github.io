@@ -1,6 +1,6 @@
 import {discoverySummary,potentialFinds} from './service-discoveries.js?v=38';
 import {hallView,stations} from './hall.js?v=42';
-import {paintHall} from './hall-art.js?v=41';
+import {paintHall} from './hall-art.js?v=45';
 import {bellStatus} from './bell-status.js?v=42';
 import {applicants,person} from './company.js?v=38';
 import {paintCompany} from './company-art.js';
