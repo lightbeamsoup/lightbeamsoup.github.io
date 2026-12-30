@@ -1,11 +1,13 @@
-import {celebrationNote} from './celebrations.js?v=43';
+import {celebrationNote} from './celebrations.js?v=46';
 import {showMenu} from './menus.js?v=43';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=42';
-import {councilOrders,setCouncilOrder} from './council.js?v=42';
+import {kitBrief,majorLoads} from './field-ui.js?v=46';
+import {fieldReceipt} from './field-orders.js?v=46';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=46';
+import {councilOrders,setCouncilOrder} from './council.js?v=46';
 import {bands,totals} from './playtime.js?v=32';
-import {tools} from './board.js?v=43';
-import {equipFieldTool} from './field-tools.js?v=43';
+import {tools} from './board.js?v=46';
+import {equipFieldTool} from './field-tools.js?v=46';
 import {trailTools} from './ridge-runs.js?v=40';
 
 const $=id=>document.getElementById(id);
@@ -137,7 +139,8 @@ export function regional(s,start,save,index=null,confirm=null){
     const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':need?'Locked · ':id===freeRun?'Free play · ':'Start · ';
     const why=need?'Finish '+tripInfo(need).title+' first. ':'';
     const detail=practice?r[id].summary+celebrationNote(id,r[id]):f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
-    const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
+    const history=practice&&fieldReceipt(id,r[id].fieldReceipt);
+    const item=row(parent,prefix+f.title,why+detail+(history?' · '+history:''),need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
   if(!b){
@@ -217,7 +220,7 @@ export function regional(s,start,save,index=null,confirm=null){
   if(confirm)el.querySelector('[data-send]')?.scrollIntoView({block:'nearest'});
 }
 
-export function ridgePack(s,id,start,save){
+export function ridgePack(s,id,start,save,equip){
   const el=$('pages'),d=$('folio'),b=s.board;
   $('folioTitle').textContent=tripInfo(id).title;
   $('folioKicker').textContent='Wisp · Pack for the ridge';
@@ -228,8 +231,9 @@ export function ridgePack(s,id,start,save){
   if(river)add(el,'p','intro','The river service gives an extra light. A second lamp covers the same need.');
   if(s.age.results.cStation?.dedication==='passage')add(el,'p','intro','Public passage adds 1 energy on Lantern stairs.');
   if(s.age.results.cStation?.dedication==='freight')add(el,'p','intro','Common freight adds 1 rope in Echo tunnel.');
+  kitBrief(el,s,id,()=>{d.close();equip()});
   const choose=k=>{
-    if(equipFieldTool(s,k)){save();ridgePack(s,id,start,save)}
+    if(equipFieldTool(s,k)){save();ridgePack(s,id,start,save,equip)}
   };
   for(const k of [...(b?.tools||[]),null]){
     const on=(b?.tool??null)===k;
@@ -240,6 +244,8 @@ export function ridgePack(s,id,start,save){
   const depart=add(el,'button','solid','Depart · Free');
   depart.dataset.depart=id;
   depart.onclick=()=>{d.close();start(id,'none')};
+  const review=()=>ridgePack(s,id,start,save,equip);
+  majorLoads(el,s,id,code=>start(id,code),'or leave for free',review);
   d.dataset.departure=id;
-  showMenu(d,'ridgePack',()=>()=>ridgePack(s,id,start,save))();
+  showMenu(d,'ridgePack',()=>()=>review)();
 }

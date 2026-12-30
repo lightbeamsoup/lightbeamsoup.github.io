@@ -1,11 +1,11 @@
 import {orderBook,plannedReserves} from './works-orders.js?v=43';
-import {wave,cellars} from './works-flood.js?v=43';
+import {wave,cellars} from './works-flood.js?v=46';
 // Canal-side factory, brass training desk and overnight dispatch board.
 // The miniature streets share a grid with the town planner and surveyor.
 import {range,row,loc,distance} from './works-common.js?v=43';
-import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=43';
-import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=43';
-import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=43';
+import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=46';
+import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=46';
+import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=46';
 
 const ink='#101d30',navy='#1a3040',slate='#324c59',iron='#67838c',silver='#b2cbc3';
 const brown='#57303a',red='#d26544',rose='#ff9870',brass='#c67b43',gold='#ffbc63',pale='#ffe399',white='#fff8d9';
@@ -247,7 +247,13 @@ function render(canvas){
       const seen=s.seen.includes(n),open=lot(n);
       panel(x-30,y-23,60,47,on?'#536c5c':survey?slate:'#385c55',on?gold:iron);
       if(survey){
-        if(open==='home'){
+        if(s.walkways&&open==='ash'){
+          for(let j=0;j<6;j++){
+            rect(x-16+5*j,y-11,5,21,ink);
+            rect(x-15+5*j,y-10,4,19,brass);
+          }
+          for(const dy of [-9,6])rect(x-18,y+dy,35,2,gold);
+        }else if(open==='home'){
           cottage(x-14,y+12,29,17,s.found.includes(n)?jade:red,false);
           if(s.found.includes(n))txt(x+18,y-10,'✓',14,mint);
           else if(s.known.includes(n))sparkle(x,y-9);
@@ -299,7 +305,7 @@ function render(canvas){
         rect(x-12,y-2,24,16,brown);edge(x-11,y-1,22,14,gold,2);
         line(x-9,y,x+7,y+11,brass,2);line(x-9,y+11,x+7,y,brass,2);
       }
-      txt(x,150,h+surge>6?'! Overflow':'Pump',13,h+surge>6?rose:mint);
+      txt(x,150,s.sump&&i===1?'Pump · Auto −1':h+surge>6?'! Overflow':'Pump',13,h+surge>6?rose:mint);
     }
   }
   function ward(s){
@@ -482,7 +488,7 @@ function render(canvas){
       });
     }else if(s.phase==='forecast'){
       panel(23,7,338,166);
-      const order=nights[s.night].order,knownBells=1+plannedReserves(s).maps;
+      const order=s.wire||nights[s.night].order,knownBells=s.wire?order.length:1+plannedReserves(s).maps;
       for(let i=0;i<order.length;i++){
         const v=order[i],y=20+i*20;
         const known=i<knownBells;

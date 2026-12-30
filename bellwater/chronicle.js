@@ -1,19 +1,20 @@
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=42';
-import {celebrationPages} from './celebrations.js?v=43';
+import {fieldReceipt} from './field-orders.js?v=46';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=46';
+import {celebrationPages} from './celebrations.js?v=46';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=38';
+import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=46';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=38';
+import {studies,devices} from './research.js?v=46';
 import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=26';
-import {industryTitle,beneficiary,isBell,route} from './industry.js?v=30';
+import {industryTitle,beneficiary,isBell,route} from './industry.js?v=46';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=32';
+import {supportName,supportUse} from './gear-guide.js?v=46';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -26,7 +27,8 @@ export function dispatchNotes(s,id){
     .map(([k,v])=>v.name+' ×'+d.support[k]);
   return [
     [issue?.name,pattern?.[5],pattern&&supportName(pattern[6]),pattern&&supportUse(pattern[6],id)].filter(Boolean).join(' · '),
-    extra?extra.name+' shipped · '+(d.cost?d.cost+' '+extra.stock:'No charge'):'No extra shipment',
+    extra?extra.name+' shipped · '+(d.cost?d.cost+' '+extra.stock:'No charge'):d.cargo?'':'No extra shipment',
+    fieldReceipt(id,d),
     aid.length?'Total starting support · '+aid.join(' · '):'No starting support',
     receipt.delivery
   ].filter(Boolean);

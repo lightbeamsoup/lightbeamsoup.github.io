@@ -1,21 +1,23 @@
 // All comparisons are for a fresh start, before taking an optional shipment.
 // Only the loadout is copied. No lesson, search, dispatch or order is saved.
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
-import {isAssignment,route,preview,chapterReady} from './industry.js?v=30';
-import {fieldKit,stats,roster} from './guild.js?v=38';
-import {episodes,titles,available} from './chapters.js?v=43';
-import {scouts,odds} from './campaign.js?v=43';
-import {resources} from './iron-seam.js?v=40';
+import {isAssignment,route,preview,chapterReady} from './industry.js?v=46';
+import {fieldKit,stats,roster} from './guild.js?v=46';
+import {episodes,titles,available} from './chapters.js?v=46';
+import {scouts,odds} from './campaign.js?v=46';
+import {resources} from './iron-seam.js?v=46';
 import {valveTurns} from './iron-kiln.js?v=40';
 import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
-import {outside} from './works-flood.js?v=43';
+import {outside} from './works-flood.js?v=46';
 import {equipment} from './highrail-core.js';
 import {forecastTurns,skillbook} from './highrail-convoy.js?v=38';
-import {provisions} from './highrail-trial.js?v=40';
-import {supportName} from './gear-guide.js?v=32';
-import {timetableCount} from './exchange.js?v=30';
+import {provisions} from './highrail-trial.js?v=46';
+import {supportName} from './gear-guide.js?v=46';
+import {timetableCount} from './exchange.js?v=46';
 
-import {regionalKit,regionalStats} from './connection-gear.js?v=42';
+import {connected,connectionEpisodes} from './connection.js?v=46';
+import {fieldBrief,fieldSummary} from './field-orders.js?v=46';
+import {regionalKit,regionalStats} from './connection-gear.js?v=46';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];
@@ -31,7 +33,7 @@ function nextRiver(s){
 }
 export function comparisons(s,back,choice){
   const r=s.age.results;
-  const regional=Object.keys(regionalKit).filter(id=>available(s,id));
+  const regional=s.car?Object.keys(connectionEpisodes).filter(id=>(regionalKit[id]||fieldBrief(id).length)&&available(s,id)):[];
   const next=regional.find(id=>!r[id])||(s.car?route.find(k=>isAssignment(k)&&!r[k])||'convoy':nextRiver(s));
   const ids=river.filter(id=>id!=='tunnel'||(!s.tunnel&&!s.leader));
   if(s.car)ids.push(...route.filter(k=>isAssignment(k)&&(chapterReady(s,k)||next===k)));
@@ -80,7 +82,7 @@ function convoy(state,ctx){
 // Numeric fields have a common direction. Higher means more of that benefit.
 // Qualitative perks use booleans so common effects cancel out cleanly.
 export function expeditionStats(s,id,extra=null){
-  if(regionalKit[id])return regionalStats(s,id);
+  if(connected(id))return regionalKit[id]?regionalStats(s,id):{};
   if(id==='generator'||id==='belfry'){
     const kit=fieldKit(s),a=stats(kit);
     return {'Guard (s)':a.guard/10,'Mend (HP)':a.mend,'Arc per foe':a.arc,
@@ -141,15 +143,18 @@ export function shipmentEffect(s,id,key,before=expeditionStats(s,id)){
   const projected=order.ok?s:{...s,[order.stock]:order.cost};
   const after=order.full?null:expeditionStats(projected,id,key);
   const sameSchedules=id==='exchange'&&after?.['Possible timetables']===before['Possible timetables'];
-  const gain=!after||sameSchedules?[]:delta(before,after).gain;
+  const fullForecast=id==='shift'&&key==='scouts'&&before.Maps>=7;
+  const gain=!after||sameSchedules||fullForecast?[]:delta(before,after).gain;
   const capped=!order.full&&!gain.length;
-  const limit=sameSchedules?'Extra '+key+' open no new timetables with this kit.':
+  const limit=fullForecast?'Seven maps already show all eight bells.':sameSchedules?'Extra '+key+' open no new timetables with this kit.':
     capped&&id==='gear'&&key==='scouts'?'The lantern already guides every pour.':
     capped&&id==='gear'&&key==='guards'?'Heat tolerance is already at 3.':'No further benefit with this kit.';
   const {stock,cost,reason}=order;
   const detail=order.full?'Already supplied · 2/2':capped?limit:gain.join(' · ')+' · '+
     (!order.ok?'Need '+(cost-s[stock])+' more '+stock:(cost?s[stock]+' → '+(s[stock]-cost)+' '+stock+' · ':'')+reason);
-  return {...order,capped,gain,detail,ok:order.ok&&!capped};
+  const warning=id==='shift'&&key==='scouts'&&!order.full&&!capped?
+    ' · See up to '+(after.Maps+1)+' bells. Petitions can fill shorter forecasts.':'';
+  return {...order,capped,gain,detail:detail+warning,ok:order.ok&&!capped};
 }
 export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const copy={...s,age:{...s.age,gear:readGear(s.age.gear)}};
@@ -161,10 +166,18 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const replaces=previous?(pattern?relics[previous][5]:standard?standards[previous].name:relics[previous][1]):'Empty slot';
   const after=expeditionStats(copy,id);
   const {gain,loss}=delta(before,after);
-  const details=[];
+  const details=[],techniques=[];
+  const packed=fieldSummary(s,id),changed=fieldSummary(copy,id);
+  for(const a of changed){
+    const prior=packed.find(p=>p.id===a.id);
+    if(!prior)techniques.push('Gain “'+a.label+'” · '+a.detail);
+    else if(prior.source!==a.source)techniques.push('Keep “'+a.label+'” via '+a.source+'.');
+  }
+  for(const a of packed)if(!changed.some(b=>b.id===a.id))techniques.push('Lose “'+a.label+'” · '+a.detail);
+  const techniqueChanged=techniques.length>0;
   if(id==='exchange'&&(gain.length||loss.length)&&before['Possible timetables']===after['Possible timetables'])
     details.push('Same number of possible timetables · '+before['Possible timetables']+'/81.');
-  if(pattern&&!regionalKit[id]){
+  if(pattern&&!connected(id)){
     const from=supportKey(previous),to=supportKey(next.pattern);
     if(from===to)details.push(from?'Same support · '+supportName(from):'Slot already empty.');
     else if(isAssignment(id)){
@@ -176,12 +189,12 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   }
   let same='';
   if(!gain.length&&!loss.length){
-    if(pattern&&!isAssignment(id)&&!regionalKit[id])same='Patterns start in Age II.';
+    if(pattern&&!isAssignment(id)&&!connected(id))same='Patterns start in Age II.';
     else if(id==='gear'&&before['Heat tolerance']===3&&
       (pattern?supportKey(next.pattern)!==supportKey(previous)&&[supportKey(next.pattern),supportKey(previous)].includes('guards'):
       [command,previous].some(k=>['ward','lining','charm'].includes(k))))same='Heat tolerance stays at the cap of 3.';
     else if(id==='pass'&&['hook','anchor'].includes(command))same='Both give a free ice crossing per slope.';
-    else same='No change on this trip.';
+    else same=techniqueChanged?'No change to opening stats.':'No change on this trip.';
   }
-  return {replaces,gain,loss,same,details};
+  return {replaces,gain,loss,same,details,techniques};
 }

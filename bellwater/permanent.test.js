@@ -27,7 +27,7 @@ test('The permanent overview only reads the town and offers navigation without p
       assert.doesNotMatch(row.next,/undefined|NaN/);
       for(const key of ['name','effect','source','group'])assert.ok(typeof row[key]==='string'&&row[key].length>0);
       assert.equal(typeof row.done,'boolean');
-      assert.match(row.action,/^(town|chapters|weekly|wisp|family|council|neighbors|ask-\w+|scene-\w+|bo-(group-\w+|valley|talk-\w+|floor|quayVote|valleyVote)|port-\w+)$/);
+      assert.match(row.action,/^(town|chapters|fab-tab-build|weekly|wisp|family|council|neighbors|ask-\w+|scene-\w+|bo-(group-\w+|valley|talk-\w+|floor|quayVote|valleyVote)|port-\w+)$/);
       assert.doesNotMatch(row.effect,/undefined|NaN/);
     }
     assert.equal(rows.filter(r=>r.group==='Weekly projects').length,projects.filter(p=>p.age<=(car?2:1)).length);
@@ -35,6 +35,19 @@ test('The permanent overview only reads the town and offers navigation without p
     assert.equal(find(s,'First train').done,!!car);
     assert.equal(!!find(s,'Freight depot'),!!car);
   }
+});
+
+test('Workshop buildings join the permanent goals at the train and the regional exchanges at the signed timetable',()=>{
+  const s=game(),plans=()=>permanent(s).filter(r=>r.group==='Industry workshop');
+  assert.equal(plans().length,0);
+  Object.assign(s,{car:'people',works:{parts:1,kits:1,built:[]}});
+  assert.equal(plans().length,3);
+  assert.deepEqual(plans().filter(r=>r.ready).map(r=>r.name),['Guild teaching bench']);
+  s.works.built.push('bench');
+  s.age.results.exchange={};
+  assert.equal(plans().length,5);
+  assert.ok(entry(s,'workshop-bench').done);
+  assert.equal(entry(s,'workshop-bench').action,'fab-tab-build');
 });
 
 test('Wisp routes use the best actual load, independently of clues or later ages',()=>{

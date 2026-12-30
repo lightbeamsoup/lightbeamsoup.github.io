@@ -37,7 +37,10 @@ export const lessons=[
   }
 ];
 const station='ABCE';
-export const tiles=s=>lessons[s.lesson].map.join('');
+export function tiles(s){
+  const map=lessons[s.lesson].map.join('');
+  return s.insulation===s.lesson?map.replaceAll('!','.'):map;
+}
 const routeHint='Guide the shuttle over the rails. Tap a neighboring square. Visit A, B, C in order and then E. Other stations are safe to cross. Each lesson has two pattern cards. Pick up each star once with Fen or Jo. Four cards earn the shift part. Complete Jo’s set of eight, including the mail run, for a celebration. Red rails need cover or a detour.\n\nA map takes the direct route and may skip cards. A part can rebuild a closed line. Ask for the next step as often as you like. Rewind restores cover and pattern cards.';
 const dialHint='Each lever changes more than one dial. Match all three white marks. Values stop at 0 and 8. Undo and suggestions are free. A part sets one dial directly. Fen can demonstrate once per familiar trade.';
 export const levers=[

@@ -1,10 +1,10 @@
 import {storyOrder} from './connection-choices.js?v=38';
 // The mail, receiver and chapter share one report. A copied tool is never proof
 // of a message arriving. Each receiver still needs a willing operator.
-import {posts} from './connection-posts.js?v=38';
+import {posts} from './connection-posts.js?v=46';
 import {paintLetters,paintCord,paintCount} from './connection-signal-art.js?v=32';
 import {outfit} from './equipment.js';
-import {chapter} from './connection-desk.js?v=40';
+import {chapter} from './connection-desk.js?v=46';
 
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const meal=ctx=>ctx.cart==='parts';

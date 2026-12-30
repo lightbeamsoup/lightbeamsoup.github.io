@@ -1,7 +1,7 @@
 // Work at home creates a shared place or custom. Giving one pride of place
 // only breaks ties in the service plan. It does not issue work or rewards.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {joined,busy,people,person,jobsText,recorded} from './company.js?v=38';
+import {joined,busy,people,person,jobsText,recorded} from './company.js?v=46';
 import {relations,peoples} from './neighbors.js?v=26';
 import {paintPostcard} from './service-story-art.js?v=34';
 

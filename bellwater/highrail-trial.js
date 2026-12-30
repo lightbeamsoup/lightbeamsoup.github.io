@@ -1,5 +1,5 @@
 import {equipment,button as b,next,spot,index,range} from './highrail-core.js';
-export {trialPaint as paint} from './highrail-drive.js?v=40';
+export {trialPaint as paint} from './highrail-drive.js?v=46';
 
 export const titles=['Passenger run','Freight run','Joint service'];
 const jobs=[
@@ -128,9 +128,12 @@ export function grades(s){
   if(s.branch==='spur'){
     v[4]=[0,1,2];v[5]=[-1,2,3];
   }
-  if(s.branch==='fast'){
+  if(s.branch==='fast'||s.escorted){
     v[4]=[1,3,4];v[5]=[0,3,4];
   }
+  // Rebuild on every preview and crossing so the gradient in the chart
+  // and the speed on each control always match, including after the fork.
+  if(s.trestle?.run===s.run)v[s.trestle.section][0]=0;
   return v;
 }
 export const commands=['coast','steam','brake'];
@@ -163,13 +166,14 @@ export function provisions(k,extra={steam:0,stops:0,parts:0,sight:0},help=false)
 }
 function drive(s,help=false){
   const k=s.k;
+  delete s.escorted;delete s.charted;
   Object.assign(s,provisions(k,extras(s),help));
   s.speed=2;s.section=0;s.saves=0;s.branch=null;s.log=[];s.phase='drive';
   s.line=k.freed?'Hallow points out the line of the old embankment. +1 section of sight.':'Tess locks the second brake shoe into place. One extra safety stop.';
 }
 function driveView(s,base){
   const v=grades(s),[g,min,max]=v[s.section];
-  const hint='Enter the next section inside its target speed. Add the grade to your current speed, then coast (+0), feed steam (+2) or brake (−2). Steam costs 1. Braking or coasting recovers 1. Amber marks show the target range.\n\n'+
+  const hint='Enter the next section inside its target speed. Add the grade to your current speed, then coast (+0), feed steam (+2) or brake (−2). Steam costs 1. '+(s.charted?'Braking recovers 1 steam, coasting 2.':'Braking or coasting recovers 1.')+' Amber marks show the target range.\n\n'+
     'If you miss the limit a guard catches the train, using a stop. Without any stops, go back one section, or fit a spare to cross safely. Try this run again at any time from a missed limit.\n\n'+
     'The gauge, rigging, torque and Fen each grant starting steam. The lantern, field standard, scouts and Hallow show more track. Guards, lining, ward and brake shoes supply stops. The charm and the family in the cab add spares.\n\n'+
     'Nia’s chart\n'+v.slice(s.section,s.section+s.sight).map(([g,lo,hi],j)=>(s.section+j+1)+' · '+badge(g)+' · Aim for '+lo+'–'+hi).join('\n');
@@ -178,7 +182,7 @@ function driveView(s,base){
     quote:s.line,hint,
     actions:commands.map((id,i)=>{
       const n=predict(s,id).speed;
-      return b(id,['Coast','Use steam','Brake'][i]+' → '+n,['Recover 1 steam','Spend 1 steam','Recover 1 steam'][i],false,id==='steam'&&!s.steam);
+      return b(id,['Coast','Use steam','Brake'][i]+' → '+n,[s.charted?'Recover 2 steam':'Recover 1 steam','Spend 1 steam','Recover 1 steam'][i],false,id==='steam'&&!s.steam);
     })};
 }
 export function supply(s){
@@ -272,7 +276,7 @@ export function view(s){
 }
 function cross(s,p){
   if(!p.safe&&!s.buffer){s.phase='stop';s.attempts++;return}
-  s.steam=Math.max(0,Math.min(8,s.steam+(p.command==='steam'?-1:1)));
+  s.steam=Math.max(0,Math.min(8,s.steam+(p.command==='steam'?-1:p.command==='coast'&&s.charted?2:1)));
   if(!p.safe){
     s.buffer--;s.saves++;s.speed=Math.max(p.min,Math.min(p.max,p.speed));
     s.line='A guard trims the speed. One safety stop used. Add the grade before you choose a control.';
@@ -300,7 +304,7 @@ export function act(s,id){
   else if(id==='again')s.phase='drive';
   else if(id==='fix'){
     const [,min,max]=grades(s)[s.section];const used=s.spares>0;if(used)s.spares--;const steam=s.steam;
-    cross(s,{speed:min,min,max,safe:true,command:'coast'});if(!used)s.steam=steam;
+    cross(s,{speed:min,min,max,safe:true,command:'repair'});if(!used)s.steam=steam;
   }else if(id==='fast'||id==='spur'){
     s.branch=id;s.phase='drive';
     if(id==='fast')s.steam=Math.min(8,s.steam+2);else s.spares++;

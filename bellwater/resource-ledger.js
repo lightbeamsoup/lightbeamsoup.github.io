@@ -1,5 +1,6 @@
 // A real hour and a forecast use the same steps, in the same order. Only a
 // forecast asks for the itemized changes. No ledger entries go into a save.
+import {produce} from './fabrication.js?v=46';
 import {standingOrder,stockChange} from './settlement.js?v=38';
 
 export const HOUR=3600000;
@@ -53,6 +54,7 @@ export function hour(s,record){
   if(s.landing){
     haul(s,record);
     standingOrder(s,record);
+    produce(s,record);
   }
 }
 
@@ -67,7 +69,7 @@ function shiftTime(s,now){
 }
 
 export function resourceLedger(s,now=Date.now()){
-  // Only the top-level stock and ferry flags can change during an hour.
+  // Production replaces finished stock on write. Forecasts never spend the town’s supplies.
   const copy={...s},byId={};
   for(const [id,max] of Object.entries(limits)){
     byId[id]={id,count:s[id],max,gross:0,used:0,overflow:0,lines:[]};

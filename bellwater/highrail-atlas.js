@@ -1,6 +1,6 @@
 import {brushes,ink,timber,wood,gold,ivory,mint,shadow,sea} from './craft-art.js';
 import {scene,pine,cabin,person,track,snow,slate,rose,scarlet,blue,teal} from './highrail-scenes.js';
-import {cell,xy,neighbor,cost,areas,symbol,canWait} from './highrail-pass.js?v=40';
+import {cell,xy,neighbor,cost,areas,symbol,canWait} from './highrail-pass.js?v=46';
 import {drawFighter} from './fighters.js';
 const {sin,cos,round}=Math;
 function path(b,s,t){

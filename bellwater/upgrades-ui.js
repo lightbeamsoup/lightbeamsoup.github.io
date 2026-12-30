@@ -1,16 +1,16 @@
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {pinnedGoals} from './goal-pins.js?v=38';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=43';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=38';
-import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=43';
-import {trainingMode,departureNote} from './training-ui.js?v=43';
-import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=38';
+import {pinnedGoals} from './goal-pins.js?v=46';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=46';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=46';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=46';
+import {trainingMode,departureNote} from './training-ui.js?v=46';
+import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=46';
 import {standards,signature} from './equipment.js';
-import {gearGuide,crewDetails} from './gear-guide.js?v=32';
-import {studies} from './research.js?v=38';
-import {scouts,odds} from './campaign.js?v=43';
+import {gearGuide,crewDetails} from './gear-guide.js?v=46';
+import {studies} from './research.js?v=46';
+import {scouts,odds} from './campaign.js?v=46';
 import {priorities,room} from './settlement.js?v=38';
-import {ledgerHTML} from './resource-ledger-ui.js?v=38';
+import {ledgerHTML} from './resource-ledger-ui.js?v=46';
 import {skies} from './weather.js';
 
 const pages={field:'Fieldwork',battle:'Combat',town:'Town',goals:'Upgrades'};

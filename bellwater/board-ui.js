@@ -1,63 +1,65 @@
+import {fabricationPages} from './fabrication-ui.js?v=46';
+import {worksStock} from './fabrication.js?v=46';
 import {makeDistricts} from './district-art.js?v=42';
 import {districtOfProject,districtName,landmarks} from './districts.js?v=42';
-import {hallbookPages} from './hallbook.js?v=45';
-import {hallPages} from './hall-ui.js?v=45';
-import {heritagePages} from './heritage-ui.js?v=45';
-import {hallTradition,showColors} from './traditions.js?v=38';
-import {latestRound,passCall} from './rounds.js?v=38';
-import {servicePages,relayRule} from './service-ui.js?v=43';
-import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=43';
-import {openDiscovery,discoveryAction} from './service-discoveries.js?v=38';
-import {readAllStories,storyAction} from './service-stories.js?v=38';
-import {ageLabel as age} from './guild-library.js?v=43';
-import {rateSummary} from './resource-ledger.js?v=38';
-import {regionalGuide,ridgeActivity} from './activities.js?v=43';
-import {targetLines} from './activity-ui.js?v=43';
-import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=43';
-import {outing} from './activity-credit.js?v=43';
-import {fieldTraining} from './field-training.js?v=38';
-import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=43';
-import {trailLabel} from './guidance.js?v=43';
-import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=38';
-import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=38';
-import {weeklyHelp} from './service-week.js?v=38';
-import {prizeAt,trailAge} from './field-sites.js?v=42';
+import {hallbookPages} from './hallbook.js?v=46';
+import {hallPages} from './hall-ui.js?v=46';
+import {heritagePages} from './heritage-ui.js?v=46';
+import {hallTradition,showColors} from './traditions.js?v=46';
+import {latestRound,passCall} from './rounds.js?v=46';
+import {servicePages,relayRule} from './service-ui.js?v=46';
+import {duties,setPolicy,pinService,slipFor,dailyNote} from './service.js?v=46';
+import {openDiscovery,discoveryAction} from './service-discoveries.js?v=46';
+import {readAllStories,storyAction} from './service-stories.js?v=46';
+import {ageLabel as age} from './guild-library.js?v=46';
+import {rateSummary} from './resource-ledger.js?v=46';
+import {regionalGuide,ridgeActivity} from './activities.js?v=46';
+import {targetLines} from './activity-ui.js?v=46';
+import {activityKey,activityPlan,toggleActivity} from './activity-plan.js?v=46';
+import {outing} from './activity-credit.js?v=46';
+import {fieldTraining} from './field-training.js?v=46';
+import {trainingPanel,trainingRule,trainingMode,departureNote} from './training-ui.js?v=46';
+import {trailLabel} from './guidance.js?v=46';
+import {civicRule,civicWeek,dailyExchange,dailyKind} from './civic-week.js?v=46';
+import {civicBrief,civicDecision,civicStatus,civicOffer} from './civic-ui.js?v=46';
+import {weeklyHelp} from './service-week.js?v=46';
+import {prizeAt,trailAge} from './field-sites.js?v=46';
 import {showMenu,leaveFor,dismissMenu} from './menus.js?v=43';
-import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=43';
-import {toggleGoal} from './goal-pins.js?v=38';
-import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=43';
-import {devices,studies} from './research.js?v=38';
-import {boroughTool} from './borough.js?v=42';
-import {upgradePages,pinControl} from './upgrades-ui.js?v=43';
+import {compareTools,taskTools,equipFieldTool} from './field-tools.js?v=46';
+import {toggleGoal} from './goal-pins.js?v=46';
+import {upgrades,staminaPreview,cargoOutlook,toolGuide,skillEffect,standardEffect,matchingJobs} from './upgrades.js?v=46';
+import {devices,studies} from './research.js?v=46';
+import {boroughTool} from './borough.js?v=46';
+import {upgradePages,pinControl} from './upgrades-ui.js?v=46';
 import {boardScore,chime} from './music.js?v=33';
 import {boardMusic} from './score.js?v=33';
-import {compareBonuses} from './bonus-ui.js?v=43';
+import {compareBonuses} from './bonus-ui.js?v=46';
 import {decision} from './decisions.js?v=42';
-import {chroniclePages} from './chronicle-ui.js?v=43';
-import {reportPages} from './report-ui.js?v=43';
+import {chroniclePages} from './chronicle-ui.js?v=46';
+import {reportPages} from './report-ui.js?v=46';
 import {fieldStats,takeStock,tally} from './playtime.js?v=32';
-import {companyPages} from './company-ui.js?v=43';
-import {atlasPages} from './atlas-ui.js?v=43';
-import {boroughPages} from './borough-ui.js?v=42';
-import {researchPages} from './research-ui.js?v=43';
-import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks,seats} from './company.js?v=38';
-import {mentoringPlan,lessonNames,lastClass} from './mentoring.js?v=38';
-import {townPages} from './life-ui.js?v=43';
+import {companyPages} from './company-ui.js?v=46';
+import {atlasPages} from './atlas-ui.js?v=46';
+import {boroughPages} from './borough-ui.js?v=46';
+import {researchPages} from './research-ui.js?v=46';
+import {crewOptions,crewPlan,crewName,jobsText,person,people,tricks,seats} from './company.js?v=46';
+import {mentoringPlan,lessonNames,lastClass} from './mentoring.js?v=46';
+import {townPages} from './life-ui.js?v=46';
 import {paintFamily} from './family-art.js?v=21';
 import {skies} from './weather.js';
 import {room} from './settlement.js?v=38';
-import {elapse} from './campaign.js?v=43';
+import {elapse} from './campaign.js?v=46';
 import {homeCalendar} from './clock.js';
 import {standards,outfit,equip} from './equipment.js';
-import {members,roster} from './guild.js?v=38';
-import {makeTown} from './town.js?v=42';
+import {members,roster} from './guild.js?v=46';
+import {makeTown} from './town.js?v=46';
 import {trailNote} from './civic-trail.js?v=42';
 import {actions,summary} from './wisp.js?v=42';
 import {paintRun,wispBadge} from './wisp-art.js?v=32';
 import {
   work,tools,leaders,nameOf,request,site,clueOutlook,atlasOutlook,activeProject,nextProject,moreWork,
   mapped,setRoutine,routineReady,beginRenewal,scouts,atlasField,atlasSearch,prepareBoard,acknowledge,homePreview,purposes,outcome,dedicate,donation,donationCost,give,resource,plan,searchAid,tipOffer,reward,dispatch,report,leave,step,trainingOffer
-} from './board.js?v=43';
+} from './board.js?v=46';
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -120,7 +122,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     toolPreview,
     field:(s,...args)=>{tally(s,'atlas');return atlasField(s,...args)}};
   const town=townPages(ui);
-  const extras={hall:hallPages(ui),hallbook:hallbookPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
+  const extras={fabrication:fabricationPages(ui),hall:hallPages(ui),hallbook:hallbookPages(ui),heritage:heritagePages(ui),service:servicePages(ui),report:reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh:()=>render()}),
     chronicle:chroniclePages(ui),company:companyPages(ui),atlas:atlasPages(ui),research:researchPages(ui),borough:boroughPages(ui),
     upgrades:upgradePages(ui,()=>render())};
   const views=Object.assign({},...Object.values(extras).map(e=>e.views));
@@ -136,6 +138,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
       tag('People & equipment')+btn('view-training','Training','Find work for a member or crew')+
       btn('hall','Visit the Guildhall','Traditions, guild rounds and the guild’s illustrated album.')+
       btn('service','Guild service','At home, visiting neighbors and marking new trails.')+
+      (s.car?btn('fabrication','Industry workshop',worksStock(s)):'')+
       btn('gear','Quartermaster','Crew kit, signatures and patterns')+
       btn('kit','Field tools',toolLabel(b)+(trailAge(s)===3?' · Wisp, Atlas and ridge':' · Wisp and Atlas'))+
       btn('research','Research','Models and field inventions')+
@@ -531,6 +534,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     if(tab==='retrospect'&&s.car&&!s.board.service.recap){s.board.service.recap=true;save()}
     if(tab==='report'){acknowledge(s);save();badge()}
     if(tab==='activities')extras.report.select(s,tab);
+    if(tab==='parcels')return render(extras.fabrication.select(s,'fab-tab-keeps'),mode);
     render(extras[tab]?.select(s,tab)||town.select(s,tab)||tab,mode);
   }
   function change(next,mode){
@@ -620,6 +624,8 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     for(const section of Object.values(extras)){
       const to=section.select(s,id);
       if(to){
+        if(id.startsWith('fab-do-'))return change(to,id.startsWith('fab-do-accept-')?'replace':undefined);
+        if(id.startsWith('fab-tab-'))return render(to,'reset');
         if(id==='bo-ratify')return change(to,'replace');
         if(id.startsWith('activity-')||id.startsWith('hb-'))return render(to,'reset');
         if(/^up-(field|battle|town|goals)$/.test(id))return render(to,'replace');
@@ -728,7 +734,7 @@ export function guildBoard({openFestivals,get,save,redraw,light,training,train,p
     if(!desk.open){cancelAnimationFrame(frame);boardScore(null)}
   });
   opener.onclick=()=>open('report');
-  for(const tab of ['kit','company','research','upgrades','works'])opener.addEventListener(tab,()=>open(tab));
+  for(const tab of ['kit','company','research','upgrades','works','fabrication'])opener.addEventListener(tab,()=>open(tab));
   for(const [button,target] of [['openBoard','report'],['openActivities','activities'],['openChronicle','chronicle'],['openHallbook','hallbook'],['openStats','stats'],['openUpgrades','upgrades']]){
     $(button).onclick=()=>open(target);
   }

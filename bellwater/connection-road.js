@@ -81,7 +81,14 @@ const modes={
   scouts:['guide','Open charts','A scout can take the pump over the pass beside one rail order.'],
   guards:['relief','Safe passage','An escort can take the class and letters by ferry beside one rail order.']
 };
-const help=ctx=>modes[results(ctx).lineBell?.choice]||['own','Local train','A light wagon takes half the iron. Repair first to carry both.'];
+// A field team can offer an alternate transfer on this run only. The
+// signed regional service and its later benefits remain unchanged.
+const fieldTransfer={
+  parts:['depot','Double tow','The field team can haul both iron loads in one bell.'],
+  scouts:['guide','High line','The field team can take the pump over the pass beside a train.'],
+  guards:['relief','Ferry pass','The class can take the ferry beside a train.']
+};
+const help=(ctx,t)=>fieldTransfer[t.transfer]||modes[results(ctx).lineBell?.choice]||['own','Local train','A light wagon takes half the iron. Repair first to carry both.'];
 const loads={
   class:'All twelve pupils and both letters.',pump:'For the night shift.',iron:'One load on the cracked coupling.',
   fix:'Use one whole bell. A later heavy wagon takes both loads.',
@@ -93,7 +100,8 @@ const crossing={
   id:'crossing',title:'Four bells at Reedbank',job:'ore',
   initial:()=>({orders:[],pair:false}),
   view(t,ctx){
-    const [mode,name,method]=help(ctx);
+    const [mode,name,method]=help(ctx,t);
+    const booking=id=>t.transfer&&id==='depot'?'Tow both loads':describe(id);
     const moves=offers(mode,t.orders),s=status(t.orders),n=t.orders.length;
     const pairs=moves.some(id=>id.includes('+'));
     const after=id=>[...t.orders,id];
@@ -106,9 +114,9 @@ const crossing={
     const actions=choices.map(id=>{
       const next=after(id),why=explain(mode,next),k=id.split('+')[0];
       const overlap=k==='signal'&&mode==='guide'||k==='fitters'&&mode==='relief';
-      const detail=overlap?'Optional · The escort covers this route too.':loads[k];
+      const detail=overlap?'Optional · The escort covers this route too.':k==='depot'&&t.transfer?'Double tow · both loads now.':loads[k];
       const closes=spare&&!why&&!guestPossible(mode,next);
-      return A(id,describe(id),why||(closes?'No room left for an optional crew after this order.':detail),!!why);
+      return A(id,booking(id),why||(closes?'No room left for an optional crew after this order.':detail),!!why);
     });
     if(pairs&&!forced)actions.unshift(A('pair',pair?'Use rail alone':'Pair with '+side,pair?'Release this draft transfer.':name+' · pick the rail load next.',false,true));
     const proof=Object.values(lessons(mode,t.orders));
@@ -119,10 +127,10 @@ const crossing={
     return {art:'bridge',title:s.complete?'The last whistle':'Bell '+(n+1)+' of four',
       body:s.complete?'All twelve pupils, both letters, the pump and both iron loads arrived. '+proof.join(' '):
         'One train out and back per bell. '+(forced?'Pair this order with the '+side+' to keep every promise.':s.assisted?name+' has already helped.':name+' · '+method),
-      quote:n?t.orders.map((k,i)=>(i+1)+' · '+describe(k)).join('  /  '):'Book the class by bell 2, pump by 3 and two iron loads by 4. No supplies spent.',
+      quote:n?t.orders.map((k,i)=>(i+1)+' · '+booking(k)).join('  /  '):'Book the class by bell 2, pump by 3 and two iron loads by 4. No supplies spent.',
       status:[s.pupils?'✓ Class':'Class by 2',s.pump?'✓ Pump':'Pump by 3','Iron '+s.iron+'/2 by 4'],
       hint:s.complete?(spare?'Bring either crew before signing. Only one fits.':skipped?'Undo to make room. Use '+name+' to carry two loads in one bell.':'Sign to keep this timetable.'):
-        'A safe next order is '+describe(choices.find(safe)||moves.find(safe))+'. '+(pair?'Both journeys share this bell.':
+        'A safe next order is '+booking(choices.find(safe)||moves.find(safe))+'. '+(pair?'Both journeys share this bell.':
           'Two light loads work without help. A repair before either load costs a bell but lets a heavy wagon take both.'),actions};
   },
   act(t,id){
@@ -131,7 +139,7 @@ const crossing={
     else{t.orders.push(id);t.pair=false}
   },
   result(t,ctx){
-    const [mode,name]=help(ctx),s=status(t.orders),proof=lessons(mode,t.orders);
+    const [mode,name]=help(ctx,t),s=status(t.orders),proof=lessons(mode,t.orders);
     return {road:!!proof.road,shelter:!!proof.shelter,guest:s.extra||'',crossingOrders:t.orders.join('/'),
       summary:t.orders.length+' bells · '+(s.assisted?name:'Local service')+'. Everyone crossed. '+(Object.values(proof).join(' ')||'No storm diversion tested.')};
   }

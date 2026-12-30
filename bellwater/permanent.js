@@ -1,17 +1,18 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {meetings,aidLine,names} from './town-votes.js?v=42';
-import {localSource} from './search-help.js?v=42';
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=43';
-import {available,titles} from './chapters.js?v=43';
+import {meetings,aidLine,names} from './town-votes.js?v=46';
+import {localSource} from './search-help.js?v=46';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=46';
+import {available,titles} from './chapters.js?v=46';
 import {projects} from './projects.js?v=34';
-import {weeklyHelp} from './service-week.js?v=38';
+import {weeklyHelp} from './service-week.js?v=46';
 import {currentAge} from './campaign-age.js?v=32';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=42';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=46';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=38';
 import {familyView} from './family.js?v=25';
-import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=30';
+import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=46';
+import {plans as workshops,investment,priceText} from './fabrication.js?v=46';
 import {supplies} from './equipment.js';
 
 export function permanent(s){
@@ -27,7 +28,17 @@ export function permanent(s){
   town(s,section('Town plan'));
   valley(s,section('Neighbors'));
   household(s,section('Family'));
-  if(s.car)industry(s,section('Industry'),section('Bell dedications'));
+  if(s.car){
+    industry(s,section('Industry'),section('Bell dedications'));
+    const add=section('Industry workshop');
+    for(const [key,plan] of Object.entries(workshops)){
+      if(plan.partner&&currentAge(s)<3)continue;
+      const offer=investment(s,'build',key);
+      add('workshop-'+key,plan.name,!offer,offer?.effect||plan.effect,
+        offer?priceText(offer.price):plan.story,'fab-tab-build',
+        gate(offer&&!offer.why,'Review in the workshop.',offer?.why));
+    }
+  }
   return rows;
 }
 
@@ -118,7 +129,7 @@ function story(s,add){
     gate(s.power&&r.signal&&s.ore>=2,'Fit the contact in town for 2 ore.',
       r.signal?'Bring 2 ore to town.':'Connect the districts at the signal house.'));
   add('train','First train',s.car,s.car?(s.car==='people'?'Passenger coach · +1 flour':'Freight wagon · +1 ore')+
-    ' on each new Industry assignment report, up to storage limits.':
+    ' on each new Industry assignment report, up to storage limits. '+(s.car==='people'?'Saves 1 flour per machine part.':'Saves 1 timber per construction kit.'):
     'Unlocks Age II, its projects and permanent bell dedications. Your town and guild carry over.',
     'After ringing all three bells, choose a car and run the first service.','chapters',
     chapter(s,'departure','Ring the third bell in town.'));
@@ -335,7 +346,7 @@ function industry(s,add,bell){
     kiln:r.kiln?(r.kiln.salvage==='wax'?'Wax · Ivo sets the first stamp on each gear mold.':'Flux · +2 corrections for the gear.'):
       'Rescue the boats and cool the kiln. Save the first stamp on each mold or gain 2 flux for corrections.',
     gear:'Both drives run each hour. Save 1 ore on paid parts shipments. Unlocks the ore priority and workshop siding. '+
-      (r.gear?(r.gear.drive==='torque'?'Torque saves 1 wear on odd press bells.':'Speed gives 1 part on bell 2 and every third bell after.'):'Choose torque to reduce wear or speed for spare parts.'),
+      (r.gear?(r.gear.drive==='torque'?'Torque saves 1 wear on odd press bells and 1 ore per machine part.':'Speed gives 1 part on bell 2 and every third bell after. Save 2 timber per construction kit.'):'Choose torque to reduce wear or speed for spare parts.'),
     yard:r.yard?(r.yard.civic==='glass'?'Glasshouses · +4 food capacity, +1 part on shift and in the exchange.':
       'Evening baths · +5 repair search points, +1 cover on shift and +1 guard in the exchange.')+
       (r.yard.requests>=3?' Three requests earn an extra part on shift.':''):
@@ -352,7 +363,7 @@ function industry(s,add,bell){
       (r.convoy.treaty?' Rescue agreement · +1 spare.':''):
       'Protect all three cars. The outcome adds sight or a safety stop to the trial runs.',
     trial:'Save 2 timber on paid scout shipments. '+(r.trial?
-      (r.trial.link==='ironfall'?'Ironfall':'Larkspur')+' covers the first trip there during the exchange.':
+      (r.trial.link==='ironfall'?'Ironfall':'Larkspur')+' covers the first trip there during the exchange. Save 2 flour on its workshop partnership.':
       'Choose a partner after three runs. Its first trip in the exchange is free.'),
     exchange:r.exchange?(r.exchange.office||'Seasonal service')+' · '+(r.exchange.points?.[0]||0)+' promises to Ironfall and '+(r.exchange.points?.[1]||0)+' to Larkspur.':
       'Optional after Industry. Three promises to one partner open a workshop. Two each open a shared dispatch office.'

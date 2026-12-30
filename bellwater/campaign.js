@@ -1,22 +1,24 @@
-import {restoreHearing} from './town-votes.js?v=42';
+import {readWorks} from './fabrication.js?v=46';
+import {readKeepsakes} from './works-keepsakes.js?v=46';
+import {restoreHearing} from './town-votes.js?v=46';
 import {readFestivals} from './festivals.js?v=42';
 import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=32';
-import {readChronicle,recordChronicle} from './chronicle.js?v=43';
-import {readBorough,onMilestone} from './borough.js?v=42';
-import {readCompany} from './company.js?v=38';
+import {readChronicle,recordChronicle} from './chronicle.js?v=46';
+import {readBorough,onMilestone} from './borough.js?v=46';
+import {readCompany} from './company.js?v=46';
 import {readAtlas} from './atlas.js?v=28';
-import {readResearch} from './research.js?v=38';
+import {readResearch} from './research.js?v=46';
 import {readLife} from './settlement.js?v=38';
-import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=38';
-import {readBoard,packBoard,production,deed} from './board.js?v=43';
+import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=46';
+import {readBoard,packBoard,production,deed} from './board.js?v=46';
 import {readAlmanac} from './almanac.js?v=34';
 import {storeProgress} from './checkpoint.js?v=13';
 import {townName} from './towns.js?v=32';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-import {readShipping} from './council.js?v=42';
+import {readShipping} from './council.js?v=46';
 import {readGear} from './equipment.js';
-import {signBonus} from './guild.js?v=38';
+import {signBonus} from './guild.js?v=46';
 export const profileKey='bellwater.profile';
 export function profile(){
   try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}
@@ -153,6 +155,7 @@ export function move(s,cmd,now=Date.now()){
     case 'people':case 'freight':
       if(!s.third||s.car)return false;
       s.car=cmd;
+      s.works=readWorks();
       break;
     default:{
       const person=scouts.find(p=>cmd==='send-'+p.id);
@@ -236,7 +239,11 @@ function restore(data,now){
   s.third=s.power&&data.third===true;
   // A completed first haul always covers the bell, even after a damaged stock read.
   if(!s.third)s.ore=Math.max(s.ore,2);
-  if(s.third&&['people','freight'].includes(data.car))s.car=data.car;
+  if(s.third&&['people','freight'].includes(data.car)){
+    s.car=data.car;
+    s.works=readWorks(data.works);
+    if(data.age?.keepsakes)s.age.keepsakes=readKeepsakes(data.age);
+  }
   return s;
 }
 

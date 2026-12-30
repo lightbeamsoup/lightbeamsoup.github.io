@@ -1,20 +1,22 @@
-import {serviceReport} from './service-ui.js?v=43';
+import {serviceReport} from './service-ui.js?v=46';
 import {invitations} from './festivals.js?v=42';
-import {pinnedGoals} from './goal-pins.js?v=38';
-import {upgrades} from './upgrades.js?v=43';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=43';
-import {activityViews} from './activity-ui.js?v=43';
-import {trainingPanel} from './training-ui.js?v=43';
-import {weeklyTitle,regionalGuide} from './activities.js?v=43';
-import {advice,invitation} from './guidance.js?v=43';
-import {rateSummary} from './resource-ledger.js?v=38';
+import {pinnedGoals} from './goal-pins.js?v=46';
+import {upgrades} from './upgrades.js?v=46';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=46';
+import {activityViews} from './activity-ui.js?v=46';
+import {trainingPanel} from './training-ui.js?v=46';
+import {weeklyTitle,regionalGuide} from './activities.js?v=46';
+import {advice,invitation} from './guidance.js?v=46';
+import {worksKeepsakes} from './works-keepsakes.js?v=46';
+import {worksStock} from './fabrication.js?v=46';
+import {rateSummary} from './resource-ledger.js?v=46';
 import {festivalAction} from './almanac.js?v=34';
-import {memories} from './chronicle.js?v=43';
+import {memories} from './chronicle.js?v=46';
 import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=43';
+import {nameOf,work,lastField} from './board.js?v=46';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -75,6 +77,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const invite=invitations(s)[0];
     const catchUp=s.car&&!b.service?.recap?btn('retrospect','Catch up · Age I',
       'Your first decisions, what they changed and stories you can still see.','glow'):'';
+    const parcels=s.car?worksKeepsakes(s).filter(k=>k.earned&&!s.works?.claimed?.includes(k.id)).length:0;
     const overview=heading(age(s),current+' report')+catchUp+tasks.priority(s)+regional+landscape+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+
       coach+
@@ -82,6 +85,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
         s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
       serviceReport(s,ui,shown('discoveries'))+
       btn('works','Production & consumption',rateSummary(s))+
+      (s.car?btn('fabrication','Industry workshop'+(parcels?' · Collect '+parcels+(parcels===1?' parcel':' parcels'):''),worksStock(s)+' · Make, build and teach'):'')+
       btn('chronicle','The chronicle',letter?letter.title:'Keep the story of your town.','glow')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
       (s.borough.hearing?.eligible?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+

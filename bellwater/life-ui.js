@@ -1,14 +1,15 @@
+import {worksStock,orders} from './fabrication.js?v=46';
 import {festivalLabel} from './festivals.js?v=42';
-import {regionalGuide} from './activities.js?v=43';
-import {readShipping} from './council.js?v=42';
-import {latestStory} from './service-stories.js?v=38';
+import {regionalGuide} from './activities.js?v=46';
+import {readShipping} from './council.js?v=46';
+import {latestStory} from './service-stories.js?v=46';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=38';
 import {forecast,skies} from './weather.js';
-import {rateSummary} from './resource-ledger.js?v=38';
-import {ledgerHTML} from './resource-ledger-ui.js?v=38';
-import {policyPreview,agreementPreview} from './forecast.js?v=43';
+import {rateSummary} from './resource-ledger.js?v=46';
+import {ledgerHTML} from './resource-ledger-ui.js?v=46';
+import {policyPreview,agreementPreview} from './forecast.js?v=46';
 import {festivalAction} from './almanac.js?v=34';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
@@ -71,6 +72,7 @@ export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,
     const caps=fieldLimits(s);
     const options=Object.entries(priorities).filter(([id])=>id!=='ore'||s.age.results.gear);
     return cols(heading('Automation','The next shift')+ledgerHTML(s)+
+      (s.car?btn('fabrication','Industry workshop · '+(orders[s.works?.order]||'Off'),worksStock(s)):'')+
       para('Field crews can refill stores up to '+caps.timber+' timber, '+caps.flour+' flour and '+caps.ore+' ore. Neighbors use the rest.')+
       small('The mill and established routes fill the rest of the warehouse. A full Wisp load also earns a tip for the next search.')+
       (s.age.results.shift?btn('provision','Automatic lunches · '+(s.life.provision?'On':'Off'),
