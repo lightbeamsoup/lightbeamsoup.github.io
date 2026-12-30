@@ -1,12 +1,13 @@
 // The two dispatch desks use a single bounded freight order. Councils make
 // their own offers using the same service proofs as the player, never a timer.
+import {launchPolicy,launchStory} from './launch-policy.js?v=40';
 import {collectTime,takeStock} from './playtime.js?v=32';
-import {contract,deal} from './borough.js?v=38';
+import {contract,deal} from './borough.js?v=40';
 import {nations} from './neighbors.js?v=26';
 import {chart,cove,grove,brake} from './council-banks.js?v=38';
 import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=38';
-import {commissions} from './council-contracts.js?v=38';
-import {councilArt} from './council-art.js?v=38';
+import {commissions} from './council-contracts.js?v=40';
+import {councilArt} from './council-art.js?v=40';
 
 export const council=[chart,cove,grove,brake,wire,cargo,pact,watch,...commissions];
 for(const ep of council)ep.paint=(c,t,ctx,time)=>councilArt(c,ep.id,t,ctx,time);
@@ -52,10 +53,10 @@ export function councilNews(s){
 function order(s,id){
   if(!booth(s).cCouncilCargo)return null;
   if(id==='civic'){
-    const policy=booth(s).cCouncilExchange?.councilService;
-    if(!['library','ward'].includes(policy))return null;
+    const policy=launchPolicy(s);
+    if(!policy)return null;
     return {id,label:policy==='library'?'Send the traveling library':'Send the clinic launch',
-      detail:'Three free visits on the route approved at the exchange. No store changes.',reason:''};
+      detail:'Three free visits. No store changes.'+launchStory(s,policy),reason:''};
   }
   if(id==='post')return {id,label:'Carry local requests',detail:'Three free returns. Serve a different household each time. No store changes.',reason:''};
   if(id==='relief')return crew(s)?{id,label:'Authorize rescue crews',detail:'Three free calls. Both chapters handle rescues on surveyed water. A new channel still needs you.',reason:''}:null;
@@ -100,9 +101,10 @@ function send(s,b,offer){
     b.last=p.name+' · sent '+p.load.n+' '+p.give+', received 2 '+p.get+'.';
   }else if(b.policy==='relief')b.last=rescue(crew(s),b.turn,proofs(s));
   else if(b.policy==='civic'){
-    const library=booth(s).cCouncilExchange.councilService==='library';
+    const policy=launchPolicy(s);
     const port=['school jetty','island nursery','foundry steps','hill station'][b.turn%4];
-    b.last=library?'At the '+port+', Iven trades a finished copybook for a new lesson.':'At the '+port+', a nurse changes dressings and restocks the cabin.';
+    b.last=(policy==='library'?'At the '+port+', Iven trades a finished copybook for a new lesson.':
+      'At the '+port+', a nurse changes dressings and restocks the cabin.')+launchStory(s,policy);
   }
   else b.last=household[b.turn%4];
   b.left--;

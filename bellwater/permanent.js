@@ -1,11 +1,13 @@
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=38';
-import {available,titles} from './chapters.js?v=39';
+import {meetings,aidLine,names} from './town-votes.js?v=40';
+import {localSource} from './search-help.js?v=40';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=40';
+import {available,titles} from './chapters.js?v=40';
 import {projects} from './projects.js?v=34';
 import {weeklyHelp} from './service-week.js?v=38';
 import {currentAge} from './campaign-age.js?v=32';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=38';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=40';
 import {nations} from './neighbors.js?v=26';
 import {offers,councils} from './settlement.js?v=38';
 import {familyView} from './family.js?v=25';
@@ -203,16 +205,27 @@ function town(s,add){
     ' One more family takes interest once the landing opens.',
     'After the first bell, hear Nell’s petition in Homes & council.','council',
     gate(petition?.id==='home','Vote on Nell’s petition in Homes & council.','Ring the first bell.'));
+  for(const m of Object.values(meetings)){
+    if(!m.open(s))continue;
+    const id=b[m.field];
+    add(m.field,m.name,id,id?names[id]+' · '+aidLine(id):m.choices.map(k=>names[k]+' · '+aidLine(k)).join(' '),
+      'Town plan · Age '+m.age+' · One service for led trails.','bo-'+m.field,gate(true,m.title));
+  }
   if(!s.car)return;
   const heat='Warm glasshouses add 4 food capacity. Late baths give +5 repair search points.';
-  add('heat','Return line',life.heat,life.heat?(life.heat==='share'?'Both halls share steam. ':
-    b.pipe?'A second pipe heats the other hall. ':'The first hall keeps the steam. ')+heat:
+  add('heat','Return line',life.heat,life.heat?(b.pipe?'Separate pipes heat both halls. ':
+    life.heat==='share'?'Both halls share steam. ':'The first hall keeps the steam. ')+heat:
     'Keep the first hall open longer or share steam with both. '+heat,
     'After the cinder lots and Nell’s petition, decide on the last steam in Homes & council.','council',
     gate(petition?.id==='heat','Vote on the return line in Homes & council.',
       !s.age.results.yard?'Choose the first hall in The cinder lots.':'Vote on Nell’s petition first.'));
-  const options={evening:'A protected evening · +5 rescue search points.',trial:'Trial hoist · +5 salvage search points.',
-    pipe:'Second pipe · heat for both halls.'};
+  function help(k,kind){
+    const prior=localSource(s,kind);
+    const aid=prior?'Shared +5 from '+prior+'.':'+5 search points when sent.';
+    return names[k]+' · '+aidLine(k)+' '+aid;
+  }
+  const options={evening:help('evening','rescue'),trial:help('trial','ore'),
+    pipe:'Separate heat for both halls. '+aidLine('pipe')};
   const votes=Object.keys(options).filter(id=>id==='pipe'||(!life.heat||motion(s,id).yes>=2));
   const motions=votes.map(id=>motion(s,id));
   const availableVote=motions.some(payable);
@@ -221,7 +234,7 @@ function town(s,add){
     gate(availableVote,'Choose a motion with at least two votes.',motions[0].reason));
   if(b.shift&&b.shift!=='pipe'){
     const cost=motion(s,'pipe');
-    add('pipe','Second pipe',b.pipe,'Keep both halls warm on separate lines. '+heat,
+    add('pipe','Second pipe',b.pipe,'Keep both halls warm. Your shift benefit stays. No trail valve. '+(life.heat==='share'?'Both wards already have heat.':heat),
       b.pipe?'Workshop vote':'After the heat petition, lay the extra pipe for '+cost.price+'. It can wait until after the vote.','bo-floor',payStep(cost,'Lay the second pipe.'));
   }
 }

@@ -4,7 +4,7 @@ import {districts,districtList,districtOf,districtLine,districtName,nextSketch,s
 import {makeDistricts} from './district-art.js';
 import {waterfront} from './waterfront.js';
 import {fresh} from './campaign.js';
-import {pages,observe,refresh,placeStatus,selectStudy} from './almanac.js';
+import {pages,observe,refresh,placeStatus,readAlmanac,selectStudy} from './almanac.js';
 
 const today=Date.parse('2026-09-14T08:00:00Z');
 const light={season:'autumn',phase:'morning',minutes:480,weather:'sun'};
@@ -79,6 +79,55 @@ test('Headlines follow the saved decision, active civic dedication or latest gui
   assert.match(districtLine(s,'town',duty,civic,{name:'Blue lanterns'}),/Blue lanterns/);
 });
 
+test('Council changes add distinct readings to existing places, without another sketch or pennant',()=>{
+  const s=railway(),a=s.almanac;
+  s.age.results.yard={civic:'baths'};
+  s.life.heat='share';
+  const start=waterfront(s,light);
+  for(const id of ['home','yard','line'])observe(a,start,id,today);
+  const weekly=structuredClone(a.weekly);
+  for(const [field,value,id,words] of [
+    ['valleyVote','kitchens','line',/soup/],['valleyVote','relays','line',/brass key/],
+    ['quayVote','yard','home',/open yard/],['quayVote','pilots','home',/night pilots/],
+    ['shift','evening','yard',/rescue skiff/],['shift','trial','yard',/brake/],
+    ['pipe',true,'yard',/safety brake/],['shift','pipe','yard',/relief valve/]
+  ]){
+    s.borough[field]=value;
+    const places=waterfront(s,light),p=places[id];
+    assert.deepEqual(Object.keys(places),Object.keys(start));
+    assert.equal(p.source,start[id].source);
+    assert.match(p.line,words);
+    if(id==='yard'){
+      assert.match(p.line,s.borough.pipe?/valves open/:/under the seedlings/);
+      if(s.borough.shift!=='pipe')assert.doesNotMatch(p.line,/relief valve/);
+    }
+    assert.equal(placeStatus(a,id,p).story,'new');
+    observe(a,places,id,today);
+    assert.equal(placeStatus(readAlmanac(a),id,p).story,'read');
+    assert.deepEqual(a.weekly,weekly);
+  }
+  s.borough.shift='trial';
+  assert.equal(placeStatus(a,'yard',waterfront(s,light).yard).story,'read');
+});
+
+test('A revised launch changes the Exchange story without rewriting the signed report',()=>{
+  const s=railway(),a=s.almanac;
+  s.borough.launchOverride='ward';
+  assert.equal(waterfront(s,light).civic,undefined);
+  delete s.borough.launchOverride;
+  s.age.results.cCouncilExchange={councilService:'library'};
+  const first=waterfront(s,light);
+  assert.equal(first.civic.story,'library');
+  observe(a,first,'civic',today);
+  s.borough.launchOverride='ward';
+  const next=waterfront(s,light).civic;
+  assert.match(districtLine(s,'exchange'),/clinic/);
+  assert.equal(next.story,'clinic');
+  assert.equal(placeStatus(a,'civic',next).story,'new');
+  assert.equal(placeStatus(a,'civic',next).credit,false);
+  assert.equal(s.age.results.cCouncilExchange.councilService,'library');
+});
+
 test('District paintings are projections of the save. Only a small animated layer runs after the first frame',t=>{
   let draws=0,fills=0;
   const gradient=()=>({addColorStop(){}});
@@ -102,4 +151,18 @@ test('District paintings are projections of the save. Only a small animated laye
   }
   assert.equal(draws,10);
   assert.deepEqual(s,before);
+  for(const [id,key,choices] of [
+    ['mill','quayVote',['yard','pilots']],['foundry','shift',['evening','trial','pipe']],
+    ['station','valleyVote',['kitchens','relays']]
+  ]){
+    const sizes=new Set();
+    for(const choice of choices){
+      s.borough.pipe=true;
+      s.borough[key]=choice;
+      fills=0;
+      draw(s,id,1,light,{open});
+      sizes.add(fills);
+    }
+    assert.equal(sizes.size,choices.length,id);
+  }
 });

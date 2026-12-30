@@ -1,13 +1,13 @@
 // Age is the origin of a story or tool. Recurring work belongs to the
 // whole town. Completed outings are derived from first reports, never copied.
-import {available,titles} from './chapters.js?v=39';
+import {available,titles} from './chapters.js?v=40';
 import {route,projects} from './industry.js?v=30';
-import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=38';
+import {branches,regions,connected,connectionIds,tripInfo,stormWon} from './connection.js?v=40';
 import {jobs} from './assignments.js?v=38';
 import {relics,blueprint} from './equipment.js';
 import {routes} from './atlas.js?v=28';
 import {studies} from './research.js?v=38';
-import {standaloneProgress} from './chapter-log.js?v=39';
+import {standaloneProgress} from './chapter-log.js?v=40';
 
 export {ageNames,ageTitles,currentAge,ageLabel} from './campaign-age.js?v=32';
 const patterns=Object.keys(relics).map(key=>[blueprint(key),relics[key][2]]);
@@ -21,7 +21,8 @@ export function activityAge(id){
   if(id.startsWith('at-site-'))return routes.some(r=>r.again===id.slice(8))?2:1;
   if(id.startsWith('scene-'))return ['scene-atlas','scene-lesson'].includes(id)?2:1;
   if(['co-teach','bo-group-depot','bo-floor'].includes(id))return 2;
-  if(id==='celebrate')return 1;
+  if(id==='bo-valleyVote')return 3;
+  if(id==='celebrate'||id==='bo-quayVote')return 1;
   return 0;
 }
 export function crossingStatus(s){

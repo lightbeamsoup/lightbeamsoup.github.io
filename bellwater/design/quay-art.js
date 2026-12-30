@@ -1,5 +1,5 @@
 // A still of one illustrative save. These layers are proposals for Visit.
-import {makeTown} from '../town.js?v=38';
+import {makeTown} from '../town.js?v=40';
 import {brushes,ink,timber,wood,gold,ivory,mint} from '../craft-art.js';
 
 // Use the town's pixel grid for each addition. Keep the same light for the

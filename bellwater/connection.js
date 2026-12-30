@@ -1,13 +1,14 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
-import {council} from './council.js?v=38';
+import {launchPolicy} from './launch-policy.js?v=40';
+import {council} from './council.js?v=40';
 import {threshold} from './threshold.js?v=38';
 import {hearth} from './hearth.js?v=38';
 import {ridge,ramble} from './ridge-runs.js?v=31';
 import {road} from './connection-road.js?v=38';
 import {voices} from './connection-voices.js?v=38';
 import {summit} from './connection-summit.js?v=38';
-import {paintConnection} from './connection-art.js?v=38';
+import {paintConnection} from './connection-art.js?v=40';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],
@@ -91,6 +92,13 @@ export function history(s,until){
   }
   return facts;
 }
+// Keep first accounts in history(), including on the original exchange page.
+// A live quay or a new departure shows the service now making the rounds.
+export function currentFacts(s,until){
+  const facts=history(s,until);
+  if(facts.councilService)facts.councilService=launchPolicy(s);
+  return facts;
+}
 const loads={
   2:['Prefitted walkway',{timber:6},'Open the stop without replacing the worn spans.','Ren’s reading chest','Fit the landing from sound decking and bring the children their books.'],
   4:['Portable jig',{ore:6},'Keep the fitter at the lift while testing the brake.','Practice axle','Take the brake to the fixed jig and help the apprentice.'],
@@ -128,7 +136,7 @@ export function departurePlan(s,id,cart){
   const options=cartOptions(s,id);
   const option=options.find(o=>o.id===cart);
   if(options.length&&(!option||option.disabled)||!options.length&&cart!=='none')return null;
-  const ctx={town:snapshot(s),facts:history(s,id),cart,practice:id!==freeRun&&!!s.age.results[id]};
+  const ctx={town:snapshot(s),facts:currentFacts(s,id),cart,practice:id!==freeRun&&!!s.age.results[id]};
   // A paused fight replays orders from its departure. Earlier contests keep
   // the original strikes, captain decisions and victory conditions.
   if(id==='cPosts'||id==='cBrassWarden'){

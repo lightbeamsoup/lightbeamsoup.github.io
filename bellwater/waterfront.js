@@ -1,10 +1,11 @@
 import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
-import {residents} from './borough.js?v=38';
+import {residents} from './borough.js?v=40';
 import {familyView} from './family.js?v=25';
 import {festivalLine,neighbors} from './settlement.js?v=38';
 import {stationLife,inheritance,projects,beneficiary,isBell,route} from './industry.js?v=30';
 import {placeStatus} from './almanac.js?v=34';
 import {projects as civicProjects} from './projects.js?v=34';
+import {launchPolicy} from './launch-policy.js?v=40';
 
 export const bellCount=s=>Number(!!s.ending)+Number(s.second)+Number(s.third);
 export const firstCar=s=>s.car==='people'?'Passenger coach':'Freight wagon';
@@ -63,6 +64,27 @@ export function newStories(s,places){
   };
   return Object.keys(places).filter(id=>placeStatus(s.almanac,id,places[id]).story==='new')
     .sort((a,b)=>priority(b)-priority(a));
+}
+
+// Keep the first report readable in the same visit. A vote changes the
+// edition, never the location, sketch target, arrival or weekly credit.
+function councilEchoes(map,{quayVote,shift,pipe,valleyVote}){
+  function add(place,decision,line){
+    if(!place)return;
+    place.story+='-'+decision;
+    place.line+=' '+line;
+  }
+  if(quayVote==='yard')add(map.home,quayVote,'At Nell’s open yard a child launches a boat patched with seven kinds of wood.');
+  if(quayVote==='pilots')add(map.home,quayVote,'Orin’s night pilots notch the stakes so even a wet thumb can read the depth.');
+  if(shift==='evening')add(map.yard,shift,pipe?
+    'Fen rows the rescue skiff home. Both windows are lit. His supper is still hot.':
+    'Fen is first off the bench. The apprentices take the rescue skiff out for the joy of rowing.');
+  if(shift==='trial')add(map.yard,shift,pipe?
+    '“I still wanted a rest.” Fen grins. Tess has stamped his initial on the safety brake he made.':
+    '“I voted for a rest,” says Fen, fitting a brake to Tess’s hoist. “The basket needs one too.”');
+  if(shift==='pipe')add(map.yard,shift,'Fen wanted the evening off. His relief valve now lets the fitters shut down one hall at a time.');
+  if(valleyVote==='kitchens')add(map.line,valleyVote,'Each valley kitchen adds a handful of grain to the pot. The last stop gets the thickest soup.');
+  if(valleyVote==='relays')add(map.line,valleyVote,'A lantern flashes twice. The guard passes a brass key through the carriage window.');
 }
 
 // A stop earns pennant credit by location. Its story changes only for a
@@ -155,7 +177,7 @@ export function waterfront(s,light,festival=false){
       'The station clock has a new hand. Once a year, when the apples turn red, it points to the first market train.';
     stop('station',46,29,office||'High station','exchange-'+(r.trial?.link||'line'),line+' '+(stationLife[r.lineBell?.choice]||''));
   }
-  if(s.sign||s.third)stop('line',153,72,'The old line',s.sign?'sign':s.car||'tracks',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar(s)+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
+  if(s.sign||s.third||s.borough?.valleyVote)stop('line',153,72,'The old line',s.sign?'sign':s.car||'tracks',s.sign?'Reedbank →  ·  Last train after the third bell.':s.car?firstCar(s)+' · The first car rattles along the ridge.':'Old rails glitter between the trees.');
   for(const r of residents(s,light))stop(r.id,r.x,r.y,r.label,r.story,r.line);
   stop('arch',146,108,'River arch',light.phase,{
     dawn:'The mist gathers beneath the arch. Nia draws the bridge by following the gaps in the white.',
@@ -182,8 +204,9 @@ export function waterfront(s,light,festival=false){
       'The warning reaches the ferry stove. Orin puts out a lantern for the little survey party.':
       'A copper fan turns before the gust hits. The next trolley clears the exposed track in time.');
   }
-  if(r.cCouncilExchange){
-    const clinic=r.cCouncilExchange.councilService==='ward';
+  const launch=launchPolicy(s);
+  if(launch){
+    const clinic=launch==='ward';
     stop('civic',303,143,clinic?'The clinic launch':'The traveling library',clinic?'clinic':'library',clinic?
       'The nurse unrolls a bandage. A child on the dock holds the other end very still.':
       'The library boat docks low in the water. A queue of children waits with books of their own to send back.');
@@ -206,5 +229,6 @@ export function waterfront(s,light,festival=false){
   }
   if(r.exchange&&r.seam)map.landing.source='exchange';
   if(map.local)map.local.source='exchange';
+  if(s.borough)councilEchoes(map,s.borough);
   return map;
 }

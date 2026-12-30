@@ -1,7 +1,7 @@
 // Show the cost and permanence at the point of choice. Drafts, searches and
 // field equipment have different consequences from permanent town history.
 export function decision(id){
-  if(/^(co-path-|co-pair-|co-lesson-(mara|tess|sign)$|vote-|trade-|choose-|at-set-|bo-(aid-)?(build|gear|freight|vote)-)/.test(id))return 'Permanent';
+  if(/^(co-path-|co-pair-|co-lesson-(mara|tess|sign)$|vote-|trade-|choose-|at-set-|bo-(aid-)?(build|gear|freight|vote|pass)-)/.test(id))return 'Permanent';
   if(id.startsWith('chooseFamily-'))return 'Lasting memory';
   if(id.startsWith('at-send-'))return 'One search';
   if(id.startsWith('rs-craft-'))return 'Build once';

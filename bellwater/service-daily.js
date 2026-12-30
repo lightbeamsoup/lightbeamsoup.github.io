@@ -177,6 +177,41 @@ connection.timber.push(slip('fenders','A berth for two','Cut fenders for the vis
   'Two crews pull in alongside one another.','rescue','Practice a handover','The stretcher goes across without a jolt.',hosted('lantern')));
 connection.repair.push(slip('measure','A traveling measure','Set the guild calipers to the other railway’s gauge.',
   'A wheel cast in the valley fits the first car from home.','ore','Sort the test pieces','Both foundries keep a reference set.',hosted('anvil')));
+
+// The same vote has different work to do as the town grows. These enter
+// the ordinary rotation. Previously posted slips keep their original IDs.
+const quay=id=>s=>s.borough?.quayVote===id;
+const shift=id=>s=>s.borough?.shift===id;
+const valley=id=>s=>s.borough?.valleyVote===id;
+river.timber.push(errand('keel','Nell’s first keel','Find a straight length of oak for the open yard.',
+  'Three apprentices sign the underside before the boat touches water.',quay('yard')));
+river.survey.push(errand('stakes','A light at the bend','Help Orin set the first pair of signal stakes above the shoal.',
+  'Two pinpricks of light line up over the deepest water.',quay('pilots')));
+industry.timber.push(slip('slipway','Room for another hull','Bring the open yard two beams for a wider slipway.',
+  'Nell’s apprentices haul a coal boat clear of the water.','repair','Patch the seams','The boat goes back in with a dry hold.',quay('yard')));
+industry.survey.push(slip('sounding','The late connection','Chart a landing for the pilots meeting the night train.',
+  'Orin marks the last safe step on the signal stake.','timber','Fit a handrail','A passenger carries a sleeping child down from the platform.',quay('pilots')));
+industry.rescue.push(slip('rowing','A pair of spare oars','Guide a stranded apprentice home in the evening crew’s rescue skiff.',
+  'Fen lets the apprentice steer the last stretch.','flour','Save a plate','The whole crew makes it home in time for supper.',shift('evening')));
+industry.ore.push(slip('rivet','A brake for the basket','Recover iron for the brake Fen promised Tess.',
+  'The loaded basket stops at a tap of the lever.','survey','Mark the stopping distance','A chalk stripe shows the crew where to stand.',shift('trial')));
+industry.repair.push(slip('reliefcap','Steam at the seam','Reseat the cap on Fen’s relief valve.',
+  'The steam goes up the vent and the fitter’s glasses clear.','ore','Cast a spare cap','The new cap hangs on a hook between the halls.',shift('pipe')));
+connection.timber.push(slip('rib','A pattern from the islands','Find bendable wood for the hull Osa sent to Nell’s yard.',
+  'A new rib follows the curve of the old one.','survey','Trace the curve','The island yard gets a copy of the pattern.',quay('yard')));
+connection.survey.push(slip('nightmark','A common depth mark','Compare the pilots’ stakes with the ones at the next port.',
+  'The crews agree on a mark for the shallowest crossing.','repair','Recut both notches','Pilots read either set by touch.',quay('pilots')));
+connection.rescue.push(slip('offwatch','Off watch together','Join Fen’s evening crew to bring a visiting rescue skiff through the fog.',
+  'The two crews tie up side by side for supper.','survey','Exchange charts','Both charts gain a pencil line to a sheltered berth.',shift('evening')));
+connection.ore.push(slip('stoppin','A brake for Ironfall','Find iron for a copy of Fen’s safety brake.',
+  'Tess sends the parts on the return train.','repair','Fit the last pin','Brin sends a sketch of the basket stopped in midair.',shift('trial')));
+connection.repair.push(slip('valve','One hall stays open','Show the visiting fitters how Fen’s valve isolates a leaking joint.',
+  'The water stays hot in the other hall.','timber','Carve a working model','The fitters take the lesson up the valley.',shift('pipe')));
+connection.flour.push(slip('soup','A pot for the last stop','Load grain for the new soup kitchen at the far end of the line.',
+  'A late guard smells supper from the carriage.','timber','Cut a longer ladle','The cook reaches the last spoonful of barley.',valley('kitchens')));
+connection.survey.push(slip('relaykey','A lantern in the cutting','Find a place where both trains can see the relay lamp.',
+  'The second guard signals back.','ore','Cast a second brass key','The two crews can open the relay box from either side.',valley('relays')));
+
 const ages={1:river,2:industry,3:connection};
 const slips=new Map();
 for(const [age,group] of Object.entries(ages))for(const [kind,rows] of Object.entries(group)){

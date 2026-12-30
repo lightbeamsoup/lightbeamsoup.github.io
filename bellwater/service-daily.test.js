@@ -78,6 +78,37 @@ test('A posted request keeps the same signature, story and companion after the b
     assert.equal(dailyJob(s,bad),null);
   }
 });
+
+test('Every enacted motion unlocks its own daily story per age without replacing a posted slip',()=>{
+  const ids=new Set();
+  for(const [key,choices,first] of [
+    ['quayVote',{yard:'timber',pilots:'survey'},1],
+    ['shift',{evening:'rescue',trial:'ore',pipe:'repair'},2],
+    ['valleyVote',{kitchens:'flour',relays:'survey'},3]
+  ])for(const [choice,kind] of Object.entries(choices))for(let age=first;age<=3;age++){
+    const s=town(age);
+    s.wheel='oak';
+    if(key==='shift')s.borough.pipe=true;
+    const original=draw(s,kind);
+    s.borough[key]=choice;
+    const extra=draw(s,kind).filter(job=>!original.includes(job));
+    assert.equal(extra.length,1,choice+' in Age '+age);
+    const [job]=extra;
+    assert.ok(!ids.has(job.id));
+    ids.add(job.id);
+    assert.match(job.id,/^[a-z]{1,10}$/);
+    assert.ok(job.title.length<=32&&job.line.length<=100&&job.outcome.length<=90);
+    if(age===1)assert.equal(job.support,undefined);
+    else{
+      assert.ok(jobs.includes(job.support)&&job.support!==kind);
+      assert.ok(job.task.length<=48&&job.result.length<=90);
+    }
+    assert.equal(dailyJob(s,kind,original[0].id),original[0]);
+    delete s.borough[key];
+    assert.equal(dailyJob(s,kind,job.id),job);
+  }
+  assert.equal(ids.size,14);
+});
 test('Charters, family and service memories open their own requests. High Station sides never get each other’s slip',()=>{
   const s=town(2);
   const has=(k,id)=>draw(s,k).some(job=>job.id===id);

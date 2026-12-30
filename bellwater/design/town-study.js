@@ -1,4 +1,4 @@
-import {paintQuay} from './quay-art.js?v=38';
+import {paintQuay} from './quay-art.js?v=40';
 import {paintStation} from './station-art.js';
 
 const $=sel=>document.querySelector(sel);

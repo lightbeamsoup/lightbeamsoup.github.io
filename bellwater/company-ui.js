@@ -2,17 +2,17 @@ import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=38';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=39';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=40';
 import {roster,thresholds} from './guild.js?v=38';
-import {hallLine} from './service-ui.js?v=38';
-import {occupation} from './service.js?v=38';
-import {work,leaders} from './board.js?v=38';
+import {hallLine} from './service-ui.js?v=40';
+import {occupation} from './service.js?v=40';
+import {work,leaders} from './board.js?v=40';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=39';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=38';
+import {trainingTrips,canPlan} from './training-trips.js?v=40';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=40';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=38';
 
-import {skillEffect} from './upgrades.js?v=39';
+import {skillEffect} from './upgrades.js?v=40';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -160,7 +160,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       return n?btn('co-role-'+id,title+' '+n,'',role===id?'prime':''):'';
     }).join('');
     const next=Object.keys(people).find(h=>!founders.includes(h)&&!joined(s,h)&&!offers.includes(h));
-    return cols(heading('Guild register · '+all.length,'Members')+coaching(s)+
+    return cols(heading('Guild registry · '+all.length+' members','Members & recruitment')+coaching(s)+
       '<div class="coRow">'+filters+'</div>'+index.visible.map(h=>list(s,h)).join('')+
       (index.pages>1?'<div class="coRow">'+btn('co-page-prev','Previous','','',!index.page)+btn('co-page-next','More','','',index.page>=index.pages-1)+'</div>':'')+back(),
       tag('At the door · '+offers.length)+

@@ -1,19 +1,19 @@
 import {nextRenewal} from './civic-week.js?v=38';
 import {openCall,roundHistory} from './rounds.js?v=38';
 import {openDiscovery,completedFinds} from './service-discoveries.js?v=38';
-import {activityAge} from './guild-library.js?v=39';
-import {freeRun,tripInfo} from './connection.js?v=38';
-import {activities,storyAction} from './activities.js?v=39';
-import {activityTargets} from './activity-credit.js?v=39';
+import {activityAge} from './guild-library.js?v=40';
+import {freeRun,tripInfo} from './connection.js?v=40';
+import {activities,storyAction} from './activities.js?v=40';
+import {activityTargets} from './activity-credit.js?v=40';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=38';
-import {nextProject,leaders,nameOf} from './board.js?v=38';
-import {sites,prizeAt,site} from './field-sites.js?v=38';
-import {bestTraining,canPlan} from './training-trips.js?v=39';
+import {nextProject,leaders,nameOf} from './board.js?v=40';
+import {sites,prizeAt,site} from './field-sites.js?v=40';
+import {bestTraining,canPlan} from './training-trips.js?v=40';
 import {projects} from './projects.js?v=34';
-import {groups,plans} from './borough.js?v=38';
+import {groups,plans} from './borough.js?v=40';
 import {peoples} from './neighbors.js?v=26';
 import {councils,offers} from './settlement.js?v=38';
-import {titles} from './chapters.js?v=39';
+import {titles} from './chapters.js?v=40';
 import {familyView} from './family.js?v=25';
 import {pages} from './atlas.js?v=28';
 import {studies} from './research.js?v=38';
@@ -32,6 +32,8 @@ function categories(id){
       return [...themes[trip.branch],'region'];
     }
   }
+  if(id==='bo-valleyVote'||id==='bo-quayVote')return ['town','guild'];
+  if(id==='bo-floor')return ['town','workshop'];
   if(id.startsWith('scene-'))return ['family','town'];
   if(id==='co-teach')return ['guild','family'];
   if(id.startsWith('co-')||id==='guild')return ['guild'];
@@ -56,6 +58,7 @@ export function activityKey(s,id){
     if(b.week.closed)return nextProject(s)?'project-'+nextProject(s).id:'renew-'+nextRenewal(s)?.id;
     return (b.built[b.week.id]?'renew-':'project-')+b.week.id;
   }
+  if(id==='bo-floor'&&s.borough.shift)return 'bo-pipe';
   if(id==='bo-sites')return 'bo-group-'+plans[s.borough.draft].key;
   if(id==='council')return 'vote-'+councils(s).find(c=>!s.life[c.id])?.id;
   if(id.startsWith('bo-talk-')&&s.borough.accords[id.slice(8)])return 'freight-'+id.slice(8);
@@ -101,6 +104,9 @@ function archived(s,key){
   if(group==='bo'&&id==='talk')return entry(peoples[detail]?.name,!!s.borough.accords[detail]);
   if(group==='co'&&id==='person'&&Object.hasOwn(people,detail))return entry(people[detail].name+'’s wish',!!s.company.paths[detail]);
   if(group==='co'&&id==='bond')return entry(pairs[detail]?.name,!!s.company.pairing[detail]);
+  if(key==='bo-quayVote')return entry('Quay vote',!!s.borough.quayVote);
+  if(key==='bo-valleyVote')return entry('Valley vote',!!s.borough.valleyVote);
+  if(key==='bo-pipe')return entry('Second pipe',s.borough.pipe);
   if(key==='bo-floor')return entry('Workshop vote',!!s.borough.shift);
   if(key==='co-teach')return entry('Fen’s lesson',s.company.pupil?.stage==='signed');
   if(key==='celebrate')return entry('The Answering Bell',s.almanac.answered);

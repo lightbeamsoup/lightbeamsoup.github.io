@@ -1,5 +1,5 @@
 import {currentAge as trailAge} from './campaign-age.js?v=32';
-import {localSource} from './search-help.js?v=38';
+import {localSource} from './search-help.js?v=40';
 // A trail, a pending guild order and a campaign clue can meet at the same
 // site. Read the current board when resolving each result, never its roll.
 import {deviceTools} from './research.js?v=38';
