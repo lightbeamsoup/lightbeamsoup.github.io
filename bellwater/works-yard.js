@@ -1,5 +1,5 @@
-import {floodPhases,floodAct,floodView} from './works-flood.js';
-import {primary as go,button as alt,spot,range,row,loc,distance,scene,provisions,civicName,finish} from './works-common.js';
+import {floodPhases,floodAct,floodView} from './works-flood.js?v=43';
+import {primary as go,button as alt,spot,range,row,loc,distance,scene,provisions,civicName,finish} from './works-common.js?v=43';
 
 export const households={
   0:['Sela’s laundry','Sela holds up a shirt black with soot. The night wash has no clean water.','Place a screen by the press.','screen'],

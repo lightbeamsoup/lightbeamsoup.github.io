@@ -2,14 +2,14 @@ import {heatChange} from './search-help.js?v=42';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
 import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=30';
-import {scouts,odds} from './campaign.js?v=42';
+import {scouts,odds} from './campaign.js?v=43';
 import {fieldKit,stats} from './guild.js?v=38';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
 import {relations} from './neighbors.js?v=26';
-import {celebrationNote} from './celebrations.js?v=40';
-import {count as requests} from './works-yard.js?v=39';
-import {showMenu} from './menus.js?v=38';
+import {celebrationNote} from './celebrations.js?v=43';
+import {count as requests} from './works-yard.js?v=43';
+import {showMenu} from './menus.js?v=43';
 import {beforeLeaving} from './optional-paths.js?v=40';
 import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=30';
 

@@ -1,11 +1,11 @@
-import {celebrationNote} from './celebrations.js?v=40';
-import {showMenu} from './menus.js?v=38';
+import {celebrationNote} from './celebrations.js?v=43';
+import {showMenu} from './menus.js?v=43';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
 import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=42';
 import {councilOrders,setCouncilOrder} from './council.js?v=42';
 import {bands,totals} from './playtime.js?v=32';
-import {tools} from './board.js?v=42';
-import {equipFieldTool} from './field-tools.js?v=42';
+import {tools} from './board.js?v=43';
+import {equipFieldTool} from './field-tools.js?v=43';
 import {trailTools} from './ridge-runs.js?v=40';
 
 const $=id=>document.getElementById(id);
@@ -240,5 +240,6 @@ export function ridgePack(s,id,start,save){
   const depart=add(el,'button','solid','Depart · Free');
   depart.dataset.depart=id;
   depart.onclick=()=>{d.close();start(id,'none')};
+  d.dataset.departure=id;
   showMenu(d,'ridgePack',()=>()=>ridgePack(s,id,start,save))();
 }

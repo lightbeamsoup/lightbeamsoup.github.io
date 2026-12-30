@@ -252,6 +252,8 @@ Weekly contributions require practice in that exact job before the return. Only 
 
 **Control and visibility** · Balanced rotates duties. Bellwater first favors neighborhood care, workshop help and local stories. Good neighbors favors exchanges. Discovery looks for an Atlas lead. Apprenticeship favors a lesson on a new chapter when a qualified teacher is home. Ordinarily the weekly contribution and daily follow-up come first. One optional pin takes priority and can delay another duty. A pin waits through travel and clears on completion or expiration of its project. Changing a policy never starts work. The Wisp briefing and an immediately available standing order preview who can help. The return uses the actual roster. Check **Report → Handled by the guild**, **Visit → Guild stories** or the home roster for the results.
 
+**Previewing a pin · Implemented** · In **Guild → Guild service → Priority**, open a duty to compare the current plan with the proposed pin. The same planner assigns eligible people, identifies alternatives and shows which duty would wait. The active pin compares against removing it. Check the forecasts for Wisp or Atlas, a new chapter and an available standing order separately. A teaching pin waits for a new milestone. If a helper leaves or a request changes, the actual return can differ. A pin favors the duty, never reserves a person or creates a new shift. Report bookmarks only track goals.
+
 **Economy and care** · Mill Row can get a covered kitchen and Foundry Bank a wash station. A struggling ward becomes Supported. Heat and housing still determine capacity, growth and volunteer benefits. Once there is an eligible invention with a proven study and Atlas parts, the guild can reclaim one timber part and one ore part per town. Each saves one unit on a single field invention. Neighbors cover a shortage first and leave the part for a later build. The third bell’s ore stays reserved. There is no change to hourly rates, storage or wages.
 
 **Existing saves** · Keep seats, skills, story outcomes, current projects, daily progress, reading history and discoveries. Older towns start on Balanced with empty service albums. Past milestones immediately qualify their stories for future service. There are no backdated awards, classes or missed tasks. Keep plan preferences, the service pin, rotation, last three duties, finite records and active contributions alongside the bounded history below. No new scheduled service or network requests.
@@ -395,6 +397,22 @@ Keep one roster, board, map and home calendar through the campaign. New regions 
 **Existing saves** · Menu history and filters are temporary. Each town stores only the ordered goal IDs in `board.goals`. Older towns start with an empty list. Resolve names, actions and progress from the current town, including after a level or age change. Opening a preview never rolls a die, pays a cost or earns practice. The latest expedition can store one outcome label in `board.review.outcome` to identify duplicate clues and repeat prizes after a reload. Older reports fall back to the saved site and current collection. The existing save channel carries both fields. No extra service or background polling is needed.
 
 **Next playtest** · Pin a locked goal and a ready one, earn one, then reopen the report on a folded phone. Try a sentry with empty and full stores, a site already marked and an Industry pattern available. Before committing, predict what will change in the atlas, what the guild will learn and how much stamina the next trail will start with. Watch for cases where players still feel obliged to fight for a reward they already have.
+
+### Help at the point of play · Ages I–III
+
+**Implemented** · Tap **? Help** in the header or the open menu, or press **?** outside a text field. The guide follows the current page, tab, outing and puzzle stage. It opens over the current screen. Close, Escape and Back leave the underlying choices, unsaved inputs and scroll position intact. Live fights pause and need an explicit resume. The guide explains the rules. Keep a suggested move in **Hint** and later consequences in optional previews.
+
+Tap a marked supply line in an Industry pack, a works puzzle, a Wisp trail or a regional outing to open the same guide. Read the actual departure kit and current step. Explain what earns, spends or restores each supply, when the game applies it automatically and which boundary resets it. A bell sponsor and pattern count toward the two shipments of a kind. Crew gear is separate. A Wisp key grants access to a clue, the shield catches one damaging hit and a packed lunch goes on departure.
+
+| Assignment | Parts | Cover | Maps |
+| --- | --- | --- | --- |
+| Cinder Lots | Pumps, heat or supplies at ash pits | Used automatically for ash or a threatened crate, or by choice for heat | Locate a household for one Map. Kept Maps extend the flood forecast. |
+| Three sets of hands | Repair track or align a dial | Each red rail costs one. Jo starts with Fen’s opening Cover. | A route spends one Map and can still use Cover. |
+| Night Crew | A running press uses two | Automatically blocks ash, frost or a bogged cart | Extend the forecast without consuming a Map. |
+
+At the night desk, planned reserves include accepted petitions, lead and kit bonuses. A priority applies on starting the shift. During review, display the selected bell’s closing stock. This fixes a stale display without changing the economy, recorded decisions or saved expeditions. The guide loads on demand and adds no save fields, polling or Worker calls.
+
+**For later ages** · Include a guide for each new screen and phase. Test its supplies against the actual resolver, including a resumed outing with gear different from today’s town. Keep optional stories out of unrelated entries.
 
 ### See the choice before recording it
 

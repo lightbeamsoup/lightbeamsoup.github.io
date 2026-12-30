@@ -2,7 +2,8 @@
 // Browsers need one extra history entry while a menu is open, regardless
 // of how often the player switches tabs or inspects a different person.
 let current=null,trail=[],origin,pending,restoring=false;
-const dialog=()=>document.querySelector('dialog[open]');
+// The guide sits over its owner, so Back closes only the guide.
+const dialog=()=>document.querySelector('#screenHelp[open]')||document.querySelector('dialog[open]');
 const scrollBox=d=>d.querySelector('#deskBody')||d;
 const controls='button,a,select,summary,input';
 function remember(d,target){
@@ -32,6 +33,7 @@ function back(){
     button?.click();
     return;
   }
+  if(d.id==='screenHelp'){d.close();return}
   if(!d.dispatchEvent(new Event('bellwater:back',{cancelable:true})))return;
   const previous=trail.pop();
   if(!previous){d.close();return}
@@ -127,6 +129,7 @@ export function showMenu(d,key,snapshot,mode='link'){
   if(!dialog()&&!previous&&!restoring)trail=[];
   if(dialog()&&dialog()!==d)dialog().close();
   current={d,key,snapshot};
+  if(d.dataset)d.dataset.menuKey=key;
   buttons(d);
   if(!d.open)d.showModal();
   return ()=>{

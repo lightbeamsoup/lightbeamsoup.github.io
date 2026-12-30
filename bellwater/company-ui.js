@@ -2,17 +2,17 @@ import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=38';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=42';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=43';
 import {roster,thresholds} from './guild.js?v=38';
-import {hallLine} from './service-ui.js?v=42';
-import {occupation} from './service.js?v=42';
-import {work,leaders} from './board.js?v=42';
+import {hallLine} from './service-ui.js?v=43';
+import {occupation} from './service.js?v=43';
+import {work,leaders} from './board.js?v=43';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=42';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=42';
+import {trainingTrips,canPlan} from './training-trips.js?v=43';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=43';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=38';
 
-import {skillEffect} from './upgrades.js?v=42';
+import {skillEffect} from './upgrades.js?v=43';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);

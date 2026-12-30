@@ -207,7 +207,6 @@ function proposals(s,away,source,now){
   // Keep the next duty in rotation. A featured story can move a later
   // duty up one place without starving other kinds of work.
   const rank=t=>{
-    if(v.pin===t.key)return -20;
     if(t.type==='round')return 8;
     if(t.type==='step')return -12;
     if(t.type==='daily')return -10;
@@ -219,14 +218,14 @@ function proposals(s,away,source,now){
 }
 // At most one lead, story, weekly intervention, etc. per service. Reserve
 // a different person for each, while leaving every actual crew untouched.
-export function servicePlan(s,away=[],source='plan',now){
-  const b=s.board,v=b?.service;
-  if(!v||!s.company?.enlisted?.length)return {active:[],options:[]};
-  const list=proposals(s,away,source,now),active=[],options=[],used=new Set(),types=new Set();
-  for(const t of list){
+function allocate(list,capacity,pin){
+  const active=[],options=[],used=new Set(),types=new Set();
+  // Several weekly alternatives can share one pin. Preserve their order.
+  const sorted=pin?[...list.filter(t=>t.key===pin),...list.filter(t=>t.key!==pin)]:list;
+  for(const t of sorted){
     const row={...t,...t.candidates[0]};
     if(!automatic(t.key)&&!options.some(x=>x.key===t.key))options.push(row);
-    if(active.length===currentAge(s)||types.has(t.type)||t.type==='school'&&used.has(t.id))continue;
+    if(active.length===capacity||types.has(t.type)||t.type==='school'&&used.has(t.id))continue;
     if((t.type==='step'||t.type==='weekly')&&(types.has('weekly')||types.has('step')))continue;
     const chosen=t.candidates.find(x=>!used.has(x.member));
     if(!chosen)continue;
@@ -236,10 +235,21 @@ export function servicePlan(s,away=[],source='plan',now){
   }
   return {active,options};
 }
+// Build candidates once per return type. Comparing every possible pin can
+// then use the same assignment rules as serve(), without editing the town.
+export function servicePlanner(s,away=[],source='plan',now){
+  const pin=s.board?.service?.pin,capacity=currentAge(s);
+  const list=s.board?.service&&s.company?.enlisted?.length?proposals(s,away,source,now):[];
+  return (key=pin)=>allocate(list,capacity,key);
+}
+export function servicePlan(s,away=[],source='plan',now){
+  return servicePlanner(s,away,source,now)();
+}
 export function occupation(s,h,plan){
   if(busy(s,h))return 'Away on field duty. The guild covers the post.';
   const current=(plan||servicePlan(s)).active.find(x=>x.member===h||x.type==='school'&&x.id===h);
-  if(current?.type==='school'&&current.id===h)return 'Studying '+jobsText[current.kind]+' with '+person(current.member)+'.';
+  if(current?.type==='school')return 'New chapter only · '+(current.id===h?
+    'Study '+jobsText[current.kind]+' with '+person(current.member):'Teach '+jobsText[current.kind]+' to '+person(current.id))+'.';
   return current?jobsText[current.kind]+' · '+current.title:
     jobsText[people[h].kind]+' · '+posts[people[h].kind][currentAge(s)-1]+'.';
 }

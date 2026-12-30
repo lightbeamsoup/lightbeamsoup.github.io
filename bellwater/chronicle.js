@@ -1,5 +1,5 @@
 import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=42';
-import {celebrationPages} from './celebrations.js?v=40';
+import {celebrationPages} from './celebrations.js?v=43';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.

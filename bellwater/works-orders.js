@@ -1,4 +1,4 @@
-import {range,primary as go,button as alt,spot,scene} from './works-common.js';
+import {range,primary as go,button as alt,spot,scene as baseScene} from './works-common.js?v=43';
 
 // The council asks for help between shifts. The first pair is the
 // extra rail and ward quota, followed by parts, cover and forecast.
@@ -25,16 +25,36 @@ export const orderBook=s=>favors[s.night];
 export function promises(s){
   return s.pledges.reduce((sum,j)=>sum.map((n,i)=>n+orderBook(s)[j][2][i]),[0,0,0,0,0]);
 }
+// A fresh night or retry starts from the kit. Neither last night's stock nor
+// the last priority applies while the player is still considering requests.
+export function plannedReserves(s,priority=''){
+  const [,,parts,cover,maps]=promises(s);
+  return {
+    parts:s.resource.parts+parts+2+Number(s.operator==='ivo'),
+    cover:s.resource.cover+cover+Number(s.operator==='fen')+(priority==='steady'?2:0),
+    maps:s.resource.maps+maps
+  };
+}
+export const planningShift=s=>['entry','terms','lead','brief','drill','lesson','desk','request','forecast','strategy'].includes(s.phase);
+export function shownReserves(s){
+  if(planningShift(s)&&s.resource&&s.pledges)return {...plannedReserves(s),supplyLabel:'Planned'};
+  const rec=s.phase==='review'&&s.log?.[s.review];
+  if(rec)return {parts:rec.parts,cover:rec.cover,maps:s.maps,supplyLabel:'After bell '+(s.review+1)};
+  return {parts:s.parts,cover:s.cover,maps:s.maps};
+}
+export function shiftScene(s,...args){
+  return baseScene({...s,...shownReserves(s)},...args);
+}
 export function requests(s){
   const rows=orderBook(s);
   if(s.phase==='request'){
     const [name,story,[rail,ward,parts,cover,maps]]=rows[s.consider];
     const held=s.pledges.includes(s.consider);
-    return scene(s,name,story,'Adds '+rail+' rail and '+ward+' ward. The neighbors send '+parts+' parts, '+cover+' cover and '+maps+' maps.',
+    return shiftScene(s,name,story,'Adds '+rail+' rail and '+ward+' ward. The neighbors send '+parts+' parts, '+cover+' cover and '+maps+' maps.',
       [go('toggle',held?'Release the promise':'Give your word'),alt('cancel','Return to the list')],[],null,'Ward council · Optional');
   }
   const [rail,ward,parts,cover,maps]=promises(s);
-  return scene(s,'The night desk','Tap a petition to hear the neighbors. Extra promises bring supplies and raise your targets.',
+  return shiftScene(s,'The night desk','Tap a petition to hear the neighbors. Extra promises bring supplies and raise your targets.',
     'Added · Rail '+rail+' · Ward '+ward+' · Parts '+parts+' · Cover '+cover+' · Maps '+maps,
     [go('forecast','Read the forecast'),alt('strategy','Choose orders')],
     range(3).map(i=>spot('request'+i,rows[i][0]+(s.pledges.includes(i)?' · Accepted':''),192,38+i*52,340,47)),
@@ -66,11 +86,11 @@ export function drill(s){
   const [name,text,options,right,note]=drills[s.drill];
   if(s.phase==='lesson'){
     const pass=s.answer===right;
-    return scene(s,pass?'A safe stop':'Pause the drill',pass?note:'The crew calls a stop before anyone is hurt. '+drills[s.drill][2][right]+' first.',
+    return shiftScene(s,pass?'A safe stop':'Pause the drill',pass?note:'The crew calls a stop before anyone is hurt. '+drills[s.drill][2][right]+' first.',
       pass?'Jo writes down the order she can give on her own now.':'It is safe to try again. The practice wheel runs on a spring.',
       [go(pass?'continue':'retry',pass?'Record the rule':'Rehearse again')],[],null,'Practice · No loss');
   }
-  return scene(s,name,text,'Fen sets up the next rehearsal. “What do we do first?”',
+  return shiftScene(s,name,text,'Fen sets up the next rehearsal. “What do we do first?”',
     options.map((v,i)=>alt('answer'+i,v)),[],options[right]+' first. No time will pass while you decide.',
     'Practice · '+(s.drill+1)+' / 3');
 }

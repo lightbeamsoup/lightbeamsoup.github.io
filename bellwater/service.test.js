@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
-import {prepareBoard,readBoard,report,dispatch,deed} from './board.js';
+import {prepareBoard,readBoard,report,dispatch,deed,homePreview} from './board.js';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js';
+import {servicePages} from './service-ui.js';
 import {census} from './borough.js';
 import {jobs,people,register,hire,readCompany,recorded,firstOuting} from './company.js';
 import {craft,workshopCost} from './research.js';
@@ -192,4 +194,91 @@ test('A discovery has its own age, activity filters and bookmark, independent of
   assert.equal(openDiscovery(s).age,2);
   assert.equal(activityPlan(s).pinned[0].title,first.title);
   assert.equal(activityPlan(s).pinned[0].kind,'finished');
+});
+
+const row=(...a)=>a.join(' ');
+const views=servicePages({btn:row,cols:row,heading:row,tag:String,small:String,para:String,esc:String,done:row}).views;
+const receipt=({key,member,kind})=>({key,member,kind});
+test('Pin previews use the real duty allocation across ages, consume nothing and keep the current comparison',()=>{
+  for(const age of [1,2,3]){
+    const s=town(age);
+    // Keep one pupil eligible for more lessons and put the guild on rounds.
+    s.company.fields.rue=0;
+    s.board.service.stories.book.basket=['noll','flour',0,0];
+    assert.ok(pinService(s,'local-knocks'));
+    const before=copy(s),forecast=pinPreview(s,now);
+    assert.equal(forecast.capacity,age);
+    const options=forecast.plan('chapter').options;
+    assert.ok(options.some(t=>t.type==='round')&&options.some(t=>t.type==='school'));
+    for(const {key} of options){
+      const p=forecast.compare(key);
+      assert.equal(p.pinned,key==='local-knocks');
+      assert.equal(p.reason,'');
+      for(const r of p.rows){
+        const baseline=copy(s),projected=copy(s);
+        if(p.pinned)delete baseline.board.service.pin;
+        else assert.ok(pinService(projected,key));
+        assert.deepEqual(r.before.map(receipt),servicePlan(baseline,[],r.source,now).active.map(receipt));
+        assert.deepEqual(r.waits,r.before.filter(old=>!r.after.some(t=>t.key===old.key)));
+        serve(projected,r.source,[],null,now);
+        assert.deepEqual(r.after.map(receipt),projected.board.service.last);
+        assert.equal(projected.board.service.pin,r.source==='field'&&p.school?key:undefined);
+      }
+    }
+    assert.match(views.servicePolicy(s),/Compared with no pin/);
+    assert.match(views.servicePolicy(s),/Compared with the current plan/);
+    assert.match(views.service(s),/Who can help and what moves back/);
+    assert.deepEqual(copy(s),before);
+  }
+});
+test('A chapter-only lesson names the pupil, a trained teacher and the work that would move back',()=>{
+  const s=town(1,false),b=s.board;
+  s.company.fields.mara=1<<jobs.indexOf('survey');
+  const forecast=pinPreview(s,now),p=forecast.compare('school-rue');
+  assert.equal(p.school,true);
+  assert.match(firstHelper(p),/Mara · Survey/);
+  assert.match(otherHelpers(p),/Only Mara/);
+  assert.equal(p.rows[0].task,undefined);
+  assert.equal(p.rows[1].task.id,'rue');
+  assert.equal(p.rows[1].waits[0].key,forecast.plan('chapter').active[0].key);
+  assert.match(impactLines(p).join(' '),/Wisp or Atlas · Other duties continue.*New chapter · Moves back/);
+  assert.ok(pinService(s,'school-rue'));
+  assert.match(views.service(s),/New chapter only · Mara · Survey/);
+  assert.match(views.service(s),/Find new chapter work/);
+  b.away={kind:'timber',hero:'mara'};
+  assert.match(views.service(s),/Away · Mara/);
+  b.away={kind:'timber',hero:'crewRiver'};
+  s.company.teams.crewRiver=['rue','noll'];
+  assert.match(views.servicePolicy(s),/Rue is away/);
+});
+test('The standing order forecast excludes the assigned crew and leaves an unmatched pin for later',()=>{
+  const s=town(2,false),b=s.board;
+  s.company.teams.crewRiver=['rue','noll'];
+  b.routine={hero:'crewRiver',kind:'timber'};
+  assert.ok(pinService(s,'local-basket'));
+  const before=copy(s),forecast=pinPreview(s,now),p=forecast.compare('local-basket');
+  assert.match(firstHelper(p),/Rue/);
+  assert.match(otherHelpers(p),/Noll/);
+  assert.equal(p.rows.find(t=>t.source==='order').task,undefined);
+  assert.match(impactLines(p).join(' '),/Pin waits if Riverhands goes/);
+  assert.deepEqual(forecast.plan('order').active.map(receipt),homePreview(s,'timber','crewRiver','order').map(receipt));
+  assert.deepEqual(copy(s),before);
+  b.away={hero:'crewRiver',kind:'timber'};
+  const paused=pinPreview(s,now).compare('local-basket');
+  assert.match(paused.reason,/Away · Rue, Noll/);
+  assert.equal(paused.task,undefined);
+  assert.match(views.servicePolicy(s),/Other duties continue while this pin waits/);
+});
+test('Pinned weekly help can delay an independent contribution and leaves no cost after an unpin',()=>{
+  const s=town(2),w=s.board.week;
+  w.id='wire';w.done=['survey','ore'];
+  const before=copy(s);
+  const preview=pinPreview(s,now).compare('weekly-wire');
+  assert.equal(preview.rows[0].waits[0].key,'step-repair');
+  assert.match(impactLines(preview).join(' '),/Weekly step · Repair/);
+  assert.ok(pinService(s,'weekly-wire'));
+  const active=pinPreview(s,now).compare('weekly-wire');
+  assert.deepEqual(active.rows,preview.rows);
+  assert.ok(pinService(s,'weekly-wire'));
+  assert.deepEqual(copy(s),before);
 });

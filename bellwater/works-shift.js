@@ -1,5 +1,5 @@
-import {promises,requests,hear,drill,drillAct} from './works-orders.js?v=40';
-import {primary as go,button as alt,range,spot,scene,provisions,finish,cap} from './works-common.js';
+import {promises,requests,hear,drill,drillAct,plannedReserves,shiftScene as scene} from './works-orders.js?v=43';
+import {primary as go,button as alt,range,spot,provisions,finish,cap} from './works-common.js?v=43';
 
 export const crew=['Fen','Ivo','Jo'];
 export const posts=['Stores','Press','Service','Ward'];
@@ -94,10 +94,7 @@ export function schedule(s){
 }
 function start(s){
   s.turn=0;s.log=[];s.extra=0;s.independent=s.night>=2;
-  const [,,parts,cover,maps]=promises(s);
-  s.parts=s.resource.parts+parts+2+(s.operator==='ivo'?1:0);
-  s.cover=s.resource.cover+cover+Number(s.operator==='fen')+(s.policy==='steady'?2:0);
-  s.maps=s.resource.maps+maps;
+  Object.assign(s,plannedReserves(s,s.policy));
   s.wear=0;s.load=[s.policy==='express'?2:0,s.policy==='neighbors'?2:0];
   s.rota=schedule(s);s.phase=s.independent?'send':'rota';
   s.notice='';

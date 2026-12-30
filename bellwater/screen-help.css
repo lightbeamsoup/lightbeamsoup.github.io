@@ -1,0 +1,67 @@
+/* The same Help control sits beside Journal and in every sheet. */
+header .screenHelpLink,dialog form.menuBar:first-child .screenHelpLink,
+#desk .deskBar .screenHelpLink,.bw-content button.screenHelpLink {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:5px;
+  width:auto;min-width:42px;min-height:42px;padding:0 7px;margin:0;
+  border:0;border-radius:7px;background:none;color:#ffe1a1;font:600 14px/1.2 system-ui;
+}
+.screenHelpLink svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bw-content button.screenHelpLink {color:#26564d}
+.bw-helpHeading {display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1}
+#screenHelp {
+  width:min(598px,calc(100vw - 22px));max-height:90dvh;overflow:auto;padding:0;
+  border:1px solid #d6b677;border-radius:15px;background:linear-gradient(140deg,#fff9e7,#f4ebd0);
+  box-shadow:0 15px 62px #041f22a6;color:#21433c;
+}
+#screenHelp::backdrop {background:#051e22a6;backdrop-filter:blur(2px)}
+.helpHead {
+  position:sticky;top:0;display:flex;align-items:center;gap:13px;padding:12px 9px 12px 20px;
+  color:#fff2cb;background:linear-gradient(115deg,#103738,#21564a);border-bottom:2px solid #cead6b;
+}
+.helpHead>div {flex:1;min-width:0}
+#screenHelp small {font:700 11px/1.3 system-ui;text-transform:uppercase;letter-spacing:.12em;color:#ffda8c}
+#screenHelp h2 {font:normal clamp(22px,3.6vw,28px)/1.14 Georgia,serif;margin:2px 0;color:inherit;overflow-wrap:anywhere}
+#screenHelp button {color:inherit;width:44px;height:44px;flex:none;font:30px/1 system-ui;border-radius:7px}
+#screenHelp dl {margin:0;padding:6px clamp(14px,3vw,23px) 12px;font:15px/1.45 system-ui}
+#screenHelp dl>div {display:grid;grid-template-columns:28% 1fr;gap:16px;padding:13px 0;overflow-wrap:anywhere}
+#screenHelp dl>div+div {border-top:1px solid #ccb98799}
+#screenHelp dt {font-weight:710;color:#84491d}
+#screenHelp dd {margin:0}
+#screenHelp button:hover,header .screenHelpLink:hover {background:#fff3ca19}
+#screenHelp button:focus-visible,.screenHelpLink:focus-visible,button[data-supplies]:focus-visible {outline:2px solid #dcb45e;outline-offset:-3px}
+button[data-supplies]::after {
+  content:"?";display:inline-flex;justify-content:center;align-items:center;
+  font:700 12px/1 system-ui;letter-spacing:normal;width:17px;height:17px;
+  border:1px solid;border-radius:50%;margin-left:6px;vertical-align:middle;
+}
+#passage button[data-supplies] {display:inline;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;text-align:inherit;min-height:30px}
+#desk .trailStats,#folio .supportCounts {width:100%;display:block;line-height:1.5}
+#routeStrip .routeStats {text-align:left;color:inherit;justify-content:flex-start;min-height:34px}
+#stage.activity #task #passage:has([data-supplies]) {display:block}
+@media(max-height:560px) and (orientation:landscape){
+  #stage.activity #task #passage button[data-supplies] {min-height:26px}
+}
+@media(max-width:1020px){
+  header .screenHelpLink span,#desk .deskBar .screenHelpLink span {display:none}
+  header:has(#soundButton){gap:4px}
+  header:has(#soundButton) .where {gap:8px;margin-right:0}
+}
+@media(max-width:700px){
+  header:has(#soundButton) .crest h1 {display:none}
+  header:has(#soundButton) .crest img {width:25px;height:auto}
+  .bw-content button.screenHelpLink span,dialog .screenHelpLink span {display:none}
+}
+@media(max-width:550px){
+  #desk .deskTabs {display:grid;grid-template-columns:repeat(3,1fr)}
+  #desk .deskBar .screenHelpLink {min-width:36px;padding:0 3px}
+  header:has(#soundButton) {display:flex;flex-wrap:wrap;gap:0;height:auto}
+  header:has(#soundButton) .where {order:5;flex:0 0 100%;justify-content:space-evenly;margin:0}
+  header:has(#soundButton) .where #board span {display:inline}
+  header:has(#soundButton) .crest {display:flex}
+  header:has(#soundButton) .crest h1 {display:block;font-size:18px}
+  header:has(#soundButton) :is(#help,#soundButton,.bw-cloud,#screen,.screenHelpLink) {min-width:36px;width:36px;padding:0}
+  #screenHelp dl>div {display:block;padding:11px 0}
+  #screenHelp dt {margin-bottom:3px}
+  .helpHead {padding:8px 5px 8px 14px}
+  .helpHead img {display:none}
+}

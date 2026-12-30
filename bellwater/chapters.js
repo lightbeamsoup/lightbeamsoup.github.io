@@ -1,8 +1,8 @@
-import {replayCelebration} from './celebrations.js?v=40';
+import {replayCelebration} from './celebrations.js?v=43';
 import {tally,takeStock} from './playtime.js?v=32';
 import {councilAdvance} from './council.js?v=42';
 import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=42';
-import {deed,ridgeDelivery} from './board.js?v=42';
+import {deed,ridgeDelivery} from './board.js?v=43';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=38';
@@ -12,14 +12,14 @@ import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
 import {assignment,jobs} from './assignments.js?v=38';
 import {roster} from './guild.js?v=38';
-import {move} from './campaign.js?v=42';
+import {move} from './campaign.js?v=43';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=32';
 import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=30';
 import {dedications} from './bells.js?v=38';
 import {episodes as iron} from './iron.js?v=40';
-import {episodes as works} from './works.js?v=40';
+import {episodes as works} from './works.js?v=43';
 import {episodes as highrail} from './highrail.js?v=40';
 import {episode as exchange} from './exchange.js?v=30';
 

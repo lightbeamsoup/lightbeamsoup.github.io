@@ -1,8 +1,8 @@
-import {exactEffects} from './industry-choices.js?v=42';
-import {guideText} from './region-guide.js?v=42';
+import {exactEffects} from './industry-choices.js?v=43';
+import {guideText} from './region-guide.js?v=43';
 import {regionalKit} from './connection-gear.js?v=42';
 import {rescueKit} from './connection-posts.js?v=38';
-import {showMenu} from './menus.js?v=38';
+import {showMenu} from './menus.js?v=43';
 import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=42';
 import {rights} from './connection-summit.js?v=38';
 import {paintStation} from './design/station-art.js';
@@ -36,6 +36,7 @@ export function pack(s,id,depart,equip){
   if(!opts.length&&!regionalKit[id])return false;
   const review=()=>{
     const practice=!!s.age.results[id];
+    $('folio').dataset.departure=id;
     const storm=id==='cPosts'||id==='cBrassWarden';
     const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Practice · No cost or new rewards'):'Age III · Departure');
     if(storm){
@@ -145,7 +146,9 @@ export function routeStrip(s,current,view,rewind){
     const label=add(marks,'span',n===project?'present':n<project?'past':'');
     label.title=name;
   }
-  const stats=add(status,'div','routeStats');
+  const stats=add(status,'button','routeStats');
+  stats.type='button';stats.dataset.supplies='';stats.setAttribute('aria-haspopup','dialog');
+  stats.hidden=!view.status?.some(Boolean);
   for(const v of view.status||[])if(v)add(stats,'span','',v);
   const tools=add(status,'div','routeOptions');
   for(const [cmd,title] of [['undo','↶ Undo'],['retry','Restart outing']]){

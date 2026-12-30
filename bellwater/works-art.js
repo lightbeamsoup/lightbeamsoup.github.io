@@ -1,11 +1,11 @@
-import {orderBook,promises} from './works-orders.js?v=40';
-import {wave,cellars} from './works-flood.js';
+import {orderBook,plannedReserves} from './works-orders.js?v=43';
+import {wave,cellars} from './works-flood.js?v=43';
 // Canal-side factory, brass training desk and overnight dispatch board.
 // The miniature streets share a grid with the town planner and surveyor.
-import {range,row,loc,distance} from './works-common.js';
-import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=39';
-import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=40';
-import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=40';
+import {range,row,loc,distance} from './works-common.js?v=43';
+import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=43';
+import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=43';
+import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=43';
 
 const ink='#101d30',navy='#1a3040',slate='#324c59',iron='#67838c',silver='#b2cbc3';
 const brown='#57303a',red='#d26544',rose='#ff9870',brass='#c67b43',gold='#ffbc63',pale='#ffe399',white='#fff8d9';
@@ -482,10 +482,10 @@ function render(canvas){
       });
     }else if(s.phase==='forecast'){
       panel(23,7,338,166);
-      const order=nights[s.night].order;
+      const order=nights[s.night].order,knownBells=1+plannedReserves(s).maps;
       for(let i=0;i<order.length;i++){
         const v=order[i],y=20+i*20;
-        const known=i<s.resource.maps+promises(s)[4]+1;
+        const known=i<knownBells;
         txt(41,y,i+1,13,gold);
         txt(60,y,known?weather[v][0]:'Fog',13,known?white:iron,'left');
         txt(165,y,known?['+1 part','+2 wear','−1 part','−2 parts','+1 press wear','+1 ward favor'][Object.keys(weather).indexOf(v)]:'No report yet',13,silver,'left');
