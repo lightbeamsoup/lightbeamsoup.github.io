@@ -380,7 +380,6 @@ export function paintHall(canvas,h,t=0){
         if(h.dedication==='passage'){r(333,138,14,5,foam);r(341,138,1,5,teal)}
       }
     }
-    if(h.latest?.guest)person({x:300,y:170,id:h.latest.guest});
   }
   function table(){
     for(let y=129;y<177;y++){
@@ -404,6 +403,7 @@ export function paintHall(canvas,h,t=0){
     if(h.lead){disc(215,119,4,teal);r(215,117,1,5,lit);r(213,119,5,1,lit)}
     light(147,118,h.rule?.mode==='passage');
     for(const seat of h.seats.filter(p=>p.y>=150))person(seat);
+    if(h.latest?.guest)person({x:292,y:170,id:h.latest.guest});
   }
   c.save();
   c.scale(canvas.width/384,canvas.height/180);

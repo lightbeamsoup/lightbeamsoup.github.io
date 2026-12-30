@@ -71,12 +71,24 @@ function scene(data,paint=paintHall){
   const draw=[];
   function gradient(){return {addColorStop:(i,color)=>draw.push([i,color])}}
   const context={
-    save(){},restore(){},translate(){},scale(){},createLinearGradient:gradient,createRadialGradient:gradient,
+    save(){},restore(){},translate(x,y){draw.push(['translate',x,y])},scale(){},createLinearGradient:gradient,createRadialGradient:gradient,
     fillRect(x,y,w,h){draw.push([x,y,w,h,this.fillStyle])}
   };
   paint({getContext:()=>context,width:384,height:180},data);
   return JSON.stringify(draw);
 }
+
+test('Guildhall visitors stand in front of the rug in every age',()=>{
+  for(const [age,guest] of [[1,'Osa'],[2,'Iven'],[3,'Brin'],[3,'Sella']]){
+    const h=hallView(town(age),{phase:'night'});
+    // Leave the guest as the only figure and check the order of the canvas calls.
+    const draw=JSON.parse(scene({...h,seats:[],latest:{guest}}));
+    const rug=draw.findLastIndex(([,y,w,height])=>y>=130&&w>180&&height===1);
+    const figure=draw.findIndex(([op,x,y])=>op==='translate'&&x>0&&y>130);
+    assert.ok(rug>=0&&figure>rug,guest);
+  }
+});
+
 test('The same hall shows distinct decisions, conditions and keepsakes in every age',()=>{
   const later=town(3),h=hallView(later,{phase:'dusk'});
   const art=scene(h);
