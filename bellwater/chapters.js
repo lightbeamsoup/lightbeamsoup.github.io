@@ -1,6 +1,6 @@
 import {tally,takeStock} from './playtime.js?v=32';
 import {councilAdvance} from './council.js?v=34';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=35';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=36';
 import {deed,ridgeDelivery} from './board.js?v=35';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
@@ -19,7 +19,7 @@ import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './
 import {dedications} from './bells.js?v=32';
 import {episodes as iron} from './iron.js?v=32';
 import {episodes as works} from './works.js?v=27';
-import {episodes as highrail} from './highrail.js?v=32';
+import {episodes as highrail} from './highrail.js?v=36';
 import {episode as exchange} from './exchange.js?v=30';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,

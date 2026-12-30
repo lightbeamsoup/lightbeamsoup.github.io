@@ -1,5 +1,5 @@
-import {compareStation} from './connection-ui.js?v=35';
-import {nextTrip,tripInfo} from './connection.js?v=35';
+import {compareStation} from './connection-ui.js?v=36';
+import {nextTrip,tripInfo} from './connection.js?v=36';
 import {beneficiary,benefits,chapterReady,industryTitle,melodies,nextOrder,phaseOf,projectFor,projects} from './industry.js?v=30';
 import {supplies,outfit,relics} from './equipment.js';
 import {dedications} from './bells.js?v=32';

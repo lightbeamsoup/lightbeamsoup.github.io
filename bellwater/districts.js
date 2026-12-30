@@ -1,6 +1,7 @@
 // Navigation alone never awards a visit. These coordinates are camera-local,
 // while every story, sketch stop and pennant retains its original place ID.
 import {placeStatus} from './almanac.js?v=34';
+import {projects} from './projects.js?v=34';
 
 export const districts={
   town:{name:'Town map'},
@@ -51,6 +52,14 @@ export const districtOfProject=id=>({
   road:'quay',garden:'quay',watch:'quay',wire:'station',launch:'quay',kite:'station',
   beacon:'exchange',commons:'exchange',archive:'exchange'
 })[id]||'quay';
+// Keep the shelf in project order even for towns which built sites out of order.
+export function landmarks(s){
+  return projects.flatMap(({id,age,name,choices},slot)=>{
+    const c=choices.find(x=>x.id===s.board.built[id]);
+    return c?[{...c,age,site:name,project:id,slot,place:districtOfProject(id)}]:[];
+  });
+}
+
 export function districtLine(s,id,round,civic,banner){
   const r=s.age.results,b=s.borough;
   if(round?.place===id)return round.title+' · '+round.line;

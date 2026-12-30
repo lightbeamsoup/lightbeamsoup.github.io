@@ -2,11 +2,11 @@ import {person,jobsText} from './company.js?v=33';
 import {servicePlan,serviceTitle} from './service.js?v=35';
 import {stories} from './service-stories.js?v=34';
 import {discoveries,openDiscovery} from './service-discoveries.js?v=34';
-import {projects} from './projects.js?v=34';
-import {shelf} from './sketchbook.js';
+import {landmarks,districtName} from './districts.js?v=36';
+import {shelf as sketchesByAge} from './sketchbook.js';
 import {editions,completed,unlocked} from './festivals.js';
 import {familyView} from './family.js?v=25';
-import {paintFoundingHall} from './hall-art.js?v=35';
+import {paintFoundingHall,paintTrophy} from './hall-art.js?v=36';
 import {traditions,honors,hallTradition} from './traditions.js?v=35';
 import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=35';
 import {ageNames,currentAge} from './campaign-age.js?v=32';
@@ -64,6 +64,10 @@ export function heritagePages(ui){
   function wall(s){
     const all=honors(s),selected=hallTradition(s),busy=!!(s.board.run||s.board.away);
     const options=callOptions(s),call=openCall(s);
+    const shelf=landmarks(s);
+    const pieces=shelf.map(c=>'<button class="sheetAction trophyLink" data-do="district-'+c.place+'">'+
+      '<canvas width="15" height="13" data-trophy="'+c.slot+'" aria-hidden="true"></canvas><span><b>'+
+      esc(c.name+' · '+jobsText[c.bonus])+'</b>'+small(ageNames[c.age]+' · '+c.site+' · '+districtName(s,c.place)+' →')+'</span></button>').join('');
     const honorsList=all.map(t=>{
       const raised=selected?.id===t.id;
       const proof=t.marks.length?t.marks.map(esc).join(' · '):'No marks yet';
@@ -81,6 +85,9 @@ export function heritagePages(ui){
       small('Fly one at a time. It opens another way to answer a guild call. The ordinary route and rewards stay the same.')+
       (busy?small('Finish the current trail or read the crew report before changing banners.'):'')+
       btn('rounds',call?.title||'Around the valley',call?'Current routes · '+options.map(k=>jobsText[k]).join(' or '):'Review who is working and where.')+
+      (pieces?tag('On the shelves · '+shelf.length)+
+        small('Tap a miniature to visit its district. Each job gets one landmark bonus, even with several dedications.')+pieces+
+        btn('weekly','Weekly project','See the work behind each landmark.','plain'):'')+
       btn('retrospect','Age I catch-up','Which early decisions still show?','plain')+
       btn('hall','Visit the Guildhall','','plain'),honorsList);
   }
@@ -122,10 +129,10 @@ export function heritagePages(ui){
   function retrospect(s){
     const pages=riverPages(s),v=s.board.service,options=servicePlan(s).options;
     const earned=honors(s).filter(t=>t.earned),lead=openDiscovery(s);
-    const buildings=projects.filter(p=>p.age===1).flatMap(p=>p.choices.filter(c=>s.board.built[p.id]===c.id).map(c=>p.name+' · '+c.name));
+    const buildings=landmarks(s).filter(c=>c.age===1).map(c=>c.site+' · '+c.name);
     const family=familyView(s).scenes.filter(t=>['bank','crossing','bench'].includes(t.id));
     const occasions=editions.filter(t=>t.era===1&&unlocked(s,t));
-    const sketches=shelf(s)[0];
+    const sketches=sketchesByAge(s)[0];
     const catalog=[...stories,...discoveries].filter(t=>t.age===1);
     let count=0;
     const work=catalog.map(t=>{
@@ -169,6 +176,10 @@ export function heritagePages(ui){
       btn('chronicle','Read the chronicle','Revisit the original entries.','plain'));
   }
   function paint(s,body){
+    const shelf=landmarks(s);
+    for(const canvas of body.querySelectorAll('[data-trophy]')){
+      paintTrophy(canvas,shelf.find(c=>c.slot===Number(canvas.dataset.trophy)));
+    }
     const past=body.querySelector('[data-founding]');
     if(past)paintFoundingHall(past,s);
     for(const canvas of body.querySelectorAll('[data-banner]'))pennant(canvas);

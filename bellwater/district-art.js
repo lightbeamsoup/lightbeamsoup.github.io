@@ -1,7 +1,7 @@
 import {brushes,ink,shadow as plum,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {weatherSky,weatherAir} from './weather-art.js';
 import {waterfrontLife} from './ambient.js?v=25';
-import {districtOfProject} from './districts.js?v=35';
+import {districtOfProject} from './districts.js?v=36';
 
 const {floor,round,sin,cos,PI}=Math;
 const copper='#e58845',tile='#c74032',red='#ee5840',teal='#27837a',green='#8dcc76',purple='#824a66',blue='#72ccea',cream='#fcd68e',jade='#327963';

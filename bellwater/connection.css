@@ -44,6 +44,14 @@
 .regionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-block:10px}
 #pages .regionGrid .sheetRow{height:100%;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
 .regionGrid small{margin-top:auto;font-weight:650;color:#256155}
+#pages .routeChoice{min-width:0;overflow-wrap:anywhere}
+#pages .routeChoice small{margin-top:0;color:#684723;font-size:13px;font-weight:650}
+#pages .routeChoice.routeMain{background:#164b44;border-color:#164b44;color:#fff9ec}
+#pages button.routeChoice.routeMain:hover{background:#236159}
+#pages .routeChoice.routeMain small{color:#ffdc95}
+#pages .routeChoice.routeMain span{color:#ddf5eb}
+#pages button.routeChoice.routeSide{border-color:#ad7630;background:#ffedc7}
+#pages button.routeChoice.routeSide:hover{background:#ffe1a2}
 #pages .routeOpen{background:#e4ecd6;border:1px solid #50856e}
 #pages .routeLocked span{color:#685a4a}
 .dispatchNews{margin-block:10px;color:#2c514e}

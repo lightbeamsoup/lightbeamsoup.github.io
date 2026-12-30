@@ -1,3 +1,4 @@
+import {watchPlatform,lastWatch} from './connection-summit-art.js?v=36';
 import {paintStation} from './design/station-art.js';
 import {paintCount,paintDesk} from './connection-signal-art.js?v=32';
 import {decorateQuay} from './design/quay-art.js?v=35';
@@ -164,6 +165,10 @@ export function paintConnection(canvas,m,t,ctx,time,index){
   if(m.paint){m.paint(b.c,t,ctx,time);return}
   const art=m.id==='crossing'?'bridge':m.view(t,ctx).art;
   if(m.id==='storm')return ascent(b,t,time);
+  if(m.id==='relief'){
+    backing(canvas,'watch',watchPlatform);
+    return lastWatch(b,t,f,time);
+  }
   if(art==='quay'){
     backing(canvas,t,el=>{
       makeTown(el)(ctx.town,0,{minutes:950,phase:'afternoon',weather:'sun',season:'spring'});
@@ -173,14 +178,6 @@ export function paintConnection(canvas,m,t,ctx,time,index){
     const common=t.plan==='freight';
     backing(canvas,'station-'+index+common,el=>paintStation(el,common,index!==16&&index!==20));
     if(m.id==='vessel')pressure(b,t,time);
-    if(m.id==='relief'){
-      const {box,disc,glow}=b;
-      for(let k=0;k<12;k++){
-        const x=84+18*k;
-        disc(x,160,8,ink);disc(x,160,6,k<t.count?mint:wood);
-        if(k<t.count){box(x-2,158,5,4,ivory);glow(x,160,10,'#dfff9f69')}
-      }
-    }
   }else{
     const order=t.orders?.length||0;
     backing(canvas,'bridge-'+index+'-'+f.train+order,el=>viaduct(el,f,order,m.id==='refuge'));

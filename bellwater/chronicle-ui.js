@@ -1,7 +1,7 @@
 import {findEdition} from './festivals.js?v=34';
 import {paintFestival} from './festival-art.js?v=33';
-import {paintLineMemory} from './connection-art.js?v=35';
-import {history} from './connection.js?v=35';
+import {paintLineMemory} from './connection-art.js?v=36';
+import {history} from './connection.js?v=36';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
 import {memories,dispatchNotes} from './chronicle.js?v=34';
@@ -68,7 +68,7 @@ export function chroniclePages({cols,btn,small,heading,tag,para,light,esc}){
     if(!all.length)return cols(heading('Bellwater · The chronicle','The first blank page')+scene,
       para('Nia folds a sheet of brown paper and writes “Bellwater” across the front. There’s a smudge where her thumb brushed the ink.')+
       small('The first trail, the mill wheel or a new guild member will start your story. New pages are dated by your home calendar.')+
-      btn('company','Visit the guild')+btn('wisp','Follow Wisp','Take a first outing.')+home);
+      btn('hall','Visit the Guildhall')+btn('wisp','Follow Wisp','Take a first outing.')+home);
     const notes=entry?dispatchNotes(s,entry.id):[];
     const manifest=notes.length?'<details><summary>Departure & return</summary>'+notes.map(small).join('')+'</details>':'';
     const tabs=sections.map(k=>'<button aria-pressed="'+(filter===k)+'" data-do="ch-kind-'+k+'">'+k+'</button>').join('');

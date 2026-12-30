@@ -1,6 +1,6 @@
 import {showMenu} from './menus.js';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds} from './connection.js?v=35';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=36';
 import {councilOrders,setCouncilOrder} from './council.js?v=34';
 import {bands,totals} from './playtime.js?v=32';
 import {tools} from './board.js?v=35';
@@ -24,7 +24,51 @@ function row(el,label,detail,go,cls=''){
 }
 export function guideText(s){
   const {ready,done,total}=branchProgress(s);
-  return done+'/'+total+' complete · '+(ready.length?'Next up · '+tripInfo(ready[0]).title:done===total?'All four routes covered':'Continue the main line for more routes');
+  return done+'/'+total+' optional reports · '+(ready.length?(s.age.files?.[ready[0]]?'Resume · ':'Next up · ')+tripInfo(ready[0]).title:
+    done===total?'All four routes covered':'Continue the main line for more routes');
+}
+// The two recommendations answer different questions. A saved detour can
+// never hide a paused story, and a signed station leaves all four routes open.
+export function routeChoices(s,index=null){
+  const {ready,done,total}=branchProgress(s),r=s.age.results,main=nextTrip(s);
+  const group=branches[index],ids=group?.ids;
+  const count=list=>list.filter(id=>r[id]).length;
+  const first=ids?.find(id=>!r[id]),gate=first&&requires(s,first);
+  const optional=group?ready.find(id=>ids.includes(id)):ready[0];
+  function choice(id,label,finished,goal,detail){
+    const info=id&&tripInfo(id);
+    const action=id?(s.age.files?.[id]?'Resume · ':info.branch==null?'Continue · ':'Start · ')+info.title:
+      finished===goal?'✓ Complete':'Waiting for the main line';
+    return {id,title:label+' · '+finished+'/'+goal,action,detail};
+  }
+  const story=main&&tripInfo(main);
+  const opened=main?branches.filter(b=>{
+    const id=b.ids.find(k=>!r[k]);
+    return id&&requires(s,id)===main;
+  }):[];
+  const route=optional&&tripInfo(optional);
+  return {
+    main:choice(main,'Main line',count(connectionIds),connectionIds.length,
+      story?'Project '+(story.project+1)+'/'+regions.length+' · '+story.name:r.cStation?'High Station is signed. Your first choice stands.':'Finish Age II to open the main line.'),
+    side:choice(optional,group?.name||'Optional routes',ids?count(ids):done,ids?.length||total,
+      route?route.name+' · Outing '+route.n+'/'+route.total:
+        gate?'Finish “'+tripInfo(gate).title+'” to continue.':
+        done===total?'All four routes are signed.':'More outings open along the main line.'),
+    gate,opened:opened.map(b=>b.name)
+  };
+}
+function duration(ms){
+  if(!ms)return 'No time recorded';
+  if(ms<1000)return '<1 sec';
+  if(ms<60000)return Math.floor(ms/1000)+' sec';
+  const mins=Math.floor(ms/60000);
+  return mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins+' min';
+}
+export function routeTime(s){
+  if(!s.stats||s.stats.paused)return null;
+  const rows=bands.map((key,i)=>({name:i?branches[i-1].name:'Main line',ms:s.stats.firstTrips?.[key]||0}));
+  return {age:duration(totals(s,'ridge').ms),first:duration(rows.reduce((n,t)=>n+t.ms,0)),
+    rows:rows.map(t=>t.name+' · '+duration(t.ms))};
 }
 // One continuous panorama. A window lights on each first report.
 function panorama(canvas,s){
@@ -80,12 +124,18 @@ export function regional(s,start,save,index=null,confirm=null){
   const done=()=>showMenu(d,'routes-'+index,()=>()=>regional(s,start,save,index))();
   const follow=n=>regional(s,start,save,n);
   const enter=id=>{$('folio').close();start(id)};
-  const {ready,total,done:count}=branchProgress(s);
-  const trip=(id,suggested=false,parent=el)=>{
+  const {main,side,gate,opened}=routeChoices(s,index);
+  const choice=(parent,t,kind)=>{
+    const item=row(parent,t.action,t.detail,t.id?()=>enter(t.id):null,'routeChoice '+kind);
+    const label=add(item,'small','',t.title);
+    item.prepend(label);
+    if(t.id)item.dataset.route=t.id;
+  };
+  const trip=(id,parent=el)=>{
     const f=tripInfo(id),practice=id!==freeRun&&!!r[id],need=requires(s,id),file=s.age.files[id];
-    const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':suggested?'Suggested · ':need?'Locked · ':'Start · ';
+    const prefix=file?(practice?'Resume replay · ':'Resume · '):practice?'✓ Replay · ':need?'Locked · ':id===freeRun?'Free play · ':'Start · ';
     const why=need?'Finish '+tripInfo(need).title+' first. ':'';
-    const detail=practice?r[id].summary:f.goal;
+    const detail=practice?r[id].summary:f.goal+(id===freeRun?' Separate from the six ridge reports.':'');
     const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),practice?'achieved':need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
@@ -93,20 +143,21 @@ export function regional(s,start,save,index=null,confirm=null){
     const canvas=add(el,'canvas','regionPicture');panorama(canvas,s);
     canvas.setAttribute('aria-label','Lights along the four routes show finished outings.');
     canvas.setAttribute('role','img');
-    const time=s.stats?Math.floor(totals(s,'ridge').ms/60000):0;
-    add(el,'p','intro',connectionIds.filter(id=>r[id]).length+'/21 main line · '+count+'/'+total+' regional'+
-      (s.stats&&!s.stats.paused?' · '+Math.floor(time/60)+'h '+time%60+'m active in Age III':'')+'. Take these routes as they open or after High Station. No deadlines.');
-    if(s.stats?.firstTrips&&!s.stats.paused){
+    const choices=add(el,'div','regionGrid routeChoices');
+    choice(choices,main,'routeMain');
+    choice(choices,side,'routeSide');
+    add(el,'p','intro',(opened.length?'Next report unlocks · '+opened.join(' · ')+'. ':'')+
+      (main.id?'You can finish every optional route after High Station.':
+        side.id?'The station is running. Every unfinished outing is still available.':'Replay any signed outing or take a fresh ridge trail.'));
+    const time=routeTime(s);
+    if(time){
       const stats=add(el,'details','dispatchNews');
-      add(stats,'summary','','First outings · time by route');
-      for(const [i,key] of bands.entries()){
-        const ms=s.stats.firstTrips[key];
-        add(stats,'p','',(i?branches[i-1].name:'Main line')+' · '+(ms?ms>=60000?Math.floor(ms/60000)+' min':Math.floor(ms/1000)+' sec':'No time recorded'));
-      }
-      add(stats,'p','','Counts foreground activity up to 90 seconds apart while a first outing is open, including retries. Practice, free runs and earlier play are excluded. Control counting in Play statistics.');
+      add(stats,'summary','','Age III · '+time.age+' · First outings · '+time.first);
+      add(stats,'p','','Age III includes time in town, practice and free runs. First outings count only time with an unsigned outing open, including retries.');
+      add(stats,'b','','First outings · time by route');
+      for(const line of time.rows)add(stats,'p','',line);
+      add(stats,'p','','Only foreground activity up to 90 seconds apart counts. Earlier play cannot be reconstructed. Control counting in Play statistics.');
     }
-    const next=ready[0]||nextTrip(s);
-    if(next)trip(next,true);
     const cards=add(el,'div','regionGrid');
     for(const branch of branches){
       const first=branch.ids.find(id=>!r[id]),n=branch.ids.filter(id=>r[id]).length;
@@ -119,6 +170,10 @@ export function regional(s,start,save,index=null,confirm=null){
   }else{
     row(el,'‹ All regional routes',guideText(s),()=>follow(null));
     add(el,'p','intro',b.line+' Replays leave the signed report in place.');
+    if(gate&&main.id){
+      add(el,'p','intro',side.detail);
+      choice(el,main,'routeMain');
+    }
     if(index===3){
       trip(freeRun);
       add(el,'p','intro','Field tools apply at departure. Paused outings keep the original kit.');
@@ -154,7 +209,7 @@ export function regional(s,start,save,index=null,confirm=null){
       const done=add(el,'details','archiveGroup');
       done.open=signed.some(id=>s.age.files[id]);
       add(done,'summary','','First reports · '+signed.length+' replays');
-      for(const id of signed)trip(id,false,done);
+      for(const id of signed)trip(id,done);
     }
   }
   done();
