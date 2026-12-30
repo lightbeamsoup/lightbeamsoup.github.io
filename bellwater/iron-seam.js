@@ -27,9 +27,12 @@ export function reaches(s){
 export function visible(s,i){
   return s.dug.includes(i)||s.seen.includes(i)||oreGrid(s)[i]==='#'||oreGrid(s)[i]==='E';
 }
+const carriedBraces=s=>1+s.parts+Number(!s.saw)+Number(!!s.kit.anchor)+Number(s.charter==='freight')+Number(s.records[0]?.level===1);
 export function resources(s){
   const oil=12+2*s.guards+Number(s.keeper)+Number(!!s.kit.lining)+Number(s.charter==='orchard')+2*Number(has(s,'wick'));
-  const drills=1+s.parts+Number(!s.saw)+Number(!!s.kit.anchor)+Number(s.charter==='freight')+Number(s.records[0]?.level===1);
+  // One brace on the final descent makes a journal plus a lit return
+  // impossible on the leanest salt-first route. Only lend the missing brace.
+  const drills=Math.max(carriedBraces(s),s.level===2?2:1);
   const pings=1+s.scouts+Number(!s.keeper)+Number(s.charter==='school')+Number(!!s.kit.seal)+Number(s.records[0]?.level===0);
   return {oil,drills,pings};
 }
@@ -40,7 +43,9 @@ function openShaft(s,level){
   s.seen=near(s.dug[0]);
   Object.assign(s,resources(s));
   s.surveying=false;
-  s.note='Tap a mint edge to dig. Try a sounding first to see through rock without using oil.';
+  s.note=s.drills>carriedBraces(s)?
+    'Ivo lends a second brace for this gallery. Look for a blue jar to bring oil back.':
+    'Tap a mint edge to dig. Try a sounding first to see through rock without using oil.';
 }
 export const countStars=s=>s.dug.filter(i=>oreGrid(s)[i]==='*').length;
 export const clear=s=>countStars(s)===3&&s.dug.includes(oreGrid(s).indexOf('E'));
@@ -76,7 +81,7 @@ function digView(s){
   return screen(floor.name,s.surveying?'Where to sound?':'Cut into the hill',body,s.note||
     'Tap a lit square beside any open tunnel. A star is ore. A rolled scroll holds a piece of the last shift.',
     actions,targets.map(i=>spot('cut'+i,(s.surveying?'Inspect':'Cut')+' row '+(1+Math.floor(i/7))+', column '+(1+i%7),cell(i),true,49)),
-    'Cut any outlined square. Find crystals and the red door. Each cut costs 1 oil. Red gas pockets take 3 more unless a brace holds. A blue jar adds '+(s.kit.charm?5:3)+'. The horn reveals a wide circle without spending oil.\n\nIf oil runs out, free candles keep you moving. Climb with oil for a kiln bonus. Find three journals to hear the last shift’s story. Pip can suggest a cut at any time. Undo also restores supplies.');
+    'Cut any outlined square. Find crystals and the red door. Each cut costs 1 oil. Red gas pockets take 3 more unless a brace holds. A blue jar adds '+(s.kit.charm?5:3)+'. The horn reveals a wide circle without spending oil.\n\nIf oil runs out, free candles keep you moving. Climb with oil twice for a kiln patch. Ivo makes sure you start the last gallery with at least two braces. Find three journals to hear the last shift’s story. Pip suggests short paths to samples, the door and the journal. Watch for jars and gas along the way. Undo also restores supplies.');
 }
 function dig(s,id){
   if(id==='suggest'){s.mark=guideDig(s);s.note='A gold border marks Pip’s next cut.';return}
@@ -189,7 +194,7 @@ export function seamAct(s,id){
   if(find(s,id,foreland)||find(s,id,terrace))return;
   if(id==='check'){
     const {oil,pings,drills}=resources(s);
-    s.note='Each descent · '+oil+' oil · '+drills+' braces · '+pings+' soundings. '+(s.keeper?'Pipkin carries an oil jar.':'The beacon adds a sounding.');return
+    s.note='First descent · '+oil+' oil · '+drills+(drills===1?' brace':' braces')+' · '+pings+' soundings. '+(s.keeper?'Pipkin carries an oil jar.':'The beacon adds a sounding.');return
   }
   if(id==='meet'){s.phase='fork';return}
   if(id.startsWith('level')){openShaft(s,Number(id.at(-1)));return}

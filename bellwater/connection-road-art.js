@@ -1,7 +1,7 @@
 // Each fieldbook vignette changes with an actual order. Numbers here are a
 // second view of the text controls, so muted and reduced-motion play agree.
 import {brushes,ink,wood,timber,gold,ivory,mint,shadow,sea} from './craft-art.js';
-import {status} from './connection-crossing.js?v=30';
+import {status} from './connection-crossing.js?v=40';
 
 const rust='#ce5038',fog='#a5cad3',brass='#c89251',iron='#516178',moss='#5eab75',pine='#20514e';
 const {round,sin,cos}=Math;

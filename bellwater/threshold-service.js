@@ -1,6 +1,6 @@
 import {storyOrder} from './connection-choices.js?v=38';
 import {button as B,mark,paper,episode,shortest} from './threshold-common.js?v=31';
-import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=38';
+import {benchArt,trialArt,networkArt,homeArt} from './threshold-posts.js?v=40';
 
 // Three drums share a shaft. The gear ratios change with the recording.
 // All operations are cyclic, so every reachable state has a route home.
@@ -208,7 +208,7 @@ export const network=episode('Network','The listening posts','timber','Run cable
           'Open ridge relays? Time the final climb through gusts and shelter on every gust in the final rescue. You give up extra cooling and the free light on Wisp’s trails.'),
         B('change','Rewind the cable','Redraw all three districts to choose the other service.')]);
     const a=anchors(t),g=grid(t),tip=t.path.at(-1),neighbors=links(g,a,t.path),target=a.find(i=>!t.path.includes(i));
-    const route=cable(t,true)||cable(t);
+    const full=cable(t,true),route=full||cable(t);
     const complete=t.path.length===g.length;
     const undo=[B('back','Wind one length back','Lift the last post.',t.path.length===1),B('reset','Restart this district','Keep the earlier cable runs.',t.path.length===1)];
     if(target===undefined)return paper('The last hook in district '+(t.k+1),
@@ -217,10 +217,11 @@ export const network=episode('Network','The listening posts','timber','Run cable
       [{...B('seal','Close the district',t.path.length+' posts linked.',false,true),...(complete?{}:{confirm:'Leave these homes unlinked? You can rewind the cable now for a full district and a spare rescue lamp.'})},...undo]);
     return paper((t.k===0?'The mill yard':t.k===1?'The cut':'The far quay')+' · '+t.service+' line',
       neighbors.length?'Join numbered hooks in order with a single cable. Step to a neighbor, never back over laid wire. Optional challenge · pass every house.':'No room to continue. Wind back until you can reach the next hook.',
-      'Cover every house here to put a spare lamp aside.',
+      !route?'Wind back to reconnect the four hooks.':!full?'Only the hooks are in reach. Wind back to cover every house.':
+        'Each full district earns a lamp. Light all three for a celebration.',
       [...neighbors.map(i=>B('lay'+i,addressOf(i),i===target?'Next hook':'Add this house.')),...undo],
       ['District '+(t.k+1)+'/3','Next '+addressOf(target),t.path.length+'/'+g.length+' posts'],
-      route?'Lay the next length to '+addressOf(+route[0].slice(3))+'.':'Wind back. This path cannot link all four hooks.',
+      route?(full?'For every house, lay cable to ':'For the hooks alone, lay cable to ')+addressOf(+route[0].slice(3))+'.':'Wind back. This path cannot link all four hooks.',
       neighbors.map(i=>mark('lay'+i,addressOf(i),42+i%5*75,23+Math.floor(i/5)*44,70,40)));
   },
   (t,cmd,ctx)=>{

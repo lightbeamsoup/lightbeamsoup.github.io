@@ -1,5 +1,5 @@
 import {equipment,button as b,next,spot,index,range} from './highrail-core.js';
-export {trialPaint as paint} from './highrail-drive.js?v=36';
+export {trialPaint as paint} from './highrail-drive.js?v=40';
 
 export const titles=['Passenger run','Freight run','Joint service'];
 const jobs=[
@@ -27,8 +27,7 @@ export function weight(s){
 }
 function extras(s){
   const run=s.runs[s.run];
-  const light=weight(s).front===3;
-  const heavy=weight(s).front===5;
+  const {front}=weight(s),light=front===3,heavy=front===5;
   const late=s.load.includes(5),early=s.load.includes(4);
   const steam=Number(light)+Number(early&&run===1)+Number(late&&run===2);
   const stops=Number(heavy)+Number(early&&run===2);
@@ -36,15 +35,15 @@ function extras(s){
   const parts=Number(early&&run===0)+Number(late&&run===1);
   return {steam,stops,sight,parts};
 }
-const conditions=['3 people + 1 parcel','1 person + 3 parcels','2 people + 2 parcels incl. gears'];
-const offers=['Mail +1 spare · Hikers +1 sight','Bread +1 steam · Stone +1 spare','Herbalist +1 stop · Grain +1 steam'];
+const conditions=['3 seats + 1 parcel','1 seat + 3 parcels','2 seats + 2 parcels incl. gears'];
+const offers=[['spare','sight'],['steam','spare'],['stop','steam']];
 export function issue(s){
   const {front,rear,people}=weight(s),run=s.runs[s.run];
   if(s.load.length<4)return 'Choose '+(4-s.load.length)+' more.';
   if(people!==[3,1,2][run])return 'Check the mix.';
   if(run===2&&!s.load.includes(3))return 'Missing gears.';
   if(front!==rear)return 'Uneven axles.';
-  if(front>5||front<3)return 'Aim for 3–5 per axle.';
+  if(front>5||front<3)return 'Axles outside the safe range.';
   return '';
 }
 // Within each axle the two tickets are interchangeable. Keep a single
@@ -73,16 +72,48 @@ export function ticketPlan(s){
   const undo=s.load.length-kept;
   // Preserve the player's own order in the optional hint.
   const picked=s.load.slice(0,kept);
-  return {count:undo?0:plans.length,undo,example:picked.concat(plans[0].filter(t=>!picked.includes(t)))};
+  // A blocked selection shows the targets left after the suggested rewind.
+  // Axle weights alone are insufficient. Some ticket pairs never fit together.
+  const cargo=jobs[s.runs[s.run]];
+  const weights=[...new Set(plans.map(([a,b])=>cargo[a][1]+cargo[b][1]))].sort();
+  return {count:undo?0:plans.length,undo,weights,plans,example:picked.concat(plans[0].filter(t=>!picked.includes(t)))};
 }
-function benefits(s){
-  const base=provisions(s.k),pack=provisions(s.k,extras(s));
+function gain(s,pack){
+  const base=provisions(s.k);
   const names={steam:'steam',buffer:'stop',sight:'sight',spares:'spare'};
   const bonus=Object.keys(names).filter(k=>base[k]<pack[k]).map(k=>'+'+(pack[k]-base[k])+' '+names[k]);
-  const gain=bonus.length?bonus.join(', '):'No extra supplies';
+  return bonus.length?bonus.join(', '):'No extra supplies';
+}
+function benefits(s){
+  const pack=provisions(s.k,extras(s));
   const stops=pack.buffer+(pack.buffer===1?' stop':' stops');
   const spares=pack.spares+(pack.spares===1?' spare':' spares');
-  return gain+'. Start with '+pack.steam+' steam · '+stops+' · '+pack.sight+' sight · '+spares+'.';
+  return gain(s,pack)+'. Start with '+pack.steam+' steam · '+stops+' · '+pack.sight+' sight · '+spares+'.';
+}
+function dockPreview(s,list,{plans,weights,undo}){
+  const rows=new Set(),steam=provisions(s.k).steam;
+  let capped=false;
+  for(const load of plans){
+    const train={...s,load},extra=extras(train),pack=provisions(s.k,extra);
+    if(steam+extra.steam>pack.steam)capped=true;
+    const tickets=[4,5].filter(i=>load.includes(i)).map(i=>list[i][0]);
+    const bonus=gain(s,pack);
+    rows.add(weight(train).front+' per axle'+(tickets.length?' · '+tickets.join(' + '):'')+' → '+bonus);
+  }
+  const possible=[];
+  // A light freight train always carries bread. At seven starting steam
+  // these two bonuses share the last notch on the gauge.
+  if(weights.includes(3)&&!capped)possible.push('3 per axle +1 steam');
+  if(weights.includes(5))possible.push('5 per axle +1 stop');
+  for(const i of [4,5]){
+    if(plans.some(load=>load.includes(i)))possible.push(list[i][0]+' +1 '+offers[s.runs[s.run]][i-4]);
+  }
+  if(capped)possible.push('Steam caps at 8');
+  return {
+    targets:weights.length===3?weights[0]+', '+weights[1]+' or '+weights[2]:weights.join(' or '),
+    quote:possible.length?'Possible bonuses · '+possible.join(' · '):'No extra supplies',
+    hint:(undo?'After undoing '+undo+', the':'The')+' remaining bonus combinations (steam caps at 8)\n'+[...rows].sort().join('\n')
+  };
 }
 // Grade, lowest and highest acceptable speed at the far end of a section.
 const charts=[
@@ -178,25 +209,27 @@ export function view(s){
   const run=s.runs[s.run];
   const base={place:titles[run],kicker:'Carriage trial · '+(s.run+1)+' / 3'};
   if(s.phase==='station'){
-    const line=['Three passengers need seats. One piece of freight can make the journey with them.',
+    const line=['Three passenger tickets, one parcel. The twins travel together on a single ticket.',
       'Three freight orders, one seat. Leave a place for Ada. She knows how to handle the brake.',
       'There’s room for a mixed train. Carry a replacement gear set over the pass with two travelers.'][run];
-    return {...base,title:['The first passengers','Haul the steel','The last consignment'][run],body:line,
+    return {...base,title:['The first passengers','The freight orders','The last consignment'][run],body:line,
       quote:s.run===0?'The old crew put their familiar car on the line first. “Let’s see how it handles the mountain.”':
         s.run===1?'“We can do that with the other car, too,” Nia says. She hands over a clean page.':'“A train is fine,” says the station keeper. “How do I fix my gate when you’ve gone home?”',
       actions:[next('board','Open the loading dock','Balance two axles and take the grade.')]};
   }
   if(s.phase==='manifest'){
-    const {front,rear,people}=weight(s),reason=issue(s),list=manifest(s),{count,undo,example}=ticketPlan(s);
+    const {front,rear,people}=weight(s),reason=issue(s),list=manifest(s),plan=ticketPlan(s);
+    const {count,undo,example}=plan,dock=dockPreview(s,list,plan);
     const retry='Undo '+undo+' ticket'+(undo===1?'':'s');
     const seats=[3,1,2][run];
-    const problem=front<3||front>5?'Front axle out of range.':
-      people>seats?'Too many passengers.':s.load.length-people>4-seats?'Too many parcels.':
+    const problem=people>seats?'Too many seats.':s.load.length-people>4-seats?'Too many parcels.':
+      run===2&&!s.load.includes(3)&&s.load.length-people===2?'Leave room for gears.':
+      !plan.weights.includes(front)?'Front axle out of range.':
       s.load.length===4?reason:'No matching rear load.';
     const quote=undo?problem+' '+retry+' to recover, or tap a ticket to remove it.':
-      reason?count+' possible load'+(count===1?'':'s')+'. 3 per axle +1 steam · 5 per axle +1 stop · '+offers[run]+'.':
+      reason?count+' load'+(count===1?'':'s')+' · '+dock.quote+'.':
       'Balanced · '+benefits(s);
-    return {...base,title:'Balance two axles',body:conditions[run]+'. First two in front. Match 3–5 each. Front '+front+' · Rear '+rear+'.',
+    return {...base,title:'Balance two axles',body:conditions[run]+'. First two in front. Match '+dock.targets+' each. Front '+front+' · Rear '+rear+'.',
       quote,
       actions:[b('run','Take the controls','',!undo,!!reason),
         b('undo','Undo last ticket',s.load.length===4?'New ticket replaces the last.':'Tap a ticket to add or remove it.',!!undo,!s.load.length),
@@ -204,10 +237,9 @@ export function view(s){
       spots:list.map(([name,n,p],j)=>{
         const slot=s.load.indexOf(j);
         const where=slot<0?s.load.length===4?'Replace last ticket':'Add ticket':slot<2?'Remove from front':'Remove from rear';
-        return spot('pick-'+j,name+' · '+(p?'person':'parcel')+' · '+n+' · '+where,66+j%3*126,61+Math.floor(j/3)*75,118,65);
+        return spot('pick-'+j,name+' · '+(p?'seat':'parcel')+' · '+n+' · '+where,66+j%3*126,61+Math.floor(j/3)*75,118,65);
       }),
-      hint:'The first two tickets go over the front axle. The next two go over the rear axle. Match the total weight on both. A group travels on one passenger ticket. Tap again to remove a choice. If full, a new ticket replaces the last one.\n\nA light train (3 per axle) saves 1 steam. Heavy axles (5) get another brake stop. '+
-       ['Carry mail for a spare or bring the hikers for extra sight.','Bread fuels one extra steam. Stone earns a spare at the quarry.','The herbalist gives one stop. Grain gives an extra steam.'][run]+' Starting steam tops out at 8.'+
+      hint:'The first two tickets go over the front axle. The next two go over the rear axle. Match the total weight on both. A group travels on one passenger ticket. Tap again to remove a choice. If full, a new ticket replaces the last one. White marks show possible axle totals. Undo any red tickets first.\n\n'+dock.hint+
        '\n\n'+(undo?retry+'. ':'')+'One working order is '+example.map(i=>list[i][0]).join(', ')+'.'};
   }
   if(s.phase==='drive')return driveView(s,base);
@@ -216,7 +248,7 @@ export function view(s){
     actions:[next('again','Try this section again'),b('fix',s.spares?'Use a spare · '+s.spares:'Walk the train through',s.spares?'Cross and gain 1 steam.':'Cross with no steam recovery.'),b('restart','Restart this run','An extra safety stop.') ]};
   if(s.phase==='fork'){
     const who=['School lane','The timber spur','Station cottages'][run];
-    const errand=['A class wants to see Ina off.','The lumber crew can take the old brake shoes.','The night shift at the station needs supper.'][run];
+    const errand=[s.load.includes(0)?'A class wants to see Ina off.':'A class wants to wave to the twins.','The lumber crew can take the old brake shoes.','The night shift at the station needs supper.'][run];
     return {...base,title:who,body:errand+' Take the spur to help, or remain on the main line.',
       quote:'“There’s a steep grade between here and the sheds,” says Pip. “Give yourself room.”',
       actions:[b('spur','Serve the siding','Slow approach · One spare from the crew.'),b('fast','Stay on the main line','Fast approach · Recover 2 steam.')]};

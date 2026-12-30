@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {passPaint as paint} from './highrail-atlas.js?v=38';
+export {passPaint as paint} from './highrail-atlas.js?v=40';
 
 // Four-neighbor hikes. Gates require two of three independent survey fixes.
 // Dots are level ground, # is impassable. A refuge restores warmth once.
@@ -76,6 +76,12 @@ function landmark(s,i){
   if(k==='!')return !s.cleared.includes(i)&&s.parts?'Use part':'Gap';
   return {'.':'Path','+':'Refuge','~':'Ice','@':'Camp',G:'Railhead'}[k];
 }
+// A four-neighbor walk always returns to the same tile on the same beat.
+// Let a hiker skip one hot pulse in place, without advancing a real clock.
+export const canWait=s=>[0,1,2,3].some(j=>{
+  const i=neighbor(s,j);
+  return i!==null&&cell(s,i)==='v'&&cost(s,i)>0;
+});
 function mapView(s,common){
   const actions=[],spots=[];
   for(let j=0;j<4;j++){
@@ -85,14 +91,16 @@ function mapView(s,common){
     const label=exits[j][0]+' · '+name+(n?' −'+n:'');
     actions.push(b(id,label));spots.push(spot(id,label,...xy(i),52,42));
   }
+  const hot=canWait(s);
+  if(hot)spots.push(spot('wait','Pause on this square · Let the steam clear',...xy(s.at),52,42));
   const hints='Move one square at a time. Reach the brass railhead after taking two bearings at different flags. The red pennant marks your location. A third bearing on any slope supplies a spare for the convoy. Every step clears fog. Check paw prints for a side path.\n\n'+
-    'Ice costs 1 warmth, a gap takes a part or 3 warmth, and red vents cost 2. Vents switch on every step. Ice and gaps become safe after you cross. A green hut restores warmth once. At zero you return to camp with your work intact.\n\n'+
+    'Ice costs 1 warmth, a gap takes a part or 3 warmth, and red vents cost 2. Vents switch on every step. Next to a hot vent, tap your own flag to let the steam pass. This costs no warmth. Ice and gaps become safe after you cross. A green hut restores warmth once. At zero you return to camp with your work intact.\n\n'+
     'Warmth '+s.hp+'/'+s.max+'. Spare parts '+s.parts+'. Sight '+s.sight+'. Free ice crossings '+s.ice+'.'+(s.echo?' The Last Lantern marks tracks through fog.':'')+
     '\n\nNia’s sketch\n'+areas[s.area].map.join('\n')+'\nA, B, C mark bearings. * marks the side path. G is the railhead. # is rock. @ is camp.';
   return {...common,title:'Nia’s atlas · '+(s.area+1)+' / 3',
-    body:'Warmth '+s.hp+'/'+s.max+' · Parts '+s.parts+' · '+(s.fixes.length===3?'Flags 3 · +1 spare':'Flags '+s.fixes.length+'/2')+
+    body:'Warmth '+s.hp+'/'+s.max+' · Parts '+s.parts+' · '+(s.fixes.length===3?'Flags 3 · +1 spare':'Flags '+s.fixes.length+'/3')+
       '\n'+(s.fixes.length<2?'Visit two flags, then the railhead.':s.found.includes(s.area)?'✓ Tracks traced. Railhead ready.':'Optional tracks or railhead.'),
-    quote:s.line,actions,spots,hint:hints};
+    quote:hot?'Steam ahead · Tap your red flag to wait one beat and cross for free.':s.line,actions,spots,hint:hints};
 }
 export const symbol=['HAL','LOW','❄'];
 function side(s,common,k){
@@ -200,6 +208,7 @@ export function act(s,id){
     if(id==='cord')s.spikes+=2;
     hike(s);return;
   }
+  if(id==='wait'){s.steps++;s.line='The steam clears. Cross the quiet vent now for free.';return}
   if(id.startsWith('walk-')){walk(s,index(id));return}
   if(id==='back'||id==='warm'){
     s.phase='map';s.line=id==='warm'?'A new start. The ice and gaps you cleared stay safe.':areas[s.area].goal;return;

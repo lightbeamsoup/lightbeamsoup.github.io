@@ -51,7 +51,7 @@ export function seal(canvas,art){
   else if(art==='district'||art==='town')house(b,21,29);
   else if(art==='keeper'){
     c.save();c.scale(.54,.54);keeper(c,39,63,'calm');c.restore();
-  }else if(art==='lamp'||art==='industry-yardParty'||art.startsWith('atlas-'))light(b,21,21);
+  }else if(art==='lamp'||art.endsWith('Party')||art.startsWith('atlas-'))light(b,21,21);
   else bell(b,21,20);
   stars(b,21,21);
 }

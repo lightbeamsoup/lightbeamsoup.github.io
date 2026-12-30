@@ -1,11 +1,11 @@
-import {orderBook,promises} from './works-orders.js';
+import {orderBook,promises} from './works-orders.js?v=40';
 import {wave,cellars} from './works-flood.js';
 // Canal-side factory, brass training desk and overnight dispatch board.
 // The miniature streets share a grid with the town planner and surveyor.
 import {range,row,loc,distance} from './works-common.js';
 import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=39';
-import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=27';
-import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js';
+import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=40';
+import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=40';
 
 const ink='#101d30',navy='#1a3040',slate='#324c59',iron='#67838c',silver='#b2cbc3';
 const brown='#57303a',red='#d26544',rose='#ff9870',brass='#c67b43',gold='#ffbc63',pale='#ffe399',white='#fff8d9';
@@ -433,8 +433,8 @@ function render(canvas){
     street(s,s.phase==='duty');
     if(s.phase==='school'||s.phase==='duty'){
       panel(62,8,260,50);
-      txt(192,23,s.phase==='duty'?'Certified · Operator':'Pattern cards · '+s.marks,14,pale);
-      for(let i=0;i<4;i++)txt(153+i*26,42,'★',15,i<s.marks?gold:iron);
+      txt(192,23,s.phase==='duty'?'Certified · Operator':'Pattern cards · '+s.marks+'/8',14,pale);
+      for(let i=0;i<8;i++)txt(105+i*23+(i>=4?12:0),42,'★',15,i<s.marks?gold:iron);
     }
   }
   function card(x,y,i,j,swap){

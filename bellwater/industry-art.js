@@ -1,9 +1,10 @@
 // Small, still paintings of the first reports. Paint from the original
 // commission record so a practice run can never change an old illustration.
 import {brushes,ink,timber,shadow,wood,ivory,gold,sea,mint} from './craft-art.js';
-import {bell,engine,house as cottage,light} from './chronicle-art.js?v=39';
+import {bell,engine,house as cottage,light} from './chronicle-art.js?v=40';
 import {cabin,pine,person,track,coach,snow,teal,scarlet} from './highrail-scenes.js';
 import {skiff} from './sprites.js';
+import {wispBadge} from './wisp-art.js?v=32';
 
 const {sin,cos,round,abs}=Math;
 const berry='#ba4152',sunset='#fa8256',spruce='#1b5654',ice='#9ee8ee',stone='#495571',brass='#d78332';
@@ -545,7 +546,136 @@ function exchange(b,r){
   if(joint)glint(b,115,20);
   for(let i=0;i<Math.min(4,r?.local?.length||0);i++)disc(85+i*7,86,2,mint);
 }
-const pictures={firstBell,seam,kiln,gear,ironBell,yard,yardParty,apprentice,shift,crewBell,pass,convoy,trial,lineBell,exchange};
+// Jo holds the apron out by the ties. Each card has its own stitch pattern.
+function apronParty(b){
+  const {box,wash,line,disc,glow,board,cog}=b;
+  wash(0,0,192,90,'#1a233c','#aa5340');
+  for(const x of [6,65,130,187])post(b,x,-2,74);
+  for(const x of [23,50]){chain(b,x,0,3);cog(x,15,10,.4)}
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)box(137+16*i,3+j*18,13,16,j?gold:ivory);
+  for(let y=0;y<88;y++)box(141-y,y,40+y*.5,1,'#ffcf743b');
+  glow(159,13,44,'#ffdf849d');sparks(b,65,1,110,67);
+  worker(b,39,82,2.55,sea,'#334869');
+  box(22,27,35,4,ink);box(23,28,33,2,ice);
+  board(-2,69,196,22);
+  for(const [x,k] of [[11,berry],[26,gold],[164,mint],[179,sea]]){
+    box(x-4,62,9,15,k);box(x-3,62,2,15,'#ffffff59');
+    for(const y of [60,77])board(x-6,y,13,3);
+  }
+  worker(b,104,88,3.3,'#dd703a','#753637');
+  disc(81,15,9,ink);disc(81,15,7,'#803b37');box(83,15,39,4,sunset);
+  box(87,44,35,6,mint);
+  for(const d of [-1,1]){
+    line(104+14*d,48,104+34*d,54,ink,9);line(105+14*d,49,105+34*d,55,sunset,6);
+    line(104+9*d,46,104+13*d,56,teal,4);
+    disc(107+35*d,58,6,ink);disc(107+35*d,58,5,'#ffc184');
+  }
+  box(92,49,26,7,teal);box(77,54,56,32,ink);box(79,55,53,29,'#264f78');
+  const motifs=[[4,14,31,14,4],[2,6,14,31,14],[14,17,21,17,14],[10,31,31,14,4],
+    [4,21,14,4,14],[4,10,17,10,4],[1,3,6,28,16],[4,14,14,31,4]];
+  motifs.forEach((rows,i)=>{
+    const x=80+13*(i%4),y=i<4?57:70;
+    box(x,y,12,12,[sea,berry,stone,brass][(i+(i>>2))%4]);
+    for(let j=0;j<4;j++)box(x+1+3*j,y,1,1,ivory);
+    rows.forEach((bits,j)=>{for(let a=0;a<5;a++)if(bits&1<<a)box(x+1+2*a,y+2+2*j,2,2,i%2?ivory:gold)});
+  });
+  glint(b,130,55);glint(b,78,79);
+}
+function marketParty(b){
+  const {box,line,disc,wash,glow,board}=b;
+  sky(b,true,163,13,'#30234f','#f87969');distant(b,55,'#6d3856');
+  wash(0,56,192,34,'#99465a','#252042');
+  for(let j=0;j<6;j++){
+    const x=14+j*28;
+    box(x-2,12,29,45,ink);box(x,15,25,36,shadow);
+    for(let i=0;i<9;i++)box(x+9-i,5+i,7+i*2,1,i%3?berry:wood);
+    for(const u of [x+2,x+14]){
+      wash(u,17,9,14,ivory,sunset);box(u,27,9,1,brass);glow(u+4,24,14,'#ffb43875');
+    }
+    board(x,32,25,3);
+  }
+  for(let j=0;j<3;j++)board(44,71+6*j,106,6);
+  for(const [x,d,k] of [[0,1,berry],[139,-1,teal]]){
+    for(const u of [x+3,x+50])post(b,u,42,38);
+    for(let i=0;i<9;i++){
+      const col=i%2?ivory:k,u=x+6*i;
+      box(u,38,6,10,col);disc(u+3,48,3,col);
+      disc(u+2,67-i%3,4,i%3?sunset:gold);
+    }
+    board(x,70,54,7);
+    place(b,x+26,57,.54,()=>light(b,0,0));
+    const u=96-23*d;
+    worker(b,u,79,1.72,d===1?berry:sea,d===1?timber:wood);
+    // Violin waist, fingerboard, tuning peg, and a pale diagonal bow.
+    line(u,57,u+20*d,50,ink,4);line(u,57,u+20*d,50,gold);
+    for(const a of [-4,3]){
+      disc(u+a*d,58-a*.4,6,ink,5);disc(u+a*d,57-a*.4,5,wood,4);
+      disc(u+a*d,56-a*.4,3,sunset,2);
+    }
+    disc(u+19*d,51,2,brass);disc(u+13*d,55,3,'#ffbc80');
+    line(u-12*d,67,u+7*d,43,ink,3);line(u-12*d+1,68,u+7*d+1,44,ivory);
+    disc(u-10*d,65,3,'#ffc184');glint(b,u+10*d,41);
+  }
+  sparks(b,12,33,168,49);glow(97,70,32,'#ffa13361');
+  for(const x of [5,19,36,49,143,156,173,187])worker(b,x,101+x%4,1,stone,ink);
+}
+function relayParty(b){
+  const {box,disc,line,glow}=b;
+  sky(b,true,115,12,'#181c4c','#be82b4');
+  for(let j=0;j<5;j++)for(let x=0;x<192;x++){
+    const y=27+j*14+round(6*sin(x*.054+j*2)+3*cos(x*.13));
+    box(x,y,1,90-y,['#635891','#435485','#2b4975','#203e60','#192d4c'][j]);
+    box(x,y,1,1,'#bceaf54a');
+  }
+  for(let i=0;i<42;i++)pine(b,i*37%192,36+i*17%54,6+i%8,teal);
+  // Trace the relay from the far ridge down to the lantern at our lookout.
+  const route=[[13,25],[152,42],[38,70],[163,84]];
+  for(let i=1;i<route.length;i++){
+    const [x,y]=route[i-1],[u,v]=route[i];
+    for(let j=0;j<120;j++){
+      const t=j/120,a=x+(u-x)*t,h=y+(v-y)*t+3*sin(t*10);
+      box(a,h,2,2,brass);box(a,h,1,1,ivory);
+      if(j%12===0){glow(a,h,8,'#ffb151c9');disc(a,h,1,ivory)}
+    }
+  }
+  for(const [j,[x,y]] of route.slice(0,3).entries()){
+    const scale=.36+j*.22;
+    for(let i=0;i<4;i++){
+      const a=x+(j===1?i-1:i)*24*scale,h=y+(i%2?5:-2);
+      place(b,a,h,scale,()=>house(b,0,0));
+      glow(a,h-5*scale,16*scale,'#ffb754ed');disc(a,h-5*scale,1+j,ivory);
+      if(i===1)glint(b,a,h-25*scale,gold);
+    }
+  }
+  for(const x of [4,15,115,132,187])pine(b,x,96,24+x%15,spruce);
+  post(b,162,63,29);light(b,162,63);glow(162,63,29,'#ffad487b');glint(b,166,58);
+}
+// The last bag is tied. Wisp keeps the night watch above the snow line.
+function parcelParty(b){
+  const {c,box,disc,line,glow,wash}=b;
+  sky(b,true,39,13,'#111740','#7979c9');
+  peaks(b,18,'#233361','#636fa7');
+  wash(0,61,192,29,'#c8f2ff','#6486bb');
+  for(let i=0;i<51;i++)box(i*43%192,61+i*13%29,2+i%8,1,i%2?'#414a9361':'#efffff94');
+  for(const x of [6,18,69,147,177,190])pine(b,x,67+x%9,23+x%17,teal);
+  place(b,152,59,.58,()=>cabin(b,0,0));
+  place(b,41,64,.88,()=>cabin(b,0,0,true));
+  disc(104,84,59,'#29396180',5);
+  for(const [x,y,w,h,k] of [[55,70,31,14,sea],[87,68,42,18,wood],[130,72,25,12,berry],[77,58,53,14,brass]]){
+    const m=x+round(w*.55);
+    box(x-1,y-1,w+2,h+2,ink);box(x,y,w,h,k);box(x,y,w,2,'#fff8bf88');
+    box(x,y+4,w,3,timber);box(x,y+4,w,1,ivory);box(m,y,3,h,ink);box(m,y,2,h,ivory);
+    for(const d of [-1,1]){
+      line(m,y+4,m+5*d,y+1,gold);line(m,y+5,m+6*d,y+2,ivory);
+    }
+    box(x+4,y+h-6,8,5,ivory);box(x+5,y+h-5,3,3,scarlet);
+  }
+  glow(105,50,53,'#ffb1358a');
+  // Reuse the actual traveler with a local canvas wrapper to preserve the scene size.
+  place(b,75,0,1.25,()=>wispBadge({getContext:()=>c}));
+  for(const [x,y] of [[16,13],[73,11],[135,24],[152,7],[176,16],[46,74]])glint(b,x,y);
+}
+const pictures={parcelParty,apronParty,marketParty,relayParty,firstBell,seam,kiln,gear,ironBell,yard,yardParty,apprentice,shift,crewBell,pass,convoy,trial,lineBell,exchange};
 export function paintIndustry(canvas,id,s){
   if(!Object.hasOwn(pictures,id))return;
   const c=canvas.getContext('2d');

@@ -1,9 +1,9 @@
 import {storyOrder} from './connection-choices.js?v=38';
 // The postbag and viaduct. All time below is measured in orders.
 // A timetable never runs the mill or signs another town's agreement.
-import {offers,status,possible,describe,explain,through,lessons} from './connection-crossing.js?v=30';
+import {offers,status,possible,guestPossible,describe,explain,through,lessons} from './connection-crossing.js?v=40';
 import {transfer} from './connection-transfer.js?v=30';
-import {roadArt} from './connection-road-art.js?v=30';
+import {roadArt} from './connection-road-art.js?v=40';
 import {outfit} from './equipment.js';
 
 const A=(id,label,detail='',disabled=false,primary=false)=>({id,label,detail,disabled,primary});
@@ -102,21 +102,26 @@ const crossing={
     const side=mode==='guide'?'pump by pass':'class by ferry';
     const pair=forced||t.pair;
     const choices=moves.filter(id=>pair===id.includes('+'));
+    const spare=!s.extra&&guestPossible(mode,t.orders);
     const actions=choices.map(id=>{
-      const why=explain(mode,after(id)),k=id.split('+')[0];
-      return A(id,describe(id),why||loads[k],!!why);
+      const next=after(id),why=explain(mode,next),k=id.split('+')[0];
+      const overlap=k==='signal'&&mode==='guide'||k==='fitters'&&mode==='relief';
+      const detail=overlap?'Optional · The escort covers this route too.':loads[k];
+      const closes=spare&&!why&&!guestPossible(mode,next);
+      return A(id,describe(id),why||(closes?'No room left for an optional crew after this order.':detail),!!why);
     });
     if(pairs&&!forced)actions.unshift(A('pair',pair?'Use rail alone':'Pair with '+side,pair?'Release this draft transfer.':name+' · pick the rail load next.',false,true));
     const proof=Object.values(lessons(mode,t.orders));
-    if(s.complete)actions.unshift(sign('sign','Sign the crossing',n===3?'One optional crew still fits.':'All four promises met.',
-      'Keep these bookings. '+proof.join(' ')+(n===3?' Leaving now passes up the signal crew or fitters.':'')+
+    const skipped=!s.extra&&mode!=='own';
+    if(s.complete)actions.unshift(sign('sign','Sign the crossing',spare?'One optional crew still fits.':skipped?'No guest aboard · Undo to revise.':'All four promises met.',
+      'Keep these bookings. '+proof.join(' ')+(skipped?(spare?' Leaving now passes up the signal crew or fitters.':' No optional crew rode this train. Undo earlier bookings to make room.'):'')+
       ' The through train is decided later. You can always lead a detour yourself for free.'));
     return {art:'bridge',title:s.complete?'The last whistle':'Bell '+(n+1)+' of four',
       body:s.complete?'All twelve pupils, both letters, the pump and both iron loads arrived. '+proof.join(' '):
         'One train out and back per bell. '+(forced?'Pair this order with the '+side+' to keep every promise.':s.assisted?name+' has already helped.':name+' · '+method),
       quote:n?t.orders.map((k,i)=>(i+1)+' · '+describe(k)).join('  /  '):'Book the class by bell 2, pump by 3 and two iron loads by 4. No supplies spent.',
       status:[s.pupils?'✓ Class':'Class by 2',s.pump?'✓ Pump':'Pump by 3','Iron '+s.iron+'/2 by 4'],
-      hint:s.complete?'Sign the safe timetable or, with a spare bell, carry the crew whose storm method you want.':
+      hint:s.complete?(spare?'Bring either crew before signing. Only one fits.':skipped?'Undo to make room. Use '+name+' to carry two loads in one bell.':'Sign to keep this timetable.'):
         'A safe next order is '+describe(choices.find(safe)||moves.find(safe))+'. '+(pair?'Both journeys share this bell.':
           'Two light loads work without help. A repair before either load costs a bell but lets a heavy wagon take both.'),actions};
   },

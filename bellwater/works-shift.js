@@ -1,4 +1,4 @@
-import {promises,requests,hear,drill,drillAct} from './works-orders.js';
+import {promises,requests,hear,drill,drillAct} from './works-orders.js?v=40';
 import {primary as go,button as alt,range,spot,scene,provisions,finish,cap} from './works-common.js';
 
 export const crew=['Fen','Ivo','Jo'];
@@ -26,7 +26,7 @@ export const priorities={
   express:['First carriage','Start with 2 rail kits'],
   neighbors:['Hearth first','Start with 2 ward favors']
 };
-const handbook='Tap a worker to trade their post for the open job. Assignments lock only when the bell rings. Watch the forecast and the projected totals.\n\nStores adds 3 parts. Service clears 3 wear. The press spends 2 parts to produce 2 rail kits and adds 2 wear. If wear reaches 6, the press won’t start. The ward earns a favor. Each post runs once, in that order.\n\nFen makes an extra kit at the press, Ivo clears an extra wear at service and Jo earns an extra ward favor. Unattended work uses these same rules. Crew orders try to meet both quotas and keep wear below 6. If the shift falls short, retry or ask for a relief crew.';
+const handbook='Each petition served without relief earns one mark. Keep all twelve promises, including the market, for a celebration. Tap a worker to trade their post for the open job. Assignments lock only when the bell rings. Watch the forecast and the projected totals.\n\nStores adds 3 parts. Service clears 3 wear. The press spends 2 parts to produce 2 rail kits and adds 2 wear. If wear reaches 6, the press won’t start. The ward earns a favor. Each post runs once, in that order.\n\nFen makes an extra kit at the press, Ivo clears an extra wear at service and Jo earns an extra ward favor. Unattended work uses these same rules. Crew orders try to meet both quotas and keep wear below 6. If the shift falls short, retry or ask for a relief crew.';
 const nextBell=s=>nights[s.night].order[s.turn];
 const nearEnd=s=>s.turn>=nights[s.night].order.length;
 export function initial(ctx){
@@ -122,13 +122,15 @@ function nightReport(s){
   const win=passed(s),optional=s.night===3;
   const n=s.log.filter(r=>r.idle).length;
   const title=win?'The whistle sounds':'A missed order';
-  const actions=win?[go('accept',optional?'Close the market':'Sign the ledger')]:[go('relief','Call a relief crew')];
+  const marks=win&&!s.extra?s.pledges.length:0;
+  const actions=win?[go('accept',optional?'Close the market':'Sign the ledger','Keep '+marks+'/3 marks.'+(marks<3?' Retry to revise.':''))]:[go('relief','Call a relief crew')];
   actions.push(alt('review','Read the shift log'),alt('again','Try another plan'));
   if(optional&&!win)actions.push(alt('skip','Close without a prize'));
   return scene(s,title,counts(s)+'. '+(win?'Both orders met.':'Meet both orders and finish below 6 wear.'),
     win?(s.extra?'The neighbors helped close the gap. The first report stays in the ledger.':
       n?n+' idle press bells. The crew covered the lost time.':'Every scheduled press run went ahead.'):
-      'Retry from the beginning or bring in a relief crew to clear the backlog.',actions,[],handbook,nights[s.night].name);
+      'Retry this night or call for relief. A relief crew clears the backlog but earns no service marks.',
+    actions,[],handbook,nights[s.night].name+' · Marks '+marks+'/3');
 }
 function review(s){
   const rec=s.log[s.review];
@@ -155,7 +157,7 @@ export function view(s){
       s.equipment.slice(0,103)||'Cover absorbs the next frost, ash or bog. Maps reveal upcoming bells.',
       [go('lead','Appoint a lead')],[],handbook);
     case 'lead':return box('Keeper of the keys',
-      'The same lead runs all three shifts and travels with the carriage crew. Jo can cover either bench.',
+      'Your lead runs three shifts and the optional market night, then travels with the carriage crew. Jo can cover either bench.',
       'Fen takes out the old apprentice card. Ivo folds a map of the road through Ironfall.',
       [go('fen','Fen · Operator','1 cover · Remove 1 wear every third bell'),alt('ivo','Ivo · Quartermaster','1 part · Stores brings 4 parts instead of 3')],[],handbook);
     case 'brief':return box(l.name,l.text,
@@ -194,9 +196,9 @@ export function view(s){
        'Tess sets her tools down. Jo has already made the repair, using Fen’s marks on the tin strip.',
        'Nia returns to the works after dark. The lamps are on. The evening orders have gone out without her.',
        'The market empties into the last carriage. Someone has left a lantern on the new workbench.'][s.night],
-      summary(s)+' · Service marks '+service(s),
+      summary(s)+' · Service marks '+service(s)+'/12',
       s.night<2?[go('another','Take the next shift')]:
-      [go('office','Transfer the workshop'),...s.night===2?[alt('another','Lantern market · Optional')]:[]]);
+      [go('office','Transfer the workshop',s.night===2?'Skip the market and its three marks.':''),...s.night===2?[alt('another','Lantern market · Optional')]:[]]);
     case 'office':return box('An ordinary evening',
       name+' has the keys. From now on the crew can maintain the regular line. New faults still come to you.',
       s.operator==='fen'?'Lysa draws a line through “Apprentice” and writes “Operator” in Fen’s own hand.':
@@ -242,7 +244,7 @@ export function act(s,id){
       s.phase='report';break;
     case 'next':if(id==='another'){s.night++;s.pledges=[];s.phase='brief'}else s.phase='office';break;
     case 'office':
-      finish(s,{operator:s.operator,shifts:s.medals,maintenance:true,service:service(s)},policy(s)+' runs the works · '+summary(s)+' · Service marks '+service(s));
+      finish(s,{operator:s.operator,shifts:s.medals,maintenance:true,service:service(s)},policy(s)+' runs the works · '+summary(s)+' · Service marks '+service(s)+'/12');
       break;
     default:s.phase=id;
   }

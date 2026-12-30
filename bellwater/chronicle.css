@@ -1,6 +1,6 @@
 #desk [data-chronicle]{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:10px;margin:12px 0;border:2px solid #774438}
 .chTabs,.chPaginator{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#desk .chTabs{margin:5px 0 12px;background:#e7dec6;border-radius:12px;padding:3px}
+#desk .chTabs{flex-wrap:wrap;margin:5px 0 12px;background:#e7dec6;border-radius:12px;padding:3px}
 #desk .chTabs button{border:0;flex:auto;padding:6px 2px;font-size:clamp(12px,1.6vw,15px);font-weight:700;min-height:40px;color:#154940;border-radius:9px}
 #desk .chTabs button[aria-pressed=true]{background:#fcf4d9;box-shadow:0 1px 3px #7d633477}
 #desk .chPaginator button{margin:1px 0;text-align:center;width:36%;padding:5px;font-size:14px;min-height:40px}
