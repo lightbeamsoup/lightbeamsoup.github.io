@@ -1,5 +1,5 @@
-import {meetings,meetingFor,measure,passMeasure,names,aidLine,firstShift,shiftCue,laterPipe} from './town-votes.js?v=51';
-import {hearingPages} from './town-hearing-ui.js?v=51';
+import {meetings,meetingFor,measure,passMeasure,names,aidLine,firstShift,shiftCue,laterPipe} from './town-votes.js?v=52';
+import {hearingPages} from './town-hearing-ui.js?v=52';
 import {latestStory} from './service-stories.js?v=51';
 import {localHelp} from './search-help.js?v=51';
 import {census,plans,plotJob,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=51';

@@ -66,8 +66,8 @@ test('Age III crews link their own Master and name an available reserve graduate
   s.board.away={hero:'mara',kind:'rescue'};
   const card=crew('crewRiver');
   assert.equal(card.match(/school-team-/g).length,1);
-  assert.match(card,/school-team-crewRiver Crew Master · Mara.*Rue can cover absences/);
-  assert.match(crew('crewRail'),/school-team-crewRail Choose a crew Master/);
+  assert.match(card,/school-team-crewRiver Squad Master · Mara.*Rue can cover absences/);
+  assert.match(crew('crewRail'),/school-team-crewRail Choose a squad Master/);
   const {kit}=plan(s,'survey','crewRiver',false,now);
   const teacher=trailTeacher(s,'crewRiver','survey');
   assert.match(trailPreview('survey',kit,ui,teacher),/Storm shelter · Rue covers for Mara/);

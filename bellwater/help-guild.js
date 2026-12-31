@@ -1,10 +1,23 @@
 // Keys follow the desk views. The statistics tabs and enlarged album have
 // separate menu keys. The training filter changes how activity cards work.
 export const guildHelp={
+  operations:[
+    ['Start with Bellwater','Put open chapters on rotation or choose a duty for one. Later chapters can specialize independently. A new chapter waits for your orders.'],
+    ['Follow a squad','Working shows a field party or a forecast. Routine means on watch. A dated entry records what actually happened. You still decide which leads to follow.'],
+    ['Share guild time','A pin goes first. Each chapter can claim one job on a return, up to one, two or three total duties by age. Route support is shared across chapters.']
+  ],
+  operationHouse:[
+    ['Set a duty','Tap a duty to see the next likely job and any displaced work. Apply to save it. At least two free members must be seated together.'],
+    ['Keep control','Squad exceptions take precedence. Pause to suspend this chapter. This leaves individual service and earlier orders in place.']
+  ],
+  operationSquad:[
+    ['Make an exception','Follow the chapter, specialize in one duty or reserve this squad. Reserve keeps them free of chapter jobs. Members can still teach or help individually.'],
+    ['See the effect','The preview assumes everyone currently at home stays here. Your next field party will sit out the return. Apply saves the duty without sending a party.']
+  ],
   command:[
     ['Your rank','Run the first train to become Guildmaster of Bellwater. Chart the high pass for a third squad. The first exchange makes you High Guildmaster and opens chapter orders.'],
     ['Follow the banners','Each captain leads two to four travelers. Tap a squad to review seats. In Age III, tap a chapter to set a shared priority and Master.'],
-    ['One guild','All squads share one standing order, one personal Wisp trail and one dispatch slot. A new discovery still waits for you.']
+    ['One guild','The Guildhall table opens Operations. Route assignments grow from one to four. You retain one personal Wisp trail, one dispatch and the final say on discoveries.']
   ],
   commandChapter:[
     ['Set the work','The priority guides managed seats, Auto orders and standing cover. A specific captain order wins. Follow the town restores the priority from your story.'],
@@ -14,7 +27,7 @@ export const guildHelp={
   commandSquad:[
     ['Try a lineup','Personal keeps every seat as it is. Assisted keeps your captain and anyone you mark. Auto also chooses the captain. Preview the roster before applying.'],
     ['Volunteers','Managed crews look for relevant skills, different experience and proven pairs. They try to leave hands for other crews and the hall. Founders and pinned members stay assigned or at home.'],
-    ['Standing cover','An Auto crew can cover one standing job when its chapter priority matches and its sister crew cannot go. It cannot spend stores or follow a new site for you.']
+    ['Standing cover','An Auto squad can cover a matching order if another squad in its chapter is unavailable. Only an approved workshop budget can spend a spare on a second request.']
   ],
   directory:[
     ['Find a service','Pick a district and tap a sign, or use By task for a list. Close returns to the room. Back retraces one step. Visiting for a story? Take a walk opens the same district.'],
@@ -52,8 +65,8 @@ export const guildHelp={
     ['Set your pace','Unfinished projects carry past Monday. Start another site early when offered. Renewing a finished project keeps its original dedication.']
   ],
   routes:[
-    ['Chart a route','Lead a Wisp trail and return with at least two cargo. After the landing opens, choose one charted job and a saved crew of at least two.'],
-    ['When it runs','Now means the free crew can fill an open daily request immediately. Otherwise the order waits for a match. A matching weekly step counts too.'],
+    ['Chart a route','Lead a Wisp trail and return with at least two cargo. After the landing opens, pair a charted job with a squad of at least two. Add another at the first train and one per new chapter.'],
+    ['When it runs','First eligible assignment wins one free request a day. Move a row up to change priority. A matching weekly step counts too.'],
     ['What counts','An order can trigger mentoring and guild service. Take a field trip for cargo, field experience or shared memories. Cancel the order here to stop future runs.']
   ],
   stats:[
@@ -72,8 +85,8 @@ export const guildHelp={
     ['See the hall change','Open Guildhall through the ages for pictures shaped by this town’s decisions. Use Journal → Replay archive to play a finished outing again.']
   ],
   hall:[
-    ['Find your people','Registry opens members and recruitment. Crews lets you seat partners for trips. Service shows what the guild can do while you’re away.'],
-    ['Explore the room','Tap the noticeboard for guild jobs, the table for Wisp or a portrait for skills. Hide signs moves the controls below the room. In Registry, choose At the door to meet applicants.'],
+    ['Find your people','Registry opens members and recruitment. Squads lets you seat partners for trips. Service shows what the guild can do while you’re away.'],
+    ['Explore the room','Tap the noticeboard for guild jobs, the table for Operations or a portrait for skills. Hide signs moves the controls below the room. In Registry, choose At the door to meet applicants.'],
     ['Look back','Open Objects in the room for the hall album and keepsakes. The trophy wall holds traditions. Find past stories under Service.']
   ],
   hallbook:[
@@ -120,7 +133,7 @@ export const guildHelp={
     ['Cover absences','At 40 XP the Master’s graduates can demonstrate the trail lesson or teach familiar work when the founder is away.']
   ],
   company:[
-    ['Plan a crew','Choose a crew and give it two to four seats. The same group can travel with Wisp, explore Atlas sites or take a standing order. Founders can also travel alone.'],
+    ['Plan a crew','Choose a squad and give it two to four seats. The same group can travel with Wisp, explore Atlas sites or take a standing order. Founders can also travel alone.'],
     ['Build experience','Open Training activities for trips with new practice. Two different jobs together can unlock a lasting technique for partners listed under Shared memories.'],
     ['Leave room at home','Open Members & recruitment for applicants. Recruits can learn from mentors and cover guild duties even while they’re in reserve.']
   ],

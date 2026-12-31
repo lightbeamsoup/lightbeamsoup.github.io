@@ -1,8 +1,10 @@
 // The room is a projection of the current save. A visit never dispatches a
 // party, runs a class or completes a request, including on old save slots.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {register,person,busy,post,jobsText} from './company.js?v=51';
-import {lastClass,lessonNames} from './mentoring.js?v=51';
+import {houseIds} from './guild-charters.js?v=51';
+import {chapterSquads,houseName,chapterFocus,chapterMaster} from './guild-command.js?v=52';
+import {register,person,busy,post,jobsText,seats} from './company.js?v=51';
+import {lastClass,lessonNames} from './mentoring.js?v=52';
 import {featuredStory} from './service-stories.js?v=51';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=51';
 import {projects} from './projects.js?v=34';
@@ -14,9 +16,9 @@ import {latestRound,openCall} from './rounds.js?v=51';
 import {civicRule,civicWeek} from './civic-week.js?v=51';
 
 export const stations=[
-  ['map','Map wall',51,58],['board','Noticeboard',137,58],['bench','Training',247,58],
-  ['honors','Trophies',338,56],['fire','Fireplace',51,148],
-  ['table','Expeditions',192,148],['rack','Gear',333,148]
+  ['map','Atlas',47,58],['board','Guild jobs',131,58],['desk','Guildmaster',192,58],
+  ['bench','Training',253,58],['honors','Trophies',338,56],['fire','Family',47,148],
+  ['table','Operations',192,149],['rack','Quartermaster',337,148]
 ];
 export const hallNames=['','The ferry shed','The teaching hall','The chapter hall'];
 const hours={night:'Night watch',dawn:'Dawn',morning:'Morning',afternoon:'Afternoon',dusk:'Evening'};
@@ -31,6 +33,14 @@ const localLines={
   night:'The fire has burned down to coals. A lamp still burns for the last boat.'
 };
 
+// Keep empty charters visible without suggesting their squads are working.
+function banners(s){
+  return houseIds(s).map(id=>{
+    const squads=chapterSquads(s,id),name=houseName(s,id);
+    return {id,name,label:name.split(' · ')[0],focus:chapterFocus(s,id),
+      master:chapterMaster(s,id),posted:squads.length,formed:squads.filter(q=>seats(s,q).length>=2).length};
+  });
+}
 function arrangePeople(s,hall){
   const {home,pins,teacher,latest,phase,age,captain}=hall;
   const named=home.find(id=>person(id)===captain);
@@ -86,7 +96,7 @@ export function hallView(s,light={}){
   const trophies=landmarks(s);
   const bells=hallBells(r);
   const hall={age,name:hallNames[age],period:ageNames[age]+' · '+hours[phase],phase,weather:light.weather,minutes:light.minutes,
-    home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
+    banners:age===3?banners(s):[],home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
     wheel:s.wheel,ending:s.ending,machine:s.machine,car:s.car,civic:r.yard?.civic,
     bells,trophies,built:trophies.map(t=>t.name),
     stamp:r.departure?.stamp,signed:c.pupil?.stage==='signed',office:r.exchange?.office,

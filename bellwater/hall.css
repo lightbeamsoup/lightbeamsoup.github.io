@@ -5,6 +5,7 @@
 #desk .hallRoom {container-type:inline-size;color:#174740}
 #desk .hallHead,#desk .hallTabs,#desk .hallFaces {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #desk .hallHead {justify-content:space-between;padding:11px clamp(12px,2vw,22px);background:#1c4c47}
+#desk .hallHead .gmOffice {min-height:44px}
 #desk .hallHead h2 {font-size:clamp(22px,3vw,30px);color:#fff0c5;margin:1px 0}
 #desk .hallHead .eyebrow {font-size:11px;color:#f3ce88}
 #desk .hallTabs button {min-height:44px;border:1px solid #92a288;color:#fce6b4;background:#143f3e;padding:6px 13px;border-radius:8px}
@@ -23,15 +24,31 @@
 #desk .hallSigns {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 6px;padding:3px 4px;background:#1f4e4a;color:#ffe5ad}
 #desk .hallStop {font-size:clamp(12px,1.6vw,14px)}
 #desk .hallStop span {display:block;line-height:1.18;padding:4px}
+#desk .hallStop[data-do="operations"] span {background:#ffe0a0;color:#163e38;border-radius:8px;padding:6px 10px;font-weight:750}
 @container (min-width:611px){
   #desk .hallRoom:not(.hallQuiet) .hallSigns {display:contents}
   #desk .hallRoom:not(.hallQuiet) .hallStop {position:absolute;translate:-50% -50%}
   #desk .hallRoom:not(.hallQuiet) .hallStop span {border-radius:8px;background:#123832f2;border:1px solid #e5c583;color:#ffeab6;padding:6px 10px;box-shadow:0 2px 5px #121b2d75}
+  #desk .hallRoom:not(.hallQuiet) .hallStop[data-do="operations"] span {background:#ffe0a0;color:#163e38;border-color:#ffebc9}
+  #desk .hallRoom:not(.hallQuiet) .hallStop[data-do="command"] span {background:#402c24;color:#ffe7ae}
+  /* Hit the object as well as its label, stopping short of portraits. */
+  #desk :where(.hallRoom:not(.hallQuiet)) .hallStop {width:max-content;min-width:13cqw}
+  #desk :where(.hallRoom:not(.hallQuiet)) .hallStop:after {content:"";position:absolute;top:50%;left:50%;translate:-50% -50%;width:100%;height:10cqw}
+  #desk .hallStop[data-do="command"]:after {margin-top:8.7cqw;width:9cqw;height:9cqw}
+  #desk :where(.hallRoom:not(.hallQuiet)) .hallStop[data-do="operations"] {min-width:22cqw}
+  #desk .hallStop[data-do="operations"]:after {margin-top:-4.4cqw;height:7cqw}
+  #desk .hallStop:is([data-do="family"],[data-do="gear"]):after {margin-top:-9cqw;height:12cqw}
   #desk .hallRoom:not(.hallQuiet) .hallStop[data-do="traditions"] {width:16cqw;height:20cqw;align-items:flex-start}
   #desk .hallRoom:not(.hallQuiet) .hallStop[data-do="traditions"] span {margin-top:1cqw}
 }
 #desk .hallRoom button:focus-visible {outline:3px solid #ffd780;outline-offset:-3px}
 #desk .hallRoom :is(.hallFaces,.hallLists) button:focus-visible {outline-color:#18524c}
+#desk .hallChapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(29%,1fr));background:#123732;border-top:1px solid #b79658;border-bottom:1px solid #8d805a}
+#desk .hallChapters button {gap:10px;padding:5px 2px 7px;color:#ffe7aa;text-align:left}
+#desk .hallChapters button+button {border-left:1px solid #466561}
+#desk .hallChapters canvas {image-rendering:pixelated;width:35px;height:auto}
+#desk .hallChapters button>span>span {display:block;color:#d2e8da;font-size:13px}
+#desk .hallChapters button:hover {background:#235b53}
 #desk .hallLine {background:#163f3e;color:#fff1ce;padding:11px 15px;line-height:1.25;font:clamp(15px,1.95vw,19px)/1.3 Georgia,serif;text-align:center}
 #desk .hallFaces {justify-content:center;gap:5px 10px;padding:10px 13px;background:#e7e7cb;border-bottom:1px solid #d4c092}
 #desk .hallFace {gap:6px;font-size:14px;min-height:44px}
@@ -61,17 +78,45 @@
 }
 @container (max-width:610px){
   #desk .hallToggle {display:none}
-  #desk .hallPerson:nth-of-type(n+3) {min-height:32px;margin-top:-4px}
+  #desk .hallChapters button {flex-direction:column;gap:3px;text-align:center;font-size:13px}
+  #desk .hallChapters button>span>span {font-size:12px}
+  #desk .hallChapters canvas {width:25px}
+  #desk .hallPerson:nth-of-type(n+3) {margin-top:-4px}
   #desk .hallPerson:nth-of-type(n+5) {margin-top:4px}
   #desk .hallFaces {gap:3px 9px}
   #desk .hallFace canvas {width:30px;height:30px}
   #desk .hallLists {grid-template-columns:minmax(0,1fr);padding:14px;gap:8px}
+}
+@container (max-width:410px){
+  #desk .hallPerson:nth-of-type(-n+2) {margin-top:-4px}
+  #desk .hallPerson:nth-of-type(n+3):nth-of-type(-n+4) {margin-top:-13px}
+  #desk .hallPerson:nth-of-type(n+5) {margin-top:5px}
+  #desk .hallChapters button>span>span {max-width:15ch}
+  #desk .hallChapters button b span {display:none}
 }
 #desk .trophyLink {display:flex;align-items:center;gap:12px}
 #desk .trophyLink canvas {flex-shrink:0;width:45px;height:39px;image-rendering:pixelated;border-radius:4px}
 @media (max-height:480px) and (min-width:540px){
   #desk .hallHead {padding:4px 12px}
   #desk .hallHead h2 {font-size:20px}
+  @container (max-width:830px){
+    #desk .hallHead {display:flex;gap:3px;padding:4px 7px}
+    #desk .hallHead h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #desk .hallHead .gmOffice {font-size:13px}
+    #desk .hallToggle {display:none}
+    #desk .hallScene {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;background:#152b31}
+    #desk .hallRoom .hallScene .hallSigns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 4px;align-content:center;align-self:stretch}
+    #desk .hallRoom .hallScene .hallSigns .hallStop {position:static;translate:none;width:auto;height:auto;align-items:center;font-size:12px;min-width:0}
+    #desk .hallScene .hallSigns .hallStop::after {display:none}
+    #desk .hallScene .hallSigns .hallStop:not([data-do="operations"]) span {margin:0;padding:4px;background:none;border:0;box-shadow:none}
+    #desk .hallStage .hallPerson:nth-of-type(-n+2) {margin-top:-4px}
+    #desk .hallStage .hallPerson:nth-of-type(n+3):nth-of-type(-n+4) {margin-top:-13px}
+    #desk .hallStage .hallPerson:nth-of-type(n+5) {margin-top:5px}
+  }
+  @container (max-width:655px){
+    #desk .hallShortcuts button svg {display:none}
+    #desk .hallShortcuts button {font-size:12px}
+  }
 }
 
 /* The registry always shows at most six cards. Keep the same filters above

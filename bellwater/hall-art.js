@@ -57,6 +57,37 @@ export function paintTrophy(canvas,site){
   trophy(brushes(canvas),site,7,6);
 }
 
+// The insignia match the Guildmaster desk. The bottom braid gains one
+// stitch per posted squad, gold for formed teams and indigo for vacancies.
+export function paintPennant(canvas,{id,posted,formed,master}){
+  const {box:r,line,disc}=brushes(canvas);
+  const base={home:'#196963',crossing:'#a04631',high:'#445184'}[id];
+  r(0,0,25,3,oak);r(1,0,23,1,gold);
+  for(const x of [1,23])disc(x,1,1,lit);
+  for(let y=2;y<34;y++){
+    const inset=Math.max(0,y-24);
+    r(2+inset,y,21-inset*2,1,ink);
+    if(y<33)r(3+inset,y,19-inset*2,1,gold);
+    if(y<32)r(4+inset,y,17-inset*2,1,base);
+  }
+  r(5,3,2,20,'#fff0bd29');r(18,3,2,20,'#150e3033');
+  for(const x of [5,17])r(x,1,3,4,base);
+  if(id==='home'){
+    disc(12,12,5,gold);r(7,12,11,4,gold);r(6,16,13,2,lit);
+    r(11,5,3,2,lit);r(9,10,2,5,lit);r(11,18,3,2,gold);
+  }else if(id==='crossing'){
+    r(5,14,15,2,gold);r(6,16,2,3,lit);r(17,16,2,3,lit);
+    line(6,13,11,8,lit,2);line(12,8,17,13,lit,2);r(12,9,1,5,gold);
+    for(const x of [8,12,16])r(x,18,3,1,foam);
+  }else{
+    line(5,17,10,10,lit,2);line(10,10,14,17,gold,2);
+    line(12,12,15,7,lit,2);line(15,7,19,17,gold,2);
+    r(5,18,16,1,lit);r(15,10,2,2,lit);
+  }
+  for(let i=0;i<posted;i++)r(11-(posted-1)*1.5+i*3,22,2,2,i<formed?lit:ink);
+  if(master){disc(12,27,2,ink);disc(12,27,1,foam);r(12,26,1,1,lit)}
+}
+
 export function paintHall(canvas,h,t=0){
   const brush=brushes(canvas);
   const {c,box:r,line,disc,glow,cog}=brush;
@@ -312,6 +343,52 @@ export function paintHall(canvas,h,t=0){
     if(age===3){flag(294,20,h.dedication==='freight'?coral:teal);flag(354,16,'#9a4052')}
     else if(age===2)flag(294,20,coral);
   }
+  // The ledger lives behind the old ferry table. It becomes the rail
+  // timetable, then a relay console with one keyed lamp per signed post.
+  function desk(){
+    for(const x of [174,205])beam(x,102,6,16);
+    beam(171,97,42,9);r(175,105,34,9,edge);r(177,106,30,6,oak);
+    for(const x of [180,191,202]){r(x,108,3,3,wood);r(x,108,3,1,gold)}
+    if(age===1){
+      // Inkwell and goose quill on the left of the open book.
+      r(174,92,7,7,ink);r(175,93,5,4,teal);r(174,92,7,1,gold);
+      line(177,93,184,75,pine,2);
+      for(let i=0;i<9;i++)r(178+i*.65,86-i,4,2,i===4?pine:paper);
+      line(179,87,185,76,lit);
+      r(182,95,24,5,edge);r(183,92,21,7,paper);r(193,92,1,7,oak);
+      for(let j=0;j<3;j++)for(const x of [185,196])r(x,93+2*j,6,1,pine);
+      r(194,98,2,5,coral);
+    }else{
+      r(174,79,37,22,ink);r(175,80,35,19,pine);r(176,81,33,17,wood);
+      if(age===2){
+        // One column per rail. The first carriage sets the ticket color.
+        r(178,83,29,13,edge);
+        for(let j=0;j<3;j++){
+          r(179,84+j*4,3,3,j===1?gold:foam);
+          for(let k=0;k<3;k++)r(184+5*k,84+4*j,4,3,j===k?paper:oak);
+        }
+        cog(202,90,3,t*.36);
+        r(182,97,18,5,h.car==='freight'?coral:teal);r(192,97,1,4,lit);
+      }else{
+        const flags=h.banners||[];
+        for(let i=0;i<3;i++){
+          const post=flags[i],x=181+i*11;
+          r(x-4,82,9,15,edge);
+          disc(x,87,4,ink);disc(x,87,3,post?.formed?foam:post?gold:wood);
+          if(!post)continue;
+          r(x-1,85,2,2,lit);r(x-1,92,3,3,gold);
+          line(x,93,x+2,91,lit);
+          if(post.formed)shine(x,87,9,'#63e9d8');
+        }
+        // A row of brass marks counts squad postings beneath each lamp.
+        for(let i=0;i<flags.length;i++){
+          const x=181+i*11;
+          r(x-3,98,7,3,navy);
+          r(x-2,99,Math.min(5,flags[i].posted),1,lit);
+        }
+      }
+    }
+  }
   function hearth(){
     r(12,82,50,50,ink);r(14,84,46,45,'#8f5b54');
     for(let i=0;i<5;i++)for(let j=0;j<4;j++){
@@ -403,7 +480,7 @@ export function paintHall(canvas,h,t=0){
   }
   c.save();
   c.scale(canvas.width/384,canvas.height/180);
-  room();wall();hearth();rack();table();
+  room();wall();desk();hearth();rack();table();
   for(let i=0;i<50;i++){
     const x=rng()*384,y=31+rng()*137+Math.sin(t+i*.3)*2;
     r(x,y,1,1,'#ffefbba8');

@@ -1,13 +1,13 @@
 import {person,jobsText} from './company.js?v=51';
-import {servicePlan,serviceTitle} from './service.js?v=51';
+import {servicePlan,serviceTitle} from './service.js?v=52';
 import {stories} from './service-stories.js?v=51';
-import {discoveryPin} from './service-ui.js?v=51';
+import {discoveryPin} from './service-ui.js?v=52';
 import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=51';
 import {landmarks,districtName} from './districts.js?v=42';
 import {shelf as sketchesByAge} from './sketchbook.js?v=48';
 import {editions,completed,unlocked} from './festivals.js?v=42';
 import {familyView} from './family.js?v=25';
-import {paintFoundingHall,paintTrophy} from './hall-art.js?v=51';
+import {paintFoundingHall,paintTrophy} from './hall-art.js?v=52';
 import {traditions,honors,hallTradition} from './traditions.js?v=51';
 import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=51';
 import {ageNames,currentAge} from './campaign-age.js?v=32';

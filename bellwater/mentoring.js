@@ -1,5 +1,6 @@
 import {currentAge} from './campaign-age.js?v=32';
-import {assignment,busy,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=51';
+import {chapterOf,crewFocus} from './guild-command.js?v=52';
+import {assignment,busy,crewIds,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=51';
 import {roster} from './guild.js?v=50';
 import {patron,practices,graduates,hasLegacy,recordGraduate} from './mastery.js?v=51';
 import {veteranMoves} from './trail-orders.js?v=50';
@@ -40,6 +41,39 @@ function crewLesson(s,kind,party,pupils,skills,rows){
   }
 }
 
+// Chapter duty can redirect one ordinary class place. A standing party
+// is already on duty and a returning party cannot also run the home bench.
+export function trainingDuty(s,team){
+  const ops=s.board?.service?.operations;
+  const post=ops?.posts?.[chapterOf(s,team)];
+  return !!post&&(ops.squads?.[team]||post)==='training'&&seats(s,team).length>=2&&!busy(s,team);
+}
+function trainingLesson(s,kind,party,pupils,skills,rows,capacity){
+  if(!s.board?.service?.operations||rows.length>=capacity)return;
+  const tutors=crewIds(s).filter(id=>trainingDuty(s,id)).flatMap(id=>{
+    const team=seats(s,id);
+    if(team.some(h=>party.includes(h)))return [];
+    const master=patron(s,id);
+    const guide=master&&skills[master]&&!party.includes(master)?master:null;
+    return [{team,guide,focus:crewFocus(s,id)}];
+  });
+  if(!tutors.length)return;
+  // Leave room for one returning-job lesson, even if the captain and
+  // reserve Master have already chosen other subjects.
+  const other=rows.filter(r=>r[2]!==kind).length<capacity-1;
+  for(const h of pupils){
+    if(party.includes(h)||rows.some(([p])=>p===h))continue;
+    for(const {team,guide,focus} of tutors){
+      for(const k of other?new Set([focus,kind,people[h].kind]):[kind]){
+        if(skills[h].includes(k))continue;
+        const teacher=guide&&veteranMoves[guide].jobs.includes(k)&&skills[guide].includes(k)?
+          guide:team.find(m=>skills[m]?.includes(k));
+        if(teacher)return [h,teacher,k];
+      }
+    }
+  }
+}
+
 // The class uses the guild as it stood before the report. A first trip
 // creates a teacher for the next report. Nobody teaches a skill just learned
 // at this session or pulls a member away from an expedition in progress.
@@ -61,6 +95,8 @@ export function mentoringPlan(s,kind,party=[],standing=false,priority=null){
   }
   const lesson=crewLesson(s,kind,party,pupils,skills,rows);
   if(lesson)rows.push(lesson);
+  const training=trainingLesson(s,kind,party,pupils,skills,rows,capacity);
+  if(training)rows.push(training);
   function teach(h,k){
     if(skills[h].includes(k))return false;
     const mentor=teacherFor(k);
@@ -69,7 +105,7 @@ export function mentoringPlan(s,kind,party=[],standing=false,priority=null){
     return true;
   }
   // Fill remaining places with the returning job first. A captain's order
-  // or a Master's lesson can already have used an alternative lesson.
+  // or either teaching priority can already have used another subject.
   for(const h of pupils){
     if(rows.length===capacity)break;
     if(!rows.some(([p])=>p===h))teach(h,kind);

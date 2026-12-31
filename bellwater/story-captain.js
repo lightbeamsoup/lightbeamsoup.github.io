@@ -1,6 +1,6 @@
 // Only support that preserves the player's route, targets and local stores
 // can be entrusted. Every move still has to pass the ordinary gear checks.
-import {storyCaptain,doctrines,chapterAdvice} from './doctrines.js?v=51';
+import {storyCaptain,doctrines,chapterAdvice} from './doctrines.js?v=52';
 import {isAssignment} from './industry.js?v=46';
 import {crewName} from './company.js?v=51';
 import {fieldOptions,applyTechnique,loadId} from './field-orders.js?v=51';

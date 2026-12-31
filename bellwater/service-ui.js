@@ -1,15 +1,16 @@
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=51';
+import {standingSummary,standingReceipt} from './standing.js?v=52';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=52';
 import {openCall,latestRound} from './rounds.js?v=51';
 import {traditions} from './traditions.js?v=51';
 import {civicRule} from './civic-week.js?v=51';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=51';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=52';
 import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=51';
 import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=51';
 import {weeklyHelp} from './service-week.js?v=51';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
 import {busy,register,person,post,jobsText,crewName} from './company.js?v=51';
 import {paintCompany} from './company-art.js?v=51';
-import {lastClass,lessonNames} from './mentoring.js?v=51';
+import {lastClass,lessonNames} from './mentoring.js?v=52';
 import {devices} from './research.js?v=51';
 
 const links={local:'locals',neighbor:'exchanges'};
@@ -20,15 +21,19 @@ const discoveryPic=t=>'<canvas class="svcView" width="288" height="126" data-fin
 const personPic=h=>'<canvas data-company="'+h+'" width="42" height="42" aria-hidden="true"></canvas>';
 const member=(h,name,detail,ui)=>'<button class="sheetAction coMember" data-do="co-person-'+h+'">'+personPic(h)+
   '<span><b>'+ui.esc(name)+'</b>'+ui.small(detail)+'</span></button>';
-const recent=(v,omit=[])=>(v?.last||[]).filter(t=>!omit.includes(t.key.split('-')[0])).map(t=>person(t.member)+' · '+serviceTitle(t.key));
+const recent=(v,omit=[],dedupe=false)=>(v?.last||[]).filter(t=>!omit.includes(t.key.split('-')[0])&&
+  (!dedupe||!Object.values(v.operations?.last||{}).some(r=>r.key===t.key&&r.member===t.member))).map(t=>person(t.member)+' · '+serviceTitle(t.key));
 export function hallLine(s){
   if(!s.company?.enlisted?.length)return 'Welcome a recruit to help with projects, trade and scouting.';
   const n=seen(s),lead=openDiscovery(s);
   return [title(s),n?n+' new '+(n===1?'story':'stories'):'',lead?'Atlas · '+lead.title:''].filter(Boolean).join(' · ')+
     (n||lead?'':' · See who is working at home.');
 }
-export function serviceReport(s,{btn,small},shown=false){
-  if(!s.company?.enlisted?.length)return '';
+export function serviceReport(s,{btn,small},shown=false,completed=[]){
+  const paid=standingReceipt(s);
+  if(!s.company?.enlisted?.length&&!completed.length&&!paid)return '';
+  const receipt=paid?small('Standing order · '+crewName(paid.crew)+(paid.hero!==paid.crew?' covering '+crewName(paid.hero):'')+' · '+jobsText[paid.request]+' ✓'):'';
+  const count=completed.length?' · '+completed.length+(completed.length===1?' operation':' operations'):'';
   const v=s.board.service,d=openDiscovery(s),n=seen(s),help=weeklyHelp(s),last=lastClass(s);
   const call=openCall(s),lastRound=latestRound(s),rule=civicRule(s);
   const invite=d&&!d.quiet&&!shown?btn('discoveries',(d.step===undefined?'Investigate · ':'Resume · ')+d.title,d.notice,'glow'):'';
@@ -36,11 +41,11 @@ export function serviceReport(s,{btn,small},shown=false){
     const t=latestStory(s,type);
     return t?.unread?btn(links[type],t.title,person(t.member)+' · '+t.line):'';
   }).join('');
-  return invite+'<details class="svcReport"><summary>Handled by the guild'+(n?' · '+n+' new':'')+'</summary>'+
-    news+(call||lastRound?btn('rounds',call?'Optional call · '+call.title:lastRound.title,
+  return invite+'<details class="svcReport"><summary>Handled by the guild'+(n?' · '+n+' new':'')+count+'</summary>'+
+    completed.map(small).join('')+receipt+news+(call||lastRound?btn('rounds',call?'Optional call · '+call.title:lastRound.title,
         call?person(call.member)+' · '+call.ask:lastRound.line):'')+
     (rule?btn('weekly',rule.title,rule.effect):'')+(dailyNote(s)?small(dailyNote(s)):'')+(weekNote(s)?small(weekNote(s)):'')+
-    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly','round']).map(small).join('')+
+    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly','round'],completed.length>0).map(small).join('')+
     (last.length?small('Last class · '+lessonNames(last)):'')+
     btn('service','Guild service · '+title(s),'View occupations and priorities.')+'</details>';
 }
@@ -52,7 +57,7 @@ export function relayRule(s){
   if(age===1)return 'A member at home can suggest another way to help. The first train opens independent contributions.';
   const step=servicePlan(s,[],'field').active.find(t=>t.type==='step');
   const condition=age===2?'after two steps':'after one step';
-  const need=step||w.done.length<(age===2?2:1)?'Complete a new chapter, Atlas site or outing. ':
+  const need=step||w.done.length<(age===2?2:1)?'Complete a new story, Atlas site or outing. ':
     'No free match right now. Check practice, pins and outings in progress. ';
   return 'Once per project, '+condition+', a recruit at home can fill one more step they have practiced. '+
     (step?person(step.member)+' can handle '+jobsText[step.kind]+' if still home when work returns. ':
@@ -90,12 +95,12 @@ function searchPanel(s,{btn,small,tag}){
 }
 export function servicePages(ui){
   const {btn,small,heading,cols,tag,para,done,esc}=ui;
-  const trigger=p=>p.school?'New chapter only':'Next eligible return';
+  const trigger=p=>p.school?'New story only':'Next eligible return';
   function pinDetails(p){
     if(!p.task)return small(p.reason)+small('Other duties continue while this pin waits.');
     const t=p.task;
-    const line=p.school?'Finish new chapter work with '+person(t.id)+' and a teacher at home. A Wisp trip can still give ordinary practice.':
-      'Finish a Wisp trail, settle an Atlas site or complete new chapter work.'+(p.rows.some(r=>r.source==='order'&&r.task)?' A filled standing order also counts.':'');
+    const line=p.school?'Finish new story work with '+person(t.id)+' and a teacher at home. A Wisp trip can still give ordinary practice.':
+      'Finish a Wisp trail, settle an Atlas site or complete new story work.'+(p.rows.some(r=>r.source==='order'&&r.task)?' A filled standing order also counts.':'');
     const alternatives=small(otherHelpers(p));
     const substitute=p.others.length>2?'<details><summary>Other helpers · '+p.others.length+'</summary>'+alternatives+'</details>':alternatives;
     return small(line)+substitute+
@@ -105,7 +110,7 @@ export function servicePages(ui){
   function selected(s,forecast,full){
     if(!s.board.service.pin)return '';
     const p=forecast.compare(s.board.service.pin),t=p.task;
-    const next=!t?'':p.school?btn('chapters','Find new chapter work','','plain'):
+    const next=!t?'':p.school?btn('chapters','Find new story work','','plain'):
       btn('wisp','Choose a Wisp trail','Check At home before you leave.','plain');
     const description=t?small(trigger(p)+' · '+firstHelper(p)):'';
     return '<div class="svcPinned">'+tag(t?'Pinned · First in line':'Pinned · Waiting')+
@@ -123,12 +128,12 @@ export function servicePages(ui){
         (same?small('Same duties as an outing with this roster.'):list.map(t=>small(person(t.member)+' · '+jobsText[t.kind]+' · '+t.title)).join('')||
           small('No matching duty for this return.'))+'</details>';
     }
-    const order=s.board.routine,crew=forecast.crew;
-    const standing=!order?'':crew?otherPlan('order','Standing order · '+crewName(crew)+
-      (crew===order.hero?'':' covering for '+crewName(order.hero))):
-      small('Standing order · Waiting for '+crewName(order.hero)+' to have two free members.');
+    const {order,crew}=forecast;
+    const standing=!order?'':(crew?otherPlan('order',(order.state==='working'?'Standing order':'If this route runs')+' · '+crewName(crew)+
+      (crew===order.hero?'':' covering for '+crewName(order.hero))+' · '+jobsText[order.kind]):small(order.line))+
+      btn('routes','Standing orders',standingSummary(s),'plain');
     const active=plan.active.map(t=>'<div class="svcTask">'+personPic(t.member)+'<div>'+
-      tag(duties[t.type]+(v.pin===t.key?' · Pinned':''))+'<b>'+esc(person(t.member)+' · '+jobsText[t.kind])+'</b>'+
+      tag((t.operation?'Chapter operation':duties[t.type])+(v.pin===t.key?' · Pinned':''))+'<b>'+esc(person(t.member)+' · '+jobsText[t.kind])+'</b>'+
       para(t.title)+small(t.detail)+'</div></div>').join('');
     const storyButton=type=>{
       const t=latestStory(s,type),n=unreadStories(s,type);
@@ -149,8 +154,10 @@ export function servicePages(ui){
       (active||para(!s.company.enlisted.length?'Welcome your first recruit to start.':
         busyCount?'Work resumes when a qualified member comes home.':'Routine posts are covered. More skills, projects and milestones bring new opportunities.'))+
       small('Finish a Wisp trail or settle an Atlas site. The guild checks who stayed home and which requests still need help.')+
-      (s.company.enlisted.length?otherPlan('chapter','New chapter')+standing:'')+
-      '<details><summary>Who is doing what? · '+all.length+'</summary>'+occupations+'</details>'+
+      (s.company.enlisted.length?otherPlan('chapter','New story')+standing:'')+
+      '<details><summary>Who is doing what? · '+all.length+'</summary>'+
+      small('On call describes a role. It leaves the person available and adds no hourly supplies. Check Last service for completed work.')+occupations+'</details>'+
+      btn('operations','Chapter operations','Squad work, available people and decisions.')+
       (s.life.home||s.borough.shift||s.age.results.cPostbag?btn('borough','Town votes & Wisp help',
         [s.borough.quayVote,s.borough.shift,s.borough.valleyVote].filter(Boolean).length+' services chosen · See what changes on the trail.','plain'):'')+
       btn('co-list','Members & recruitment',mentor.length?'Last class · '+lessonNames(mentor):'Lessons, skills and applicants.'),

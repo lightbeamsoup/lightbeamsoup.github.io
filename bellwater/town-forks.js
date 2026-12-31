@@ -1,6 +1,6 @@
 // Preview a real first decision on a separate town. The board still owns the
 // selected draft, charges and final action, including any eligibility recheck.
-import {aidLine,measure,meetingFor,passMeasure,shiftCue,laterPipe} from './town-votes.js?v=51';
+import {aidLine,measure,meetingFor,passMeasure,shiftCue,laterPipe} from './town-votes.js?v=52';
 import {chooseFamily,familyView} from './family.js?v=25';
 import {councils,offers,trade,vote} from './settlement.js?v=38';
 import {nations,relations} from './neighbors.js?v=26';

@@ -1,19 +1,21 @@
-import {reliefCrew} from './guild-command.js?v=51';
-import {staffing,refreshSquads} from './squad-management.js?v=51';
+import {standingOrders,standingQueue,standingLimit,standingReceipt,heldStanding,restoreStanding,writeStanding} from './standing.js?v=52';
+import {operations,restFor,chartFor} from './operations.js?v=52';
+import {reliefCrew} from './guild-command.js?v=52';
+import {staffing,refreshSquads} from './squad-management.js?v=52';
 import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=51';
-import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=51';
+import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=52';
 import {provisionName,provisionOffer} from './fabrication.js?v=47';
 import {savedDailyJob} from './service-daily.js?v=42';
 import {trailPlan,veteranMoves} from './trail-orders.js?v=50';
 import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=51';
-import {trailHelp} from './civic-trail.js?v=42';
+import {trailHelp} from './civic-trail.js?v=52';
 import {matchesCall} from './rounds.js?v=51';
-import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=51';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=52';
 import {localSource} from './search-help.js?v=51';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
 import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=51';
-import {trainField,packTraining,readTraining} from './field-training.js?v=51';
-import {teachRecruits,lessonNames} from './mentoring.js?v=51';
+import {trainField,packTraining,readTraining} from './field-training.js?v=52';
+import {teachRecruits,lessonNames} from './mentoring.js?v=52';
 import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=51';
 export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=51';
 import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=51';
@@ -29,7 +31,7 @@ import {outfit,standards} from './equipment.js';
 import {regionalWork,roster,members} from './guild.js?v=50';
 import {projects} from './projects.js?v=34';
 import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=51';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=50';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=52';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
@@ -154,8 +156,7 @@ export function readBoard(x={}){
   restoreContributions(b,d,w);
   restoreCivic(b,x);
   const a=x.away,r=x.run;
-  const order=x.routine;
-  b.routine=isCrew(order?.hero)&&kinds.includes(order.kind)?{hero:order.hero,kind:order.kind}:null;
+  restoreStanding(b,x,kinds);
   b.away=readOrder(a);
   if(b.away?.follow&&site(b)?.[0]!==a.kind){b.away.follow=false;delete b.away.retry}
   const run=resume(r);
@@ -254,31 +255,88 @@ export function routeBenefit(s,k){
   return (s.landing?'Assign':'After reopening the landing, assign')+' a crew to cover matching requests.'+
     (help[k]?' '+help[k]:'');
 }
+// Programmatic replacement of the first priority stays compatible with
+// existing callers. The desk uses changeStanding to edit one squad at a time.
 export function setRoutine(s,hero,kind,now=Date.now()){
-  if(hero===null){s.board.routine=null;return true}
-  if(!isCrew(hero)||!canWork(s,hero)||!kinds.includes(kind)||!mapped(s,kind))return false;
-  s.board.routine={hero,kind};
+  const others=standingOrders(s).slice(1);
+  if(hero===null){writeStanding(s.board,others);return true}
+  if(!isCrew(hero)||!canWork(s,hero)||!kinds.includes(kind)||!mapped(s,kind)||
+     others.some(o=>o.kind===kind||o.hero===hero))return false;
+  writeStanding(s.board,[{hero,kind},...others]);
   runRoutine(s,now);
   return true;
 }
-// A route can only run on a matching open daily request. This is also
-// the UI's source for a class that would happen immediately on assignment.
+// A new order may be eligible straight away. Use the same priority list
+// in the preview and at settlement, including relief and civic exchanges.
+export function planStanding(s,hero,kind){
+  if(!isCrew(hero)||!canWork(s,hero)||!kinds.includes(kind)||!mapped(s,kind))return null;
+  const rows=standingOrders(s),prior=rows.findIndex(o=>o.hero===hero);
+  if(rows.some(o=>o.kind===kind))return null;
+  if(prior===-1){
+    if(rows.length>=standingLimit(s))return null;
+    rows.push({hero,kind});
+  }else rows[prior]={hero,kind};
+  if(standingQueue(s,rows).find(o=>o.hero===hero).parked)return null;
+  return rows;
+}
+export function changeStanding(s,hero,action,now=Date.now()){
+  const rows=standingOrders(s),pos=rows.findIndex(o=>o.hero===hero);
+  if(action==='cancel'||action==='first'){
+    if(pos<0||action==='first'&&pos===0)return false;
+    const [o]=rows.splice(pos,1);
+    if(action==='first')rows.unshift(o);
+    writeStanding(s.board,rows);
+  }else{
+    const updated=planStanding(s,hero,action);
+    if(!updated)return false;
+    writeStanding(s.board,updated);
+  }
+  runRoutine(s,now);
+  return true;
+}
 export function routineReady(s,hero,kind){
   const b=s.board;
   const target=dailyKind(s,kind);
-  return mapped(s,kind)&&canWork(s,hero)&&b.day.offers.includes(target)&&!b.day.done.includes(target)&&
+  return !heldStanding(s)&&!standingReceipt(s)&&mapped(s,kind)&&canWork(s,hero)&&!!b.day?.offers.includes(target)&&!b.day.done.includes(target)&&
     ![b.run,b.away].some(t=>t&&dailyKind(s,t.kind)===target);
 }
-// One real request triggers one class. credit() marks it done before any
-// future board refresh can run a class on that same request.
-export function routineCrew(s){
-  const o=s.board?.routine;
-  return o?reliefCrew(s,o.hero,o.kind)||o.hero:null;
+export function standingRows(s,orders=standingOrders(s)){
+  const b=s.board,d=b.day,receipt=standingReceipt(s);
+  let winner=false;
+  return standingQueue(s,orders).map(o=>{
+    const {hero,kind}=o,target=dailyKind(s,kind);
+    const crew=o.parked?hero:reliefCrew(s,hero,kind)||hero;
+    const row=(state,line)=>({...o,crew,state,line});
+    if(o.parked)return row('waiting','No chapter slot. Move a squad, cancel an order or change priority.');
+    if(receipt?.hero===hero&&receipt.kind===kind)return row('done',nameOf(receipt.crew)+' covered '+jobsText[receipt.request]+'.');
+    if(receipt)return row('waiting','Next daily board.');
+    if(heldStanding(s))return row('waiting','Saved route already covered. Resumes next board.');
+    if(!mapped(s,kind))return row('waiting','Chart this route and reopen the landing.');
+    if(!canWork(s,crew))return row('waiting','Needs two seated members and a free squad.');
+    if(d?.done.includes(target))return row('waiting','Request already covered.');
+    if([b.run,b.away].some(t=>t&&dailyKind(s,t.kind)===target))return row('waiting','A party is already on this job.');
+    const cover=crew!==hero?nameOf(crew)+' can cover. ':'';
+    if(!d?.offers.includes(target))return row('waiting',cover+'No matching request yet.');
+    if(winner)return row('waiting','Another matching order has priority.');
+    winner=true;
+    return row('working',cover+'Ready for '+jobsText[target]+'.');
+  });
 }
+// The pin comparison forecasts the next likely order. If none matches
+// today, show the first staffed order as an explicit what-if.
+export function nextStanding(s){
+  const rows=standingRows(s);
+  return rows.find(o=>o.state==='working')||rows.find(o=>!o.parked&&canWork(s,o.crew))||rows[0];
+}
+export const routineCrew=s=>nextStanding(s)?.crew||null;
 function runRoutine(s,now){
-  const b=s.board,o=b.routine,hero=routineCrew(s);
-  if(!o||!routineReady(s,hero,o.kind))return false;
+  const b=s.board;
+  if(!b.routine||standingReceipt(s))return false;
+  const o=standingRows(s).find(row=>row.state==='working');
+  if(!o)return false;
+  const hero=o.crew,request=dailyKind(s,o.kind);
   const receipt=nameOf(hero)+(hero===o.hero?'':' covering '+nameOf(o.hero))+' · standing order'+credit(s,o.kind,now);
+  b.day.standing={hero:o.hero,kind:o.kind,crew:hero,request};
   const lessons=standingLessons(s,o.kind,hero);
   const service=serve(s,'order',seats(s,hero),null,now,o.kind);
   teachRecruits(s,lessons);
@@ -307,9 +365,22 @@ export function homePreview(s,k,h,source='field'){
 }
 export function homePlanner(s,k,h,source,now){
   const b=s.board,{daily,weekly}=requestMatch(s,k);
-  const day=daily?{...b.day,done:[...b.day.done,dailyKind(s,k)]}:b.day;
+  let day=b.day;
+  if(daily){
+    day={...b.day,done:[...b.day.done]};
+    // Pending trips can defer the new board's slips until credit().
+    // Include those exact duties when previewing an immediate order.
+    if(source==='order'){
+      if(day.slips)day.slips={...day.slips};
+      postSlips({...s,board:{...b,day}});
+    }
+    day.done.push(dailyKind(s,k));
+  }
   const week=weekly?{...b.week,done:[...b.week.done,weeklyKind(s,k)]}:b.week;
   const projected={...s,board:{...b,day,week}};
+  // Project the first load of ordinary Wisp cargo before looking for a
+  // shortage. Extra cargo or a new chart can change the actual home work.
+  if(source==='field'&&operations(s))deposit(projected,resource(s,k),1);
   return servicePlanner(projected,party(s,h),source,now);
 }
 export function purposes(s,k){
@@ -465,7 +536,7 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   if(order)kit.trailOrder=order;
   const civic=civicRule(s);
   if(!atlas&&civic?.mode==='passage'&&civic.kind===k)kit.passage=true;
-  const aidOnTrail=!atlas&&trailHelp(s,k);
+  const aidOnTrail=!atlas&&(trailHelp(s,k)||(restFor(s,k)?'shelter':null));
   if(aidOnTrail)kit.trailAid=aidOnTrail;
   if(s.research?.active==='optics'||!atlas&&teachingLight(s,k))kit.optics=true;
   if(team?.guide)kit.guide=team.guide;
@@ -487,9 +558,14 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const extra=decisionBonus(decision);
   if(extra)factors.push(extra);
   if(!atlas&&(follow&&b.hint||b.tip&&!decision?.save))factors.push([follow&&b.hint?clueName:tipName,10]);
+  // A chapter can help on a modest search. Keep the priority, caps and
+  // value of a tip or a second clue and never reroll a saved departure.
+  const base=factors.reduce((v,[,n])=>v+n,0);
+  const notes=!atlas&&chartFor(s,k)&&!b.tip&&!(follow&&b.hint)&&base<100;
+  if(notes)factors.push(['Chapter notes',Math.min(4,100-base)]);
   const points=factors.reduce((v,[,n])=>v+n,0);
   const evidence=team?[...team.factors,...factors.slice(1)]:factors;
-  return {kit,factors,evidence,points,odds:searchOdds(points),...(packed?{packed:true}:{}),...(decision?{decision}:{})};
+  return {kit,factors,evidence,points,odds:searchOdds(points),...(notes?{notes:true}:{}),...(packed?{packed:true}:{}),...(decision?{decision}:{})};
 }
 export function scouts(s,kind){
   return leaders(s).map(id=>{
@@ -541,7 +617,8 @@ export function atlasField(s,id,k,found,now=Date.now()){
 function settle(s,task,count,found,now){
   const b=s.board,{kind:k,hero:h,follow}=task,stock=resource(s,k);
   const prior={lead:b.lead,hint:b.hint,shortcut:s.atlas?.notes?.includes(k)};
-  const delivery=deposit(s,stock,count);
+  const initial=s[stock],delivery=deposit(s,stock,count);
+  prior.stored=s[stock]-initial;
   const supportKind=task.supply&&!follow&&isCrew(h)&&requestMatch(s,k).daily?k:null;
   const receipts=credit(s,k,now);
   const result=[nameOf(h)+' · '+delivery+receipts];
@@ -645,7 +722,8 @@ export function dispatch(s,k,h,follow=false,now=Date.now()){
   prepareBoard(s,now);
   if(!legal(s,k,h,follow,true))return false;
   if(outingAccess(s,k,follow).source==='call')s.board.day.callSent=true;
-  const {odds,evidence,decision}=plan(s,k,h,follow,now);
+  const {odds,evidence,decision,notes}=plan(s,k,h,follow,now);
+  if(notes)delete operations(s).notes;
   if(follow&&s.board.hint)s.board.hint=false;
   else if(!decision?.save)s.board.tip=false;
   bookExchange(s,k);
@@ -664,14 +742,14 @@ export function report(s,now=Date.now()){
   const retry=a.roll>a.odds&&a.retry;
   const found=a.roll<=a.odds||!!retry&&retry<=a.odds;
   const missed=a.follow&&!found;
-  const stock=resource(s,a.kind),before=s[stock],mark=b.lead;
+  const stock=resource(s,a.kind),mark=b.lead;
   const {text,deliveryText,prior}=missed?{text:'No way through. The site stays marked. Retry or lead the way for guaranteed recovery.'}:settle(s,a,1,found,now);
   if(missed&&a.decision?.action==='mark'&&!b.hint&&site(b)?.[0]===a.kind){
     a.marked=true;b.hint=true;
   }
   if(missed)note(b,nameOf(a.hero)+' · '+text+(a.marked?' Return marked · +10 search points.':''));
   const outcome=found?(a.follow?'Recovered the find.':'Found a clue.'):missed?'The crew turned back.':'The main job is safe. The search came up short.';
-  const details=review(s,a,stock,s[stock]-before,mark,found,prior);
+  const details=review(s,a,stock,prior?.stored||0,mark,found,prior);
   if(!missed)reviewStaffing(s);
   return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,deliveryText,kind:a.kind};
 }
@@ -703,6 +781,7 @@ export function leave(s,k,h,follow=false,now=Date.now(),trainee=null){
   }
   bookExchange(s,k);
   b.run={...createRun(seed(s),k,kit),hero:h,follow};
+  if(kit.trailAid==='shelter')delete operations(s).rest;
   s.flour-=cost;
   b.favor=false;
   return true;
@@ -714,9 +793,9 @@ export function step(s,id,now=Date.now()){
   prepareBoard(s,now);
   b.run=null;
   const {title,body}=summary(r);
-  const stock=resource(s,r.kind),before=s[stock],mark=b.lead,found=r.follow||r.find;
+  const stock=resource(s,r.kind),mark=b.lead,found=r.follow||r.find;
   const {text,deliveryText,prior}=settle(s,r,r.yield,found,now);
-  const details=review(s,r,stock,s[stock]-before,mark,found,prior);
+  const details=review(s,r,stock,prior.stored,mark,found,prior);
   reviewStaffing(s);
   return {...details,title,body,text,deliveryText,kind:r.kind};
 }

@@ -1,4 +1,4 @@
-import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=51';
+import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=52';
 import {currentAge} from './campaign-age.js?v=32';
 import {schools} from './master-paths.js?v=50';
 import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=51';
@@ -9,7 +9,7 @@ import {issued,relics,signature} from './equipment.js';
 import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=51';
 import {route} from './industry.js?v=46';
 import {connectionEpisodes} from './connection.js?v=51';
-import {titles,available} from './chapters.js?v=51';
+import {titles,available} from './chapters.js?v=52';
 import {paintCompany} from './company-art.js?v=51';
 
 const options=h=>Object.keys(schools[h]);
@@ -40,7 +40,7 @@ export function schoolLink(s,btn){
   if(!s.car)return '';
   const heroes=roster(s),names=founders.filter(h=>ready(s,h,heroes)).map(person);
   return btn('school','Founders · XP & mastery',names.length?'Choose a school · '+names.join(', '):
-    currentAge(s)>=3?'Crew Masters, reserve lessons and succession':'Field trials, lessons and permanent schools',names.length?'glow':'');
+    currentAge(s)>=3?'Squad Masters, reserve lessons and succession':'Field trials, lessons and permanent schools',names.length?'glow':'');
 }
 
 export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
@@ -67,7 +67,7 @@ export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
       para('Solo searches gain 2 points per level, up to 12. After that, experience changes what a founder can teach.')+
       small('24 · Mentor    /    31 · Veteran    /    38 · Master    /    40 · Legacy')+
       small('Complete a field trial to use a Veteran lesson. Preview all three schools before choosing one for life.')+
-      btn('company','Crews & captain orders','','plain'));
+      btn('company','Squads & captain orders','','plain'));
   }
   function ledger(s,h,r){
     const earned=s.board?.xp?.[h]?.length||0;
@@ -154,13 +154,13 @@ export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
     const home=chapterOf(s,team),inherited=chapterMaster(s,home);
     const trained=h?graduates(s,h):[],free=trained.filter(p=>!busy(s,p));
     const subjects=h?practiced(s,h).filter(k=>recorded(s.company.fields[h]).includes(k)):[];
-    return cols(heading('Guildhall · Crew Master',crewName(team))+
+    return cols(heading('Guildhall · Squad Master',crewName(team))+
       (h?done(person(h)+' · '+schools[h][school(s,h)][0],veteranMoves[h].label+' on led '+topics(h)+' trails.'):
-        para('Appoint a founder to guide this crew from the hall. No traveler needs to give up a seat.'))+
+        para('Appoint a founder to guide this squad from the hall. No traveler needs to give up a seat.'))+
       small(crew.length<2?'Choose at least two travelers before setting out.':'Captain · '+person(crew[0])+' · '+crew.length+'/4 seats')+
       btn('co-crew-'+team,'Review travelers & captain orders','','plain')+
       tag('Taught automatically')+
-      para('When this crew reports, the guild tries to give one of three class places to a recruit without a seat. The least practiced get first call. Captain instructions come first.')+
+      para('When this squad reports, the guild tries to give one of three class places to a recruit without a seat. The least practiced get first call. Captain instructions come first.')+
       (h?small(subjects.length?'Reserve lessons · '+subjects.map(k=>jobsText[k]).join(' or '):'Take the Master out on a matching job to demonstrate it to the guild.')+
         tag(hasLegacy(s,h)?'Legacy · Relief teachers':'Relief at 40 XP')+
         small(trained.length?(free.length&&hasLegacy(s,h)?person(free[0])+' can cover the trail lesson. ':'')+

@@ -1,15 +1,16 @@
-import {rankLine} from './mastery-ui.js?v=51';
+import {standingSummary} from './standing.js?v=52';
+import {rankLine} from './mastery-ui.js?v=52';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
 import {pinnedGoals} from './goal-pins.js?v=51';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=51';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=51';
-import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=51';
-import {trainingMode,departureNote} from './training-ui.js?v=51';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=52';
+import {jobs,jobsText,person,register} from './company.js?v=51';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=52';
+import {trainingMode,departureNote} from './training-ui.js?v=52';
 import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=50';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=46';
 import {studies} from './research.js?v=51';
-import {scouts,odds} from './campaign.js?v=51';
+import {scouts,odds} from './campaign.js?v=52';
 import {priorities,room} from './settlement.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
 import {skies} from './weather.js';
@@ -126,8 +127,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
     return cols(tag('Production & consumption')+ledgerHTML(s)+
       btn('works',priorities[d][0],priorities[d][1])+
       btn('research',active?active.name:'No design installed',active?active.benefit:'Install one proven design at a time.')+
-      btn('routes',b.routine?crewName(b.routine.hero)+' · '+jobsText[b.routine.kind]:'No standing order',
-        b.routine?'Covers matching requests when the crew is free.':'Assign a mapped route to a crew.')+
+      btn('routes','Standing orders',standingSummary(s))+
       btn('weekly','Weekly projects','See current work and dedications.'),
       tag('Population · '+v.people+' residents')+small('Capacity is measured in households of three.')+block(pair('Households',v.families)+pair('Housing capacity',v.homes)+
         pair('Food capacity',v.food)+pair('Job capacity',v.jobs)+pair('Waiting families',v.waiting)+small(v.need))+

@@ -1,6 +1,6 @@
 // Preview the actual order on a disposable copy. The town clock, chronicle,
 // quest board and other open chapters never participate in a comparison.
-import {move} from './campaign.js?v=51';
+import {move} from './campaign.js?v=52';
 import {delivery} from './industry.js?v=46';
 import {charter,agreements} from './reedbank.js?v=38';
 import {priorities,setPriority,trade} from './settlement.js?v=38';

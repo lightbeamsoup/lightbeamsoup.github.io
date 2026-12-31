@@ -1,3 +1,4 @@
+import {standingOrders,standingReceipt,heldStanding} from './standing.js?v=52';
 import {jobsText} from './company.js?v=51';
 import {civicRule,sameRule,civicScenario,nextRenewal,dailyExchange} from './civic-week.js?v=51';
 
@@ -31,7 +32,7 @@ export function civicDecision(s,q,{tag,small,btn}){
       if(s.board.day?.exchange)detail+=' Today’s exchange stays with the original request.';
       else if(!x)detail+=' Starts on a later matching board.';
       else detail+=' Today · '+jobsText[x.from]+' can cover '+jobsText[x.to]+'.'+
-        (s.board.routine?.kind===x.from?' A ready standing order will take it.':'');
+        (!heldStanding(s)&&!standingReceipt(s)&&standingOrders(s).some(o=>o.kind===x.from)?' Your standing priorities can cover it if a matching squad is free.':'');
     }
     const after=now?'Same field effect.':current?'Replaces '+current.title+'.':'Your first active service.';
     return (ready?btn('renew-'+r.mode,r.title,[detail,r.echo,after],now?'':'glow'):

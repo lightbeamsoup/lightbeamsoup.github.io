@@ -5,11 +5,11 @@ import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,tra
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
 import {boroughTool} from './borough.js?v=51';
 import {work,tools} from './field-sites.js?v=51';
-import {equipFieldTool} from './field-tools.js?v=51';
+import {equipFieldTool} from './field-tools.js?v=52';
 import {canWork,jobsText as names} from './company.js?v=51';
 import {devices,studies} from './research.js?v=51';
-import {fieldTraining} from './field-training.js?v=51';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=51';
+import {fieldTraining} from './field-training.js?v=52';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=52';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 const searchHelp='Routes and districts share one +5 per job. It helps future delegated Wisp and Atlas searches. Leading in person uses no search roll.';

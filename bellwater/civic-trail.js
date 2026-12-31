@@ -1,6 +1,9 @@
 // A vote opens a choice at one existing bend on a led outing. Keep only its
 // ID on the departure kit. A later vote cannot change a saved trip or receipt.
 const help={
+  shelter:{at:['camp','cargo'],rest:1,key:true,label:'Stop at the guild shelter',
+    note:'Chapter shelter · At camp or a cargo stop, take a brass key and recover 1 stamina instead of gathering cargo.',
+    line:'A dry lamp hangs just where the watch marked it on your map.'},
   yard:{job:'timber',at:['cargo'],load:1,rest:1,label:'Float a yard log',
     note:'Woodcutting · At a cargo stop, float 1 log and recover 1 stamina.',
     line:'The yard crew rolls a log down the slipway while you catch your breath.'},
