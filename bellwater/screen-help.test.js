@@ -18,6 +18,7 @@ import {heritagePages} from './heritage-ui.js';
 import {servicePages} from './service-ui.js';
 import {reportPages} from './report-ui.js';
 import {chroniclePages} from './chronicle-ui.js';
+import {operationPages} from './operations-ui.js';
 import {commandPages} from './command-ui.js';
 import {masteryPages} from './mastery-ui.js';
 import {companyPages} from './company-ui.js';
@@ -61,7 +62,7 @@ test('All desk pages, subviews, festival games and journal tabs have their own r
   const s=town();
   const pages=['directory','routes','daily','weekly','wisp','kit','brief','result','sent','quit'];
   for(const section of [hallPages,hallbookPages,heritagePages,servicePages,reportPages,chroniclePages,
-    commandPages,masteryPages,companyPages,atlasPages,researchPages,boroughPages,upgradePages,townPages]){
+    operationPages,commandPages,masteryPages,companyPages,atlasPages,researchPages,boroughPages,upgradePages,townPages]){
     pages.push(...Object.keys(section({},{}).views));
   }
   for(const name of pages)verify(deskRows(name,name,s),name);

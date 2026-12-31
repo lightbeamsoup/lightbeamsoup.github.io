@@ -1,12 +1,12 @@
 // Forecast the service decisions for today's roster and requests. An outing
 // briefing can refine this by removing the travelers and crediting the job.
-import {servicePlanner,serviceTitle} from './service.js?v=51';
-import {homePlanner,routineCrew} from './board.js?v=51';
+import {servicePlanner,serviceTitle} from './service.js?v=52';
+import {homePlanner,nextStanding} from './board.js?v=52';
 import {busy,canWork,person,jobsText,crewName} from './company.js?v=51';
 import {currentAge} from './campaign-age.js?v=32';
 import {openDiscovery} from './service-discoveries.js?v=51';
 
-const kinds={field:'Wisp or Atlas',chapter:'New chapter',order:'Standing order'};
+const kinds={field:'Wisp or Atlas',chapter:'New story',order:'Standing order'};
 const memberLine=t=>person(t.member)+' · '+jobsText[t.kind];
 const label=t=>t.type==='step'?'Weekly step · '+jobsText[t.kind]:t.type==='daily'?'Daily · '+t.title:t.title;
 const helpers=task=>task.candidates.filter((t,i,all)=>all.findIndex(c=>c.member===t.member)===i);
@@ -14,7 +14,7 @@ const helpers=task=>task.candidates.filter((t,i,all)=>all.findIndex(c=>c.member=
 function waiting(s,key,now){
   const [type,id]=key.split('-');
   if(!s.company.enlisted.length)return 'Welcome a recruit to begin guild service.';
-  if(type==='school'&&busy(s,id))return person(id)+' is away. Keep pupil and teacher home when you finish new chapter work.';
+  if(type==='school'&&busy(s,id))return person(id)+' is away. Keep pupil and teacher home when you finish new story work.';
   if(type==='discovery'&&openDiscovery(s))return 'Finish the open investigation in Guild discoveries first.';
   // See who would match on their return, using their real practice records.
   const town={...s,board:{...s.board,run:null,away:null}};
@@ -27,7 +27,7 @@ function waiting(s,key,now){
 
 export function pinPreview(s,now=Date.now()){
   const pin=s.board.service.pin,capacity=currentAge(s);
-  const order=s.board.routine,assigned=routineCrew(s),plans={};
+  const order=nextStanding(s),assigned=order&&!order.parked&&order.crew,plans={};
   const crew=assigned&&canWork(s,assigned)?assigned:null;
   const sources=crew?['field','chapter','order']:['field','chapter'];
   function plan(source){
@@ -52,7 +52,7 @@ export function pinPreview(s,now=Date.now()){
     return {key,pinned,school,task,rows,others,order:crew&&crewName(crew),
       title:task?.title||serviceTitle(key),reason:task?'':waiting(s,key,now)};
   }
-  return {capacity,crew,field:plan('field').current,plan:source=>plan(source).current,compare};
+  return {capacity,crew,order,field:plan('field').current,plan:source=>plan(source).current,compare};
 }
 
 export function firstHelper(preview){

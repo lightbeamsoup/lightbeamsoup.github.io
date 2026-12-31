@@ -8,7 +8,7 @@ import {ageLabel} from './campaign-age.js?v=32';
 import {civicRule} from './civic-week.js?v=51';
 import {latestRound} from './rounds.js?v=51';
 import {hallTradition} from './traditions.js?v=51';
-import {regionalGuide} from './activities.js?v=51';
+import {regionalGuide} from './activities.js?v=52';
 import {worksStock} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {familyView} from './family.js?v=25';
@@ -36,7 +36,7 @@ export function townOffices(s,light){
       ['festivals','Festivals',276,45,festivalLabel(s)]
     ],
     hall:[
-      ['service','Guild service'],['co-list','Registry'],['company','Crews'],['view-training','Training'],
+      ['service','Guild service'],['co-list','Registry'],['company','Squads'],['operations','Operations'],['view-training','Training'],
       ['activities','Activities'],['gear','Gear'],['kit','Field tools'],['discoveries','Guild discoveries']
     ],
     foundry:[],station:[],exchange:[]
@@ -48,7 +48,7 @@ export function townOffices(s,light){
   if(s.age.results.yard&&forge)bench.push(['bo-floor','Workshop vote',259,151,'Heating and the spare shift']);
   const station=rail?rooms.station:rooms.hall;
   station.push(['chapters','Chapters',184,55,'Next assignment and saved work'],
-    ['routes','Standing orders',79,131,'Send a crew on an established route'],
+    ['routes','Standing orders',79,131,'Rank squad assignments on charted routes'],
     ['pavilion','Bells',309,103,'Prestige and dedications']);
   const visitors=regional?rooms.exchange:rooms.quay;
   visitors.push(['bo-valley','Four neighbors',regional?141:153,65,'Joint ventures and freight']);
@@ -62,7 +62,7 @@ export function townOffices(s,light){
 }
 
 const tasks=[
-  ['People & guild',['co-list','company','view-training','service','family','discoveries']],
+  ['People & guild',['co-list','company','operations','view-training','service','family','discoveries']],
   ['Trips & requests',['activities','chapters','region','daily','weekly','routes','pavilion']],
   ['Stores & equipment',['works','fabrication','research','inventions','gear','kit']],
   ['Town & trade',['borough','council','bo-floor','bo-valleyVote','neighbors','bo-valley','exchanges','festivals']]
@@ -91,7 +91,7 @@ export function townGuide({esc,light,tag,heading}){
       '<section>'+tag(group)+'<div>'+actions.map(([id,title])=>action(id,title)).join('')+'</div></section>'
     ).join('')+'</div></div>';
     const hints={
-      hall:'Crews & training',mill:'Homes & stores',quay:'Trade & requests',
+      hall:'Squads & training',mill:'Homes & stores',quay:'Trade & requests',
       foundry:s.car?'Workshop & research':'Research & tools',station:'Chapters & bells',exchange:'Regional work'
     };
     const signs=map?ids.map(id=>spot(door(id),name(id),districts[id].map,hints[id])).join(''):

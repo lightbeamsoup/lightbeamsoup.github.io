@@ -310,7 +310,7 @@ test('Practice now keeps a recruit and job through seating and opens their own c
   assert.match(alone,/Choose a partner for Rue/);
   assert.doesNotMatch(alone,/ask-ore-/);
   const ready=visit('co-add-crewRiver-noll');
-  assert.match(ready,/Train this crew/);
+  assert.match(ready,/Train this squad/);
   assert.ok(ready.indexOf('ask-ore-crewRiver')<ready.indexOf('ask-timber-crewRiver'));
   assert.match(ready,/Salvage for Rue & Noll/);
   assert.match(ready,/A floating bakery 1\/2/);
@@ -346,7 +346,7 @@ test('Practice shortcuts respect solo founders, a full crew, Age II seats, duty 
   assert.match(visit('co-person-fen'),/ask-ore-crewRail/);
   s.board.away={hero:rail,kind:'ore'};
   assert.doesNotMatch(visit('co-person-fen'),/ask-ore-|co-practice-/);
-  assert.doesNotMatch(visit('co-crew-crewRail'),/Train this crew/);
+  assert.doesNotMatch(visit('co-crew-crewRail'),/Train this squad/);
   s.board.away=null;
   for(const job of ['survey','repair','ore','timber','rescue','flour'])onField(s,rail,job);
   assert.doesNotMatch(visit('co-person-fen'),/Practice now/);
@@ -367,7 +367,7 @@ test('An open trail keeps unrelated crew requests available without offering a s
   assert.ok(crew.indexOf('ask-rescue-crewRiver')<crew.indexOf('ask-timber-crewRiver'));
   s.board.away={hero:'tess',kind:'rescue'};
   assert.doesNotMatch(visit('co-person-rue'),/Practice now/);
-  assert.match(visit('co-crew-crewRiver'),/Read the crew report/);
+  assert.match(visit('co-crew-crewRiver'),/Read the Wisp report/);
 });
 
 test('A fresh recruit sees Lead and Send rules before seating. Finished orders stop offering Send',()=>{
@@ -385,7 +385,7 @@ test('A fresh recruit sees Lead and Send rules before seating. Finished orders s
   s.board.day.done=['timber'];
   assert.equal(job().label,'Lead or send · Weekly step');
   assert.ok(dispatch(s,'timber',river,false,now));
-  assert.match(visit('co-person-rue'),/Read the crew report/);
+  assert.match(visit('co-person-rue'),/Read the Wisp report/);
   s.board.away.roll=100;
   assert.deepEqual(report(s,now).training.learners,['rue','noll']);
   assert.equal(job().label,'Lead only · Request filled');
@@ -459,7 +459,7 @@ test('The hall explains only the ages reached and reads the town’s actual less
   assert.doesNotMatch(text,/Replay archive/);
 });
 
-test('Crews opens with seats and orders, keeping only unfinished or paused crossings in view',()=>{
+test('Squads opens with seats and orders, keeping only unfinished or paused crossings in view',()=>{
   const s=town(true),visit=visitGuild(s);
   seat(s,river,'tess','mara');
   s.company.doctrines={crewRiver:'protective'};

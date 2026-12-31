@@ -1,5 +1,5 @@
 // The same controls sit next to Cloud on the quay and both battle pages.
-import {helpButton} from './screen-help.js?v=51';
+import {helpButton} from './screen-help.js?v=52';
 export function mountSound(player){
   const button=document.createElement('button');
   button.type='button';

@@ -11,7 +11,7 @@ import {hallView} from './hall.js';
 import {hallPages} from './hall-ui.js';
 import {companyPages} from './company-ui.js';
 import {servicePages} from './service-ui.js';
-import {paintHall,paintFoundingHall,paintRememberedHall} from './hall-art.js';
+import {paintHall,paintFoundingHall,paintRememberedHall,paintPennant} from './hall-art.js';
 import {hallAlbum,hallbookPages} from './hallbook.js';
 
 function town(age=1){
@@ -171,21 +171,21 @@ test('The hall puts dedication and in-progress work above the artwork',()=>{
   assert.match(top,/Ring a bell · 0\/4/);
 });
 
-test('Every hall has named shortcuts to Guild service, the member registry and crew controls before the picture',()=>{
+test('Every hall has named shortcuts to Guild service, the member registry and squad controls before the picture',()=>{
   const row=(...parts)=>parts.join(' ');
   const ui={btn:row,cols:row,heading:row,tag:String,small:String,para:String,esc:String,done:row};
   const room=hallPages(ui),company=companyPages(ui),service=servicePages(ui);
   for(let age=0;age<=3;age++){
     const s=town(age),before=JSON.stringify(s);
     const top=room.views.hall(s).split('data-hall')[0];
-    for(const [id,label] of [['service','Service'],['co-list','Registry'],['company','Crews']]){
+    for(const [id,label] of [['service','Service'],['co-list','Registry'],['company','Squads']]){
       const button=top.split('data-do="'+id+'"')[1]?.split('</button>')[0];
       assert.ok(button?.includes('aria-label=')&&button.includes('aria-hidden="true"')&&button.endsWith('</svg>'+label));
     }
     assert.match(service.views.service(s),/servicePolicy/);
     assert.match(company.views[company.select(s,'co-list')](s),/Guild registry .*Members & recruitment/);
     const crews=company.views[company.select(s,'company')](s);
-    assert.match(crews,/Crews & captain orders/);
+    assert.match(crews,/Squads & captain orders/);
     assert.match(crews,/co-crew-crewRiver/);
     assert.equal(JSON.stringify(s),before);
   }
@@ -280,7 +280,7 @@ test('The room itself opens guild activities. History stays behind the album, an
   const before=JSON.stringify(s),html=page.views.hall(s);
   assert.equal(JSON.stringify(s),before);
   const live=html.split('<details>')[0];
-  for(const id of ['company','co-list','service','view-guild','view-training','wisp','gear','atlas','family','traditions','rounds','weekly']){
+  for(const id of ['company','co-list','service','view-guild','view-training','operations','wisp','gear','atlas','family','traditions','rounds','weekly']){
     assert.equal(live.split('data-do="'+id+'"').length,2,id);
   }
   assert.match(live,/hallSigns.*data-do="view-guild".*Guild jobs/);
@@ -291,4 +291,35 @@ test('The room itself opens guild activities. History stays behind the album, an
   readAllStories(s,'local');
   readAllStories(s,'neighbor');
   assert.doesNotMatch(page.views.hall(s),/data-do="(?:locals|exchanges)"/);
+});
+
+test('The Guildmaster desk and operations table work in every age. Only signed chapters raise a pennant',()=>{
+  const page=hallPages({esc:String,btn:()=>'',tag:String,small:String});
+  for(const age of [1,2,3]){
+    const s=town(age),html=page.views.hall(s);
+    const stops=html.split('class="hallSigns"')[1].split('</div>')[0];
+    for(const [id,label] of [['command','Guildmaster'],['operations','Operations'],['gear','Quartermaster'],
+      ['view-training','Training'],['family','Family'],['atlas','Atlas']])
+      assert.match(stops,new RegExp('data-do="'+id+'"[^>]*><span>'+label+'</span>'));
+    if(age!==3){
+      assert.doesNotMatch(html,/cmd-house-|data-pennant=/);
+      continue;
+    }
+    const r=s.age.results;
+    delete r.cSignature;delete r.cStation;
+    assert.deepEqual(hallView(s).banners.map(b=>b.id),['home']);
+    r.cJunction={stop:'market'};
+    assert.deepEqual(hallView(s).banners.map(b=>b.id),['home','crossing']);
+    r.cSignature={captain:'Jo',deputy:'Vela'};
+    const first=hallView(s);
+    assert.deepEqual(first.banners.map(q=>[q.id,q.posted,q.formed]),[['home',3,0],['crossing',1,0],['high',1,0]]);
+    s.company=readCompany({teams:{crewRiver:['mara','tess']},posting:{crewRiver:'crossing'},chapters:{crossing:{focus:'repair'}}});
+    const later=hallView(s),posts=page.views.hall(s);
+    assert.deepEqual(later.banners.map(q=>[q.id,q.posted,q.formed]),[['home',2,0],['crossing',2,1],['high',1,0]]);
+    assert.match(posts,/Repair · 1\/2 formed/);
+    for(const id of ['home','crossing','high'])assert.ok(posts.includes('data-do="cmd-house-'+id+'"'));
+    assert.equal(new Set(later.banners.map(p=>scene(p,paintPennant))).size,3);
+    assert.notEqual(scene(first.banners[1],paintPennant),scene(later.banners[1],paintPennant));
+    assert.ok(scene(first)!==scene(later));
+  }
 });

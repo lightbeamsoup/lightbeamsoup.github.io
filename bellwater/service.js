@@ -1,3 +1,4 @@
+import {operationPlanner,reserveOperations,readOperations,finishOperation,operations,advanceWatch,onPatrol,extras,enabledPosts} from './operations.js?v=52';
 import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=51';
 import {isTradition} from './traditions.js?v=51';
 import {civicSteps,dailyKind} from './civic-week.js?v=51';
@@ -11,16 +12,16 @@ import {dailyJob,savedDailyJob} from './service-daily.js?v=42';
 import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=51';
 import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=51';
 import {devices,hasParts} from './research.js?v=51';
-import {teachRecruits} from './mentoring.js?v=51';
+import {teachRecruits} from './mentoring.js?v=52';
 
 export const policies={
   balanced:['Balanced','Help with current requests and share the remaining work across town.'],
   town:['Bellwater first','Favor neighborhood care, workshop parts and local stories.'],
   neighbor:['Good neighbors','Offer help across the valley before other work.'],
   discovery:['Discovery','Look for trails to investigate. One lead stays open at a time.'],
-  school:['Apprenticeship','Teach a known skill when a new chapter returns. Ordinary field lessons continue.']
+  school:['Apprenticeship','Teach a known skill after a new story milestone. Ordinary field lessons continue.']
 };
-export const duties={round:'Guild rounds',step:'Weekly contribution',weekly:'Weekly help',daily:'Daily follow-up',ward:'Neighborhood care',
+export const duties={op:'Chapter operation',round:'Guild rounds',step:'Weekly contribution',weekly:'Weekly help',daily:'Daily follow-up',ward:'Neighborhood care',
   workshop:'Workshop salvage',local:'Around Bellwater',neighbor:'Neighbor exchanges',discovery:'Scouting',school:'Teaching'};
 const groups={
   town:['ward','workshop','local','weekly'],neighbor:['neighbor'],discovery:['discovery'],school:['school']
@@ -81,6 +82,8 @@ export function readService(raw){
   const out={policy:typeof raw?.policy==='string'&&Object.hasOwn(policies,raw.policy)?raw.policy:'balanced',
     turn:Number.isInteger(raw?.turn)&&raw.turn>=0?raw.turn%order.length:0,
     stories:readStories(raw?.stories),finds:readDiscoveries(raw?.finds),ward:{},workshop:{}};
+  const ops=readOperations(raw?.operations,validToken);
+  if(ops)out.operations=ops;
   const rounds=readRounds(raw?.rounds);
   if(rounds)out.rounds=rounds;
   if(isTradition(raw?.banner))out.banner=raw.banner;
@@ -143,6 +146,7 @@ export function weekNote(s){
 }
 export function serviceTitle(key){
   const [type,id]=key.split('-');
+  if(type==='op')return extras[id];
   if(type==='round')return roundTitle(id);
   if(type==='school')return known(id)?'Practice with '+person(id):duties.school;
   if(type==='step')return 'Complete '+jobsText[id];
@@ -208,7 +212,7 @@ function proposals(s,away,source,now){
     const pupils=free.filter(recruit).sort((a,b)=>practiced(s,a).length-practiced(s,b).length);
     for(const pupil of pupils){
       const kinds=jobs.filter(k=>!trained(s,pupil,k)).sort((a,b)=>Number(b===people[pupil].kind)-Number(a===people[pupil].kind));
-      add('school',pupil,{title:'Teach '+person(pupil),kinds},'One home lesson on a new chapter. No field XP.',
+      add('school',pupil,{title:'Teach '+person(pupil),kinds},'One home lesson on a new story return. No field XP.',
         (h,k)=>h!==pupil&&trained(s,h,k));
     }
   }
@@ -227,21 +231,32 @@ function proposals(s,away,source,now){
 }
 // At most one lead, story, weekly intervention, etc. per service. Reserve
 // a different person for each, while leaving every actual crew untouched.
-function allocate(list,capacity,pin){
-  const active=[],options=[],used=new Set(),types=new Set();
-  // Several weekly alternatives can share one pin. Preserve their order.
-  const sorted=pin?[...list.filter(t=>t.key===pin),...list.filter(t=>t.key!==pin)]:list;
-  for(const t of sorted){
-    const row={...t,...t.candidates[0]};
-    if(!automatic(t.key)&&!options.some(x=>x.key===t.key))options.push(row);
-    if(active.length===capacity||types.has(t.type)||t.type==='school'&&used.has(t.id))continue;
-    if((t.type==='step'||t.type==='weekly')&&(types.has('weekly')||types.has('step')))continue;
-    const chosen=t.candidates.find(x=>!used.has(x.member));
-    if(!chosen)continue;
-    active.push({...row,...chosen});
-    used.add(chosen.member);types.add(t.type);
-    if(t.type==='school')used.add(t.id);
+function allocate(list,capacity,pin,plan){
+  const active=[],options=[],used=new Set(),types=new Set(),claimed=new Set();
+  const typeKey=t=>t.type==='op'?t.key:t.type==='step'?'weekly':t.type;
+  function roomFor(t){
+    return active.length<capacity&&!types.has(typeKey(t))&&!used.has(t.member)&&
+      !(t.type==='school'&&used.has(t.id))&&!t.group?.some(h=>used.has(h));
   }
+  function assign(row){
+    active.push(row);
+    types.add(typeKey(row));
+    for(const h of row.group||[row.member])used.add(h);
+    if(row.type==='school')used.add(row.id);
+    if(row.house)claimed.add(row.house);
+  }
+  const sorted=pin?[...list.filter(t=>t.key===pin),...list.filter(t=>t.key!==pin)]:list;
+  // A pin is an explicit promise. It wins even over an independent order.
+  function ordinary(t){
+    const worker=t.candidates.find(c=>roomFor({...t,...c}));
+    if(worker)assign({...t,...worker});
+  }
+  for(const t of sorted){
+    if(!automatic(t.key)&&!options.some(x=>x.key===t.key))options.push({...t,...t.candidates[0]});
+    if(t.key===pin)ordinary(t);
+  }
+  reserveOperations(plan,roomFor,assign,claimed);
+  for(const t of sorted)if(active.length<capacity)ordinary(t);
   return {active,options};
 }
 // Build candidates once per return type. Comparing every possible pin can
@@ -249,18 +264,20 @@ function allocate(list,capacity,pin){
 export function servicePlanner(s,away=[],source='plan',now){
   const pin=s.board?.service?.pin,capacity=currentAge(s);
   const list=s.board?.service&&s.company?.enlisted?.length?proposals(s,away,source,now):[];
-  return (key=pin)=>allocate(list,capacity,key);
+  const plan=operations(s)&&s.company?.enlisted?.length?operationPlanner(s,list,away,source,now):null;
+  return (key=pin)=>allocate(list,capacity,key,plan);
 }
 export function servicePlan(s,away=[],source='plan',now){
   return servicePlanner(s,away,source,now)();
 }
 export function occupation(s,h,plan){
   if(busy(s,h))return 'Away on field duty. The guild covers the post.';
-  const current=(plan||servicePlan(s)).active.find(x=>x.member===h||x.type==='school'&&x.id===h);
-  if(current?.type==='school')return 'New chapter only · '+(current.id===h?
+  const current=(plan||servicePlan(s)).active.find(x=>x.member===h||x.group?.includes(h)||x.type==='school'&&x.id===h);
+  if(current?.group&&current.member!==h&&!(current.type==='school'&&current.id===h))return 'Next up · Assist '+person(current.member)+' · '+current.title;
+  if(current?.type==='school')return 'New story only · '+(current.id===h?
     'Study '+jobsText[current.kind]+' with '+person(current.member):'Teach '+jobsText[current.kind]+' to '+person(current.id))+'.';
-  return current?jobsText[current.kind]+' · '+current.title:
-    jobsText[people[h].kind]+' · '+posts[people[h].kind][currentAge(s)-1]+'.';
+  return current?'Next up · '+jobsText[current.kind]+' · '+current.title:
+    'Home post · '+posts[people[h].kind][currentAge(s)-1]+' · On call.';
 }
 export function setPolicy(s,id){
   const v=s.board?.service;
@@ -277,6 +294,7 @@ export function pinService(s,key){
 }
 function apply(s,t,invite){
   const b=s.board,v=b.service,{type,job,id,member,kind}=t;
+  if(type==='op')return true;
   if(type==='round')return takeRound(s,t,invite);
   if(type==='discovery')return markDiscovery(s,id,member,kind);
   if(type==='local'||type==='neighbor')return earnStory(s,id,member,kind);
@@ -319,20 +337,42 @@ export function serve(s,source,away=[],kind=null,now,supportKind=null){
   retirePin(s);
   const {active}=servicePlan(s,away,source,now);
   const answer=kind?finishCall(s,kind):'';
-  const receipts=[],lines=answer?[answer]:[];
+  const receipts=[],lines=answer?[answer]:[],occupied=new Set(away);
+  let count=0;
   for(const t of active){
     if(!apply(s,t,!answer))continue;
     const {key,member,kind,type}=t;
-    receipts.push({key,member,kind});
+    for(const h of t.group||[member])occupied.add(h);
+    if(type==='school')occupied.add(t.id);
+    if(t.operation){
+      if(!finishOperation(s,t,source,now))continue;
+      count++;
+    }
+    if(type!=='op')receipts.push({key,member,kind});
     lines.push(person(member)+' · '+(type==='step'?'Weekly ✓ ':type==='discovery'?'Atlas · ':'')+t.title);
     if(key===v.pin)delete v.pin;
     if(order.includes(type))v.turn=(order.indexOf(type)+1)%order.length;
   }
-  if(receipts.length)v.last=receipts;
+  if(count)v.operations.turn=((v.operations.turn||0)+1)%4096;
+  if(receipts.length||count)v.last=receipts;
   if(supportKind&&away.length>=2&&(source==='field'||source==='order')){
-    const extra=secondRequest(s,supportKind,[...away,...receipts.map(t=>t.member)],now);
+    const extra=secondRequest(s,supportKind,[...occupied],now);
     if(extra)lines.unshift(extra);
   }
   retirePin(s);
   return lines.length?' Guild service · '+lines.join(' / ')+'.':'';
+}
+
+// An elapsed shift can prepare route support or leave a watch entry. It
+// cannot touch a request, train anyone, pay cargo, mark sites or spend a pin.
+export function operationShift(s,now){
+  if(!s.company?.enlisted?.length||!advanceWatch(s,now))return false;
+  const plan=operationPlanner(s,[],[],'shift',now);
+  const {active}=allocate([],currentAge(s),null,plan);
+  const used=new Set(active.flatMap(t=>t.group));
+  for(const house of enabledPosts(s)){
+    const t=active.find(t=>t.house===house)||onPatrol(s,house,[],used);
+    if(t)finishOperation(s,t,'shift',now);
+  }
+  return true;
 }

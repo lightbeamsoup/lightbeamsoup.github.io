@@ -1,15 +1,17 @@
-import {guildRank} from './guild-command.js?v=51';
-import {serviceReport} from './service-ui.js?v=51';
+import {operationsSummary} from './operation-status.js?v=52';
+import {dutyBadge} from './duty-status-ui.js?v=52';
+import {guildRank} from './guild-command.js?v=52';
+import {serviceReport} from './service-ui.js?v=52';
 import {invitations} from './festivals.js?v=42';
 import {pinnedGoals} from './goal-pins.js?v=51';
-import {upgrades} from './upgrades.js?v=51';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=51';
-import {activityViews} from './activity-ui.js?v=51';
-import {trainingPanel} from './training-ui.js?v=51';
-import {weeklyTitle,regionalGuide} from './activities.js?v=51';
-import {advice,invitation} from './guidance.js?v=51';
+import {upgrades} from './upgrades.js?v=52';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=52';
+import {activityViews} from './activity-ui.js?v=52';
+import {trainingPanel} from './training-ui.js?v=52';
+import {weeklyTitle,regionalGuide} from './activities.js?v=52';
+import {advice,invitation} from './guidance.js?v=52';
 import {worksKeepsakes} from './works-keepsakes.js?v=51';
-import {crewReason} from './captain-ui.js?v=51';
+import {crewReason} from './captain-ui.js?v=52';
 import {worksStock,provisionNote} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {festivalAction} from './almanac.js?v=34';
@@ -17,7 +19,7 @@ import {collectTime,readStats,sources,totals} from './playtime.js?v=51';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js?v=51';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=51';
+import {nameOf,work,lastField} from './board.js?v=52';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -41,6 +43,15 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       (more.length?'<details><summary>More goals · '+more.length+'</summary>'+more.map(line).join('')+'</details>':'')+
       (complete.length?'<details><summary>✓ Completed goals · '+complete.length+'</summary>'+complete.map(line).join('')+'</details>':'')+
       '<div class="bwPair">'+btn('up-tracked','Upgrade pins','','plain')+btn('up-now','Ready now','','plain')+'</div></section>';
+  }
+  function executive(ops,shown){
+    const pending=ops.decisions.filter(d=>!shown(d.id));
+    if(!ops.enabled&&!pending.length)return '';
+    const decisions=pending.map(d=>'<button class="sheetAction glow" data-do="'+esc(d.id)+'">'+
+      '<span class="dutyTitle">'+dutyBadge({state:'decision',label:'Decision'})+
+      '<b>'+esc(d.title)+' →</b></span>'+small(d.detail)+'</button>').join('');
+    return '<div class="gmBrief">'+decisions+
+      btn('operations',ops.title+' →',ops.detail)+'</div>';
   }
   function morning(s,b){
     const {phase,weather}=light(),t=b.last;
@@ -76,15 +87,16 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const regional=region&&region.done<region.total&&!shown('region')?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
     const invite=invitations(s)[0];
     const parcels=s.car?worksKeepsakes(s).filter(k=>k.earned&&!s.works?.claimed?.includes(k.id)).length:0;
-    const rank=guildRank(s);
-    const overview=heading(age(s),current+' report')+tasks.priority(s)+
+    const rank=guildRank(s),ops=operationsSummary(s);
+    const featured=ops.decisions.some(d=>d.id==='discoveries');
+    const overview=heading(age(s),current+' report')+tasks.priority(s)+executive(ops,shown)+
       '<button class="reportScene" data-do="directory">'+landscape+'<span>Town map →</span></button>'+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+
       coach+regional+
       (rank.unread?btn('command',rank.title+' · '+rank.size+' squads',rank.rank===3?'Review chapters and staffing. Existing seats stay yours.':'Review your squad charters and next unlock.','glow'):'')+
       (invite&&invite.key!=='bell1'?btn('feast-'+invite.key,'Invitation · '+invite.title,invite.age+' · '+invite.name+' · Play anytime','glow'):
         s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
-      serviceReport(s,ui,shown('discoveries'))+
+      serviceReport(s,ui,shown('discoveries')||featured,ops.completed)+
       (s.borough.hearing?.eligible&&!shown('bo-hearing')?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
       '<div class="reportLedger">'+
@@ -122,10 +134,10 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
         return row(title,n.slice(0,3));
       }).join('')+row('Used',sum)+'</tbody></table>';
     return cols(heading('Play statistics · This town',duration(a.ms)+' active')+tabs+
-      para(a.jobs+' chapter outcomes · '+a.atlas+' atlas visits · '+a.finds+' field discoveries')+
+      para(a.jobs+' story outcomes · '+a.atlas+' atlas visits · '+a.finds+' field discoveries')+
       tag('Expeditions · '+a.trails+' led · '+a.orders+' sent')+
-      (leaders.map(([id,n])=>'<div class="bwLeader"><b>'+esc(nameOf(id))+'</b><meter min="0" max="'+Math.max(total,n)+'" value="'+n+'"></meter><b>'+n+'</b></div>').join('')||small('Your first field report starts the crew record.'))+
-      small('Counts completed trails and dispatch reports, including missed searches. Time estimates use gaps of up to 90 seconds between actions in the foreground.'),
+      (leaders.map(([id,n])=>'<div class="bwLeader"><b>'+esc(nameOf(id))+'</b><meter min="0" max="'+Math.max(total,n)+'" value="'+n+'"></meter><b>'+n+'</b></div>').join('')||small('Your first field report starts the squad record.'))+
+      small('Counts completed trails and Wisp reports, including missed searches. Time estimates use gaps of up to 90 seconds between actions in the foreground.'),
       tag('Into stores')+table+small('Shifts count the net change each hour. '+a.shared+' surplus units from led outings went to neighbors.')+
       small('Totals stay with this save and its backups. No separate tracking service. Earlier play cannot be reconstructed.')+
       btn('count-toggle',s.stats.paused?'Resume counting':'Pause counting',s.stats.paused?'Counting is paused.':'Play continues as usual while paused.')+

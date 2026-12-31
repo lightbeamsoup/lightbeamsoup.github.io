@@ -241,10 +241,10 @@ test('A chapter-only lesson names the pupil, a trained teacher and the work that
   assert.equal(p.rows[0].task,undefined);
   assert.equal(p.rows[1].task.id,'rue');
   assert.equal(p.rows[1].waits[0].key,forecast.plan('chapter').active[0].key);
-  assert.match(impactLines(p).join(' '),/Wisp or Atlas · Other duties continue.*New chapter · Moves back/);
+  assert.match(impactLines(p).join(' '),/Wisp or Atlas · Other duties continue.*New story · Moves back/);
   assert.ok(pinService(s,'school-rue'));
-  assert.match(views.service(s),/New chapter only · Mara · Survey/);
-  assert.match(views.service(s),/Find new chapter work/);
+  assert.match(views.service(s),/New story only · Mara · Survey/);
+  assert.match(views.service(s),/Find new story work/);
   b.away={kind:'timber',hero:'mara'};
   assert.match(views.service(s),/Away · Mara/);
   b.away={kind:'timber',hero:'crewRiver'};
