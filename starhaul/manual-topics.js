@@ -1,4 +1,4 @@
-import { currentVersion, releases } from "./updates.js?v=15";
+import { currentVersion, releases } from "./updates.js?v=16";
 
 export const topics = [
   {
@@ -148,7 +148,7 @@ export const topics = [
       ],
       [
         "Install a pair",
-        "Visit a planet you own and open Planetary wormhole. Select another of your planets in a different sector. Both need a level 3 citadel and a free endpoint. Confirm to spend 50,000 cr and one pair. Each planet can host one permanent endpoint, so use different planets for extra links.",
+        "Visit a planet you own and open Planetary wormhole. Select another of your planets in a different sector. Both need a level 3 citadel and a free endpoint. Installation uses one captured pair. The 50,000 cr fee includes dispatching an automated drone to deliver the other half to the second planet. Each planet can host one permanent endpoint, so use different planets for extra links.",
       ],
       [
         "Transit for 3 turns",

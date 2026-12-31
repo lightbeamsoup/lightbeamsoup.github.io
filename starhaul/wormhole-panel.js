@@ -118,6 +118,7 @@ export function installation(state, key, other) {
   const banner = `<div class="pair-banner">${vortex}<div><b>${anchor.name}</b>
     <small>${sectorName(key)} · Citadel ${anchor.citadel} / 3</small></div></div>
     <div class="row balance">${money(p.credits)}<span>Pairs held · ${pairs(state)}</span></div>`;
+  const delivery = `The ${money(gateCost)} fee includes dispatching an automated drone to deliver the other half of the pair to ${end?.name ?? "the second planet"}.`;
   const ready = (c) => c.citadel === 3 && !c.linked && planetSector(c.key) !== p.sector;
   const reason =
     anchor.citadel < 3
@@ -137,7 +138,7 @@ export function installation(state, key, other) {
       banner +
       `<h3>Connect to</h3><div class="pair-banner">${vortex}<div><b>${end.name}</b><small>${sectorName(other)} · Citadel 3 / 3</small></div></div>
     <p>This permanently uses one endpoint on each planet. You and your allies can cross for ${gateTurns} turns. If either planet falls, its new owner controls departures there.</p>
-    <p class="muted">Installation uses 1 captured pair and ${money(gateCost)}. ${reason}</p>
+    <p class="muted">Installation uses one captured wormhole pair. ${delivery} ${reason}</p>
     ${button("installGate", "Connect · " + money(gateCost), "primary wide", !!reason || !!state.hostile)}
     ${button("gateBuild", "Cancel", "secondary wide")}`
     );
@@ -145,7 +146,8 @@ export function installation(state, key, other) {
   const options = sites.filter((c) => c.key !== key).sort((a, b) => Number(ready(b)) - Number(ready(a)));
   return (
     banner +
-    `<p>Link two of your level 3 citadels in different sectors for ${money(gateCost)} and one captured pair. Each planet can hold one endpoint.</p>
+    `<p>Use one captured wormhole pair to link two of your level 3 citadels in different sectors. Each planet can hold one endpoint.</p>
+    <p class="muted">${delivery}</p>
     ${reason ? '<p class="danger">' + reason + "</p>" : ""}
     ${!pairs(state) ? bossLink(state) : ""}
     <h3>Your other planets</h3>

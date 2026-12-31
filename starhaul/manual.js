@@ -1,5 +1,5 @@
-import { currentVersion, releases, releaseNotes } from "./updates.js?v=15";
-import { topics } from "./manual-topics.js?v=15";
+import { currentVersion, releases, releaseNotes } from "./updates.js?v=16";
+import { topics } from "./manual-topics.js?v=16";
 import { serviceDestination } from "./services.js?v=15";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";

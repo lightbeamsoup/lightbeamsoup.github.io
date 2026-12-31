@@ -15,7 +15,7 @@ export const releases = [
       [
         "citadel",
         "Connect your planets",
-        "Spend a pair and 50,000 cr to link two level 3 citadels. You and your allies can cross in 3 turns.",
+        "Spend a pair and 50,000 cr to link two level 3 citadels. The fee includes an automated drone that delivers the other half of the pair. You and your allies can cross in 3 turns.",
       ],
       [
         "defense-badge",

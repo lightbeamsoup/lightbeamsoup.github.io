@@ -1,16 +1,16 @@
 import { siegeAlerts } from "./conquest-panel.js?v=15";
-import { bossLink, bossPanel, sectorLead, orbitalLink, installation } from "./wormhole-panel.js?v=15";
+import { bossLink, bossPanel, sectorLead, orbitalLink, installation } from "./wormhole-panel.js?v=16";
 import { conquestQuote } from "./conquest.js?v=15";
-import { currentVersion, releases, unreadReleases } from "./updates.js?v=15";
+import { currentVersion, releases, unreadReleases } from "./updates.js?v=16";
 import { plannerLink, plannerPanel, maxSaleButton } from "./planner.js?v=15";
 import { saleRoutes, purchaseRoutes, maxSale, routeThreats } from "./cargo.js?v=15";
 import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=15";
 import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=15";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=15";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=16";
 import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=15";
 import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=15";
-import { createManual } from "./manual.js?v=15";
+import { createManual } from "./manual.js?v=16";
 import {
   combatPanel,
   regionLine,
