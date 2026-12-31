@@ -4,7 +4,33 @@
 import {heroNames,outfit,relics} from './equipment.js';
 import {selectedMethod} from './fabrication.js?v=47';
 
+// Only the teacher's ID travels. A protégé can use the same lesson without
+// putting the original founder in a saved party. Each spends the gear turn.
 const phases={cargo:'Cargo bank',camp:'Camp',relic:'Cache',threat:'First sentry turn'};
+function lesson(jobs,at,label,description,line){
+  return {jobs,at,label,description,line,detail:phases[at]+' · '+description};
+}
+export const veteranMoves={
+  mara:lesson(['survey','rescue'],'camp','Storm shelter',
+    'Gain a shield plus 1 stamina, or 1 cargo if rested. Already shielded? Take 1 cargo and trade the shield for a key if needed.',
+    'Wisp traces the storm circle. The sparks turn outward and hold.'),
+  orin:lesson(['timber','rescue'],'cargo','Ferry knot',
+    'Pay 2 stamina for 2 cargo and a shield. Already shielded? Spend the shield for 2 cargo and recover up to 1 stamina.',
+    'The second raft swings in behind the first and catches the spray.'),
+  tess:lesson(['repair','ore'],'camp','Spring winch',
+    'Pay 1 stamina for 1 cargo and a brass key. If you have the key, lamp or clue, take 1 cargo and recover up to 1 stamina instead.',
+    'A careful turn lets the keeper use the spring twice.'),
+  pip:lesson(['survey','flour'],'relic','Dry rubbing',
+    'Try the usual clue roll with room for 1 cargo. A miss brings 1 cargo instead.',
+    'Wisp lifts the paper carefully. Even a smudged mark shows the way to the side drawer.')
+};
+export function veteranMove(kind,kit){
+  const id=kit.veteran;
+  if(kit.age!==2||typeof id!=='string'||!Object.hasOwn(veteranMoves,id))return;
+  const move=veteranMoves[id];
+  if(move.jobs.includes(kind))return move;
+}
+const veteranSource=id=>heroNames[id]+'’s lesson';
 // Each job carries its own little field story through river, rail and
 // regional trips. Show the obstacle before the player chooses to intervene.
 const bends={
@@ -127,6 +153,7 @@ function outcome(c,unit,at){
   if(c.hit&&!c.expose)effects.push('Next bite');
   if(c.key)effects.push('Brass key');
   if(c.shield)effects.push('Shield');
+  if(c.spendShield)effects.push('Spend shield');
   if(c.rest)effects.push('+'+c.rest+' stamina');
   if(c.pay)effects.push('−'+c.pay+' stamina');
   if(at==='relic')effects.push(c.copy?'Try for clue':'Skip cache clue');
@@ -138,36 +165,63 @@ function conditions(c){
     c.rest?'Only below full stamina.':c.shield?'Only without a shield.':'';
 }
 export function trailBrief(kind,kit){
-  const plan=readTrailOrder(kind,kit);
-  return plan?routes[kind].filter(m=>plan.sources[m.id]).map(({id,at,label,change})=>({
+  const plan=readTrailOrder(kind,kit),lesson=veteranMove(kind,kit);
+  const list=plan?routes[kind].filter(m=>plan.sources[m.id]).map(({id,at,label,change})=>({
     id,source:credit(id,plan.sources[id]),phase:phases[at],label,
     detail:[outcome(change,n=>n+' cargo',at),conditions(change)].filter(Boolean).join(' · ')
   })):[];
+  if(lesson)list.push({id:kit.veteran,source:veteranSource(kit.veteran),phase:phases[lesson.at],label:lesson.label,detail:lesson.description});
+  return list;
 }
-const used=s=>s.orders.some(id=>id.startsWith('trail-'));
-export function trailOpportunity(s,node=s.nodes[s.pos]){
-  if(!s.kit.trailOrder||used(s))return;
-  const m=routes[s.kind].find(m=>m.at===node.type);
-  if(!m||!s.kit.trailOrder.sources[m.id])return;
+
+// Compute from the current bend, never from mutable town stock or training.
+// The route marker and the price after landing must agree.
+function veteranChange(s,node){
+  const key=!s.clue&&!s.find&&s.kit.tool!=='lamp'&&node.col<4;
+  switch(s.kit.veteran){
+    case 'mara':
+      if(s.shield)return {load:1,spendShield:key,key};
+      return s.stamina<4?{shield:true,rest:1}:{shield:true,load:1};
+    case 'orin':return s.shield?{load:2,spendShield:true,rest:Number(s.stamina<4)}:{load:2,pay:2,shield:true};
+    case 'tess':return key?{load:1,pay:1,key:true}:{load:1,rest:Number(s.stamina<4)};
+    case 'pip':if(s.load<3)return {copy:true,onMiss:1};
+  }
+}
+function available(s,node,m){
   const c=m.change;
-  if(c.load&&s.load+c.load>3||c.pay&&s.stamina<c.pay)return;
-  if(c.rest&&s.stamina===4||c.shield&&s.shield)return;
-  if(c.key&&(s.clue||s.find||s.kit.tool==='lamp'||node.col===4||node.col===3&&s.kit.duty===3))return;
-  if(m.at==='relic'&&s.find)return;
-  if(c.hit&&(!s.kit.combat||s.phase==='threat'&&s.turns!==3))return;
-  return m;
+  if(c.load&&s.load+c.load>3||c.pay&&s.stamina<c.pay)return false;
+  if(c.rest&&s.stamina===4||c.shield&&s.shield)return false;
+  if(c.key&&(s.clue||s.find||s.kit.tool==='lamp'||node.col===4||node.col===3&&s.kit.duty===3))return false;
+  if(m.at==='relic'&&s.find)return false;
+  if(c.hit&&(!s.kit.combat||s.phase==='threat'&&s.turns!==3))return false;
+  return true;
 }
+export function trailOpportunities(s,node=s.nodes[s.pos]){
+  if(!(s.kit.trailOrder||s.kit.veteran)||s.orders.some(id=>id.startsWith('trail-')))return [];
+  const list=[];
+  const m=routes[s.kind].find(m=>m.at===node.type);
+  if(m&&s.kit.trailOrder?.sources[m.id]&&available(s,node,m))list.push(m);
+  const lesson=veteranMove(s.kind,s.kit);
+  if(lesson&&lesson.at===node.type){
+    const order={...lesson,id:s.kit.veteran,change:veteranChange(s,node)};
+    if(order.change&&available(s,node,order))list.push(order);
+  }
+  return list;
+}
+export const trailOpportunity=(s,node)=>trailOpportunities(s,node)[0];
 export function trailScene(s){
   return s.phase!=='travel'&&trailOpportunity(s)?bends[s.kind][s.phase]:'';
 }
-export function trailChoice(s,units,odds,clueLabel='Clue'){
-  if(s.phase==='travel')return;
-  const m=trailOpportunity(s);
-  if(!m)return;
-  const source=credit(m.id,s.kit.trailOrder.sources[m.id]);
-  const result=outcome(m.change,n=>units(s,n),m.at);
-  const shown=m.change.copy?result.replace('Try for clue',clueLabel+' · '+odds(s,s.nodes[s.pos])):result;
-  return {id:'trail-'+m.id,label:m.label,detail:source+' · '+shown+' · Once',source,result,change:{...m.change},line:m.line};
+export function trailChoices(s,units,odds,clueLabel='Clue'){
+  if(s.phase==='travel')return [];
+  return trailOpportunities(s).map(m=>{
+    const source=m.id===s.kit.veteran?veteranSource(m.id):credit(m.id,s.kit.trailOrder.sources[m.id]);
+    const result=outcome(m.change,n=>units(s,n),m.at);
+    let shown=m.change.copy?result.replace('Try for clue',clueLabel+' · '+odds(s,s.nodes[s.pos])):result;
+    const fallback=m.change.onMiss?'+'+units(s,m.change.onMiss):'';
+    if(fallback)shown+=' · Miss '+fallback;
+    return {id:'trail-'+m.id,label:m.label,detail:source+' · '+shown+' · Once',source,result,fallback,change:{...m.change},line:m.line};
+  });
 }
 export function useTrailChoice(s,step,lucky){
   const c=step.change;
@@ -175,10 +229,13 @@ export function useTrailChoice(s,step,lucky){
   s.stamina+=(c.rest||0)-(c.pay||0);
   if(c.key)s.clue=true;
   if(c.shield)s.shield=true;
+  if(c.spendShield)s.shield=false;
   s.line=c.hit?step.line:step.line+' '+step.result+'.';
   if(c.copy){
     s.find=lucky;
-    s.line=step.line+' '+step.result.replace('Try for clue',lucky?'Clue copied':'The mark is too faint. No clue')+'.';
+    if(!lucky&&c.onMiss)s.load+=c.onMiss;
+    const miss=step.fallback?'No clue. '+step.fallback:'The mark is too faint. No clue';
+    s.line=step.line+' '+step.result.replace('Try for clue',lucky?'Clue copied':miss)+'.';
   }
   // Only the first turn can be replaced. Even the weakest sentry needs
   // another action. Its normal loot, core and retreat rules still apply.

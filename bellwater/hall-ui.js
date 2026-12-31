@@ -1,9 +1,10 @@
-import {unreadStories} from './service-stories.js?v=47';
-import {discoverySummary,potentialFinds} from './service-discoveries.js?v=47';
-import {hallView,stations} from './hall.js?v=47';
+import {unreadStories} from './service-stories.js?v=50';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=50';
+import {hallView,stations} from './hall.js?v=50';
 import {paintHall} from './hall-art.js?v=45';
-import {bellStatus} from './bell-status.js?v=47';
-import {applicants,person} from './company.js?v=47';
+import {bellStatus} from './bell-status.js?v=50';
+import {applicants,person} from './company.js?v=50';
+import {schoolLink} from './mastery-ui.js?v=50';
 import {paintCompany} from './company-art.js';
 
 const route={
@@ -80,7 +81,7 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       '<div class="hallLists"><section>'+tag('At the hall')+
       (training?.(s)?btn('guild','Choose a specialty','A founder is ready for training.','glow'):'')+
       btn('rounds',rounds,h.call?.ask||h.latest?.title||'Work around town and visits from neighbors.',h.call?'glow':'')+
-      news+discoveries+'</section>'+
+      schoolLink(s,btn)+news+discoveries+'</section>'+
       '<section>'+tag('Requests')+
       '<div class="hallPair">'+btn('daily','Daily requests',h.requests?'Lunch earned':'Choose one')+
       btn('weekly','Weekly project',week)+'</div>'+

@@ -1,14 +1,14 @@
-import {serviceReport} from './service-ui.js?v=47';
+import {serviceReport} from './service-ui.js?v=50';
 import {invitations} from './festivals.js?v=42';
-import {pinnedGoals} from './goal-pins.js?v=47';
-import {upgrades} from './upgrades.js?v=47';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=47';
-import {activityViews} from './activity-ui.js?v=48';
-import {trainingPanel} from './training-ui.js?v=47';
-import {weeklyTitle,regionalGuide} from './activities.js?v=47';
-import {advice,invitation} from './guidance.js?v=47';
-import {worksKeepsakes} from './works-keepsakes.js?v=47';
-import {crewReason} from './captain-ui.js?v=47';
+import {pinnedGoals} from './goal-pins.js?v=50';
+import {upgrades} from './upgrades.js?v=50';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=50';
+import {activityViews} from './activity-ui.js?v=50';
+import {trainingPanel} from './training-ui.js?v=50';
+import {weeklyTitle,regionalGuide} from './activities.js?v=50';
+import {advice,invitation} from './guidance.js?v=50';
+import {worksKeepsakes} from './works-keepsakes.js?v=50';
+import {crewReason} from './captain-ui.js?v=50';
 import {worksStock,provisionNote} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {festivalAction} from './almanac.js?v=34';
@@ -16,7 +16,7 @@ import {collectTime,readStats,sources,totals} from './playtime.js?v=32';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=47';
+import {nameOf,work,lastField} from './board.js?v=50';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;

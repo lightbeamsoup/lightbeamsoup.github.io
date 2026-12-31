@@ -1,6 +1,6 @@
-import {guildHelp} from './help-guild.js?v=48';
+import {guildHelp} from './help-guild.js?v=50';
 import {townHelp} from './help-town.js?v=48';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=49';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=50';
 import {extraHelp} from './help-extras.js?v=49';
 
 const menus={

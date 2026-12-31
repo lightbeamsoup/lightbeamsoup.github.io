@@ -1,14 +1,15 @@
+import {rankLine} from './mastery-ui.js?v=50';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {pinnedGoals} from './goal-pins.js?v=47';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=47';
-import {jobs,jobsText,person,register,crewName} from './company.js?v=47';
-import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=47';
-import {trainingMode,departureNote} from './training-ui.js?v=47';
-import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=46';
+import {pinnedGoals} from './goal-pins.js?v=50';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=50';
+import {jobs,jobsText,person,register,crewName} from './company.js?v=50';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=50';
+import {trainingMode,departureNote} from './training-ui.js?v=50';
+import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=50';
 import {standards,signature} from './equipment.js';
 import {gearGuide,crewDetails} from './gear-guide.js?v=46';
-import {studies} from './research.js?v=47';
-import {scouts,odds} from './campaign.js?v=47';
+import {studies} from './research.js?v=50';
+import {scouts,odds} from './campaign.js?v=50';
 import {priorities,room} from './settlement.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
 import {skies} from './weather.js';
@@ -20,7 +21,7 @@ const destinations={gear:'Gear',kit:'Tools',research:'Research',chapters:'Chapte
   weekly:'Weekly project',wisp:'Wisp',site:'Marked site',company:'Guild',inventions:'Workshop','bo-floor':'Workshop vote','bo-quayVote':'Quay vote','bo-valleyVote':'Valley vote'};
 export function goalLabel(id){
   return destinations[id]||({'ask':'Plan outing',co:'Guild',bo:'Town plan',port:'Trade',scene:'Family',
-    at:'Atlas',rs:'Workbench',train:'Training',gear:'Gear'})[id.split('-')[0]]||'View';
+    at:'Atlas',school:'Mastery',rs:'Workbench',train:'Training',gear:'Gear'})[id.split('-')[0]]||'View';
 }
 export function pinControl(item,on,esc,type='goal'){
   const text=on?'Unpin':'Pin to report';
@@ -97,7 +98,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       const r=team[h],rank=thresholds[r.level],choice=p.paths.find(x=>x[0]===r.skill);
       const key=signature(s,h),item=key&&gearGuide(s,key);
       return btn('train-'+h,p.name+' · Lv '+r.level+' · '+r.xp+(rank?' / '+rank:'')+' XP',
-        [choice?choice[1]:r.level<2?'Specialty at level 2':'Choose a specialty',item&&item.name+' · '+item.personal].filter(Boolean).join(' · '));
+        [choice?choice[1]:r.level<2?'Specialty at level 2':'Choose a specialty',item&&item.name+' · '+item.personal,r.level>=6&&rankLine(s,h)].filter(Boolean).join(' · '));
     }).join('');
     const industry=s.car?['kiln','convoy'].map((id,i)=>{
       const preview=industryCombat(s,id);

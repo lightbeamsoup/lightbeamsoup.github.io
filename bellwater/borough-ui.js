@@ -1,10 +1,10 @@
-import {meetings,meetingFor,measure,passMeasure,names,aidLine,firstShift,shiftCue,laterPipe} from './town-votes.js?v=47';
-import {hearingPages} from './town-hearing-ui.js?v=47';
-import {latestStory} from './service-stories.js?v=47';
-import {localHelp} from './search-help.js?v=47';
-import {census,plans,plotJob,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=47';
+import {meetings,meetingFor,measure,passMeasure,names,aidLine,firstShift,shiftCue,laterPipe} from './town-votes.js?v=50';
+import {hearingPages} from './town-hearing-ui.js?v=50';
+import {latestStory} from './service-stories.js?v=50';
+import {localHelp} from './search-help.js?v=50';
+import {census,plans,plotJob,groups,quote,draft,build,motions,motion,decide,contract,deal} from './borough.js?v=50';
 import {nations,peoples,race} from './neighbors.js?v=26';
-import {paintPlan} from './borough-art.js?v=47';
+import {paintPlan} from './borough-art.js?v=50';
 
 export function boroughPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc,light}){
   const hearing=hearingPages({btn,cols,heading,tag,para,small,done});

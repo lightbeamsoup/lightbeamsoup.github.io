@@ -1,21 +1,22 @@
-import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=47';
+import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=50';
+import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=50';
 import {provisionName,provisionOffer} from './fabrication.js?v=47';
 import {savedDailyJob} from './service-daily.js?v=42';
-import {trailPlan} from './trail-orders.js?v=47';
-import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=47';
+import {trailPlan,veteranMoves} from './trail-orders.js?v=50';
+import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=50';
 import {trailHelp} from './civic-trail.js?v=42';
-import {matchesCall} from './rounds.js?v=47';
-import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=47';
-import {localSource} from './search-help.js?v=47';
+import {matchesCall} from './rounds.js?v=50';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=50';
+import {localSource} from './search-help.js?v=50';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=47';
-import {trainField,packTraining,readTraining} from './field-training.js?v=47';
-import {teachRecruits,lessonNames} from './mentoring.js?v=47';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=47';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=47';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=47';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=50';
+import {trainField,packTraining,readTraining} from './field-training.js?v=50';
+import {teachRecruits,lessonNames} from './mentoring.js?v=50';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=50';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=50';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=50';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=47';
+import {boroughTool,onMilestone} from './borough.js?v=50';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=38';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -23,10 +24,10 @@ import {forecast} from './weather.js';
 // simulates a roster in the background or queues a job for each missed day.
 import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
-import {roster,members} from './guild.js?v=46';
+import {regionalWork,roster,members} from './guild.js?v=50';
 import {projects} from './projects.js?v=34';
-import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=47';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=47';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=50';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=50';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
@@ -368,6 +369,8 @@ export function deed(s,id,now=Date.now(),job=null){
   if(!s.board)return;
   const story=s.company&&onStory(s,id);
   if(story)note(s.board,story);
+  if(Object.hasOwn(regionalWork,id)&&s.age.results[id])
+    note(s.board,regionalWork[id]+' · Each founder +1 XP. Guild → XP & mastery.');
   const k=job||deedKind(id);
   if(!k&&!s.age?.results?.[id])return;
   prepareBoard(s,now);
@@ -437,13 +440,15 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
   kit.combat=trailAge(s);
   if(kit.age===2)kit.duty=kit.combat;
+  const lesson=!atlas&&trailTeacher(s,h,k);
+  if(lesson)kit.veteran=lesson.founder;
   const order=!atlas&&trailPlan(s,k,kit);
   if(order)kit.trailOrder=order;
   const civic=civicRule(s);
   if(!atlas&&civic?.mode==='passage'&&civic.kind===k)kit.passage=true;
   const aidOnTrail=!atlas&&trailHelp(s,k);
   if(aidOnTrail)kit.trailAid=aidOnTrail;
-  if(s.research?.active==='optics')kit.optics=true;
+  if(s.research?.active==='optics'||!atlas&&teachingLight(s,k))kit.optics=true;
   if(team?.guide)kit.guide=team.guide;
   if(tool&&!b.tool)kit.loan=true;
   const matching=work[k][3],pattern=b.patterns.includes(matching);
@@ -476,14 +481,26 @@ export function scouts(s,kind){
 function recordField(s,h,k,found,priority){
   const b=s.board;
   const {story,training}=trainField(s,h,k,found,priority);
-  let gained=false;
+  const earned=[],news=[];
   for(const id of isCrew(h)?seats(s,h):[h]){
-    if(b.xp[id]&&!b.xp[id].includes(k)&&b.xp[id].length<3){
-      b.xp[id].push(k);gained=true;
+    if(!b.xp[id]||b.xp[id].includes(k)||b.xp[id].length>=3)continue;
+    b.xp[id].push(k);
+    earned.push(id);
+  }
+  if(h==='patrol')return {xp:earned.length?'Patrol experience +1.':'',story,training};
+  if(earned.length)news.push('Field experience +1 XP · '+earned.map(nameOf).join(', ')+'.');
+  if(s.car&&training?.learners.length){
+    const heroes=roster(s);
+    for(const id of training.learners){
+      if(!heroes[id])continue;
+      const move=veteranMoves[id],r=heroes[id];
+      if(move.jobs.includes(k)&&practices(s,id).filter(j=>move.jobs.includes(j)).length===1)
+        news.push(nameOf(id)+' · '+move.label+' trial complete'+(r.level<7?' · Unlocks at 31 XP.':'.'));
+      if(earned.includes(id)&&[24,31,38,legacyXP].includes(r.xp))
+        news.push(nameOf(id)+' · '+r.xp+' XP · See Guild → XP & mastery.');
     }
   }
-  const xp=gained?(h==='patrol'?'Patrol experience +1.':'Field experience +1 XP.'):'';
-  return {xp,story,training};
+  return {xp:news.join(' '),story,training};
 }
 // The scouting party returns immediately. Award practice now, before their
 // captain can change seats while the player considers the permanent outcome.

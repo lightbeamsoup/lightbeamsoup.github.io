@@ -1,11 +1,10 @@
-import {crewIds,jobs,person,seats,recorded,doctrines} from './company.js?v=47';
+import {crewIds,person,seats,practices,doctrines} from './company.js?v=50';
 export {doctrines};
 
 export function captainFor(s,crew){
   const team=Array.isArray(s.company?.teams?.[crew])?seats(s,crew):[];
   const leader=team[0],saved=s.company?.doctrines?.[crew];
-  const field=recorded(s.company?.fields?.[leader]&~(s.company?.atHome?.[leader]||0));
-  const experience=new Set([...field,...(s.board?.xp?.[leader]||[]).filter(k=>jobs.includes(k))]).size;
+  const experience=practices(s,leader).length;
   return {crew,leader,name:leader?person(leader):'Captain',experience,ready:team.length>=2,
     doctrine:typeof saved==='string'&&Object.hasOwn(doctrines,saved)?saved:'balanced'};
 }

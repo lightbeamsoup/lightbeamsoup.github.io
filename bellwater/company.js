@@ -1,6 +1,7 @@
 // The company owns only field records and choices. Story milestones and the
 // founders' combat techniques stay on the campaign save that earned them.
-import {members,roster} from './guild.js?v=46';
+import {schoolPath} from './master-paths.js?v=50';
+import {members,roster} from './guild.js?v=50';
 
 export const jobs=['timber','flour','ore','rescue','survey','repair'];
 export const jobsText={timber:'Woodcutting',flour:'Grain',ore:'Salvage',rescue:'Rescue',survey:'Survey',repair:'Repair'};
@@ -168,6 +169,18 @@ export function readCompany(raw){
     if(Number.isInteger(flags)&&flags>0)c.bonds[id]=flags&63;
     if(recorded(c.bonds[id]).length>=2&&p.choices.some(o=>o[0]===choice))c.pairing[id]=choice;
   }
+  for(const h of founders){
+    const path=raw?.masters?.[h];
+    if(schoolPath(h,path))(c.masters??={})[h]=path;
+  }
+  for(const team of Object.keys(crews)){
+    const h=raw?.patrons?.[team];
+    if(founders.includes(h)&&c.masters?.[h]&&!Object.values(c.patrons||{}).includes(h))(c.patrons??={})[team]=h;
+  }
+  for(const h of c.enlisted){
+    const mask=raw?.students?.[h];
+    if(Number.isInteger(mask)&&mask>0&&mask<=15&&c.fields[h])(c.students??={})[h]=mask;
+  }
   const pupil=raw?.pupil;
   if(['mara','tess'].includes(pupil?.mentor)&&['observe','try','trial','seal','signed'].includes(pupil.stage)){
     c.pupil={mentor:pupil.mentor,stage:pupil.stage};
@@ -178,6 +191,10 @@ const data=s=>s.company||readCompany();
 export const recorded=mask=>jobs.filter(k=>mask&bit(k));
 // A guild lesson counts fully for crew practice, while the optional
 // coaching lunch still belongs to a person's first real trip on that job.
+export function practices(s,h){
+  const field=recorded(s.company?.fields?.[h]&~s.company?.atHome?.[h]);
+  return jobs.filter(k=>field.includes(k)||founders.includes(h)&&s.board?.xp?.[h]?.includes(k));
+}
 export const firstOuting=(s,h,k)=>validJob(k)&&
   (!(s.company?.fields[h]&bit(k))||!!(s.company?.atHome?.[h]&bit(k)));
 export const available=(s,id)=>known(id)&&!!people[id].open(s);

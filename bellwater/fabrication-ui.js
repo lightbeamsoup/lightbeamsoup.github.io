@@ -1,14 +1,14 @@
-import {elapse} from './campaign.js?v=47';
+import {elapse} from './campaign.js?v=50';
 import {currentAge} from './campaign-age.js';
-import {titles,available} from './chapters.js?v=47';
-import {connected} from './connection.js?v=47';
-import {fieldBrief,loadsFor} from './field-orders.js?v=47';
-import {trailGear} from './trail-orders.js?v=47';
-import {jobs,jobsText} from './company.js?v=47';
-import {supplyReceipt} from './service.js?v=47';
+import {titles,available} from './chapters.js?v=50';
+import {connected} from './connection.js?v=50';
+import {fieldBrief,loadsFor} from './field-orders.js?v=50';
+import {trailGear} from './trail-orders.js?v=50';
+import {jobs,jobsText} from './company.js?v=50';
+import {supplyReceipt} from './service.js?v=50';
 import {hour} from './resource-ledger.js?v=47';
 import {relics,outfit,issued,learned} from './equipment.js';
-import {worksKeepsakes} from './works-keepsakes.js?v=47';
+import {worksKeepsakes} from './works-keepsakes.js?v=50';
 import {paintWorkshop} from './fabrication-art.js?v=46';
 import {readWorks,products,orders,plans,worksLimits,priceText,makeOffer,make,setOrder,produce,
   setProvision,provisionNote,

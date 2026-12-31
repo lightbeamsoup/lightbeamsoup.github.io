@@ -191,6 +191,32 @@ Four, five or six seats keep the picture readable as the guild grows. Pinned mem
 
 **How guild skills grow** · Open Guild → Crews for a guide to each age reached. Members show XP, practice, combat and Wisp effects and craft requirements. The first three different field jobs and distinct story reports grant founder XP. A level 2 specialty adds six solo search points. At level 6 a founder can demonstrate their own signature recipe in one step. Founder levels stop at 8 (38 XP), and the experience component of solo searches caps at 12 points at level 6. Recruits add practice, partnerships and their own specialty. A crew uses one guide, two search points per distinct practiced job across all seats, one best matching craft and at most one +8 pair technique.
 
+#### Founders, crews and reserve teachers
+
+**Implemented in Ages I–III** · Open **Guild → Founders · XP & mastery** from Industry onward. Every founder’s member record and training card link to their own ledger from the start. Stats → Upgrades → Founder schools supports Ready now and pins. Keep control at two scales. Choose a founder’s lasting teaching, then decide which of two crews should carry their example. Captains manage the trip. The hall handles individual practice.
+
+| Milestone | What changes | How it stays useful |
+| --- | --- | --- |
+| Age I · 2 XP | Choose a free specialty. Solo searches gain 2 per level, stopping at +12. | Field trips count toward later trials, including trips made before the guild kept practice records. |
+| 24 XP · Mentor | A level 6 teacher wins ties for work they know and can demonstrate their pattern in one step. | Returning travelers, availability and the captain’s explicit instructions still matter. |
+| Age II · 31 XP · Veteran | Finish either signature field job once, solo or aboard a crew. The hero can offer one technique on either job you lead. | The new move competes with gear for the same action. There is no second roll or automatic captain use. |
+| 38 XP · Master | Preview and sign one permanent school. Teach one issued signature’s expedition move even when it is stowed, or apply proven Split light to two led Wisp jobs independently of town research. | A matching pattern, equipped item, crew or ally already covers that action. The first missing move in briefing order wins a single Master opening. The preview shows any displaced lesson. |
+| Age III · Crew appointment | Assign a signed Master to Riverhands or High Line. The Master offers their trail technique without taking a seat. Reassign freely between outings. | One post per Master. The captain keeps control of the crew. A returning crew or standing order can give one ordinary class place to a reserve outside both crews. |
+| 40 XP · Legacy | A recruit with matching real experience or a relevant lesson from that founder can cover for an absent Master. The register names available graduates. | A graduate can demonstrate the field technique or teach practice they already know. No extra post, class place or search bonus. Further XP records service. |
+
+| Founder | Either trial job | Veteran move | School choices |
+| --- | --- | --- | --- |
+| Mara | Survey or Rescue | Storm shelter at camp | Stormweaver · Dawn Reed / Riverkeeper · Reed charm / Arcane scholar · Split light |
+| Orin | Woodcutting or Rescue | Ferry knot at a cargo bank | Tow master · Dock ring / Span keeper · Tidehook / Current reader · Split light |
+| Tess | Repair or Salvage | Spring winch at camp | Coil warden · Copper lining / Calibrator · Tess’s gauge / Lens maker · Split light |
+| Pip | Survey or Grain | Dry rubbing at a cache | Envoy · Courier seal / Lamplighter · Last Lantern / Cartographer · Split light |
+
+**Earlier towns** · Use existing receipts, field XP and real practice. Home practice preserves a first trip. A saved last lesson still counts after another teacher signs. Older lessons whose records no longer exist cannot be reconstructed. Never choose a school, move a seat or simulate a missed class on load. Each first regional project ending contributes one XP per founder retroactively. A lean founder finishing Industry on 34 can reach 40 through the five projects and one matching field trip. A full field XP allowance still leaves the trial open. Trial credit is independent of that allowance.
+
+**Balance check** · In 1,024 matched trail pairs with varied gear timing, taking a Veteran move when available changed cargo from 2,731 to 2,754, clues from 421 to 428 and perfect trails from 253 to 261. These are scripted choices. Cap cargo at three and count only one lesson or gear action. Across the sixteen gear-school combinations, fresh departures preserved previous sources and captain plans. Replays and saved departures keep their own kit and receipts.
+
+**Age IV design study** · Continue using two crew appointments. Let a qualified deputy cover one proven duty with its usual booking. The first visit, exceptional decisions and new discoveries still belong to the player. Across 128 paired relief schedules each graduate could cover 48 duties. A lone graduate strongly favored one dedication. Preview both kinds of coverage and allow either practice route before signing. See [the proposed handoff](CONNECTION.md#who-covers-the-landing-while-the-teacher-is-away). Age IV remains a simulation.
+
 **Connection** · Prior specialties and crafts each add five points to the assigned scout’s inspection at the two posts, up to 95%. The borrowed desk names two people. Rehearse a lesson from the rescue, verify independent work, then decide who holds the seal and whether the captain can divert via the high road. The hall shows those signed decisions and the school handoff. This chapter does not displace a home crew. No new founder level ladder or additional mandatory drills.
 
 **Proposed progression** · In IV test a captain’s rule on a flight diversion and give the deputy one meaningful exception to cover. In V ask who can teach that method and where to continue it. Keep founders available for fieldwork. Avoid a new slot or bonus multiplier for each region.
@@ -216,9 +242,9 @@ Four, five or six seats keep the picture readable as the guild grows. Pinned mem
 | II · Industry | Up to two | After the first train, one spare place can teach another job the guild knows. |
 | III · Connection | Up to three | After the exchange, up to two spare places can teach other known jobs. |
 
-By default, teach the returning job first. Prioritize recruits with fewer practiced jobs, then matching roles. Spare places favor each recruit’s role before other missing jobs. Each pupil can learn one skill per completion. The briefing previews the class, with final names based on availability at the return. The Guild and Standing orders show the most recent class. The last Wisp receipt preserves the original lesson alongside the expedition's direct gains.
+Honor the captain’s explicit pupil first. In Connection, one remaining place can go to a reserve learning a practiced discipline of this crew’s Master. Otherwise teach the returning job first. Prioritize recruits with fewer practiced jobs, then matching roles. Spare places favor each recruit’s role before other missing jobs. Each pupil can learn one skill per completion. The briefing previews the class, with final names based on availability at the return. The Guild and Standing orders show the most recent class. The last Wisp receipt preserves the original lesson alongside the expedition's direct gains.
 
-**Practice and limits** · A crew gains two search points for each distinct job known across the crew, up to twelve for all six, before the existing caps. No one needs to learn all six. A lesson adds basic practice only. It leaves seats, supplies, XP, discoveries, rolls, pair memories, Fen's trial and story progress unchanged. Keep taking partners into the field to unlock their techniques. A cancelled trail, patrol, donation or failed search at a marked site or Atlas location earns no lesson. Missing the optional clue on a completed normal request still counts. Existing towns keep recorded practice and begin teaching on the next eligible completion. No timer, catch-up simulation or backdated classes. Save just the last teacher and job per recruit and up to three references for the last class.
+**Practice and limits** · A crew gains two search points for each distinct job known across the crew, up to twelve for all six, before the existing caps. No one needs to learn all six. A lesson adds basic practice only. It leaves seats, supplies, XP, discoveries, rolls, pair memories, Fen's trial and story progress unchanged. Keep taking partners into the field to unlock their techniques. A cancelled trail, patrol, donation or failed search at a marked site or Atlas location earns no lesson. Missing the optional clue on a completed normal request still counts. Existing towns keep recorded practice and begin teaching on the next eligible completion. No timer, catch-up simulation or backdated classes. Save the last teacher and job per recruit, four bits for prior founder lessons and up to three references for the last class.
 
 **Lead and Send** · Each briefing and training shortcut shows the live reason for the available modes. Lead plays the Wisp trail even without a request. Send skips the trail for an open daily request, weekly step, marked site or one extra guild call per daily board. A sent party must recover a marked site to earn practice there. A second trail, pending report or same-job outing points back to the work in progress. The training activity filter targets people actually traveling. Recruits learning at home appear separately on the briefing and receipt.
 
@@ -843,7 +869,7 @@ Choose passengers or freight and board the train. Four spaces must serve four st
 
 ### Guild training and optional work
 
-The Guild shows how each person earned experience. Eight ranks begin at 0, 2, 5, 9, 14, 24, 31 and 38 XP. The second unlocks a specialty. Training is free to change for the next assignment. Level six lets a hero teach a pattern in one step. Other ranks track growth and can affect individual field checks. Distinct milestones and personal jobs award experience once per town.
+The Guild shows how each person earned experience. Eight ranks begin at 0, 2, 5, 9, 14, 24, 31 and 38 XP. The second unlocks a specialty. Training is free to change for the next assignment. Level six lets a hero teach a pattern in one step. Levels seven and eight unlock Veteran trials and Master schools. At 40 XP a graduate can cover for their Master in Connection. Distinct milestones and personal jobs award experience once per town.
 
 | Member | Training choices | Personal assignment and equipment |
 |---|---|---|

@@ -3,6 +3,11 @@
 import assert from 'node:assert/strict';
 import {hour,resourceLedger,FLOUR,TIMBER,ORE} from '../resource-ledger.js';
 import {offers,status,through,diversion} from './crossing.mjs';
+import {route} from '../industry.js';
+import {regionalWork,roster} from '../guild.js';
+import {readCompany,onField,crewIds} from '../company.js';
+import {teachRecruits} from '../mentoring.js';
+import {signSchool,appoint,patron,graduates,hasLegacy,trailTeacher} from '../mastery.js';
 
 const full=[FLOUR,TIMBER,ORE],empty=[0,0,0],reserve=[3,2,2];
 const stock=s=>[s.flour,s.timber,s.ore];
@@ -107,11 +112,17 @@ for(const train of contracts){
 
 // Age IV project four. Count ONLY extra ground orders before the same urgent
 // flight. Compare the same timetable in pairs, never conjure a second crew.
-function flight({train,lane,storm,signal,guideBusy,transferUsed},dedication){
+function flight({train,lane,storm,signal,guideBusy,transferUsed},dedication,deputy=null){
   const taken=new Set(['bulk:rail','rescue:river',through[train].boat]);
   if(guideBusy)taken.add('guide');
   if(transferUsed)taken.add('transfer');
-  const orders=[];
+  const orders=[],ground=[];
+  function assign(task,slot){
+    if(slot)book(slot);
+    const owner=deputy?.order===task?deputy.name:'player';
+    ground.push({task,owner});
+    if(owner==='player')orders.push(task);
+  }
   function book(slot){
     assert.ok(!taken.has(slot),'double booking '+slot);
     taken.add(slot);
@@ -120,20 +131,76 @@ function flight({train,lane,storm,signal,guideBusy,transferUsed},dedication){
   else{
     const people=dedication==='passage';
     if(people){
-      if(guideBusy){orders.push('cover watch');book('deputy');}
+      if(guideBusy)assign('cover watch','deputy');
       else book('guide');
     }
-    if(signal!=='both'&&signal!==(people?'school':'yard'))orders.push('runner');
+    if(signal!=='both'&&signal!==(people?'school':'yard'))assign('runner');
     if(people){
       book('passenger');
     }else if(transferUsed){
-      orders.push('porter');book('trail');
+      assign('porter','trail');
     }else book('transfer');
     book('urgent:river');
   }
-  return {orders,taken};
+  return {orders,taken,ground};
 }
-const counts={passage:0,freight:0,tie:0};
+// Carry the real guild rules through a lean Age III finish. Ida learned
+// from Pip in class. Jo demonstrated the repair herself on an outing.
+const results=Object.fromEntries([...route,...Object.keys(regionalWork),'order','reedbank','forge','survey'].map(k=>[k,{}]));
+const guild={car:'people',second:true,machine:true,power:true,age:{results},
+  company:readCompany({enlisted:['ida','jo','rue','noll'],teams:{crewRiver:['ida','rue'],crewRail:['jo','noll']}}),
+  board:{xp:{pip:['survey'],tess:['repair']}}};
+onField(guild,'pip','survey');
+onField(guild,'tess','repair');
+teachRecruits(guild,[['ida','pip','survey']]);
+onField(guild,'jo','repair');
+assert.deepEqual(crewIds(guild),['crewRiver','crewRail']);
+assert.ok(signSchool(guild,'pip','light')&&signSchool(guild,'tess','dial'));
+assert.ok(appoint(guild,'crewRiver','pip'));
+assert.ok(!appoint(guild,'crewRail','pip'));
+assert.ok(appoint(guild,'crewRail','tess'));
+guild.company=readCompany(guild.company);
+assert.equal(roster(guild).pip.xp,40);
+const beforeStation=structuredClone(guild);
+delete beforeStation.age.results.cStation;
+assert.equal(roster(beforeStation).pip.xp,39);
+assert.ok(!hasLegacy(beforeStation,'pip'));
+
+// Ascension proposal. A proven ground order still consumes its original
+// booking. A deputy can handle that one order while the Master is away.
+// New landings and confirmation by runner always stay with the player.
+const duties={
+  passage:['crewRiver','survey','cover watch','ida'],
+  freight:['crewRail','repair','porter','jo']
+};
+function cover(s,branch,proven){
+  const [team,job]=duties[branch],master=patron(s,team);
+  if(!proven||!master)return null;
+  const teacher=trailTeacher(s,team,job);
+  return teacher?.founder===master&&teacher.teacher!==master?teacher.teacher:null;
+}
+const deputies={};
+for(const [branch,[team,,order,student]] of Object.entries(duties)){
+  const s=structuredClone(guild),master=patron(s,team);
+  assert.ok(hasLegacy(s,master));
+  assert.deepEqual(graduates(s,master),[student]);
+  assert.equal(cover(s,branch,true),null);
+  s.board.away={hero:master};
+  const name=cover(s,branch,true);
+  assert.equal(name,student);
+  deputies[branch]={name,order};
+  assert.equal(cover(s,branch,false),null);
+  const untrained=structuredClone(s);
+  delete untrained.company.fields[student];
+  assert.equal(cover(untrained,branch,true),null);
+  s.board.run={hero:student};
+  assert.equal(cover(s,branch,true),null);
+}
+beforeStation.board.away={hero:'pip'};
+assert.equal(cover(beforeStation,'passage',true),null);
+const balance=()=>({passage:0,freight:0,tie:0});
+const counts=balance(),staffed=[balance(),balance(),balance(),balance()];
+const covered={passage:0,freight:0};
 const flags=[false,true];
 for(const train of contracts)for(const lane of ['ridge','river'])for(const storm of flags)
 for(const signal of ['none','school','yard','both'])for(const guideBusy of flags)
@@ -159,6 +226,27 @@ for(const transferUsed of flags){
   ]);
   const delta=a.orders.length-b.orders.length;
   counts[delta<0?'passage':delta>0?'freight':'tie']++;
+  for(const [mask,score] of staffed.entries()){
+    const remaining=[a,b].map((plan,i)=>{
+      const branch=i?'freight':'passage';
+      const deputy=mask&(1<<i)?deputies[branch]:null;
+      const allocation=flight(job,branch,deputy);
+      assert.deepEqual(allocation.taken,plan.taken);
+      assert.deepEqual(allocation.ground.map(row=>row.task),plan.orders);
+      assert.deepEqual(allocation.orders,plan.orders.filter(task=>task!==deputy?.order));
+      const handled=allocation.ground.filter(row=>row.owner!=='player');
+      assert.ok(handled.length<=1);
+      if(handled.length)assert.equal(handled[0].owner,deputy.name);
+      if(mask===3)covered[branch]+=handled.length;
+      return allocation.orders.length;
+    });
+    const diff=remaining[0]-remaining[1];
+    score[diff<0?'passage':diff>0?'freight':'tie']++;
+  }
 }
 assert.deepEqual(counts,{passage:30,freight:30,tie:68});
 console.log('Paired relief flights by fewer extra ground orders',counts);
+assert.deepEqual(covered,{passage:48,freight:48});
+assert.deepEqual(staffed,[counts,{passage:48,freight:12,tie:68},{passage:12,freight:48,tie:68},
+  {passage:24,freight:24,tie:80}]);
+console.log('Fewer player orders with neither, Ida, Jo or both available',staffed);

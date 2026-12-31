@@ -1,6 +1,7 @@
 // Gear, crew techniques and expedition cargo share a single action catalogue.
 // Departure snapshots contain stable item IDs, never functions or a second town.
 import {outfit,relics,heroNames} from './equipment.js';
+import {masterOffer,masterTitle,masterKey} from './mastery.js?v=50';
 import {isAssignment,projectFor} from './industry.js?v=46';
 import {selectedMethod,canteen,products,reserves,productName} from './fabrication.js?v=47';
 import {industryBrief,industryMoves} from './tactics-industry.js?v=47';
@@ -53,17 +54,31 @@ export function fieldPlan(s,id,order=null){
   const list=fieldBrief(id);
   if(!list.length||!s.car)return null;
   const kit=outfit(s),trained=selectedMethod(s),ally=!isAssignment(id)&&selectedMethod(s,true);
-  const tools={};
+  const tools={},missing=[];
   for(const {id:key} of list){
     if(loadId(key))continue;
     if(key===ally)tools[key]='ally';
     else if(kit[key])tools[key]='hero';
     else if(key===kit.pattern)tools[key]='pattern';
     else if(key===trained)tools[key]='crew';
+    else missing.push(key);
+  }
+  // A single Master can demonstrate a stowed technique. It uses the
+  // normal technique charge and never enters the captain's taught list.
+  const offer=missing.length&&masterOffer(s,id,missing);
+  const plan={tools,load:order?.load||null};
+  if(offer){
+    tools[offer.key]='master';
+    plan.master={founder:offer.founder,choice:offer.choice};
   }
   // Record a taught duplicate even when the founder carries the tool.
   // The crew shares that technique charge, never a second copy.
-  return {tools,load:order?.load||null,...(tools[trained]?{trained}:{})};
+  if(tools[trained])plan.trained=trained;
+  return plan;
+}
+function masterSource(record,key){
+  const m=record?.master;
+  return m&&masterKey(m.founder,m.choice)===key?masterTitle(m.founder,m.choice):'';
 }
 export function fieldSource(plan,key){
   const item=relics[key];
@@ -72,11 +87,11 @@ export function fieldSource(plan,key){
     case 'pattern':return 'Pattern · '+item[5];
     case 'crew':return 'Guild crew · '+item[5];
     case 'ally':return 'Regional ally · '+item[5];
+    case 'master':return 'Master · '+masterSource(plan,key)+' · '+item[1];
     default:return loadId(key)?'Cargo':item?.[1]||'';
   }
 }
-export function fieldSummary(s,id){
-  const plan=fieldPlan(s,id);
+export function fieldSummary(s,id,plan=fieldPlan(s,id)){
   return plan?fieldBrief(id).filter(a=>plan.tools[a.id]).map(a=>({...a,source:fieldSource(plan,a.id),ally:plan.tools[a.id]==='ally'})):[];
 }
 // Use the recorded load for history, even when it went unused. No live
@@ -88,7 +103,10 @@ export function fieldReceipt(id,receipt){
   const notes=[];
   if(cargo)notes.push((labels.get(cargo.id)||'Major load')+' · '+cargo.cost+' '+productName(cargo.stock,cargo.cost)+
     (used.includes(cargo.id)?' · Used':' · Packed, unused'));
-  const actions=used.filter(k=>!loadId(k)).map(k=>labels.get(k)).filter(Boolean);
+  const actions=used.filter(k=>!loadId(k)&&labels.has(k)).map(k=>{
+    const teacher=masterSource(receipt,k);
+    return (teacher?teacher+' · ':'')+labels.get(k);
+  });
   if(actions.length)notes.push('Techniques · '+actions.join(', '));
   if(Array.isArray(receipt.captainNotes))notes.push(...receipt.captainNotes.slice(0,3));
   return notes.join(' · ');
@@ -103,6 +121,7 @@ export function fieldOptions({id,state,ctx,used}){
   return fieldBrief(id).flatMap(a=>{
     const key=a.id;
     if(!plan.tools[key]&&plan.load!==key)return [];
+    if(plan.tools[key]==='master'&&!masterSource(plan,key))return [];
     const pool=charge(plan,key);
     const spent=used.some(k=>charge(plan,k)===pool);
     const move=spent?null:moves.find(m=>m.id===key);
@@ -115,6 +134,7 @@ export function applyTechnique(trip,cmd){
   if(!option?.move)return false;
   const message=option.move.apply();
   trip.used.push(option.id);
-  trip.feedback=typeof message==='string'?message:option.label+' · '+option.detail;
+  const teacher=masterSource(trip.ctx.fieldPlan,option.id);
+  trip.feedback=(teacher?teacher+' · ':'')+(typeof message==='string'?message:option.label+' · '+option.detail);
   return true;
 }

@@ -1,7 +1,7 @@
 import {dutyView,dutyAct} from './wisp-duty.js?v=32';
-import * as duel from './wisp-duel.js?v=47';
+import * as duel from './wisp-duel.js?v=50';
 import {skies} from './weather.js';
-import {readTrailOrder,trailChoice,trailOpportunity,trailScene,useTrailChoice} from './trail-orders.js?v=47';
+import {readTrailOrder,trailChoices,trailOpportunities,trailScene,useTrailChoice,veteranMove} from './trail-orders.js?v=50';
 import {matchesTrail,trailOffer} from './civic-trail.js?v=42';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
@@ -150,6 +150,7 @@ export function createRun(seed,kind,kit={},replay=false){
   if([2,3].includes(kit.duty))equipment.duty=kit.duty;
   const order=kit.trailOrder&&readTrailOrder(kind,{...equipment,trailOrder:kit.trailOrder});
   if(order)equipment.trailOrder=order;
+  if(veteranMove(kind,kit))equipment.veteran=kit.veteran;
   // Old version 1 trails replay without weather, even if reopened years later.
   if(kit.optics===true)equipment.optics=true;
   if(kit.passage===true)equipment.passage=true;
@@ -248,8 +249,7 @@ function route(s){
       step.detail+=' · Passage for 1';
     const help=trailOffer(s,units,n.type);
     if(help)step.detail+=' · '+help.label;
-    const move=trailOpportunity(s,n);
-    if(move)step.detail+=' · ✦ '+move.label;
+    for(const move of trailOpportunities(s,n))step.detail+=' · ✦ '+move.label;
     return {...step,node:i};
   });
 }
@@ -333,8 +333,8 @@ export function actions(s,clueLabel=findLabel(s)){
   const help=trailOffer(s,units);
   // Keep this rare choice above the fold, with the usual first move intact.
   if(help)choices.splice(1,0,help);
-  const order=trailChoice(s,units,odds,clueLabel);
-  if(order)choices.splice(help?2:1,0,order);
+  const orders=trailChoices(s,units,odds,clueLabel);
+  if(orders.length)choices.splice(help?2:1,0,...orders);
   return choices;
 }
 function stopChoices(s,clueLabel){
@@ -532,14 +532,15 @@ export function trailInsights(run,guide){
         lines.push('Bend '+next.col+' · Folding catwalk crossed two lanes.');
       }
     }else if(id.startsWith('trail-')){
-      const order=trailChoice(s,units,odds);
-      if(order?.id!==id)return [];
+      const order=trailChoices(s,units,odds).find(o=>o.id===id);
+      if(!order)return [];
       if(order.change.key)key=order.source+' key';
       if(order.change.shield)shield=order.source+' shield';
       let result=order.result;
       if(order.change.copy){
         const die=1+roll(s.seed,500+s.pos)%100,p=chance(s,n);
         result=result.replace('Try for clue',die+' against '+p+'% · '+(die<=p?'Copied ':'Missed ')+(run.follow?'record clue':'clue'));
+        if(die>p&&order.fallback)result+=' · '+order.fallback;
       }
       detail.push(order.source+' · '+order.label+' · '+result);
       focus=lines.length;

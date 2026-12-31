@@ -1,9 +1,9 @@
 // Wisp's trail. The engine owns both the graph and its coordinates. Scenery
 // gets a separate random stream so a redraw never spends a roll on the run.
 import {brushes,ink,shadow,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
-import {trailOpportunity} from './trail-orders.js?v=47';
+import {trailOpportunity} from './trail-orders.js?v=50';
 import {drawFighter} from './fighters.js';
-import {patrol,attackLabel} from './wisp-duel.js?v=47';
+import {patrol,attackLabel} from './wisp-duel.js?v=50';
 import {track} from './highrail-scenes.js';
 import {weatherAir,weatherSky} from './weather-art.js';
 

@@ -86,6 +86,24 @@ export const guildHelp={
     ['Find an open thread','Expand stories or discoveries. A service pin puts one search or story first on an eligible return. Both lists share that pin.'],
     ['Finish a discovery','Choose and keep an ending to free the guild to find another lead. Visit the album or Chronicle to reread the records you already have.']
   ],
+  school:[
+    ['Follow a founder','Open a portrait to see XP sources, a field trial and three schools. Earlier work counts automatically.'],
+    ['Teach a crew','In Age III each named crew can have a Master outside its seats. Choose the crew to appoint or release a teacher.']
+  ],
+  schoolRecord:[
+    ['Field trial','Complete either of the two jobs in the field. Earlier trips count. At 31 XP the founder can spend a gear action on either job when you lead.'],
+    ['Found a school','At 38 XP and after the trial, preview a permanent teaching. Gear schools require the original item. A research school requires proven Split light.'],
+    ['Beyond level 8','Legacy begins at 40 XP. The guild recognizes trained relief teachers automatically. Later reports still appear in the ledger.']
+  ],
+  schoolPreview:[
+    ['Compare first','Switch between the alternatives, leave undecided or confirm one school for this founder. The choice is permanent.'],
+    ['Overlapping lessons','An expedition can add one missing move. The first matching lesson in the briefing wins. A research lesson reads existing rolls on led Wisp trails.']
+  ],
+  schoolTeam:[
+    ['Direct the teachers','Each Master can oversee one crew. Change them between trips without changing its seats. A matching Veteran move becomes available on led trails.'],
+    ['Train reserves','The guild picks a pupil outside both crews for one of three places. A captain’s explicit teaching request comes first. Every other place follows the normal class rules.'],
+    ['Cover absences','At 40 XP the Master’s graduates can demonstrate the trail lesson or teach familiar work when the founder is away.']
+  ],
   company:[
     ['Plan a crew','Choose a crew and give it two to four seats. The same group can travel with Wisp, explore Atlas sites or take a standing order. Founders can also travel alone.'],
     ['Build experience','Open Training activities for trips with new practice. Two different jobs together can unlock a lasting technique for partners listed under Shared memories.'],

@@ -1,17 +1,17 @@
 // The room is a projection of the current save. A visit never dispatches a
 // party, runs a class or completes a request, including on old save slots.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {register,person,busy,post,jobsText} from './company.js?v=47';
-import {lastClass,lessonNames} from './mentoring.js?v=47';
-import {featuredStory} from './service-stories.js?v=47';
-import {completedFinds,openDiscovery} from './service-discoveries.js?v=47';
+import {register,person,busy,post,jobsText} from './company.js?v=50';
+import {lastClass,lessonNames} from './mentoring.js?v=50';
+import {featuredStory} from './service-stories.js?v=50';
+import {completedFinds,openDiscovery} from './service-discoveries.js?v=50';
 import {projects} from './projects.js?v=34';
 import {landmarks} from './districts.js?v=42';
 import {projects as works,beneficiary} from './industry.js?v=46';
 import {standards,supplies} from './equipment.js';
-import {hallTradition} from './traditions.js?v=47';
-import {latestRound,openCall} from './rounds.js?v=47';
-import {civicRule,civicWeek} from './civic-week.js?v=47';
+import {hallTradition} from './traditions.js?v=50';
+import {latestRound,openCall} from './rounds.js?v=50';
+import {civicRule,civicWeek} from './civic-week.js?v=50';
 
 export const stations=[
   ['map','Map wall',51,58],['board','Noticeboard',137,58],['bench','Training',247,58],
