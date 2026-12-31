@@ -1,28 +1,28 @@
-import {dutyBoard,squadStatus} from './operation-status.js?v=52';
+import {dutyBoard,squadStatus} from './operation-status.js?v=53';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 import {standingOrders,standingSummary} from './standing.js?v=52';
-import {modeNames} from './command-ui.js?v=52';
-import {staffing} from './squad-management.js?v=52';
+import {modeNames} from './command-ui.js?v=53';
+import {staffing} from './squad-management.js?v=53';
 import {houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,houseName,crewFocus,focusOrders} from './guild-command.js?v=52';
+import {chapterSquads,houseName,crewFocus,focusOrders} from './guild-command.js?v=53';
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,applicantLine,joined,hire,pin,
   managed,crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
 } from './company.js?v=51';
-import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,setStoryCrew} from './doctrines.js?v=52';
+import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,setStoryCrew} from './doctrines.js?v=53';
 import {patternName,selectedMethod} from './fabrication.js?v=47';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=52';
-import {schoolLink,rankLine} from './mastery-ui.js?v=52';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=53';
+import {schoolLink,rankLine} from './mastery-ui.js?v=53';
 import {roster,thresholds} from './guild.js?v=50';
-import {occupation} from './service.js?v=52';
-import {work,leaders,reviewStaffing} from './board.js?v=52';
+import {occupation} from './service.js?v=53';
+import {work,leaders,reviewStaffing} from './board.js?v=53';
 import {paintCompany} from './company-art.js?v=51';
-import {trainingTrips,canPlan} from './training-trips.js?v=52';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=52';
-import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=52';
+import {trainingTrips,canPlan} from './training-trips.js?v=53';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=53';
+import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=53';
 import {patron,graduates,hasLegacy} from './mastery.js?v=51';
 
-import {skillEffect} from './upgrades.js?v=52';
+import {skillEffect} from './upgrades.js?v=53';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);

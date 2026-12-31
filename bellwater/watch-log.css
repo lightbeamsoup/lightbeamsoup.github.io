@@ -1,0 +1,15 @@
+#desk .watchBook{overflow-wrap:anywhere}
+#quayBar #visitWatch{color:#ffdf97;border-color:#d9ac60}
+#quayBar #visitWatch[aria-pressed=true]{color:#143935;background:#ffdf97}
+#desk .watchDay{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:9px 12px;background:#174a46;border-radius:10px 10px 0 0;color:#ffefc8;margin-top:8px;font-size:.86em}
+#desk .watchDay .eyebrow{color:#ffefc8;margin:0}
+#desk .watchEntry{padding:10px 13px;border-left:4px solid #39806f;border-bottom:1px dotted #92714985;background:#fffaf0a6;color:#194641;line-height:1.3}
+#desk .watchEntry[data-post=crossing]{border-left-color:#b97642}
+#desk .watchEntry[data-post=high]{border-left-color:#52789b}
+#desk .watchEntry .eyebrow{font-size:.74em;margin:5px 0 2px}
+#desk .watchEntry strong{font-size:.94em;font-weight:600}
+#desk .watchEntry small{margin:3px 0 1px}
+#desk .watchEntry:last-child{border-radius:0 0 8px 8px}
+#desk .watchRoster{margin-top:10px}
+#desk .watchBook .bwPair{margin-top:8px;flex-wrap:wrap}
+@media(min-width:651px){#desk .watchRoster div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:start}#desk .watchRoster .eyebrow{grid-column:1/-1}}

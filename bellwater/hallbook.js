@@ -1,8 +1,11 @@
 // This is a view of the signed reports, independent of the daily sketchbook.
 // Reconstruct each room from its own period. Today's members, clock, weather
 // and activity at the desk don't belong in an old drawing.
+import {firstMethod} from './methods.js?v=53';
+import {houseIds} from './guild-charters.js?v=51';
+import {crewName,person} from './company.js?v=51';
 import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=32';
-import {hallBells,hallNames} from './hall.js?v=52';
+import {hallBells,hallNames} from './hall.js?v=53';
 import {paintRememberedHall} from './hall-art.js?v=52';
 import {paintHallSketch} from './hall-sketches.js?v=41';
 import {paintHallPlate,chapterSitter} from './hall-plates.js?v=41';
@@ -25,6 +28,10 @@ function room(s,age){
     note(bells.length,'Bells above the windows · '+bells.map(b=>b.house).join(', ')+'.');
   }else{
     line='A messenger came in asking where the old ferry table had gone. We lifted the map. There was the notch she’d cut in it as a girl.';
+    for(const house of houseIds(s)){
+      const card=firstMethod(s,house);
+      if(card)details.push('First signature · '+card.title+' · '+person(card.member)+' taught '+crewName(card.team)+'. '+person(card.pupil)+' proved it with '+crewName(card.second)+'.');
+    }
     note(r.exchange?.office,'The first agreement · '+r.exchange?.office+'.');
     note(r.cDesk?.host,'The chapter borrowed its first desk in '+({reedbank:'Reedbank',ironfall:'Ironfall',larkspur:'Larkspur'}[r.cDesk?.host]||'the valley')+'.');
     note(['freight','passage'].includes(r.cStation?.dedication),r.cStation?.dedication==='freight'?'A crate with two seals stands under the hoist.':'A blue ticket marks a seat kept free for a passenger.');

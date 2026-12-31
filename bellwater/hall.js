@@ -2,9 +2,9 @@
 // party, runs a class or completes a request, including on old save slots.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
 import {houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,houseName,chapterFocus,chapterMaster} from './guild-command.js?v=52';
+import {chapterSquads,houseName,chapterFocus,chapterMaster} from './guild-command.js?v=53';
 import {register,person,busy,post,jobsText,seats} from './company.js?v=51';
-import {lastClass,lessonNames} from './mentoring.js?v=52';
+import {lastClass,lessonNames} from './mentoring.js?v=53';
 import {featuredStory} from './service-stories.js?v=51';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=51';
 import {projects} from './projects.js?v=34';

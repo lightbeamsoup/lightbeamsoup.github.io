@@ -1,4 +1,4 @@
-import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=52';
+import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=53';
 import {currentAge} from './campaign-age.js?v=32';
 import {schools} from './master-paths.js?v=50';
 import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=51';
@@ -9,7 +9,7 @@ import {issued,relics,signature} from './equipment.js';
 import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=51';
 import {route} from './industry.js?v=46';
 import {connectionEpisodes} from './connection.js?v=51';
-import {titles,available} from './chapters.js?v=52';
+import {titles,available} from './chapters.js?v=53';
 import {paintCompany} from './company-art.js?v=51';
 
 const options=h=>Object.keys(schools[h]);

@@ -1,6 +1,18 @@
 // A vote opens a choice at one existing bend on a led outing. Keep only its
 // ID on the departure kit. A later vote cannot change a saved trip or receipt.
 const help={
+  trestle:{job:'timber',at:['cargo','camp'],load:1,key:true,label:'Cross the trestle',
+    note:'At cargo or camp, take 1 log and a brass key in place of the usual stop.',
+    line:'The carpenters float a log under the span. A key waits on the last peg.'},
+  brake:{job:'ore',at:['cargo','relic'],load:1,key:true,label:'Fit the brake shoe',
+    note:'At cargo or a cache, take 1 nugget and a brass key. No cache clue.',
+    line:'The trolley holds at last. Beneath the seat sits the smith’s spare key.'},
+  fitter:{job:'repair',at:['cargo','camp'],load:1,rest:1,label:'Call the relief fitter',
+    note:'At cargo or camp, take 1 fix and recover 1 stamina in place of the usual stop.',
+    line:'The fitter takes the jammed gear while you rest.'},
+  pilot:{job:'rescue',at:['cargo','camp'],load:1,key:true,label:'Meet the return pilot',
+    note:'At cargo or camp, take 1 crew and a brass key in place of the usual stop.',
+    line:'A familiar pennant brings the second boat to the landing.'},
   shelter:{at:['camp','cargo'],rest:1,key:true,label:'Stop at the guild shelter',
     note:'Chapter shelter · At camp or a cargo stop, take a brass key and recover 1 stamina instead of gathering cargo.',
     line:'A dry lamp hangs just where the watch marked it on your map.'},

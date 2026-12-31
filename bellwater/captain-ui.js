@@ -1,4 +1,4 @@
-import {captainNote} from './crew-orders.js?v=52';
+import {captainNote} from './crew-orders.js?v=53';
 import {person} from './company.js?v=51';
 import {trailBrief} from './trail-orders.js?v=50';
 

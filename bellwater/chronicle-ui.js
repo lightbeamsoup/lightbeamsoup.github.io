@@ -4,7 +4,7 @@ import {paintLineMemory} from './connection-art.js?v=51';
 import {history} from './connection.js?v=51';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
-import {memories,dispatchNotes} from './chronicle.js?v=52';
+import {memories,dispatchNotes} from './chronicle.js?v=53';
 import {paintCompany} from './company-art.js?v=51';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';

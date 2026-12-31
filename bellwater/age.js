@@ -1,17 +1,17 @@
-import {orderStrip,openWorkshop} from './field-ui.js?v=52';
+import {orderStrip,openWorkshop} from './field-ui.js?v=53';
 import {worksStock} from './fabrication.js?v=47';
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=48';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=42';
-import {ageLabel} from './guild-library.js?v=52';
+import {ageLabel} from './guild-library.js?v=53';
 import {traceRoute} from './trace.js?v=40';
-import {regional,guideText,ridgePack} from './region-guide.js?v=52';
+import {regional,guideText,ridgePack} from './region-guide.js?v=53';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
 import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=51';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=52';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=53';
 import {riverLayers} from './connection-art.js?v=51';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=52';
+import {useTownHelp} from './screen-help.js?v=53';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
@@ -19,33 +19,34 @@ import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arriv
 import {quayNews} from './quay-news.js?v=51';
 import {chapterChoice} from './decisions.js?v=42';
 import {bellStatus} from './bell-status.js?v=51';
-import {openPavilion} from './pavilion.js?v=52';
+import {openPavilion} from './pavilion.js?v=53';
 import {celebration,partyNotice} from './celebrations.js?v=46';
-import {recordChronicle} from './chronicle.js?v=52';
-import {celebrate} from './chronicle-ui.js?v=52';
+import {recordChronicle} from './chronicle.js?v=53';
+import {celebrate} from './chronicle-ui.js?v=53';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=47';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
-import {offerForecast} from './forecast.js?v=52';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=52';
+import {offerForecast} from './forecast.js?v=53';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=53';
 import {paintIndustry} from './industry-art.js?v=50';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=52';
-import {campaignStep} from './guidance.js?v=52';
+import {daybook} from './daybook.js?v=53';
+import {campaignStep} from './guidance.js?v=53';
 import {unreadStories,featuredStory} from './service-stories.js?v=51';
 import {completedFinds} from './service-discoveries.js?v=51';
-import {guildBoard} from './board-ui.js?v=52';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=52';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=52';
+import {guildBoard} from './board-ui.js?v=53';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=53';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=53';
 import {gearGuide} from './gear-guide.js?v=46';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=46';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=52';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=53';
 import {jobs} from './assignments.js?v=50';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
-import {makeDistricts} from './district-art.js?v=42';
+import {makeDistricts} from './district-art.js?v=53';
+import {visitMandate,schoolPennant} from './mandate-visit.js?v=53';
 import {civicRule} from './civic-week.js?v=51';
 import {latestRound} from './rounds.js?v=51';
 import {hallTradition} from './traditions.js?v=51';
@@ -56,6 +57,11 @@ import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 const $=id=>document.getElementById(id);
 const town=makeTown($('hall'));
 const districtArt=makeDistricts($('hall'));
+const visitWatch=document.createElement('button');
+visitWatch.id='visitWatch';
+visitWatch.hidden=true;
+visitWatch.setAttribute('aria-controls','story');
+$('visitWork').after(visitWatch);
 let district='quay',districtState,markers=markerPreference();
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let s=loadTown(),festival=false,visiting=false,picking=false,tunnel,painted=-100;
@@ -447,6 +453,11 @@ function describePlace(b,{p,status,details}){
   b.setAttribute('aria-label',b.title);
 }
 function markGlints(){
+  if(!visitWatch.hidden){
+    const open=reading?.id==='watchNote';
+    visitWatch.classList.toggle('reading',open);
+    visitWatch.setAttribute('aria-pressed',String(open));
+  }
   const a=s.almanac,{daily,weekly}=a;
   const checked=Object.keys(places).filter(id=>placeStatus(a,id,places[id]).visited).length;
   const map=district==='town',toggle=$('markerToggle');
@@ -525,7 +536,7 @@ function readPlace(id,earlier=false){
 }
 function visit(){
   const a=s.almanac;
-  const {open,round,banner,civic}=districtState;
+  const {open,round,banner,civic,watch}=districtState;
   const map=district==='town',bar=$('districtBar');
   bar.replaceChildren();
   const go=id=>id==='hall'?desk.open('hall'):promenade(false,id);
@@ -559,10 +570,20 @@ function visit(){
   doors.hidden=festival;
   doors.textContent=map?'Town services ›':({mill:'Mill services',quay:'Quay services',foundry:'Foundry services',station:'Station services',exchange:'Exchange services'}[district]||'Services')+' ›';
   doors.onclick=()=>desk.open('office-'+district);
-  $('story').textContent=reading?.text||(!festival&&districtLine(s,district,round,civic,banner))||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
+  const line=(!festival&&districtLine(s,district,round,civic,banner))||(festival?(festivalHeard?'The Answering Bell · '+festivalLine(s):'The Answering Bell · Tap the glowing towers to hear the reply.'):
     pennantsReady(a.weekly)?'Your pennants are ready. Choose their colors in the almanac.':
     a.weekly.hung?'Pennants complete. Open Places to reread a story or switch to All markers to find familiar stops.':
     'Open Places to read any story. Familiar stories can earn pennant credit again each week.');
+  $('story').textContent=reading?.text||line;
+  visitWatch.hidden=!watch;
+  if(watch){
+    visitWatch.textContent=watch.label+' ›';
+    visitWatch.onclick=()=>{
+      reading=reading?.id==='watchNote'?reading.previous:{id:'watchNote',text:watch.text,previous:reading};
+      $('story').textContent=reading?.text||line;
+      markGlints();
+    };
+  }
   for(const [id,[x,y]] of Object.entries(districts[district].pins||{})){
     if(!places[id]||festival&&id!=='towers')continue;
     pin(x,y,places[id].label,()=>readPlace(id)).dataset.place=id;
@@ -649,6 +670,10 @@ function show(){
   if(visiting){
     districtState={open:districtList(s,places),round:latestRound(s),banner:hallTradition(s),civic:civicRule(s)};
     if(district!=='town'&&!districtState.open.includes(district)){district='town';reading=null}
+    if(!festival){
+      districtState.watch=visitMandate(s,district);
+      districtState.pennant=schoolPennant(s,district);
+    }
   }
   $('stage').classList.toggle('visiting',visiting);
   $('stage').classList.toggle('townMap',visiting&&district==='town');

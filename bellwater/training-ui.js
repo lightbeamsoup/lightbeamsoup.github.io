@@ -1,6 +1,6 @@
 import {jobsText,person,pairs} from './company.js?v=51';
-import {outingAccess} from './board.js?v=52';
-import {lessonNames} from './mentoring.js?v=52';
+import {outingAccess} from './board.js?v=53';
+import {lessonNames} from './mentoring.js?v=53';
 
 const names=ids=>ids.map(person).join(' & ');
 

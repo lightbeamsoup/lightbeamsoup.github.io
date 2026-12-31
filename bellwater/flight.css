@@ -1,0 +1,19 @@
+#desk .airArt{overflow:hidden;border-radius:10px;background:#184742;color:#ffedbc;margin-bottom:12px}
+#desk .airArt canvas{image-rendering:pixelated;display:block;width:100%;height:auto}
+#desk .airArt div{text-align:center;font-weight:600;font-size:14px;padding:7px}
+#desk .airPicks{display:flex;gap:6px;flex-wrap:wrap;margin-block:6px 10px}
+#desk .airPicks button{flex:1 0 auto;min-height:44px;min-width:42px;padding:7px 10px;max-width:100%;background:#f8e9c6;border:1px solid #ae8751;color:#4d3527;border-radius:8px;font:600 14px/1.18 system-ui}
+#desk .airPicks button[aria-pressed=true]{background:#20534e;color:#ffedbf;border-color:#18453c;box-shadow:inset 0 0 0 2px #e3bf75}
+#desk .airPicks button:disabled{opacity:.7}
+#desk .airRoute{padding:10px}
+#desk .airRoute[aria-pressed=true]{border-color:#215950;box-shadow:inset 0 0 0 1px #215950;background:#dcead9}
+#desk .airHome{background:#e7e2c6;border-radius:9px;padding:10px 12px;margin-block:10px}
+#desk .airHome ul{padding:0 0 0 15px;color:#314d45;font-size:14px;line-height:1.3;margin:5px 0}
+#desk .airHome li+li{margin-top:5px}
+#desk .airNote{border-inline-start:4px solid #b97735;background:#f9e3b4;border-radius:3px 9px 9px 3px;color:#55331c;margin-bottom:12px;padding:12px;font-size:15px;line-height:1.4}
+@media (max-width:650px) and (min-height:571px){
+  #desk[data-page=flight]:has(.airHome) .deskCols>section:first-child{display:contents}
+  #desk[data-page=flight] .airHome:has(ul),#desk[data-page=flight] details{order:3}
+  #desk[data-page=flight] .deskCols{gap:5px}
+  #desk[data-menu-key^=flight-] .deskCols>section:last-child{order:-1}
+}

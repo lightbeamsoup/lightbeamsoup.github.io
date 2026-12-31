@@ -1,16 +1,16 @@
 import {standingSummary,standingReceipt} from './standing.js?v=52';
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=52';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=53';
 import {openCall,latestRound} from './rounds.js?v=51';
 import {traditions} from './traditions.js?v=51';
 import {civicRule} from './civic-week.js?v=51';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=52';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=53';
 import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=51';
 import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=51';
 import {weeklyHelp} from './service-week.js?v=51';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
 import {busy,register,person,post,jobsText,crewName} from './company.js?v=51';
 import {paintCompany} from './company-art.js?v=51';
-import {lastClass,lessonNames} from './mentoring.js?v=52';
+import {lastClass,lessonNames} from './mentoring.js?v=53';
 import {devices} from './research.js?v=51';
 
 const links={local:'locals',neighbor:'exchanges'};
@@ -29,9 +29,9 @@ export function hallLine(s){
   return [title(s),n?n+' new '+(n===1?'story':'stories'):'',lead?'Atlas · '+lead.title:''].filter(Boolean).join(' · ')+
     (n||lead?'':' · See who is working at home.');
 }
-export function serviceReport(s,{btn,small},shown=false,completed=[]){
+export function serviceReport(s,{btn,small},shown=false,completed=[],daybook=''){
   const paid=standingReceipt(s);
-  if(!s.company?.enlisted?.length&&!completed.length&&!paid)return '';
+  if(!s.company?.enlisted?.length&&!completed.length&&!paid&&!daybook)return '';
   const receipt=paid?small('Standing order · '+crewName(paid.crew)+(paid.hero!==paid.crew?' covering '+crewName(paid.hero):'')+' · '+jobsText[paid.request]+' ✓'):'';
   const count=completed.length?' · '+completed.length+(completed.length===1?' operation':' operations'):'';
   const v=s.board.service,d=openDiscovery(s),n=seen(s),help=weeklyHelp(s),last=lastClass(s);
@@ -41,11 +41,11 @@ export function serviceReport(s,{btn,small},shown=false,completed=[]){
     const t=latestStory(s,type);
     return t?.unread?btn(links[type],t.title,person(t.member)+' · '+t.line):'';
   }).join('');
-  return invite+'<details class="svcReport"><summary>Handled by the guild'+(n?' · '+n+' new':'')+count+'</summary>'+
-    completed.map(small).join('')+receipt+news+(call||lastRound?btn('rounds',call?'Optional call · '+call.title:lastRound.title,
+  return invite+'<details class="svcReport"><summary>Handled by the guild'+(daybook?' · Daybook':'')+(n?' · '+n+' new':'')+count+'</summary>'+
+    daybook+completed.map(small).join('')+receipt+news+(call||lastRound?btn('rounds',call?'Optional call · '+call.title:lastRound.title,
         call?person(call.member)+' · '+call.ask:lastRound.line):'')+
     (rule?btn('weekly',rule.title,rule.effect):'')+(dailyNote(s)?small(dailyNote(s)):'')+(weekNote(s)?small(weekNote(s)):'')+
-    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly','round'],completed.length>0).map(small).join('')+
+    (help?.active?btn('weekly',help.title,help.line):'')+recent(v,['step','daily','weekly','round'],completed.length>0||!!daybook).map(small).join('')+
     (last.length?small('Last class · '+lessonNames(last)):'')+
     btn('service','Guild service · '+title(s),'View occupations and priorities.')+'</details>';
 }

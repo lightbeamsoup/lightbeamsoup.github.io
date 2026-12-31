@@ -2,7 +2,7 @@ import {dutyView,dutyAct} from './wisp-duty.js?v=32';
 import * as duel from './wisp-duel.js?v=50';
 import {skies} from './weather.js';
 import {readTrailOrder,trailChoices,trailOpportunities,trailScene,useTrailChoice,veteranMove} from './trail-orders.js?v=50';
-import {matchesTrail,trailOffer} from './civic-trail.js?v=52';
+import {matchesTrail,trailOffer} from './civic-trail.js?v=53';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
 // Four bends, each with a choice of banks. The map, encounter rolls and
@@ -547,7 +547,7 @@ export function trailInsights(run,guide){
     }else if(id==='assist'){
       const help=trailOffer(s,units);
       if(!help)return [];
-      if(help.key)key=s.kit.trailAid==='shelter'?'shelter key':s.kit.trailAid==='pilots'?'pilots’ key':'relay key';
+      if(help.key)key=s.kit.trailAid==='shelter'?'shelter key':s.kit.trailAid==='pilots'?'pilots’ key':s.kit.trailAid==='relays'?'relay key':'chapter key';
       if(help.shield)shield='Relay shield';
       detail.push(help.label+' · '+help.result);
     }else if(id==='passage'){
