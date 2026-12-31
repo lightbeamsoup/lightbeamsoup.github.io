@@ -48,9 +48,9 @@ export function directChapter(s,id,what,key){
 }
 // A vacancy can be covered only on the same mapped job by an autonomous
 // sister crew. Existing standing orders and personal seats remain intact.
-export function reliefCrew(s,crew,kind){
+export function reliefCrew(s,crew,kind,away=[]){
   if(!automatic(s)||!crewIds(s).includes(crew))return null;
-  const available=c=>seats(s,c).length>=2&&!busy(s,c);
+  const available=c=>!away.includes(c)&&seats(s,c).length>=2&&!busy(s,c);
   if(available(crew))return null;
   return chapterSquads(s,chapterOf(s,crew)).find(c=>c!==crew&&managed(s,c)&&
     s.company.management[c].mode==='auto'&&crewFocus(s,c)===kind&&available(c))||null;

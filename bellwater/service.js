@@ -1,4 +1,6 @@
-import {operationPlanner,reserveOperations,readOperations,finishOperation,operations,advanceWatch,onPatrol,extras,enabledPosts} from './operations.js?v=52';
+import {readMandates,runMandates} from './mandates.js?v=53';
+import {logWatch,readWatchLog} from './watch-log.js?v=53';
+import {operationPlanner,reserveOperations,readOperations,finishOperation,operations,advanceWatch,onPatrol,extras,enabledPosts} from './operations.js?v=53';
 import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=51';
 import {isTradition} from './traditions.js?v=51';
 import {civicSteps,dailyKind} from './civic-week.js?v=51';
@@ -12,7 +14,7 @@ import {dailyJob,savedDailyJob} from './service-daily.js?v=42';
 import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=51';
 import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=51';
 import {devices,hasParts} from './research.js?v=51';
-import {teachRecruits} from './mentoring.js?v=52';
+import {teachRecruits} from './mentoring.js?v=53';
 
 export const policies={
   balanced:['Balanced','Help with current requests and share the remaining work across town.'],
@@ -82,6 +84,10 @@ export function readService(raw){
   const out={policy:typeof raw?.policy==='string'&&Object.hasOwn(policies,raw.policy)?raw.policy:'balanced',
     turn:Number.isInteger(raw?.turn)&&raw.turn>=0?raw.turn%order.length:0,
     stories:readStories(raw?.stories),finds:readDiscoveries(raw?.finds),ward:{},workshop:{}};
+  const mandates=readMandates(raw?.mandates);
+  if(mandates)out.mandates=mandates;
+  const days=readWatchLog(raw?.watchLog);
+  if(days)out.watchLog=days;
   const ops=readOperations(raw?.operations,validToken);
   if(ops)out.operations=ops;
   const rounds=readRounds(raw?.rounds);
@@ -348,6 +354,11 @@ export function serve(s,source,away=[],kind=null,now,supportKind=null){
       if(!finishOperation(s,t,source,now))continue;
       count++;
     }
+    const posted=t.team||assignment(s,member);
+    if(posted)logWatch(s,posted,kind,'service',now,{house:t.house,member,
+      title:(t.team?'':'Individual · ')+serviceTitle(t.key),
+      recipient:type==='school'?t.id:undefined,detail:type==='op'&&t.id==='stock'?'+1 '+kind+' for a shortage.':t.detail,
+      outcome:type==='discovery'?'decision':type==='op'&&t.id!=='stock'?'ready':'done'});
     if(type!=='op')receipts.push({key,member,kind});
     lines.push(person(member)+' · '+(type==='step'?'Weekly ✓ ':type==='discovery'?'Atlas · ':'')+t.title);
     if(key===v.pin)delete v.pin;
@@ -367,12 +378,19 @@ export function serve(s,source,away=[],kind=null,now,supportKind=null){
 // cannot touch a request, train anyone, pay cargo, mark sites or spend a pin.
 export function operationShift(s,now){
   if(!s.company?.enlisted?.length||!advanceWatch(s,now))return false;
-  const plan=operationPlanner(s,[],[],'shift',now);
+  const {work,blocked}=runMandates(s,now);
+  const done=new Set(work.map(r=>r.house));
+  const plan=operationPlanner(s,[],blocked,'shift',now);
+  plan.choices=plan.choices.filter(t=>!done.has(t.house));
   const {active}=allocate([],currentAge(s),null,plan);
   const used=new Set(active.flatMap(t=>t.group));
   for(const house of enabledPosts(s)){
-    const t=active.find(t=>t.house===house)||onPatrol(s,house,[],used);
-    if(t)finishOperation(s,t,'shift',now);
+    if(done.has(house))continue;
+    const t=active.find(t=>t.house===house)||onPatrol(s,house,blocked,used);
+    if(t&&finishOperation(s,t,'shift',now)){
+      logWatch(s,t.team,t.kind,'watch',now,{house,member:t.member,title:serviceTitle(t.key),
+        detail:t.detail,outcome:t.key==='op-watch'?'routine':'ready'});
+    }
   }
   return true;
 }

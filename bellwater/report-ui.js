@@ -1,17 +1,18 @@
-import {operationsSummary} from './operation-status.js?v=52';
+import {watchLogLink} from './watch-log-ui.js?v=53';
+import {operationsSummary} from './operation-status.js?v=53';
 import {dutyBadge} from './duty-status-ui.js?v=52';
-import {guildRank} from './guild-command.js?v=52';
-import {serviceReport} from './service-ui.js?v=52';
+import {guildRank} from './guild-command.js?v=53';
+import {serviceReport} from './service-ui.js?v=53';
 import {invitations} from './festivals.js?v=42';
 import {pinnedGoals} from './goal-pins.js?v=51';
-import {upgrades} from './upgrades.js?v=52';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=52';
-import {activityViews} from './activity-ui.js?v=52';
-import {trainingPanel} from './training-ui.js?v=52';
-import {weeklyTitle,regionalGuide} from './activities.js?v=52';
-import {advice,invitation} from './guidance.js?v=52';
+import {upgrades} from './upgrades.js?v=53';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=53';
+import {activityViews} from './activity-ui.js?v=53';
+import {trainingPanel} from './training-ui.js?v=53';
+import {weeklyTitle,regionalGuide} from './activities.js?v=53';
+import {advice,invitation} from './guidance.js?v=53';
 import {worksKeepsakes} from './works-keepsakes.js?v=51';
-import {crewReason} from './captain-ui.js?v=52';
+import {crewReason} from './captain-ui.js?v=53';
 import {worksStock,provisionNote} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {festivalAction} from './almanac.js?v=34';
@@ -19,7 +20,7 @@ import {collectTime,readStats,sources,totals} from './playtime.js?v=51';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js?v=51';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=52';
+import {nameOf,work,lastField} from './board.js?v=53';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -87,7 +88,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const regional=region&&region.done<region.total&&!shown('region')?btn('region',region.title+' · '+region.done+'/'+region.total,region.detail,'glow'):'';
     const invite=invitations(s)[0];
     const parcels=s.car?worksKeepsakes(s).filter(k=>k.earned&&!s.works?.claimed?.includes(k.id)).length:0;
-    const rank=guildRank(s),ops=operationsSummary(s);
+    const rank=guildRank(s),ops=operationsSummary(s),daybook=watchLogLink(s,btn);
     const featured=ops.decisions.some(d=>d.id==='discoveries');
     const overview=heading(age(s),current+' report')+tasks.priority(s)+executive(ops,shown)+
       '<button class="reportScene" data-do="directory">'+landscape+'<span>Town map →</span></button>'+
@@ -96,7 +97,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       (rank.unread?btn('command',rank.title+' · '+rank.size+' squads',rank.rank===3?'Review chapters and staffing. Existing seats stay yours.':'Review your squad charters and next unlock.','glow'):'')+
       (invite&&invite.key!=='bell1'?btn('feast-'+invite.key,'Invitation · '+invite.title,invite.age+' · '+invite.name+' · Play anytime','glow'):
         s.ending&&!s.almanac.answered&&!shown('celebrate')?btn('celebrate',festivalAction(s),'The first bell unlocked the lantern festival. Tap the towers to hear the reply.','glow'):'')+
-      serviceReport(s,ui,shown('discoveries')||featured,ops.completed)+
+      serviceReport(s,ui,shown('discoveries')||featured,daybook&&b.service?.watchLog?.length?[]:ops.completed,daybook)+
       (s.borough.hearing?.eligible&&!shown('bo-hearing')?btn('bo-hearing','Revisit earlier votes','Optional · One hearing for this town. Preview without committing.','glow'):'')+
       (recent?btn('debrief','Last expedition',recent.title):'')+
       '<div class="reportLedger">'+

@@ -9,7 +9,7 @@ import {benefits,preview} from './industry.js?v=46';
 import {supplies} from './equipment.js';
 import {masterTitle} from './mastery.js?v=51';
 import {tools} from './field-sites.js?v=51';
-import {trailNote} from './civic-trail.js?v=52';
+import {trailNote} from './civic-trail.js?v=53';
 
 // Only show counters in phases where they apply. For instance a return
 // to the packing desk can leave the previous run's steam in memory.

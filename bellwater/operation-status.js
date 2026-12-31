@@ -1,11 +1,12 @@
 // One read model for the roster, chapter banners, duty desk and report.
 // A forecast is never a receipt. Only confirmed work is dated in the ledger.
+import {heldSupport,schoolQuestion} from './mandates.js?v=53';
 import {busy,seats,crewName,person,jobsText} from './company.js?v=51';
 import {houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,chapterOf,houseName} from './guild-command.js?v=52';
-import {duties,instruction,operations,enabledPosts,restFor} from './operations.js?v=52';
-import {servicePlan,serviceTitle} from './service.js?v=52';
-import {standingRows} from './board.js?v=52';
+import {chapterSquads,chapterOf,houseName} from './guild-command.js?v=53';
+import {duties,instruction,operations,enabledPosts,restFor} from './operations.js?v=53';
+import {servicePlan,serviceTitle} from './service.js?v=53';
+import {standingRows} from './board.js?v=53';
 import {openDiscovery} from './service-discoveries.js?v=51';
 
 const labels={working:'Working',available:'Available',waiting:'Waiting',decision:'Decision',done:'Completed',routine:'Routine'};
@@ -49,7 +50,7 @@ export function chapterStatus(s,house,board=dutyBoard(s)){
 export const receiptLine=r=>crewName(r.team)+' · '+(r.key==='op-stock'?'+1 '+r.kind:
   serviceTitle(r.key)+(r.key.startsWith('op-')?' · '+jobsText[r.kind]:''))+' · '+r.day;
 export function preparations(s){
-  const ops=operations(s),lines=[];
+  const ops=operations(s),lines=heldSupport(s).filter(a=>!['survey','flour'].includes(a.kind)).map(a=>jobsText[a.kind]+' · '+a.title+' ready when you lead');
   if(ops?.rest&&restFor(s,ops.rest))lines.push(jobsText[ops.rest]+' · shelter ready when you lead');
   if(ops?.notes)lines.push(jobsText[ops.notes]+' · notes for a Wisp send below 85%');
   return lines;
@@ -60,6 +61,7 @@ export function operationsSummary(s,board){
     const r=ops?.last[id];
     if(r&&r.key!=='op-watch')completed.push(houseName(s,id)+' · '+receiptLine(r));
   }
+  if(schoolQuestion(s))decisions.push({id:'watches',title:'A stop for the school boat',detail:'The class sent a letter. Choose where the children meet the pilot.'});
   if(!enabled)return {title:'Chapter operations',detail:'Choose duties in the Guildhall',decisions,completed,enabled};
   const lead=openDiscovery(s);
   if(lead&&!lead.quiet)decisions.push({id:'discoveries',title:lead.title,detail:lead.notice});

@@ -1,11 +1,12 @@
 // Chapters compete for the ordinary service seats. Only a role, the last
 // receipt for each chapter and a handful of shared, dated limits survive.
+import {readMethods} from './methods.js?v=53';
 import {houses,houseIds,crews} from './guild-charters.js';
-import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=52';
+import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=53';
 import {crewIds,crewName,seats,canWork,recorded,people,jobs,jobsText} from './company.js?v=51';
 import {homeCalendar} from './clock.js';
 import {room} from './settlement.js?v=38';
-import {trailHelp} from './civic-trail.js?v=52';
+import {trailHelp} from './civic-trail.js?v=53';
 
 export const duties={
   balanced:['Rotation','Rotate through current needs, favoring the chapter’s field skill.'],
@@ -31,6 +32,8 @@ export const instruction=(s,team)=>operations(s)?.squads?.[team]||operations(s)?
 export function readOperations(raw,validKey){
   if(!raw||typeof raw!=='object')return;
   const out={posts:{},squads:{},last:{}};
+  const methods=readMethods(raw.methods);
+  if(methods)out.methods=methods;
   for(const h of houses){
     const post=raw.posts?.[h];
     if(post!=='reserve'&&valid(duties,post))out.posts[h]=post;
@@ -69,7 +72,7 @@ const bench={timber:'line',flour:'shield',ore:'line',repair:'lamp',survey:'lamp'
 // No automatic crafting, extra search rolls or field practice. The same
 // shortage ceiling is used by the Wisp boat and all chapters together.
 function preparations(s,day,free){
-  const list=[],op=operations(s);
+  const list=[],op=operations(s),held=Object.values(s.board.service.mandates?.held||{});
   for(const k of jobs){
     if(!mapped(s,k))continue;
     const candidates=free.filter(h=>known(s,h,k)).map(member=>({member,kind:k,weight:0}));
@@ -77,7 +80,9 @@ function preparations(s,day,free){
     const add=(id,title,detail)=>list.push({id,type:'op',key:'op-'+id,title,detail,candidates});
     if(['timber','flour','ore'].includes(k)&&(k!=='ore'||s.hauled)&&room(s,k)&&fresh(op,'stock',day))
       add('stock','Restock '+k,'+1 '+k+' for a shortage. One delivery per home day across the guild.');
-    if((!op.rest||trailHelp(s,op.rest))&&fresh(op,'camp',day)&&!trailHelp(s,k))
+    // Held route preparations cannot be replaced by a routine stop.
+    if(held.some(r=>r.kind===k))continue;
+    if((!op.rest||trailHelp(s,op.rest)&&!held.some(r=>r.kind===op.rest))&&fresh(op,'camp',day)&&!trailHelp(s,k))
       add('camp','Shelter · '+jobsText[k],'Next time you lead here, take a free camp option. One stop held across the guild.');
     if(!op.notes&&fresh(op,'chart',day))
       add('chart','Map · '+jobsText[k],'Up to +4 search points on one Wisp send below 85%. A tip or second clue takes priority.');
@@ -120,6 +125,7 @@ export function operationPlanner(s,list,away,source,now){
     for(const team of groups(s,house,away)){
       const group=seats(s,team),role=instruction(s,team);
       for(const [i,t] of tasks.entries()){
+        if(t.type==='op'&&t.id!=='stock'&&s.board.service.mandates?.held?.[house])continue;
         if(!fits(role,t)||shift&&(t.type!=='op'||t.id==='stock'))continue;
         for(const c of t.candidates){
           if(!group.includes(c.member))continue;

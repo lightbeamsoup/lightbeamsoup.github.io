@@ -1,0 +1,8 @@
+#desk .methodSign{display:flex;align-items:center;gap:6px;padding:6px 0;overflow-wrap:anywhere}
+#desk .methodSign span{min-width:0}
+#desk .methodSign canvas{background:#194d4c;flex:none;height:42px;width:42px;border-radius:50%;border:1px solid #ad854a;image-rendering:pixelated}
+#desk .methodSign canvas+canvas{margin-left:-15px;margin-top:16px}
+#desk .methodReply{color:#fff2d5;background:#255453;border-radius:8px;padding:12px 14px;margin:10px 0;font-weight:600}
+#desk .methodReply .eyebrow{color:#ffda83}
+#desk .methodReply p{color:inherit;font-weight:400;margin-bottom:0}
+#desk .methodWaiting summary{cursor:pointer;padding:12px 0;font-weight:600}

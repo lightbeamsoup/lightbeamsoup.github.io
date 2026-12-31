@@ -1,11 +1,13 @@
+import {watchesOn,mandatePlan} from './mandates.js?v=53';
+import {watchLink} from './mandate-ui.js?v=53';
 import {currentAge} from './campaign-age.js?v=32';
 import {houseIds,automatic} from './guild-charters.js?v=51';
-import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=52';
+import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=53';
 import {crewIds,crewName,jobsText,person,seats} from './company.js?v=51';
 import {standingSummary} from './standing.js?v=52';
 import {provisionNote} from './fabrication.js?v=51';
-import {duties,roles,operations,setOperation} from './operations.js?v=52';
-import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=52';
+import {duties,roles,operations,setOperation} from './operations.js?v=53';
+import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=53';
 import {patrolLine} from './operation-lines.js?v=52';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 
@@ -46,12 +48,13 @@ export function operationPages({esc,tag,btn,para,small,heading,cols}){
         'Use open chapters for local needs. Keep squad exceptions and pins. Change anytime.',
         'No cost · no new spending.'], 'prime'):'')+
       small(cap(s));
+    const newWork=automatic(s)?watchLink(s,btn)+'<div class="bwPair">'+btn('watchLog','Squad daybook','Last two active days')+btn('methods','Chapter methods','Teach a relief squad')+'</div>'+(s.age?.results?.cSignature||s.age?.results?.cStation?btn('flight','Rehearse an Age IV departure →','Compare flight teams and both station dedications. No cost.','glow'):''):'';
     const offices=(!s.company?.enlisted?.length?btn('co-list','Members & recruitment →','Welcome a recruit to start guild service.'):'')+ids.map(h=>bar(h,dutyLink('ops-house-'+h,houseName(s,h)+(action(s,h)?' · '+choices[action(s,h)][0]:''),chapterStatus(s,h,board))+receipt(s,h))).join('');
     const units=ids.map(h=>(ids.length>1?tag(houseName(s,h)):'')+chapterSquads(s,h).map(c=>row(s,c,board)).join('')).join('');
-    return cols(intro+offices+shared(s),heading('People & posts','Squads')+units+
+    return cols(intro+newWork+offices+shared(s),heading('People & posts','Squads')+units+
       btn('command','Guildmaster →','Staffing, captains and charters','plain')+
       '<details class="opsRules"><summary>When do they work?</summary>'+para('Wisp returns, successful Atlas searches, new story work and standing orders give the guild a turn. Your party sits out. A pin takes first claim.')+
-      para('The first town shift of a home day can prepare a shelter or notes, or record a watch. It earns no cargo, lessons or quest credit. Shortage relief needs a return.')+
+      para((automatic(s)?'Chapter watches use the first home shift to prepare a standing route or serve a district. ':'The first town shift of a home day can prepare a shelter or notes, or record a watch. ')+'It earns no cargo, lessons or quest credit. Shortage relief needs a return.')+
       para('One personal trail and one Wisp dispatch stay in your hands. New leads wait for your decision.')+'</details>');
   }
   function detail(s){
@@ -77,15 +80,17 @@ export function operationPages({esc,tag,btn,para,small,heading,cols}){
     const left=heading(team?houseName(s,house)+' · Squad':'Chapter · '+jobsText[chapterFocus(s,house)]+' focus',title)+
       (note?bar('saved',esc(note)):'')+(held?awaiting:controls+preview+apply+reminder);
     const duty=after.tasks.find(t=>team?t.team===team:t.house===house);
+    const watch=watchesOn(next)&&mandatePlan(next,[],Date.now()).work.find(a=>team?a.team===team:a.house===house);
     const others=before.field.filter(t=>!after.field.some(x=>x.key===t.key&&x.member===t.member));
     const members=team?seats(s,team).map(person).join(', '):'';
     const right=tag(changed?'Projected work':'Next opportunity')+
+      (watch?small('Watch forecast · '+person(watch.member)+' · '+watch.title):'')+
       (duty?para(person(duty.member)+' · '+jobsText[duty.kind])+small(duty.detail):
-       small('No matching squad job in this forecast. Free members can still serve individually.'))+
+       small('No matching service job on the next return. Free members can still serve individually.'))+
       (others.length?small('Would wait or change hands · '+others.map(t=>t.title).join(' / ')):'')+
       (team?btn('co-crew-'+team,'Review seats →',members||'Choose two to four travelers')+
         (on?btn('ops-house-'+house,houseName(s,house),choices[action(s,house)][0]):''):
-        teams.map(c=>row(next,c,after)).join('')+(automatic(s)?btn('cmd-house-'+house,'Master & focus →','Change teaching or field priorities.','plain'):'')+
+        teams.map(c=>row(next,c,after)).join('')+(automatic(s)?btn('methods-'+house,'Teach a chapter method →','Rehearse a familiar route with a second squad.')+btn('cmd-house-'+house,'Master & focus →','Change teaching or field priorities.','plain'):'')+
         (!teams.length?btn('command','Post a squad here →'):'')+receipt(s,house))+
       small(cap(s)+' The actual party, pins and open requests can change this forecast.')+btn('operations','All operations','','plain');
     return cols(left,right);

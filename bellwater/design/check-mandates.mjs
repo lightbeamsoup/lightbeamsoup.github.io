@@ -1,12 +1,12 @@
-// Proposal only. Compare the live standing queue with route-specific work
-// on the existing chapter watch. No game clock, reward resolver or save.
+// Use the live watch planner with independent boards and hypothetical needs.
+import {mandatePlan,toggleWatches} from '../mandates.js';
 import assert from 'node:assert/strict';
 import {fresh} from '../campaign.js';
-import {prepareBoard, standingRows, mapped} from '../board.js';
-import {arrange, canWork, crewIds, hire, jobs, people, register, seats, recorded} from '../company.js';
+import {prepareBoard} from '../board.js';
+import {arrange, crewIds, hire, jobs, people, register, seats} from '../company.js';
 import {houseIds} from '../guild-charters.js';
 import {postSquad} from '../guild-command.js';
-import {setOperation, enabledPosts, instruction} from '../operations.js';
+import {setOperation} from '../operations.js';
 import {standingReceipt, writeStanding} from '../standing.js';
 
 const now=Date.UTC(2026,5,1,8);
@@ -29,30 +29,20 @@ function town(){
   for(const h of register(s))s.company.fields[h]=63;
   for(const k of jobs)s.board.best['1-'+k]=4;
   for(const h of houseIds(s))assert.ok(setOperation(s,h,'balanced'));
+  toggleWatches(s,true);
   return s;
 }
 
-// Look only at routes that can direct a chapter's work. An unfilled
-// route here leaves the ordinary watch in place. The needs set stands
-// for known jobs on a proven route with room for support. No new roll.
+// Change only the outstanding needs and the previous assignment in
+// the sample. A local service is useful but is not a held preparation.
 function watch(s,needs=jobs,prior={}){
-  const rows=standingRows(s);
-  const paid=standingReceipt(s)||rows.find(r=>r.state==='working');
-  const crews=new Set(paid?[paid.crew]:[]);
-  const chosen=[];
-  // Isolate Rotation for the study. Explicit job preferences and Reserve
-  // keep their existing purpose and do not volunteer for substitute work.
-  for(const house of enabledPosts(s)){
-    const matches=rows.filter(r=>r.house===house&&!r.parked&&r.hero!==paid?.hero&&r.kind!==paid?.kind&&
-      needs.includes(r.kind)&&mapped(s,r.kind)&&
-      !crews.has(r.crew)&&canWork(s,r.crew)&&instruction(s,r.crew)==='balanced'&&
-      seats(s,r.crew).some(h=>recorded(s.company.fields[h]).includes(r.kind)));
-    const pick=matches.find(r=>r.kind!==prior[house])||matches[0];
-    if(pick){chosen.push(pick);crews.add(pick.crew)}
-  }
-  assert.equal(crews.size,chosen.length+Number(!!paid));
-  assert.ok(chosen.length<=houseIds(s).length);
-  return {winner:paid,chosen};
+  const service={...s.board.service,mandates:{...s.board.service.mandates,prior}};
+  const {winner,work}=mandatePlan({...s,board:{...s.board,service}},[],now,needs);
+  const chosen=work.filter(r=>!r.service).map(r=>({...r,crew:r.team}));
+  const teams=[winner?.crew,...work.map(r=>r.team)].filter(Boolean);
+  assert.equal(new Set(teams).size,teams.length);
+  assert.ok(work.length<=houseIds(s).length);
+  return {winner,chosen};
 }
 function compare(kinds,flight=null,needs=jobs,priority=kinds.map((_,i)=>i)){
   const s=town();

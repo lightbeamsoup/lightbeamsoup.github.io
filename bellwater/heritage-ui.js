@@ -1,7 +1,7 @@
 import {person,jobsText} from './company.js?v=51';
-import {servicePlan,serviceTitle} from './service.js?v=52';
+import {servicePlan,serviceTitle} from './service.js?v=53';
 import {stories} from './service-stories.js?v=51';
-import {discoveryPin} from './service-ui.js?v=52';
+import {discoveryPin} from './service-ui.js?v=53';
 import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=51';
 import {landmarks,districtName} from './districts.js?v=42';
 import {shelf as sketchesByAge} from './sketchbook.js?v=48';

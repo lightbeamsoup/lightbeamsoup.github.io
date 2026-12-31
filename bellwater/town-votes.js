@@ -1,4 +1,4 @@
-import {trailNote} from './civic-trail.js?v=52';
+import {trailNote} from './civic-trail.js?v=53';
 import {launchPolicy} from './launch-policy.js?v=42';
 import {census,decide,motion,motions,boroughBonus} from './borough.js?v=51';
 import {relations} from './neighbors.js?v=26';

@@ -1,6 +1,11 @@
 // Keys follow the desk views. The statistics tabs and enlarged album have
 // separate menu keys. The training filter changes how activity cards work.
+import {mandateHelp} from './mandate-ui.js?v=53';
+import {methodsHelp} from './methods-ui.js?v=53';
+import {flightHelp} from './flight-ui.js?v=53';
+import {watchLogHelp} from './watch-log-ui.js?v=53';
 export const guildHelp={
+  ...mandateHelp,...flightHelp,...methodsHelp,...watchLogHelp,
   operations:[
     ['Start with Bellwater','Put open chapters on rotation or choose a duty for one. Later chapters can specialize independently. A new chapter waits for your orders.'],
     ['Follow a squad','Working shows a field party or a forecast. Routine means on watch. A dated entry records what actually happened. You still decide which leads to follow.'],

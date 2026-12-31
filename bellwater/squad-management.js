@@ -2,7 +2,7 @@
 // The hall can offer volunteers, but never transfers someone from another crew.
 import {busy,crewIds,founders,pairs,people,practices,recorded,register,seats} from './company.js?v=51';
 import {automatic,crews} from './guild-charters.js?v=51';
-import {crewFocus} from './guild-command.js?v=52';
+import {crewFocus} from './guild-command.js?v=53';
 
 const enabled=(s,id)=>automatic(s)&&crewIds(s).includes(id)&&!!s.company?.teams;
 export function staffing(s,id){

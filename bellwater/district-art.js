@@ -36,7 +36,7 @@ export function makeDistricts(canvas){
   };
 }
 
-function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
+function paint(canvas,view,s,id,light,{open,round:visit,banner,civic,watch,pennant}){
   let b=brushes(canvas),seed=3197137;
   const random=n=>floor((seed=(Math.imul(1664525,seed)+1013904223)>>>0)*n/4294967296);
   const box=(...args)=>b.box(...args),disc=(...args)=>b.disc(...args),line=(...args)=>b.line(...args);
@@ -171,6 +171,12 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
     box(x-4,y-19+z,9,8,plum);box(x-2,y-17+z,7,5,cream);box(x+3,y-16+z,1,2,ink);box(x-5,y-19+z,9,3,timber);
     if(hat){box(x-5,y-19+z,12,2,gold);box(x-3,y-21+z,7,3,col)}
     box(x-3,y-12+z,7,2,ivory);
+  }
+  function porter(x,y){
+    person(x,y,teal,false,true);
+    line(x+1,y-9,x+12,y-4,ink,3);b.board(x+8,y-7,26,4);
+    for(const u of [x+12,x+30]){disc(u,y-2,4,ink);disc(u,y-2,2,gold)}
+    b.cog(x+21,y-14,8,0);disc(x+21,y-14,3,mint);
   }
   function stall(x,y,col){
     for(const j of [-1,1])box(x+j*17,y-21,3,21,timber);
@@ -385,6 +391,17 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
       const x=119+j*10,y=48+sin(j*PI/18)*14;box(x,y,11,1,ink);
       if(j%2){box(x,y+1,3,5,j%3?gold:mint);lamps(x,y+4,gold,10)}
     }
+    if(watch?.service==='bridge'){
+      // Timber footbridge across the break between the two mill piers.
+      for(let j=-18;j<=18;j++){
+        const y=136+round(j*j/75);
+        box(167+j,y-1,1,10,ink);box(167+j,y,1,7,j%4?wood:timber);
+        box(167+j,y-9,1,3,ink);box(167+j,y-9,1,1,gold);
+        if(j%8===0){box(166+j,y-11,3,13,ink);box(167+j,y-10,1,11,copper)}
+      }
+      post(184,145,mint);
+    }
+    if(watch?.service==='workshop')porter(152,134);
     motion.push(t=>ripples(t,167));
     tree(6,185,29);tree(369,179,18);
   }
@@ -541,6 +558,16 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
       for(let x=0;x<384;x++)box(x,14+sin(x*.034)*8,1,2,ink);
       motion.push(t=>{const u=(t*57+21)%384;disc(u,15+sin(u*.034)*8,3,col);b.glow(u,15+sin(u*.034)*8,11,col+'96')});
     }
+    if(watch?.service==='shelter'){
+      // The road shelter keeps a lamp and rolled blankets on the platform.
+      box(319,89,44,23,ink);box(321,90,40,20,timber);
+      roof(341,73,45,15,tile);window(330,94,9,11);
+      box(341,94,18,16,ink);b.board(317,110,48,5);
+      for(let j=0;j<3;j++){
+        box(343,97+j*4,14,3,j===1?mint:red);box(347,97+j*4,2,3,ivory);
+      }
+      post(316,113);flag(341,73,mint);
+    }
     post(9,134);post(95,138);
     if(s.car){person(106,140,teal,false,true);person(157,140,purple,true)}
   }
@@ -582,6 +609,20 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic}){
     const launch=launchPolicy(s);
     if(launch)motion.push(t=>ferry(295+6*cos(t*.42),152+sin(t),launch==='ward'?'clinic':'library'));
     motion.push(t=>ripples(t,166));
+    if(watch?.service==='workshop')porter(246,113);
+    if(pennant)flag(231,110,gold,17);
+    if(watch?.letter)motion.push(t=>{
+      // The school skiff keeps sailing after the workshop takes the berth.
+      const x=(watch.stop==='steps'?130:watch.stop==='boatyard'?293:191)+sin(t*.38)*12,y=168+sin(t*1.6);
+      person(x-4,y+3,blue,true,true);person(x+8,y+3,red,true);
+      box(x-17,y-21,2,22,ink);box(x-17,y-23,2,2,gold);
+      for(let j=0;j<15;j++){
+        const v=y-21+sin(t*3-j*.33)*j*.1;
+        box(x-15+j,v,1,9-j*.36,ink);box(x-15+j,v,1,8-j*.36,gold);
+      }
+      box(x-13,y-19,3,3,ivory);
+      skiff(x,y,false);
+    });
     if(r.cSignature)flag(142,48,banner?.color||gold);
     person(61,146,teal,false,true);person(138,149,purple,true);
     if(r.cStation?.dedication==='freight')stack(351,110,3);

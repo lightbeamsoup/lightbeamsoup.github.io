@@ -1,5 +1,5 @@
 import {fieldReceipt} from './field-orders.js?v=51';
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=52';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=53';
 import {celebrationPages} from './celebrations.js?v=46';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
