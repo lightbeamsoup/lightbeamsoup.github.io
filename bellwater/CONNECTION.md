@@ -512,6 +512,80 @@ Record the lift separately. Reversal preserves immediate access. Stalling the gu
 
 ## 4. Guild chapters and families
 
+### What happens when Skyward leaves
+
+**Design study for Connection and Ascension · proposed** · [Current chapter rules](DESIGN.md#chapter-operations) still apply in the game. The next test starts with a question for the Guildmaster. If Jo takes the airship, who meets the children at the landing?
+
+#### One request and three chapter watches
+
+In Industry the second order improves coverage. A fully staffed Woodcutting and Salvage pair already covers all eight standard late boards. If they come first, the third and fourth orders can go indefinitely without winning. In Connection each saved order should also tell a chapter **which familiar problem to prepare for**. Keep one priority list. Show the two possible outcomes on each row before assignment.
+
+1. **Fill the daily request.** Use the existing priority scan, civic exchanges, reservations, actual relief crew and single free receipt. A paid helper stays subject to the existing, separate workshop permission. An order can run on assignment as it does today.
+2. **Plan the watch.** At the first production shift of a home day, evaluate the daily board and standing priority together. Honor an existing receipt, or identify the free winner before selecting support. Exclude that assignment and actual crew from the watch. For each enabled chapter on Rotation, consider its other charted orders against needs on a known route, even when those jobs are absent from the daily board. A second free Bellwater squad can prepare one job while the first covers the request. If two routes fit, rotate the last choice. Keep explicit duties, Reserve, paused chapters, party locks and the existing same-chapter Auto cover rules. No new staffing screen.
+3. **Do one useful thing per chapter.** A route assignment uses that chapter’s existing watch. If the work belongs entirely to the town and the crew knows how to do it, let them finish it. If it needs a player’s trip, prepare one option. Without a fit, use ordinary shelter, notes or patrol. A prepared option occupies the chapter’s single place until used, freely released or superseded by a better town service. Keep one shelter and one set of notes guild-wide. Show why a place is held. Never issue stock, clues, field practice, teaching, new daily or weekly credit, diplomatic progress or a regional send for a watch. Reordering, reloads and missed days give no extra watch. If a previously blocked order runs later, keep the actual morning record and honor any crew already committed. A six-week absence gets one check on return.
+4. **Use the preparation.** At a relevant departure, show the known problem, who will handle it, the action it replaces and what has to stay behind. A field intervention takes the existing support opportunity. Take one solution for the same problem. Keep the free manual action available immediately, even before the first shift. Packed parties retain the chosen help and bookings. Preserve normal return service with its pin and up to three shared duties. Record a preparation once and give credit only for the actual delivery.
+
+| Standing route | Example of work on an unrequested route in III | Application in IV |
+| --- | --- | --- |
+| Woodcutting | Carpenters lay a removable approach across an inspected gap. Choose it or the ordinary detour. | Stage a landing frame at a known mooring. Test its anchors yourself. |
+| Salvage | A smith locates a compatible brake shoe on an old trolley. The captain can reuse it on that route. | Move the same winch between sites if the transfer is free. |
+| Grain | A kitchen marks the school stop for the existing shelter action. | Keep the relief party fed at the sheltered stop. No second lunch. |
+| Repair | A fitter stands ready at a familiar jam. Choose the fitter or your usual ally. | Send the winch by a proven porter route when the shared lift is booked. |
+| Survey | A scout prepares the existing bounded search notes on a known approach. | Verify an old signal line. Washed-out bearings still need observation. |
+| Rescue | A pilot prepares relief for the school launch’s regular return. | Cover the guide’s watch so the guide can travel in the protected seat. |
+
+Require a destination, a free practiced squad and an outstanding use. When nothing needs attention, let the morning be quiet. A held option can return on a later home day after use. Never lose an option because the player skipped lunch. For the [workshop experiment](DESIGN.md#industry-workshop-and-field-orders), reserve one optional commission across the guild. Preview one kit for a frame or one part for a winch fitting. Pay only when the player confirms. A frame stays at its named landing or moves with a booked carrier. A winch cannot be in two places. Keep a free trail route. Strong factories refill quickly, so the valuable decision is who has the rig when both villages need it.
+
+#### What the Guildmaster learns
+
+| When | A new decision | What the guild can take over |
+| --- | --- | --- |
+| II · First train and high pass | Keep the existing two orders. Preview the alternative route and which squad could leave. | Pass Watch can travel while the other two remain posted. No new management requirement. |
+| III · Exchange and junction | Bellwater starts using orders on its watch. Put Post Runners on the market crossing or workshop spur once Reedbank opens. | A third order can address the actual needs of the stop. The first train and junction choice shape the default. |
+| III · The Long Road and The Voices Between | Lead a first difficult return. Let a captain propose one repeatable response from what happened. | The chapter remembers the conditions and who showed them. A first rescue, a new tunnel and a changed hazard still need a decision. |
+| III · A Guild Beyond Home | After the seal, Ridge Relief opens the fourth order. Let a second qualified team demonstrate the method without the original teacher. | The chapter can repeat that single authorized step with a qualified substitute. Keep the signed captain’s limits. |
+| III · High Station | Skyward opens the sixth charter. Rehearse both dedications with the actual people, bookings and gaps at home. | Show which chapter can cover a departure and who still needs a demonstration. Either lesson is available without undoing a permanent choice. |
+| IV · Lift, airship and corridor | Qualify one existing squad to fly. Compare the proposed departure with the people and commitments remaining below. | Familiar rail and river work continues with real cover. A flight occupies a travel duty. Keep six squads, three chapters, four orders and one outstanding Wisp dispatch at most. |
+| IV · Relief and second crew | Land the medicine yourself. At project five prove a second existing squad can bring the service home without its original teacher. | Rotate two qualified teams through the same flight duty. A second qualification protects an absent instructor or a ground post. |
+| IV · Weather engine and rain garden | Decide who can leave the operating watch and whether heat or equipment can be spared. | Proven handoffs free your attention for the storm. Preserve both final choices, Stored water and Early warnings. |
+
+**One method worth remembering** · Suppose Jo is the captain at Reedbank. She waits for a returning pupil’s answering knot before releasing the skiff. On a later crossing, let Pass Watch repeat the check under supervision with Post Runners present. Credit the people who worked it. A small signed card in the chapter records the place, method, safe conditions and teaching squad. Replace the active method by choice and preserve first signatures in the Guildhall album. Keep only the current method per chapter and the origin of the first signature. The method stays local after a transfer. Require someone with the relevant lesson or field practice and a free crew to use it. A borrowed team can demonstrate the routine without changing its permanent posting. An old record opens a demonstration if it lacks proof. Repeating a Wisp loop, waiting or forming a new squad never grants a certification.
+
+For an older town, keep charter gates, members, teachers, standing orders, spending consent, pending decisions and packed trips. Offer one optional rehearsal at the table for either skill, with no reward or reset. Show the new effect the first time the player chooses to use the watch. If a founder teaches, keep that founder’s post and the current Legacy requirements. A qualified graduate can carry a proven lesson while the Master is away. A single deputy can cover a known watch, never an entire missing squad, new landing or unapproved diversion.
+
+**A town after the final discovery** · Give each chapter one continuing responsibility derived from a place, with a local fallback. At Bellwater the question is which crossing gets the carpenters. Reedbank keeps a return for the class or assists the workshop. High Road maintains the refuge approach. For example, a Rescue order gives Reedbank responsibility for the return of Iven’s class. On an ordinary day Jo checks the answering knot and brings the class back by launch, even if you never open Wisp. The school pennant moves from the landing to the boat. Read a child’s letter in Visit on the first successful return. Repeating the service can change where you meet the class without minting new collectibles. A partner can use the long route when the chapter is away. If a brief offers a decision about a new stop, keep it open until answered. There is no decay, lost story or accumulating relationship debt. If a storm interrupts that familiar return, Jo can prepare pilot relief instead. Ask again only when two real commitments conflict or a new route becomes possible. Put that one decision beside its cause. Reuse the existing discovery, regional policy and invitation slots.
+
+#### A morning and a storm
+
+**Yesterday at the Guildhall** · Show one folded group on the existing Report and open the table for the detail. Preserve yesterday and today, at most one row per squad per day with a count and the most consequential result. Capture the acting squad, location, effect and actual recipient as work resolves. Keep any open decision in its existing place. A forecast, a held reservation and completed work have different labels. Never reconstruct older days from the current roster.
+
+| Squad | Example after the first shift | What the player sees |
+| --- | --- | --- |
+| Riverhands | Delivered timber under a standing order. | One request covered. |
+| High Line | Found the brake shoe for a known trolley. | Ready for the return. No ore credited. |
+| Post Runners | Arranged relief at the school landing. | A pilot can leave once the watch changes hands. |
+| Ridge Relief | Checked the porter route. | The winch has a ground alternative. |
+| Pass Watch | Available to cover a post or take a trail. | Free, with the post it could cover. |
+| Skyward | Selected for a flight the player has yet to confirm. | Proposed departure. No return or credit yet. |
+
+**In the evening** · The storm shuts the ridge. The Guildmaster sees a choice. Fly Skyward and keep the Reedbank pilot. Fly Post Runners and either release that arrangement or put a qualified replacement at the landing. Never let a reserved pilot cover both jobs. With **Public passage**, a trained graduate can take the guide’s familiar watch. The guide still uses the protected seat. Read the flags and land. With **Common freight**, the office may already hold the transfer. A trained deputy can use the proven porter path. The winch travels by trail and you test the anchor. Keep a missing confirmation as a player order. If the right person is flying, offer immediate ground work or a different party. The same storm, medicine and homeward obligation survive either choice. See [the relief exercise](#the-first-relief-flight) and [the seven projects](#the-rest-of-ascension).
+
+#### What the comparisons show
+
+Run `node design/check-mandates.mjs` from the Bellwater directory. The exercise reads the live priority and relief rules and models one watch for each of eight independent standard boards. Hold the same four squads on Woodcutting, Salvage, Rescue and Repair. Compare changing only priority. All hands are practiced, on Rotation, with free support places. Each column is a separate scenario. Counts refer to eligible preparations, before the player chooses a use. These are upper bounds on available help. The model pays no rewards and reads no player saves.
+
+| Orders scanned first | Free requests covered | If the only needs are Rescue and Repair, out of 16 | If only a timber approach is needed, out of 8 |
+| --- | ---: | ---: | ---: |
+| Woodcutting and Salvage alone | 8/8 | 0 | 4 |
+| Woodcutting, Salvage, Rescue, Repair | 8/8 | 16 | 4 |
+| Rescue, Repair, Woodcutting, Salvage | 8/8 | 10 | 7 |
+
+Moving the two remote orders up frees the carpenters more often but commits the rescue and repair teams. Give the player a preview of this cost when changing priority. With a free use for every route, all four orders and local priority, the model finds 24 possible preparations across eight boards. Sending Skyward keeps all 24. Flying Post Runners leaves 16. Moving a qualified Auto squad to Reedbank restores a matching rescue assignment. A different chapter focus or busy squad cannot cover it. Without relevant needs all routes together give zero preparations.
+
+Run `node design/check-campaign.mjs` for the separate flight exercise. In 128 matched schedules, the two dedications each need fewer personal orders in 30 cases and tie in 68. With only Ida qualified, Passage wins 48 to 12. With only Jo, Freight wins 48 to 12. With both, each wins 24 and 80 tie. Show both training opportunities before the dedication and keep them afterward. The cases deliberately give each route equal weight. Neither exercise measures the frequency of actual needs, enjoyment, or the economy across repeated days.
+
+**First playable test** · Use one child’s return at Reedbank and the same watch during a storm. Compare leaving Post Runners, sending them with cover and sending them without it. Check whether the player can name who covered the return and what changed, in two taps from the Report. Test empty and full stores, a held shelter, no eligible work, a pending field party, a pinned duty, a second visit in the same day and six weeks away. Compare active time, changed decisions and actual use of preparations before expanding beyond this corridor. Preserve one weekly contribution, the paid supply cap, three shared service places, one support intervention for the same problem and the three-send regional policy.
+
 ### The empty seat
 
 > Mara puts her bag under the bench at Reedbank. Jo picks it up and carries it onto the train.
