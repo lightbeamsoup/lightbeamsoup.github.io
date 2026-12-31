@@ -1,5 +1,5 @@
-import {captainNote} from './crew-orders.js?v=50';
-import {person} from './company.js?v=50';
+import {captainNote} from './crew-orders.js?v=51';
+import {person} from './company.js?v=51';
 import {trailBrief} from './trail-orders.js?v=50';
 
 export function crewReason(c,ui,options=''){

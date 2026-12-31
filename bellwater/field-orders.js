@@ -1,7 +1,7 @@
 // Gear, crew techniques and expedition cargo share a single action catalogue.
 // Departure snapshots contain stable item IDs, never functions or a second town.
 import {outfit,relics,heroNames} from './equipment.js';
-import {masterOffer,masterTitle,masterKey} from './mastery.js?v=50';
+import {masterOffer,masterTitle,masterKey} from './mastery.js?v=51';
 import {isAssignment,projectFor} from './industry.js?v=46';
 import {selectedMethod,canteen,products,reserves,productName} from './fabrication.js?v=47';
 import {industryBrief,industryMoves} from './tactics-industry.js?v=47';

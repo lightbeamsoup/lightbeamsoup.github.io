@@ -1,15 +1,15 @@
-import {fieldReceipt} from './field-orders.js?v=50';
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=50';
+import {fieldReceipt} from './field-orders.js?v=51';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=51';
 import {celebrationPages} from './celebrations.js?v=46';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=50';
+import {applicantLine,career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=51';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=50';
+import {studies,devices} from './research.js?v=51';
 import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=26';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=46';
@@ -124,7 +124,7 @@ function guild(s,add){
   }
   for(const h of c.enlisted){
     const p=people[h];
-    if(p&&joined(s,h))add(peopleEvent('r-'+h,p.name+' joins the guild',p.roleName+' · '+p.home+'. '+p.line,[h],4));
+    if(p&&joined(s,h))add(peopleEvent('r-'+h,p.name+' joins the guild',p.roleName+' · '+p.home+'. '+applicantLine(s,h),[h],4));
   }
   for(const h of founders){
     const path=career(s,h);

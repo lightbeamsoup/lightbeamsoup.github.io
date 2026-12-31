@@ -1,14 +1,14 @@
 // The same doors serve a walk through town, the illustrated directory and
 // the compact list. Opening one never reads a story or grants visit credit.
 import {districts,districtName,districtList} from './districts.js?v=42';
-import {waterfront} from './waterfront.js?v=50';
+import {waterfront} from './waterfront.js?v=51';
 import {makeDistricts} from './district-art.js?v=42';
-import {makeTown} from './town.js?v=50';
+import {makeTown} from './town.js?v=51';
 import {ageLabel} from './campaign-age.js?v=32';
-import {civicRule} from './civic-week.js?v=50';
-import {latestRound} from './rounds.js?v=50';
-import {hallTradition} from './traditions.js?v=50';
-import {regionalGuide} from './activities.js?v=50';
+import {civicRule} from './civic-week.js?v=51';
+import {latestRound} from './rounds.js?v=51';
+import {hallTradition} from './traditions.js?v=51';
+import {regionalGuide} from './activities.js?v=51';
 import {worksStock} from './fabrication.js?v=47';
 import {rateSummary} from './resource-ledger.js?v=47';
 import {familyView} from './family.js?v=25';

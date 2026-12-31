@@ -1,20 +1,20 @@
-import {matchesCall,openCall} from './rounds.js?v=50';
-import {tripInfo,freeRun} from './connection.js?v=50';
+import {matchesCall,openCall} from './rounds.js?v=51';
+import {tripInfo,freeRun} from './connection.js?v=51';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=50';
-import {available,titles} from './chapters.js?v=50';
-import {campaignStep} from './guidance.js?v=50';
+import {deedKind,industryProject,requestMatch} from './board.js?v=51';
+import {available,titles} from './chapters.js?v=51';
+import {campaignStep} from './guidance.js?v=51';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=46';
 import {locations,visit} from './atlas.js?v=28';
-import {devices,evidence,hasParts,questions,studies} from './research.js?v=50';
-import {prizeAt,site,work} from './field-sites.js?v=50';
-import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=50';
-import {groups,plans} from './borough.js?v=50';
+import {devices,evidence,hasParts,questions,studies} from './research.js?v=51';
+import {prizeAt,site,work} from './field-sites.js?v=51';
+import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=51';
+import {groups,plans} from './borough.js?v=51';
 import {councils,offers} from './settlement.js?v=38';
 import {relations,nations} from './neighbors.js?v=26';
-import {fieldTraining} from './field-training.js?v=50';
+import {fieldTraining} from './field-training.js?v=51';
 import {familyView} from './family.js?v=25';
 
 const target=(label,key=null,request=false)=>({label,key,request});

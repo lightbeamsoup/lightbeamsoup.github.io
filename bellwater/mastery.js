@@ -1,10 +1,11 @@
-// XP comes from the ledger. Save only lasting choices, two appointments and
+// XP comes from the ledger. Save only lasting choices, crew and chapter appointments and
 // which founders have taught a recruit. No additional job, timer or XP pool.
 import {currentAge} from './campaign-age.js?v=32';
-import {founders,practices,jobsText,recorded,joined,seats,register,isCrew,busy} from './company.js?v=50';
+import {founders,practices,jobsText,recorded,joined,seats,register,isCrew,busy,crewIds} from './company.js?v=51';
 import {members,roster,thresholds} from './guild.js?v=50';
 import {issued,relics} from './equipment.js';
 import {veteranMoves} from './trail-orders.js?v=50';
+import {homeOf,houseIds} from './guild-charters.js?v=51';
 import {schools,schoolPath} from './master-paths.js?v=50';
 
 export const legacyXP=40;
@@ -57,17 +58,19 @@ export function teachingLight(s,k){
   return founders.find(h=>disciplines(h).includes(k)&&school(s,h,heroes)==='study')||null;
 }
 export function patron(s,team,heroes){
-  const h=s.company?.patrons?.[team];
-  return h&&isCrew(team)&&currentAge(s)>=3&&school(s,h,heroes)?h:null;
+  if(currentAge(s)<3||!crewIds(s).includes(team))return null;
+  const house=homeOf(s,team);
+  const h=s.company?.patrons?.[team]||(houseIds(s).includes(house)&&s.company?.chapters?.[house]?.master);
+  return h&&school(s,h,heroes)?h:null;
 }
 export function appoint(s,team,h){
-  if(currentAge(s)<3||!isCrew(team)||!s.company||busy(s,team))return false;
+  if(currentAge(s)<3||!crewIds(s).includes(team)||!s.company||busy(s,team))return false;
   const posts=s.company.patrons||{};
   if(h===null){
     if(!posts[team])return false;
     delete posts[team];
   }else{
-    if(!school(s,h)||Object.values(posts).includes(h))return false;
+    if(!school(s,h)||Object.values(posts).includes(h)||Object.values(s.company.chapters||{}).some(p=>p.master===h))return false;
     (s.company.patrons??={})[team]=h;
   }
   return true;

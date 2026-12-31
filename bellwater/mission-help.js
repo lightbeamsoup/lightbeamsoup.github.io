@@ -7,8 +7,8 @@ import {branchTips} from './help-branches.js?v=43';
 import {townHelp} from './help-town.js?v=48';
 import {benefits,preview} from './industry.js?v=46';
 import {supplies} from './equipment.js';
-import {masterTitle} from './mastery.js?v=50';
-import {tools} from './field-sites.js?v=50';
+import {masterTitle} from './mastery.js?v=51';
+import {tools} from './field-sites.js?v=51';
 import {trailNote} from './civic-trail.js?v=42';
 
 // Only show counters in phases where they apply. For instance a return

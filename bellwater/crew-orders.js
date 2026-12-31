@@ -1,9 +1,9 @@
 // A sent crew sees the route and its equipment. No roll or hidden site
 // enters this decision. The saved decision never calls a second expedition.
-import {doctrines,captainFor,chapterAdvice,readChapter} from './doctrines.js?v=50';
-import {seats,people,person,jobsText,recorded,readLessons} from './company.js?v=50';
+import {doctrines,captainFor,chapterAdvice,readChapter} from './doctrines.js?v=51';
+import {seats,people,person,jobsText,recorded,readLessons} from './company.js?v=51';
 import {selectedMethod,patternName} from './fabrication.js?v=47';
-import {mentoringPlan} from './mentoring.js?v=50';
+import {mentoringPlan} from './mentoring.js?v=51';
 import {trailGear,trailStop} from './trail-orders.js?v=50';
 import {searchOdds} from './field-summary.js';
 

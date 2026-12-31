@@ -1,23 +1,23 @@
-import {masteryGoal} from './mastery.js?v=50';
-import {localSource} from './search-help.js?v=50';
+import {masteryGoal} from './mastery.js?v=51';
+import {localSource} from './search-help.js?v=51';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
-import {boroughBonus,boroughTool,census} from './borough.js?v=50';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=50';
-import {episodes,available as chapterAvailable} from './chapters.js?v=50';
+import {boroughBonus,boroughTool,census} from './borough.js?v=51';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=51';
+import {episodes,available as chapterAvailable} from './chapters.js?v=51';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=46';
-import {elapse} from './campaign.js?v=50';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=50';
+import {elapse} from './campaign.js?v=51';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=51';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=46';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=50';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=50';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=51';
 import {lunchCost,mealPrice,room} from './settlement.js?v=38';
-import {permanent} from './permanent.js?v=50';
+import {permanent} from './permanent.js?v=51';
 
 export {standardEffect} from './gear-guide.js?v=46';
 export const skillEffect={
@@ -346,7 +346,7 @@ export function upgrades(s){
     stage==='signed'?'Lesson signed.':next,'co-teach');
   }
   for(const [id,p] of Object.entries(people)){
-    if(founders.includes(id)||!s.car&&['ida','ivo','jo','vela'].includes(id))continue;
+    if(founders.includes(id)||p.age>currentAge(s))continue;
     const skill=skillFor(s,id);
     add('recruit-'+id,available(s,id),'Recruits',p.name,joined(s,id),post(s,id)+' · '+jobsText[p.kind]+' crew role. '+skillEffect[skill],
       joined(s,id)?'Joined the guild.':available(s,id)?'Ready to recruit.':p.gate,available(s,id)?'co-person-'+id:'co-list');

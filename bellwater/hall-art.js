@@ -1,6 +1,7 @@
 // Guildhall, looking across the old ferry table towards the viaduct.
 // A single image at a time. The scene holds no independent game state.
 import {brushes} from './craft-art.js?v=11';
+import {guildPalette} from './company-art.js?v=51';
 
 const ink='#181c32',edge='#302338',wood='#613747',oak='#9d5646',pine='#d68850',
   gold='#efb656',lit='#ffebac',teal='#339590',foam='#81d5b9',coral='#e45b44',
@@ -8,18 +9,7 @@ const ink='#181c32',edge='#302338',wood='#613747',oak='#9d5646',pine='#d68850',
 
 // Match the register's coats, hair and hats even at figure scale.
 const palette={
-  mara:['#ffdc78','#db772d','#1b977a','#ffbf86','braid'],
-  orin:['#c05a30','#7c3335','#3576af','#ffae73','band'],
-  tess:['#9d4140','#582940','#cc4c30','#e79c69','goggles'],
-  pip:['#533354','#232143','#6578c1','#ce7650','scarf'],
-  rue:['#633744','#312431','#2d998c','#e99464','band'],
-  noll:['#713a28','#46273a','#c85d40','#f6b283','toque'],
-  sol:['#e7bc60','#ad5c30','#738d3e','#bb6843','straw'],
-  fen:['#435472','#242935','#399bbb','#ffbc81','cap'],
-  ida:['#5a3145','#251b2f','#ab5074','#945338','cap'],
-  ivo:['#c4b299','#705759','#a14e2c','#d58558','lamp'],
-  jo:['#793a39','#492d35','#dc8539','#ffba7b','scarf'],
-  vela:['#f6dfb3','#bf8d71','#4c66a8','#d27d5c','scarf'],
+  ...guildPalette,
   Osa:['#903b2b','#59202d','#769b51','#c97e5f','straw'],
   Iven:['#dbb46e','#8d6834','#5568a7','#f1b57b','scarf'],
   Brin:['#613637','#3e2c38','#be5e36','#aa5b39','goggles'],
@@ -230,7 +220,7 @@ export function paintHall(canvas,h,t=0){
     r(4,-28,2,Math.floor(t+x)%4===2&&t%1<.17?1:3,ink);r(7,-26,1,2,skin);
     r(-8,-33,15,5,hair);r(-7,-35,11,3,hair);r(-8,-31,5,10,shade);r(-9,-25,4,7,hair);
     r(-4,-30,4,2,hair);r(-5,-34,5,1,'#ffffff46');
-    if(hat==='braid'){
+    if(hat==='braid'||hat==='braids'){
       for(let i=0;i<5;i++){r(-10-i%2,-23+i*2,4,3,shade);r(-9-i%2,-23+i*2,3,2,hair)}
       r(-11,-14,4,2,coral);
     }
@@ -238,12 +228,18 @@ export function paintHall(canvas,h,t=0){
       for(let i=-6;i<8;i+=5)disc(i,-37,5,lit);
       r(-8,-37,17,5,paper);r(-8,-33,17,1,oak);
     }
-    if(['straw','band','cap','lamp'].includes(hat)){
+    if(['straw','band','cap','lamp','visor','kerchief','feather','wool'].includes(hat)){
       const color=hat==='straw'?gold:coat;
       r(-9,-34,15,5,color);r(-9,-31,hat==='band'?17:20,2,hat==='straw'?wood:gold);
       if(hat!=='band')r(-5,-36,10,2,color);
       if(hat==='lamp'){disc(3,-34,3,ink);disc(3,-34,2,lit);shine(3,-34,9)}
+      if(hat==='feather')line(-8,-39,-4,-33,lit,2);
+      if(hat==='wool')disc(-1,-38,3,lit);
+      if(hat==='kerchief')for(let i=-7;i<8;i+=5)r(i,-34,2,2,lit);
     }
+    if(hat==='pencil'){disc(-6,-35,4,hair);line(-11,-37,-4,-34,gold,2)}
+    if(hat==='earring')r(-4,-26,2,3,gold);
+    if(hat==='lens'){r(-7,-29,10,1,gold);disc(5,-28,4,gold);disc(5,-28,3,teal);r(3,-30,2,2,lit)}
     if(hat==='goggles'){
       r(-8,-33,16,2,gold);
       for(const x of [-1,6]){disc(x,-32,3,ink);disc(x,-32,2,teal);r(x,-33,1,2,lit)}

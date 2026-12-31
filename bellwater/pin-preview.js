@@ -1,10 +1,10 @@
 // Forecast the service decisions for today's roster and requests. An outing
 // briefing can refine this by removing the travelers and crediting the job.
-import {servicePlanner,serviceTitle} from './service.js?v=50';
-import {homePlanner} from './board.js?v=50';
-import {busy,person,jobsText,crewName} from './company.js?v=50';
+import {servicePlanner,serviceTitle} from './service.js?v=51';
+import {homePlanner,routineCrew} from './board.js?v=51';
+import {busy,canWork,person,jobsText,crewName} from './company.js?v=51';
 import {currentAge} from './campaign-age.js?v=32';
-import {openDiscovery} from './service-discoveries.js?v=50';
+import {openDiscovery} from './service-discoveries.js?v=51';
 
 const kinds={field:'Wisp or Atlas',chapter:'New chapter',order:'Standing order'};
 const memberLine=t=>person(t.member)+' · '+jobsText[t.kind];
@@ -27,11 +27,12 @@ function waiting(s,key,now){
 
 export function pinPreview(s,now=Date.now()){
   const pin=s.board.service.pin,capacity=currentAge(s);
-  const order=s.board.routine,plans={};
-  const sources=order?['field','chapter','order']:['field','chapter'];
+  const order=s.board.routine,assigned=routineCrew(s),plans={};
+  const crew=assigned&&canWork(s,assigned)?assigned:null;
+  const sources=crew?['field','chapter','order']:['field','chapter'];
   function plan(source){
     if(!plans[source]){
-      const allocate=source==='order'&&order?homePlanner(s,order.kind,order.hero,source,now):
+      const allocate=source==='order'&&crew?homePlanner(s,order.kind,crew,source,now):
         servicePlanner(s,[],source,now);
       plans[source]={allocate,current:allocate(),plain:pin?allocate(null):null};
     }
@@ -48,10 +49,10 @@ export function pinPreview(s,now=Date.now()){
     });
     const task=rows.find(r=>r.task)?.task;
     const others=task?helpers(task).slice(1):[];
-    return {key,pinned,school,task,rows,others,order:order&&crewName(order.hero),
+    return {key,pinned,school,task,rows,others,order:crew&&crewName(crew),
       title:task?.title||serviceTitle(key),reason:task?'':waiting(s,key,now)};
   }
-  return {capacity,field:plan('field').current,plan:source=>plan(source).current,compare};
+  return {capacity,crew,field:plan('field').current,plan:source=>plan(source).current,compare};
 }
 
 export function firstHelper(preview){

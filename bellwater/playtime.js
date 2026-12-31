@@ -1,8 +1,9 @@
+import {crews} from './guild-charters.js?v=51';
 import {currentAge} from './campaign-age.js?v=32';
 // Small per-town counters. Never record gestures, timestamps, or a list of
 // sessions. The private save already has a place to store the totals.
 export const sources={shifts:'Automated shifts',trail:'Led outings',guild:'Guild deliveries',trade:'Town trade',story:'Story & projects'};
-export const leaders=['mara','tess','orin','pip','patrol','crewRiver','crewRail'];
+export const leaders=['mara','tess','orin','pip','patrol',...Object.keys(crews)];
 const count=n=>Number.isSafeInteger(n)&&n>=0?Math.min(n,9999999999):0;
 const sum=(n,v)=>Math.min(9999999999,n+v);
 export function readStats(raw){

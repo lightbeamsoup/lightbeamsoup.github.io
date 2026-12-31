@@ -1,7 +1,7 @@
 import {currentAge} from './campaign-age.js?v=32';
-import {assignment,busy,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=50';
+import {assignment,busy,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=51';
 import {roster} from './guild.js?v=50';
-import {patron,practices,graduates,hasLegacy,recordGraduate} from './mastery.js?v=50';
+import {patron,practices,graduates,hasLegacy,recordGraduate} from './mastery.js?v=51';
 import {veteranMoves} from './trail-orders.js?v=50';
 
 // Only break ties among qualified teachers. Keep the pupil, job, number
@@ -20,9 +20,9 @@ function chooseTeacher(s,teachers){
 // A crew can give one reserve a place in the ordinary class. Never
 // infer a crew from a solo trip by someone who happens to hold a seat.
 function crewLesson(s,kind,party,pupils,skills,rows){
-  if(!s.company.patrons||party.length<2)return;
+  if(!s.company.patrons&&!s.company.chapters||party.length<2)return;
   const crew=assignment(s,party[0]);
-  if(!crew||!s.company.patrons[crew])return;
+  if(!crew)return;
   const team=seats(s,crew);
   if(team.length!==party.length||!team.every((h,i)=>party[i]===h))return;
   const master=patron(s,crew);

@@ -1,20 +1,21 @@
+import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=51';
 import {currentAge} from './campaign-age.js?v=32';
 import {schools} from './master-paths.js?v=50';
-import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=50';
-import {founders,joined,person,jobsText,crewIds,crewName,seats,busy,recorded} from './company.js?v=50';
+import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=51';
+import {founders,joined,person,jobsText,crewIds,crewName,seats,busy,recorded} from './company.js?v=51';
 import {roster,thresholds} from './guild.js?v=50';
 import {veteranMoves} from './trail-orders.js?v=50';
 import {issued,relics,signature} from './equipment.js';
-import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=50';
+import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=51';
 import {route} from './industry.js?v=46';
-import {connectionEpisodes} from './connection.js?v=50';
-import {titles,available} from './chapters.js?v=50';
-import {paintCompany} from './company-art.js';
+import {connectionEpisodes} from './connection.js?v=51';
+import {titles,available} from './chapters.js?v=51';
+import {paintCompany} from './company-art.js?v=51';
 
 const options=h=>Object.keys(schools[h]);
 const practiced=(s,h)=>veteranMoves[h].jobs.filter(k=>practices(s,h).includes(k));
 const topics=h=>veteranMoves[h].jobs.map(k=>jobsText[k]).join(' or ');
-const covers=(s,h)=>crewIds(s).find(team=>patron(s,team)===h);
+const covers=masterPost;
 const ready=(s,h,heroes)=>masteryGoal(s,h,heroes).ready;
 const missing=(s,h,c)=>{
   const key=masterKey(h,c);
@@ -27,7 +28,7 @@ export function rankLine(s,h){
   if(choice){
     const title=schools[h][choice][0];
     if(xp<legacyXP)return title+' · '+(legacyXP-xp)+' XP to Legacy';
-    return title+' · Legacy · '+(covers(s,h)?crewName(covers(s,h)):'Ready to guide in Age III');
+    return title+' · Legacy · '+(covers(s,h)?covers(s,h):'Ready to guide in Age III');
   }
   if(level<6)return 'Level '+level+' · +'+level*2+' solo search · '+(thresholds[level]-xp)+' XP to level '+(level+1);
   if(level===6)return 'Mentor · '+(thresholds[6]-xp)+' XP to Veteran';
@@ -47,12 +48,15 @@ export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
   const face=h=>'<canvas aria-hidden="true" width="42" height="42" data-company="'+h+'"></canvas>';
   const fold=(title,text)=>'<details class="coPractice"><summary>'+esc(title)+'</summary>'+text+'</details>';
   function appointments(s){
-    return currentAge(s)>=3?tag('Age III · Crew Masters')+
-      crewIds(s).map(id=>{
+    if(currentAge(s)<3)return '';
+    const cards=crewIds(s).map(id=>{
         const h=patron(s,id);
         return btn('school-team-'+id,crewName(id)+' · '+(h?person(h):'Open'),
           (seats(s,id).length<2?'Needs two travelers. ':'')+(h?topics(h)+' · Review reserve lessons':'Assign a Master · No seat needed'));
-      }).join('')+small('Change teachers between trips. Captains still lead, and the guild picks pupils automatically.'):'';
+    });
+    return tag('Age III · Teachers')+btn('command','Chapter Masters','One school can reach several squads.')+
+      (cards.length>3?fold('Individual posts · '+cards.length+' squads',cards.join('')):cards.join(''))+
+      small('Change teachers between trips. Captains still lead, and the guild picks pupils automatically.');
   }
   function index(s){
     const heroes=roster(s);
@@ -147,6 +151,7 @@ export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
   }
   function teamPage(s){
     const h=patron(s,team),held=busy(s,team),crew=seats(s,team);
+    const home=chapterOf(s,team),inherited=chapterMaster(s,home);
     const trained=h?graduates(s,h):[],free=trained.filter(p=>!busy(s,p));
     const subjects=h?practiced(s,h).filter(k=>recorded(s.company.fields[h]).includes(k)):[];
     return cols(heading('Guildhall · Crew Master',crewName(team))+
@@ -155,20 +160,21 @@ export function masteryPages({heading,tag,cols,small,para,btn,done,esc}){
       small(crew.length<2?'Choose at least two travelers before setting out.':'Captain · '+person(crew[0])+' · '+crew.length+'/4 seats')+
       btn('co-crew-'+team,'Review travelers & captain orders','','plain')+
       tag('Taught automatically')+
-      para('When this crew reports, the guild tries to give one of three class places to a recruit outside both crews. The least practiced get first call. Captain instructions come first.')+
+      para('When this crew reports, the guild tries to give one of three class places to a recruit without a seat. The least practiced get first call. Captain instructions come first.')+
       (h?small(subjects.length?'Reserve lessons · '+subjects.map(k=>jobsText[k]).join(' or '):'Take the Master out on a matching job to demonstrate it to the guild.')+
         tag(hasLegacy(s,h)?'Legacy · Relief teachers':'Relief at 40 XP')+
         small(trained.length?(free.length&&hasLegacy(s,h)?person(free[0])+' can cover the trail lesson. ':'')+
           'Graduates · '+trained.map(p=>person(p)+(busy(s,p)?' (away)':'')).join(', '):
           'A recruit qualifies through a matching field job or a lesson from '+person(h)+'.')+
         small('When the Master is away, graduates can also teach jobs they know. No extra class places.'):''),
-      tag(held?'Finish this outing to change':'Change freely · One crew per Master')+
+      tag(held?'Finish this outing to change':'Change freely · One post per Master')+
+      btn('cmd-house-'+home,houseName(s,home)+' chapter',inherited?'Chapter Master · '+person(inherited)+'. An individual appointment takes precedence.':'Choose one teacher for several squads.','plain')+
       founders.map(x=>{
         const other=covers(s,x),path=school(s,x);
         const label=person(x)+' · '+(path?schools[x][path][0]:roster(s)[x].xp+' XP');
-        if(!path||other&&x!==h)return btn('school-hero-'+x,label,other?'Guiding '+crewName(other):rankLine(s,x));
+        if(!path||other&&x!==s.company.patrons?.[team])return btn('school-hero-'+x,label,other?'Guiding '+other:rankLine(s,x));
         return btn('school-assign-'+team+'-'+(x===h?'none':x),x===h?'Release '+person(x):'Appoint '+label,
-          x===h?'Leaves this post open.':veteranMoves[x].label+' · '+topics(x),'',held);
+          x===h?(inherited?'Returns to '+person(inherited)+' for teaching.':'Leaves this post open.'):veteranMoves[x].label+' · '+topics(x),'',held);
       }).join('')+btn('school','All founders','','plain'));
   }
   function select(s,id){

@@ -26,7 +26,7 @@ function model(age,tip=false){
     s.company.bonds={steel:63,wake:63,lunch:63};
     if(age===2){
       s.car='people';
-      Object.assign(s.age.results,{seam:{},gear:{},apprentice:{},yard:{},pass:{}});
+      Object.assign(s.age.results,{seam:{},gear:{},apprentice:{},yard:{},pass:{},convoy:{}});
       s.company.pupil={mentor:'mara',stage:'signed'};
       s.company.pairing.relay='repair';s.company.bonds.relay=63;
     }
@@ -119,7 +119,7 @@ test('Over all four-seat lineups and captains, high investment leaves room for s
     t.diagnostic('Age '+age+(opt?' optimized':' fixed issue')+' · '+current.count+' lineups · cap '+
       earlier.capRate+'% → '+current.capRate+'% · specialist advantage '+earlier.margin.toFixed(1)+' → '+
       current.margin.toFixed(1)+' pp');
-    assert.equal(current.count,age===1?280:1980);
+    assert.equal(current.count,age===1?280:4004);
     assert.ok(current.capRate<earlier.capRate);
     assert.ok(current.capRate<10);
     assert.ok(current.margin>=4&&current.margin<=12);
@@ -128,6 +128,22 @@ test('Over all four-seat lineups and captains, high investment leaves room for s
       assert.ok(earlier.margin<1);
       assert.ok(current.best.some(n=>n===95));
     }
+  }
+});
+test('Twenty members leave room for specialists at the end of Connection',t=>{
+  // Hold the Industry support package fixed to isolate the six new members.
+  for(const opt of [false,true]){
+    const s=model(2,opt);
+    Object.assign(s.age.results,{exchange:{},cJunction:{},cRide:{},cDesk:{},cSignature:{},cStation:{}});
+    for(const h of applicants(s))hire(s,h);
+    for(const h of register(s))s.company.fields[h]=63;
+    const current=survey(s,opt);
+    t.diagnostic('Age 3 '+(opt?'optimized':'fixed issue')+' · '+current.count+' lineups · '+current.capRate+
+      '% reached 95% · specialists gained '+current.margin.toFixed(2)+' pp');
+    assert.equal(current.count,19380);
+    assert.ok(current.capRate<10);
+    assert.ok(current.margin>=4&&current.margin<=12);
+    assert.ok(current.best.every(n=>n>60&&n<=95));
   }
 });
 test('An optimized workshop keeps the last five percentage points for crew and town advantages',t=>{

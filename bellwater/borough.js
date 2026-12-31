@@ -1,4 +1,4 @@
-import {person} from './company.js?v=50';
+import {person} from './company.js?v=51';
 import {nations,relations,remember,milestone} from './neighbors.js?v=26';
 export {milestone as onMilestone};
 const pick=(value,choices)=>choices.includes(value)?value:null;

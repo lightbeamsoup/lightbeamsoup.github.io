@@ -14,6 +14,22 @@
 | A Guild Beyond Home | 5 | Open a borrowed desk, compare a rescue decision, fit a receiver or use a runner, let the teacher leave and hand over the seal. | A named captain and deputy hold one authorization. The lesson, consent, alternate path, route proof and family memory follow them up the hill. Local staff keep an untrained guild viable. |
 | The High Station | 5 | Move the pressure vessel, rehearse a flood, pair refuge and trolley orders during a storm, count twelve pupils and relieve the final operator. Rehearse two regular services. | Public passage protects one passenger place. Common freight preserves one compatible cargo handoff. Arrange a fallback for the other need, then confirm the dedication. The outcome, station portrait and return story are permanent. |
 
+### Guild chapters and the seal
+
+Sign the exchange to become **High Guildmaster**. In **Guildhall → Guildmaster**, choose a chapter to set its focus and appoint a Master, or a squad to change its posting and staffing. Older towns inherit the chapters they earned. All squads begin under personal control.
+
+| Chapter | Default squads | Focus carried from earlier choices |
+| --- | --- | --- |
+| Bellwater | Riverhands, High Line, Pass Watch | The first train favors Salvage with freight or Grain with passengers. |
+| Reedbank Junction | Post Runners after the junction | The market stop favors Rescue. The workshop spur favors Repair. |
+| High Road | Ridge Relief after the seal, Skyward after the station dedication | The borrowed desk names the host. Authority to divert favors Survey. Otherwise Ironfall favors Repair and the other hosts favor Rescue. High Station’s dedication then favors Rescue for Public passage or Woodcutting for Common freight. |
+
+An explicit focus survives later dedications. Select **Follow the town again** to restore the current default. Finish active trips before changing a chapter’s focus or teacher. Moving a free squad to a new chapter applies its priority and teacher immediately. An **Auto** squad follows the chapter’s focus when selecting volunteers and captain orders, subject to your saved orders. A free Auto squad can cover the chapter’s matching standing order. **Assisted** keeps your captain and selected companions. See [staffing and limits](DESIGN.md#guildmaster-progression).
+
+**Three separate decisions** · Jo can hold the regional seal and use a diversion you authorized. Vela can lead Ridge Relief on a Wisp trail. A founder such as Tess can teach the chapter without displacing either of them. A direct squad appointment takes precedence over the chapter teacher. Changing teachers or moving a squad leaves the signed captain, deputy, lesson and authority untouched. Staffing leaves the regional dispatch policy intact. New sites still need your decision.
+
+**Example** · Appoint Mara to Bellwater after she signs her school. Her Survey technique can now reach both Riverhands and High Line. Give Tess a direct appointment to Riverhands and that squad looks to her for Repair instead. High Line still learns from Mara. At 40 XP a qualified graduate can cover Mara when she is away. The lesson still takes one ordinary place.
+
 ### How to take the full route
 
 Finish **The unaddressed letter**, then use **Town → Exchange → Regional routes**. Chapters and the Connection journal also lead there. Report offers the link while work remains. The four landmarks light up one window per first report. **Main line** and **Optional routes** each show progress and their own playable action. Each offers to resume work already underway, so a saved side trip cannot hide the next campaign step. The guide names the routes the next report unlocks. Within a locked route it names the missing report and offers the next playable main outing. The two clocks distinguish active Age III time from first outings. You can pin a regional activity and see which request or weekly step it also advances.
@@ -556,7 +572,7 @@ Play through this sequence with Jo if she joined. The actual teaching job change
 
 **When the student improves the lesson** · After her first signature Jo asks to add a line in her own hand. “Check the collar before you open the toolbox.” Accept it and later pupils see the strong fitting on their first supervised run. Keep Mara’s original note beside Jo’s. A new lead still has to show they can tell the two faults apart. If Vela taught the return instead, her addition is to check the relief key before sending anyone uphill. Let the player read a method’s history from the work it changed, without collecting teaching points.
 
-**Who covers home** · The first seat in Riverhands or High Line still leads that outing. The night lead remains Fen or Ivo. A chapter appointment does not reorder a crew, qualify a new operator or replace Fen’s optional field lesson. Before Jo travels, name the person covering her bench. Before a captain travels, let a qualified deputy accept the seal for that trip. Without cover, keep the incumbent in place and offer **Practice now**, a local relief hand or a different traveler. A second booking sees the first reservation even after reload. A qualified substitute follows the same budget.
+**Who covers home** · The first seat in each squad still leads its outing. The night lead remains Fen or Ivo. A chapter appointment does not reorder a crew, qualify a new operator or replace Fen’s optional field lesson. Before Jo travels, name the person covering her bench. Before a captain travels, let a qualified deputy accept the seal for that trip. Without cover, keep the incumbent in place and offer **Practice now**, a local relief hand or a different traveler. A second booking sees the first reservation even after reload. A qualified substitute follows the same budget.
 
 > **Handled · Jo, Reedbank** · “We fitted one pin. The class and both mailbags went through. Vela counted the crew home.”
 >
@@ -866,7 +882,7 @@ Let the player inspect the station, then preview the same departure twice. It is
 
 #### Who covers the landing while the teacher is away
 
-**Age IV proposal** · Carry forward the two crew appointments from Connection. Riverhands and High Line can each have one Master, and the same founder cannot hold both posts. At 40 XP, Legacy lets an available graduate carry the lesson while the teacher is away. A matching lesson from that founder or practice in a discipline they both know qualifies a recruit. Require a supervised first visit before trusting a deputy with this landing.
+**Age IV proposal** · Keep Connection’s six squad charters, chapter postings, staffing modes and teaching appointments. Train a flight crew from an existing squad. Keep one teaching post per founder across chapters and squads. The timetable below tests two direct appointments, Pip for Riverhands and Tess for High Line. At 40 XP, Legacy lets an available graduate carry the lesson while the teacher is away. A matching lesson from that founder or practice in a discipline they both know qualifies a recruit. Require a supervised first visit before trusting a deputy with this landing.
 
 Suppose Pip taught Ida survey and Jo proved her repair skills in the field with the same equipment Tess uses. On **Public passage**, Ida can cover the guide’s watch while Pip is away. The guide still takes the protected place. On **Common freight**, Jo can take charge of sending the dismantled winch by porter while Tess is away. The office keeps the occupied transfer. In either town the deputy handles one familiar duty. The same trail, berth and crew stay booked. There is no additional flight or technique use. The player still handles a missing confirmation, new hazard or landing test. When a deputy is busy or the lesson is missing, the ordinary ground order is immediately available.
 
