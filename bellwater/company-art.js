@@ -2,7 +2,7 @@ import {brushes,ink,timber,shadow,wood,gold,ivory,mint} from './craft-art.js?v=1
 
 // Palette and silhouette of each guild portrait. The same people take the
 // captain's seat at the workbench and appear in the little register seals.
-const palette={
+export const guildPalette={
   mara:['#ffdc78','#db772d','#1b977a','#ffbf86','braid'],
   orin:['#c05a30','#7c3335','#3576af','#ffae73','band'],
   tess:['#9d4140','#582940','#cc4c30','#e79c69','goggles'],
@@ -14,11 +14,19 @@ const palette={
   ida:['#5a3145','#251b2f','#ab5074','#945338','cap'],
   ivo:['#c4b299','#705759','#a14e2c','#d58558','lamp'],
   jo:['#793a39','#492d35','#dc8539','#ffba7b','scarf'],
-  vela:['#f6dfb3','#bf8d71','#4c66a8','#d27d5c','scarf']
+  vela:['#f6dfb3','#bf8d71','#4c66a8','#d27d5c','scarf'],
+  kiva:['#d86139','#72282b','#387766','#9a573b','pencil'],
+  joss:['#463351','#261b32','#cc483c','#e8a15d','visor'],
+  cora:['#4e2726','#321f33','#6a9641','#b57042','kerchief'],
+  ansel:['#eee0ba','#7b755e','#265473','#8a472f','earring'],
+  tali:['#562837','#251929','#c34368','#ffd3a2','feather'],
+  edda:['#cd853e','#642b25','#4653a0','#efaf8a','braids'],
+  nessa:['#264047','#20223b','#178591','#ce704d','wool'],
+  aster:['#a87ea2','#563758','#742e64','#f6b384','lens']
 };
 function portrait(p,key,x,y,flip){
   const {c,box,line,disc,glow}=p;
-  const [hair,shade,coat,skin,hat]=palette[key]||palette.ida;
+  const [hair,shade,coat,skin,hat]=guildPalette[key]||guildPalette.ida;
   c.save();c.translate(x,y);c.scale(flip?-1:1,1);
   disc(0,18,13,ink,12);disc(0,18,12,shade,11);
   disc(2,18,9,coat,10);
@@ -58,11 +66,46 @@ function portrait(p,key,x,y,flip){
     if(hat==='lamp'){disc(5,-11,4,ink);disc(5,-11,3,gold);glow(5,-11,10,'#ffed92dc');disc(5,-11,2,ivory)}
   }
   if(hat==='braid'){disc(-8,6,2,mint);glow(-8,6,7,'#7df9d7ac')}
+  if(hat==='pencil'){
+    disc(-7,-11,6,ink);disc(-7,-11,5,hair);box(-9,-15,4,1,ivory);
+    line(-14,-14,-3,-9,ink,3);line(-14,-14,-3,-9,gold,2);box(-3,-9,2,1,ink);
+  }else if(hat==='visor'){
+    box(-12,-12,22,6,ink);box(-11,-11,20,4,coat);box(-10,-11,18,1,ivory);
+    box(-9,-8,24,4,ink);box(-7,-8,21,2,coat);box(0,-10,4,2,gold);
+  }else if(hat==='kerchief'){
+    disc(-11,-9,5,ink);disc(-11,-9,4,coat);line(-10,-7,-14,-2,coat,3);
+    disc(-1,-10,11,ink,6);disc(-1,-10,10,coat,5);box(-11,-7,21,2,ivory);
+    for(let x=-8;x<=6;x+=6)box(x,-11,2,2,ivory);
+  }else if(hat==='earring'){
+    disc(-11,-6,4,ink);disc(-11,-6,3,hair);
+    box(-7,4,4,4,gold);box(-6,5,2,2,ink);box(-7,4,2,1,ivory);
+    line(0,6,3,5,hair,2);line(5,5,8,6,hair,2);
+  }else if(hat==='feather'){
+    disc(-3,-10,11,ink,5);disc(-3,-10,10,coat,4);box(-10,-7,20,2,shade);
+    line(-10,-16,-5,-9,ink,3);line(-10,-16,-5,-9,ivory,2);box(-6,-11,2,4,mint);
+  }else if(hat==='braids'){
+    for(const x of [-9,11])for(let i=0;i<5;i++){
+      disc(x+i%2,2+i*3,3,ink);disc(x+i%2,2+i*3,2,i===4?mint:hair);
+    }
+    box(-10,-8,20,2,mint);
+  }else if(hat==='wool'){
+    disc(-2,-15,4,ink);disc(-2,-15,3,ivory);
+    disc(0,-9,11,ink,6);disc(0,-9,10,coat,5);
+    box(-12,-9,24,5,ink);box(-11,-8,22,3,mint);
+    for(let x=-10;x<=9;x+=4)box(x,-8,1,3,coat);
+  }else if(hat==='lens'){
+    line(-8,1,-3,1,gold);
+    for(const x of [0,8]){
+      disc(x,2,5,ink);disc(x,2,4,gold);disc(x,2,3,'#29455c');
+      box(x-2,1,2,1,ivory);box(x,0,1,1,mint);
+    }
+    line(-8,-10,-3,-10,gold,2);box(-6,-12,2,6,gold);
+  }
   c.restore();
 }
 export function paintCompany(canvas){
   const p=brushes(canvas),{c,box,line,disc,glow,wash,board,cog}=p;
-  const ids=canvas.dataset.company.split(',').filter(id=>Object.hasOwn(palette,id));
+  const ids=canvas.dataset.company.split(',').filter(id=>Object.hasOwn(guildPalette,id));
   if(canvas.width===42){
     wash(0,0,42,42,'#143340','#409284');portrait(p,ids[0],20,20);return;
   }

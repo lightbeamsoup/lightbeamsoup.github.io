@@ -1,7 +1,7 @@
 // Service can mark a place, never investigate it. A pending page survives
 // changes of crew, policy and age. No chapter, Wisp or work credit runs here.
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=50';
+import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=51';
 import {paintFind} from './service-discovery-art.js?v=34';
 
 export const discoveries=[

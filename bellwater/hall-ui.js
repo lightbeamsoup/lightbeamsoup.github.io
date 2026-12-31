@@ -1,11 +1,12 @@
-import {unreadStories} from './service-stories.js?v=50';
-import {discoverySummary,potentialFinds} from './service-discoveries.js?v=50';
-import {hallView,stations} from './hall.js?v=50';
-import {paintHall} from './hall-art.js?v=45';
-import {bellStatus} from './bell-status.js?v=50';
-import {applicants,person} from './company.js?v=50';
-import {schoolLink} from './mastery-ui.js?v=50';
-import {paintCompany} from './company-art.js';
+import {guildRank} from './guild-command.js?v=51';
+import {unreadStories} from './service-stories.js?v=51';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=51';
+import {hallView,stations} from './hall.js?v=51';
+import {paintHall} from './hall-art.js?v=51';
+import {bellStatus} from './bell-status.js?v=51';
+import {applicants,person} from './company.js?v=51';
+import {schoolLink} from './mastery-ui.js?v=51';
+import {paintCompany} from './company-art.js?v=51';
 
 const route={
   table:['wisp','Wisp trips'],board:['view-guild','Guild jobs'],bench:['view-training'],
@@ -68,7 +69,8 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
     const bellLink=bells?'<button data-do="pavilion" aria-label="'+bellLabel+'"'+(bells.ready?' class="bellReady"':'')+'>'+
       '<span>'+bellLabel+'</span><span class="hallBellCount">Bells '+count+'</span></button>':'';
     return '<div class="hallRoom'+(labels?'':' hallQuiet')+'">'+
-      '<div class="hallHead"><div>'+tag(h.period)+'<h2>'+h.name+'</h2></div>'+
+      '<div class="hallHead"><div><button class="gmOffice" data-do="command">'+
+      (guildRank(s).unread?'New · ':'')+'Guildmaster →</button><h2>'+h.name+'</h2></div>'+
       '<div class="hallTabs hallShortcuts" role="group" aria-label="Guild shortcuts">'+shortcuts(offers)+'</div>'+
       '<div class="hallTabs hallTools">'+bellLink+
       '<button class="hallToggle" aria-pressed="'+labels+'">'+(labels?'Hide signs':'Show signs')+

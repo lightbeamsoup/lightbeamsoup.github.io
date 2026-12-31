@@ -1,12 +1,14 @@
-import {crewIds,person,seats,practices,doctrines} from './company.js?v=50';
+import {crewFocus,focusOrders} from './guild-command.js?v=51';
+import {crewIds,managed,person,seats,practices,doctrines} from './company.js?v=51';
 export {doctrines};
 
 export function captainFor(s,crew){
   const team=Array.isArray(s.company?.teams?.[crew])?seats(s,crew):[];
   const leader=team[0],saved=s.company?.doctrines?.[crew];
   const experience=practices(s,leader).length;
+  const fallback=managed(s,crew)&&s.company.management[crew].mode==='auto'?focusOrders[crewFocus(s,crew)]:'balanced';
   return {crew,leader,name:leader?person(leader):'Captain',experience,ready:team.length>=2,
-    doctrine:typeof saved==='string'&&Object.hasOwn(doctrines,saved)?saved:'balanced'};
+    doctrine:typeof saved==='string'&&Object.hasOwn(doctrines,saved)?saved:fallback};
 }
 
 // Chapter orders advise the regional team. The home captain still decides
@@ -32,6 +34,10 @@ export function storyCaptain(s){
 }
 
 export function setDoctrine(s,crew,key){
+  if(crewIds(s).includes(crew)&&s.company?.doctrines?.[crew]&&key==='inherit'){
+    delete s.company.doctrines[crew];
+    return true;
+  }
   if(!crewIds(s).includes(crew)||!s.company||typeof key!=='string'||!Object.hasOwn(doctrines,key))return false;
   (s.company.doctrines??={})[crew]=key;
   return true;

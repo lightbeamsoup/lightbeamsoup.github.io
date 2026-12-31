@@ -153,12 +153,12 @@ test('The register shows six at a time. Pins, encounter flags and the two crew l
   Object.assign(s.age.results,{pass:{},seam:{},apprentice:{},reedbank:{}});
   for(const h of applicants(s))assert.ok(hire(s,h));
   const ids=register(s);
-  assert.equal(ids.length,12);
+  assert.equal(ids.length,13);
   for(const h of founders)assert.ok(pin(s,h));
   assert.equal(pin(s,'rue'),false);
   assert.ok(pin(s,'mara'));
   assert.ok(pin(s,'rue'));
-  const chapter=Array.from({length:120},(_,i)=>ids[i%12]);
+  const chapter=Array.from({length:120},(_,i)=>ids[i%ids.length]);
   assert.equal(directory(chapter).pages,20);
   assert.equal(directory(chapter,'fitters',1).visible.length,6);
   assert.equal(directory(chapter,'',200).page,19);

@@ -1,15 +1,15 @@
-import {openDiscovery,discoverySummary} from './service-discoveries.js?v=50';
+import {openDiscovery,discoverySummary} from './service-discoveries.js?v=51';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {localSource as covered,localHelp as bonus} from './search-help.js?v=50';
+import {localSource as covered,localHelp as bonus} from './search-help.js?v=51';
 import {atlasInsights,routes,locations,valley,visit,pages,atlasFinds,inspect,trace,sendAtlas,settleAtlas} from './atlas.js?v=28';
 import {paintAtlas,paintSite,points} from './atlas-art.js?v=28';
-import {boroughTool} from './borough.js?v=50';
-import {work,tools} from './field-sites.js?v=50';
-import {equipFieldTool} from './field-tools.js?v=50';
-import {canWork,jobsText as names} from './company.js?v=50';
-import {devices,studies} from './research.js?v=50';
-import {fieldTraining} from './field-training.js?v=50';
-import {trainingPanel,trainingSummary} from './training-ui.js?v=50';
+import {boroughTool} from './borough.js?v=51';
+import {work,tools} from './field-sites.js?v=51';
+import {equipFieldTool} from './field-tools.js?v=51';
+import {canWork,jobsText as names} from './company.js?v=51';
+import {devices,studies} from './research.js?v=51';
+import {fieldTraining} from './field-training.js?v=51';
+import {trainingPanel,trainingSummary} from './training-ui.js?v=51';
 
 const evidenceAt={ring:'optics',orchard:'sluice',yard:'masonry',pulley:'power',signal:'relay',kiln:'heat'};
 const searchHelp='Routes and districts share one +5 per job. It helps future delegated Wisp and Atlas searches. Leading in person uses no search roll.';

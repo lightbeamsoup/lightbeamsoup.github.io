@@ -1,11 +1,11 @@
 import {showMenu} from './menus.js?v=48';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {kitBrief,majorLoads} from './field-ui.js?v=50';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=50';
-import {councilOrders,setCouncilOrder} from './council.js?v=50';
-import {bands,totals} from './playtime.js?v=32';
-import {tools} from './board.js?v=50';
-import {equipFieldTool} from './field-tools.js?v=50';
+import {kitBrief,majorLoads} from './field-ui.js?v=51';
+import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=51';
+import {councilOrders,setCouncilOrder} from './council.js?v=51';
+import {bands,totals} from './playtime.js?v=51';
+import {tools} from './board.js?v=51';
+import {equipFieldTool} from './field-tools.js?v=51';
 import {trailTools} from './ridge-runs.js?v=40';
 
 const $=id=>document.getElementById(id);

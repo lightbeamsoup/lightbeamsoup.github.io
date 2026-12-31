@@ -1,8 +1,8 @@
-import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=50';
-import {boroughTool} from './borough.js?v=50';
-import {jobs,jobsText} from './company.js?v=50';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=51';
+import {boroughTool} from './borough.js?v=51';
+import {jobs,jobsText} from './company.js?v=51';
 import {standards,outfit} from './equipment.js';
-import {trailAge} from './field-sites.js?v=50';
+import {trailAge} from './field-sites.js?v=51';
 import {dutyRates} from './wisp-duty.js?v=32';
 import {trailCosts} from './wisp.js?v=50';
 
@@ -53,8 +53,8 @@ export function taskTools(s,kind,hero,follow,now=Date.now()){
   const {lead,send}=outingAccess(s,kind,follow);
   const loan=boroughTool(s,kind);
   if(!lead&&!send||!b.tools.length&&!loan)return null;
-  const {kit,odds}=plan(s,kind,hero,follow,now);
-  const current=kit.tool?(kit.loan?'Loan · ':'')+tools[kit.tool][0]:'Empty';
+  const {kit,odds,packed}=plan(s,kind,hero,follow,now);
+  const current=kit.tool?(packed?'Captain · ':kit.loan?'Loan · ':'')+tools[kit.tool][0]:'Empty';
   const effect=lead?[ledEffect(kit),dutySummary(kit)].filter(Boolean).join(' '):'';
   const search=send?(pattern?tools[match][0]+' pattern · +10 search points with any tool.':
     kit.tool===match?'+10 search points for '+jobsText[kind]+'.':
@@ -63,8 +63,8 @@ export function taskTools(s,kind,hero,follow,now=Date.now()){
   let pick=null;
   for(const id of [...b.tools,null]){
     if(b.tool===id)continue;
-    const {kit:after,odds:next}=plan({...s,board:{...b,tool:id}},kind,hero,follow,now);
-    const label=id?'Equip '+tools[id][0]:after.loan?'Borrow '+tools[after.tool][0]:'Stow '+current;
+    const {kit:after,odds:next,packed:auto}=plan({...s,board:{...b,tool:id}},kind,hero,follow,now);
+    const label=id?'Equip '+tools[id][0]:auto?'Let captain pack '+tools[after.tool][0]:after.loan?'Borrow '+tools[after.tool][0]:'Stow '+current;
     const lines=[];
     if(send)lines.push(odds!==next?'Search · '+odds+'% → '+next+'%.':'Search stays at '+odds+'%.');
     if(lead){
@@ -158,7 +158,7 @@ export function compareTools(s,trip,now=Date.now()){
   const action=follow?'plan-site-'+hero:'ask-'+kind+'-'+hero;
   const {send:canSend,lead,block}=outingAccess(s,kind,follow);
   const active=before.kit.tool;
-  const current=[active?(before.kit.loan?'Loan · ':'')+tools[active][0]+' · '+ledEffect(before.kit):'No field tool.',dutySummary(before.kit)].filter(Boolean).join(' ');
+  const current=[active?(before.packed?'Captain · ':before.kit.loan?'Loan · ':'')+tools[active][0]+' · '+ledEffect(before.kit):'No field tool.',dutySummary(before.kit)].filter(Boolean).join(' ');
   const delegated=canSend?'Search when sent · '+before.odds+'%'+(follow&&s.research.active==='relay'?' per attempt with one retry.':'.'):
     block==='report'?'Your current dispatch odds are fixed. Read the crew report to send again.':
     block==='same'?'You are already leading this job. Finish the open trail first.':

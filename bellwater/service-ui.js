@@ -1,16 +1,16 @@
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=50';
-import {openCall,latestRound} from './rounds.js?v=50';
-import {traditions} from './traditions.js?v=50';
-import {civicRule} from './civic-week.js?v=50';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=50';
-import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=50';
-import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=50';
-import {weeklyHelp} from './service-week.js?v=50';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=51';
+import {openCall,latestRound} from './rounds.js?v=51';
+import {traditions} from './traditions.js?v=51';
+import {civicRule} from './civic-week.js?v=51';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=51';
+import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=51';
+import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=51';
+import {weeklyHelp} from './service-week.js?v=51';
 import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,register,person,post,jobsText,crewName} from './company.js?v=50';
-import {paintCompany} from './company-art.js';
-import {lastClass,lessonNames} from './mentoring.js?v=50';
-import {devices} from './research.js?v=50';
+import {busy,register,person,post,jobsText,crewName} from './company.js?v=51';
+import {paintCompany} from './company-art.js?v=51';
+import {lastClass,lessonNames} from './mentoring.js?v=51';
+import {devices} from './research.js?v=51';
 
 const links={local:'locals',neighbor:'exchanges'};
 const seen=s=>unreadStories(s,'local')+unreadStories(s,'neighbor');
@@ -123,6 +123,10 @@ export function servicePages(ui){
         (same?small('Same duties as an outing with this roster.'):list.map(t=>small(person(t.member)+' · '+jobsText[t.kind]+' · '+t.title)).join('')||
           small('No matching duty for this return.'))+'</details>';
     }
+    const order=s.board.routine,crew=forecast.crew;
+    const standing=!order?'':crew?otherPlan('order','Standing order · '+crewName(crew)+
+      (crew===order.hero?'':' covering for '+crewName(order.hero))):
+      small('Standing order · Waiting for '+crewName(order.hero)+' to have two free members.');
     const active=plan.active.map(t=>'<div class="svcTask">'+personPic(t.member)+'<div>'+
       tag(duties[t.type]+(v.pin===t.key?' · Pinned':''))+'<b>'+esc(person(t.member)+' · '+jobsText[t.kind])+'</b>'+
       para(t.title)+small(t.detail)+'</div></div>').join('');
@@ -145,7 +149,7 @@ export function servicePages(ui){
       (active||para(!s.company.enlisted.length?'Welcome your first recruit to start.':
         busyCount?'Work resumes when a qualified member comes home.':'Routine posts are covered. More skills, projects and milestones bring new opportunities.'))+
       small('Finish a Wisp trail or settle an Atlas site. The guild checks who stayed home and which requests still need help.')+
-      (s.company.enlisted.length?otherPlan('chapter','New chapter')+(s.board.routine?otherPlan('order','Standing order · '+crewName(s.board.routine.hero)):''):'')+
+      (s.company.enlisted.length?otherPlan('chapter','New chapter')+standing:'')+
       '<details><summary>Who is doing what? · '+all.length+'</summary>'+occupations+'</details>'+
       (s.life.home||s.borough.shift||s.age.results.cPostbag?btn('borough','Town votes & Wisp help',
         [s.borough.quayVote,s.borough.shift,s.borough.valleyVote].filter(Boolean).length+' services chosen · See what changes on the trail.','plain'):'')+

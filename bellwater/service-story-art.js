@@ -1,14 +1,7 @@
 // Tiny landscape postcards. A guild member appears at the left of each
 // scene, dressed for the weather. The right side shows the current custom.
 import {brushes,ink,shadow,wood,timber,ivory,gold,mint,sea} from './craft-art.js';
-const colors={
-  mara:['#ffdc78','#18806d','#ffbf86'],orin:['#c05a30','#3576af','#ffae73'],
-  tess:['#9d4140','#cc4c30','#e79c69'],pip:['#533354','#6578c1','#ce7650'],
-  rue:['#633744','#2d998c','#e99464'],noll:['#fffac9','#c85d40','#f6b283'],
-  sol:['#e7bc60','#738d3e','#bb6843'],fen:['#435472','#399bbb','#ffbc81'],
-  ida:['#5a3145','#ab5074','#945338'],ivo:['#c4b299','#a14e2c','#d58558'],
-  jo:['#793a39','#dc8539','#ffba7b'],vela:['#f6dfb3','#4c66a8','#d27d5c']
-};
+import {guildPalette} from './company-art.js?v=51';
 const dusk=['#733955','#ffaf70','#885267','#613b58'],day=['#438ab1','#ffefae','#76a6a3','#43787d'];
 const night=['#102044','#8461a1','#624673','#312e59'],snow=['#415591','#ffbb99','#906b92','#474263'];
 const screens={basket:day,knocks:dusk,sleepers:dusk,whistle:night,shelf:day,coats:snow,
@@ -73,14 +66,23 @@ export function paintPostcard(canvas,id,n,member){
     if(key==='noll'){
       for(const u of [-6,0,5]){disc(x+u,y-46,6,ink);disc(x+u,y-46,5,ivory)}
       box(x-10,y-44,21,6,ivory);box(x-10,y-40,21,2,gold);
-    }else if(key==='mara'){
+    }else if(key==='mara'||key==='edda'){
       for(let j=0;j<7;j++){disc(x-11,y-37+j*3,3,ink);disc(x-11,y-37+j*3,2,j===5?mint:hair)}
       disc(x-8,y-44,6,ink);disc(x-8,y-44,5,hair);box(x-10,y-47,4,1,ivory);
     }else if(key==='tess'){
       for(const u of [-3,5]){disc(x+u,y-42,5,ink);disc(x+u,y-42,4,gold);disc(x+u,y-42,3,slate);box(x+u,y-43,2,1,mint)}
-    }else if(['fen','ida','ivo','sol'].includes(key)){
+    }else if(['fen','ida','ivo','sol','joss','tali','nessa','cora'].includes(key)){
       disc(x,y-44,9,ink,6);disc(x,y-43,8,coat,6);box(x-11,y-42,25,3,ink);box(x-10,y-42,23,2,hair);
       if(key==='ivo'){disc(x+3,y-46,4,timber);disc(x+3,y-46,3,gold);glow(x+3,y-46,12,ivory)}
+      if(key==='tali')line(x-10,y-51,x-6,y-42,ivory,2);
+      if(key==='nessa')disc(x,y-50,3,ivory);
+      if(key==='cora')for(let i=-6;i<8;i+=6)box(x+i,y-46,2,2,ivory);
+    }else if(key==='kiva'){
+      disc(x-7,y-45,5,hair);line(x-14,y-47,x-3,y-43,gold,2);
+    }else if(key==='ansel'){
+      box(x-7,y-31,3,4,gold);line(x,y-29,x+6,y-29,hair,2);
+    }else if(key==='aster'){
+      for(const u of [0,7]){disc(x+u,y-33,5,gold);disc(x+u,y-33,4,slate);box(x+u-2,y-34,2,1,mint)}
     }else{
       box(x-10,y-43,20,3,coat);box(x-11,y-41,20,1,ivory);
     }
@@ -212,7 +214,8 @@ export function paintPostcard(canvas,id,n,member){
     cog(156,57,26,n?.7:0);cog(124,77,10,.4);flag(180,24,v);
   }
   if(!indoor&&!pier){for(let j=0;j<2;j++)board(0,90+9*j,73-j*7,9);box(70,84,6,24,ink)}
-  person(34,91,colors[member],false,member);
+  const [hair,,coat,skin]=guildPalette[member];
+  person(34,91,[member==='noll'?ivory:hair,coat,skin],false,member);
   if(!['wick','basket'].includes(id))person(223,95,['#d08546',n?sea:rose,'#d68b5d'],true);
   if(high)for(let j=0;j<36;j++)box(j*29%240,j*53%90,1,2,ivory);
 }

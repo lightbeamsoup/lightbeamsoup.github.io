@@ -71,3 +71,22 @@
   #desk .svcCompact {display:block;padding:1px 9px;border-left:3px solid #b49356;background:#fcf0c9}
   #desk .svcCompact small {font-weight:650}
 }
+
+/* Guildmaster desk. Buttons on the trunk change chapter policy. The
+   indented leaves open each captain's roster. */
+#desk .gmOffice {display:block;min-height:40px;color:#ffdf96;font-weight:700;font-size:15px;text-align:left;border-bottom:1px solid #e5bd74;padding:3px 1px}
+#desk .gmSeal,#desk .gmBanner {padding:11px 12px;display:flex;align-items:center;gap:11px;border:1px solid #876a35;border-radius:10px;color:#fff4d4;background:linear-gradient(112deg,#143e3d,#235e54);text-align:left;width:100%}
+#desk .gmSeal small,#desk .gmBanner small {display:block;margin:3px 0 0;color:#ffdf9d}
+#desk .gmBanner svg.gmFlag,#desk .gmSeal svg.gmFlag {width:34px;height:44px;flex:none}
+#desk button.sheetAction.gmSelected {opacity:1;color:#13453e;background:#daebd7;border:1px solid #578571;box-shadow:inset 0 0 0 1px #578571}
+#desk .gmBanner:hover,#desk .gmOffice:hover {background:#2c7065}
+#desk .gmBranch {display:grid;margin:0 0 12px 28px;padding-left:18px;border-left:2px solid #b69056}
+#desk .gmSquad {margin:7px 0 0;position:relative;padding:7px 11px}
+#desk .gmSquad:before {content:'';position:absolute;right:100%;top:50%;width:19px;border-top:2px solid #b69056}
+#desk .gmSquad i {color:#2a5f56;border:1px dashed #85754e;border-radius:50%;width:40px;line-height:38px;text-align:center;flex:none;font:26px/38px serif}
+#desk .gmHands,#desk .gmFocus {display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));margin-block:10px}
+#desk .gmFocus button {margin:0;padding:10px}
+#desk .gmHand {padding:6px;background:#ede2c5;border:1px solid #c9b585;border-radius:9px;display:flex;gap:7px;align-items:center;line-height:1.15}
+#desk .gmHand:first-child {background:#e1ebd9;border-color:#699784}
+#desk .gmHand small {margin:2px 0 0;font-size:13px}
+#desk .gmHand canvas {border-radius:50%;width:38px;height:38px}

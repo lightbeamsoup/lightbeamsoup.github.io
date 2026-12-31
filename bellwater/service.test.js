@@ -253,6 +253,8 @@ test('A chapter-only lesson names the pupil, a trained teacher and the work that
 });
 test('The standing order forecast excludes the assigned crew and leaves an unmatched pin for later',()=>{
   const s=town(2,false),b=s.board;
+  // Rue and Noll are the only hands for this story until Kiva signs on.
+  s.company.enlisted=s.company.enlisted.filter(h=>h!=='kiva');
   s.company.teams.crewRiver=['rue','noll'];
   b.routine={hero:'crewRiver',kind:'timber'};
   assert.ok(pinService(s,'local-basket'));
@@ -268,6 +270,8 @@ test('The standing order forecast excludes the assigned crew and leaves an unmat
   assert.match(paused.reason,/Away · Rue, Noll/);
   assert.equal(paused.task,undefined);
   assert.match(views.servicePolicy(s),/Other duties continue while this pin waits/);
+  assert.ok(hire(s,'kiva'));
+  assert.match(firstHelper(pinPreview(s,now).compare('local-basket')),/Kiva/);
 });
 test('Pinned weekly help can delay an independent contribution and leaves no cost after an unpin',()=>{
   const s=town(2),w=s.board.week;

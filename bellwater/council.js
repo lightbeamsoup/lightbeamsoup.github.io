@@ -1,8 +1,8 @@
 // The two dispatch desks use a single bounded freight order. Councils make
 // their own offers using the same service proofs as the player, never a timer.
 import {launchPolicy,launchStory} from './launch-policy.js?v=42';
-import {collectTime,takeStock} from './playtime.js?v=32';
-import {contract,deal} from './borough.js?v=50';
+import {collectTime,takeStock} from './playtime.js?v=51';
+import {contract,deal} from './borough.js?v=51';
 import {nations} from './neighbors.js?v=26';
 import {chart,cove,grove,brake} from './council-banks.js?v=40';
 import {wire,cargo,pact,watch,rescue} from './council-halls.js?v=40';

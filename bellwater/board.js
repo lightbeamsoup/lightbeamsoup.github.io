@@ -1,22 +1,24 @@
-import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=50';
-import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=50';
+import {reliefCrew} from './guild-command.js?v=51';
+import {staffing,refreshSquads} from './squad-management.js?v=51';
+import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=51';
+import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=51';
 import {provisionName,provisionOffer} from './fabrication.js?v=47';
 import {savedDailyJob} from './service-daily.js?v=42';
 import {trailPlan,veteranMoves} from './trail-orders.js?v=50';
-import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=50';
+import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=51';
 import {trailHelp} from './civic-trail.js?v=42';
-import {matchesCall} from './rounds.js?v=50';
-import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=50';
-import {localSource} from './search-help.js?v=50';
+import {matchesCall} from './rounds.js?v=51';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=51';
+import {localSource} from './search-help.js?v=51';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=50';
-import {trainField,packTraining,readTraining} from './field-training.js?v=50';
-import {teachRecruits,lessonNames} from './mentoring.js?v=50';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=50';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=50';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=50';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=51';
+import {trainField,packTraining,readTraining} from './field-training.js?v=51';
+import {teachRecruits,lessonNames} from './mentoring.js?v=51';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=51';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=51';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=51';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=50';
+import {boroughTool,onMilestone} from './borough.js?v=51';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=38';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -26,7 +28,7 @@ import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {regionalWork,roster,members} from './guild.js?v=50';
 import {projects} from './projects.js?v=34';
-import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=50';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=51';
 import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=50';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
@@ -105,6 +107,13 @@ function readReview(raw){
     site:Number.isInteger(raw.site)&&sites[raw.site]?raw.site:null};
 }
 const note=(b,line)=>{b.log=[line,...b.log].slice(0,5)};
+// Assemble the original receipt before revisiting any open seats.
+export function reviewStaffing(s){
+  const changed=refreshSquads(s);
+  if(changed.length&&s.board)note(s.board,'Guild roster · '+changed.map(c=>
+    crewName(c)+' · '+seats(s,c).map(h=>people[h].name).join(', ')).join(' / '));
+  return changed;
+}
 export function readBoard(x={}){
   x=x||{};
   const b={day:null,week:null,built:{},xp:{},tools:list(x.tools,Object.keys(tools)),patterns:list(x.patterns,Object.keys(tools)),tool:null,
@@ -262,14 +271,19 @@ export function routineReady(s,hero,kind){
 }
 // One real request triggers one class. credit() marks it done before any
 // future board refresh can run a class on that same request.
+export function routineCrew(s){
+  const o=s.board?.routine;
+  return o?reliefCrew(s,o.hero,o.kind)||o.hero:null;
+}
 function runRoutine(s,now){
-  const b=s.board,o=b.routine;
-  if(!o||!routineReady(s,o.hero,o.kind))return false;
-  const receipt=nameOf(o.hero)+' · standing order'+credit(s,o.kind,now);
-  const lessons=standingLessons(s,o.kind,o.hero);
-  const service=serve(s,'order',seats(s,o.hero),null,now,o.kind);
+  const b=s.board,o=b.routine,hero=routineCrew(s);
+  if(!o||!routineReady(s,hero,o.kind))return false;
+  const receipt=nameOf(hero)+(hero===o.hero?'':' covering '+nameOf(o.hero))+' · standing order'+credit(s,o.kind,now);
+  const lessons=standingLessons(s,o.kind,hero);
+  const service=serve(s,'order',seats(s,hero),null,now,o.kind);
   teachRecruits(s,lessons);
   retirePin(s);
+  reviewStaffing(s);
   note(b,receipt+(lessons.length?' · Mentoring · '+lessonNames(lessons):'')+service);
   return true;
 }
@@ -434,7 +448,12 @@ export function searchAid({factors,odds}){
 
 export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   const b=s.board,gear=outfit(s),hero=roster(s)[h];
-  const team=crewPlan(s,h,k),career=heroPlan(s,h,k),tool=b.tool||boroughTool(s,k);
+  const team=crewPlan(s,h,k),career=heroPlan(s,h,k),matching=work[k][3];
+  // Captains can pack an owned tool into the empty shared slot. Gear
+  // selected by the player and treaty loans both take precedence.
+  const issuedTool=b.tool||boroughTool(s,k);
+  const packed=!issuedTool&&team&&staffing(s,h).mode==='auto'&&b.tools.includes(matching);
+  const tool=packed?matching:issuedTool;
   const place=localSource(s,k);
   const trained=team?.specialty||hero?.skill||null,bonus=improved(b,k),field=gear.standard===work[k][2];
   const kit={age:ageOf(s),weather:forecast(s,now),standard:gear.standard,tool,specialty:trained,bonus,lunch:b.favor||!!lunchCost(s)};
@@ -450,9 +469,9 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   if(aidOnTrail)kit.trailAid=aidOnTrail;
   if(s.research?.active==='optics'||!atlas&&teachingLight(s,k))kit.optics=true;
   if(team?.guide)kit.guide=team.guide;
-  if(tool&&!b.tool)kit.loan=true;
-  const matching=work[k][3],pattern=b.patterns.includes(matching);
-  const aid=tool===matching?(b.tool?'':'Borrowed ')+tools[tool][0]:pattern?tools[matching][0]+' pattern':'';
+  if(issuedTool&&!b.tool)kit.loan=true;
+  const pattern=b.patterns.includes(matching);
+  const aid=tool===matching?(packed?'Captain · ':b.tool?'':'Borrowed ')+tools[tool][0]:pattern?tools[matching][0]+' pattern':'';
   const training=members[h]?.paths.find(p=>p[0]===trained)?.[1];
   const role=team?[['Crew',team.odds]]:[
     ['Local knowledge',25],['Role',specialties[h]?.includes(k)?20:0],
@@ -470,7 +489,7 @@ export function plan(s,k,h,follow=false,now=Date.now(),atlas=false){
   if(!atlas&&(follow&&b.hint||b.tip&&!decision?.save))factors.push([follow&&b.hint?clueName:tipName,10]);
   const points=factors.reduce((v,[,n])=>v+n,0);
   const evidence=team?[...team.factors,...factors.slice(1)]:factors;
-  return {kit,factors,evidence,points,odds:searchOdds(points),...(decision?{decision}:{})};
+  return {kit,factors,evidence,points,odds:searchOdds(points),...(packed?{packed:true}:{}),...(decision?{decision}:{})};
 }
 export function scouts(s,kind){
   return leaders(s).map(id=>{
@@ -515,6 +534,7 @@ export function atlasField(s,id,k,found,now=Date.now()){
   const service=found?serve(s,'atlas',party(s,id||'mara'),k,now):'';
   const {xp,story}=!id&&canWork(s,'mara')?recordField(s,'mara',k,found):{};
   retirePin(s);
+  if(found)reviewStaffing(s);
   note(s.board,'Atlas · '+(id?nameOf(id):'Led in person')+' · '+work[k][0]+credited+' '+[xp,story].filter(Boolean).join(' ')+service);
   return s.board.log[0];
 }
@@ -652,6 +672,7 @@ export function report(s,now=Date.now()){
   if(missed)note(b,nameOf(a.hero)+' · '+text+(a.marked?' Return marked · +10 search points.':''));
   const outcome=found?(a.follow?'Recovered the find.':'Found a clue.'):missed?'The crew turned back.':'The main job is safe. The search came up short.';
   const details=review(s,a,stock,s[stock]-before,mark,found,prior);
+  if(!missed)reviewStaffing(s);
   return {...details,title:nameOf(a.hero)+' returns',body:'Rolled '+a.roll+(retry?' · echo wire '+retry:'')+' against '+a.odds+'% · '+outcome,text,deliveryText,kind:a.kind};
 }
 // Coaching changes the specialty for one led trail. The regular settlement
@@ -695,7 +716,9 @@ export function step(s,id,now=Date.now()){
   const {title,body}=summary(r);
   const stock=resource(s,r.kind),before=s[stock],mark=b.lead,found=r.follow||r.find;
   const {text,deliveryText,prior}=settle(s,r,r.yield,found,now);
-  return {...review(s,r,stock,s[stock]-before,mark,found,prior),title,body,text,deliveryText,kind:r.kind};
+  const details=review(s,r,stock,s[stock]-before,mark,found,prior);
+  reviewStaffing(s);
+  return {...details,title,body,text,deliveryText,kind:r.kind};
 }
 
 // One immutable field receipt. Store the inputs, not a second generated map

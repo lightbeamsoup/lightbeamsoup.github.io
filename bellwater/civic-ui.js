@@ -1,5 +1,5 @@
-import {jobsText} from './company.js?v=50';
-import {civicRule,sameRule,civicScenario,nextRenewal,dailyExchange} from './civic-week.js?v=50';
+import {jobsText} from './company.js?v=51';
+import {civicRule,sameRule,civicScenario,nextRenewal,dailyExchange} from './civic-week.js?v=51';
 
 export function civicStatus(s,{tag,para,small}){
   const r=civicRule(s);

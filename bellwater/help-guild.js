@@ -1,6 +1,21 @@
 // Keys follow the desk views. The statistics tabs and enlarged album have
 // separate menu keys. The training filter changes how activity cards work.
 export const guildHelp={
+  command:[
+    ['Your rank','Run the first train to become Guildmaster of Bellwater. Chart the high pass for a third squad. The first exchange makes you High Guildmaster and opens chapter orders.'],
+    ['Follow the banners','Each captain leads two to four travelers. Tap a squad to review seats. In Age III, tap a chapter to set a shared priority and Master.'],
+    ['One guild','All squads share one standing order, one personal Wisp trail and one dispatch slot. A new discovery still waits for you.']
+  ],
+  commandChapter:[
+    ['Set the work','The priority guides managed seats, Auto orders and standing cover. A specific captain order wins. Follow the town restores the priority from your story.'],
+    ['One teaching post','Sign a school in Founder schools. Appoint a Master here to reach all squads without individual teachers. A traveling Master keeps the post.'],
+    ['Move a squad','Tap its name, then choose another chapter. People on an open trip stay put until the report.']
+  ],
+  commandSquad:[
+    ['Try a lineup','Personal keeps every seat as it is. Assisted keeps your captain and anyone you mark. Auto also chooses the captain. Preview the roster before applying.'],
+    ['Volunteers','Managed crews look for relevant skills, different experience and proven pairs. They try to leave hands for other crews and the hall. Founders and pinned members stay assigned or at home.'],
+    ['Standing cover','An Auto crew can cover one standing job when its chapter priority matches and its sister crew cannot go. It cannot spend stores or follow a new site for you.']
+  ],
   directory:[
     ['Find a service','Pick a district and tap a sign, or use By task for a list. Close returns to the room. Back retraces one step. Visiting for a story? Take a walk opens the same district.'],
     ['Start by the river','Mill Row has stores, family and the council. Find requests and trade on the Quay. Open the Guildhall for crews and training.'],
@@ -100,8 +115,8 @@ export const guildHelp={
     ['Overlapping lessons','An expedition can add one missing move. The first matching lesson in the briefing wins. A research lesson reads existing rolls on led Wisp trails.']
   ],
   schoolTeam:[
-    ['Direct the teachers','Each Master can oversee one crew. Change them between trips without changing its seats. A matching Veteran move becomes available on led trails.'],
-    ['Train reserves','The guild picks a pupil outside both crews for one of three places. A captain’s explicit teaching request comes first. Every other place follows the normal class rules.'],
+    ['Direct the teachers','Each Master can oversee one crew or one chapter. Change them between trips without changing its seats. A matching Veteran move becomes available on led trails.'],
+    ['Train reserves','The guild picks a pupil outside all squads for one of three places. A captain’s explicit teaching request comes first. Every other place follows the normal class rules.'],
     ['Cover absences','At 40 XP the Master’s graduates can demonstrate the trail lesson or teach familiar work when the founder is away.']
   ],
   company:[
@@ -111,7 +126,7 @@ export const guildHelp={
   ],
   companyList:[
     ['Find a member','Filter by role, then open a record for practice, assignments and skills. The role shows a natural specialty. Members can also use skills they’ve practiced.'],
-    ['Welcome applicants','Open a card under At the door and choose Welcome. Recruiting is free. You can leave a new member in reserve or seat them with a partner immediately.'],
+    ['Welcome applicants','Open a card under At the door and choose Welcome. Recruiting is free. In Age III, managed squads may offer a seat right away.'],
     ['Let mentors help','Returning jobs can teach recruits at home. Expand How lessons work to see how many places are available. Pin favorite people from their records.']
   ],
   companyPerson:[

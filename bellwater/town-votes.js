@@ -1,8 +1,8 @@
 import {trailNote} from './civic-trail.js?v=42';
 import {launchPolicy} from './launch-policy.js?v=42';
-import {census,decide,motion,motions,boroughBonus} from './borough.js?v=50';
+import {census,decide,motion,motions,boroughBonus} from './borough.js?v=51';
 import {relations} from './neighbors.js?v=26';
-import {localSource} from './search-help.js?v=50';
+import {localSource} from './search-help.js?v=51';
 
 // Two new meetings, independent of the workshop. Nothing in the main story
 // waits for these votes. Older towns can hear any skipped meeting on arrival.

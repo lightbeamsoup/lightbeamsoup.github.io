@@ -154,7 +154,7 @@ onField(guild,'pip','survey');
 onField(guild,'tess','repair');
 teachRecruits(guild,[['ida','pip','survey']]);
 onField(guild,'jo','repair');
-assert.deepEqual(crewIds(guild),['crewRiver','crewRail']);
+assert.deepEqual(crewIds(guild),['crewRiver','crewRail','crewWatch','crewPost','crewRidge','crewSky']);
 assert.ok(signSchool(guild,'pip','light')&&signSchool(guild,'tess','dial'));
 assert.ok(appoint(guild,'crewRiver','pip'));
 assert.ok(!appoint(guild,'crewRail','pip'));
