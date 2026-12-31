@@ -1,19 +1,21 @@
 import {
   people,founders,roles,jobs,jobsText,tricks,pairs,person,skillFor,post,register,directory,applicants,joined,hire,pin,
   crewIds,crewName,seats,assignment,busy,arrange,crewPlan,recorded,career,choosePath,pairState,pairSeats,choosePair,lesson,firstOuting
-} from './company.js?v=47';
-import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,setStoryCrew} from './doctrines.js?v=47';
+} from './company.js?v=50';
+import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,setStoryCrew} from './doctrines.js?v=50';
 import {patternName,selectedMethod} from './fabrication.js?v=47';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=47';
-import {roster,thresholds} from './guild.js?v=46';
-import {occupation} from './service.js?v=47';
-import {work,leaders} from './board.js?v=47';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=50';
+import {schoolLink,rankLine} from './mastery-ui.js?v=50';
+import {roster,thresholds} from './guild.js?v=50';
+import {occupation} from './service.js?v=50';
+import {work,leaders} from './board.js?v=50';
 import {paintCompany} from './company-art.js';
-import {trainingTrips,canPlan} from './training-trips.js?v=47';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=47';
-import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=47';
+import {trainingTrips,canPlan} from './training-trips.js?v=50';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=50';
+import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=50';
+import {patron,graduates,hasLegacy} from './mastery.js?v=50';
 
-import {skillEffect} from './upgrades.js?v=47';
+import {skillEffect} from './upgrades.js?v=50';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);
@@ -59,6 +61,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       small('An available member must already know the skill. Finish a Wisp job or a successful Atlas trip with a member or crew, or complete a standing order. Each can teach the same job to '+(size===1?'one recruit.':'up to '+size+' recruits.'))+
       small(size===1?'The first train adds a second place and lessons in other skills.':
         'If the class has space, '+(size===2?'one recruit can':'up to two recruits can')+' learn another job the guild knows.')+
+      (size>=3?small('Give a crew a Master to reserve one of these places for a recruit outside both crews. A captain’s chosen pupil goes first.'):'')+
       small('The least experienced get first choice. A lesson grants practice only. Pair techniques and Fen’s trial still require working together.')+
       small('A new chapter can also bring one lesson through Guild service. Choose Apprenticeship to favor teaching. Waiting adds no practice or supplies.')+'</details></div>';
   }
@@ -80,9 +83,10 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       small('Recruits bring their own skill. Each different job practiced across the crew adds 2 search points. Two different jobs together unlock a partner technique for +8 on its chosen job.')+
       (era>=2?tag('Age II · Craft and teaching')+
         small('Permanent founder crafts rise from +6 to +10 on matching work with practice and a story milestone. Only the best matching craft counts. At level 6, the owner can demonstrate a workshop pattern in one step.')+
+        small('At 31 XP, a field trial unlocks a Veteran move on led trails. At 38 XP, choose one permanent school for the guild.')+
         small('A trainee can guide a first field outing over lunch, even after learning the job at home. After a signed lesson, Fen adds 8 crew search points on repairs.'): '')+
       (era>=3?tag('Age III · Chapter leadership')+
-        small('Founder levels stop at 8. Scouting the two posts gets +5 points each for the scout’s training and craft. The chapter learns from your rescue. Your home crews keep their seats.')+
+        small('Founder levels stop at 8. Assign a Master to each crew for reserve lessons and cover at 40 XP. Scouting the two posts gets +5 points each for the scout’s training and craft. The chapter learns from your rescue. Your home crews keep their seats.')+
         [r.cDesk,r.cLesson,r.cSignature,r.cHearthKey].filter(x=>x?.summary).map(x=>small(x.summary)).join('')+
         btn('chapters','Chapter reports',r.cSignature?'Review the handoff.':'Reach the fourth regional project to hand over the seal.'):'')+
       '</details>';
@@ -141,7 +145,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       btn('routes','Standing orders',s.board?.routine?crewName(s.board.routine.hero)+' · '+jobsText[s.board.routine.kind]:'Let a saved crew cover a familiar route.')+
       (banks.active?btn('crossings','Guild crossings · '+banks.done+'/'+banks.total,
         banks.done===banks.total?'Age I · Resume a watch.':'Age I · Unfinished crossings.'):''),
-      tag('Training & partnerships')+
+      tag('Training & partnerships')+schoolLink(s,btn)+
       (first?member(first,person(first)+' · Choose a craft',career(s,first).line,'co-person-'+first,'glow'):'')+
       (specialty?btn('guild','Choose a specialty','A founder is ready for combat training.','glow'):'')+
       (ready?btn('co-bond-'+ready,'Shared memories · '+pairs[ready].name,'Choose a technique for '+join(pairs[ready].ids)+'.','glow'):
@@ -183,8 +187,9 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
     return '<div class="coRank"><b>'+level+'</b>'+
       (next?'<meter aria-label="XP toward level '+(hero.level+1)+'" min="'+thresholds[hero.level-1]+'" max="'+next+'" value="'+hero.xp+'"></meter>'+
         small((next-hero.xp)+' XP to level '+(hero.level+1)) : small('Highest level'))+'</div>'+
-      small('Fieldwork · '+earned+'/3 XP. '+(earned<3?'Each of the first three different jobs earns 1 XP. A crew seat counts.':next?'Further XP comes from Age I and II milestones.':'Level cap reached.'))+
+      small('Fieldwork · '+earned+'/3 XP. '+(earned<3?'Each of the first three different jobs earns 1 XP. A crew seat counts.':next?'Story milestones continue through Age III.':'Legacy at 40 XP. Later XP keeps a record of service.'))+
       (s.board?.xp?.[h]?.some(k=>!practice(s,h).includes(k))?small('Earlier fieldwork counts for XP and crafts. Crew practice tracks trips made since the guild opened.'):'')+
+      btn('school-hero-'+h,'XP & mastery',rankLine(s,h),'plain')+
       (specialty?small(specialty[1]+' · '+specialty[2]):'')+
       btn('train-'+h,specialty?'Change specialty':'Combat training',hero.level<2?'Unlock a specialty at level 2.':
         (specialty?'Retrain for free.':'Choose a specialty.')+' Adds 6 solo search points.');
@@ -373,6 +378,11 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
   function crewPage(s){
     if(!crewIds(s).includes(team))team='crewRiver';
     const group=seats(s,team),held=busy(s,team),full=group.length>=4;
+    const regional=currentAge(s)>=3,master=regional&&patron(s,team);
+    const deputy=master&&graduates(s,master).find(id=>!busy(s,id));
+    const cover=deputy?person(deputy)+(hasLegacy(s,master)?' can cover absences':' can cover at Legacy'):'';
+    const school=regional?btn('school-team-'+team,master?'Crew Master · '+person(master):'Choose a crew Master',
+      ['Review automatic lessons',cover].filter(Boolean).join(' · '),'plain'):'';
     const open=register(s).filter(h=>!assignment(s,h));
     const ready=group.length>=2,add=ready?[]:suggestions(s,team);
     const recommended=!held&&(!drill||group.includes(drill.member))&&add.length+group.length===2&&add.length?btn('co-form-'+team,'Seat '+join(add),
@@ -389,7 +399,7 @@ export function companyPages({btn,cols,heading,tag,para,small,done,esc,training=
       (ready?crewStats(s,group):
        para('Seat two to four people. A captain adds 4 points on matching searches. One person can belong to one crew.'))+
       back(),
-      (ready?captainOrders(s):'')+(group.length?tag(full?'All seats filled':'Assigned seats')+seated:'')+
+      (ready?captainOrders(s):'')+school+(group.length?tag(full?'All seats filled':'Assigned seats')+seated:'')+
       (held?small('Read the report or finish the trail to unlock these seats.'):full?small('Unseat a member to make space. Their craft and memories stay with them.'):
        tag('Available for duty')+(open.filter(h=>h!==drill?.member).map(h=>member(h,'Seat '+person(h),bio(s,h)+' · '+(tricks[skillFor(s,h)]||'In training'),
          'co-add-'+team+'-'+h,'',held||busy(s,h))).join('')||para('Everyone at the guildhall already has a seat.')))+

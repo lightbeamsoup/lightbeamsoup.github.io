@@ -864,6 +864,23 @@ Let the player inspect the station, then preview the same departure twice. It is
 
 **Balance check** · In 128 matched pairs, Passage needs fewer extra ground orders in 30, Freight in 30 and they tie in 68, including 32 clear direct flights. Cross the two earlier train contracts, two lanes, two forecasts, four signal states, guide busy or free and transfer occupied or free. Each pair keeps the first carrier. The earlier contract changes the world, never acts as a hidden flight discount. The exercise gives the two constraints equal weight by design. A shared office may be rarer than a busy guide in real saves. Measure how often each resource is occupied, minutes to completion, who covers home and whether each scene feels worth replaying. Equal counts alone cannot establish balance.
 
+#### Who covers the landing while the teacher is away
+
+**Age IV proposal** · Carry forward the two crew appointments from Connection. Riverhands and High Line can each have one Master, and the same founder cannot hold both posts. At 40 XP, Legacy lets an available graduate carry the lesson while the teacher is away. A matching lesson from that founder or practice in a discipline they both know qualifies a recruit. Require a supervised first visit before trusting a deputy with this landing.
+
+Suppose Pip taught Ida survey and Jo proved her repair skills in the field with the same equipment Tess uses. On **Public passage**, Ida can cover the guide’s watch while Pip is away. The guide still takes the protected place. On **Common freight**, Jo can take charge of sending the dismantled winch by porter while Tess is away. The office keeps the occupied transfer. In either town the deputy handles one familiar duty. The same trail, berth and crew stay booked. There is no additional flight or technique use. The player still handles a missing confirmation, new hazard or landing test. When a deputy is busy or the lesson is missing, the ordinary ground order is immediately available.
+
+**Projected effect on the same 128 timetables** · Count only ground orders the player must personally give. Both teachers are away. Each row changes who is available to cover the proven job.
+
+| Available deputy | Fewer orders with Passage | Fewer orders with Freight | Tied |
+|---|---:|---:|---:|
+| Neither | 30 | 30 | 68 |
+| Ida only | 48 | 12 | 68 |
+| Jo only | 12 | 48 | 68 |
+| Both | 24 | 24 | 80 |
+
+Each graduate covers 48 of their 128 cases. One qualified graduate can shift which dedication feels easier. Show who can cover each duty in the station rehearsal and offer practice for either job before signing. Check how often real towns have just one qualified crew before setting the final difficulty.
+
 ### The rest of Ascension
 
 | Project | Public passage | Common freight |
@@ -899,7 +916,7 @@ Save only new decisions and first results per town. Derive headlines and scene v
 
 ### First playable test and open questions
 
-The two standalone trials cover the crossing and diversion at Reedbank, then the approach and rescue above the viaduct. Separate checks compare a proposed teaching correction and a signaling choice. Run `node design/check-campaign.mjs` from Bellwater for the production sweep, bookings, diversion permissions and paired relief flights. It checks the numbers above. It does not play the story, simulate the full storm or measure player time.
+The two standalone trials cover the crossing and diversion at Reedbank, then the approach and rescue above the viaduct. Separate checks compare a proposed teaching correction and a signaling choice. Run `node design/check-campaign.mjs` from Bellwater for the production sweep, bookings, diversion permissions and paired relief flights with and without [graduate cover](#who-covers-the-landing-while-the-teacher-is-away). It uses the live XP, appointment and lesson rules to check the numbers above. It does not play the story, simulate the full storm or measure player time.
 
 **Original test proposal** · Connect the first rescue receipt, a supervised lesson, a changed school run and a single High Station interruption. Let the player ride with Mara while Jo signs the return. Then replay the same interruption with the other commercial contract, an empty store and no approved detour. Can the player tell why Jo acted, what is still theirs to do and what changed at home? Measure the manual and delegated paths before authoring the second host, more equipment or any flying scenes. Also check the following.
 

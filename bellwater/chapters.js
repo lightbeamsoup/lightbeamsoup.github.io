@@ -1,11 +1,11 @@
-import {captainPlan,handoff,passWatch,automatic,followUp,replayAid,crewNight} from './story-captain.js?v=47';
-import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=47';
-import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=47';
+import {captainPlan,handoff,passWatch,automatic,followUp,replayAid,crewNight} from './story-captain.js?v=50';
+import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=50';
+import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=50';
 import {replayCelebration} from './celebrations.js?v=46';
 import {tally,takeStock} from './playtime.js?v=32';
-import {councilAdvance} from './council.js?v=47';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=47';
-import {deed,ridgeDelivery} from './board.js?v=47';
+import {councilAdvance} from './council.js?v=50';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=50';
+import {deed,ridgeDelivery} from './board.js?v=50';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=38';
@@ -13,9 +13,9 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=47';
-import {roster} from './guild.js?v=46';
-import {move} from './campaign.js?v=47';
+import {assignment,jobs} from './assignments.js?v=50';
+import {roster} from './guild.js?v=50';
+import {move} from './campaign.js?v=50';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
 import {lessonsById} from './keepsakes.js?v=46';
@@ -191,9 +191,10 @@ export function play(s,current,cmd){
       if(ctx.cargo)r.dispatch.cargo={...ctx.cargo,id:ctx.fieldPlan.load};
       r.delivery=delivery(s,id);
     }
-    if(current.captainNotes?.length){
-      const receipt=connected(id)?r.fieldReceipt:r.dispatch;
-      receipt.captainNotes=current.captainNotes.slice();
+    const receipt=connected(id)?r.fieldReceipt:r.dispatch;
+    if(current.captainNotes?.length)receipt.captainNotes=current.captainNotes.slice();
+    if(ctx.fieldPlan?.master&&used.some(key=>ctx.fieldPlan.tools[key]==='master')){
+      receipt.master={...ctx.fieldPlan.master};
     }
     s.age.results[id]=r;
     receive(s,id);

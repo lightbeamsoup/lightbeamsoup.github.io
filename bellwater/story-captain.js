@@ -1,9 +1,9 @@
 // Only support that preserves the player's route, targets and local stores
 // can be entrusted. Every move still has to pass the ordinary gear checks.
-import {storyCaptain,doctrines,chapterAdvice} from './doctrines.js?v=47';
+import {storyCaptain,doctrines,chapterAdvice} from './doctrines.js?v=50';
 import {isAssignment} from './industry.js?v=46';
-import {crewName} from './company.js?v=47';
-import {fieldOptions,applyTechnique,loadId} from './field-orders.js?v=47';
+import {crewName} from './company.js?v=50';
+import {fieldOptions,applyTechnique,loadId} from './field-orders.js?v=50';
 import {nights,runBell,workload} from './works-shift.js?v=47';
 import {hurt} from './iron-kiln.js?v=40';
 import {incoming as convoyHits} from './highrail-convoy.js?v=38';

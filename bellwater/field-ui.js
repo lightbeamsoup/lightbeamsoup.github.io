@@ -1,11 +1,11 @@
-import {jobs,crossingAdvice} from './assignments.js?v=47';
-import {chapterLine} from './doctrines.js?v=47';
-import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=47';
+import {jobs,crossingAdvice} from './assignments.js?v=50';
+import {chapterLine} from './doctrines.js?v=50';
+import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=50';
 import {relics,issued} from './equipment.js';
 import {isAssignment} from './industry.js?v=46';
-import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=47';
+import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=50';
 import {worksStock} from './fabrication.js?v=47';
-import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=47';
+import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=50';
 
 function add(root,tag,cls,text){
   const node=document.createElement(tag);
@@ -24,12 +24,12 @@ export const openWorkshop=()=>document.getElementById('board').dispatchEvent(new
 export function kitBrief(el,s,id,allowChange=false){
   const list=fieldBrief(id);
   if(!s.car||!list.length)return;
-  const options=fieldSummary(s,id);
+  const plan=fieldPlan(s,id),options=fieldSummary(s,id,plan);
   const stowed=list.filter(a=>!loadId(a.id)&&!options.some(o=>o.id===a.id)&&issued(s,a.id));
   const box=add(el,'details','kitBrief');
   const total=options.length;
   const header=add(box,'summary','','Techniques · '+(total?total+' packed':'No matching gear'));
-  add(header,'small','',options.map(o=>o.label).join(' · ')||(stowed.length?'In storage · '+stowed.map(a=>relics[a.id][1]).join(' · '):'Your regular kit can finish this outing.'));
+  add(header,'small','',options.map(o=>plan.tools[o.id]==='master'?o.label+' (Master)':o.label).join(' · ')||(stowed.length?'In storage · '+stowed.map(a=>relics[a.id][1]).join(' · '):'Your regular kit can finish this outing.'));
   add(box,'p','intro',guidance(options.some(a=>a.ally),list.some(a=>loadId(a.id)))+' A copied pattern can bring a stowed item’s technique.');
   for(const a of [...options,...stowed]){
     const row=add(box,'section','kitLine');
@@ -37,7 +37,8 @@ export function kitBrief(el,s,id,allowChange=false){
     add(row,'b','',a.label);
     add(row,'span','',readyLine(a));
   }
-  const captain=captainPlan(s,id,fieldPlan(s,id));
+  if(plan.master)add(box,'p','intro','Only you can request the Master’s technique. It spends your one technique and leaves the item’s passive effects in storage.');
+  const captain=captainPlan(s,id,plan);
   if(captain)add(box,'p','intro',captain.ready?captainName(captain)+
     ' can use a taught order if you hand over gear during this outing. You keep all route and story decisions.':
     'Seat at least two members together in Guild → Crews before departing to let a captain handle taught orders.');

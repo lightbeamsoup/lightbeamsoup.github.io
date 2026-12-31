@@ -1,10 +1,10 @@
 // Forecast the service decisions for today's roster and requests. An outing
 // briefing can refine this by removing the travelers and crediting the job.
-import {servicePlanner,serviceTitle} from './service.js?v=47';
-import {homePlanner} from './board.js?v=47';
-import {busy,person,jobsText,crewName} from './company.js?v=47';
+import {servicePlanner,serviceTitle} from './service.js?v=50';
+import {homePlanner} from './board.js?v=50';
+import {busy,person,jobsText,crewName} from './company.js?v=50';
 import {currentAge} from './campaign-age.js?v=32';
-import {openDiscovery} from './service-discoveries.js?v=47';
+import {openDiscovery} from './service-discoveries.js?v=50';
 
 const kinds={field:'Wisp or Atlas',chapter:'New chapter',order:'Standing order'};
 const memberLine=t=>person(t.member)+' · '+jobsText[t.kind];

@@ -7,7 +7,8 @@ import {branchTips} from './help-branches.js?v=43';
 import {townHelp} from './help-town.js?v=48';
 import {benefits,preview} from './industry.js?v=46';
 import {supplies} from './equipment.js';
-import {tools} from './field-sites.js?v=47';
+import {masterTitle} from './mastery.js?v=50';
+import {tools} from './field-sites.js?v=50';
 import {trailNote} from './civic-trail.js?v=42';
 
 // Only show counters in phases where they apply. For instance a return
@@ -52,6 +53,13 @@ export function missionRows({id,state,ctx},scene={},suppliesFirst=false){
   }
   if(ctx.fieldPlan&&(ctx.fieldPlan.load||Object.keys(ctx.fieldPlan.tools).length)){
     rows.push(['Field orders','Open Packed gear to see when you can act. Use one personal, pattern or crew technique, one ally technique and one major load if packed. Undo immediately to change your mind.']);
+    const m=ctx.fieldPlan.master;
+    if(m){
+      const taught=ctx.fieldPlan.trained;
+      const shared=ctx.captain?.ready&&ctx.captain.keys?.includes(taught)&&ctx.fieldPlan.tools[taught]!=='ally';
+      rows.push(['Master’s lesson',masterTitle(m.founder,m.choice)+' · Only you can request this move. It spends your usual technique.'+
+        (shared?' Your captain can spend the same charge on a taught technique.':'')]);
+    }
   }
   rows.push(['Taking a break','Pause saves this step and returns you to town. Resume from Chapters with the same supplies. Open Hint when available for more direct help.']);
   return rows;

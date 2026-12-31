@@ -11,6 +11,8 @@ export const members={
   pip:{name:'Pip',role:'Guild surveyor',wish:'Bring a forgotten village back onto the map.',
     paths:[['track','Trail reader','Sign chance +8 points.','Mountain sight +1.'],['dispatch','Signal runner','Reveal a signal route.','Forecast one more convoy turn.']]}
 };
+export const regionalWork={cJunction:'One place to change',cRide:'The other boat',cCount:'The seventh voice',
+  cSignature:'The name below the line',cStation:'Two coats on the hook'};
 export const thresholds=[0,2,5,9,14,24,31,38];
 export function roster(s){
   const r=s.age?.results||{}, crew={};
@@ -39,6 +41,7 @@ export function roster(s){
       add(true,typeof record.job==='string'&&record.job?record.job:'Guild crossings · '+member.name,3);
     }
     for(const [key,[name]] of Object.entries(commissions))add(r[key],name,2);
+    for(const [key,name] of Object.entries(regionalWork))add(r[key],name);
     for(const kind of s.board?.xp?.[id]||[])add(true,'Fieldwork · '+kind);
     const xp=work.reduce((n,c)=>n+c.xp,0);
     const level=thresholds.filter(n=>xp>=n).length;

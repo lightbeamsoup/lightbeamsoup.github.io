@@ -1,6 +1,6 @@
 // A new outing snapshots its combat age. The underlying river / railway
 // maps keep their job names. The patrol follows the crew’s departure age.
-import {trailOpportunity,useTrailChoice} from './trail-orders.js?v=47';
+import {trailOpportunity,useTrailChoice} from './trail-orders.js?v=50';
 const attacks={
   bite:{name:'Bite',power:1,reply:'Parry',hint:'Parry to turn its teeth aside.'},
   slam:{name:'Slam',power:2,reply:'Dodge',hint:'Dodge the hammer or take its weight.'},

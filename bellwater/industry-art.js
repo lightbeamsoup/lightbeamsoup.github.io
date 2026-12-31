@@ -4,7 +4,7 @@ import {brushes,ink,timber,shadow,wood,ivory,gold,sea,mint} from './craft-art.js
 import {bell,engine,house as cottage,light} from './chronicle-art.js?v=40';
 import {cabin,pine,person,track,coach,snow,teal,scarlet} from './highrail-scenes.js';
 import {skiff} from './sprites.js';
-import {wispBadge} from './wisp-art.js?v=47';
+import {wispBadge} from './wisp-art.js?v=50';
 
 const {sin,cos,round,abs}=Math;
 const berry='#ba4152',sunset='#fa8256',spruce='#1b5654',ice='#9ee8ee',stone='#495571',brass='#d78332';

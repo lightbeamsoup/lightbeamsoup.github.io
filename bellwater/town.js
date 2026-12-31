@@ -88,7 +88,7 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js?v=47';
+import {paintBorough} from './borough-art.js?v=50';
 export function makeTown(canvas){
   const base=document.createElement('canvas');
   base.width=384;base.height=180;

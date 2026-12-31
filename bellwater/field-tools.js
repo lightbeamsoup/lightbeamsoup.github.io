@@ -1,10 +1,10 @@
-import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=47';
-import {boroughTool} from './borough.js?v=47';
-import {jobs,jobsText} from './company.js?v=47';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=50';
+import {boroughTool} from './borough.js?v=50';
+import {jobs,jobsText} from './company.js?v=50';
 import {standards,outfit} from './equipment.js';
-import {trailAge} from './field-sites.js?v=47';
+import {trailAge} from './field-sites.js?v=50';
 import {dutyRates} from './wisp-duty.js?v=32';
-import {trailCosts} from './wisp.js?v=47';
+import {trailCosts} from './wisp.js?v=50';
 
 // The persistent slot is shared. Open trails and dispatched orders keep
 // their own snapshots, even when the player changes tools for another job.

@@ -1,5 +1,5 @@
 import {waterfrontLife,waterfrontLine} from './ambient.js?v=25';
-import {residents} from './borough.js?v=47';
+import {residents} from './borough.js?v=50';
 import {familyView} from './family.js?v=25';
 import {festivalLine,neighbors} from './settlement.js?v=38';
 import {stationLife,inheritance,projects,beneficiary,isBell,route} from './industry.js?v=46';
