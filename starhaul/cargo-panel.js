@@ -1,8 +1,8 @@
-import { capacity, cargoCount, goods, hasPort, sectors } from "./game.js?v=12";
-import { cargoRows } from "./cargo.js?v=14";
+import { capacity, cargoCount, goods, hasPort, sectors } from "./game.js?v=15";
+import { cargoRows } from "./cargo.js?v=15";
 import { button, go, money } from "./ui.js";
 import { icon } from "./icons.js";
-import { reportStamp } from "./services.js?v=12";
+import { reportStamp } from "./services.js?v=15";
 
 const cargoIcons = ["box", "package", "activity", "gem"];
 export const pinLimit = 3;

@@ -2,7 +2,7 @@ import { loadCargo, unloadCargo } from "./ledger.js?v=12";
 import { withdrawal } from "./treasury.js?v=10";
 import { rollClass, growFood } from "./worlds.js?v=7";
 import { friendly } from "./social.js?v=10";
-import { defenses, fighterSlots } from "./defenses.js?v=10";
+import { defenses, fighterSlots } from "./defenses.js?v=15";
 import { freePlanetKey, planetKey, planetKeys } from "./planets.js?v=7";
 export { maxPlanets, planetKey, planetKeys, planetSector } from "./planets.js?v=7";
 // A colony has a fixed 20-minute production cycle anchored to its founding.
@@ -52,13 +52,22 @@ export function output(c) {
   const gross = c.disruption > 0 ? Math.ceil(base / 2) : base;
   const room = defenses(c).fighters < fighterSlots(c);
   const work =
-    c.assembling && c.factories && room
+    c.assembling && !c.siege && c.factories && room
       ? Math.min(fighterWork - (c.work ?? 0), Math.max(1, Math.floor(gross / 4)))
       : 0;
   return { work, income: gross - work };
 }
 
 export function settle(stored, now) {
+  // A siege pauses assembly but leaves population, farms and income running.
+  // Split long offline intervals at expiry so past cycles stay paused.
+  if (stored.siege && stored.siege.expires <= now) {
+    const resumed = stored.at < stored.siege.expires
+      ? settle(stored, stored.siege.expires - 1)
+      : { ...stored };
+    delete resumed.siege;
+    return settle(resumed, now);
+  }
   const planet = { ...stored, worldClass: stored.worldClass ?? "temperate" };
   // A previous solo season priced fighters at 200 units of work.
   if (planet.work >= fighterWork)
@@ -101,9 +110,10 @@ export function planetView(p, w, now) {
   const planets = {};
   for (const id of p.mapped) {
     for (const key of planetKeys(w.planets, id)) {
-      const { at, ...planet } = settle(w.planets[key], now);
+      const { at, gate, ...planet } = settle(w.planets[key], now);
       planets[key] = {
         ...planet,
+        ...(gate ? { gate: true } : {}),
         defense: defenses(planet),
         capacity: capacity(planet),
         treasury: treasury(planet),
@@ -170,7 +180,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
   const owner = planet.owner === pilot;
   let message;
   if (a.type === "fixHull") {
-    check(owner || friendly(w, pilot, planet.owner), "Only founders and allies can use these services.");
+    check(owner || friendly(w, pilot, planet.owner), "Only owners and allies can use these services.");
     check(planet.citadel > 0, "Build a citadel first.");
     const repair = citadelRepair(p);
     check(repair > 0, "Hull is intact.");
@@ -179,7 +189,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
     p.hull = 100;
     message = "Hull repaired at " + planet.name + " for " + repair + " cr.";
   } else if (a.type === "harvest") {
-    check(owner && a.target === id, "Only the founder can load provisions in orbit.");
+    check(owner && a.target === id, "Only the owner can load provisions in orbit.");
     const qty = Math.min(planet.provisions ?? 0, hold - p.cargo.reduce((sum, x) => sum + x, 0));
     check(qty > 0, "Check your hold and available provisions.");
     planet.provisions -= qty;
@@ -219,7 +229,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
     if (!owner) p.credits += 300;
     message = settlers + " settlers joined " + planet.name + "." + (owner ? "" : " +300 cr");
   } else if (a.type === "develop") {
-    check(owner || friendly(w, pilot, planet.owner), "Only founders and allies can develop this planet.");
+    check(owner || friendly(w, pilot, planet.owner), "Only owners and allies can develop this planet.");
     const part = a.part;
     check(typeof part === "string" && Object.hasOwn(recipes, part), "Unknown building.");
     if (a.level !== undefined)
@@ -236,7 +246,7 @@ export function planetAction(p, w, a, now, pilot, berths = 20, hold = 0) {
     planet[part]++;
     message = planet.name + " " + part + " reached level " + planet[part] + ".";
   } else if (a.type === "collect") {
-    check(owner, "Only the founder can collect this treasury.");
+    check(owner, "Only the owner can collect this treasury.");
     check(planet.cash > 0, "The treasury is empty. Income arrives every 20 minutes.");
     const {net,fee,ledger} = withdrawal(p, planet.cash, now);
     check(net>0, "Allow more income to accumulate before collecting.");

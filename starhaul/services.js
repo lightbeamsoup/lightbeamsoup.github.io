@@ -1,8 +1,8 @@
 import { fighterCap } from "./escorts.js?v=10";
-import { wormhole } from "./regions.js";
-import { supplies, sectors, plotFlight, probePath, rangeFor, ships, repairCost } from "./game.js?v=12";
+import { courseTree } from "./courses.js?v=15";
+import { supplies, sectors, probePath, rangeFor, ships, repairCost } from "./game.js?v=15";
 import { port } from "./ports.js?v=10";
-import { torpedoPrice } from "./colonies.js?v=12";
+import { torpedoPrice } from "./colonies.js?v=15";
 import { button, img, money, go } from "./ui.js";
 import { icon } from "./icons.js";
 import { isLive, observationLabel } from "./intel.js?v=10";
@@ -23,29 +23,31 @@ export function reportStamp(state, id) {
   return `<time class="stamp ${isLive(report) ? "local" : ""}" datetime="${date.toISOString()}" title="${date.toLocaleString()}">${icon("satellite-dish", 14)} ${observationLabel(report, state.serverTime)}</time>`;
 }
 
-function nearest(state, available) {
-  const p = state.player;
-  const seen = new Set([p.sector]),
-    known = new Set(state.chart);
-  const queue = [p.sector];
-  for (const id of queue) {
-    if (available(id)) return id;
-    for (const n of [...sectors[id].links, wormhole(id)]) {
-      if (!seen.has(n) && known.has(n)) {
-        seen.add(n);
-        queue.push(n);
-      }
-    }
+// Rank supply stops by flight time so directions and the plotted course
+// agree even for ships that can jump more cheaply than a fixed-price link.
+export function* destinations(state) {
+  const { player, chart, gates } = state;
+  const origin = player.sector;
+  yield [origin, 0];
+  const { previous, times } = courseTree(sectors, origin, chart, ships[player.ship].turns, undefined, gates);
+  const steps = new Map([[origin, 0]]);
+  for (const [id] of [...times].sort((a, b) => a[1] - b[1])) {
+    if (id === origin) continue;
+    const distance = steps.get(previous.get(id)) + 1;
+    steps.set(id, distance);
+    yield [id, distance];
   }
 }
 
 export function serviceDestination(state, kind) {
-  const id = nearest(state, kind === "yard" ? isYard : kind === "base" ? isBase : port);
-  if (!id) return null;
-  const steps = plotFlight(state.player, id, state.chart).path.length - 1;
-  const place = sectors[id].name + " #" + id;
-  const label = steps ? place + " · " + steps + " jump" + (steps === 1 ? "" : "s") : place;
-  return { id, label, here: !steps };
+  const available = kind === "yard" ? isYard : kind === "base" ? isBase : port;
+  for (const [id, steps] of destinations(state)) {
+    if (!available(id)) continue;
+    const place = sectors[id].name + " #" + id;
+    const label = steps ? place + " · " + steps + " jump" + (steps === 1 ? "" : "s") : place;
+    return { id, label, here: !steps };
+  }
+  return null;
 }
 
 export function routeLink(state, kind) {

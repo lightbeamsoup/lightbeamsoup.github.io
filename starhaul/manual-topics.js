@@ -1,4 +1,4 @@
-import { currentVersion, releases } from "./updates.js?v=14";
+import { currentVersion, releases } from "./updates.js?v=15";
 
 export const topics = [
   {
@@ -134,6 +134,29 @@ export const topics = [
     ],
   },
   {
+    id: "wormholes",
+    title: "Planetary links & boss raiders",
+    summary: "Hunt bosses and connect two level 3 citadels",
+    sections: [
+      [
+        "Track a boss",
+        "Open Boss reports at any port or under Ranks. The port feed is an hour behind. Defeat any raider to refresh every active boss location. Up to five bosses patrol the hot regions. They move one sector every four hours and return six hours after defeat.",
+      ],
+      [
+        "Follow a lead",
+        "The pink crosshair marks a last sighting. Scout toward uncharted leads and check nearby sectors if the target moved. Take fighters and check the hull forecast before engaging. Every boss win awards a wormhole pair along with the bounty.",
+      ],
+      [
+        "Install a pair",
+        "Visit a planet you own and open Planetary wormhole. Select another of your planets in a different sector. Both need a level 3 citadel and a free endpoint. Confirm to spend 50,000 cr and one pair. Each planet can host one permanent endpoint, so use different planets for extra links.",
+      ],
+      [
+        "Transit for 3 turns",
+        "Use Transit at the planet or in its sector. Flight plans and trade estimates include authorized links. Every ship pays 3 turns. Only the current owner of the departure planet, their corporation and their allies can use it. After conquest, the captor controls that endpoint. Check return access before a one-way trip.",
+      ],
+    ],
+  },
+  {
     id: "coverage",
     title: "Live sectors",
     summary: "Monitor your colonies, mines and trading posts",
@@ -235,6 +258,14 @@ export const topics = [
     title: "Colony defenses",
     summary: "Build fighters and defend against attacks",
     sections: [
+      [
+        "Breach and conquer",
+        "Inspect a rival planet’s defenses in orbit. A separate siege costs 12 turns, hull and fighters, and adds a 2,500 cr bounty. It clears the garrison and pauses fighter production. Only the attacker can claim the planet 24 to 48 hours later, spending 8 turns and leaving 20 fighters as its garrison. Conquest adds a 5,000 cr bounty. The planet keeps its buildings and wormhole and gets 48 hours of protection.",
+      ],
+      [
+        "Break a siege",
+        "Check Log for private warnings. Deploy a fighter or mine before conquest to end the siege and gain 24 hours of protection. Allies can relieve you. A siege expires after 48 hours if the attacker fails to claim the planet. Treasury raids and bombs never transfer ownership.",
+      ],
       [
         "Protect the treasury",
         "Visit your planet and choose Manage defenses. It holds 20 fighters and 3 mines. Each citadel level adds 5 fighter slots, a mine slot and 8 defense. Every 5 fighters add 3 defense. One mine fires when needed, even offline.",

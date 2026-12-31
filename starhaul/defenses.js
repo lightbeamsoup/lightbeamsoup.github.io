@@ -36,7 +36,7 @@ export function defensesAt(planet) {
 
 export function outfit(p, planet, action, pilot, ally = false) {
   if (planet.owner !== pilot && !(ally && action.type === "deploy"))
-    throw Error("Only the founder can recall defenses. Allies may deploy units.");
+    throw Error("Only the owner can recall defenses. Allies may deploy units.");
   const { type, unit, qty } = action;
   if (typeof unit !== "string" || !Object.hasOwn(equipment, unit) || !Number.isSafeInteger(qty) || qty < 1)
     throw Error("Choose a unit and a positive quantity.");
@@ -143,7 +143,7 @@ export function raidColony(p, world, planet, action, now, pilot, ship) {
   p.credits += result.loot;
 
   // Keep a bounded inbox in the shared transaction. No session or write
-  // to the founder's save is necessary while they are offline.
+  // to the owner's save is necessary while they are offline.
   colonyReport(world, planet.owner, { at: now, sector: p.sector, planet: key, attacker: pilot, ...result });
   return result;
 }

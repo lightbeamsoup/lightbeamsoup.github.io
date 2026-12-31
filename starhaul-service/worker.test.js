@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { sectors, ships, totalPrice } from "../starhaul/game.js";
+import { conquestQuote } from "../starhaul/conquest.js";
 import { bombForecast } from "../starhaul/defenses.js";
 import worker from "./worker.js";
 
@@ -473,6 +474,96 @@ async function compete(race, pilots, submit) {
   const winner = results.findIndex((r) => r.status === 200);
   return [pilots[winner], pilots[1 - winner]];
 }
+
+test("two pilots fighting one boss can claim only one wormhole pair and bounty", async (t) => {
+  t.mock.method(Date, "now", () => Date.UTC(2030, 0, 1));
+  const { db, send, ok, race } = service(t);
+  const hunters = [await ok("/register", account), await ok("/register", { ...account, name: "Comet" })];
+  const { sector } = hunters[0].bossReports.find((r) => !r.stale);
+  // Put both ships in the reported sector with a full fighter bay.
+  db.prepare(
+    "UPDATE players SET ship=json_set(ship,'$.sector',?,'$.mapped[#]',?,'$.visited[#]',?,'$.fighters',60)",
+  ).run(sector, sector, sector);
+  const state = (pilot) => ok("/state", undefined, pilot.token);
+  const { boss, bounty, escort } = (await state(hunters[0])).hostile;
+  assert.ok(boss);
+  assert.equal((await state(hunters[1])).hostile.boss, boss);
+  const submit = ({ token, version }) => send("/action", { version, action: { type: "fight", boss } }, token);
+  const [winner, loser] = await compete(race, hunters, submit);
+  const won = await state(winner);
+  const missed = await state(loser);
+  assert.equal(won.player.wormholePairs, 1);
+  assert.equal(won.player.credits, winner.player.credits + bounty);
+  assert.equal(won.player.fighters, 60 - escort.lost);
+  assert.equal(won.career.kills, 1);
+  assert.equal(won.bossReports.length, 4);
+  assert.equal(missed.version, loser.version);
+  assert.equal(missed.player.wormholePairs ?? 0, 0);
+  assert.equal(missed.player.credits, loser.player.credits);
+  assert.equal(missed.player.fighters, 60);
+  assert.equal(missed.career.kills, 0);
+  assert.equal(missed.hostile, null);
+  assert.equal((await submit(loser)).status, 400);
+  assert.equal((await submit(winner)).status, 409);
+});
+
+test("a gate installation charges once and three-turn transit checks the current alliance", async (t) => {
+  t.mock.method(Date, "now", () => Date.UTC(2030, 0, 1));
+  const { db, send, ok, race } = service(t);
+  const owner = await ok("/register", account);
+  const ally = await ok("/register", { ...account, name: "Comet" });
+  db.prepare(
+    "UPDATE players SET ship=json_set(ship,'$.credits',100000,'$.cargo',json('[0,0,12,6]'),'$.torpedoes',2,'$.wormholePairs',1) WHERE name=?",
+  ).run(owner.name);
+  const act = async (pilot, action) =>
+    Object.assign(pilot, await ok("/action", { version: pilot.version, action }, pilot.token));
+  const attempt = (pilot, action) => send("/action", { version: pilot.version, action }, pilot.token);
+  for (const pilot of [owner, ally]) {
+    for (const to of [4, 8]) await act(pilot, { type: "jump", to });
+  }
+  for (const id of [8, 10]) {
+    if (id === 10) {
+      await act(owner, { type: "jump", to: 9 });
+      await act(owner, { type: "evade" });
+      await act(owner, { type: "jump", to: 10 });
+    }
+    await act(owner, { type: "found", name: "Moon " + id });
+    for (let level = 0; level < 3; level++) await act(owner, { type: "develop", part: "citadel", level });
+  }
+  const otherTab = await ok("/login", account);
+  const install = { type: "buildGate", target: 10, planet: 10, other: 8 };
+  const before = owner.player.credits;
+  await compete(race, [owner, otherTab], (pilot) => attempt(pilot, install));
+  Object.assign(owner, await ok("/state", undefined, owner.token));
+  assert.equal(owner.player.wormholePairs, 0);
+  assert.equal(owner.player.credits, before - 50000);
+  assert.equal(owner.gates.length, 1);
+  assert.equal((await attempt(owner, install)).status, 400);
+  const outbound = { type: "transit", target: 8, planet: 8, other: 10, to: 10 };
+  const inbound = { type: "transit", target: 10, planet: 10, other: 8, to: 8 };
+  const ownerTurns = owner.turns;
+  await act(owner, inbound);
+  assert.equal(owner.turns, ownerTurns - 3);
+  assert.equal(owner.player.sector, 8);
+  await act(owner, { type: "social", op: "create", name: "Nova Fleet" });
+  await act(ally, { type: "social", op: "create", name: "Comet Fleet" });
+  const a = owner.social.corp.id,
+    b = ally.social.corp.id;
+  await act(owner, { type: "social", op: "ally", corp: a, target: b });
+  assert.deepEqual(ally.gates, []);
+  assert.equal((await attempt(ally, outbound)).status, 400);
+  await act(ally, { type: "social", op: "approve", corp: b, target: a });
+  const allyTurns = ally.turns;
+  await act(ally, outbound);
+  assert.equal(ally.player.sector, 10);
+  assert.equal(ally.turns, allyTurns - 3);
+  await act(owner, { type: "social", op: "revoke", corp: a, target: b });
+  assert.equal((await attempt(ally, inbound)).status, 400);
+  const blocked = await ok("/state", undefined, ally.token);
+  assert.deepEqual(blocked.gates, []);
+  assert.equal(blocked.turns, ally.turns);
+  assert.equal(blocked.player.sector, 10);
+});
 
 test("only one buyer receives the last unit listed at a player trading post", async (t) => {
   const { owner, arrive, act, attempt, state, race } = await frontierColony(t);
@@ -1252,4 +1343,54 @@ test("season change archives results privately, preserves login and codes, requi
     headers: { Origin: site, Authorization: "Bearer " + a.token },
   });
   assert.equal((await worker.fetch(req, env)).status, 200);
+});
+
+test("a defender relieving a siege and a captor claiming its endpoint cannot both commit", async (t) => {
+  let now = Date.UTC(2030, 0, 1);
+  t.mock.method(Date, "now", () => now);
+  const { db, ok, send, race } = service(t);
+  const owner = await ok("/register", account);
+  const rival = await ok("/register", { ...account, name: "Comet" });
+  const outsider = await ok("/register", { ...account, name: "Orion" });
+  const read = (pilot) => ok("/state", undefined, pilot.token);
+  const issue = (pilot, action) => send("/action", { version: pilot.version, action }, pilot.token);
+  db.prepare(
+    "UPDATE players SET ship=json_set(ship,'$.sector',8,'$.mapped[#]',8,'$.ship',3,'$.fighters',100) WHERE name<>?",
+  ).run(outsider.name);
+  db.prepare("UPDATE players SET ship=json_set(ship,'$.colonies',json('[8,808]')) WHERE name=?").run(
+    owner.name,
+  );
+  const planet = { owner: owner.name, at: now, farms: 0, factories: 0, citadel: 3, population: 100, cash: 0 };
+  const planets = {
+    8: { ...planet, name: "Drift", gate: 808 },
+    808: { ...planet, name: "Starfall", gate: 8 },
+  };
+  db.prepare("UPDATE world SET data=json_set(data,'$.planets',json(?))").run(JSON.stringify(planets));
+  const attack = (state, type) => ({ type, planet: 8, target: 8, quote: conquestQuote(state.planets[8]) });
+  const initial = await read(rival);
+  const breached = await ok(
+    "/action",
+    { version: rival.version, action: attack(initial, "breach") },
+    rival.token,
+  );
+  assert.equal(breached.sieges[0].attacker, rival.name);
+  assert.equal((await read(owner)).sieges[0].name, "Drift");
+  assert.deepEqual((await read(outsider)).sieges, []);
+  now += 86400000;
+  Object.assign(rival, await read(rival));
+  const capture = attack(rival, "conquer");
+  const relief = { type: "deploy", planet: 8, target: 8, unit: "fighters", qty: 1 };
+  const [winner, loser] = await compete(race, [rival, owner], (pilot) =>
+    issue(pilot, pilot === rival ? capture : relief),
+  );
+  const result = await read(winner);
+  const failed = await read(loser);
+  assert.equal(result.planets[8].owner, winner.name);
+  assert.equal(result.gates[0].fromA, true);
+  assert.equal(result.gates[0].fromB, winner === owner);
+  assert.equal(result.planets[8].defense.fighters, winner === owner ? 1 : 20);
+  assert.deepEqual(result.sieges, []);
+  assert.equal(failed.version, loser.version);
+  assert.equal(failed.player.fighters, loser === rival ? 50 : 100);
+  assert.equal((await issue(loser, loser === rival ? capture : relief)).status, 400);
 });

@@ -1,6 +1,7 @@
-import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=12";
-import { buildCost, planetSector } from "./colonies.js?v=12";
-import { ships, number } from "./game.js?v=12";
+import { conquestPanel, confirmConquest } from "./conquest-panel.js?v=15";
+import { attackReport, bombPanel, confirmBomb, industrialStatus } from "./industry-panel.js?v=15";
+import { buildCost, planetSector } from "./colonies.js?v=15";
+import { ships, number } from "./game.js?v=15";
 import { fighterCap } from "./escorts.js?v=10";
 import {
   defenses,
@@ -12,9 +13,9 @@ import {
   raidForecast,
   raidTurns,
   shieldHours,
-} from "./defenses.js?v=10";
+} from "./defenses.js?v=15";
 import { icon } from "./icons.js";
-import { button, img, money } from "./ui.js";
+import { button, go, img, money } from "./ui.js";
 
 const unitNames = { fighters: "Fighters", mines: "Mines" };
 const sprite = { fighters: "fighters", mines: "field" };
@@ -24,7 +25,7 @@ export function defenseLink(c, owner, ally) {
   return button(
     "defense",
     img("defense-badge") +
-      `<span>${owner ? "Manage defenses" : ally ? "Reinforce ally" : "Inspect defenses"}<small>Fighters ${fighters} · Mines ${mines} · Citadel ${c.citadel}</small></span>` +
+      `<span>${owner ? "Manage defenses" : ally ? "Reinforce ally" : "Defenses & conquest"}<small>Fighters ${fighters} · Mines ${mines} · Citadel ${c.citadel}</small></span>` +
       icon("chevron-right", 17),
     "defense-link wide",
   );
@@ -66,7 +67,7 @@ function loadout(c, p, editable, owner) {
     <section class="garrison">
     ${img("citadel")}
     <div><div class="row"><b>Citadel</b><strong>Lv ${c.citadel} / 3</strong></div>
-    <small>+${battery} defense, +5 fighter slots and +1 mine slot per level. Level 3 unlocks a 5,200 cr treasury.</small></div>
+    <small>+${battery} defense, +5 fighter slots and +1 mine slot per level. Level 3 unlocks a 5,200 cr treasury and a wormhole endpoint.</small></div>
     ${
       build
         ? `<div class="build-action"><small>Requires ${cost.cargo[2]} microchips and ${cost.cargo[3]} nova crystal</small>
@@ -81,17 +82,19 @@ function raidDetails(c, state, here) {
   const p = state.player,
     ship = ships[p.ship];
   const r = raidForecast(c, ship);
-  const reason = !here
-    ? "Travel here to raid this colony."
-    : defenses(c).protectedUntil > state.serverTime
-      ? "Protected from raids."
-      : c.cash < 2
-        ? "No loot in this treasury."
-        : state.turns < raidTurns
-          ? "Not enough turns."
-          : p.hull <= r.damage
-            ? "Repair your ship before raiding."
-            : "";
+  const reason = c.siege
+    ? "Raids paused during siege."
+    : !here
+      ? "Travel here to raid this colony."
+      : defenses(c).protectedUntil > state.serverTime
+        ? "Protected from raids."
+        : c.cash < 2
+          ? "No loot in this treasury."
+          : state.turns < raidTurns
+            ? "Not enough turns."
+            : p.hull <= r.damage
+              ? "Repair your ship before raiding."
+              : "";
   return `<h3>Treasury raid</h3>
     <div class="row basic">${ship.name} · ${r.power} power<b>${r.blocked ? "Repelled" : money(r.loot) + " loot"}</b></div>
     <p>${r.damage} hull damage · ${raidTurns} turns${r.mineUsed ? " · 1 mine would fire" : ""}</p>
@@ -117,15 +120,17 @@ export function defensePanel(state, id) {
     </div>
     ${minutes > 0 ? `<p class="shield-status">${img("defense-badge")} Raid shield · ${Math.floor(minutes / 60)}h ${minutes % 60}m remaining</p>` : ""}
     ${industrialStatus(c, observed)}
-    ${owner ? `<p>Defenses fire automatically, even while you’re offline. Recall fighters and unused mines to your ship.</p>` : ""}
-    ${ally ? '<p class="ally-note">Allied planet · Deploy units from your ship to defend ' + c.owner + ". Only the founder may recall them.</p>" : ""}
+    ${owner ? `<p>Your defenses fire automatically during raids. Recall fighters and unused mines to your ship.</p>` : ""}
+    ${ally ? '<p class="ally-note">Allied planet · Deploy units from your ship to defend ' + c.owner + ". Only the owner may recall them.</p>" : ""}
     ${(owner || ally) && !here ? '<p class="muted">Travel here to change defenses.</p>' : ""}
+    ${owner || ally ? "" : conquestPanel(c, state, here)}
     ${loadout(c, p, (owner || ally) && here, owner)}
     ${
       owner || ally
         ? `<div class="raid-preview"><b>Next raid · ${total} defense</b>
       <small>${blocks.length === ships.length ? "Stops every ship while mines last." : blocks.length ? "Stops " + blocks.map((s) => s.name).join(", ") + "." : "Reach 30 defense to stop a Kestrel."} Weaker defenses still reduce theft.</small>
-      <small>Each raid activates a ${shieldHours}-hour shield. ${owner ? "Check Log for reports." : "The founder receives a private report."}</small></div>`
+      <small>Each raid activates a ${shieldHours}-hour shield. ${owner ? "Check Log for reports." : "The owner receives a private report."}</small>
+      ${!c.siege ? "<small>To capture a planet, attackers must breach its defenses and return 24–48 hours later. Deploy one fighter or mine during a siege to end it.</small>" : ""}</div>`
         : raidDetails(c, state, here) + bombPanel(c, state, here)
     }`;
 }
@@ -133,9 +138,10 @@ export function defensePanel(state, id) {
 export function confirmRaid(state, id, quote) {
   const c = state.planets[id],
     p = state.player;
+  if (quote.operation === "breach" || quote.operation === "conquer") return confirmConquest(state, id, quote);
   if (quote.bomb) return confirmBomb(state, id, quote);
   return `<div class="duel">${img(ships[p.ship].asset)}${icon("arrow-right")}${img("citadel")}</div>
-    <p>Attack <b>${c.name}</b>, founded by ${c.owner}? Your callsign will appear in their defense log.</p>
+    <p>Attack <b>${c.name}</b>, owned by ${c.owner}? Your callsign will appear in their defense log.</p>
     <div class="row basic">Your hull<b>${p.hull} → ${p.hull - quote.damage}</b></div>
     <div class="row basic">Turns<b>${state.turns} → ${state.turns - raidTurns}</b></div>
     <div class="row basic">Loot<b>${money(quote.loot)}</b></div>
@@ -147,12 +153,22 @@ export function confirmRaid(state, id, quote) {
 export function defenseReports(state) {
   if (!state.reports?.length) return "";
   return `<h3>Colony reports · Private</h3>${state.reports
-    .map(
-      (r) => `<div class="log-line defense-report">
-    ${img("defense-badge")}<div><b>${state.planets[r.planet ?? r.sector]?.name || "Sector " + number(r.sector)}</b> · ${r.support || attackReport(r)}
-    ${r.support ? "" : `<small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>`}
-    <small>${new Date(r.at).toLocaleString()}</small></div>
-    </div>`,
-    )
+    .map((r) => {
+      const key = r.planet ?? r.sector;
+      const name = r.name || state.planets[key]?.name || "Sector " + number(r.sector);
+      const approach = r.event === "breach" || r.event === "conquer";
+      return `<div class="log-line defense-report">
+        ${img("defense-badge")}<div><b>${name}</b> · ${r.support || attackReport(r)}
+        ${r.support || r.event === "conquer" ? "" : `<small>${r.damage} hull damage dealt${r.mineUsed ? " · 1 mine used" : ""}</small>`}
+        <small>${new Date(r.at).toLocaleString()}</small>
+        ${
+          !approach
+            ? ""
+            : state.player.sector === r.sector && state.planets[key]
+              ? button("world-" + key, "View planet · #" + number(r.sector), "link")
+              : go(r.sector, "Approach sector #" + number(r.sector), "link")
+        }
+        </div></div>`;
+    })
     .join("")}`;
 }

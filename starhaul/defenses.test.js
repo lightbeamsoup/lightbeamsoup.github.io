@@ -99,14 +99,14 @@ test("allies can donate from their own ship to one planet and only the founder c
   act({ type: "found", name: "New Moon" });
   const first = structuredClone(w.planets[8]);
   const gift = { ...fighter, qty: 20, planet: 1032 };
-  assert.throws(() => attack({ ...gift, ally: true, owner: "Nightshift" }), /founder/);
+  assert.throws(() => attack({ ...gift, ally: true, owner: "Nightshift" }), /owner/);
   w.social = { corps: [{ members: ["Daylight", "Nightshift"], allies: [] }] };
   attack(gift);
   assert.deepEqual([owner.fighters, visitor.fighters, w.planets[1032].defense.fighters], [20, 0, 20]);
   const report = w.reports["@Daylight"][0];
   assert.deepEqual([report.sector, report.planet], [8, 1032]);
   assert.throws(() => attack(gift), /room/);
-  assert.throws(() => attack({ ...gift, type: "recall" }), /founder/);
+  assert.throws(() => attack({ ...gift, type: "recall" }), /owner/);
   act({ ...gift, type: "recall" });
   assert.equal(owner.fighters, 40);
   assert.equal(w.planets[1032].defense.fighters, 0);

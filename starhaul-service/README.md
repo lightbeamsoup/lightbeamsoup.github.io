@@ -43,6 +43,18 @@ Players send actions with a saved version. D1 commits the pilot and world in one
 
 The shared economy, colony and career records currently use a single world row, designed for small groups. Monitor D1 row size and write conflicts before scaling to a large public audience. Preserve the sector numbering, initial random seed and generation order when changing the layout. Player saves and colony locations depend on those IDs.
 
+## Planetary wormholes and conquest
+
+**Boss reports** at public ports show sightings delayed by one hour. Defeat any raider for a fresh snapshot, then check **Ranks → Boss reports**. Five bosses patrol separate routes, moving one jump every four hours. Each drops a wormhole pair and returns after six hours. The server checks the encounter identifier on every boss fight. A competing victory or movement invalidates a stale attack.
+
+Visit a planet you own and choose **Planetary wormhole**. Connect it to another of your planets in a different sector for one captured pair and 50,000 cr. Both citadels must be level 3. Each planet can host one permanent endpoint. A sector with several planets can support several links. Travel costs three turns regardless of ship. Automatic routes, trade estimates and supply directions include accessible shortcuts.
+
+Each endpoint authorizes departures for its current owner, corporation and direct allies. Conquest can split the two endpoints between rivals. A new owner can depart immediately but needs permission at the other end to return. Planet reports show the presence of an endpoint. Only pilots authorized to depart in at least one direction see both endpoints in their navigation directory.
+
+**Inspect defenses → Review breach** is separate from raids and bombardment. A breach costs 12 turns, hull equal to 8 plus the defense rating, and 20 fighters plus 10 per citadel level, two per defender and five per mine. It adds a 2,500 cr bounty, clears the garrison and pauses fighter assembly. The owner or an ally can deploy one fighter or mine to end the siege and gain a 24-hour shield. The attacker can return 24–48 hours after the breach and confirm a conquest. It costs eight turns and 20 fighters that become the garrison, adds a 5,000 cr bounty and grants 48 hours of protection. Buildings and links stay with the planet. **Log** shows active sieges to both participants.
+
+These additions use the existing world and pilot records without a migration, reset or new binding.
+
 ## Finding services and help
 
 Choose **Upgrades** or **Supplies** in the current sector panel. A route symbol means you need to travel. You can preview prices anywhere. When the service is unavailable, select the suggested port to review a flight plan before jumping.
@@ -118,7 +130,7 @@ From **BBS → Manage**, registered pilots can create a corporation or accept an
 
 Corporation members automatically exchange reports on sectors they both know. Full atlas sharing is optional. Enable **Share my map** to publish your own chart and observations, including scouted sectors, to your corporation and its direct allies. You can route through shared sectors while you have access. Visit or scout them yourself to keep them. Pilots cannot pass along charts they received from others.
 
-Members and direct allies can fund construction and deploy defenses from their own ships. The founder receives reports in **Log**. Only founders can collect income, load provisions, recall defenses or change fighter production. Allies cannot raid, bombard or hunt each other.
+Members and direct allies can fund construction and deploy defenses from their own ships. The owner receives reports in **Log**. Only owners can collect income, load provisions, recall defenses or change fighter production. Allies cannot raid, bombard or hunt each other.
 
 ## Seed torpedoes and farms
 
@@ -148,9 +160,9 @@ Each pilot can operate up to three asteroid mines and three trading posts indepe
 
 At level three the treasury holds 5,200 credits, enough for a day of production on a fully developed temperate world. Each UTC day you retain the first 6,000 credits withdrawn across all your planets. After that, administration leaves you 35% of additional withdrawals. The collection button shows the net amount. Funds you leave in a treasury carry over up to its capacity. This affects only your withdrawals. Friendly citadels also repair hulls for 4 credits per point.
 
-In orbit, select **Planets**, visit your colony and choose **Manage defenses**. Deploy fighters and mines from your ship. Recalling unused units requires room aboard and returns the units to your ship. Fighters and citadels stay on duty even when the founder logs out. One mine fires if the permanent defense would let an attack through. The server rejects a changed forecast before spending turns or equipment.
+In orbit, select **Planets**, visit your colony and choose **Manage defenses**. Deploy fighters and mines from your ship. Recalling unused units requires room aboard and returns the units to your ship. Fighters and citadels stay on duty even when the owner logs out. One mine fires if the permanent defense would let an attack through. The server rejects a changed forecast before spending turns or equipment.
 
-The six-hour raid shield, treasury and mine inventory persist together on the planet. The last 20 battle reports per founder live in the shared world and are returned only to that founder. Older colonies use their saved citadel level and begin with no fighters or mines. This update requires no migration or reset.
+The six-hour raid shield, treasury and mine inventory persist together on the planet. The last 20 battle reports per pilot live in the shared world and are returned only to that pilot. Older colonies use their saved citadel level and begin with no fighters or mines. This update requires no migration or reset.
 
 Run `node --test starhaul/defenses.test.js starhaul-service/worker.test.js` for the 21-day raid scenario, a founder logging out and back in, and concurrent raids and collections.
 

@@ -1,9 +1,9 @@
-import { currentVersion, releaseNotes } from "./updates.js?v=14";
+import { currentVersion, releaseNotes } from "./updates.js?v=15";
 import { img, button, num, money } from "./ui.js";
 import { icon } from "./icons.js";
-import { cargoCount, capacity, daily, ships } from "./game.js?v=12";
+import { cargoCount, capacity, daily, ships } from "./game.js?v=15";
 import { fighterCap } from "./escorts.js?v=10";
-import { unitCap } from "./defenses.js?v=10";
+import { unitCap } from "./defenses.js?v=15";
 
 const stamp = (ms) =>
   ms

@@ -1,0 +1,134 @@
+.pair-banner,
+.boss-lead,
+.orbit-link,
+.boss-prize {
+  background: #112930;
+  border: 1px solid #285a5d;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.pair-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--mint);
+  text-align: left;
+  justify-content: start;
+}
+.pair-banner b {
+  font-size: 16px;
+}
+.pair-banner small,
+.boss-lead small,
+.boss-link small,
+.orbit-link > small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 3px;
+  color: #c9d3ec;
+}
+.orbit-link > small {
+  color: var(--pink);
+}
+.orbit-link .pair-banner {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.orbit-link button {
+  margin-top: 10px;
+}
+.gate-choice > svg,
+.boss-link > svg:last-child {
+  margin-left: auto;
+}
+.pair-vortex {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 13deg,
+    #8dffeb 0deg,
+    #5bdbe2 12deg,
+    #2f5582 32deg,
+    transparent 80deg,
+    #8dffeb 90deg
+  );
+  box-shadow:
+    0 0 18px #45e6bc61,
+    inset 0 0 0 1px #baffe96e;
+  animation: spin-gate 9s linear infinite;
+}
+.pair-vortex::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  background: #080d20;
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px white,
+    inset 0 0 4px #4de9be;
+}
+@keyframes spin-gate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pair-vortex {
+    animation: none;
+  }
+}
+.boss-banner,
+.boss-prize,
+.boss-link.lead {
+  background: #311b31;
+  border: 1px solid #713350;
+  color: #ff99b2;
+}
+.boss-banner img {
+  width: 64px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px #ff5a8566);
+}
+.boss-lead {
+  background: #171e34;
+  border-color: #303958;
+  padding-bottom: 4px;
+}
+.boss-lead strong {
+  color: var(--pink);
+  font: 15px var(--mono);
+}
+.boss-lead .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.boss-lead .link {
+  color: var(--cyan);
+  font-size: 13px;
+  gap: 3px;
+}
+.boss-lead .row:last-child {
+  min-height: 40px;
+}
+.boss-prize {
+  font-size: 14px;
+  text-align: center;
+}
+.boss-link {
+  font-size: 14px;
+  margin: 10px 0;
+  text-align: left;
+}
+.boss-link > svg:first-child {
+  color: var(--pink);
+}
+.boss-link.lead {
+  padding: 10px;
+}

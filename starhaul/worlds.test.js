@@ -89,7 +89,7 @@ test("only a founder in orbit may load provisions and the transfer fits the rema
   const p = { ...pilot, cargo: [1, 2, 0, 1] },
     w = { planets: { 8: { ...eden, provisions: 5 } } };
   const take = (name, target = 8) => planetAction(p, w, { type: "harvest", target }, 0, name, 20, 6);
-  assert.throws(() => take("Other"), /founder/);
+  assert.throws(() => take("Other"), /owner/);
   assert.throws(() => take("Nova", 9), /orbit/);
   assert.equal(w.planets[8].provisions, 5);
   take("Nova");

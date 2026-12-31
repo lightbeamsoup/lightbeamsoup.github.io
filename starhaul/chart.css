@@ -545,3 +545,62 @@
   transform: rotate(9deg);
   opacity: 0.65;
 }
+
+.planet-vortex {
+  filter: drop-shadow(0 0 4px #60e3c770);
+}
+.wormhole-mark.planetary {
+  border-radius: 8px;
+}
+.node:not(.crossing) .planetary,
+.planet-gate:is(.gate-card, .gate-list) {
+  background: linear-gradient(108deg, #0c393c, #122537);
+  border-color: #3b998b;
+  box-shadow: 0 0 9px #58eace26;
+}
+.planet-gate:is(.gate-card, .gate-list) :is(b, summary),
+.node:not(.crossing) .planetary b {
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+.planet-gate.gate-card small {
+  display: block;
+  margin-top: 5px;
+}
+.planet-gate.gate-card .secondary {
+  background: #145451;
+  border-color: #3b998b;
+}
+.lanes line.planet-leg {
+  stroke: var(--mint);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+  stroke-opacity: 0.9;
+}
+.boss-pin {
+  display: inline-flex;
+  border-radius: 50%;
+  background: #3b1227;
+  border: 1px solid #fc668b;
+  color: #ff91ab;
+  box-shadow: 0 0 8px #f5326f6b;
+  padding: 2px;
+}
+.node .boss-pin {
+  position: absolute;
+  right: calc(50% + 0.6 * var(--edge));
+  bottom: calc(50% + 0.68 * var(--edge));
+}
+.boss-pin.stale {
+  border-style: dashed;
+  color: #ffbbcb;
+  box-shadow: none;
+}
+.compact .boss-pin {
+  padding: 1px;
+}
+.compact .boss-pin svg {
+  width: 12px;
+  height: 12px;
+}

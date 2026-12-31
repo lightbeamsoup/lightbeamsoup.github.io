@@ -1,13 +1,16 @@
-import { currentVersion, releases, unreadReleases } from "./updates.js?v=14";
-import { plannerLink, plannerPanel, maxSaleButton } from "./planner.js?v=14";
-import { saleRoutes, purchaseRoutes, maxSale } from "./cargo.js?v=14";
-import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=14";
-import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=12";
+import { siegeAlerts } from "./conquest-panel.js?v=15";
+import { bossLink, bossPanel, sectorLead, orbitalLink, installation } from "./wormhole-panel.js?v=15";
+import { conquestQuote } from "./conquest.js?v=15";
+import { currentVersion, releases, unreadReleases } from "./updates.js?v=15";
+import { plannerLink, plannerPanel, maxSaleButton } from "./planner.js?v=15";
+import { saleRoutes, purchaseRoutes, maxSale, routeThreats } from "./cargo.js?v=15";
+import { marketNames, cargoPanel, cargoEstimate, pinLimit } from "./cargo-panel.js?v=15";
+import { salePreview, tradeHistory, tradeLink } from "./ledger-panel.js?v=15";
 import { withdrawal, fullRate, surplusPercent } from "./treasury.js?v=10";
-import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=14";
-import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=12";
-import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=14";
-import { createManual } from "./manual.js?v=14";
+import { instruments, brief, notices, seasonHistory, ticker, flightLog } from "./bridge.js?v=15";
+import { relayLink, coveragePanel, reviewSwitch, remoteStatus } from "./relay-panel.js?v=15";
+import { shipPanel, shipSections, serviceShortcuts } from "./ship-panel.js?v=15";
+import { createManual } from "./manual.js?v=15";
 import {
   combatPanel,
   regionLine,
@@ -16,7 +19,7 @@ import {
   sources,
   escortPanel,
   riskPanel,
-} from "./flight-panel.js?v=14";
+} from "./flight-panel.js?v=15";
 import { escortPreview } from "./escorts.js?v=10";
 import { wormhole } from "./regions.js";
 import { port, setChartDock } from "./ports.js?v=10";
@@ -28,7 +31,7 @@ import {
   pilotLocation,
   sightings,
   seedButton,
-} from "./services.js?v=12";
+} from "./services.js?v=15";
 import {
   apply,
   newPlayer,
@@ -44,15 +47,15 @@ import {
   totalPrice,
   portCapacity,
   hasPort,
-} from "./game.js?v=12";
-import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=12";
-import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=14";
+} from "./game.js?v=15";
+import { buildCost, canBoard, planetKeys, planetSector, maxPlanets } from "./colonies.js?v=15";
+import { $, initChart, panorama, mapControl, setChart, planet } from "./chart.js?v=15";
 import { button, img, money, num, go } from "./ui.js";
-import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=10";
-import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=12";
-import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=12";
-import { trafficPanel } from "./traffic-panel.js?v=12";
-import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=12";
+import { bombForecast, defensesAt, raidForecast } from "./defenses.js?v=15";
+import { factoryPanel, industrialStatus, colonyServices } from "./industry-panel.js?v=15";
+import { outpostPanel, outpostCommand, outpostPrice } from "./outpost-panel.js?v=15";
+import { trafficPanel } from "./traffic-panel.js?v=15";
+import { defensePanel, defenseLink, confirmRaid, defenseReports } from "./defense-panel.js?v=15";
 import { icon } from "./icons.js";
 
 import {
@@ -172,6 +175,9 @@ const helpTopics = {
   ledger: "trade",
   cargo: "trade",
   planner: "trade",
+  bosses: "wormholes",
+  gateBuild: "wormholes",
+  gateConfirm: "wormholes",
   source: "trade",
   contract: "trade",
   outpost: "trade",
@@ -222,7 +228,7 @@ const desc = {
   belt: "Asteroid belt",
   empty: "Open space",
 };
-let raidQuote, relayQuote;
+let raidQuote, relayQuote, gateTarget;
 function boardBadge() {
   const unread = boardUnread(state);
   const board = $('nav [data-do="board"]');
@@ -310,7 +316,7 @@ function details() {
     s = sectors[id],
     here = id === p.sector,
     known = state.chart.includes(id);
-  const { path, turns, crossings } = plotFlight(p, id, state.chart),
+  const { path, turns, crossings, gateLegs } = plotFlight(p, id, state.chart, state.gates),
     steps = path.length - 1;
   const worlds = planetKeys(state.planets, id),
     report = state.intel?.[id],
@@ -328,7 +334,7 @@ function details() {
     })
     .join("");
   const primary = state.hostile
-    ? button("combat", icon("triangle-alert") + "Raider encounter", "primary wide")
+    ? button("combat", icon("triangle-alert") + (state.hostile.boss ? "Boss encounter" : "Raider encounter"), "primary wide")
     : hasPort(id)
       ? button("trade", icon("arrow-left-right") + "Trade at port", "primary wide")
       : s.kind === "empty"
@@ -375,6 +381,7 @@ function details() {
   const current = sectors[p.sector];
   const market = state.markets[id];
   const live = isLive(report);
+  const threats = routeThreats(state);
   $("#inspector").innerHTML = `
     <div class="panorama ${known ? "" : "fog"}">${known ? panorama(id) : ""}
     <div class="overline">${here ? icon("crosshair", 15) : icon("scan", 15)} Sector ${number(id)}</div>
@@ -387,6 +394,7 @@ function details() {
       ${here ? primary : travel}
       ${here ? (state.hostile ? "" : cargoEstimate(sales.here)) : cargoEstimate(sales.routes.find((offer) => offer.id === id))}
       ${here ? serviceShortcuts(id) : ""}
+      ${here && hasPort(id) ? bossLink(state) : sectorLead(state, id)}
       ${!here && report?.enemy ? '<p class="danger">' + (live ? "Raider present" : "Raider sighted") + " · " + report.enemy + "</p>" : ""}
       ${known ? gatePanel(state, id) : ""}
       ${known ? exportLine(id) : ""}
@@ -413,9 +421,9 @@ function details() {
         : ""
     }`
         : `<section class="routes"><h3>${icon("route", 17)}Flight plan</h3>
-      <p>${path.map((next, i) => (i && wormhole(path[i - 1]) === next ? "Wormhole → " : "") + (state.chart.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
+      <p>${path.map((next, i) => (gateLegs?.[next] ? "Planetary link → " : i && wormhole(path[i - 1]) === next ? "Wormhole → " : "") + (state.chart.includes(next) ? sectors[next].name : "Sector " + number(next))).join(" → ")}</p>
       ${steps > 0 ? `<p class="muted">${steps} jump${steps === 1 ? "" : "s"} · ${turns} turns</p>` : ""}
-      ${path.slice(1).some((to) => state.threats.includes(to)) ? '<p class="danger">Raider reported on route. Travel stops if you encounter one.</p>' : ""}
+      ${path.slice(1).some((to) => threats.has(to)) ? '<p class="danger">Raider reported on route. Travel stops if you encounter one.</p>' : ""}
       ${state.social.shared.includes(id) ? '<p class="ally-note">Shared by your crew. Fly here to add it to your own chart.</p>' : ""}
       ${!known ? "<p>Explore by ship or send a probe. Earn up to 1,500 credits for the first visit.</p>" : ""}
       ${market ? `<h3>${live ? "Live port prices" : "Last port prices"}</h3>${reportStamp(state, id)}<div class="survey-prices"><small>Goods</small><small>Stock</small><small>Buy</small><small>Sell</small>${market.map((q, i) => `<span>${goods[i]}</span><span>${q.stock}</span><b>${q.buy ?? "—"}</b><b>${q.sell}</b>`).join("")}</div>` : ""}
@@ -468,6 +476,8 @@ function enter(next, deferBrief = false) {
   close();
   draw(true);
   if (next && !deferBrief) updateNotice();
+  const siege = next?.sieges?.find((s) => s.owner === state.name);
+  if (siege) notify(siege.name + " is under siege. Open Log and send defenses.", 2);
 }
 function problem(error) {
   if (error.status === 401) {
@@ -502,7 +512,7 @@ async function refresh(requested = false) {
     if (next.career.captures > state.career.captures)
       notify("Captured by " + next.career.lastHunter + ". Your bounty was claimed.", 2);
     if (
-      state.social.shared.length &&
+      (state.social.shared.length || state.gates?.length) &&
       !next.chart.includes(chosen) &&
       !sectors[chosen].links.some((n) => next.chart.includes(n))
     ) {
@@ -520,14 +530,18 @@ async function refresh(requested = false) {
       close();
     }
     const critical = next.reports?.filter((r) => r.at > (state.reports?.[0]?.at ?? 0) && !r.support) || [];
-    for (const report of critical)
-      notify("Attack in sector " + report.sector + ". Open Log for the defense report.", 2);
+    for (const report of critical) {
+      const event = report.event === "breach" ? "Siege underway" : report.event === "conquer" ? "Planet lost" : "Attack";
+      notify(event + " in sector " + report.sector + ". Open Log for the defense report.", 2);
+    }
     const changedPilot = next.version !== state.version;
+    const changedFoe = state.hostile?.boss !== next.hostile?.boss;
     state = next;
     draw();
     if (
       document.activeElement?.id === "wing-limit" &&
       !changedPilot &&
+      !changedFoe &&
       !requested &&
       (screen !== "combat" || next.hostile)
     )
@@ -536,7 +550,7 @@ async function refresh(requested = false) {
       show("coverage");
       return;
     }
-    if (screen === "risk" && (changedPilot || !next.hostile)) {
+    if (screen === "risk" && (changedPilot || changedFoe || !next.hostile)) {
       close();
       notify("Combat changed. Check the new forecast.");
       return;
@@ -565,7 +579,7 @@ async function refresh(requested = false) {
       return;
     }
     if (
-      ["combat", "contract", "planet", "ranks", "coverage", "colonies", "log", "ledger", "cargo", "planner", "defense", "outpost"].includes(
+      ["combat", "contract", "planet", "bosses", "gateBuild", "gateConfirm", "ranks", "coverage", "colonies", "log", "ledger", "cargo", "planner", "defense", "outpost"].includes(
         screen,
       ) &&
       (!$("dialog form") || (screen === "outpost" && !$("#post-editor[open]")))
@@ -597,13 +611,13 @@ async function action(a, after = "") {
     if (a.type === "found") orbit = state.player.colonies.at(-1);
     else if (!["planet", "defense"].includes(after)) orbit = null;
     if (screen) close();
-    draw(a.type === "probe");
+    draw(a.type === "probe" || a.type === "transit");
     if (a.type === "found") {
       document.body.classList.remove("pending");
       await playCreation(state.planets[orbit]).catch(() => {});
     }
     if (a.lastStand && state.player.sector === 1) show("rescued");
-    else if (state.hostile && ["jump", "travel", "wormhole"].includes(a.type)) show("combat");
+    else if (state.hostile && ["jump", "travel", "wormhole", "transit"].includes(a.type)) show("combat");
     else if (after) {
       show(after);
       modal.scrollTop = scroll;
@@ -625,6 +639,7 @@ async function action(a, after = "") {
         if (screen === "trade") show("trade");
         if (screen === "outpost" && a.op === "prices") show("outpost");
         if (screen === "review") show("defense");
+        if (screen === "gateConfirm") show("gateBuild");
       }, 100);
   } finally {
     busy = false;
@@ -678,6 +693,7 @@ function trade() {
     ${tradeLink(p)}
     ${item.buy === null ? `<p class="muted">${goods[good]} in storage are reserved for local use. You can sell here.</p>${sources(state, good)}` : ""}
     <p class="muted">Prices change with each unit. A dash means the port only buys that commodity. ${best ? "Best nearby bid for one unit of " + goods[good].toLowerCase() + " · " + money(state.markets[best][good].sell) + " at " + sectors[best].name + reportStamp(state, best) : ""}</p>
+    ${bossLink(state)}
     ${button("contract", icon("radio", 16) + "Local contract · " + state.job.name, "secondary wide")}`;
 }
 function ferry() {
@@ -717,6 +733,7 @@ function holdingLists() {
       .join("");
   }
   return `
+    ${siegeAlerts(state)}
     <h3>Outposts · ${sites.length + (state.unreportedSites?.length ?? 0)}</h3>
     ${locate(state.unreportedSites, "outpost")}
     ${sites.map(([to, s]) => go(to, img(s.type === "mine" ? "rig-badge" : "post-badge") + `<span>${s.name}<small>${observationLabel(state.intel[to], state.serverTime)}</small><small>${s.owner} · ${s.type === "mine" ? s.stock[0] + " ore" : s.stock.reduce((n, x) => n + x, 0) + " listed"}</small></span>` + icon("chevron-right", 15), "row colony-row")).join("") || (state.unreportedSites?.length ? "" : '<p class="muted">Build a mine in a frontier belt or open a trading post at a frontier port.</p>')}
@@ -732,6 +749,7 @@ function colonies() {
     <div class="world-art">${img("green")}</div>
     <div class="row balance">Seed torpedoes × ${p.torpedoes}<span>${money(p.credits)}</span></div>
     ${relayLink(state)}
+    ${button("bosses",icon("orbit",16) + "Wormhole pairs · " + (p.wormholePairs ?? 0) + icon("chevron-right",16), "secondary wide")}
     <p>Each frontier sector has five orbits. A Seed torpedo creates one planet with 100 settlers.</p>
     ${
       id > 7
@@ -780,7 +798,9 @@ function planetPanel() {
     <div class="world-class">${img(planetIcon(c.worldClass))}<div><small class="class-code">Class ${type.code}</small>
     <b>${type.name} world</b><small>${type.trait}</small>
     <button data-do="replay" class="replay">${icon("orbit", 14)} Replay formation</button></div></div>
-    <div class="row balance">${sectors[id].name} <span>Founded by ${c.owner}</span></div>
+    <div class="row balance">${sectors[id].name} <span>Owner · ${c.owner}</span></div>
+    ${c.founder && c.founder !== c.owner ? '<small>Founded by ' + c.founder + '</small>' : ""}
+    ${orbitalLink(state, orbit)}
     <p class="row">Settlers · ${num(c.population)} / ${num(c.capacity)}<span>+${c.growth} / 20 min</span></p>
     <p class="row">Treasury · ${num(c.cash)} / ${money(c.treasury)}<span>+${c.income} cr / 20 min</span></p>
     ${industrialStatus(c, here ? state.serverTime : state.intel[id]?.at)}
@@ -879,7 +899,7 @@ function careerPanel() {
     }`;
 }
 function ranks() {
-  return (token ? button("history", "Season history", "secondary wide") : "") + careerPanel() + standings();
+  return bossLink(state) + (token ? button("history", "Season history", "secondary wide") : "") + careerPanel() + standings();
 }
 function standings() {
   return token
@@ -926,6 +946,11 @@ function content() {
       return shipPanel(state, shipTab, ferry);
     case "ranks":
       return ranks();
+    case "bosses":
+      return bossPanel(state);
+    case "gateBuild":
+    case "gateConfirm":
+      return installation(state, orbit, screen === "gateConfirm" ? gateTarget : null);
     case "outpost":
       return outpostPanel(state, chosen);
     case "defense":
@@ -936,6 +961,7 @@ function content() {
       return seasonHistory(seasons);
     case "log":
       return (
+        siegeAlerts(state) +
         tradeLink(p) +
         button("briefing", "Read the flight briefing", "secondary wide") +
         (token ? button("history", "Season history", "secondary wide") : "") +
@@ -980,7 +1006,10 @@ function show(next) {
   if (next === "log") reportBadge();
   const titles = {
     board: "Starhaul BBS",
-    combat: "Raider encounter",
+    combat: state.hostile?.boss ? "Boss encounter" : "Raider encounter",
+    bosses: "Boss reports",
+    gateBuild: "Link planets",
+    gateConfirm: "Confirm link",
     source: "Find cargo",
     risk: "Last stand",
     rescued: "Rescued at Haven",
@@ -998,7 +1027,9 @@ function show(next) {
     planner: "Trade routes",
     history: "Season history",
     defense: "Planet defenses",
-    review: raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
+    review: raidQuote?.operation === "breach" ? "Confirm siege"
+      : raidQuote?.operation === "conquer" ? "Confirm conquest"
+      : raidQuote?.bomb ? "Confirm bombardment" : "Confirm raid",
     outpost:
       state.outposts?.[chosen]?.name || (sectors[chosen].kind === "belt" ? "Asteroid mine" : "Trading post"),
     coverage: "Live sectors",
@@ -1130,6 +1161,18 @@ async function handle(command) {
     landing(true);
     return;
   }
+  if (command === "bosses") return show("bosses");
+  if (command === "gateBuild" && orbit) return show("gateBuild");
+  if (op === "linkPlanet" && screen === "gateBuild") {
+    gateTarget = +value;
+    return show("gateConfirm");
+  }
+  if (command === "installGate" && screen === "gateConfirm")
+    return action({ type: "buildGate", planet: orbit, target: chosen, other: gateTarget }, "planet");
+  if (op === "transit") {
+    const other = +command.split("-")[2];
+    return action({ type: "transit", planet: +value, target: p.sector, other, to: planetSector(other) });
+  }
   if (op === "wormhole") return action({ type: "wormhole", to: +value });
   if (op === "source") {
     good = +value;
@@ -1145,7 +1188,7 @@ async function handle(command) {
   if (command === "reload") return action({ type: "reload" }, "ship");
   if (command === "risk" && state.hostile) return show("risk");
   if (command === "riskShip" && screen === "risk")
-    return action({ type: "fight", lastStand: true, sector: p.sector, ship: p.ship, hull: p.hull });
+    return action({ type: "fight", boss: state.hostile?.boss, lastStand: true, sector: p.sector, ship: p.ship, hull: p.hull });
   if (op === "stock") return action({ type: "stock", unit: value, qty: +command.split("-")[2] }, "ship");
   if (command === "scan") return action({ type: "scan" });
   if (op === "probe") return action({ type: "probe", to: +value });
@@ -1198,13 +1241,18 @@ async function handle(command) {
     return action({ type: op, unit: value, qty: +(command.split("-")[2] ?? 1) }, "defense");
   if (command === "reinforce")
     return action({ type: "develop", part: "citadel", level: state.planets[orbit].citadel }, "defense");
+  if (command === "reviewBreach" || command === "reviewConquer") {
+    const operation = command === "reviewBreach" ? "breach" : "conquer";
+    raidQuote = { ...conquestQuote(state.planets[orbit]), operation };
+    return show("review");
+  }
   if (command === "review" || command === "reviewBomb") {
     raidQuote = (command === "reviewBomb" ? bombForecast : raidForecast)(state.planets[orbit], ships[p.ship]);
     return show("review");
   }
   if (command === "launch" && screen === "review")
     return action(
-      { type: raidQuote.bomb ? "bombard" : "raidPlanet", target: chosen, quote: raidQuote },
+      { type: raidQuote.operation ?? (raidQuote.bomb ? "bombard" : "raidPlanet"), target: chosen, quote: raidQuote },
       "defense",
     );
   if (state.hostile && ["trade", "contract", "colonies", "planet", "outpost"].includes(command))
@@ -1260,7 +1308,7 @@ async function handle(command) {
       return;
     case "jump": {
       if (!state.chart.includes(chosen)) return action({ type: "jump", to: chosen });
-      const course = plotFlight(p, chosen, state.chart);
+      const course = plotFlight(p, chosen, state.chart, state.gates);
       return action({
         type: "travel",
         to: chosen,
@@ -1272,6 +1320,7 @@ async function handle(command) {
     case "raid":
       return action({ type: "raid" }, "ranks");
     case "fight":
+      return action({ type: "fight", boss: state.hostile?.boss });
     case "evade":
       return action({ type: command });
     case "disembark":

@@ -1,4 +1,4 @@
-import { goods, sectors } from "./game.js?v=12";
+import { goods, sectors } from "./game.js?v=15";
 import { resultLabel, saleFigures, tradeLimit } from "./ledger.js?v=12";
 import { receiptLimit } from "./traffic.js?v=12";
 import { icon } from "./icons.js";

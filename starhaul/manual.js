@@ -1,9 +1,9 @@
-import { releases, releaseNotes } from "./updates.js?v=14";
-import { topics } from "./manual-topics.js?v=14";
-import { serviceDestination } from "./services.js?v=12";
+import { currentVersion, releases, releaseNotes } from "./updates.js?v=15";
+import { topics } from "./manual-topics.js?v=15";
+import { serviceDestination } from "./services.js?v=15";
 import { icon } from "./icons.js";
 import { img } from "./ui.js";
-import { ships } from "./game.js?v=12";
+import { ships } from "./game.js?v=15";
 import { fighterCap } from "./escorts.js?v=10";
 import { worldClasses } from "./worlds.js";
 import { planetIcon } from "./creation.js";
@@ -31,8 +31,14 @@ const guides = {
   ],
   navigation: [
     "turns",
-    "travel probes routes warp exploration sector map reset time intel scanner sensors",
+    "travel probes routes warp exploration sector map reset time intel scanner sensors wormholes",
     ["ship-sensors", "Open sensors"],
+  ],
+  wormholes: [
+    "raider",
+    "planetary wormholes pair gates boss raiders hunt reports portal transit link",
+    ["bosses", "Boss reports"],
+    ["colonies", "Planets"],
   ],
   coverage: [
     "post-badge",
@@ -54,13 +60,13 @@ const guides = {
   ],
   defenses: [
     "citadel",
-    "defense defence defend attacks factory bombard industrial manufacture make production mines shields",
+    "defense defence defend attacks factory bombard industrial manufacture make production mines shields siege capture conquest breach",
     ["colonies", "Open Planets"],
     ["log", "Defense reports"],
   ],
   combat: [
     "raider",
-    "pirate piracy reputation prestige flagship enemies death hull destruction recovery",
+    "pirate piracy bounty reputation prestige flagship enemies death hull destruction recovery",
     ["ranks", "Open Ranks"],
     ["ship-fleet", "Open fleet"],
   ],
@@ -89,7 +95,7 @@ const words = (text) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 const index = topics.map(({ id, title, summary, sections }) => ({
-  main: words([title, summary, guides[id][1]].join(" ")),
+  main: words([title, id === "updates" ? "v" + currentVersion : summary, guides[id][1]].join(" ")),
   text: words([...sections, ...(references[id] || [])].flat().join(" ")),
 }));
 

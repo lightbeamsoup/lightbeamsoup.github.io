@@ -1,6 +1,6 @@
-import { capacity, cargoCount, sectors, ships, portCapacity, unitPrices } from "./game.js?v=12";
+import { capacity, cargoCount, sectors, ships, portCapacity, unitPrices } from "./game.js?v=15";
 import { costs } from "./ledger.js?v=12";
-import { courseTree } from "./courses.js?v=12";
+import { courseTree } from "./courses.js?v=15";
 
 export function cargoRows(player) {
   const rows = [];
@@ -53,13 +53,31 @@ export function saleRoutes(state, good = null) {
   );
 }
 
+// A boss report is a warning even on a never-visited route. A more recent
+// local observation, scan or relay can show that the sector has cleared.
+export function routeThreats(state) {
+  const threats = new Set(state.threats);
+  for (const { sector, at } of state.bossReports ?? []) {
+    const report = state.intel?.[sector];
+    if (!report || report.at < at) threats.add(sector);
+  }
+  return threats;
+}
+
 function rankPorts(state, itemsFor, remoteOnly = false) {
   const { player, markets, chart } = state;
   const result = { here: null, routes: [] };
   // One traversal for all known ports, including mapped wormhole exits.
   // Read the pilot's own market snapshots only. Never age stock forward.
-  const { times, previous } = courseTree(sectors, player.sector, chart, ships[player.ship].turns);
-  const threats = new Set(state.threats);
+  const { times, previous } = courseTree(
+    sectors,
+    player.sector,
+    chart,
+    ships[player.ship].turns,
+    undefined,
+    state.gates,
+  );
+  const threats = routeThreats(state);
   for (const [id, turns] of times) {
     const quotes = markets[id];
     if (!quotes || (remoteOnly && !turns)) continue;

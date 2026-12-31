@@ -1,9 +1,11 @@
-import { rate, loadList } from "./cargo-panel.js?v=14";
-import { defensesAt } from "./defenses.js?v=10";
-import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=12";
-import { planetKeys } from "./colonies.js?v=12";
+import { rate, loadList } from "./cargo-panel.js?v=15";
+import { defensesAt } from "./defenses.js?v=15";
+import { sectors, total, ships, number, route, plotFlight } from "./game.js?v=15";
+import { planetKeys } from "./colonies.js?v=15";
 import { port } from "./ports.js?v=10";
 import { region, wormhole } from "./regions.js";
+import { gateNetwork } from "./courses.js?v=15";
+import { gateTurns } from "./gates.js?v=15";
 import { observationLabel } from "./intel.js?v=10";
 import { icon } from "./icons.js";
 import { planetIcon } from "./creation.js";
@@ -81,6 +83,17 @@ const vortex = `<svg class="vortex" aria-hidden="true" viewBox="0 0 18 18" shape
   <path fill="#0b0827" d="M1 6H3V4H15V6H17V12H15V14H3V12H1Z"/>
   ${arm}<g transform="rotate(180 9 9)">${arm}</g></svg>`;
 export const wormholeIcon = () => vortex;
+// A mint ring with amber pylons identifies a constructed planetary link.
+export const planetGateIcon = () =>
+  `<svg class="vortex planet-vortex" aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges">
+    <path fill="#147e7d" d="M5 1H13V3H15V5H17V13H15V15H13V17H5V15H3V13H1V5H3V3H5Z"/>
+    <path fill="#6cf4ce" d="M6 2H12V4H14V6H16V12H14V14H12V16H6V14H4V12H2V6H4V4H6Z"/>
+    <path fill="#0d2c46" d="M6 5H12V6H13V12H12V13H6V12H5V6H6Z"/>
+    <path fill="#fdd373" d="M0 7H5V11H0ZM13 7H18V11H13ZM7 0H11V3H7ZM7 15H11V18H7Z"/>
+    <path fill="#e2fffb" d="M8 6H10V8H12V10H10V12H8V10H6V8H8Z"/>
+  </svg>`;
+const bossPin = (stale) =>
+  `<span class="boss-pin${stale ? " stale" : ""}" aria-hidden="true">${icon("crosshair", 16)}</span>`;
 const riskIcon = (danger) =>
   danger === "calm" || danger === "hot" ? `<span class="risk ${danger}" aria-hidden="true"></span>` : "";
 const sectorSize = { hub: 88, trade: 68, base: 78, belt: 78, empty: 42 };
@@ -92,7 +105,7 @@ const escape = (text) =>
 function elapsed(at) {
   if (!Number.isFinite(at)) return "";
   const mins = Math.max(0, Math.floor(((state.serverTime ?? Date.now()) - at) / 60000));
-  if (mins < 60) return mins ? mins + "m" : "&lt;1m";
+  if (mins < 60) return mins ? mins + "m" : "<1m";
   return mins < 1440 ? Math.floor(mins / 60) + "h" : Math.floor(mins / 1440) + "d";
 }
 
@@ -109,9 +122,9 @@ function jumpDistances(start, mapped) {
 }
 const jumps = (count) => count + (count === 1 ? " jump" : " jumps");
 
-// Uncharted neighbors get only their public sector number. Never infer remote
-// ship positions from the online list or the moving civilian schedules.
-function sectorDetails(id, known, here, { mapped, shared, friends, distances, steps }) {
+// Uncharted neighbors can be marked with a known boss lead. Never infer
+// other contacts from the online list or the moving civilian schedules.
+function sectorDetails(id, known, here, { mapped, shared, friends, distances, steps, network, usedGates }) {
   const name = known ? sectors[id].name : "Uncharted";
   const lines = [name + " · Sector " + number(id)];
   if (!known) return { name, lines };
@@ -119,7 +132,10 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
     report = state.intel?.[id];
   const area = region(id),
     exit = wormhole(id);
-  const crossing = exit && Math.abs(steps.get(id) - steps.get(exit)) === 1;
+  const links = network.get(id) ?? [];
+  const plotted = links.filter((link) => usedGates.has(link.from));
+  const crossing =
+    exit && Math.abs(steps.get(id) - steps.get(exit)) === 1 && !plotted.some((link) => link.target === exit);
   const inbound = crossing && steps.get(id) > steps.get(exit);
   const site = state.outposts?.[id];
   const worlds = planetKeys(state.planets, id).map((key) => state.planets[key]);
@@ -153,11 +169,24 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
     const legs = mapped.has(exit) ? route({ sector: id }, exit, state.chart).length - 1 : 0;
     if (legs > 0) lines.push("Between endpoints · " + jumps(legs) + " by lane");
   }
+  for (const { from, fromName, toName, target, depart, arrive } of links) {
+    const direction = depart ? (arrive ? " ↔ " : " → ") : " ← ";
+    lines.push(
+      (usedGates.has(from) ? "Plotted planetary wormhole" : "Planetary wormhole") +
+        " · " +
+        (fromName ?? name) +
+        direction +
+        (toName ?? sectors[target].name) +
+        " #" +
+        target +
+        (depart ? " · " + gateTurns + " turns" : " · Arrival only"),
+    );
+  }
   if (method === "relay") lines.push(observationLabel(report, state.serverTime));
   else if (!here && report) {
     const when = Number.isFinite(report.at) ? new Date(report.at).toUTCString().slice(5, 22) + " UTC" : "";
     lines.push("Last report · " + when, observationLabel(report, state.serverTime));
-  } else if (!here) lines.push(danger || traffic.length ? "Last known contacts" : "No report yet");
+  } else if (!here) lines.push(danger || traffic.length ? "Last known contacts" : "No sector survey yet");
   if (danger) lines.push("Hostile · " + danger);
   if (allies.length) lines.push("Friendly · " + allies.join(", "));
   if (rivals.length) lines.push("Rivals · " + rivals.join(", "));
@@ -176,6 +205,8 @@ function sectorDetails(id, known, here, { mapped, shared, friends, distances, st
     exit,
     crossing,
     inbound,
+    links,
+    plotted,
     site,
     colonies: worlds.length,
     fortified,
@@ -205,7 +236,7 @@ function markers(info, here, detailed, compact) {
   if (contacts.length) {
     const dated = !here && survey !== "relay";
     const clock = dated
-      ? `<span class="report-age">${icon("clock-3", 12)}${!compact && contacts.length < 3 ? age : ""}</span>`
+      ? `<span class="report-age">${icon("clock-3", 12)}${!compact && contacts.length < 3 ? escape(age) : ""}</span>`
       : "";
     marks += `<span class="map-contacts ${dated ? "ghost" : ""}">${clock}${contacts.join("")}</span>`;
   }
@@ -218,6 +249,21 @@ function markers(info, here, detailed, compact) {
   return marks;
 }
 
+function gateMark(info, f) {
+  const { exit } = info;
+  const first = info.plotted?.[0] ?? info.links?.[0];
+  if (!first && !exit) return "";
+  let gateLabel = "";
+  if (f >= 0.85) {
+    if (first && !info.crossing) {
+      const arrow = first.depart ? (first.arrive ? "↔" : "→") : "←";
+      const count = info.links.length > 1 ? " +" + (info.links.length - 1) : "";
+      gateLabel = `<b>${arrow} ${number(first.target)}${count}</b>`;
+    } else gateLabel = `<b>${info.inbound ? "←" : "→"} ${number(exit)}</b>`;
+  }
+  return `<span class="wormhole-mark${first ? " planetary" : ""}">${exit ? vortex : ""}${first ? planetGateIcon() : ""}${gateLabel}</span>`;
+}
+
 function chartNode(id, f, scale, chartData) {
   const p = state.player,
     s = sectors[id];
@@ -226,7 +272,21 @@ function chartNode(id, f, scale, chartData) {
     target = id === selected;
   const info = sectorDetails(id, known, here, chartData);
   const { name, lines, type, survey, risk, exit } = info;
-  const rank = known ? state.cargoPins?.findIndex((offer) => offer.id === id) ?? -1 : -1;
+  const boss = chartData.reports.get(id);
+  if (boss)
+    lines.splice(
+      1,
+      0,
+      here && state.hostile?.boss
+        ? "Boss raider · " + state.hostile.name
+        : "Boss report · " +
+            boss.name +
+            " · " +
+            elapsed(boss.at) +
+            " ago" +
+            (boss.stale ? " · May have moved" : ""),
+    );
+  const rank = known ? (state.cargoPins?.findIndex((offer) => offer.id === id) ?? -1) : -1;
   const offer = rank >= 0 && state.cargoPins[rank];
   if (offer) lines.splice(1, 0, "Cargo #" + (rank + 1) + " · Est. " + rate(offer), loadList(offer));
   const base = !known ? 42 : info.colonies ? 68 : sectorSize[type || s.kind];
@@ -238,8 +298,8 @@ function chartNode(id, f, scale, chartData) {
     "node",
     known ? s.kind : "unknown",
     known && chartData.shared.has(id) && "shared",
-    exit && "passage",
-    info.crossing && "crossing",
+    (exit || info.links?.length) && "passage",
+    (info.crossing || info.plotted?.length) && "crossing",
     survey,
     info.danger && "dangerous",
     here && "here",
@@ -248,7 +308,6 @@ function chartNode(id, f, scale, chartData) {
     offer && "cargo-port",
   ];
   const service = type || (s.kind === "belt" ? "mine" : "empty");
-  const gateLabel = exit && f >= 0.85 ? `<b>${info.inbound ? "←" : "→"} ${number(exit)}</b>` : "";
   const label = known
     ? `<span class="node-label port-${service}">
     ${showName ? `<span class="map-name">${here ? icon("map-pin", 14) : ""}${name}${riskIcon(risk)}</span>` : ""}
@@ -267,7 +326,8 @@ function chartNode(id, f, scale, chartData) {
     ${overview && known ? "" : planet(id, known)}
     ${here ? `<img src="assets/${ships[p.ship].asset}.png" class="craft" alt="">` : ""}
     ${known && !overview ? markers(info, here, detailed, f < 0.62) : ""}
-    ${exit ? `<span class="wormhole-mark">${vortex}${gateLabel}</span>` : ""}
+    ${boss ? bossPin(boss.stale) : ""}
+    ${gateMark(info, f)}
     ${label}
     ${offer ? `<span class="port-rank" aria-hidden="true">${rank + 1}</span>` : ""}
     </button>`;
@@ -278,8 +338,9 @@ function legendKey() {
   return `<div class="key" tabindex="0" aria-label="Galaxy map legend">
     <h3>Regions &amp; passages</h3>
     ${row(riskIcon("calm"), "Calm · Low risk")}${row(riskIcon("hot"), "Hot · High risk")}
-    ${row(vortex, "Wormhole")}${row("<i></i>", "Jump route")}
-    <p>Wormholes offer optional shortcuts. Pink rings mark crossings on your route. Hover or hold to see the exit.</p>
+    ${row(vortex, "Wormhole")}${row(planetGateIcon(), "Planetary link")}
+    ${row("<i></i>", "Jump route")}${row(bossPin(false), "Boss report")}
+    <p>Pink rings mark plotted crossings. Mint lines trace planetary links at ${gateTurns} turns each. Hover or hold to see exits and the age of boss reports.</p>
     <h3>Facilities</h3>
     ${Object.entries(services)
       .map(([key, label]) => row(serviceIcon(key), label))
@@ -334,11 +395,21 @@ function render() {
   const f = factor();
   const size = Math.max(0.09, Math.min(1.5, Math.pow(f, 0.78)));
   const scale = small() ? Math.min(0.92, size) : size;
-  const path = mapped.has(selected)
-    ? plotFlight(p, selected, state.chart).path
-    : route(p, selected, state.chart);
+  const { path, gateLegs } = plotFlight(p, selected, state.chart, state.gates);
   const steps = new Map(path.map((id, i) => [id, i]));
-  const chartData = { mapped, shared, friends, steps, distances: jumpDistances(current, mapped) };
+  const usedGates = new Set(Object.values(gateLegs ?? {}).flatMap(({ from, to }) => [from, to]));
+  const reports = new Map((state.bossReports ?? []).map((report) => [report.sector, report]));
+  if (state.hostile?.boss) reports.set(current, state.hostile);
+  const chartData = {
+    mapped,
+    shared,
+    friends,
+    steps,
+    reports,
+    usedGates,
+    network: gateNetwork(state.gates),
+    distances: jumpDistances(current, mapped),
+  };
   const width = (chart.clientWidth / 2 + 2 * panMargin) / f;
   const height = (chart.clientHeight / 2 + 2 * panMargin) / f;
   const inView = (start, end = start) =>
@@ -366,6 +437,14 @@ function render() {
         `<line x1="${start.x * f}" y1="${start.y * f}" x2="${end.x * f}" y2="${end.y * f}" class="${mode}"/>`,
       );
     }
+  }
+  for (const [index, to] of path.entries()) {
+    if (!gateLegs?.[to]) continue;
+    const start = sectors[path[index - 1]];
+    const end = sectors[to];
+    edges.push(
+      `<line class="planet-leg" x1="${start.x * f}" y1="${start.y * f}" x2="${end.x * f}" y2="${end.y * f}"/>`,
+    );
   }
   const nearby = [...visible].filter(
     (id) => id === current || id === selected || steps.has(id) || inView(sectors[id]),
@@ -429,7 +508,13 @@ export function setChart(next, id, focus = false) {
   const old = state?.player.sector;
   state = next;
   selected = id;
-  const crossing = old && wormhole(old) === state.player.sector;
+  const transit =
+    old &&
+    old !== state.player.sector &&
+    gateNetwork(state.gates)
+      .get(old)
+      ?.some((link) => link.depart && link.target === state.player.sector);
+  const crossing = transit || (old && wormhole(old) === state.player.sector);
   if (focus || old !== state.player.sector) {
     const s = sectors[focus ? id : state.player.sector];
     const nearby = Math.hypot(center.x - s.x, center.y - s.y) * factor() < chart.clientWidth;
@@ -442,7 +527,7 @@ export function setChart(next, id, focus = false) {
       e = sectors[state.player.sector];
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const craft = $(".craft");
-      const gate = crossing && $(".here .wormhole-mark .vortex");
+      const gate = crossing && $(transit ? ".here .planet-vortex" : ".here .wormhole-mark .vortex");
       const start = gate ? gate.getBoundingClientRect() : null;
       const end = craft.getBoundingClientRect();
       const x = start ? start.x - end.x + (start.width - end.width) / 2 : (s.x - e.x) * factor();

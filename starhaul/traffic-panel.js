@@ -1,4 +1,4 @@
-import { profitLine } from "./ledger-panel.js?v=12";
+import { profitLine } from "./ledger-panel.js?v=15";
 import { saleFigures } from "./ledger.js?v=12";
 import { isLive } from "./intel.js?v=10";
 import { icon } from "./icons.js";

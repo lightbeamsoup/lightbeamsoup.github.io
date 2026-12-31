@@ -1,7 +1,7 @@
-import { capacity, cargoCount, goods, sectors } from "./game.js?v=12";
-import { rate, loadList } from "./cargo-panel.js?v=14";
+import { capacity, cargoCount, goods, sectors } from "./game.js?v=15";
+import { rate, loadList } from "./cargo-panel.js?v=15";
 import { costs } from "./ledger.js?v=12";
-import { reportStamp } from "./services.js?v=12";
+import { reportStamp } from "./services.js?v=15";
 import { icon } from "./icons.js";
 import { button, go, money } from "./ui.js";
 

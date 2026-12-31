@@ -274,7 +274,7 @@ class Pilot {
     if (p.hull <= 70 && port(p.sector)) this.act("repair", {}, "combat");
     if (state.hostile) {
       const evade = this.role === "pirate" || p.hull <= state.hostile.damage;
-      this.act(evade ? "evade" : "fight", {}, "combat");
+      this.act(evade ? "evade" : "fight", { boss: state.hostile.boss }, "combat");
     }
     if (p.sector < 8 || turnsLeft(p, now) < 2) return;
     if (this.role === "pirate" && !state.convoy && p.hull > 18) this.act("raid");

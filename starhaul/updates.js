@@ -4,6 +4,27 @@ import { img } from "./ui.js";
 // Newest first. The same entries power the unread briefing and Help → Update log.
 export const releases = [
   {
+    version: "2.4.0",
+    title: "Planetary wormholes",
+    changes: [
+      [
+        "raider",
+        "Hunt the five",
+        "Check Boss reports at ports or under Ranks. Defeat raiders for fresh leads. Each boss drops a wormhole pair.",
+      ],
+      [
+        "citadel",
+        "Connect your planets",
+        "Spend a pair and 50,000 cr to link two level 3 citadels. You and your allies can cross in 3 turns.",
+      ],
+      [
+        "defense-badge",
+        "Defend against conquest",
+        "A siege gives you 24 hours before a rival can take your planet and its endpoint. Check Log and deploy a fighter or mine to break the siege.",
+      ],
+    ],
+  },
+  {
     version: "2.3.0",
     title: "Trade planner",
     changes: [
@@ -23,21 +44,13 @@ export const releases = [
     version: "2.2.0",
     title: "Cargo and routes",
     changes: [
-      [
-        "cargo",
-        "See what you paid",
-        "Open Cargo to see quantities, average cost per unit and free space.",
-      ],
+      ["cargo", "See what you paid", "Open Cargo to see quantities, average cost per unit and free space."],
       [
         "map-trade",
         "Find the best buyers",
         "Rank ports by profit per turn using your latest reports. Tap a cargo row to filter. Mint pins mark the top three.",
       ],
-      [
-        "pilot",
-        "Catch up on updates",
-        "Find all versions in Help → Update log.",
-      ],
+      ["pilot", "Catch up on updates", "Find all versions in Help → Update log."],
     ],
   },
   {

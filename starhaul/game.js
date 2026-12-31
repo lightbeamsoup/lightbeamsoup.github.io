@@ -2,11 +2,14 @@ import { buyCargo, loadCargo, sellCargo } from "./ledger.js?v=12";
 import { coverageFor, switchRelay } from "./relays.js";
 import { escortPreview, resolveEscort, fighterCap, fitBay, orderWing } from "./escorts.js?v=10";
 import { configureRegions, hasRaider, region, wormhole } from "./regions.js";
-import { fastestCourse } from "./courses.js?v=12";
+import { fastestCourse } from "./courses.js?v=15";
 import { shipLoss, reclaimShip } from "./recovery-yard.js?v=11";
 import { demand, exportsAt, targetStock } from "./commerce.js?v=10";
 import { configurePorts, checkService, deepDock } from "./ports.js?v=10";
-import { planetKey } from "./planets.js?v=7";
+import { bossAt, bossReports, cachePortReports, winRaider } from "./bosses.js?v=15";
+import { buildGate, gateView, gateExit, gateTurns, gateCost } from "./gates.js?v=15";
+import { resolveConquest, conquestTurns, siegeTurns } from "./conquest.js?v=15";
+import { planetKey, planetSector } from "./planets.js?v=7";
 import { observe, sensorView } from "./intel.js?v=10";
 import { friendly, socialView, socialAction, updateChart } from "./social.js?v=10";
 import { outpostAction, outpostView } from "./outposts.js?v=12";
@@ -21,8 +24,8 @@ import {
   raidTurns,
   bombTurns,
   bombCost,
-} from "./defenses.js?v=10";
-import { planetAction, planetView, settle } from "./colonies.js?v=12";
+} from "./defenses.js?v=15";
+import { planetAction, planetView, settle } from "./colonies.js?v=15";
 // Shared rules. Only the Worker can commit changes to the multiplayer galaxy.
 export const goods = ["Iron ore", "Provisions", "Microchips", "Nova crystals"];
 export const sectors = [null];
@@ -300,17 +303,20 @@ export const repairCost = (p) => (100 - p.hull) * 8;
 
 export const lastStandTurns = 3;
 function raider(id, p, w, now) {
-  if (!hasRaider(id) || (w.raids[id] || 0) > now || (id === p.sector && p.evaded)) return null;
+  if (id === p.sector && p.evaded) return null;
+  const leader = bossAt(w, id, now);
+  if (!leader && (!hasRaider(id) || (w.raids[id] || 0) > now)) return null;
   const tier = (id * 3) % 5;
   const hot = region(id).danger === "hot";
   const fighters = 8 + tier * 2 + (hot ? 2 : 0);
-  const escort = escortPreview(p, fighters * 3, armor(p));
+  const escort = escortPreview(p, leader?.strike ?? fighters * 3, armor(p));
   return {
-    name: ["Ash Jackal", "Night Corsair", "Red Claw", "Void Wasp", "Ghost Talon"][tier],
+    name: leader?.name ?? ["Ash Jackal", "Night Corsair", "Red Claw", "Void Wasp", "Ghost Talon"][tier],
     incoming: escort.incoming,
     escort,
     damage: escort.damage,
-    bounty: 783 + 135 * tier + (hot ? 250 : 0),
+    bounty: leader?.bounty ?? (783 + 135 * tier + (hot ? 250 : 0)),
+    ...(leader && { boss: leader.boss }),
   };
 }
 const instruments = {
@@ -323,13 +329,14 @@ const instruments = {
   outpost: outpostView,
   contract,
 };
-function knownChart(player, social, coverage) {
+function knownChart(player, social, coverage, gates) {
   return [
     ...new Set([
       ...player.mapped,
       ...(player.scouted ?? []),
       ...social.shared,
       ...Object.keys(coverage.sites).map(Number),
+      ...gates.flatMap(({ a, b }) => [planetSector(a), planetSector(b)]),
     ]),
   ];
 }
@@ -337,15 +344,30 @@ function knownChart(player, social, coverage) {
 export function view(player, world, now, pilot = "Guest", directory = []) {
   const social = socialView(player, world, now, pilot);
   const coverage = coverageFor(player, world, pilot);
-  const chart = knownChart(player, social, coverage);
+  const gates = gateView(world, pilot);
+  const chart = knownChart(player, social, coverage, gates);
   const dock = deepDock(world);
   const sensors = sensorView(player, world, now, pilot, chart, social, directory, instruments, coverage);
-  const { intel: privateRecords, relayArchive, relays, ...publicShip } = player;
+  const { intel: privateRecords, relayArchive, relays, bossIntel, ...publicShip } = player;
+  // A conquest updates the world even while the previous owner is offline.
+  // Expose installation readiness without granting a live market or unit feed.
+  const gateSites = Object.entries(world.planets ?? {})
+    .filter(([, c]) => c.owner === pilot)
+    .map(([key, c]) => ({ key: Number(key), name: c.name, citadel: c.citadel, linked: !!c.gate }));
+  const sieges = Object.entries(world.planets ?? {})
+    .filter(([, c]) => c.siege?.expires > now && (c.owner === pilot || c.siege.attacker === pilot))
+    .map(([key, c]) => ({ key: Number(key), name: c.name, owner: c.owner, ...c.siege }))
+    .sort((a, b) => a.opens - b.opens);
+  publicShip.colonies = (player.colonies ?? []).filter((key) => world.planets?.[key]?.owner === pilot);
   const sightings = new Map();
   for (const [id, report] of Object.entries(sensors.intel))
     for (const name of report.pilots) sightings.set(name, +id);
   return {
     player: publicShip,
+    gateSites,
+    sieges,
+    gates,
+    bossReports: bossReports(player, world, now, hasPort(player.sector)),
     chart,
     deepDock: chart.includes(dock) ? dock : null,
     social,
@@ -384,8 +406,8 @@ export function route(p, target, chart = p.mapped) {
   return [];
 }
 
-export function plotFlight(p, target, chart = p.mapped) {
-  return fastestCourse(sectors, p.sector, target, chart, ships[p.ship].turns);
+export function plotFlight(p, target, chart = p.mapped, gates = []) {
+  return fastestCourse(sectors, p.sector, target, chart, ships[p.ship].turns, gates);
 }
 
 export function apply(p, w, a, now, pilot = "Guest", directory = []) {
@@ -395,6 +417,9 @@ export function apply(p, w, a, now, pilot = "Guest", directory = []) {
   runCommand(p, w, a, now, pilot, directory);
   if (building) p.relays = coverageFor({ relays: previous }, w, pilot).active;
   if (a.type === "travel") return; // Each successful leg records its own visit.
+  if (hasPort(before) || hasPort(p.sector)) cachePortReports(p, w, now);
+  if (p.colonies?.some((key) => w.planets?.[key]?.owner !== pilot))
+    p.colonies = p.colonies.filter((key) => w.planets?.[key]?.owner === pilot);
   p.intel ??= {};
   if (before !== p.sector)
     p.intel[before] = { ...observe(w, before, now, "visit", directory, pilot, instruments), departed: true };
@@ -523,6 +548,20 @@ function runCommand(p, w, a, now, pilot, directory) {
     case "contact":
       log(contact(p, w, a, now, pilot, sectors));
       break;
+    case "buildGate": {
+      const to = buildGate(p, w, pilot, a);
+      log("Linked " + w.planets[a.planet].name + " to " + w.planets[a.other].name +
+        " (#" + to + "). −" + gateCost.toLocaleString("en-US") + " cr, −1 wormhole pair.");
+      break;
+    }
+    case "breach":
+    case "conquer": {
+      const left = turnsLeft(p, now);
+      log(resolveConquest(p, w, pilot, a, now, left));
+      p.spent = daily - left + (a.type === "breach" ? siegeTurns : conquestTurns);
+      p.day = dayOf(now);
+      break;
+    }
     case "deploy":
     case "recall":
     case "bombard":
@@ -534,6 +573,7 @@ function runCommand(p, w, a, now, pilot, directory) {
       const ally = friendly(w, pilot, planet.owner);
       if (a.type === "raidPlanet" || a.type === "bombard") {
         requireRule(!ally, "Your alliance protects this planet.");
+        requireRule(!planet.siege, "This colony is under siege.");
         const turns = a.type === "bombard" ? bombTurns : raidTurns;
         requireRule(turnsLeft(p, now) >= turns, "Not enough turns to attack this colony.");
         const result = raidColony(p, w, planet, a, now, pilot, ships[p.ship]);
@@ -567,7 +607,15 @@ function runCommand(p, w, a, now, pilot, directory) {
           log("Raid failed at " + planet.name + ". −" + result.damage + " hull.");
         }
       } else {
-        log(outfit(p, planet, a, pilot, ally));
+        const deployed = outfit(p, planet, a, pilot, ally);
+        if (planet.siege && a.type === "deploy") {
+          colonyReport(w, planet.siege.attacker, {
+            at: now, sector: id, planet: key, support: "Reinforcements ended your siege of " + planet.name + ".",
+          });
+          delete planet.siege;
+          planet.defense.protectedUntil = now + 24 * 3600000;
+          log(deployed + " Siege lifted. Protected for 24 hours.");
+        } else log(deployed);
         if (ally)
           colonyReport(w, planet.owner, {
             at: now,
@@ -601,6 +649,7 @@ function runCommand(p, w, a, now, pilot, directory) {
     }
     case "fight": {
       requireRule(foe, "The raider has left.");
+      requireRule(foe.boss === a.boss, "Raider changed. Review the encounter again.");
       if (p.hull <= foe.damage) {
         // Never turn a stale normal attack into a ship-loss roll.
         requireRule(
@@ -625,13 +674,14 @@ function runCommand(p, w, a, now, pilot, directory) {
       p.credits += foe.bounty;
       w.raids[id] = now + 1800000;
       patrolWin(w, pilot);
+      const report = winRaider(p, w, id, now, foe.boss);
       log(
         "Defeated " +
           foe.name +
           ". +" +
           foe.bounty +
           (a.lastStand ? " cr. Last stand won with 1 hull remaining." : foe.damage ? " cr, −" + foe.damage + " hull." : " cr, no hull damage.") +
-          losses,
+          losses + report,
       );
       break;
     }
@@ -712,8 +762,9 @@ function runCommand(p, w, a, now, pilot, directory) {
       break;
     }
     case "travel": {
-      const chart = knownChart(p, socialView(p, w, now, pilot), coverageFor(p, w, pilot));
-      const course = a.via === true ? plotFlight(p, a.to, chart) : null;
+      const gates = gateView(w, pilot);
+      const chart = knownChart(p, socialView(p, w, now, pilot), coverageFor(p, w, pilot), gates);
+      const course = a.via === true ? plotFlight(p, a.to, chart, gates) : null;
       const path = course?.path ?? route(p, a.to, chart);
       const cost = course?.turns ?? (path.length - 1) * ships[p.ship].turns;
       requireRule(path.length > 1 && chart.includes(a.to), "Select a mapped sector.");
@@ -725,25 +776,34 @@ function runCommand(p, w, a, now, pilot, directory) {
       requireRule(turnsLeft(p, now) >= cost, "Not enough turns for this route.");
       for (const to of path.slice(1)) {
         const type = wormhole(p.sector) === to ? "wormhole" : "jump";
-        apply(p, w, { type, to }, now, pilot, directory);
+        const gate = course?.gateLegs?.[to];
+        const leg = gate
+          ? { type: "transit", target: p.sector, planet: gate.from, other: gate.to, to }
+          : { type, to };
+        apply(p, w, leg, now, pilot, directory);
         if (raider(to, p, w, now)) break;
       }
       break;
     }
+    case "transit":
     case "wormhole":
     case "jump": {
       const crossing = a.type === "wormhole";
-      if (crossing)
+      const planetary = a.type === "transit";
+      if (planetary) gateExit(p, w, pilot, a);
+      else if (crossing)
         requireRule(Number.isInteger(a.to) && wormhole(id) === a.to, "Choose the linked wormhole exit.");
       else requireRule(here.links.includes(a.to), "Choose a connected sector.");
-      const turns = ships[p.ship].turns + (crossing ? 1 : 0);
+      const turns = planetary ? gateTurns : ships[p.ship].turns + (crossing ? 1 : 0);
       requireRule(turnsLeft(p, now) >= turns, "Out of turns. Your allowance resets at midnight UTC.");
       p.spent = daily - turnsLeft(p, now) + turns;
       p.day = dayOf(now);
       p.evaded = false;
       p.sector = a.to;
       const dest = sectors[a.to];
-      let message = (crossing ? "Crossed the wormhole to " : "Jumped to ") + dest.name + ".";
+      let message = planetary
+        ? "Transited to " + w.planets[a.other].name + " at " + dest.name + " · " + gateTurns + " turns."
+        : (crossing ? "Crossed the wormhole to " : "Jumped to ") + dest.name + ".";
       if (!p.visited.includes(a.to)) {
         p.visited.push(a.to);
         if (!p.mapped.includes(a.to)) p.mapped.push(a.to);

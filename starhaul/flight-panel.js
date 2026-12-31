@@ -3,8 +3,11 @@ import { exportsAt } from "./commerce.js?v=10";
 import { observationLabel } from "./intel.js?v=10";
 import { fighterCap, fighterRating } from "./escorts.js?v=10";
 import { reclaimCost } from "./recovery-yard.js?v=11";
-import { wormholeIcon } from "./chart.js?v=14";
-import { hasPort, goods, sectors, ships, lastStandTurns } from "./game.js?v=12";
+import { wormholeIcon, planetGateIcon } from "./chart.js?v=15";
+import { destinations } from "./services.js?v=15";
+import { gateNetwork } from "./courses.js?v=15";
+import { gateTurns } from "./gates.js?v=15";
+import { hasPort, goods, sectors, ships, lastStandTurns } from "./game.js?v=15";
 import { button, go, img, money } from "./ui.js";
 import { icon } from "./icons.js";
 
@@ -13,7 +16,7 @@ export function regionLine(id) {
   const { name, danger } = region(id);
   return `<div class="region-line ${danger}">${name} · ${levels[danger]}${danger === "hot" ? " · +250 cr bounty" : ""}</div>`;
 }
-export function gatePanel(state, id) {
+function naturalGate(state, id) {
   const exit = wormhole(id);
   if (!exit) return "";
   const p = state.player;
@@ -25,7 +28,30 @@ export function gatePanel(state, id) {
       : "";
   return `<section class="gate-card"><b>${wormholeIcon()} Wormhole to ${label} #${exit}</b>${action}</section>`;
 }
-export function gates(state) {
+export function gatePanel(state, id) {
+  const links = gateNetwork(state.gates).get(id) ?? [];
+  const panels = links.map(({ from, to, fromName, toName, target, depart, arrive }) => {
+    const title =
+      (fromName ?? "Planet") + (depart ? (arrive ? " ↔ " : " → ") : " ← ") + (toName ?? sectors[target].name);
+    const direction = depart ? (arrive ? "Two-way" : "One-way departure") : "Arrival only";
+    const action =
+      depart && id === state.player.sector
+        ? button(
+            "transit-" + from + "-" + to,
+            "Transit · " + gateTurns + " turns",
+            "secondary wide",
+            !!state.hostile || state.turns < gateTurns,
+          )
+        : "";
+    return `<section class="gate-card planet-gate">
+      <b>${planetGateIcon()} ${title}</b>
+      <small>${direction} · ${sectors[target].name} #${target}</small>
+      ${action}</section>`;
+  });
+  return naturalGate(state, id) + panels.join("");
+}
+
+function naturalGates(state) {
   const entries = state.chart.filter((id) => wormhole(id));
   if (!entries.length) return "";
   return `<details class="gate-list"><summary>${wormholeIcon()} Wormhole entrances · ${entries.length}</summary>${entries
@@ -39,6 +65,28 @@ export function gates(state) {
     })
     .join("")}</details>`;
 }
+export function gates(state) {
+  const rows = [];
+  for (const [id, links] of gateNetwork(state.gates)) {
+    for (const { depart, arrive, target, fromName, toName } of links) {
+      if (!depart) continue;
+      rows.push(
+        go(
+          id,
+          `<span>${fromName ?? sectors[id].name} #${id}
+          <small>To ${toName ?? sectors[target].name} #${target} · ${gateTurns} turns${arrive ? "" : " · One way"}</small>
+        </span>${icon("chevron-right", 15)}`,
+          "row colony-row",
+        ),
+      );
+    }
+  }
+  const list = rows.length
+    ? `<details class="gate-list planet-gate"><summary>${planetGateIcon()} Planetary entrances · ${rows.length}</summary>${rows.join("")}</details>`
+    : "";
+  return list + naturalGates(state);
+}
+
 export function exportLine(id) {
   const names = exportsAt(sectors[id]).map((i) => goods[i]);
   return names.length ? `<p class="cargo-list">Exports · ${names.join(" · ")}</p>` : "";
@@ -47,11 +95,9 @@ export function exportLine(id) {
 // Charted producers may be located before any price is known. Stock, offers
 // and prices come exclusively from the latest observation.
 export function sources(state, good) {
-  const p = state.player,
-    known = new Set(state.chart);
-  const distances = new Map([[p.sector, 0]]),
-    rows = [];
-  for (const [id, distance] of distances) {
+  const p = state.player;
+  const rows = [];
+  for (const [id, distance] of destinations(state)) {
     const item = state.markets[id]?.[good];
     const post = state.outposts?.[id];
     const listed = post?.type === "post" && post.stock[good] > 0;
@@ -72,8 +118,6 @@ export function sources(state, good) {
       });
       if (rows.filter((r) => !r.empty).length >= 3) break;
     }
-    for (const n of [...sectors[id].links, wormhole(id)])
-      if (known.has(n) && !distances.has(n)) distances.set(n, distance + 1);
   }
   return `<h3>Sources · ${goods[good]}</h3>${
     rows
@@ -119,6 +163,7 @@ export function combatPanel(state) {
     ? `${e.through === 1 ? "1 fighter gets" : e.through + " fighters get"} through. Your hull guns return fire.`
     : "All incoming fighters intercepted.";
   return `<section class="battle">
+    ${foe.boss ? '<div class="boss-prize"><b>Boss raider</b> · Victory captures 1 wormhole pair</div>' : ""}
     <div class="duel">
       <div>${img(ships[p.ship].asset)}<b>${ships[p.ship].name}</b><small>${e.launched} launching</small></div>
       <span>VS</span>
@@ -138,7 +183,7 @@ export function combatPanel(state) {
     }
     ${button("evade", "Evade · " + (state.turns > 0 ? "1 turn" : money(Math.min(120, p.credits)) + " of decoys"), "secondary wide")}
     ${safe ? "" : button("risk", "Review last stand · 50% ship loss", "wide danger", state.turns < lastStandTurns)}
-    <small>Winning clears this sector for 30 minutes. Evade to pass alone and keep your fighters, or jump away.</small>
+    <small>Victory updates boss reports and clears this sector for 30 minutes. Evade to pass alone and keep your fighters, or jump away.</small>
   </section>`;
 }
 export function shipButton(state, i, docked) {
@@ -174,7 +219,7 @@ export function riskPanel(state) {
     lost = state.hostile.escort.lost;
   return `<div class="duel">${img(s.asset)}${img("raider")}</div>
  <h3 class="danger">50% chance of losing your ship</h3>
- <p>Spend ${lastStandTurns} turns. ${lost ? "You lose " + lost + (lost === 1 ? " fighter" : " fighters") + " either way. " : ""}A win leaves you with 1 hull and earns ${money(state.hostile.bounty)}. Defeat destroys your ${s.name} and all freight. Colonists evacuate safely. You keep your credits, surviving equipment and colonies.</p>
+ <p>Spend ${lastStandTurns} turns. ${lost ? "You lose " + lost + (lost === 1 ? " fighter" : " fighters") + " either way. " : ""}A win leaves you with 1 hull and earns ${money(state.hostile.bounty)}${state.hostile.boss ? " and 1 wormhole pair" : ""}. Defeat destroys your ${s.name} and all freight. Colonists evacuate safely. You keep your credits, surviving equipment and colonies.</p>
  <p>After defeat you restart at Haven in a free Kestrel. ${fee ? "Reclaim your " + s.name + " at either star dock for " + money(fee) + "." : ""}</p>
  ${button("combat", "Back to safer options", "secondary wide")}
  ${button("riskShip", "Risk my " + s.name + " · " + lastStandTurns + " turns", "wide danger", state.turns < lastStandTurns)}`;
