@@ -65,6 +65,7 @@ In the table, `s` is the active town. Test names are stems. For example, run `no
 - `guild.roster` reads first reports and up to three field XP marks per founder. Keep `regionalWork` aligned with Connection’s five `regionEnds`. `company.practices` unions actual fieldwork and old XP while excluding home-only lessons. Use this for captain experience and field trials.
 - `readCompany` accepts optional `masters[founder]` (IDs in `master-paths.js`), `patrons[crew]` (one post per Master) and `students[recruit]` (four founder bits in existing founder order). `mentoringPlan` reserves at most one normal place. `teachRecruits` preserves the previous teacher before replacing the last lesson. Rebuild eligibility on use. Do not replay classes or assign schools on load.
 - A led Wisp run freezes `kit.veteran` and any Split light in `kit.optics`. A story departure freezes one missing source in `fieldPlan.master`. The signed receipt names a school only if used. Keep the ordinary move allowance, field rolls and captain permissions. Preview through `fieldPlan` on a copy.
+- Run `node design/check-mandates.mjs` for the [chapter watch proposal](CONNECTION.md#what-happens-when-skyward-leaves). It reads the actual standing queue and squad availability on eight sample boards. Route needs and flight bookings are hypothetical. It writes no saves and awards no benefits.
 - Run `node design/check-campaign.mjs` for the proposed Age IV delegation comparison. It uses real eligibility with simulated landing orders.
 
 ## Captain decisions and replay
