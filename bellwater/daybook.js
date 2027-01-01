@@ -1,12 +1,12 @@
 import {festivalLabel} from './festivals.js?v=42';
-import {riverLayers} from './connection-art.js?v=51';
-import {currentFacts} from './connection.js?v=51';
+import {riverLayers} from './connection-art.js?v=54';
+import {currentFacts} from './connection.js?v=54';
 import {showMenu} from './menus.js?v=48';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=53';
+import {prepareBoard} from './board.js?v=54';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=34';
-import {makeTown} from './town.js?v=51';
+import {makeTown} from './town.js?v=54';
 import {sketchbook} from './sketchbook.js?v=48';
 
 const $=id=>document.getElementById(id);

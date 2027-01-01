@@ -1,16 +1,16 @@
 import {standingSummary} from './standing.js?v=52';
-import {rankLine} from './mastery-ui.js?v=53';
+import {rankLine} from './mastery-ui.js?v=54';
 import {currentAge,ageTitles} from './campaign-age.js?v=32';
-import {pinnedGoals} from './goal-pins.js?v=51';
-import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=53';
-import {jobs,jobsText,person,register} from './company.js?v=51';
-import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=53';
-import {trainingMode,departureNote} from './training-ui.js?v=53';
-import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=50';
+import {pinnedGoals} from './goal-pins.js?v=54';
+import {upgrades,fieldPreview,staminaPreview,industryCombat,townPreview,toolEffect,standardEffect,skillEffect} from './upgrades.js?v=54';
+import {jobs,jobsText,person,register} from './company.js?v=54';
+import {work,nameOf,leaders,plan,site,tools,resource,searchAid} from './board.js?v=54';
+import {trainingMode,departureNote} from './training-ui.js?v=54';
+import {members,roster,thresholds,stats,fieldKit} from './guild.js?v=54';
 import {standards,signature} from './equipment.js';
-import {gearGuide,crewDetails} from './gear-guide.js?v=46';
-import {studies} from './research.js?v=51';
-import {scouts,odds} from './campaign.js?v=53';
+import {gearGuide,crewDetails} from './gear-guide.js?v=54';
+import {studies} from './research.js?v=54';
+import {scouts,odds} from './campaign.js?v=54';
 import {priorities,room} from './settlement.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
 import {skies} from './weather.js';
@@ -116,7 +116,7 @@ export function upgradePages({btn,cols,heading,tag,small,para,esc},recheck){
       pair('First stall',kit.lining?'Blocked':'Normal'))+
       small('For new battles, before encounter equipment. Resuming a fight keeps the original gear and training.')+
       btn(s.orin?'gear-kit-'+kit.standard:'gear',standards[kit.standard].name,crewDetails(s,kit.standard).join(' '),'glow')+
-      tag('Station sign')+(s.tunnel?small(s.sign?'Recovered on the tunnel expedition.':'The tunnel expedition is complete.'):
+      tag('Station sign')+(s.tunnel?small(s.age.riverNotes?.sign?'Recovered on Pip’s return survey.':s.sign?'Recovered on the tunnel expedition.':'Trace the high ring on a fresh survey and file the chart to recover the sign.'):
         block(scouts.map(p=>pair(p.name,odds(p,s)+'%')).join('')+
           small('14% base, +10 per skill and +6 per luck. A lens, Courier seal and Pip’s Trail reader specialty can help.'))),
       tag('Founding heroes')+heroes+small('Tap a hero to review XP sources or change training for the next fight.')+

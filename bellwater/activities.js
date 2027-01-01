@@ -1,21 +1,21 @@
-import {openCall} from './rounds.js?v=51';
-import {civicWeek,nextRenewal} from './civic-week.js?v=51';
-import {openDiscovery} from './service-discoveries.js?v=51';
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=51';
-import {titles,available} from './chapters.js?v=53';
-import {jobs} from './assignments.js?v=50';
+import {openCall} from './rounds.js?v=54';
+import {civicWeek,nextRenewal} from './civic-week.js?v=54';
+import {openDiscovery} from './service-discoveries.js?v=54';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=54';
+import {titles,available} from './chapters.js?v=54';
+import {jobs} from './assignments.js?v=54';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=53';
-import {campaignStep,news} from './guidance.js?v=53';
-import {applicants,joined} from './company.js?v=51';
+import {standaloneProgress} from './chapter-log.js?v=54';
+import {campaignStep,news} from './guidance.js?v=54';
+import {applicants,joined} from './company.js?v=54';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
-import {studies,questions,evidence,devices,canCraft} from './research.js?v=51';
-import {plans,groups,contract} from './borough.js?v=51';
-import {nations} from './neighbors.js?v=26';
+import {studies,questions,evidence,devices,canCraft} from './research.js?v=54';
+import {plans,groups,contract} from './borough.js?v=54';
+import {nations} from './neighbors.js?v=54';
 import {offers,councils} from './settlement.js?v=38';
-import {prizeAt,site,work} from './field-sites.js?v=51';
-import {activeProject,nextProject,resource} from './board.js?v=53';
+import {prizeAt,site,work} from './field-sites.js?v=54';
+import {activeProject,nextProject,resource} from './board.js?v=54';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){

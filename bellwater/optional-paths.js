@@ -45,10 +45,10 @@ export function beforeLeaving({id,state:t},cmd){
       if(n>=3)break;
       return skip('Closes village orders · '+n+'/3 filled','Leave the foundry?',[
         ...(n>=2?['Your masterwork is ready.']:['Two orders earn Tess 1 extra XP and improve the '+(t.tool==='lens'?'lens from +12 to +16 sign points.':'brace from 4 to 6 seconds of repair progress.')]),
-        'Three orders teach Fen both trades for later demonstrations. Return to the forge and choose Village orders.'
+        'Three orders teach Fen both trades for later demonstrations. Replay can improve the original tool and teach the second trade. Only your first visit earns XP.'
       ],'Return to the forge','back',[
         n>=2?'Your masterwork is ready.':'Fill two orders for a masterwork.',
-        'Fill all three for Fen to learn both trades. Return to the forge and choose Village orders.'
+        'Fill all three for Fen to learn both trades. A replay keeps your tool and can still add either benefit. Only your first visit earns XP.'
       ]);
     }
     case 'survey-send':{

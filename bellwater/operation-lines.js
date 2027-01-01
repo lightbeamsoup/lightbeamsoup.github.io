@@ -1,6 +1,6 @@
 // Completed patrols only. These details describe familiar places and
 // never imply a new lead, stock transfer, skill award or standing promise.
-import {people} from './company.js?v=51';
+import {people} from './company.js?v=54';
 
 const demonstrations={
   timber:'how to read the grain in a split beam',

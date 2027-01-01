@@ -1,8 +1,8 @@
 // Authority follows signed work. A charter grants seats, never a second
 // Wisp dispatch, workshop purchase, training class or free daily completion.
 import {housesOf,homeOf,houseIds,crewGates,automatic} from './guild-charters.js?v=51';
-import {crewIds,crewName,seats,busy,founders,jobs,managed,register} from './company.js?v=51';
-import {school} from './mastery.js?v=51';
+import {crewIds,crewName,seats,busy,founders,jobs,managed,register} from './company.js?v=54';
+import {school} from './mastery.js?v=54';
 
 const hosts={ironfall:'Ironfall',reedbank:'Reedbank',larkspur:'Larkspur'};
 export const houseName=(s,id)=>id==='home'?'Bellwater':id==='crossing'?'Reedbank Junction':

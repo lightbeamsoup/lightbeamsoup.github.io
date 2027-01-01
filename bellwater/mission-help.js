@@ -1,14 +1,14 @@
 import {episodeTips} from './help-episodes.js?v=43';
 import {riverTips} from './help-river.js?v=43';
-import {industryTips} from './help-industry.js?v=43';
-import {regionTips} from './help-region.js?v=43';
+import {industryTips} from './help-industry.js?v=54';
+import {regionTips} from './help-region.js?v=54';
 import {councilTips} from './help-council.js?v=43';
 import {branchTips} from './help-branches.js?v=43';
 import {townHelp} from './help-town.js?v=48';
-import {benefits,preview} from './industry.js?v=46';
+import {benefits,preview} from './industry.js?v=54';
 import {supplies} from './equipment.js';
-import {masterTitle} from './mastery.js?v=51';
-import {tools} from './field-sites.js?v=51';
+import {masterTitle} from './mastery.js?v=54';
+import {tools} from './field-sites.js?v=54';
 import {trailNote} from './civic-trail.js?v=53';
 
 // Only show counters in phases where they apply. For instance a return

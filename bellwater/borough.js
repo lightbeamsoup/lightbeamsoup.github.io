@@ -1,5 +1,5 @@
-import {person} from './company.js?v=51';
-import {nations,relations,remember,milestone} from './neighbors.js?v=26';
+import {person} from './company.js?v=54';
+import {nations,relations,remember,milestone} from './neighbors.js?v=54';
 export {milestone as onMilestone};
 const pick=(value,choices)=>choices.includes(value)?value:null;
 const plots=['hill','quay'];

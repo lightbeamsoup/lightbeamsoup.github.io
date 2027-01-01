@@ -1,11 +1,11 @@
 // A view of the existing receipts and checkpoints. A saved replay can be
 // resumed from Chapters, but signing it never makes an older age unfinished.
-import {available,titles} from './chapters.js?v=53';
-import {currentAge,episodeAge,replayGroups} from './guild-library.js?v=53';
-import {riverChapters,standaloneProgress} from './chapter-log.js?v=53';
-import {campaignStep} from './guidance.js?v=53';
-import {projects} from './industry.js?v=46';
-import {branches,branchIds,freeRun,regions,connectionIds,tripInfo} from './connection.js?v=51';
+import {available,titles} from './chapters.js?v=54';
+import {currentAge,episodeAge,replayGroups} from './guild-library.js?v=54';
+import {riverChapters,standaloneProgress} from './chapter-log.js?v=54';
+import {campaignStep} from './guidance.js?v=54';
+import {projects} from './industry.js?v=54';
+import {branches,branchIds,freeRun,regions,connectionIds,tripInfo} from './connection.js?v=54';
 
 const river=[
   ['The river wakes','Repair the mill, recruit Orin and restore the first bell.'],

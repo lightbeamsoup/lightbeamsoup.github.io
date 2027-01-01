@@ -1,11 +1,11 @@
 // A chapter remembers a local demonstration, one authorized method and
 // its first signature. Neither the method nor its authors confer field XP.
 import {automatic,crews,houses,houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,houseName} from './guild-command.js?v=53';
-import {jobs,practices,recorded,person,crewIds,people,assignment,seats,busy,canWork} from './company.js?v=51';
-import {patron,graduates,hasLegacy} from './mastery.js?v=51';
+import {chapterSquads,houseName} from './guild-command.js?v=54';
+import {jobs,practices,recorded,person,crewIds,people,assignment,seats,busy,canWork} from './company.js?v=54';
+import {patron,graduates,hasLegacy} from './mastery.js?v=54';
 import {veteranMoves} from './trail-orders.js?v=50';
-import {logWatch} from './watch-log.js?v=53';
+import {logWatch} from './watch-log.js?v=54';
 
 export const methods={
   timber:'The trestle marks',flour:'Bread for the return',ore:'The matching shoe',

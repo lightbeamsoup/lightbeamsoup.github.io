@@ -1,14 +1,15 @@
 // Connection uses the river campaign's original order log, slots and receipts.
 // A departure snapshots only prior history. It never nests a second save.
+import {addRiverNotes} from './river-notes.js?v=54';
 import {launchPolicy} from './launch-policy.js?v=42';
-import {council} from './council.js?v=51';
+import {council} from './council.js?v=54';
 import {threshold} from './threshold.js?v=40';
 import {hearth} from './hearth.js?v=38';
 import {ridge,ramble} from './ridge-runs.js?v=40';
-import {road} from './connection-road.js?v=46';
-import {voices} from './connection-voices.js?v=51';
-import {summit} from './connection-summit.js?v=38';
-import {paintConnection} from './connection-art.js?v=51';
+import {road} from './connection-road.js?v=54';
+import {voices} from './connection-voices.js?v=54';
+import {summit} from './connection-summit.js?v=54';
+import {paintConnection} from './connection-art.js?v=54';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],
@@ -125,9 +126,10 @@ function snapshot(s){
   const age={gear:s.age.gear,skills:s.age.skills,results:{}};
   for(const [k,r] of Object.entries(s.age.results)){
     if(connected(k))continue;
-    const {dispatch,summary,notes,shifts,build,tickets,stories,...rest}=r;
+    const {dispatch,summary,notes,shifts,build,tickets,stories,supplement,observations,bestBearings,...rest}=r;
     age.results[k]=rest;
   }
+  addRiverNotes(s,age.results);
   const board={built:s.board?.built,tool:s.board?.tool};
   for(const k of ['run','away'])if(s.board?.[k])board[k]={hero:s.board[k].hero};
   return structuredClone({seed,ending,sign,wheel,machine,landing,car,borough,company,life,second,third,orin,taught,board,age});

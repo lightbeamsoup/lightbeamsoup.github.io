@@ -1,11 +1,11 @@
-import {guildRank} from './guild-command.js?v=53';
-import {unreadStories} from './service-stories.js?v=51';
-import {discoverySummary,potentialFinds} from './service-discoveries.js?v=51';
-import {hallView,stations} from './hall.js?v=53';
+import {guildRank} from './guild-command.js?v=54';
+import {unreadStories} from './service-stories.js?v=54';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=54';
+import {hallView,stations} from './hall.js?v=54';
 import {paintHall,paintPennant} from './hall-art.js?v=52';
-import {bellStatus} from './bell-status.js?v=51';
-import {applicants,person,jobsText} from './company.js?v=51';
-import {schoolLink} from './mastery-ui.js?v=53';
+import {bellStatus} from './bell-status.js?v=54';
+import {applicants,person,jobsText} from './company.js?v=54';
+import {schoolLink} from './mastery-ui.js?v=54';
 import {paintCompany} from './company-art.js?v=51';
 
 const route={

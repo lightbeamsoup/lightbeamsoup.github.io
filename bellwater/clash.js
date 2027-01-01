@@ -1,6 +1,6 @@
 import {paintFoundry,generator} from './foundry.js';
 import {drawFighter} from './fighters.js';
-import {REPAIR,types} from './defense.js?v=50';
+import {REPAIR,types} from './defense.js?v=54';
 
 const position={tess:[77,130],mara:[114,111],orin:[144,153],hound:[234,120],wisp:[319,148]};
 const {round,cos,sin,PI}=Math;

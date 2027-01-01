@@ -2,11 +2,11 @@ import {music,chime} from './music.js?v=33';
 import {fightMusic} from './score.js?v=33';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
-import {fieldKit,effect,kitText} from './guild.js?v=50';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=53';
-import {makeHall} from './clash.js?v=50';
+import {fieldKit,effect,kitText} from './guild.js?v=54';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=54';
+import {makeHall} from './clash.js?v=54';
 import {portrait,paintRelic} from './relics.js';
-import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=50';
+import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=54';
 
 const $=id=>document.getElementById(id);
 const townAtStart=loadTown(),mission=townAtStart.tunnel,kit=fieldKit(townAtStart);

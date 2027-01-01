@@ -1,8 +1,8 @@
 // The local contribution can come from a district OR a route. Project the
 // actual availability after a proposal, including service lost as heat moves.
 import {atlasBonus} from './atlas.js?v=28';
-import {boroughBonus} from './borough.js?v=51';
-import {jobsText} from './company.js?v=51';
+import {boroughBonus} from './borough.js?v=54';
+import {jobsText} from './company.js?v=54';
 
 export const localSource=(s,k,except)=>atlasBonus(s,k,except)||boroughBonus(s,k);
 // Mention overlapping help before a commitment without pricing the decision.

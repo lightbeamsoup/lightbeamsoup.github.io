@@ -1,9 +1,9 @@
 // Each plan adds one route to one contribution. The original route stays
 // open. Its alternative never belongs to another step on this project.
-import {civicWeek} from './civic-week.js?v=51';
+import {civicWeek} from './civic-week.js?v=54';
 import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
-import {people,person,jobsText,joined,busy,recorded} from './company.js?v=51';
+import {people,person,jobsText,joined,busy,recorded} from './company.js?v=54';
 
 const plans={
   road:[

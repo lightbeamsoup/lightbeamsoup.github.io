@@ -1,11 +1,12 @@
-import {crewIds,crewName,busy,seats} from './company.js?v=51';
-import {flightOpen,startFlight,flightPlan,advanceFlight,airName,titles,orders,launch,landing,closeOptions,flyable,coverName} from './flight.js?v=53';
+import {crewIds,crewName,busy,seats} from './company.js?v=54';
+import {flightOpen,startFlight,flightPlan,advanceFlight,airName,titles,orders,launch,landing,closeOptions,flyable,coverName} from './flight.js?v=54';
 import {paintFlight} from './flight-art.js?v=53';
 
 export const flightHelp={
   flight:[
     ['Try a future departure','After the chapter seal, choose one existing squad and compare both High Station dedications. A model is available if everyone is busy. No one leaves town.'],
     ['Look below','The home forecast removes the chosen squad. A free Auto squad can cover a matching chapter order. A proven method or trained deputy can handle one familiar ground order.'],
+    ['Use the exchange','Your agreement can handle one remaining ground order. Compare both routes with help on or off. A messenger carries the list on foot if no signal line connects the stations.'],
     ['Fly the medicine','Clear any missing ground orders. A storm closes the ridge. Read the flags or set the winch, then arrange the return. Retry freely. All decisions here end with the rehearsal.']
   ]
 };
@@ -16,13 +17,32 @@ const orderCount=n=>n===0?'Ready to fly':n===1?'1 ground order':n+' ground order
 const place=p=>p[p.path].direct?'Ridge express':p.lane==='ridge'?'Storm diversion · River circuit':'River circuit';
 const stamp=p=>p.signed?'Signed · '+titles[p.signed]:'Both dedications still open';
 const lines=s=>s==='school'?'School line':s==='yard'?'Yard line':s==='both'?'Both lines':'Runners';
+function officeWork(p,job){
+  if(job==='runner')return 'A clerk carries the signed list by hand.';
+  const local=p.agreement==='seasonal';
+  if(job==='watch')return (local?'A local keeper':'A Larkspur guide')+' takes the watch.';
+  return (local?'A local porter':'An Ironfall fitter')+' carries the winch by trail.';
+}
+function noCall(p,duty){
+  if(duty.direct)return 'The clear ridge needs no ground orders.';
+  if(p.agreement==='shared')return 'The line confirms this list. A runner could carry it if the signal were missing.';
+  if(p.agreement==='seasonal')return 'The local train handles the second job only when two orders remain.';
+  const porter=p.agreement==='ironfall';
+  if(porter!==(p.path==='freight'))return porter?'Try Common freight with the lift booked to call a porter.':
+    'Try Public passage with the guide on watch to call a relief keeper.';
+  if(duty.cover)return coverName(duty.cover)+' already covers this job.';
+  return porter?'The lift is free. A porter can take the trail if it is booked.':
+    'The guide is free. A relief keeper can take an occupied watch.';
+}
 function explanation(p,k){
   const duty=p[k],people=k==='passage';
   if(duty.direct)return 'Clear ridge · no handoff at the mooring.';
-  const manifest=duty.orders.includes('runner')?'A runner confirms the list.':people?'School confirms.':'Yard confirms.';
+  const manifest=duty.assisted==='runner'?officeWork(p,'runner'):
+    duty.orders.includes('runner')?'A runner confirms the list.':people?'School confirms.':'Yard confirms.';
   const right=people?'A guide takes the protected seat.':p.transferUsed?'The occupied lift stays booked.':'The winch changes carriers.';
   const support=duty.cover?coverName(duty.cover)+(people?' covers the watch.':' arranges porters.'):
-    duty.orders.includes('watch')?'Find a relief keeper.':duty.orders.includes('porter')?'Haul by trail.':'';
+    duty.orders.includes('watch')?'Find a relief keeper.':duty.orders.includes('porter')?'Haul by trail.':
+    duty.assisted&&duty.assisted!=='runner'?officeWork(p,duty.assisted):'';
   return [right,manifest,support,duty.paused?'Pauses '+duty.paused+'.':''].filter(Boolean).join(' ');
 }
 
@@ -53,6 +73,13 @@ export function flightPages({btn,cols,heading,tag,para,small,esc}){
     const home=p.impacts.length?p.impacts.map(t=>'<li>'+esc(t)+'</li>').join(''):'<li>Everyone stays in town.</li>';
     return '<div class="airHome">'+tag('Who covers home?')+'<ul>'+home+'</ul></div>';
   }
+  function agreement(p,duty){
+    if(!p.agreement)return '';
+    const available=p.passage.offer||p.freight.offer;
+    const text=duty.offer?(duty.assisted?'Covered · ':'If called · ')+officeWork(p,duty.offer):noCall(p,duty);
+    return tag(p.office)+small(text)+(available||p.callOffice?
+      chips(chip('callOffice',p.callOffice?'✓ Agreement on · Turn off':'Use agreement · Compare both routes',p.callOffice)):'');
+  }
   function plan(s,p){
     const duty=p[p.path];
     const left=heading('Age IV · Departure rehearsal','Medicine by air')+
@@ -71,7 +98,7 @@ export function flightPages({btn,cols,heading,tag,para,small,esc}){
       chips(chip('lane-ridge','Ridge express',p.lane==='ridge')+chip('lane-river','River circuit',p.lane==='river'))+
       chips(chip('storm',p.storm?'Storm · Ridge closed · Try clear skies':'Clear · Ridge open · Try a storm',p.storm))+
       (duty.direct?small('A direct flight clears the ridge. Try the river or a storm to practice a transfer.'):pressure)+
-      tag(stamp(p))+compare(p)+
+      agreement(p,duty)+tag(stamp(p))+compare(p)+
       btn('flight-launch','Rehearse with '+airName(p.team)+' →',orderCount(duty.orders.length)+' · '+titles[p.path],'prime')+
       small('Free rehearsal. Your crews, supplies and dedication stay as they are.');
     return cols(left,right);
@@ -109,6 +136,7 @@ export function flightPages({btn,cols,heading,tag,para,small,esc}){
       small(f.train==='freight'?'The freight train keeps the iron. The classroom launch sails.':
         f.train==='people'?'The pupils keep their train. The barge carries the iron.':'Bulk freight and rescue traffic keep their places.')+
       (path.cover?small('✓ '+coverName(path.cover)+' · '+path.cover.title+(path.paused?' · Pauses '+path.paused:'')):'')+
+      (path.assisted?small('✓ '+f.office+' · '+officeWork(f,path.assisted)):'')+
       history.map(id=>small('✓ '+orders[id][0])).join('')+impact(f);
     const feedback=f.note?'<div role="status" class="airNote">'+esc(f.note)+'</div>':'';
     return cols(left,feedback+actions(f)+btn('flight-replan','Change the rehearsal','No travel, stock or campaign progress recorded.','plain'));
@@ -132,6 +160,10 @@ export function flightPages({btn,cols,heading,tag,para,small,esc}){
     }else if(action==='launch'){
       if(draft.team&&!flyable(s).includes(draft.team))return null;
       trial=launch(flightPlan(s,draft));
+    }else if(action==='callOffice'){
+      const plan=flightPlan(s,draft);
+      if(!draft.callOffice&&!plan.passage.offer&&!plan.freight.offer)return null;
+      draft.callOffice=!draft.callOffice;
     }else if(action==='team'&&flyable(s).includes(v))draft.team=v;
     else if(toggles.includes(action))draft[action]=!draft[action];
     else if(Object.hasOwn(modes,action)&&modes[action].includes(v))draft[action]=v;

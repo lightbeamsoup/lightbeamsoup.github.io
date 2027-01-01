@@ -186,6 +186,77 @@ test('A held pilot stays with the actual crew. The rehearsal previews the local 
   assert.deepEqual(before,s);
 });
 const ui={btn:(id,t,u='')=>id+t+u,cols:(a,b)=>a+b,heading:(a,b)=>a+b,tag:String,para:String,small:String,esc:String};
+test('Exchange help is optional on both routes. Only one outstanding ground order can change',()=>{
+  const offices=['Shared dispatch office','Ironfall workshop','Larkspur workshop','Seasonal service'];
+  for(const [i,office] of offices.entries())for(const trained of both){
+    const s=town();
+    s.age.results.exchange={office};
+    if(trained){
+      method(s,'crossing','rescue','crewPost','crewWatch');
+      method(s,'high','repair','crewRidge','crewRail');
+    }
+    const before=structuredClone(s),base=startFlight(s),hits=[0,0];
+    assert.equal(base.transferUsed,false);
+    assert.equal(base.callOffice,false);
+    for(const line of ['school','yard','runner','both'])for(const lane of lanes)
+      for(const storm of both)for(const guideBusy of both)for(const transferUsed of both){
+        const draft={...base,line,lane,storm,guideBusy,transferUsed};
+        const normal=flightPlan(s,draft),help=flightPlan(s,{...draft,callOffice:true});
+        assert.equal(help.signal,line);
+        assert.equal(help.transferUsed,transferUsed);
+        assert.equal(help.guideBusy,guideBusy);
+        for(const [index,path] of paths.entries()){
+          const a=normal[path],b=help[path],job=['runner','porter','watch',a.orders[1]][i];
+          const used=a.orders.includes(job);
+          const unchanged=timetable(draft,path,line,a.cover);
+          assert.deepEqual(a.orders,unchanged.orders);
+          assert.equal(a.assisted,undefined);
+          assert.equal(a.offer,used?job:null);
+          assert.deepEqual(a.cover,b.cover);
+          assert.equal(a.direct,b.direct);
+          assert.equal(b.assisted,used?job:undefined);
+          assert.deepEqual(b.orders,a.orders.filter(id=>id!==job));
+          if(used)hits[index]++;
+          const flight=launch({...help,path});
+          if(used)assert.equal(advanceFlight(flight,job),false);
+          for(const id of b.orders)assert.ok(advanceFlight(flight,id));
+          assert.equal(flight.stage,'approach');
+          assert.equal(approach(flight),approach({...normal,path}));
+        }
+      }
+    assert.deepEqual(hits,trained&&i?[0,0]:[[24,24],[0,24],[24,0],[12,12]][i]);
+    assert.deepEqual(before,s);
+  }
+});
+test('A shared runner and a signed watch each handle a different job. The agreement stays local to the rehearsal',()=>{
+  const s=town(),pages=flightPages(ui);
+  const go=id=>{
+    assert.equal(pages.select(s,id),'flight');
+    return pages.views.flight(s);
+  };
+  assert.doesNotMatch(go('flight'),/flight-callOffice/);
+  assert.equal(pages.select(s,'flight-callOffice'),null);
+  s.age.results.exchange={office:'Shared dispatch office'};
+  s.age.results.cHandoff.line='runner';
+  method(s,'crossing','rescue','crewPost','crewWatch');
+  const before=structuredClone(s);
+  assert.match(go('flight'),/Use agreement/);
+  const plan=go('flight-callOffice');
+  assert.match(plan,/Covered · A clerk carries the signed list/);
+  assert.doesNotMatch(plan,/School confirms|Yard confirms/);
+  const restore=pages.snapshot();
+  assert.match(go('flight-callOffice'),/Use agreement/);
+  restore();
+  assert.match(go('flight-launch'),/Read the landing flags/);
+  assert.equal(pages.select(s,'flight-callOffice'),null);
+  go('flight-do-mark0');
+  go('flight-do-guide');
+  assert.match(go('flight-compare'),/Agreement on/);
+  assert.match(go('flight-line-both'),/The line confirms this list/);
+  assert.match(go('flight-storm'),/clear ridge needs no ground orders/);
+  assert.match(go('flight'),/Use agreement/);
+  assert.deepEqual(s,before);
+});
 test('Rehearsal works before the final dedication and afterwards. Training room and all choices preserve the town',()=>{
   for(const station of [null,...paths]){
     const s=town(station);

@@ -1,11 +1,11 @@
 import {automatic,houseIds} from './guild-charters.js';
-import {crewName,person,jobsText} from './company.js';
-import {houseName} from './guild-command.js?v=53';
-import {homeDay,operations,enabledPosts} from './operations.js?v=53';
-import {operationShift} from './service.js?v=53';
+import {crewName,person,jobsText} from './company.js?v=54';
+import {houseName} from './guild-command.js?v=54';
+import {homeDay,operations,enabledPosts} from './operations.js?v=54';
+import {operationShift} from './service.js?v=54';
 import {writeStanding} from './standing.js';
 import {schoolQuestion,schoolStop,mandatePlan,heldSupport,watchesOn,toggleWatches,chooseLocal,responsibility,
-  dutiesAt,releaseSupport,commission,fitRig,mandateScene} from './mandates.js?v=53';
+  dutiesAt,releaseSupport,commission,fitRig,mandateScene} from './mandates.js?v=54';
 export const mandateHelp={watches:[
   ['A request and a watch','One free request per board. Each enabled chapter can use its daily watch to prepare another assigned route or serve its district. Your squad needs two free people and one practiced hand.'],
   ['One place per chapter','Prepared help waits until used or released. Lead the matching job and pick the chapter option, or send a Survey party with notes. There is only one shelter and one set of notes across the guild.'],

@@ -1,4 +1,5 @@
-import {commissions} from './industry.js?v=46';
+import {currentForge} from './river-notes.js?v=54';
+import {commissions} from './industry.js?v=54';
 import {outfit} from './equipment.js';
 // Distinct experiences, rather than repeated orders, grant the crew experience.
 export const members={
@@ -51,15 +52,15 @@ export function roster(s){
   return crew;
 }
 export function fieldKit(s){
-  const crew=roster(s), r=s.age?.results||{}, kit=outfit(s);
+  const crew=roster(s), forge=currentForge(s), kit=outfit(s);
   return {
     mara:crew.mara.skill,orin:crew.orin.skill,tess:crew.tess.skill,
-    brace:r.forge?.tool==='brace'?(r.forge.masterwork?6:4):0,
+    brace:forge?.tool==='brace'?(forge.masterwork?6:4):0,
     ...kit
   };
 }
 export function signBonus(s,id){
-  const f=s.age?.results?.forge;
+  const f=currentForge(s);
   return (outfit(s).seal?6:0)+(f?.tool==='lens'?(f.masterwork?16:12):0)+(id==='pip'&&roster(s).pip.skill==='track'?8:0);
 }
 export function kitText(kit,generator=false){

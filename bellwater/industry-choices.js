@@ -1,17 +1,21 @@
-import {heatChange} from './search-help.js?v=51';
+import {outingResults} from './chapters.js?v=54';
+import {currentRecord,seenOnReplay} from './review-replays.js?v=54';
+import {heatChange} from './search-help.js?v=54';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
-import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=46';
-import {scouts,odds} from './campaign.js?v=53';
-import {fieldKit,stats} from './guild.js?v=50';
+import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=54';
+import {scouts,odds} from './campaign.js?v=54';
+import {fieldKit,stats} from './guild.js?v=54';
 import {grade} from './forge.js?v=29';
 import {supplies} from './equipment.js';
-import {relations} from './neighbors.js?v=26';
+import {relations} from './neighbors.js?v=54';
 import {celebrationNote} from './celebrations.js?v=46';
 import {count as requests} from './works-yard.js?v=46';
 import {showMenu} from './menus.js?v=48';
-import {beforeLeaving} from './optional-paths.js?v=46';
-import {episode as exchange,timetableCount,agreementPlan,outcome} from './exchange.js?v=46';
+import {beforeLeaving} from './optional-paths.js?v=54';
+import {episode as exchange,timetableCount,localJourneyIds,outcome} from './exchange.js?v=54';
+
+import {agreements,agreementKey,escortOverlap} from './agreement.js?v=54';
 
 const keys=Object.keys(supplies);
 export const bellJobs=bell=>projects.flatMap(p=>p.ids).filter(id=>projects[phaseOf(id)].bell===bell);
@@ -82,15 +86,17 @@ export function optionalRecord(id,r){
     convoy:'Listen for clues aboard the train, even if your atlas is incomplete.',
     exchange:'Sign the exchange to open Age III. Industry ends at the traveling bell.'
   })[id]||'';
+  const live=currentRecord(id,r),sawExtra=!!(seenOnReplay(id,r)&1);
   switch(id){
-    case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays are for practice.';
-    case 'seam':return 'Journals '+(r.pages||0)+'/3 · '+(r.pages===3?'Ivo’s story heard':'optional story')+' · '+(r.oil>=2?'+1 kiln patch':'No bonus patch');
-    case 'gear':return r.spares?'Spare pinions · +2 hoist pulls on this trip.':'Skipped the optional pinions.';
-    case 'yard':return 'First plan · Layout requests '+(r.requests||0)+'/5 · '+(r.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp?' · Potter’s stamp found':' · Optional stamp skipped')+celebrationNote(id,r);
-    case 'apprentice':return 'Cards '+(r.marks||0)+'/8 · '+(r.marks>=4?'+1 shift part':'No bonus part')+' · '+(r.mail?'+1 map on shift':'Optional mail route skipped')+celebrationNote(id,r);
-    case 'shift':return 'Service marks '+(r.service||0)+'/12 · '+(r.shifts?.length===4?'Lantern market served.':'Optional market night skipped.')+celebrationNote(id,r);
-    case 'pass':return passFinds(r.discoveries||[],r.bearings);
-    case 'convoy':return (r.freed?'Hallow · +1 sight':'Brakes · +1 safety stop')+(r.treaty?' · +1 spare':'')+' in each trial.';
+    case 'exchange':return localJourneyIds(r).length+'/4 local stories · Free replay adds missing stories without changing the agreement.';
+    case 'order':return 'First delivery · '+(r.favors||0)+'/3 extras. Each adds 1 flour and 1 timber if space allows. Replays record the story only.';
+    case 'seam':return 'Journals '+(sawExtra?3:r.pages||0)+'/3 · '+(r.pages===3||sawExtra?'Ivo’s story heard':'optional story')+' · '+(live.oil>=2?'+1 kiln patch':'No bonus patch');
+    case 'gear':return r.spares?'Spare pinions · +2 hoist pulls on this trip.':sawExtra?'Spare pinions cast on replay.':'Skipped the optional pinions.';
+    case 'yard':return 'First plan · Layout requests '+(r.requests||0)+'/5 · '+(live.requests>=3?'+1 part on shift':'No extra shift part')+(r.stamp||sawExtra?' · Potter’s stamp found':' · Optional stamp skipped')+celebrationNote(id,r);
+    case 'apprentice':return 'First lesson · Cards '+(r.marks||0)+'/8 · '+(live.marks>=4?'+1 shift part':'No bonus part')+' · '+(live.mail?'+1 map on shift':'Optional mail route skipped')+celebrationNote(id,r);
+    case 'shift':return 'First shift · Service marks '+(r.service||0)+'/12 · '+(r.shifts?.length===4?'Lantern market served.':'Optional market night skipped.')+celebrationNote(id,r);
+    case 'pass':return passFinds(live.discoveries||[],live.bearings);
+    case 'convoy':return (r.freed?'Hallow · +1 sight':'Brakes · +1 safety stop')+(r.treaty?' · +1 spare':'')+' in each trial.'+(r.windStar||r.crosswind?' Crosswind · inspection available.':'');
     default:return '';
   }
 }
@@ -107,7 +113,7 @@ function bellReview(s,id,choice){
     const list=jobs.map(job=>industryTitle(job)+' · '+effect(job,k)+(s.age.results[job]?' (practice)':''));
     let stack=v?.support[k]?'With the current pattern this fills both slots.':'';
     if(next==='exchange'){
-      const run=exchange.initial({...v,results:s.age.results});
+      const run=exchange.initial({...v,results:outingResults(s)});
       const start=timetableCount(run);
       run.stock[k]++;
       const end=timetableCount(run);
@@ -134,7 +140,7 @@ function firstChoices(s,id,state,cmd){
       'In Age II Fen can demonstrate casting once on trip 2 or 4 of Jo’s lesson.'],
     ['smith','Teach smithing','After the trial Fen can shape parts at the hammer for free. You mix alloys.',
       'In Age II Fen can demonstrate smithing once on trip 1 or 3 of Jo’s lesson.']
-  ],'Complete all three village orders to teach Fen both trades. You can still do the work yourself.');
+  ],'Teach Fen both trades by filling all three village orders on this trip or a replay. The first trade stays on record.');
   if(state.phase!=='choose'||!['lens','brace'].includes(cmd))return null;
   // Project both kits through the real equipment rules, including skill and chance caps.
   const masterwork=grade(state);
@@ -148,20 +154,31 @@ function firstChoices(s,id,state,cmd){
     ['brace','Brass brace','Generator repair · +'+(masterwork?6:4)+'s head start for Tess. Total with current gear · '+start(s)+' → '+start(brace)+'.',
       '+3 dry cord on the valley chart. +1 repair against the vanes.']
   ],(s.leader?'The tunnel search is already underway or complete. The lens cannot change that search. ':'You can lead the search yourself with either gift. ')+
-    (masterwork?'Masterwork earned.':'Finish two village orders before handover to improve the lens to +16 points or the brace to +6s.'));
+    (masterwork?'Masterwork earned.':'Two village orders improve your original gift to +16 points or +6s, even on replay. Only this first visit awards XP.'));
+}
+
+function exchangeReview(s,state,cmd){
+  const chosen=agreementKey(outcome(state)),[a,b]=state.points,overlap=escortOverlap(s);
+  const keys=[chosen,...Object.keys(agreements).filter(k=>k!==chosen)];
+  const rows=[],brief=[];
+  for(const k of keys){
+    const v=agreements[k],id=k===chosen?cmd:k;
+    brief.push([id,v.name,v.need+' · '+v.gift+(k==='larkspur'&&overlap?' '+overlap:'')]);
+    rows.push([id,v.name,v.brake,v.chapter+' '+v.flood+' Departure rehearsal · '+v.air]);
+  }
+  const copies=localJourneyIds(state).length;
+  return {title:'The first exchange',choice:cmd,command:cmd,rows,
+    intro:'Ironfall '+a+' · Larkspur '+b+' · '+copies+'/4 local stories. Sign for the checked service only. A different service needs a different timetable.',
+    plain:{rows:brief,note:'You keep your first berth, workshop upgrades and dedications. Both towns, both through trains and both final dedications stay open.'},
+    note:'Age III · Each service can help with one matching job at a time. Existing cover never doubles. The departure is a rehearsal for Age IV.',
+    repeat:'Signing fixes the original letters and agreement. '+(copies===4?'All local stories heard.':'Free replay can add the other local stories to the Journal.')+' To change terms now, go back and try another timetable for free. Fares and the pass reset. Used techniques stay spent.'};
 }
 
 export function decisionPreview(s,{id,state},cmd){
   if(s.age.results[id])return null;
   if(id==='forge'||id==='departure')return firstChoices(s,id,state,cmd);
   if(isBell(id))return cmd==='ring'?bellReview(s,id,state.choice):null;
-  if(id==='exchange'&&cmd==='sign'){
-    const [a,b]=state.points;
-    return {title:'The first exchange',choice:cmd,command:cmd,rows:[[cmd,outcome(state),
-      'Ironfall '+a+' · Larkspur '+b+' · Bellwater '+state.local.length,
-      'Three promises to one town open its workshop. Two each open a shared office. Otherwise the service runs at harvest.']],
-      note:'Signing keeps these replies and local journeys. Close to try another timetable with the same supplies for free. Age III · '+agreementPlan(outcome(state))};
-  }
+  if(id==='exchange'&&cmd==='sign')return exchangeReview(s,state,cmd);
   if(id==='yard'&&cmd==='finish'){
     const n=requests(state);
     return {title:'The first evening',choice:cmd,command:cmd,rows:[[cmd,'Adopt this layout',state.delivered.length+' of 5 deliveries made. '+n+' of 5 household requests met.',
@@ -229,7 +246,7 @@ function stakes(s,{id,state},view){
     case 'departure':return 'Both cars have four spaces. Your choice sets the return load for each new assignment in Age II.';
     case 'forge':return state.phase==='mentor'?'Finish all three village orders and Fen can learn both trades.':
       (s.leader?'The lens can no longer help with the tunnel search. ':'Lysa can cast only one gift. ')+
-      (grade(state)?'The masterwork is ready.':'Two village orders before handover earn a masterwork.');
+      (grade(state)?'The masterwork is ready.':'Two village orders earn a masterwork, even on replay. Only the first visit awards XP.');
     case 'seam':return 'Both cuts leave the spring clear. Neither changes hourly ore deliveries.';
     case 'kiln':return 'Ivo can carry only one of the two.';
     case 'yard':return view.command==='finish'?view.note:
@@ -243,10 +260,10 @@ function stakes(s,{id,state},view){
       'Signing fixes the route and secures joint freight at 2 units for 2.':
       'Signing fixes the route and leaves the first lift to your neighbors at 3 for 2. For 2 for 2, build a depot and sign a charter with Ironfall or Larkspur before filing.';
     case 'trial':return 'The first trip to your partner is free. You can still trade with both towns.';
-    case 'exchange':return 'Signing keeps these replies and local journeys. Close to try another timetable for free.';
   }
 }
 function firstLook(s,current,view){
+  if(view.plain)return view.plain;
   const rows=view.rows.map(([key,label,now])=>isBell(current.id)?
     [key,...beneficiary(current.id,key)]:[key,label,promises[key]||now]);
   return {rows,note:stakes(s,current,view)};
@@ -284,7 +301,7 @@ export function offerDecision(s,current,actions){
       continue;
     }
     const sub=label||b.querySelector('span').appendChild(document.createElement('small'));
-    sub.textContent=promises[cmd]?'Review · '+promises[cmd]:'Review before committing';
+    sub.textContent=view.plain?'Compare all four agreements':promises[cmd]?'Review · '+promises[cmd]:'Review before committing';
     b.onclick=()=>inspect(s,current,view,apply);
   }
 }
@@ -293,7 +310,7 @@ function inspect(s,current,view,apply,stay){
   const {title,choice}=view;
   const valid=()=>s.age.active===current.id&&s.age.files[current.id]?.ctx===current.ctx&&!s.age.results[current.id];
   if(!valid())return;
-  $('folioKicker').textContent=view.short?'Optional work · Last chance':'Permanent choice · Preview';
+  $('folioKicker').textContent=view.short?'Optional work · Before you leave':'Permanent choice · Preview';
   $('folioTitle').textContent=title;
   const pages=$('pages');
   pages.replaceChildren();
@@ -309,7 +326,7 @@ function inspect(s,current,view,apply,stay){
       const more=exactEffects(pages,!['order','yard'].includes(current.id));
       for(const line of view.details)add(more,'p','shiftDetail',line);
     }
-    add(pages,'p','decisionFoot','Replay lets you try missed paths. Only the first run counts for your town.');
+    add(pages,'p','decisionFoot','Free replay can recover discoveries and celebrations. Your first choices, supplies and XP stay recorded.');
     const back=add(pages,'button','solid',view.back);
     back.dataset.stay=view.command;
     back.onclick=()=>{$('folio').close();if(valid()&&stay)stay()};
@@ -320,7 +337,7 @@ function inspect(s,current,view,apply,stay){
     return;
   }
   function compare(root,{rows,note}){
-    const list=add(root,'div','decisionGrid','');
+    const list=add(root,'div',view.intro?'decisionGrid agreements':'decisionGrid','');
     for(const [k,name,now,later] of rows){
       const card=add(list,'section',k===choice?'chosen':'','');
       add(card,'h3','',(k===choice?'✓ ':'')+name);
@@ -330,7 +347,9 @@ function inspect(s,current,view,apply,stay){
     if(note)add(root,'p','shiftDetail',note);
   }
   const plain=firstLook(s,current,view);
+  if(view.intro)add(pages,'p','shiftDetail',view.intro);
   compare(pages,plain);
+  if(view.repeat)add(pages,'p','shiftDetail',view.repeat);
   compare(exactEffects(pages),view);
   add(pages,'p','decisionFoot','No change to hourly production or consumption. Replays keep this choice.');
   const confirm=add(pages,'button','solid','Confirm · '+plain.rows.find(([k])=>k===choice)[1]);

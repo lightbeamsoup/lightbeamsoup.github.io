@@ -282,7 +282,8 @@ function exchange(s){
     ['Shared supplies','A paid trip spends 1 Part for repairs or heating, 1 scout for charts or mail, or 1 guard for an escort. The same supply stock covers all four trips.'],
     ['Partner pass',partner+' holds the star. '+(s.pass?'Your first trip there automatically uses the free pass. Local trips and serving the other town leave it available.':'You’ve used the free trip there. Further trips cost the supply on the ticket.')],
     ['Packing the train','Start with one of each plus the expedition’s support. Rigging adds a Part, Field a scout and Ward a guard. Glasshouses add a Part or baths add a guard. The mail spur adds a scout.'],
-    ['Before signing','Three promises to one town open its workshop. Two each open a shared office. Otherwise service is seasonal. Try another timetable resets all four trips, supplies and the pass.']
+    ['Before signing','Three promises to one town open its workshop. Two each open a shared office. Otherwise service is seasonal. Try another timetable resets all four trips, supplies and the pass. A used technique stays spent. Compare all four agreements before signing. Both train bids remain open.'],
+    ['Local stories','A matching load can pair a local trip with a bid. Free replay adds missed local stories to the Journal. Your first agreement and letters stay signed.']
   ];
 }
 

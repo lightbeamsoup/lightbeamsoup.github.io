@@ -3,7 +3,7 @@
 import {homeCalendar} from './clock.js';
 import {currentAge} from './campaign-age.js?v=32';
 import {crews,houses,homeOf,validHouse} from './guild-charters.js?v=51';
-import {crewIds,jobs,people} from './company.js?v=51';
+import {crewIds,jobs,people} from './company.js?v=54';
 
 export const watchEvents={
   field:'Led trail',dispatch:'Dispatch',atlas:'Atlas visit',order:'Standing order',

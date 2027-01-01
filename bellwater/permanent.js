@@ -1,17 +1,20 @@
+import {currentForge} from './river-notes.js?v=54';
 // Display only. Derive each row from the original choice so a replay or
 // a mutually exclusive alternative never appears as unfinished work.
-import {meetings,aidLine,names} from './town-votes.js?v=53';
-import {localSource} from './search-help.js?v=51';
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=53';
-import {available,titles} from './chapters.js?v=53';
+import {currentRecord} from './review-replays.js?v=54';
+import {agreements,signedAgreement} from './agreement.js?v=54';
+import {meetings,aidLine,names} from './town-votes.js?v=54';
+import {localSource} from './search-help.js?v=54';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=54';
+import {available,titles} from './chapters.js?v=54';
 import {projects} from './projects.js?v=34';
-import {weeklyHelp} from './service-week.js?v=51';
+import {weeklyHelp} from './service-week.js?v=54';
 import {currentAge} from './campaign-age.js?v=32';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=51';
-import {nations} from './neighbors.js?v=26';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=54';
+import {nations} from './neighbors.js?v=54';
 import {offers,councils} from './settlement.js?v=38';
 import {familyView} from './family.js?v=25';
-import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=46';
+import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=54';
 import {plans as workshops,investment,priceText} from './fabrication.js?v=47';
 import {supplies} from './equipment.js';
 
@@ -94,10 +97,11 @@ function story(s,add){
     'Choose +1 timber or +1 flour per hour, or +1 XP for each founding hero.',
     'Help two neighbors at Reedbank, charter a berth for one of them and bring Lysa home.','chapters',
     chapter(s,'reedbank','Reopen the landing to cross the river.'));
-  const forge=r.forge;
+  const forge=currentForge(s);
   add('forge','Fen’s foundry',forge,forge?
-    (forge.masterwork?'Masterwork · ':'')+(forge.tool==='lens'?'Lens · +'+(forge.masterwork?16:12)+' points to find the station sign by delegation.':
-      'Brace · +'+(forge.masterwork?6:4)+' seconds of generator progress.')+' Fen can copy signatures.':
+    (forge.masterwork?'Masterwork · ':'')+(forge.tool==='lens'?'Lens · +'+(forge.masterwork?16:12)+' points to find the station sign by delegation.'+(s.leader?' Search already decided.':''):
+      'Brace · +'+(forge.masterwork?6:4)+' seconds of generator progress.')+' Fen can copy signatures.'+
+      (forge.commissions?.length===3?' Fen can demonstrate both trades for Jo.':' Replay The apprentice and fill three village orders for both trades.'):
     'Unlock patterns. A lens adds 12 sign search points, or 16 for a masterwork. A brace gives Tess 4 or 6 seconds.',
     'Train Fen at the forge after Reedbank. Pick one tool and finish the clapper.','chapters',
     chapter(s,'forge','Finish Across to Reedbank and bring Lysa home.'));
@@ -105,12 +109,12 @@ function story(s,add){
     'Ring the second bell in town after teaching Fen.','town',
     gate(s.taught,'Ring the second bell in town.','Teach Fen at the foundry.'));
   add('survey','Valley chart',r.survey,r.survey?
-    (r.survey.both?'Both routes mapped.':'One route mapped.')+(r.survey.hamlet?' A village address opens a mail spur and earns Pip 1 XP.':' The crew can investigate the old road.'):
+    (r.survey.both||s.age.riverNotes?.both?'Both routes mapped.':'One route mapped.')+(r.survey.hamlet?' A village address opens a mail spur and earns Pip 1 XP.':s.age.riverNotes?.hamlet?' Lowfern was added on a later survey.':' The crew can investigate the old road.'):
     'Find a route to the railway. An optional village address unlocks a postal connection.',
     'After the second bell, finish The missing road. Follow the letters before filing the map.','chapters',
     chapter(s,'survey','Ring the second bell.'));
   add('key','Signal key',s.tunnel,s.tunnel?
-    'Unlocks the riverworks.'+(s.sign?' The recovered sign earned '+s.salvage+' timber and can hang at the station.':' The crew kept the key.'):
+    'Unlocks the riverworks.'+(s.age.riverNotes?.sign?' Pip recovered the sign on a later survey. No salvage.':s.sign?' The recovered sign earned '+s.salvage+' timber and can hang at the station.':' The crew kept the key.'):
     'Unlocks the generator. Finding the station sign can also recover up to 2 timber.',
     'After the survey and first ore haul, lead the tunnel search or assign a scout in town.','town',
     gate(s.second&&(r.survey||s.leader),s.leader?'Continue your search in the tunnel.':s.found?
@@ -120,7 +124,7 @@ function story(s,add){
     gate(s.tunnel,'Protect Tess at Riverworks.','Recover the signal key in the tunnel.'));
   add('signal','District wiring',r.signal,r.signal?
     (Array.isArray(r.signal.lines)?'Linked '+r.signal.lines.join(', ')+'. ':'')+'District connections save space on matching train bookings.'+
-      (r.signal.mail&&s.car?' The mail spur adds a scout to the exchange.':''):
+      ((r.signal.mail||s.age.riverNotes?.mail)&&s.car?' The mail spur adds a scout to the exchange.':''):
     'Restores the bell circuit and trims matching train bookings by one space.',
     'After restoring power, connect the station, bridge and two districts before the bell.','chapters',
     chapter(s,'signal','Restore power at Riverworks.'));
@@ -338,7 +342,8 @@ function household(s,add){
 }
 
 function industry(s,add,bell){
-  const r=s.age.results;
+  const r={...s.age.results};
+  for(const id of ['seam','yard','apprentice','pass'])r[id]=currentRecord(id,r[id]);
   const effects={
     seam:r.seam?(r.seam.vein==='spring'?'Cistern · +4 hull at the kiln.':'Upper vein · +2 flux for the gear.')+
       (r.seam.oil>=2?' Oil from two galleries grants an extra patch per kiln fight.':''):
@@ -360,13 +365,14 @@ function industry(s,add,bell){
       (r.pass.bearings>6?' Extra bearings give '+(r.pass.bearings-6)+' spare parts.':'')+' Opens Nia’s field lesson.':
       'Choose +2 hull per convoy car or +2 steam. Each third bearing adds a spare. Opens Nia’s field lesson.',
     convoy:r.convoy?(r.convoy.freed?'Guide · +1 section of sight during trials.':'Extra brake shoe · +1 safety stop during trials.')+
-      (r.convoy.treaty?' Rescue agreement · +1 spare.':''):
+      (r.convoy.treaty?' Rescue agreement · +1 spare.':'')+
+      (r.convoy.windStar||r.convoy.crosswind?' Crosswind · High Station brake inspection.':' Replay Crosswind for the High Station brake inspection.'):
       'Protect all three cars. The outcome adds sight or a safety stop to the trial runs.',
     trial:'Save 2 timber on paid scout shipments. '+(r.trial?
       (r.trial.link==='ironfall'?'Ironfall':'Larkspur')+' covers the first trip there during the exchange. Save 2 flour on its workshop partnership.':
       'Choose a partner after three runs. Its first trip in the exchange is free.'),
-    exchange:r.exchange?(r.exchange.office||'Seasonal service')+' · '+(r.exchange.points?.[0]||0)+' promises to Ironfall and '+(r.exchange.points?.[1]||0)+' to Larkspur.':
-      'Optional after Industry. Three promises to one partner open a workshop. Two each open a shared dispatch office.'
+    exchange:r.exchange?(r.exchange.office||'Archived exchange')+' · '+(r.exchange.points?.[0]??'–')+' promises to Ironfall and '+(r.exchange.points?.[1]??'–')+' to Larkspur. '+(agreements[signedAgreement(s)]?.gift||'Both public services stay open.'):
+      'Sign after Industry to open Age III. Three promises to one partner open a workshop. Two each open a shared dispatch office.'
   };
   for(const [i,id] of route.entries()){
     const prev=i?industryTitle(route[i-1]):'the first train';

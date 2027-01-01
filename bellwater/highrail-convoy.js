@@ -1,5 +1,5 @@
 import {button as b,next,spot,index,equipment} from './highrail-core.js';
-export {convoyPaint as paint} from './highrail-battle.js?v=38';
+export {convoyPaint as paint} from './highrail-battle.js?v=54';
 
 export const legs=['Cinder Steps','Mirror Tarn','The incline','The last watch'];
 export const cars=['Rear','Cabin','Engine'];
@@ -255,8 +255,8 @@ export function view(s,ctx){
     actions:[next('cancel','Keep fighting','Choose another order.'),b('disable','Disable Hallow','Take the brakes · Close rescue')]};
   if(s.phase==='wind')return {...common,title:'A crosswind rises',
     body:'Harder escort · Gusts rotate between cars. Block 3 with Wall or Screen, 5 every third turn.',
-    quote:ctx.results?.convoy?'Finish in wind for an archive star. Practice keeps your first report and inspection rights.':'Finish all four legs in wind for a free High Station brake inspection. Other routes stay open.',
-    hint:windHint+'\n\nFirst trip only · A crosswind report can help at High Station. The same trial rewards and both outcomes stay open either way. Practice preserves the original.',
+    quote:ctx.results?.convoy?'Finish in wind for an archive star and a High Station inspection. Your first convoy decision stands.':'Finish all four legs in wind for a free High Station brake inspection. Other routes stay open.',
+    hint:windHint+'\n\nA Crosswind star earns a High Station inspection, even on replay. The same trial rewards and both outcomes stay open either way. Practice preserves the original.',
     actions:[next('crosswind','Ride the crosswind','All four legs · Same trial rewards'),b('return','Back to the regular escort')]};
   if(s.phase==='brief'){
     const found=k.discoveries;
@@ -274,7 +274,7 @@ export function view(s,ctx){
   if(s.phase==='lost')return {...common,title:'At the safety siding',body:'Everyone is safe. Retry this leg with the supplies you had at the start.',
     quote:s.crosswind?'The struts keep the wind challenge. Shelter ends it. Either choice restarts only this leg.':'“You can stop the next hit with Orin’s hook,” Tess says. “Watch which car they’re after.”',
     actions:[next('retry','Try again'),b('reinforce','Fit safety struts','+3 hull per car for this crossing.'),
-      ...(s.crosswind?[b('shelter','Use the sheltered line','Give up the wind inspection.')]:[])]};
+      ...(s.crosswind?[b('shelter','Use the sheltered line','Retry Crosswind on replay.')]:[])]};
   if(s.phase==='rest'){
     const events=[
       ['A second whistle','The last hound bolts into the trees. The lift crew can fit one extra coupling.'],

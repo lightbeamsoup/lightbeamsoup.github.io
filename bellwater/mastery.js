@@ -1,8 +1,8 @@
 // XP comes from the ledger. Save only lasting choices, crew and chapter appointments and
 // which founders have taught a recruit. No additional job, timer or XP pool.
 import {currentAge} from './campaign-age.js?v=32';
-import {founders,practices,jobsText,recorded,joined,seats,register,isCrew,busy,crewIds} from './company.js?v=51';
-import {members,roster,thresholds} from './guild.js?v=50';
+import {founders,practices,jobsText,recorded,joined,seats,register,isCrew,busy,crewIds} from './company.js?v=54';
+import {members,roster,thresholds} from './guild.js?v=54';
 import {issued,relics} from './equipment.js';
 import {veteranMoves} from './trail-orders.js?v=50';
 import {homeOf,houseIds} from './guild-charters.js?v=51';
