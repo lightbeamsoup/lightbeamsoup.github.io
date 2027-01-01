@@ -3,7 +3,7 @@
 import {mandateHelp} from './mandate-ui.js?v=55';
 import {methodsHelp} from './methods-ui.js?v=55';
 import {flightHelp} from './flight-ui.js?v=55';
-import {watchLogHelp} from './watch-log-ui.js?v=55';
+import {watchLogHelp} from './watch-log-ui.js?v=57';
 export const guildHelp={
   ...mandateHelp,...flightHelp,...methodsHelp,...watchLogHelp,
   operations:[
@@ -35,7 +35,7 @@ export const guildHelp={
     ['Standing cover','An Auto squad can cover a matching order if another squad in its chapter is unavailable. Only an approved workshop budget can spend a spare on a second request.']
   ],
   directory:[
-    ['Find a service','Pick a district and tap a sign, or use By task for a list. Close returns to the room. Back retraces one step. Visiting for a story? Take a walk opens the same district.'],
+    ['Find a service','Pick a district and tap a service, or use By task for a list. Close returns to the room. Back retraces one step. Visiting for a story? Take a walk opens the same district.'],
     ['Start by the river','Mill Row has stores, family and the council. Find requests and trade on the Quay. Open the Guildhall for crews and training.'],
     ['As the town grows','Look for research at the Foundry, departures at the Station and regional work at the Exchange. Completed outings live in Journal → Replay archive.']
   ],

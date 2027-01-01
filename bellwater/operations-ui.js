@@ -7,7 +7,7 @@ import {crewIds,crewName,jobsText,person,seats} from './company.js?v=55';
 import {standingSummary} from './standing.js?v=55';
 import {provisionNote} from './fabrication.js?v=55';
 import {duties,roles,operations,setOperation} from './operations.js?v=55';
-import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=55';
+import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=57';
 import {patrolLine} from './operation-lines.js?v=55';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 

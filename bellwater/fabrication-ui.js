@@ -1,14 +1,14 @@
-import {elapse} from './campaign.js?v=55';
+import {elapse} from './campaign.js?v=57';
 import {currentAge} from './campaign-age.js?v=55';
-import {titles,available} from './chapters.js?v=55';
-import {connected} from './connection.js?v=55';
+import {titles,available} from './chapters.js?v=57';
+import {connected} from './connection.js?v=57';
 import {fieldBrief,loadsFor} from './field-orders.js?v=55';
 import {trailGear} from './trail-orders.js?v=55';
 import {jobs,jobsText} from './company.js?v=55';
 import {supplyReceipt} from './service.js?v=55';
 import {hour} from './resource-ledger.js?v=55';
 import {relics,outfit,issued,learned} from './equipment.js';
-import {worksKeepsakes} from './works-keepsakes.js?v=55';
+import {worksKeepsakes} from './works-keepsakes.js?v=57';
 import {paintWorkshop} from './fabrication-art.js?v=46';
 import {readWorks,products,orders,plans,worksLimits,priceText,makeOffer,make,setOrder,produce,
   setProvision,provisionNote,

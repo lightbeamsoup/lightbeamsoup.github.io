@@ -1,12 +1,12 @@
 import {skyStep,canAscend} from './sky-stories.js?v=55';
-import {nextTrip,tripInfo,branchProgress} from './connection.js?v=55';
-import {titles,available} from './chapters.js?v=55';
+import {nextTrip,tripInfo,branchProgress} from './connection.js?v=57';
+import {titles,available} from './chapters.js?v=57';
 import {commissions,nextOrder} from './industry.js?v=54';
 import {crewIds,seats,applicants,career,pairs,pairState,person,register} from './company.js?v=55';
 import {locations} from './atlas.js?v=28';
 import {studies} from './research.js?v=55';
 import {dailyExchange,civicWeek} from './civic-week.js?v=55';
-import {site,activeProject,purposes,requestMatch,work} from './board.js?v=55';
+import {site,activeProject,purposes,requestMatch,work} from './board.js?v=57';
 import {prizeAt,trailAge} from './field-sites.js?v=55';
 
 const job=(id,title,line)=>({id,title,line});

@@ -1,6 +1,6 @@
 // Guildhall, looking across the old ferry table towards the viaduct.
 // A single image at a time. The scene holds no independent game state.
-import {ship,skyProgress} from './skyline.js?v=55';
+import {ship,skyProgress,officeColors} from './skyline.js?v=57';
 import {brushes} from './craft-art.js?v=11';
 import {guildPalette} from './company-art.js?v=51';
 
@@ -15,6 +15,10 @@ const palette={
   Iven:['#dbb46e','#8d6834','#5568a7','#f1b57b','scarf'],
   Brin:['#613637','#3e2c38','#be5e36','#aa5b39','goggles'],
   Sella:['#d4c791','#87634a','#4a8a7e','#d98967','band']
+};
+const rugs={
+  1:['#643a3f','#784242',pine],2:['#733d3d','#874640',paper],
+  3:['#255659','#286365',gold],4:['#1a4e58','#255b61',foam]
 };
 const skies={
   dawn:['#635583','#c2748b','#f7b980','#fff1bf'],
@@ -112,8 +116,9 @@ export function paintHall(canvas,h,t=0){
   function sky(){
     grad(0,100,...(skies[phase]||skies.afternoon));
     if(dark)for(let i=0;i<70;i++)r(101+rng()*178,rng()*60,1,1,'#ffedb8ac');
-    oval(218,48,13,13,dark?'#d9ffff':'#fff1b4');shine(218,48,36,dark?'#81f3ff':undefined);
-    if(dark)oval(223,44,11,11,'#243b59');
+    const sun=age===4?215:211;
+    oval(sun,48,13,13,dark?'#d9ffff':'#fff1b4');shine(sun,48,36,dark?'#81f3ff':undefined);
+    if(dark)oval(sun+5,44,11,11,'#243b59');
     for(let i=0;i<7;i++){
       const x=105+rng()*166,y=30+rng()*28;
       for(let j=0;j<3;j++)oval(x+10*j,y+j%2*2,13,2,'#ffe2c333');
@@ -135,8 +140,20 @@ export function paintHall(canvas,h,t=0){
         }
       }
       r(98,76,185,4,ink);r(98,76,185,1,pine);
-      const head=81+Math.floor(10*t+23)%257;
-      for(let i=0;i<5;i++){
+      // Center the engine in a clear pane in the reduced-motion still.
+      const head=-36+Math.floor(10*t+(age===2?91:150))%322;
+      // The steam engine survives in the teaching hall. The original
+      // car colors still run on the quiet interurban service.
+      if(age===2){
+        const front=head+108;
+        r(front,66,19,10,ink);r(front+1,63,8,8,navy);r(front+3,65,4,4,lit);
+        r(front+13,61,4,7,ink);r(front+12,61,6,1,gold);r(front+9,70,10,2,pine);
+        for(let i=0;i<5;i++){
+          const f=(t*.4+i/5)%1;
+          disc(front+14-f*23,60-f*14,Math.round(1+f*3),'#ffe9ce80');
+        }
+      }
+      for(let i=0;i<(age===2?4:5);i++){
         const x=head+i*27;
         r(x,67,25,9,ink);
         if(h.car==='people'){
@@ -161,11 +178,11 @@ export function paintHall(canvas,h,t=0){
     }
     if(h.ascent){
       const n=skyProgress(h.ascent);
-      line(98,49,284,29,ink);line(98,51,284,31,oak);
-      const cx=n?138+26*Math.sin(t*.38):115,cy=Math.round(49-(cx-98)/9);
+      line(98,32,284,41,ink);line(98,34,284,43,oak);
+      const cx=n?141+14*Math.cos(t*.38):128,cy=Math.round(32+(cx-98)/21);
       r(cx-1,cy,2,6,ink);r(cx-6,cy+5,12,8,ink);r(cx-5,cy+6,10,6,teal);
       r(cx-4,cy+7,3,3,lit);r(cx+1,cy+7,3,3,lit);
-      if(n>=2)ship(brush,216+Math.sin(t*.24)*8,45,15,teal,dark,t);
+      if(n>=2)ship(brush,192+Math.sin(t*.24)*10,48,13,h.ascent.lane==='ridge'?coral:teal,dark,t);
     }
     if(weather==='mist')grad(60,39,'#9bbfcc11','#efefe5a8','#b3d8e015');
     if(weather==='rain'||weather==='snow'){
@@ -180,18 +197,16 @@ export function paintHall(canvas,h,t=0){
   function beam(x,y,w,h){
     r(x,y,w,h,ink);r(x+1,y+1,w-2,h-3,wood);r(x+2,y+2,w-4,1,oak);r(x+2,y+2,1,h-5,oak);
   }
-  function room(){
-    sky();
+  function ferryShed(){
     for(let j=0;j<2;j++){
       const x=j?283:0;
       r(x,0,103,119,edge);
       for(let i=0;i<18;i++){
         r(x,i*7,103,6,i%2?wood:'#713d41');
-        if(age>1)for(let k=i%2*16;k<105;k+=32)r(x+k,i*7,1,6,edge);
-        else for(let k=1;k<81;k+=23)r(x+k,i*7+3,8+rng()*10,1,'#b5674b77');
+        for(let k=1;k<81;k+=23)r(x+k,i*7+3,8+rng()*10,1,'#b5674b77');
       }
     }
-    for(let x of [103,146,191,236,279])beam(x-4,0,9,100);
+    for(const x of [103,146,191,236,279])beam(x-4,0,9,100);
     beam(99,58,184,6);beam(94,95,195,10);
     for(let x=103;x<280;x+=45){
       line(x,13,x+16,38,ink,5);line(x+44,13,x+28,38,ink,5);line(x,95,x,121,ink,4);
@@ -212,32 +227,181 @@ export function paintHall(canvas,h,t=0){
       line(x,-5,X,45,ink,9);line(x,-5,X,45,wood,6);line(x,-5,X,45,oak,1);
     }
     beam(-4,5,392,12);beam(-4,17,392,4);
-    for(let x of [13,84,108,149,193,238,276,302,367]){r(x,11,2,2,ink);r(x,10,1,1,gold)}
-    if(age>1){
-      for(const y of [19,23]){r(24,y,336,3,wood);r(24,y,336,1,pine)}
-      for(const x of [23,100,279,358])r(x,18,3,10,gold);
-      for(const x of [25,357])r(x,22,3,55,pine);
+    for(const x of [13,84,108,149,193,238,276,302,367]){r(x,11,2,2,ink);r(x,10,1,1,gold)}
+    // Orin's old mooring ropes, lashed to the square posts.
+    for(const x of [9,375]){
+      for(let j=0;j<4;j++)line(x-6,88+j*3,x+6,85+j*3,j%2?pine:gold,2);
+      for(let j=0;j<3;j++){oval(x,102+j*2,7,9,pine);oval(x,102+j*2,5,7,edge)}
     }
-    if(age>2){
-      for(let x=6;x<380;x++)r(x,14+Math.abs(Math.sin(x*.025))*10,1,1,ink);
-      for(let i=0;i<17;i++){
-        const x=9+i*23,y=15+Math.abs(Math.sin(x*.025))*10;
-        r(x,y,3,4,i%3?gold:foam);shine(x,y,10);
+  }
+  // The shed's rafters give way to a teaching hall of brick and iron.
+  // Keep the same sill, so the old table always faces the same reach.
+  function teachingHall(){
+    for(const x of [0,281]){
+      r(x,0,103,124,'#4c3040');
+      for(let row=0;row<15;row++)for(let i=0;i<6;i++){
+        const left=(row%2?-11:0)+21*i,start=Math.max(0,left);
+        const width=Math.min(103,left+20)-start;
+        if(width<1)continue;
+        r(x+start,row*8,width,7,['#84403a','#8c493c','#734045'][Math.floor(rng()*3)]);
+        r(x+start,row*8,width,1,'#a65f46');
       }
-      disc(193,26,15,ink);disc(193,26,13,gold);disc(193,26,11,wood);disc(193,26,10,lit);
-      for(let i=0;i<12;i++)r(193+8*Math.sin(i*Math.PI/6),26+8*Math.cos(i*Math.PI/6),1,1,oak);
-      const mins=h.minutes??720;
-      line(193,26,193+5*Math.sin(mins*Math.PI/360),26-5*Math.cos(mins*Math.PI/360),edge,2);
-      line(193,26,193+8*Math.sin(mins*Math.PI/30),26-8*Math.cos(mins*Math.PI/30),ink);
     }
+    for(const x of [0,281]){
+      // Copper feed line from the steam works.
+      for(const k of [0,1]){
+        const u=x+(k?85:14);
+        r(u,16,5,93,ink);r(u+1,16,3,93,oak);r(u+2,16,1,93,pine);
+        for(const y of [24,62,98]){r(u-1,y,7,5,wood);r(u-1,y,7,2,gold)}
+      }
+    }
+    r(0,97,384,26,edge);
+    for(let x=1;x<384;x+=30){
+      r(x,99,28,20,wood);r(x+2,101,24,16,'#493340');
+    }
+    for(let y=120;y<180;y+=6){
+      r(0,y,384,6,edge);
+      for(let x=y%12?-21:0;x<384;x+=58){
+        r(x,y+1,57,5,'#784338');r(x,y+1,57,1,'#ab6140');r(x+4,y+3,rng()*45,1,wood);
+      }
+    }
+    const iron='#3c495b',nickel='#788588';
+    for(let x=98;x<282;x+=46){
+      r(x,0,3,98,ink);r(x+1,0,1,98,iron);
+    }
+    // Riveted arches span two windows at a time.
+    for(const x of [145,237]){
+      for(let i=-46;i<=46;i++){
+        const y=17+27*(1-Math.sqrt(1-(i/46)**2));
+        r(x+i,0,1,y,ink);r(x+i,y-11,1,9,iron);r(x+i,y-4,1,1,nickel);
+        if(!(i%7))r(x+i,y-8,1,2,pine);
+      }
+    }
+    for(const x of [0,96,187,279,375]){
+      r(x,0,10,121,ink);r(x+1,1,7,119,iron);r(x+2,2,1,117,nickel);
+      for(let y=6;y<118;y+=16)r(x+4,y,2,2,pine);
+      for(const y of [36,91,114]){r(x-2,y,14,6,ink);r(x-1,y+1,12,2,nickel)}
+    }
+    r(0,0,384,14,ink);r(0,2,384,10,iron);r(0,10,384,1,nickel);
+    for(let x=4;x<384;x+=24){r(x,4,3,3,ink);r(x,4,2,2,pine)}
+    for(const y of [14,18]){r(0,y,384,3,wood);r(0,y,384,1,gold)}
+    for(let x=11;x<384;x+=42){r(x,13,4,9,oak);r(x+1,13,1,9,gold)}
+    beam(95,96,193,7);
+  }
+
+  // The clock's two enamel wings match the First Exchange livery.
+  function dispatchClock(){
+    const [left,right]=officeColors(h.office);
+    const x=192,y=age===4?16:19;
+    for(const side of [-1,1]){
+      for(let i=9;i<33;i++){
+        const v=y+(age===4?Math.floor(3*Math.sin(i/7)):0);
+        const depth=1+Math.round((33-i)/3);
+        r(x+i*side,v-4,1,depth+2,ink);
+        r(x+i*side,v-3,1,depth,side<0?left:right);
+        r(x+i*side,v-3,1,1,lit);
+      }
+    }
+    disc(x,y,15,ink);disc(x,y,14,pine);disc(x,y,13,gold);disc(x,y,12,wood);disc(x,y,11,lit);
+    for(let i=0;i<12;i++)r(x+9*Math.sin(i*Math.PI/6),y+9*Math.cos(i*Math.PI/6),1,1,oak);
+    const mins=h.minutes??720;
+    line(x,y,x+5*Math.sin(mins*Math.PI/360),y-5*Math.cos(mins*Math.PI/360),edge,2);
+    line(x,y,x+8*Math.sin(mins*Math.PI/30),y-8*Math.cos(mins*Math.PI/30),ink);
+    disc(x,y,1,coral);
+  }
+
+  function publicHall(){
+    const flight=age===4;
+    const tile=flight?'#46877f':'#235457',deep=flight?'#225259':'#183942';
+    const face=flight?'#f0d59d':'#488d81',rim=flight?'#c18a57':'#7fb297';
+    // Pale fluted stone for the flight hall. The first chapter room uses
+    // lacquered wood panels and a lower, copper-canopied opening.
+    for(const x of [0,282]){
+      r(x,0,102,123,flight?'#d6ac75':tile);
+      for(const start of [x+14,x+53]){
+        r(start,10,35,106,deep);r(start+1,11,33,104,rim);
+        r(start+2,12,31,102,flight?paper:'#35706a');
+      }
+    }
+    r(0,98,384,26,deep);
+    for(let x=1;x<384;x+=32){
+      r(x,101,30,19,tile);r(x+2,103,26,15,deep);r(x+3,104,24,13,tile);
+    }
+    r(0,120,384,60,deep);
+    for(let i=0;i<6;i++){
+      const y=120+7*i+i*i/2,step=23+i*3;
+      for(let x=i%2?-step/2:0;x<384;x+=step){
+        r(x,y+1,step-1,7+i,flight?(i%2?'#c69a70':'#d8ae7f'):(i%2?'#436061':'#3d535b'));
+        r(x,y+1,step-1,1,flight?'#edce92':'#72827c');
+      }
+    }
+    r(93,94,198,6,ink);r(92,95,200,2,pine);r(94,95,196,1,lit);
+    for(const left of [0,88,279,367]){
+      r(left,0,17,121,ink);r(left+1,0,15,120,deep);
+      r(left+3,0,11,119,face);
+      for(const dx of [4,8,12])r(left+dx,12,1,101,rim);
+      for(const y of [32,89,114]){
+        r(left-1,y,19,7,ink);r(left,y+1,17,5,deep);
+        r(left,y+1,17,2,flight?gold:pine);r(left+1,y+1,15,1,lit);
+      }
+    }
+    if(!flight){
+      // A copper fanlight over each of the three dispatch windows.
+      for(const [x,w] of [[131,27],[192,34],[253,27]])for(let i=-w;i<=w;i++){
+        const top=19+24*(1-Math.sqrt(1-(i/w)**2));
+        r(x+i,0,1,top,ink);r(x+i,0,1,top-2,tile);
+        r(x+i,top-7,1,3,rim);r(x+i,top-4,1,2,gold);
+      }
+      r(0,0,384,11,deep);r(0,1,384,3,face);r(0,10,384,2,pine);
+      for(const x of [157,226]){
+        r(x-1,37,4,58,ink);r(x,37,2,58,rim);
+        r(x-4,36,11,6,deep);r(x-4,37,11,2,gold);
+      }
+      for(const x of [49,338]){
+        r(x-16,11,33,18,deep);r(x-15,12,31,16,face);
+        disc(x,24,11,ink);disc(x,24,10,gold);disc(x,24,9,deep);
+        for(const dx of [-5,0,5]){
+          const y=dx?24:20;
+          r(x+dx-1,y,3,6,teal);r(x+dx-1,y,2,3,foam);
+        }
+      }
+    }else{
+      // Swept gilt ribs open a single broad arch onto the flight lane.
+      for(let x=0;x<384;x++){
+        const d=Math.abs(x-192),u=Math.min(d/103,1);
+        const y=d<103?8+34*u**3:16+26*Math.exp(-((d-103)**2)/500);
+        r(x,0,1,y,deep);r(x,0,1,y-3,face);
+        r(x,y-8,1,5,tile);r(x,y-5,1,2,gold);r(x,y-5,1,1,lit);
+      }
+      for(const side of [-1,1]){
+        const x=192+side*97;
+        for(let i=0;i<73;i++){
+          const y=6+26*(1-i/73)**2;
+          r(x+side*i,y,1,3,deep);r(x+side*i,y+1,1,1,gold);
+        }
+        for(let j=0;j<3;j++){
+          const fx=x+side*(17+j*10),fy=17-j*4;
+          oval(fx,fy,4,8,deep);oval(fx,fy,3,6,teal);oval(fx,fy,1,4,foam);
+        }
+      }
+    }
+  }
+
+  function room(){
+    sky();
+    if(age===1)ferryShed();
+    else if(age===2)teachingHall();
+    else publicHall();
+    if(dark)r(0,0,384,180,'#0c15304d');
+    if(age>=3)dispatchClock();
     for(const x of [112,272]){
       line(x,14,x,39,ink,2);light(x,38,h.rule?.mode==='passage');
     }
-    // In dedication order, in the four bays of the railway window.
+    // Keep all four bell mounts in dedication order through later renovations.
     for(const {slot,kind} of h.bells||[]){
-      const x=[126,166,218,260][slot],y=26;
+      const x=[126,162,222,260][slot],y=age===4?21:24;
       const ribbon={parts:'#ffba54',scouts:'#84ddfa',guards:'#91ffd1'}[kind];
-      r(x-1,17,3,10,ink);r(x,18,1,8,gold);
+      r(x-1,7,3,y-7,ink);r(x,8,1,y-8,gold);
       r(x-5,y-7,11,3,edge);r(x-4,y-7,9,2,ribbon);
       disc(x,y+5,2,ink);disc(x,y+5,1,gold);
       disc(x,y,6,edge);disc(x,y,5,pine);r(x-4,y-2,7,6,gold);r(x-3,y-2,2,4,lit);
@@ -246,7 +410,9 @@ export function paintHall(canvas,h,t=0){
       if(kind==='scouts'){line(x-2,y+1,x,y-2,navy);line(x,y-2,x+2,y+1,navy)}
       if(kind==='guards'){r(x-2,y-2,5,3,teal);r(x-1,y,3,2,teal)}
     }
-    if(dark)r(0,0,384,180,'#0c15304d');
+    if(age>=3&&(dark||sunset)){
+      shine(192,19,26);shine(115,47,32);shine(270,47,32);
+    }
   }
   function person({id,x,y,pinned}){
     const [hair,shade,coat,skin,hat]=palette[id]||palette.Sella;
@@ -328,7 +494,7 @@ export function paintHall(canvas,h,t=0){
     }
     if(h.signed){disc(254,73,4,teal);r(252,72,5,1,lit);r(253,74,3,1,lit)}
     if(h.civic==='glass')for(let x=227;x<262;x+=12){
-      r(x,38,9,9,edge);r(x+1,39,7,8,oak);disc(x+4,34,5,'#538e58');r(x+1,33,3,2,gold);
+      r(x,40,9,8,edge);r(x+1,41,7,6,oak);disc(x+4,36,5,'#538e58');r(x+1,35,3,2,gold);
     }
     if(h.civic==='baths')for(let y of [39,44]){
       r(222,y,46,4,wood);r(222,y+1,46,1,gold);r(231,y,3,4,pine);r(252,y,3,4,pine);
@@ -349,7 +515,7 @@ export function paintHall(canvas,h,t=0){
     for(const x of [71,77])r(x,113,3,15,ink);
     beam(65,111,20,6);
     flag(92,21,h.tradition?.color||teal,h.tradition?.id);
-    if(age>=3){flag(294,20,h.dedication==='freight'?coral:teal);flag(354,16,'#9a4052')}
+    if(age>=3)flag(294,21,h.dedication==='freight'?coral:teal);
     else if(age===2)flag(294,20,coral);
   }
   // The ledger lives behind the old ferry table. It becomes the rail
@@ -417,10 +583,15 @@ export function paintHall(canvas,h,t=0){
     else{r(38,76,8,5,navy);r(45,77,3,2,lit)}
   }
   function rack(){
-    r(309,33,60,99,ink);r(311,35,56,92,wood);
-    for(let j=0;j<4;j++)beam(306,34+j*19,65,6);
+    r(309,33,60,99,ink);r(311,35,56,92,age>=3?'#24444a':wood);
+    for(let j=0;j<4;j++){
+      const y=34+j*19;
+      beam(306,y,65,6);
+      if(age>=3){r(307,y+1,63,4,'#2b6360');r(307,y+1,63,1,gold)}
+    }
     for(let j=0;j<3;j++){
-      for(let x=315;x<369;x+=6){
+      const volumes=age===1?12+6*j:age===2?27+5*j:54;
+      for(let x=315;x<315+volumes;x+=6){
         const y=34+19*(j+1),v=6+rng()*7;
         r(x,y-v,5,v,[oak,'#477279',pine,'#684041','#934432'][Math.floor(rng()*5)]);
         r(x,y-v+2,4,1,gold);
@@ -464,19 +635,57 @@ export function paintHall(canvas,h,t=0){
     }
   }
   function table(){
+    // The guild keeps Orin’s notched tabletop. A larger oval rim
+    // extends it on all sides when the chapters take their seats.
+    const rug=rugs[age]||rugs[1];
     for(let y=129;y<177;y++){
       const w=94+(y-129)*.74;
-      r(192-w,y,2*w,1,y===132||y===172?gold:y%3?'#255659':'#286365');
-      r(199-w,y,2,1,gold);r(186+w,y,2,1,gold);
+      r(192-w,y,2*w,1,y===132||y===172?rug[2]:rug[y%3?0:1]);
+      r(199-w,y,2,1,rug[2]);r(186+w,y,2,1,rug[2]);
     }
-    for(let j=0;j<15;j++)r(95+j*14,169,5,1,foam);
+    if(age===1){
+      for(let x=72;x<=312;x+=6)r(x,177,2,3,pine);
+    }else if(age===2){
+      for(let x=104;x<290;x+=22){
+        line(x,170,x+5,166,pine,2);line(x+5,166,x+10,170,pine,2);
+      }
+    }else{
+      for(const side of [-1,1])for(let i=0;i<60;i++){
+        const y=age===4?166-6*Math.sin(i/12):166;
+        r(192+i*side,y,1,1,gold);
+      }
+      for(const dx of [-9,0,9]){disc(192+dx,166,4,ink);disc(192+dx,166,2,rug[2])}
+    }
+    oval(192,154,76,6,'#11143469');
     for(const seat of h.seats.filter(p=>p.y<150))person(seat);
-    for(const x of [128,242])beam(x,131,11,23);
-    for(let j=0;j<27;j++){
-      const w=53+.61*j;
-      r(192-w,113+j,2*w,1,j>22?wood:j%6?oak:pine);
+    for(const x of [128,242]){
+      beam(x,131,11,23);
+      if(age>=2){
+        r(x-1,148,13,5,ink);r(x,149,11,2,pine);
+        r(x+2,136,7,12,age===2?navy:'#20504d');r(x+3,137,1,11,gold);
+      }
     }
-    r(120,138,144,3,ink);r(124,135,136,2,pine);
+    if(age>=3){
+      oval(192,138,79,16,ink);oval(192,137,79,16,'#1b4848');
+      oval(192,136,79,16,gold);oval(192,135,79,16,'#1b4848');
+      oval(192,129,79,16,pine);oval(192,128,79,16,ink);
+      oval(192,127,76,14,age===3?oak:paper);
+      oval(192,127,69,13,age===3?pine:'#327874');
+      oval(192,127,67,12,age===3?oak:'#1a4f4a');
+      r(151,115,82,22,wood);r(152,116,80,20,oak);r(152,135,80,1,pine);
+      for(const dx of [-8,0,8])disc(192+dx,149,2,gold);
+    }else{
+      for(let j=0;j<27;j++){
+        const w=53+.61*j;
+        r(192-w,113+j,2*w,1,j>22?wood:j%6?oak:pine);
+      }
+      r(120,138,144,3,ink);r(124,135,136,2,pine);
+      if(age===2)for(const x of [125,245]){
+        r(x,132,14,8,ink);r(x+1,133,12,6,navy);
+        for(const dx of [2,9])r(x+dx,135,2,2,gold);
+      }
+    }
+    r(184,135,5,2,wood);r(186,133,1,3,wood);
     r(161,117,59,15,wood);r(163,116,56,15,paper);
     for(let j=0;j<51;j++)r(165+j,123+Math.sin(j*.27)*3,2,2,teal);
     r(176,119,3,3,coral);r(196,126,3,3,coral);r(206,119,3,3,coral);
@@ -484,21 +693,21 @@ export function paintHall(canvas,h,t=0){
     for(let i=0;i<h.orders.length;i++){disc(168+22*i,124,3,ink);disc(168+22*i,123,2,gold)}
     if(h.ascent){
       const n=skyProgress(h.ascent);
-      disc(150,126,8,ink);disc(150,126,7,gold);disc(150,126,6,lit);
+      disc(150,128,8,ink);disc(150,128,7,gold);disc(150,128,6,lit);
       const a=h.ascent.lane==='river'?.7:-.6;
-      line(150-4*Math.cos(a),126-4*Math.sin(a),150+4*Math.cos(a),126+4*Math.sin(a),coral,2);
+      line(150-4*Math.cos(a),128-4*Math.sin(a),150+4*Math.cos(a),128+4*Math.sin(a),coral,2);
       if(n>=3)for(let j=0;j<=12;j++)r(165+4*j,120+Math.sin(j*.8+a)*3,2,2,coral);
-      if(n===4)for(const x of [181,204])light(x,38,true);
+      if(n===4)for(const x of [170,214]){disc(x,34,3,ink);disc(x,34,2,foam);shine(x,34,8,'#7effe3')}
     }
     if(h.lead){disc(215,119,4,teal);r(215,117,1,5,lit);r(213,119,5,1,lit)}
-    light(147,118,h.rule?.mode==='passage');
+    light(age===4?136:147,118,h.rule?.mode==='passage');
     for(const seat of h.seats.filter(p=>p.y>=150))person(seat);
     if(h.latest?.guest)person({x:292,y:170,id:h.latest.guest});
   }
   c.save();
   c.scale(canvas.width/384,canvas.height/180);
   room();wall();desk();hearth();rack();table();
-  for(let i=0;i<50;i++){
+  for(let i=0;i<14;i++){
     const x=rng()*384,y=31+rng()*137+Math.sin(t+i*.3)*2;
     r(x,y,1,1,'#ffefbba8');
   }
@@ -521,6 +730,8 @@ export function paintRememberedHall(canvas,s,age,bells=[]){
     age,ascent:age===4?s.ascent:null,phase:['','dusk','morning','night','dawn'][age],wheel:s.wheel,ending:s.ending,machine:s.machine,
     stamp:age>=2?r.departure?.stamp:null,supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats,
     ...(age>=2?{car:s.car,civic:r.yard?.civic,bells}:{}),
-    ...(age>=3?{captain:r.cSignature?.captain,dedication:r.cStation?.dedication}:{}),
+    // Tess stopped the clock at ten past ten for the chapter photograph.
+    ...(age>=3?{office:r.exchange?.office,minutes:age===3?610:365,
+      captain:r.cSignature?.captain||r.cDesk?.firstCaptain,dedication:r.cStation?.dedication}:{}),
   });
 }

@@ -8,8 +8,8 @@ import {veteranMoves} from './trail-orders.js?v=55';
 import {issued,relics,signature} from './equipment.js';
 import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=55';
 import {route} from './industry.js?v=54';
-import {connectionEpisodes} from './connection.js?v=55';
-import {titles,available} from './chapters.js?v=55';
+import {connectionEpisodes} from './connection.js?v=57';
+import {titles,available} from './chapters.js?v=57';
 import {paintCompany} from './company-art.js?v=51';
 
 const options=h=>Object.keys(schools[h]);

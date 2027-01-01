@@ -1,7 +1,7 @@
 // Forecast the service decisions for today's roster and requests. An outing
 // briefing can refine this by removing the travelers and crediting the job.
 import {servicePlanner,serviceTitle} from './service.js?v=55';
-import {homePlanner,nextStanding} from './board.js?v=55';
+import {homePlanner,nextStanding} from './board.js?v=57';
 import {busy,canWork,person,jobsText,crewName} from './company.js?v=55';
 import {currentAge} from './campaign-age.js?v=55';
 import {openDiscovery} from './service-discoveries.js?v=55';

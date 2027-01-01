@@ -59,3 +59,34 @@
   #desk .townDoors button {font-size:12px;padding:5px 6px;min-height:38px}
   #desk .townDoors button small {display:none}
 }
+
+/* Keep the whole river visible. Every stop includes its current status. */
+.quayGuide .townPicture {margin:auto;max-width:max(298px,calc(200dvh - var(--controls,510px)))}
+.quayServices {display:grid;gap:7px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:11px}
+.quayServices button {
+  display:flex;flex-direction:column;gap:4px;min-width:0;min-height:60px;
+  padding:8px 5px;line-height:1.2;border:1px solid #b7a372;border-radius:9px;
+  background:linear-gradient(#fffbed,#fbf0d4);box-shadow:0 2px 0 #bba36b55;
+  font-size:clamp(14px,1.6cqw,16px);color:#194c43;text-wrap:balance
+}
+#desk .quayServices small {font-size:clamp(12px,1.42cqw,14px);color:#526054;font-weight:500;margin:0;line-height:1.2}
+.quayServices [data-do="district-quay"] {background:#1b5149;color:#ffebbe;border-color:#154239}
+#desk .quayServices [data-do="district-quay"] small {color:#e1f2df}
+.quayServices button:is(:focus-visible,:hover) {outline:2px solid #986418;outline-offset:1px}
+@container guide (max-width:770px) {
+  .quayGuide:has([data-do="bo-valley"]) {--controls:628px}
+  .quayServices:has([data-do="bo-valley"]) {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container guide (max-width:640px) {
+  .quayGuide,.quayGuide:has([data-do="bo-valley"]) {--controls:720px}
+  .quayServices,.quayServices:has([data-do="bo-valley"]) {grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quayServices button {min-height:52px;padding-block:6px}
+  .quayServices button:last-child:nth-child(odd) {grid-column:1/-1}
+}
+@media (max-height:565px) and (min-width:540px) {
+  .quayGuide {display:grid;grid-template-columns:minmax(0,1fr) max(256px,42%);gap:10px;align-items:center}
+  .quayGuide .townPicture {width:100%;max-width:none}
+  .quayGuide .quayServices {margin:0;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .quayServices button:last-child:nth-child(odd) {grid-column:1/-1}
+  .quayServices button {min-height:49px;font-size:13px;padding:5px;gap:2px}
+}

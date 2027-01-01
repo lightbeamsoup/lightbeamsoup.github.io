@@ -110,3 +110,20 @@ test('Each district shows every flight milestone and a distinct final route, wit
   }
   assert.match(routeNote(s.ascent),/river circuit/);
 });
+
+test('District comparisons follow the chosen ceremony, including the bank before the Exchange',()=>{
+  const s=town(4),book=turningPages(ui,()=>{});
+  book.select(s,'turn-2');
+  assert.doesNotMatch(book.views.turnings(s),/turn-cam-exchange/);
+  assert.equal(book.select(s,'turn-cam-exchange'),undefined);
+  for(const district of ['quay','mill','foundry','station','hall','map']){
+    assert.equal(book.select(s,'turn-cam-'+district),'turnings');
+  }
+  book.select(s,'turn-3');
+  assert.equal(book.select(s,'turn-cam-exchange'),'turnings');
+  assert.match(book.views.turnings(s),/Exchange · Age II · Industry/);
+  book.select(s,'turn-4');
+  assert.match(book.views.turnings(s),/Exchange · Age IV/);
+  book.select(s,'turn-2');
+  assert.match(book.views.turnings(s),/Quay · Age I · Rediscovery/);
+});

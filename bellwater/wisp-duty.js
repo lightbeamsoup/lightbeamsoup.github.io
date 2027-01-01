@@ -1,4 +1,4 @@
-import {ship} from './skyline.js?v=55';
+import {ship} from './skyline.js?v=57';
 import {brushes,ink,shadow,timber,wood,gold,mint,ivory,sea} from './craft-art.js';
 
 // A shift belongs to a single outing. The setup order survives through the

@@ -6,7 +6,7 @@ import {houseIds} from './guild-charters.js?v=55';
 import {chapterSquads,chapterOf,houseName} from './guild-command.js?v=55';
 import {duties,instruction,operations,enabledPosts,restFor} from './operations.js?v=55';
 import {servicePlan,serviceTitle} from './service.js?v=55';
-import {standingRows} from './board.js?v=55';
+import {standingRows} from './board.js?v=57';
 import {openDiscovery} from './service-discoveries.js?v=55';
 
 const labels={working:'Working',available:'Available',waiting:'Waiting',decision:'Decision',done:'Completed',routine:'Routine'};

@@ -1,4 +1,4 @@
-import {dutyBoard,squadStatus,chapterStatus,operationsSummary} from './operation-status.js?v=55';
+import {dutyBoard,squadStatus,chapterStatus,operationsSummary} from './operation-status.js?v=57';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 import {standingOrders,standingQueue,standingSummary} from './standing.js?v=55';
 import {automatic,houseIds,crewGates} from './guild-charters.js?v=55';
@@ -7,7 +7,7 @@ import {staffing,predictSquad,manageSquad} from './squad-management.js?v=55';
 import {crewIds,crewName,founders,people,person,seats,busy,jobs,jobsText,applicants,doctrines} from './company.js?v=55';
 import {chapterAdvice,chapterLine} from './doctrines.js?v=55';
 import {patron,school} from './mastery.js?v=55';
-import {reviewStaffing,site} from './board.js?v=55';
+import {reviewStaffing,site} from './board.js?v=57';
 import {paintCompany} from './company-art.js?v=51';
 
 export const modeNames={personal:'Personal',assisted:'Assisted',auto:'Auto'};

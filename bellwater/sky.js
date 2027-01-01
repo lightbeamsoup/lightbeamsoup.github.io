@@ -4,7 +4,7 @@ import {startFlight,flightPlan,flyable,coverName} from './flight.js?v=55';
 import {people,person,crews,crewName,seats,busy,practices,onField} from './company.js?v=55';
 import {outfit,standards,relics} from './equipment.js';
 import {selectedMethod} from './fabrication.js?v=55';
-import {deed} from './board.js?v=55';
+import {deed} from './board.js?v=57';
 
 const teamName=id=>id==='faculty'?'Station apprentices':crewName(id);
 const teamKey=id=>typeof id==='string'&&(Object.hasOwn(crews,id)||id==='faculty');

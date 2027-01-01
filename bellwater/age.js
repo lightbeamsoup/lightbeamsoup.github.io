@@ -2,22 +2,21 @@ import {skyStep,nextSky} from './sky-stories.js?v=55';
 import {riverLines,currentForge,forgeBenefit} from './river-notes.js?v=54';
 import {localJourneyIds,localJourney} from './exchange.js?v=54';
 import {exchangeCargo} from './exchange-cargo.js?v=56';
-import {orderStrip,openWorkshop} from './field-ui.js?v=56';
+import {orderStrip,openWorkshop} from './field-ui.js?v=57';
 import {worksStock} from './fabrication.js?v=55';
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=55';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=55';
 import {agreements,signedAgreement} from './agreement.js?v=54';
-import {lookBack} from './review-ui.js?v=55';
-import {ageLabel} from './guild-library.js?v=55';
+import {lookBack} from './review-ui.js?v=57';
+import {ageLabel} from './guild-library.js?v=57';
 import {traceRoute} from './trace.js?v=55';
-import {regional,guideText,ridgePack} from './region-guide.js?v=56';
+import {regional,guideText,ridgePack} from './region-guide.js?v=57';
 import {returnPage} from './sketch-paths.js?v=55';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=55';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=56';
-import {riverLayers} from './connection-art.js?v=55';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions} from './connection.js?v=57';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=57';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=56';
+import {useTownHelp} from './screen-help.js?v=57';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
@@ -25,39 +24,39 @@ import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arriv
 import {quayNews} from './quay-news.js?v=55';
 import {constraint,guidance} from './field-hints.js?v=56';
 import {chapterChoice} from './decisions.js?v=42';
-import {bellStatus} from './bell-status.js?v=55';
-import {openPavilion} from './pavilion.js?v=56';
+import {bellStatus} from './bell-status.js?v=57';
+import {openPavilion} from './pavilion.js?v=57';
 import {celebration,partyNotice} from './celebrations.js?v=46';
 import {recordChronicle} from './chronicle.js?v=55';
-import {celebrate} from './chronicle-ui.js?v=55';
+import {celebrate} from './chronicle-ui.js?v=57';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=55';
 import {ledgerHTML} from './resource-ledger-ui.js?v=55';
-import {offerForecast} from './forecast.js?v=55';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=55';
-import {paintIndustry} from './industry-art.js?v=55';
+import {offerForecast} from './forecast.js?v=57';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=57';
+import {paintIndustry} from './industry-art.js?v=57';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=55';
-import {campaignStep} from './guidance.js?v=55';
+import {daybook} from './daybook.js?v=57';
+import {campaignStep} from './guidance.js?v=57';
 import {unreadStories,featuredStory} from './service-stories.js?v=55';
 import {completedFinds} from './service-discoveries.js?v=55';
-import {guildBoard} from './board-ui.js?v=55';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=55';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=55';
+import {guildBoard} from './board-ui.js?v=57';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=57';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=57';
 import {gearGuide} from './gear-guide.js?v=54';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=54';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=56';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=57';
 import {jobs} from './assignments.js?v=55';
-import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
-import {makeDistricts} from './district-art.js?v=55';
+import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=57';
+import {makeDistricts} from './district-art.js?v=57';
 import {visitMandate,schoolPennant} from './mandate-visit.js?v=55';
 import {civicRule} from './civic-week.js?v=55';
 import {latestRound} from './rounds.js?v=55';
 import {hallTradition} from './traditions.js?v=55';
-import {makeTown} from './town.js?v=55';
+import {makeTown} from './town.js?v=57';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -1105,14 +1104,6 @@ function journalPlaces(){
     if(id===focused)b.focus({preventScroll:true});
   }
 }
-let riverTown,riverCount,riverLaunch,riverFacts;
-function riverState(){
-  const count=Object.keys(s.age.results).length;
-  if(riverTown!==s||riverCount!==count||riverLaunch!==s.borough.launchOverride){
-    riverTown=s;riverCount=count;riverLaunch=s.borough.launchOverride;riverFacts=currentFacts(s);
-  }
-  return riverFacts;
-}
 function draw(now){
   const t=still.matches?0:now/1000;
   if(current&&!visiting){
@@ -1143,7 +1134,6 @@ function draw(now){
     districtArt(s,district,t,light,districtState);
   }else{
     town(visiting?{...s,visit:true,festival,district}:s,t,light);
-    if(!visiting&&s.age.results.cJunction)riverLayers($('hall'),riverState(),['night','dusk'].includes(light.phase),t);
     if(visiting&&!festival)hangKeepsakes($('hall'),s);
   }
   lastPainting=null;

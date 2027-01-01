@@ -1,12 +1,12 @@
 import {openCall} from './rounds.js?v=55';
 import {civicWeek,nextRenewal} from './civic-week.js?v=55';
 import {openDiscovery} from './service-discoveries.js?v=55';
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=55';
-import {titles,available} from './chapters.js?v=55';
+import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=57';
+import {titles,available} from './chapters.js?v=57';
 import {jobs} from './assignments.js?v=55';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=55';
-import {campaignStep,news} from './guidance.js?v=55';
+import {standaloneProgress} from './chapter-log.js?v=57';
+import {campaignStep,news} from './guidance.js?v=57';
 import {applicants,joined} from './company.js?v=55';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
@@ -15,7 +15,7 @@ import {plans,groups,contract} from './borough.js?v=55';
 import {nations} from './neighbors.js?v=54';
 import {offers,councils} from './settlement.js?v=38';
 import {prizeAt,site,work} from './field-sites.js?v=55';
-import {activeProject,nextProject,resource} from './board.js?v=55';
+import {activeProject,nextProject,resource} from './board.js?v=57';
 
 // Story priority depends on campaign receipts, never on a menu visit or the time budget.
 export function storyAction(s){

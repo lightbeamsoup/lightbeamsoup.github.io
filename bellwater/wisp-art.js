@@ -420,7 +420,7 @@ function waypoints(run,open){
   return canvas;
 }
 
-import {paintDuty} from './wisp-duty.js?v=55';
+import {paintDuty} from './wisp-duty.js?v=57';
 const cache=new WeakMap();
 export function paintRun(canvas,run,t=0,light={}){
   if(run.phase==='duty')return paintDuty(canvas,run,t);

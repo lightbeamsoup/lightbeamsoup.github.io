@@ -3,11 +3,11 @@
 // and activity at the desk don't belong in an old drawing.
 import {firstMethod} from './methods.js?v=55';
 import {houseIds} from './guild-charters.js?v=55';
-import {routeNote} from './skyline.js?v=55';
+import {routeNote} from './skyline.js?v=57';
 import {crewName,person,people} from './company.js?v=55';
 import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=55';
-import {hallBells,hallNames} from './hall.js?v=55';
-import {paintRememberedHall} from './hall-art.js?v=55';
+import {hallBells,hallNames} from './hall.js?v=57';
+import {paintRememberedHall} from './hall-art.js?v=57';
 import {paintHallSketch} from './hall-sketches.js?v=41';
 import {paintHallPlate,chapterSitter} from './hall-plates.js?v=55';
 

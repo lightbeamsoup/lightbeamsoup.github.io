@@ -34,7 +34,7 @@ import {outfit,standards} from './equipment.js';
 import {regionalWork,roster,members} from './guild.js?v=54';
 import {projects} from './projects.js?v=34';
 import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=55';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=55';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=57';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
