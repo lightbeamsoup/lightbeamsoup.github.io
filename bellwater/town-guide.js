@@ -1,18 +1,19 @@
 // The same doors serve a walk through town, the illustrated directory and
 // the compact list. Opening one never reads a story or grants visit credit.
+import {overhead,routeNote} from './skyline.js?v=55';
 import {districts,districtName,districtList} from './districts.js?v=42';
-import {waterfront} from './waterfront.js?v=54';
-import {makeDistricts} from './district-art.js?v=54';
-import {makeTown} from './town.js?v=54';
-import {ageLabel} from './campaign-age.js?v=32';
-import {civicRule} from './civic-week.js?v=54';
-import {latestRound} from './rounds.js?v=54';
-import {hallTradition} from './traditions.js?v=54';
-import {regionalGuide} from './activities.js?v=54';
-import {worksStock} from './fabrication.js?v=47';
-import {rateSummary} from './resource-ledger.js?v=47';
+import {waterfront} from './waterfront.js?v=55';
+import {makeDistricts} from './district-art.js?v=55';
+import {makeTown} from './town.js?v=55';
+import {ageLabel} from './campaign-age.js?v=55';
+import {civicRule} from './civic-week.js?v=55';
+import {latestRound} from './rounds.js?v=55';
+import {hallTradition} from './traditions.js?v=55';
+import {regionalGuide} from './activities.js?v=55';
+import {worksStock} from './fabrication.js?v=55';
+import {rateSummary} from './resource-ledger.js?v=55';
 import {familyView} from './family.js?v=25';
-import {festivalLabel} from './festivals.js?v=42';
+import {festivalLabel} from './festivals.js?v=55';
 
 const labels={mill:'Mill Row',quay:'Quay',hall:'Guildhall',foundry:'Foundry',station:'Station',exchange:'Exchange'};
 export const roomKey=id=>'directory-'+id;
@@ -50,6 +51,7 @@ export function townOffices(s,light){
   station.push(['chapters','Chapters',184,55,'Next assignment and saved work'],
     ['routes','Standing orders',79,131,'Rank squad assignments on charted routes'],
     ['pavilion','Bells',309,103,'Prestige and dedications']);
+  if(s.ascent)station.push(['ascent','Flight desk',186,145,routeNote(s.ascent)]);
   const visitors=regional?rooms.exchange:rooms.quay;
   visitors.push(['bo-valley','Four neighbors',regional?141:153,65,'Joint ventures and freight']);
   if(regional){
@@ -63,7 +65,7 @@ export function townOffices(s,light){
 
 const tasks=[
   ['People & guild',['co-list','company','operations','view-training','service','family','discoveries']],
-  ['Trips & requests',['activities','chapters','region','daily','weekly','routes','pavilion']],
+  ['Trips & requests',['activities','chapters','ascent','region','daily','weekly','routes','pavilion']],
   ['Stores & equipment',['works','fabrication','research','inventions','gear','kit']],
   ['Town & trade',['borough','council','bo-floor','bo-valleyVote','neighbors','bo-valley','exchanges','festivals']]
 ];
@@ -73,7 +75,7 @@ export function taskGroups(rooms){
 }
 const door=id=>id==='hall'?'hall':'office-'+id;
 export function townGuide({esc,light,tag,heading}){
-  let room='town',list=false;
+  let room='town',list=false,air=false;
   const action=(id,title,detail='',extra='')=>'<button data-do="'+esc(id)+'" '+extra+'><b>'+esc(title)+'</b>'+
     (detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
   const spot=(id,title,[x,y],desc='')=>action(id,title,desc,'style="left:'+x/384*100+'%;top:'+y/180*100+'%"');
@@ -81,12 +83,15 @@ export function townGuide({esc,light,tag,heading}){
   function directory(s){
     const {rooms,ids}=townOffices(s,light());
     if(!ids.includes(room))room='town';
-    const map=room==='town',title=map?'Bellwater':districtName(s,room);
+    const map=room==='town',title=air?'Bellwater from above':map?'Bellwater':districtName(s,room);
     const name=id=>id==='station'&&!s.car?'Railway':labels[id];
-    const access=map?switcher('office-town','Map',!list)+switcher('office-list','By task',list):
+    const access=map?switcher('office-town','Map',!list&&!air)+(s.ascent?switcher('office-sky','Air view',air):'')+switcher('office-list','By task',list):
       action('office-town','Town map')+action('office-list','By task');
     const head='<div class="townHeading"><div>'+heading(ageLabel(s),title)+'</div>'+
       '<div class="townSwitch" role="group" aria-label="Find a place">'+access+'</div></div>';
+    if(air&&s.ascent)return '<div class="townGuide">'+head+
+      '<figure class="airChart"><div class="townPicture"><canvas width="384" height="180" data-office="sky" role="img" aria-label="Bellwater from above · '+esc(routeNote(s.ascent))+'"></canvas></div>'+
+      '<figcaption><span>'+esc(routeNote(s.ascent))+'</span>'+action('ascent','Open flight desk')+'</figcaption></figure></div>';
     if(list)return '<div class="townGuide">'+head+'<div class="townIndex">'+taskGroups(rooms).map(([group,actions])=>
       '<section>'+tag(group)+'<div>'+actions.map(([id,title])=>action(id,title)).join('')+'</div></section>'
     ).join('')+'</div></div>';
@@ -108,6 +113,7 @@ export function townGuide({esc,light,tag,heading}){
     const canvas=body.querySelector('[data-office]');
     if(!canvas)return;
     const sky=light();
+    if(air&&s.ascent)return overhead(canvas,s,sky);
     if(room==='quay')makeTown(canvas)({...s,visit:true,district:'quay'},2,sky);
     else makeDistricts(canvas)(s,room,2,sky,{open:districtList(s,waterfront(s,sky)),
       round:latestRound(s),banner:hallTradition(s),civic:civicRule(s)});
@@ -116,14 +122,15 @@ export function townGuide({esc,light,tag,heading}){
     if(id==='directory'||id==='life')id='office-town';
     if(!id.startsWith('office-'))return;
     const next=id.slice(7);
+    if(next==='sky'&&s.ascent){air=true;list=false;room='town';return 'directory'}
     if(next!=='list'&&next!=='town'&&!townOffices(s,light()).open.includes(next))return;
-    list=next==='list';
+    air=false;list=next==='list';
     room=list?'town':next;
     return 'directory';
   }
   function snapshot(){
-    const prior={room,list};
-    return ()=>{({room,list}=prior)};
+    const prior={room,list,air};
+    return ()=>{({room,list,air}=prior)};
   }
   return {views:{directory},key:()=>room==='town'?'directory':roomKey(room),select,paint,snapshot};
 }

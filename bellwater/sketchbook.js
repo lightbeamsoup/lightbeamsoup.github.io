@@ -2,8 +2,8 @@
 // browsing state are stored in a checkpoint.
 import {plates,drawPlate} from './ridge-sketches.js?v=31';
 import {pages,pageIndex,selectStudy} from './almanac.js?v=34';
-import {versions,pageNo as folio} from './sketch-paths.js?v=32';
-import {returnSketch,returnNotes} from './sketch-returns.js?v=32';
+import {versions,flightStudies,pageNo as folio} from './sketch-paths.js?v=55';
+import {returnSketch,returnNotes,airNotes} from './sketch-returns.js?v=55';
 import {showMenu} from './menus.js?v=48';
 
 const studies=[
@@ -40,6 +40,10 @@ export function drawing(town,id,redrawn=false){
   if(!town.almanac.album.includes(id)||!studies[id])return null;
   const {ages}=versions(town,id),compare=ages.length>1;
   const revised=!!town.car&&id<later.length&&redrawn===true;
+  if(redrawn===4&&ages.includes(4)){
+    const {alt,note}=airNotes[id];
+    return {title:pages[id][2],description:alt,alt,note,medium:'Gouache & pencil',compare,revised:true,air:true};
+  }
   if(redrawn===3&&ages.includes(3)){
     const {alt,note}=returnNotes[id];
     return {title:pages[id][2],description:alt,alt,note,medium:'Pen & wash',compare,revised:true,regional:true};
@@ -83,7 +87,13 @@ export function shelf(s){
     return {name,ids,owned,complete:owned.length===ids.length};
   });
 }
+function aerial(town){
+  if(!town.ascent)return null;
+  const ids=flightStudies.map((_,i)=>i),owned=ids.filter(id=>versions(town,id).ages.includes(4));
+  return {name:'Age IV redraws',ids,owned,complete:owned.length===ids.length};
+}
 function mount(sketch,id,small=false){
+  if(sketch.air)return image(returnSketch(id,4),sketch.alt);
   if(sketch.regional)return image(returnSketch(id),sketch.alt);
   if(id<pages.length)return image(small?sketch.thumb:sketch.src,sketch.alt);
   const art=drawPlate(id-pages.length,small);
@@ -104,8 +114,10 @@ export function sketchbook({save,walk}){
   }
   function gallery(){
     const a=town.almanac,sets=shelf(town),total=sets.flatMap(set=>set.owned).length,today=pageIndex(a.daily);
+    if(town.ascent)sets.push(aerial(town));
+    else if(filter===3)filter=-1;
     const bar=$('sketchAges');bar.replaceChildren();
-    for(const i of [-1,0,1,2]){
+    for(const i of [-1,...sets.keys()]){
       const set=sets[i],button=document.createElement('button');
       button.textContent=set?(set.complete?'✓ ':'')+set.name+' · '+set.owned.length+'/'+set.ids.length:'All ages';
       button.setAttribute('aria-pressed',String(i===filter));
@@ -125,6 +137,11 @@ export function sketchbook({save,walk}){
     const region='Sign the five project reports and the brass threshold return for six Age III pages.';
     $('sketchHelp').textContent='Draw as many as you like each day. '+(filter===2?region:progress+' '+guide+(filter===-1?' '+region:''))+
       ' Nia revisits pages 01–04 after the first train. Regional reports add versions of those pages and pages 10 and 12. Each subject counts once.';
+    if(town.ascent){
+      const intro='Three original river studies gain an aerial version. Each needs the original and a flight milestone in either order. Versions never count twice.';
+      if(filter===3)$('sketchHelp').textContent=intro;
+      else if(filter===-1)$('sketchHelp').textContent+=' '+intro;
+    }
     if(a.study){
       const back=document.createElement('button');
       back.textContent='Following page '+folio(a.study.id)+' · Return to daily pair';
@@ -134,7 +151,7 @@ export function sketchbook({save,walk}){
     grid.replaceChildren();
     const visible=filter<0?Array.from({length:pages.length+plates.length},(_,i)=>i):sets[filter].ids;
     for(const id of visible){
-      const sketch=drawing(town,id),card=document.createElement('button');
+      const sketch=drawing(town,id,filter===3?4:false),card=document.createElement('button');
       card.dataset.page=id;
       card.disabled=!sketch;
       const label=document.createElement('span'),num=document.createElement('b');
@@ -148,7 +165,14 @@ export function sketchbook({save,walk}){
           badge.textContent=count+' versions';
           label.append(badge);
         }
-        card.onclick=()=>leaf(id);
+        if(filter===3&&!sketch.air){
+          label.textContent=flightStudies[id][1]+' · See original';
+          card.append(num,label);
+          card.onclick=()=>leaf(id);
+          grid.append(card);
+          continue;
+        }
+        card.onclick=()=>leaf(id,false,filter===3?4:0);
       }else if(id>=pages.length){
         const slip=document.createElement('span');
         slip.className='emptyPrint';
@@ -179,11 +203,11 @@ export function sketchbook({save,walk}){
     showMenu(dialog,'sketches',()=>gallery)();
   }
   function illustrate(wanted,animate){
-    const {ages,tip,train,report}=versions(town,current);
+    const {ages,tip,train,report,flight}=versions(town,current);
     edition=ages.includes(wanted)?wanted:ages[0]||3;
-    const sketch=drawing(town,current,edition===3?3:edition===2&&ages[0]===1);
-    const names=['','Age I','Age II','Age III'];
-    const memory=edition===3&&report?'After “'+report+'”':edition===2&&train?'First train · '+train:'';
+    const sketch=drawing(town,current,edition>=3?edition:edition===2&&ages[0]===1);
+    const names=['','Age I','Age II','Age III','Age IV'];
+    const memory=edition===4?flight:edition===3&&report?'After “'+report+'”':edition===2&&train?'First train · '+train:'';
     $('sketchMedium').textContent=names[edition]+' · '+sketch.medium;
     $('sketchCaption').textContent=sketch.description;
     $('niaNote').textContent='“'+sketch.note+'”';
@@ -223,7 +247,7 @@ export function sketchbook({save,walk}){
     illustrate(wanted,animate);
     showMenu(dialog,'sketch',()=>()=>leaf(id,false,edition),'reset')();
   }
-  const collected=()=>shelf(town).flatMap((set,i)=>filter<0||filter===i?set.owned:[]).sort((a,b)=>a-b);
+  const collected=()=>filter===3&&town.ascent?aerial(town).owned:shelf(town).flatMap((set,i)=>filter<0||filter===i?set.owned:[]).sort((a,b)=>a-b);
   function turn(step){
     const owned=collected();
     if(owned.length>1)leaf(owned[(owned.indexOf(current)+step+owned.length)%owned.length],false,edition);
@@ -235,6 +259,7 @@ export function sketchbook({save,walk}){
     if(preview)preview.round=a.daily;
     const sets=shelf(s);
     const total=sets.flatMap(set=>set.owned).length+' / '+(pages.length+plates.length);
+    if(s.ascent)sets.push(aerial(s));
     $('album').querySelector('span').textContent=total;
     $('journalSketches').querySelector('small').textContent=sets.map(set=>(set.complete?'✓ ':'')+set.name+' '+set.owned.length+'/'+set.ids.length).join(' · ');
     $('viewSketch').hidden=!preview&&dailyPage()===null;

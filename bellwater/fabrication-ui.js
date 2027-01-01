@@ -1,18 +1,18 @@
-import {elapse} from './campaign.js?v=54';
-import {currentAge} from './campaign-age.js';
-import {titles,available} from './chapters.js?v=54';
-import {connected} from './connection.js?v=54';
-import {fieldBrief,loadsFor} from './field-orders.js?v=54';
-import {trailGear} from './trail-orders.js?v=50';
-import {jobs,jobsText} from './company.js?v=54';
-import {supplyReceipt} from './service.js?v=54';
-import {hour} from './resource-ledger.js?v=47';
+import {elapse} from './campaign.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
+import {titles,available} from './chapters.js?v=55';
+import {connected} from './connection.js?v=55';
+import {fieldBrief,loadsFor} from './field-orders.js?v=55';
+import {trailGear} from './trail-orders.js?v=55';
+import {jobs,jobsText} from './company.js?v=55';
+import {supplyReceipt} from './service.js?v=55';
+import {hour} from './resource-ledger.js?v=55';
 import {relics,outfit,issued,learned} from './equipment.js';
-import {worksKeepsakes} from './works-keepsakes.js?v=54';
+import {worksKeepsakes} from './works-keepsakes.js?v=55';
 import {paintWorkshop} from './fabrication-art.js?v=46';
 import {readWorks,products,orders,plans,worksLimits,priceText,makeOffer,make,setOrder,produce,
   setProvision,provisionNote,
-  patternName,productName,labour,selectedMethod,selectMethod,worksMethods,sharedMethods,investment,invest,collectParcel} from './fabrication.js?v=47';
+  patternName,productName,labour,selectedMethod,selectMethod,worksMethods,sharedMethods,investment,invest,collectParcel} from './fabrication.js?v=55';
 
 const tabs={make:'Make',build:'Build',teach:'Teach',supply:'Supply',keeps:'Keepsakes'};
 const routesFor=k=>'Wisp · '+jobs.filter(job=>trailGear(job).includes(k)).map(job=>jobsText[job]).join(' · ');
@@ -155,7 +155,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     return btn('fab-review-'+type+'-'+id,offer.title+' ›',[priceText(offer.price),offer.effect,...offer.why?[offer.why]:[]],offer.why?'locked':'');
   }
   function build(s,w){
-    const ids=Object.keys(plans).filter(k=>!plans[k].partner||currentAge(s)===3);
+    const ids=Object.keys(plans).filter(k=>!plans[k].partner||currentAge(s)>=3);
     const list=ids.filter(k=>!w.built.includes(k)).map(k=>project(s,'build',k)).join('');
     const built=w.built.map(k=>'<div class="sheetAction checked"><b>✓ '+plans[k].name+'</b>'+small(plans[k].effect)+small(plans[k].story)+'</div>').join('');
     return (list?tag('Review before building')+list:'')+
@@ -181,7 +181,7 @@ export function fabricationPages({esc,tag,small,btn,light=()=>({})}){
     if(!w.built.includes('bench'))return tag('Teach a crew')+project(s,'build','bench')+
       small('Teach a pattern copied in Gear. Assign it for automatic help on matching Wisp dispatches, even while you wear the original.')+btn('gear','Open Gear','','plain');
     const methods=worksMethods(s),allies=sharedMethods(s),key=selectedMethod(s),ally=selectedMethod(s,true);
-    const kit=outfit(s),region=currentAge(s)===3;
+    const kit=outfit(s),region=currentAge(s)>=3;
     const copy=Object.keys(relics).filter(k=>learned(s,k));
     const missing=Object.keys(relics).filter(k=>issued(s,k)&&!learned(s,k));
     const assigned=(k,a)=>{

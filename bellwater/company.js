@@ -1,6 +1,6 @@
 // The company owns only field records and choices. Story milestones and the
 // founders' combat techniques stay on the campaign save that earned them.
-import {crews,automatic,charterCount,validHouse,houses} from './guild-charters.js?v=51';
+import {crews,automatic,charterCount,validHouse,houses} from './guild-charters.js?v=55';
 export {crews};
 import {schoolPath} from './master-paths.js?v=50';
 import {members,roster} from './guild.js?v=54';
@@ -298,7 +298,7 @@ export function pairSeats(s,ids){
   const room=!!id&&placed.length<2&&(!open.length||!managed(s,id))&&seats(s,id).length+open.length<=4;
   return {id,open,room,free:room&&!busy(s,id)&&!open.some(h=>busy(s,h))};
 }
-const active=s=>[s.board?.away?.hero,s.board?.run?.hero].filter(Boolean);
+const active=s=>[s.board?.away?.hero,s.board?.run?.hero,...(s.ascent?.run?.members||[]),...(s.ascent?.run?.deputy||[])].filter(Boolean);
 export function busy(s,id){
   const group=isCrew(id)?seats(s,id):[id];
   return active(s).some(other=>other===id||group.some(h=>isCrew(other)?seats(s,other).includes(h):other===h));

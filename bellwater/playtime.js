@@ -1,5 +1,5 @@
-import {crews} from './guild-charters.js?v=51';
-import {currentAge} from './campaign-age.js?v=32';
+import {crews} from './guild-charters.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
 // Small per-town counters. Never record gestures, timestamps, or a list of
 // sessions. The private save already has a place to store the totals.
 export const sources={shifts:'Automated shifts',trail:'Led outings',guild:'Guild deliveries',trade:'Town trade',story:'Story & projects'};
@@ -8,8 +8,9 @@ const count=n=>Number.isSafeInteger(n)&&n>=0?Math.min(n,9999999999):0;
 const sum=(n,v)=>Math.min(9999999999,n+v);
 export function readStats(raw){
   const stats={paused:raw?.paused===true};
-  for(const id of ['river','rail','ridge']){
+  for(const id of ['river','rail','ridge','sky']){
     const old=raw?.[id];
+    if(id==='sky'&&!old)continue;
     const a=stats[id]={stock:{},leads:{}};
     for(const k of ['ms','trails','orders','finds','shared','jobs','atlas'])a[k]=count(old?.[k]);
     for(const k of leaders)if(count(old?.leads?.[k]))a.leads[k]=count(old.leads[k]);
@@ -17,28 +18,30 @@ export function readStats(raw){
       if(Array.isArray(old?.stock?.[k]))a.stock[k]=Array.from({length:6},(_,i)=>count(old.stock[k][i]));
     }
   }
-  if(raw?.firstTrips)stats.firstTrips=Object.fromEntries(bands.filter(k=>count(raw.firstTrips[k])).map(k=>[k,count(raw.firstTrips[k])]));
+  if(raw?.firstTrips)stats.firstTrips=Object.fromEntries([...bands,'ascension'].filter(k=>count(raw.firstTrips[k])).map(k=>[k,count(raw.firstTrips[k])]));
   return stats;
 }
 // Aggregate only time spent on first attempts. A paused outing is already
 // represented by its order log. Exclude practice, free runs and town visits.
 export const bands=['main','council','brass','hearth','trails'];
 function band(s){
+  if(s.ascent?.run&&(typeof document==='undefined'||document.querySelector?.('#desk[open][data-page="ascent"]'))&&!s.ascent.run.replay&&!['courier','practice'].includes(s.ascent.run.id))return 'ascension';
   const id=s.age.active;
   if(!id||s.age.results[id]||!/^c[A-Z]/.test(id)||id==='cRidgeRamble')return null;
   return id.startsWith('cCouncil')?'council':id.startsWith('cBrass')?'brass':
     id.startsWith('cHearth')?'hearth':id.startsWith('cRidge')?'trails':'main';
 }
-const age=s=>['','river','rail','ridge'][currentAge(s)];
+const age=s=>['','river','rail','ridge','sky'][currentAge(s)];
 const stock=s=>[s.flour,s.timber,s.ore];
+const bucket=(s,key)=>s.stats[key]??=readStats({[key]:{}})[key];
 const marks=new WeakMap();
-const outcomes=s=>Object.keys(s.age.results).length-Number(!!s.age.results.cRidgeRamble);
+const outcomes=s=>(s.ascent?.done.length||0)+Object.keys(s.age.results).length-Number(!!s.age.results.cRidgeRamble);
 export function baseline(s){
   marks.set(s,{stock:stock(s),age:age(s),band:band(s),jobs:outcomes(s)});
 }
 export function tally(s,key,n=1,which=age(s)){
   if(!s.stats||s.stats.paused)return;
-  const a=s.stats[which]??=readStats()[which];
+  const a=bucket(s,which);
   a[key]=sum(a[key],n);
 }
 function record(a,category,diff){
@@ -53,14 +56,14 @@ function record(a,category,diff){
 // checks in. Intra-hour transfers (e.g. flour used by a winch) net out.
 export function shiftStats(s,before){
   const diff=stock(s).map((n,i)=>n-before[i]);
-  if(s.stats&&!s.stats.paused)record(s.stats[age(s)],'shifts',diff);
+  if(s.stats&&!s.stats.paused)record(bucket(s,age(s)),'shifts',diff);
   const base=marks.get(s);
   if(base)diff.forEach((n,i)=>base.stock[i]+=n);
 }
 export function takeStock(s,category='story'){
   const base=marks.get(s);
   if(base&&s.stats&&!s.stats.paused){
-    const a=s.stats[base.age]??=readStats()[base.age];
+    const a=bucket(s,base.age);
     record(a,category,stock(s).map((v,i)=>v-base.stock[i]));
     tally(s,'jobs',Math.max(0,outcomes(s)-base.jobs),base.age);
   }
@@ -68,8 +71,8 @@ export function takeStock(s,category='story'){
 }
 export function fieldStats(s,order,mode,stored,found){
   if(!order||!s.stats||s.stats.paused)return;
-  const which=order.kit?.combat===3?'ridge':order.kit?.age===1?'river':order.kit?.age===2?'rail':age(s);
-  const a=s.stats[which],h=order.hero;
+  const which=order.kit?.combat===4?'sky':order.kit?.combat===3?'ridge':order.kit?.age===1?'river':order.kit?.age===2?'rail':age(s);
+  const a=bucket(s,which),h=order.hero;
   if(leaders.includes(h))a.leads[h]=sum(a.leads[h]||0,1);
   tally(s,mode,1,which);
   if(found)tally(s,'finds',1,which);
@@ -107,7 +110,7 @@ export function collectTime(s,source=clock){
 }
 export function totals(s,which){
   const a=readStats()[which==='rail'?'rail':'river'];
-  for(const key of (which==='both'?['river','rail','ridge']:[which])){
+  for(const key of (which==='both'?['river','rail','ridge','sky']:[which])){
     const b=s.stats[key];
     if(!b)continue;
     for(const k of Object.keys(a))if(typeof a[k]==='number')a[k]+=b[k];

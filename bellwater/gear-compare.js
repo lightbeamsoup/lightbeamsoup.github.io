@@ -3,10 +3,10 @@
 import {outfit,readGear,equip,relics,signature,standards,supplies} from './equipment.js';
 import {isAssignment,route,preview,chapterReady} from './industry.js?v=54';
 import {fieldKit,stats,roster} from './guild.js?v=54';
-import {outingResults,episodes,titles,available} from './chapters.js?v=54';
-import {scouts,odds} from './campaign.js?v=54';
+import {outingResults,episodes,titles,available} from './chapters.js?v=55';
+import {scouts,odds} from './campaign.js?v=55';
 import {resources} from './iron-seam.js?v=46';
-import {valveTurns} from './iron-kiln.js?v=40';
+import {valveTurns} from './iron-kiln.js?v=55';
 import {heatTolerance,hoistPulls,guidedRounds} from './iron-gear.js?v=27';
 import {outside} from './works-flood.js?v=46';
 import {equipment} from './highrail-core.js';
@@ -15,9 +15,9 @@ import {provisions} from './highrail-trial.js?v=46';
 import {supportName} from './gear-guide.js?v=54';
 import {timetableCount} from './exchange.js?v=54';
 
-import {connected,connectionEpisodes} from './connection.js?v=54';
-import {fieldBrief,fieldSummary} from './field-orders.js?v=54';
-import {regionalKit,regionalStats} from './connection-gear.js?v=54';
+import {connected,connectionEpisodes} from './connection.js?v=55';
+import {fieldBrief,fieldSummary} from './field-orders.js?v=55';
+import {regionalKit,regionalStats} from './connection-gear.js?v=55';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];
@@ -195,6 +195,15 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
       [command,previous].some(k=>['ward','lining','charm'].includes(k))))same='Heat tolerance stays at the cap of 3.';
     else if(id==='pass'&&['hook','anchor'].includes(command))same='Both give a free ice crossing per slope.';
     else same=techniqueChanged?'No change to opening stats.':'No change on this trip.';
+  }
+  if(isAssignment(id)){
+    const {sponsor}=preview(s,id);
+    if(sponsor&&same)details.push(sponsor.house+' · '+supportName(sponsor.choice)+' with either kit.');
+    if(id==='gear'&&after['Heat tolerance']===3){
+      const {support}=preview(copy,id);
+      const protection=[support.guards&&support.guards+' guard support',next.standard==='ward'&&'Ward kit',next.lining&&'Copper lining',next.charm&&'Reed charm'].filter(Boolean);
+      if(protection.length)details.push('Heat protection at cap · '+protection.join(' + ')+'.');
+    }
   }
   return {replaces,gain,loss,same,details,techniques};
 }

@@ -1,20 +1,20 @@
-import {readMandates,runMandates} from './mandates.js?v=54';
-import {logWatch,readWatchLog} from './watch-log.js?v=54';
-import {operationPlanner,reserveOperations,readOperations,finishOperation,operations,advanceWatch,onPatrol,extras,enabledPosts} from './operations.js?v=54';
-import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=54';
-import {isTradition} from './traditions.js?v=54';
-import {civicSteps,dailyKind} from './civic-week.js?v=54';
-import {provisionName,provisionOffer,useProvision} from './fabrication.js?v=47';
+import {readMandates,runMandates} from './mandates.js?v=55';
+import {logWatch,readWatchLog} from './watch-log.js?v=55';
+import {operationPlanner,reserveOperations,readOperations,finishOperation,operations,advanceWatch,onPatrol,extras,enabledPosts} from './operations.js?v=55';
+import {marked,roundOffers,takeRound,isRound,roundTitle,readRounds,finishCall} from './rounds.js?v=55';
+import {isTradition} from './traditions.js?v=55';
+import {civicSteps,dailyKind} from './civic-week.js?v=55';
+import {provisionName,provisionOffer,useProvision} from './fabrication.js?v=55';
 // One town-wide plan. No timers, per-person queues or extra worker requests.
-import {currentAge} from './campaign-age.js?v=32';
-import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {people,person,assignment,busy,register,founders,recorded,jobsText,jobs} from './company.js?v=55';
 import {projects} from './projects.js?v=34';
-import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=54';
-import {dailyJob,savedDailyJob} from './service-daily.js?v=42';
-import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=54';
-import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=54';
-import {devices,hasParts} from './research.js?v=54';
-import {teachRecruits} from './mentoring.js?v=54';
+import {weeklyOffers,grantWeekly,weeklyKind} from './service-week.js?v=55';
+import {dailyJob,savedDailyJob} from './service-daily.js?v=55';
+import {readStories,potentialStories,earnStory,storyPreference,servicePriorities,stories} from './service-stories.js?v=55';
+import {readDiscoveries,potentialFinds,markDiscovery,discoveries} from './service-discoveries.js?v=55';
+import {devices,hasParts} from './research.js?v=55';
+import {teachRecruits} from './mentoring.js?v=55';
 
 export const policies={
   balanced:['Balanced','Help with current requests and share the remaining work across town.'],
@@ -167,7 +167,7 @@ const eligible=(s,h,k)=>people[h].kind===k||trained(s,h,k);
 const home=(s,away)=>register(s).filter(h=>!busy(s,h)&&!away.includes(h));
 export function stepOptions(s,away=[]){
   const {week:w,run,away:sent}=s.board,p=projects.find(p=>p.id===w?.id),era=currentAge(s);
-  if(!p||era<2||w.closed||w.companion||w.done.length<(era===3?1:2))return [];
+  if(!p||era<2||w.closed||w.companion||w.done.length<(era>=3?1:2))return [];
   const working=[run,sent].filter(Boolean).map(t=>weeklyKind(s,t.kind));
   return civicSteps(s,p).filter(t=>!w.done.includes(t.kind)&&!working.includes(t.kind))
     .map(t=>({...t,member:home(s,away).find(h=>recruit(h)&&trained(s,h,t.kind))})).filter(t=>t.member);
@@ -268,7 +268,7 @@ function allocate(list,capacity,pin,plan){
 // Build candidates once per return type. Comparing every possible pin can
 // then use the same assignment rules as serve(), without editing the town.
 export function servicePlanner(s,away=[],source='plan',now){
-  const pin=s.board?.service?.pin,capacity=currentAge(s);
+  const pin=s.board?.service?.pin,capacity=Math.min(3,currentAge(s));
   const list=s.board?.service&&s.company?.enlisted?.length?proposals(s,away,source,now):[];
   const plan=operations(s)&&s.company?.enlisted?.length?operationPlanner(s,list,away,source,now):null;
   return (key=pin)=>allocate(list,capacity,key,plan);
@@ -283,7 +283,7 @@ export function occupation(s,h,plan){
   if(current?.type==='school')return 'New story only · '+(current.id===h?
     'Study '+jobsText[current.kind]+' with '+person(current.member):'Teach '+jobsText[current.kind]+' to '+person(current.id))+'.';
   return current?'Next up · '+jobsText[current.kind]+' · '+current.title:
-    'Home post · '+posts[people[h].kind][currentAge(s)-1]+' · On call.';
+    'Home post · '+posts[people[h].kind][Math.min(3,currentAge(s))-1]+' · On call.';
 }
 export function setPolicy(s,id){
   const v=s.board?.service;
@@ -382,7 +382,7 @@ export function operationShift(s,now){
   const done=new Set(work.map(r=>r.house));
   const plan=operationPlanner(s,[],blocked,'shift',now);
   plan.choices=plan.choices.filter(t=>!done.has(t.house));
-  const {active}=allocate([],currentAge(s),null,plan);
+  const {active}=allocate([],Math.min(3,currentAge(s)),null,plan);
   const used=new Set(active.flatMap(t=>t.group));
   for(const house of enabledPosts(s)){
     if(done.has(house))continue;

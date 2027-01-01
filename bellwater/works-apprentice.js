@@ -77,6 +77,22 @@ export function path(s){
   }
   return null;
 }
+// Personal guidance can spend extra steps to keep both cards available.
+// Keep the existing shortest path unchanged for saved auto-run orders.
+export function cardRoute(s){
+  const map=tiles(s),cards=range(24).filter(i=>map[i]==='o');
+  const bit=n=>cards.includes(n)?1<<cards.indexOf(n):0;
+  const queue=[{n:s.pos,g:s.goal,c:s.cover,mask:s.stars.reduce((m,n)=>m|bit(n),0),first:null}];
+  const seen=new Set();
+  for(const {n,g,c,mask,first} of queue){
+    if(g===4){if(mask===3)return first;continue}
+    const key=[n,g,c,mask].join(':');
+    if(seen.has(key))continue;
+    seen.add(key);
+    for(const to of exits(s,n,c))queue.push({n:to,g:checkpoint(s,to,g),c:c-Number(map[to]==='!'),mask:mask|bit(to),first:first??to});
+  }
+  return null;
+}
 export function needed(s){
   const l=lessons[s.lesson],name=s.goal===3?'Return to the gate':l.stops[s.goal];
   return name+' · '+station[s.goal]+' at '+loc(tiles(s).indexOf(station[s.goal]),6);

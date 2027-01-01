@@ -23,8 +23,8 @@ header .screenHelpLink,dialog form.menuBar:first-child .screenHelpLink,
 #screenHelp h2 {font:normal clamp(22px,3.6vw,28px)/1.14 Georgia,serif;margin:2px 0;color:inherit;overflow-wrap:anywhere}
 #screenHelp button {color:inherit;width:44px;height:44px;flex:none;font:30px/1 system-ui;border-radius:7px}
 #screenHelp dl {margin:0;padding:6px clamp(14px,3vw,23px) 12px;font:15px/1.45 system-ui}
-#screenHelp dl>div {display:grid;grid-template-columns:28% 1fr;gap:16px;padding:13px 0;overflow-wrap:anywhere}
-#screenHelp dl>div+div {border-top:1px solid #ccb98799}
+#screenHelp dl div {display:grid;grid-template-columns:28% 1fr;gap:16px;padding:13px 0;overflow-wrap:anywhere}
+#screenHelp dl div+div {border-top:1px solid #ccb98799}
 #screenHelp dt {font-weight:710;color:#84491d}
 #screenHelp dd {margin:0}
 #screenHelp button:hover,header .screenHelpLink:hover {background:#fff3ca19}
@@ -60,8 +60,18 @@ button[data-supplies]::after {
   header:has(#soundButton) .crest {display:flex}
   header:has(#soundButton) .crest h1 {display:block;font-size:18px}
   header:has(#soundButton) :is(#help,#soundButton,.bw-cloud,#screen,.screenHelpLink) {min-width:36px;width:36px;padding:0}
-  #screenHelp dl>div {display:block;padding:11px 0}
+  #screenHelp dl div {display:block;padding:11px 0}
   #screenHelp dt {margin-bottom:3px}
   .helpHead {padding:8px 5px 8px 14px}
   .helpHead img {display:none}
 }
+#screenHelp dl>div:first-child {color:#145846;font-weight:600}
+#screenHelp summary,#pages .hintStep summary {cursor:pointer;padding:13px 6px;font:650 15px/1.35 system-ui;color:#84491d}
+#screenHelp details,#pages .hintStep {border-top:1px solid #ba9c5f77}
+#pages .hintStep[open] summary {padding-bottom:1px}
+#pages .hintFoot {font-size:13px;color:#5a6556}
+#orders .sceneNotice {display:block;padding:5px 8px;margin:0 0 5px;border-left:3px solid #ba8335;background:#dac37333;color:#744213;font:650 14px/1.32 system-ui}
+#orders .option[data-closes=true] {border:2px solid #a35b29}
+#orders .option[data-closes=true] small {color:#813c18;font-weight:650}
+#orders .option small {white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;max-height:none;-webkit-line-clamp:unset}
+#fieldOrders .sceneControls button {min-height:42px}

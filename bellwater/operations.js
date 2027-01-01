@@ -1,9 +1,9 @@
 // Chapters compete for the ordinary service seats. Only a role, the last
 // receipt for each chapter and a handful of shared, dated limits survive.
-import {readMethods} from './methods.js?v=54';
-import {houses,houseIds,crews} from './guild-charters.js';
-import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=54';
-import {crewIds,crewName,seats,canWork,recorded,people,jobs,jobsText} from './company.js?v=54';
+import {readMethods} from './methods.js?v=55';
+import {houses,houseIds,crews} from './guild-charters.js?v=55';
+import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=55';
+import {crewIds,crewName,seats,canWork,recorded,people,jobs,jobsText} from './company.js?v=55';
 import {homeCalendar} from './clock.js';
 import {room} from './settlement.js?v=38';
 import {trailHelp} from './civic-trail.js?v=53';
@@ -63,7 +63,7 @@ export function setOperation(s,subject,role){
   return true;
 }
 const known=(s,h,k)=>people[h].kind===k||recorded(s.company.fields[h]).includes(k);
-const mapped=(s,k)=>s.landing&&[1,2,3].some(n=>s.board.best?.[n+'-'+k]>=4);
+const mapped=(s,k)=>s.landing&&[1,2,3,4].some(n=>s.board.best?.[n+'-'+k]>=4);
 export const homeDay=(s,now)=>homeCalendar(s.almanac?.zone,now).day;
 const fresh=(ops,key,day)=>!ops[key]||ops[key]<day;
 export const restFor=(s,k)=>operations(s)?.rest===k&&!trailHelp(s,k);

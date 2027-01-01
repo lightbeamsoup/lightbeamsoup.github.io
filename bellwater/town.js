@@ -1,3 +1,5 @@
+import {highRiver,riverPost} from './skyline.js?v=55';
+import {brushes} from './craft-art.js';
 import {paintWorksMark} from './fabrication-art.js?v=46';
 import {ambientArt,waterfrontLife} from './ambient.js?v=25';
 import {keeper} from './sprites.js';
@@ -88,8 +90,9 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js?v=54';
+import {paintBorough} from './borough-art.js?v=55';
 export function makeTown(canvas){
+  const skyInk=brushes(canvas);
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
   const view=canvas.getContext('2d');
@@ -1084,6 +1087,8 @@ export function makeTown(canvas){
         glow(x,y-1,10+sin(t*2+x),gold);
       }
     }
+    if(s.age?.results?.exchange)riverPost(skyInk,s.age.results.exchange.office,t);
+    if(s.ascent)highRiver(skyInk,s,'quay',t,darkness>.35);
     if(s.festival)answeringBell(t);
     breeze(t);
     if(s.visit||s.third){

@@ -2,7 +2,7 @@ import {currentForge} from './river-notes.js?v=54';
 // Look up permanent receipts, rather than estimating totals from playtime.
 // Changing a display never erases an honor or changes a campaign decision.
 import {projects} from './projects.js?v=34';
-import {jobs,jobsText} from './company.js?v=54';
+import {jobs,jobsText} from './company.js?v=55';
 
 export const traditions={
   lantern:{name:'Blue lanterns',color:'#62cce2',jobs:['rescue','flour'],

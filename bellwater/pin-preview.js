@@ -1,10 +1,10 @@
 // Forecast the service decisions for today's roster and requests. An outing
 // briefing can refine this by removing the travelers and crediting the job.
-import {servicePlanner,serviceTitle} from './service.js?v=54';
-import {homePlanner,nextStanding} from './board.js?v=54';
-import {busy,canWork,person,jobsText,crewName} from './company.js?v=54';
-import {currentAge} from './campaign-age.js?v=32';
-import {openDiscovery} from './service-discoveries.js?v=54';
+import {servicePlanner,serviceTitle} from './service.js?v=55';
+import {homePlanner,nextStanding} from './board.js?v=55';
+import {busy,canWork,person,jobsText,crewName} from './company.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
+import {openDiscovery} from './service-discoveries.js?v=55';
 
 const kinds={field:'Wisp or Atlas',chapter:'New story',order:'Standing order'};
 const memberLine=t=>person(t.member)+' · '+jobsText[t.kind];
@@ -26,7 +26,7 @@ function waiting(s,key,now){
 }
 
 export function pinPreview(s,now=Date.now()){
-  const pin=s.board.service.pin,capacity=currentAge(s);
+  const pin=s.board.service.pin,capacity=Math.min(3,currentAge(s));
   const order=nextStanding(s),assigned=order&&!order.parked&&order.crew,plans={};
   const crew=assigned&&canWork(s,assigned)?assigned:null;
   const sources=crew?['field','chapter','order']:['field','chapter'];

@@ -1,10 +1,10 @@
 // The watch can run before the desk updates the board. Project its exact
 // requests without rolling a second board or granting a standing receipt.
-import {standingOrders,standingReceipt,standingQueue,heldStanding} from './standing.js?v=52';
+import {standingOrders,standingReceipt,standingQueue,heldStanding} from './standing.js?v=55';
 import {homeCalendar} from './clock.js';
-import {dailyKind} from './civic-week.js?v=54';
-import {reliefCrew} from './guild-command.js?v=54';
-import {crewName,canWork,jobsText} from './company.js?v=54';
+import {dailyKind} from './civic-week.js?v=55';
+import {reliefCrew} from './guild-command.js?v=55';
+import {crewName,canWork,jobsText} from './company.js?v=55';
 
 export function mix(n){
   n=Math.imul(n^(n>>>16),0x7feb352d);
@@ -20,7 +20,7 @@ export function dailyBoard(s,day){
   }
   return b.day;
 }
-export const charted=(s,k)=>[1,2,3].some(n=>s.board.best[n+'-'+k]>=4);
+export const charted=(s,k)=>[1,2,3,4].some(n=>s.board.best[n+'-'+k]>=4);
 export const mapped=(s,k)=>s.landing&&charted(s,k);
 export function standingRows(s,orders=standingOrders(s),away=[],day=null){
   const b=s.board,d=b.day,receipt=standingReceipt(s);

@@ -1,3 +1,4 @@
+import {guildPalette} from './company-art.js?v=51';
 // Prints kept in the Guildhall album. Work on a common plate at any backing
 // resolution. The emulsion and paper have a fixed grain on each exposure.
 const {cos,sin,PI}=Math;
@@ -262,7 +263,8 @@ const portraits={
 export const chapterSitter=name=>typeof name==='string'&&Object.hasOwn(portraits,name)&&!['Mara','Tess','Pip','Orin'].includes(name);
 function sitter(b,id,role){
   const {path,line,rect,oval,ring,ramp}=b;
-  const [hair,face,coat,style]=portraits[id]||portraits.Nell;
+  const colors=role==='pilot'?guildPalette[id]:null;
+  const [hair,face,coat,style]=colors?[colors[0],colors[3],colors[2],colors[4]]:portraits[id]||portraits.Nell;
   const cloth=ramp(-33,0,25,0,carbon,coat,coat,carbon);
   path('M-36 73Q-37 39 -29 29Q-22 23 -7 18H9L30 28Q38 39 34 73Z',cloth,carbon,2);
   path('M-22 23L4 55L21 25L13 20H-13Z',buff,carbon);
@@ -337,6 +339,49 @@ function portrait(b,page){
   }
 }
 
+function flightPlate(b,page){
+  const {rect,path,line,oval,ring,ramp,place,rand}=b;
+  rect(0,0,384,180,ramp(0,0,0,145,'#5b90a2','#f8d492','#ffc473'));
+  ring(81,68,34,'#ffe3a1');ring(81,68,27,pearl);
+  for(let j=0;j<17;j++)oval(rand()*384,12+rand()*63,14+rand()*22,rand()*3.5,'#fff3c358');
+  for(let j=0;j<3;j++){
+    const pts=Array.from({length:71},(_,i)=>[6*i,j*15+80+11*cos(i*.32+j)+6*cos(i*2)-rand()*9]);
+    path('M'+pts.map(pt=>pt.join(' ')).join('L')+'V148H0Z',['#b67955','#72535a','#373341'][j]);
+  }
+  rect(0,127,384,53,ramp(0,127,0,180,'#e0b579','#428483'));
+  for(let i=0;i<100;i++)rect(rand()*384,127+rand()*53,rand()*20,.7,'#ffe5b77c');
+  for(const x of [5,41,75,333,375]){
+    rect(x-9,100,18,29,wood);path('M'+(x-12)+' 100l12 -25 12 25Z',carbon,brass);
+    for(let j=-1;j<=1;j++)rect(x+j*5-1.5,103,3,5,pearl);
+  }
+  place(222,52,1,()=>{
+    const turquoise='#247473';
+    for(const x of [-65,-42,43,62])line('M'+x+' 18L'+x*.58+' 44',carbon,1.5);
+    path('M-115 -7L-125 -31Q-102 -28 -81 -9V6L-125 23L-111 4Z',turquoise,carbon,2);
+    line('M-117 -9Q-128 2 -147 -1T-169 -2','#cf5940',4);
+    oval(0,0,112,35,ramp(0,-35,0,35,pearl,'#edbe58','#bc503b',carbon),carbon,2);
+    path('M-110 3Q0 15 110 1Q100 16 86 17Q0 28 -93 15Z',turquoise,brass,1.4);
+    for(const x of [-86,-55,-34,0,34,55,86]){
+      const y=35*Math.sqrt(1-x*x/12544);
+      line('M'+x+' '+(-y)+'q'+x*.25+' '+y+' 0 '+(2*y),wood,2.5);
+      line('M'+(x+1)+' '+(-y)+'q'+x*.25+' '+y+' 0 '+(2*y),buff,1);
+    }
+    ring(37,2,16,carbon,brass,2);ring(37,2,11,turquoise,pearl,2);
+    for(let q=0;q<8;q++)place(37,2,1,()=>line('M0 -10V-2',pearl,2),q*PI/4);
+    ring(37,2,2.5,brass);
+    path('M-53 40H49L36 58H-35Z',carbon,brass,2);
+    for(let x=-37;x<39;x+=12)rect(x,44,7,7,buff);
+  });
+  for(const [x,k] of [[28,1],[350,-1]])place(x,0,k,()=>{
+    rect(-3,0,7,168,carbon);rect(-2,0,1.5,157,brass);
+    line('M0 62L52 0',carbon,4);line('M0 12H364',carbon,1);
+    line('M0 109V72H25',carbon,4);ring(23,81,6,pearl,brass,2);
+  });
+  page.sitters.forEach((id,j)=>place(j?264:114,110,j?-.95:.95,()=>sitter(b,id,'pilot'),j?.04:-.08));
+  rect(0,154,384,8,carbon);rect(0,154,384,2,brass);
+  for(let j=0;j<11;j++)rect(j*37+5,159,4,22,carbon);
+}
+
 function finish(b,print){
   const {c,rect,rand,line}=b;
   c.save();c.translate(192,90);c.scale(1,.54);
@@ -362,7 +407,8 @@ export function paintHallPlate(canvas,page){
   const c=canvas.getContext('2d'),b=plate(c);
   c.save();c.scale(canvas.width/384,canvas.height/180);
   c.lineCap='round';c.lineJoin='round';
-  if(page.id==='bench')blueprint(b,page.civic==='glass');
+  if(page.id==='flight')flightPlate(b,page);
+  else if(page.id==='bench')blueprint(b,page.civic==='glass');
   else{
     const group=page.id==='chapter';
     hall(b,group);

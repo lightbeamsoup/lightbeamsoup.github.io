@@ -1,26 +1,26 @@
 // The room is a projection of the current save. A visit never dispatches a
 // party, runs a class or completes a request, including on old save slots.
-import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,houseName,chapterFocus,chapterMaster} from './guild-command.js?v=54';
-import {register,person,busy,post,jobsText,seats} from './company.js?v=54';
-import {lastClass,lessonNames} from './mentoring.js?v=54';
-import {featuredStory} from './service-stories.js?v=54';
-import {completedFinds,openDiscovery} from './service-discoveries.js?v=54';
+import {currentAge,ageNames} from './campaign-age.js?v=55';
+import {houseIds} from './guild-charters.js?v=55';
+import {chapterSquads,houseName,chapterFocus,chapterMaster} from './guild-command.js?v=55';
+import {register,person,busy,post,jobsText,seats} from './company.js?v=55';
+import {lastClass,lessonNames} from './mentoring.js?v=55';
+import {featuredStory} from './service-stories.js?v=55';
+import {completedFinds,openDiscovery} from './service-discoveries.js?v=55';
 import {projects} from './projects.js?v=34';
 import {landmarks} from './districts.js?v=42';
 import {projects as works,beneficiary} from './industry.js?v=54';
 import {standards,supplies} from './equipment.js';
-import {hallTradition} from './traditions.js?v=54';
-import {latestRound,openCall} from './rounds.js?v=54';
-import {civicRule,civicWeek} from './civic-week.js?v=54';
+import {hallTradition} from './traditions.js?v=55';
+import {latestRound,openCall} from './rounds.js?v=55';
+import {civicRule,civicWeek} from './civic-week.js?v=55';
 
 export const stations=[
   ['map','Atlas',47,58],['board','Guild jobs',131,58],['desk','Guildmaster',192,58],
   ['bench','Training',253,58],['honors','Trophies',338,56],['fire','Family',47,148],
   ['table','Operations',192,149],['rack','Quartermaster',337,148]
 ];
-export const hallNames=['','The ferry shed','The teaching hall','The chapter hall'];
+export const hallNames=['','The ferry shed','The teaching hall','The chapter hall','The flight hall'];
 const hours={night:'Night watch',dawn:'Dawn',morning:'Morning',afternoon:'Afternoon',dusk:'Evening'};
 const who=list=>list.map(person).join(', ');
 const tableSeats=[[159,119],[222,119],[97,131],[286,131],[127,165],[256,165]];
@@ -96,7 +96,7 @@ export function hallView(s,light={}){
   const trophies=landmarks(s);
   const bells=hallBells(r);
   const hall={age,name:hallNames[age],period:ageNames[age]+' · '+hours[phase],phase,weather:light.weather,minutes:light.minutes,
-    banners:age===3?banners(s):[],home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
+    ascent:s.ascent,banners:age>=3?banners(s):[],home,pins,away:people.filter(id=>!home.includes(id)),teacher,lesson:lessonNames(teacher),
     wheel:s.wheel,ending:s.ending,machine:s.machine,car:s.car,civic:r.yard?.civic,
     bells,trophies,built:trophies.map(t=>t.name),
     stamp:r.departure?.stamp,signed:c.pupil?.stage==='signed',office:r.exchange?.office,

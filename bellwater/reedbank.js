@@ -56,6 +56,10 @@ function liftView(s){
   }else if(!s.selected.length)feedback=!n?'Tap baskets. Each travels once.':'The remaining baskets work. Pick three.';
   else feedback='Choose '+left+' more.';
   return {
+    nextMove:!plan?'undo':good?'send':!matches.length?'clear':'crate-'+plan[n].find(i=>!s.selected.includes(i)),
+    notice:!plan?'No complete manifest. Undo the previous trip.':!matches.length?'This load blocks a trip. Unhook a basket.':
+      good?'Balanced. Every remaining trip still fits.':'Room for '+left+' more · '+(goal-weight)+' weight needed.',
+    strategy:'A correct weight only works if the remaining baskets can fill every later hook. Try a different mix before sending.',
     place:'The hillside lift',title,kicker:'Lysa’s test · Trip '+(n+1)+' / 3',
     body:s.selected.length+'/'+size+' hooks · '+weight+'/'+goal+' weight. '+feedback,
     quote:story,

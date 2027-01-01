@@ -1,29 +1,29 @@
 import {currentForge} from './river-notes.js?v=54';
-import {rankLine} from './mastery-ui.js?v=54';
-import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=54';
-import {guideText} from './region-guide.js?v=54';
-import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=54';
-import {dispatchNotes} from './chronicle.js?v=54';
+import {rankLine} from './mastery-ui.js?v=55';
+import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=55';
+import {guideText} from './region-guide.js?v=55';
+import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=55';
+import {dispatchNotes} from './chronicle.js?v=55';
 import {celebrationNote} from './celebrations.js?v=46';
 import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=54';
-import {keepsakeIndex} from './works-keepsakes.js?v=54';
-import {trailGear} from './trail-orders.js?v=50';
-import {fieldBrief,fieldReceipt} from './field-orders.js?v=54';
-import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=54';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=54';
+import {keepsakeIndex} from './works-keepsakes.js?v=55';
+import {trailGear} from './trail-orders.js?v=55';
+import {fieldBrief,fieldReceipt} from './field-orders.js?v=55';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=55';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=55';
 import {newlyFound,blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=48';
-import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=54';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=55';
 import {itemArt} from './keepsakes.js?v=54';
 import {isBell,stageTitle,preview} from './industry.js?v=54';
-import {episodeStatus} from './chapter-log.js?v=54';
+import {episodeStatus} from './chapter-log.js?v=55';
 import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=54';
-import {skillEffect} from './upgrades.js?v=54';
-import {jobsText,tricks} from './company.js?v=54';
-import {tools,work} from './board.js?v=54';
-import {jobs,paintCrossing} from './assignments.js?v=54';
-import {available,titles} from './chapters.js?v=54';
-import {scouts,odds} from './campaign.js?v=54';
+import {skillEffect} from './upgrades.js?v=55';
+import {jobsText,tricks} from './company.js?v=55';
+import {tools,work} from './board.js?v=55';
+import {jobs,paintCrossing} from './assignments.js?v=55';
+import {available,titles} from './chapters.js?v=55';
+import {scouts,odds} from './campaign.js?v=55';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -105,10 +105,11 @@ export function archive(s,start,period,branch){
     panels.replaceChildren();
     const heading=add(panels,'h3','group',ageTitles[age]+' · '+count+(count===1?' replay':' replays'));
     heading.setAttribute('aria-live','polite');
-    if(count)add(panels,'p','intro','Tap a title for the first report. Replaying keeps your original choices and XP.'+
+    if(count&&age!==4)add(panels,'p','intro','Tap a title for the first report. Replaying keeps your original choices and XP.'+
       (age>=2?' Fresh replays include free cargo.':''));
     if(age===1)bankLink(panels,s,start);
-    if(!count)add(panels,'p','intro','Your first completed outings in this age will appear here.');
+    if(age===4)row(panels,'Flight log · '+s.ascent.done.length+' reports','Replay a completed journey or follow an open side trip.',()=>$('board').dispatchEvent(new Event('ascent')));
+    else if(!count)add(panels,'p','intro','Your first completed outings in this age will appear here.');
     // A regional page opens its own records first. Keep the same ordering
     // when returning from the packing list so menu focus can be restored.
     const groups=target?[...projects].sort((a,b)=>Number(b.name===target)-Number(a.name===target)):projects;
@@ -264,14 +265,21 @@ function waiting(s,id){
 export function needsTraining(s){
   return Object.entries(roster(s)).some(([id,p])=>!waiting(s,id)&&p.level>=2&&!p.skill);
 }
-export function info(title,copy,spots,choose,effects){
-  const el=open('Field notes',title,()=>info(title,copy,spots,choose,effects));
-  if(copy||!effects)add(el,'p','long',copy||'Tap the scene to inspect a marker. Each decision saves automatically.');
-  if(effects)add(exactEffects(el),'p','long',effects);
-  if(spots.length){
-    add(el,'h3','group','Actions in the scene');
-    for(const spot of spots)row(el,spot.label,'',spot.disabled?null:()=>choose(spot.id));
+export function info(title,copy,coach,effects){
+  const el=open('Field notes',title,()=>info(title,copy,coach,effects));
+  if(!coach){add(el,'p','long',copy);return}
+  add(el,'h3','group','What to notice');
+  add(el,'p','long',coach.observation);
+  // Local disclosure only. Closing and opening another Hint starts fresh.
+  for(const [label,body] of [['Show strategy',coach.strategy],['Show one move',coach.answer],
+    [coach.answer?'Field notes · May include a solution':'Read field notes',copy]]){
+    if(!body||body===coach.observation)continue;
+    const detail=add(el,'details','hintStep');
+    add(detail,'summary','',label);
+    add(detail,'p','long',body);
   }
+  if(effects)add(exactEffects(el),'p','long',effects);
+  add(el,'p','long hintFoot','Reading is free. Close to act on the scene or open Scene actions for a list of targets.');
 }
 function chapterProgress(el,{age,progress}){
   const count=progress.filter(p=>p.done).length;
@@ -279,7 +287,7 @@ function chapterProgress(el,{age,progress}){
   const list=add(el,'details','archiveGroup chapterMilestones');
   const summary=add(list,'summary','',ageNames[age]+' · '+ageTitles[age]+' · Chapter list');
   add(summary,'b','',count+'/'+progress.length);
-  add(summary,'small','',active>=0?progress[active].name:'✓ Main line complete');
+  add(summary,'small','',active>=0?progress[active].name:age===4?'✓ Four projects open for replay':'✓ Main line complete');
   const strip=add(summary,'span','');
   strip.setAttribute('aria-hidden','true');
   for(const [i,p] of progress.entries()){
@@ -305,7 +313,7 @@ export function chapters(s,start,returnToTown){
     const title=fight?(fight.paused?'Resume · ':'')+names[next]:step.title;
     const signature=newlyFound(next),g=signature&&gearGuide(s,signature);
     const detail=[fight?.detail||step.line,next==='exchange'?'':optionalRecord(next),g?'Earn '+g.name+' for '+g.owner+'.':''].filter(Boolean).join(' ');
-    const link=row(el,'Next in the story · '+title,detail,go(next));
+    const link=row(el,'Next in the story · '+title,detail,step.id==='ascent'?()=>$('board').dispatchEvent(new Event('ascent')):go(next));
     link.id='chapterNext';
     if(next)link.dataset.open=next;
   }else add(el,'p','intro','✓ High Station is open. Optional work stays available.');

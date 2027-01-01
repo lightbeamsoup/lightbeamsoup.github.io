@@ -1,10 +1,10 @@
 // One source for the workshop brief and the commands shown when the crew
 // can act. The log wrapper owns loadout checks, expenditure and rewinding.
 import {oreGrid,visible,reaches,countStars,clear} from './iron-seam.js?v=46';
-import {stable,jet} from './iron-kiln.js?v=40';
+import {stable,jet} from './iron-kiln.js?v=55';
 import {charges,blend,wheels,nextCog,advance} from './iron-gear.js?v=27';
 import {households,heatCost} from './works-yard.js?v=46';
-import {tiles,lessons,exits,path,act as routeStep} from './works-apprentice.js?v=46';
+import {tiles,lessons,exits,path,act as routeStep} from './works-apprentice.js?v=55';
 import {nights,act as runShift,counts,workload,schedule} from './works-shift.js?v=47';
 import {areas,cell,reveal} from './highrail-pass.js?v=46';
 import {incoming,forecast,open,cars} from './highrail-convoy.js?v=54';

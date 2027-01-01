@@ -1,18 +1,20 @@
-import {findEdition} from './festivals.js?v=42';
+import {paintSky} from './sky-art.js?v=55';
+import {skyCase} from './sky-stories.js?v=55';
+import {findEdition} from './festivals.js?v=55';
 import {paintFestival} from './festival-art.js?v=40';
-import {paintLineMemory} from './connection-art.js?v=54';
-import {history} from './connection.js?v=54';
+import {paintLineMemory} from './connection-art.js?v=55';
+import {history} from './connection.js?v=55';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
-import {memories,dispatchNotes} from './chronicle.js?v=54';
+import {memories,dispatchNotes} from './chronicle.js?v=55';
 import {paintCompany} from './company-art.js?v=51';
 import {paintAtlas,paintSite} from './atlas-art.js?v=28';
 import {routes} from './atlas.js?v=28';
 import {paintFamily,familyCaptions} from './family-art.js?v=21';
 import {paintHearth} from './hearth.js?v=38';
-import {paintPlan} from './borough-art.js?v=54';
+import {paintPlan} from './borough-art.js?v=55';
 import {paintKeepsake,seal} from './chronicle-art.js?v=40';
-import {paintIndustry} from './industry-art.js?v=50';
+import {paintIndustry} from './industry-art.js?v=55';
 
 const sections=['All','People','Town','Valley','Celebrations'];
 const sceneCaptions={
@@ -28,9 +30,13 @@ function dated(entry){
   if(!entry.day&&entry.celebrates)return (entry.projectAge===3?'Age III':'Age II')+' · Earlier report';
   if(!entry.day)return 'Before dated records';
   const n=new Date(entry.day+'T00:00:00Z');
-  return 'Age '+(entry.age===1?'I':entry.age===3?'III':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  return 'Age '+(entry.age===1?'I':entry.age===4?'IV':entry.age===3?'III':'II')+' · '+n.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 }
 function picture(canvas,s,art,light){
+  if(typeof art==='string'&&art.startsWith('sky-')){
+    const id=art.slice(4);
+    return paintSky(canvas,{...skyCase(id),...s.ascent.records[id],progress:1});
+  }
   if(typeof art==='string'&&art.startsWith('feast-')){
     const e=findEdition(art.slice(6));
     paintFestival(canvas.getContext('2d'),e.id,3,e.era,s,1600,Array.from(s.festivals[e.key],Number));

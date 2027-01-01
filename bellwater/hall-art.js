@@ -1,5 +1,6 @@
 // Guildhall, looking across the old ferry table towards the viaduct.
 // A single image at a time. The scene holds no independent game state.
+import {ship,skyProgress} from './skyline.js?v=55';
 import {brushes} from './craft-art.js?v=11';
 import {guildPalette} from './company-art.js?v=51';
 
@@ -157,6 +158,14 @@ export function paintHall(canvas,h,t=0){
         r(210,79,3,11,edge);r(238,79,3,11,edge);
         r(207,76,36,4,teal);r(206,80,38,1,lit);r(224,77,5,2,paper);
       }
+    }
+    if(h.ascent){
+      const n=skyProgress(h.ascent);
+      line(98,49,284,29,ink);line(98,51,284,31,oak);
+      const cx=n?138+26*Math.sin(t*.38):115,cy=Math.round(49-(cx-98)/9);
+      r(cx-1,cy,2,6,ink);r(cx-6,cy+5,12,8,ink);r(cx-5,cy+6,10,6,teal);
+      r(cx-4,cy+7,3,3,lit);r(cx+1,cy+7,3,3,lit);
+      if(n>=2)ship(brush,216+Math.sin(t*.24)*8,45,15,teal,dark,t);
     }
     if(weather==='mist')grad(60,39,'#9bbfcc11','#efefe5a8','#b3d8e015');
     if(weather==='rain'||weather==='snow'){
@@ -324,7 +333,7 @@ export function paintHall(canvas,h,t=0){
     if(h.civic==='baths')for(let y of [39,44]){
       r(222,y,46,4,wood);r(222,y+1,46,1,gold);r(231,y,3,4,pine);r(252,y,3,4,pine);
     }
-    if(age===3){
+    if(age>=3){
       beam(227,85,39,12);
       for(let x=231;x<265;x+=10){r(x,79,3,10,gold);disc(x+1,79,2,foam)}
     }
@@ -340,7 +349,7 @@ export function paintHall(canvas,h,t=0){
     for(const x of [71,77])r(x,113,3,15,ink);
     beam(65,111,20,6);
     flag(92,21,h.tradition?.color||teal,h.tradition?.id);
-    if(age===3){flag(294,20,h.dedication==='freight'?coral:teal);flag(354,16,'#9a4052')}
+    if(age>=3){flag(294,20,h.dedication==='freight'?coral:teal);flag(354,16,'#9a4052')}
     else if(age===2)flag(294,20,coral);
   }
   // The ledger lives behind the old ferry table. It becomes the rail
@@ -443,7 +452,7 @@ export function paintHall(canvas,h,t=0){
       r(333,105,27,19,oak);r(335,107,23,10,pine);r(343,113,6,5,lit);
       for(const x of [335,354])line(x,111,345,99,wood,2);
     }
-    if(age===3){
+    if(age>=3){
       r(331,139,35,18,edge);r(333,140,31,13,oak);
       if(h.dedication==='freight'){
         line(333,140,361,151,pine,2);line(331,151,361,140,pine,2);
@@ -473,6 +482,14 @@ export function paintHall(canvas,h,t=0){
     r(176,119,3,3,coral);r(196,126,3,3,coral);r(206,119,3,3,coral);
     r(225,122,13,7,ink);r(227,121,11,6,lit);
     for(let i=0;i<h.orders.length;i++){disc(168+22*i,124,3,ink);disc(168+22*i,123,2,gold)}
+    if(h.ascent){
+      const n=skyProgress(h.ascent);
+      disc(150,126,8,ink);disc(150,126,7,gold);disc(150,126,6,lit);
+      const a=h.ascent.lane==='river'?.7:-.6;
+      line(150-4*Math.cos(a),126-4*Math.sin(a),150+4*Math.cos(a),126+4*Math.sin(a),coral,2);
+      if(n>=3)for(let j=0;j<=12;j++)r(165+4*j,120+Math.sin(j*.8+a)*3,2,2,coral);
+      if(n===4)for(const x of [181,204])light(x,38,true);
+    }
     if(h.lead){disc(215,119,4,teal);r(215,117,1,5,lit);r(213,119,5,1,lit)}
     light(147,118,h.rule?.mode==='passage');
     for(const seat of h.seats.filter(p=>p.y>=150))person(seat);
@@ -501,8 +518,8 @@ export function paintRememberedHall(canvas,s,age,bells=[]){
   if(s.second)seats.push({id:'pip',x:283,y:131});
   if(age>=2&&r.apprentice)seats.push({id:'fen',x:127,y:165},{id:'jo',x:256,y:165});
   paintHall(canvas,{
-    age,phase:['','dusk','morning','night'][age],wheel:s.wheel,ending:s.ending,machine:s.machine,
-    stamp:r.departure?.stamp,supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats,
+    age,ascent:age===4?s.ascent:null,phase:['','dusk','morning','night','dawn'][age],wheel:s.wheel,ending:s.ending,machine:s.machine,
+    stamp:age>=2?r.departure?.stamp:null,supper:s.life?.family?.bank==='bread',orders:[],built:[],finds:[],seats,
     ...(age>=2?{car:s.car,civic:r.yard?.civic,bells}:{}),
     ...(age>=3?{captain:r.cSignature?.captain,dedication:r.cStation?.dedication}:{}),
   });

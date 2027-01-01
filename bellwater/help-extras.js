@@ -125,9 +125,9 @@ function expedition(entry,mode,stop){
     ['Sail again','Retry a lost fight when offered or sail from the quay to explore another route. A replay keeps your original town ending.']
   ];
   if(['steps','ferry','house'].includes(stop))return [
-    ['Look closely','Tap glints in the scene or reveal hints for the same controls. Looking spends no supplies. Find the main discovery to continue.'],
+    ['Look closely','Tap glints in the scene or open Scene actions for the same controls. Looking spends no supplies. Find the main discovery to continue.'],
     ['Before sailing','A second detail adds an optional note. Sailing leaves this stop for the rest of the trip. You can return on another crossing.'],
-    ['At the tower',stop==='house'?'Learning the signal here lets one call turn two strikes in this fight. Nia remembers the name on later trips.':'The aid you find here works on this route. Nia keeps the entry when you take a different route.']
+    ['At the tower','The aid you find here works on this route. Nia keeps the entry when you take a different route.']
   ];
   return voyage[stop]||voyage.quay;
 }

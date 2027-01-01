@@ -1,9 +1,9 @@
-import {currentAge} from './campaign-age.js?v=32';
-import {chapterOf,crewFocus} from './guild-command.js?v=54';
-import {assignment,busy,crewIds,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {chapterOf,crewFocus} from './guild-command.js?v=55';
+import {assignment,busy,crewIds,founders,jobs,jobsText,people,person,recorded,register,seats} from './company.js?v=55';
 import {roster} from './guild.js?v=54';
-import {patron,practices,graduates,hasLegacy,recordGraduate} from './mastery.js?v=54';
-import {veteranMoves} from './trail-orders.js?v=50';
+import {patron,practices,graduates,hasLegacy,recordGraduate} from './mastery.js?v=55';
+import {veteranMoves} from './trail-orders.js?v=55';
 
 // Only break ties among qualified teachers. Keep the pupil, job, number
 // of seats and any explicit order from an instructive captain unchanged.

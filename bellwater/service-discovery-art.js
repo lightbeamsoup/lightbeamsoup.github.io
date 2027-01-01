@@ -250,6 +250,8 @@ function instrument({box,line,disc},id,n){
 }
 export function paintFind(canvas,id,choice,reading){
   const b=brushes(canvas);
+  if(id==='kite')return kite(b,choice);
+  if(id==='loft')return loft(b,choice,reading);
   if(id==='oven'||id==='glass')interior(b,id,choice);
   else{
     coast(b,id);
@@ -258,4 +260,84 @@ export function paintFind(canvas,id,choice,reading){
     else exchange(b,id,choice);
   }
   if(reading!==undefined)instrument(b,id,reading);
+}
+
+// The line leads to the same reel in all three views. The school and ferry
+// keep different records after Nia closes the page.
+function kite(b,choice){
+  const {box,line,disc,board,cog}=b;
+  coast(b,'kite');
+  function flying(x,y,r,hue){
+    for(let j=-r;j<=r;j++){
+      const w=round(.73*(r-abs(j)));
+      box(x-w,y+j,w*2+1,1,ink);
+      if(w>1){box(x-w+1,y+j,w-1,1,j<0?ivory:hue);box(x+1,y+j,w-1,1,j<0?hue:gold)}
+    }
+    for(let i=0;i<25;i++){
+      const u=x+sin(i*.31)*6;
+      box(u,y+r+i,2,1,timber);
+      if(i%7===2)box(u-3,y+r+i,8,3,hue);
+    }
+  }
+  line(64,54,173,23,ink,2);line(64,54,173,23,ivory);
+  for(let i=0;i<37;i++)box(114+i,40+sin(i*.29)*2,1,5,'#3587cd');
+  flying(173,23,21,red);
+  board(0,115,288,10);
+  box(37,43,54,72,ink);box(40,46,48,69,timber);
+  for(let i=0;i<8;i++)for(let j=0;j<2;j++)box(42+j*22,48+i*8,20,6,(j+i)%2?wood:'#aa4835');
+  board(30,41,68,7);
+  line(65,45,65,89,ivory,2);
+  cog(65,89,22,.4);
+  disc(65,89,12,ink);disc(65,89,9,gold);disc(65,89,5,timber);
+  line(65,88,88,98,ivory,3);disc(89,99,5,ink);disc(89,99,3,wood);
+  if(choice===0){
+    house(b,208,115,26,timber);
+    line(234,79,251,32,ink);flying(251,32,13,pine);
+    book(b,197,115,ivory);
+  }else if(choice===1){
+    board(116,104,160,8);
+    line(126,82,280,45,ink,2);
+    for(let i=0;i<9;i++){
+      const x=132+17*i,y=81-4*i;
+      box(x,y,14,19,ivory);
+      for(let j=0;j<5;j++)box(x+2+2*j,y+11-j%2*6,1,5+j%2*6,red);
+    }
+  }
+}
+function loft(b,choice,n){
+  const {box,line,disc,glow,board,cog,wash}=b;
+  wash(0,0,288,126,shadow,timber);
+  for(let i=0;i<18;i++)board(i*17,0,15,124);
+  for(const i of [0,71,218,279])box(i,0,8,126,shadow);
+  disc(180,31,31,ink);disc(180,31,27,pale);disc(186,34,18,ivory);
+  box(178,4,5,56,timber);box(152,29,56,5,timber);glow(188,40,63,'#fff69ca8');
+  for(let i=0;i<49;i++)box(158+i,27,1,77,'#fff6823d');
+  for(const i of [36,252]){
+    cog(i,24,15,.3);
+    for(let j=0;j<8;j++){disc(i,41+6*j,4,ink);disc(i,41+6*j,2,gold)}
+  }
+  board(16,92,258,10);
+  for(let i=0;i<7;i++){
+    const x=36+36*i;
+    box(x-2,95,5,7,i===4?mint:ink);
+    if(choice===1){
+      for(let j=-3;j<=3;j++){
+        const top=51+6*sin(i+j);
+        line(x+4*j,84,x+4*j+j,top,sage,2);
+        disc(x+4*j+j,top,2,gold,6);
+      }
+    }
+  }
+  const u=36+(n??(choice===undefined?0:4))*36;
+  if(choice===1)board(20,83,250,8);
+  else{
+    for(const x of [u-9,u+9]){disc(x,87,5,ink);disc(x,87,3,gold)}
+    board(u-16,72,32,10);box(u-13,67,26,5,shadow);
+    if(choice===0)for(let i=0;i<4;i++){
+      const x=86+i*38;
+      board(x,74,26,14);
+      for(let j=0;j<4;j++){line(x+j*6,73,x+j*6-4,63,sage,2);disc(x+j*6-4,62,4,mint,2)}
+    }
+  }
+  board(0,119,288,7);lamp(b,8,77);lamp(b,280,77);
 }

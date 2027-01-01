@@ -1,20 +1,20 @@
-import {matchesCall,openCall} from './rounds.js?v=54';
-import {tripInfo,freeRun} from './connection.js?v=54';
+import {matchesCall,openCall} from './rounds.js?v=55';
+import {tripInfo,freeRun} from './connection.js?v=55';
 // Project the credit for finishing one activity against the current board.
 // Never consume a roll, start a chapter or infer a player's optional choices.
-import {deedKind,industryProject,requestMatch} from './board.js?v=54';
-import {available,titles} from './chapters.js?v=54';
-import {campaignStep} from './guidance.js?v=54';
+import {deedKind,industryProject,requestMatch} from './board.js?v=55';
+import {available,titles} from './chapters.js?v=55';
+import {campaignStep} from './guidance.js?v=55';
 import {blueprint,newlyFound,relics} from './equipment.js';
 import {route} from './industry.js?v=54';
 import {locations,visit} from './atlas.js?v=28';
-import {devices,evidence,hasParts,questions,studies} from './research.js?v=54';
-import {prizeAt,site,work} from './field-sites.js?v=54';
-import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=54';
-import {groups,plans} from './borough.js?v=54';
+import {devices,evidence,hasParts,questions,studies} from './research.js?v=55';
+import {prizeAt,site,work} from './field-sites.js?v=55';
+import {career,founders,person,pairs,pairState,jobsText,joined} from './company.js?v=55';
+import {groups,plans} from './borough.js?v=55';
 import {councils,offers} from './settlement.js?v=38';
 import {relations,nations} from './neighbors.js?v=54';
-import {fieldTraining} from './field-training.js?v=54';
+import {fieldTraining} from './field-training.js?v=55';
 import {familyView} from './family.js?v=25';
 
 const target=(label,key=null,request=false)=>({label,key,request});
@@ -168,9 +168,14 @@ function decision(s,id){
     return target('Weekly · Dedication','per-project-'+s.board.week.id);
 }
 
+import {nextSky,skyCase} from './sky-stories.js?v=55';
 export function activityTargets(s,id,leader=null){
   const b=s.board;
   if(!b||typeof id!=='string')return [];
+  if(id==='ascent'&&s.ascent){
+    const run=s.ascent.run,t=run?skyCase(run.id):nextSky(s);
+    return t?.group&&!run?.replay?[story(t.title,'ascent'),...requests(s,t.job)]:[];
+  }
   if(id.startsWith('ask-'))return outing(s,id.split('-')[1],false,leader);
   if(id==='logs')return outing(s,'timber');
   if(id==='resume'&&b.run)return outing(s,b.run.kind,b.run.follow,b.run.hero);

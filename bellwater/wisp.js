@@ -1,7 +1,7 @@
-import {dutyView,dutyAct} from './wisp-duty.js?v=32';
-import * as duel from './wisp-duel.js?v=50';
+import {dutyView,dutyAct} from './wisp-duty.js?v=55';
+import * as duel from './wisp-duel.js?v=55';
 import {skies} from './weather.js';
-import {readTrailOrder,trailChoices,trailOpportunities,trailScene,useTrailChoice,veteranMove} from './trail-orders.js?v=50';
+import {readTrailOrder,trailChoices,trailOpportunities,trailScene,useTrailChoice,veteranMove} from './trail-orders.js?v=55';
 import {matchesTrail,trailOffer} from './civic-trail.js?v=53';
 
 // Wisp leads a short trip while any chapter already in progress stays put.
@@ -112,7 +112,7 @@ function course(seed,kind,age,wide,duty){
   for(let col=1;col<=4;col++){
     // Later crews meet at the hoist or partner platforms. Funnel the path
     // through the center, then fan out to a cache, cargo and a sentry.
-    if(duty&&(col===2||duty===3&&col===4)){
+    if(duty&&(col===2||duty>=3&&col===4)){
       nodes.push({x:92+66*(col-1),y:91,row:1,col,type:'duty',variant:0});
       continue;
     }
@@ -147,7 +147,7 @@ export function createRun(seed,kind,kit={},replay=false){
   const {age=1,standard='field',tool=null,specialty=null,bonus=false,lunch=false}=kit;
   const equipment={age,standard,tool,specialty,bonus,lunch};
   if(!replay||kit.combat!==undefined)equipment.combat=kit.combat??age;
-  if([2,3].includes(kit.duty))equipment.duty=kit.duty;
+  if([2,3,4].includes(kit.duty))equipment.duty=kit.duty;
   const order=kit.trailOrder&&readTrailOrder(kind,{...equipment,trailOrder:kit.trailOrder});
   if(order)equipment.trailOrder=order;
   if(veteranMove(kind,kit))equipment.veteran=kit.veteran;
@@ -223,7 +223,8 @@ function route(s){
     switch(n.type){
       case 'home':step=option('go'+i,'Return to Bellwater',
         (s.load?units(s,s.load):'Shore crew supplies 1')+(s.follow?' · recover site reward':s.find?' · bring clue home':''),true);break;
-      case 'duty':step=s.kit.duty===2?
+      case 'duty':step=s.kit.duty===4?
+        option('go'+i,n.col===2?'Post a lookout':'Meet the air crew',n.col===2?'Ground freight or aerial reports':'Finish the route inspection',true):s.kit.duty===2?
         option('go'+i,'Direct the hoist','Two orders · Align the load for the crew',true):
         n.col===2?option('go'+i,'Choose a partner','Your orders change the final transfer',true):
           option('go'+i,'Meet the partner crew','Complete the transfer before returning home',true);break;
@@ -490,7 +491,7 @@ function scene(s){
       return {title,body,quote};
     }
     case 'travel':return {title:n.col===4?'Homeward':'Bend '+(n.col+1)+' of 4',
-      body:n.col===0?j.call+(s.kit.duty===3?' Reserve a partner at the relay.':s.kit.duty===2?' The shift needs your orders at the hoist.':'')+(s.follow?' Finish to recover the find. Extra clues are optional and only improve your record.':
+      body:n.col===0?j.call+(s.kit.duty===4?' Choose ground or air support at the mast.':s.kit.duty===3?' Reserve a partner at the relay.':s.kit.duty===2?' The shift needs your orders at the hoist.':'')+(s.follow?' Finish to recover the find. Extra clues are optional and only improve your record.':
         ' Take a sentry core or search a cache for the same clue. One clue per trip.'):s.line,quote};
     case 'cargo':return {title:bank(s,n)[0],body:bank(s,n)[1],quote};
     case 'camp':return {title:'The keeper’s fire',body:s.kit.age===2?'The keeper stirs the soup as a line of small blue cells charges by the stove.':'A pot bubbles on the fire. Wisp settles in the warm ashes.',quote};
@@ -498,7 +499,7 @@ function scene(s){
       s.follow?'Site reward guaranteed. The mark only counts toward your trail record.':
       'The maker’s mark gives the same clue as a sentry core. Opening the cache guarantees it.',quote};
     case 'threat':return {title:'Sentry · '+s.foe+' HP',body:threatText(s),quote};
-    case 'done':return {title:'Back at the quay',body:s.kit.duty===3?s.line:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
+    case 'done':return {title:'Back at the quay',body:s.kit.duty>=3?s.line:(s.load?'':'The shore crew helps with the last stretch. ')+j.home,
       quote:units(s,s.yield)+(s.follow?' · Site reward secured':s.find?' · Discovery clue':' · Delivered')};
   }
 }
@@ -645,8 +646,8 @@ export function validRun(s){
      typeof s.kind!=='string'||!Object.hasOwn(jobs,s.kind)||!Array.isArray(s.orders)||s.orders.length>21)return false;
   const k=s.kit;
   if(!k||![1,2].includes(k.age)||!['field','rigging','ward'].includes(k.standard)||
-     (k.duty!==undefined&&(k.age!==2||![2,3].includes(k.duty)||k.duty!==k.combat))||
-     (k.combat!==undefined&&![1,2,3].includes(k.combat))||
+     (k.duty!==undefined&&(k.age!==2||![2,3,4].includes(k.duty)||k.duty!==k.combat))||
+     (k.combat!==undefined&&![1,2,3,4].includes(k.combat))||
      ![null,'line','lamp','shield','sail','grip','probe','cell'].includes(k.tool)||typeof k.bonus!=='boolean'||typeof k.lunch!=='boolean'||
      (k.weather!==undefined&&(typeof k.weather!=='string'||!Object.hasOwn(skies,k.weather)))||
      !(k.specialty===null||typeof k.specialty==='string'&&k.specialty.length<=32))return false;

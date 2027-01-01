@@ -1,8 +1,8 @@
 // Service can mark a place, never investigate it. A pending page survives
 // changes of crew, policy and age. No chapter, Wisp or work credit runs here.
-import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=54';
-import {paintFind} from './service-discovery-art.js?v=34';
+import {currentAge,ageNames} from './campaign-age.js?v=55';
+import {busy,canWork,crewIds,crewName,founders,isCrew,joined,jobsText,people,person,recorded,seats} from './company.js?v=55';
+import {paintFind} from './service-discovery-art.js?v=55';
 
 export const discoveries=[
   {
@@ -133,6 +133,50 @@ export const discoveries=[
       ['Give the pier to the clinic boat','At low tide patients board in their own chairs, with a fine view of the river.'],
       ['Welcome the travelling library','Even at low water the book carts roll all the way to the reading room.']
     ]
+  },
+  {
+    id:'kite',age:4,title:'A kite under the clouds',kinds:['survey','timber','rescue'],
+    notice:['plots a wavering shadow on the ridge','finds a willow reel beneath a pine','hears a whistle above the cloud bank'],
+    lead:'A red kite has been flying above the ridge for three days. Its line disappears into a chimney that has never smoked.',
+    steps:[
+      ['A blue ribbon hangs halfway up the line. Its tail streams east. On which side of the chimney will the kite be drifting?',[
+        'West, into the wind','East, with the wind','Directly overhead'],1,
+        'The ribbon points downwind. The pull on the kite comes from the same breeze.'],
+      ['Inside, the line winds around a brass drum. The kite is tugging hard. A little ratchet keeps the drum from spinning backwards.',[
+        'Remove the ratchet','Cut the line','Fit a handle and wind it in'],2,
+        'Keep the drum from running away while you reel in the kite.'],
+      ['A strip of paper rides down the line. “Count the gusts.” Each gust leaves a tall stroke. Two tall strokes, a short one, then three tall strokes.',[
+        'Set five gusts','Set six gusts','Set three gusts'],0,
+        'Ignore the short stroke. Count both groups of tall ones.']
+    ],
+    result:'Five brass shutters open. There are hundreds of strips inside. The hill kept a diary of every storm that crossed the valley.',
+    note:'The oldest storm has a name in a child’s hand. “The one that took my hat.”',
+    endings:[
+      ['Fly a kite for the school','Each morning a new strip flutters through the schoolhouse window.'],
+      ['Hang the strips at the ferry','The paper rustles over the benches. Each rower can point to the day they learned to row.']
+    ]
+  },
+  {
+    id:'loft',age:4,title:'The garden in the rafters',kinds:['repair','ore','flour'],
+    notice:['follows a squeaking pulley','finds a bronze seed cup in the lift shaft','spots green shoots in the flour loft'],
+    lead:'Above the mill a garden hangs from two chains. The roof has a single narrow window. An empty seed tray rests on a little trolley.',
+    steps:[
+      ['A track runs from the seed bin past the window to the door. The trolley is at the bin. The door is six rails away and the window is two rails before it.',[
+        'Mark rail two','Mark rail four','Mark rail six'],1,
+        'Start at the sixth rail and count two back toward the bin.'],
+      ['Bring the tray under the window at rail four. The long pull moves three rails forward. A short pull takes it back one. The stops are at zero and six.',[
+        'Pull forward three','Pull back one','Return to the bin'],null,
+        'Pull forward, back, forward, back. The tray ends at four.'],
+      ['In sunlight a tiny handle slides out. “Turn away from the light to water.” The window faces east.',[
+        'Turn west','Turn north','Turn east'],0,
+        'Choose the direction opposite the window.']
+    ],
+    result:'A thimble of rain falls on each seed. Overhead, dry stalks carry tags with the names of mills that went quiet long ago.',
+    note:'One tag is a folded flour sack. The writing inside asks the next miller to send a handful back.',
+    endings:[
+      ['Send seeds downriver','A row of window boxes appears on the flour barges. Each captain cares for a different grain.'],
+      ['Replant the hanging garden','Every summer the apprentices lie under the swaying gold and listen to the rain.']
+    ]
   }
 ];
 
@@ -142,9 +186,15 @@ const sender=h=>isCrew(h)?crewName(h):person(h);
 const data=s=>s.board?.service?.finds;
 const eligible=(s,h,k)=>people[h].kind===k||recorded(s.company?.fields[h]).includes(k);
 
-// Three physical tasks use the same save contract. The value is the current
+// Physical tasks use the same save contract. The value is the current
 // reading. The pier stores turns on each valve in the tens and ones digits.
 const puzzles={
+  loft:{
+    start:0,goal:4,valid:n=>n>=0&&n<=6,
+    move:(n,i)=>i===2?0:n+(i?-1:3),
+    status:n=>'Tray · Rail '+n+' of 6 · Window at rail 4',
+    disabled:(n,i)=>i===0?n>3:i===1&&n===0
+  },
   oven:{
     start:0,goal:5,valid:n=>n>=0&&n<=7,
     move:(n,i)=>i===2?0:Math.min(7,n+i+2),
@@ -360,11 +410,11 @@ export function discoveryHTML(s,ui,search=''){
   if(!d){
     const available=potentialFinds(s).length>0;
     const complete=n===discoveries.length;
-    const start=heading(total,complete?'All six pages filled':'Field notes')+progress;
+    const start=heading(total,complete?'All pages filled':'Field notes')+progress;
     const intro=para('Guild discoveries are optional expeditions. Members at home mark a lead. You investigate or send a team, then keep one ending in the Atlas.')+
       small('Only saved endings count. Earlier ages stay open. Guild stories, Wisp clues and regular Atlas sites are separate.');
     const archive=tag('The town remembers · '+n)+library;
-    if(!available)return cols(start+para(complete?'All six discoveries are yours to revisit.':'Every discovery so far is complete. More places open in the next age.')+exit,archive);
+    if(!available)return cols(start+para(complete?'Every discovery is yours to revisit.':'Every discovery so far is complete. More places open in the next age.')+exit,archive);
     return cols(start+intro+(n?search:'')+exit,n?archive:search);
   }
   return cols(heading('Guild discovery · '+origin(d),d.title)+progress+scene(d)+para(d.notice+' '+d.lead)+

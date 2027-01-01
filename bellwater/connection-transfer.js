@@ -88,14 +88,14 @@ export const transfer={
         const next=simulate(t,m),error=problem(next,d);
         const effect='+'+m[2]+' bell'+(m[2]===1?'':'s')+' · heat '+next.heat+' · peak '+next.peak+'.';
         const late=!error&&ctx.town.borough?.lift!=='joint'&&soonestLift(next,d)>7;
-        return A(m[0],m[1],effect+(error?' '+error:late?' Winch needs relief.':''),!!error);
+        return {...A(m[0],m[1],effect+(error?' '+error:late?' Winch needs relief.':''),!!error),closes:late};
       });
-      const gain=d.grade[t.slope];
+      const gain=d.grade[t.slope],preferred=options.find(o=>!o.disabled&&!o.closes)||options.find(o=>!o.disabled);
       const sight=d.preview?'Slope heat · '+d.grade.join(' / '):'Coasting here adds '+gain+' heat.';
       return {...base,title:'Descent '+(t.slope+1)+' of three',
         body:sight+' Leave '+change+' for the lift and changes. '+(d.kitCold?'The gauge saves one bell at the spring.':'Spring water removes two heat.'),
         quote:gain===(d.heavy?3:1)?(d.heavy?'Torque':'Speed')+' lets the crew brake in a single bell here.':'Brin taps the collar. “Even cold, it remembers.”',
-        actions:options,hint:'Try '+options.find(o=>!o.disabled).label+'. To certify the collar, remember the peak. The return will reach the lift by bell '+d.room+'.'};
+        nextMove:preferred.id,actions:options,hint:'Try '+preferred.label+'. To certify the collar, remember the peak. The return will reach the lift by bell '+d.room+'.'};
     }
     if(t.phase==='bench'){
       const route=d.dry?'Change teams at the reeds. ':'The arches take the loaded brake. ';

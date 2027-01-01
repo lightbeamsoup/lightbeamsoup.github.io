@@ -4,7 +4,7 @@ import {wave,cellars} from './works-flood.js?v=46';
 // The miniature streets share a grid with the town planner and surveyor.
 import {range,row,loc,distance} from './works-common.js?v=43';
 import {lot,at,valid,works,names,households,pleased,heatCost,clearLanes,ready} from './works-yard.js?v=46';
-import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=46';
+import {lessons,tiles,levers,gauges,exits} from './works-apprentice.js?v=55';
 import {crew,posts,weather,nights,resolve,workload,policy} from './works-shift.js?v=47';
 
 const ink='#101d30',navy='#1a3040',slate='#324c59',iron='#67838c',silver='#b2cbc3';

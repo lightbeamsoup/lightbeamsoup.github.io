@@ -1,4 +1,4 @@
-import {currentAge} from './campaign-age.js?v=32';
+import {currentAge} from './campaign-age.js?v=55';
 
 // Stable keys are also used by packed trails, play statistics and pins.
 // Keep the original two first for saved departures and story crew fallback.

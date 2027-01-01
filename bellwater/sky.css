@@ -1,0 +1,39 @@
+#desk[data-page=ascent]{width:min(1180px,97vw);color:#1a433d}
+#desk[data-page=ascent] .deskCols{gap:clamp(14px,2vw,30px)}
+#desk[data-page=ascent] section{min-width:0;overflow-wrap:anywhere}
+#desk[data-page=ascent] .sheetAction{padding:10px 12px}
+.skyVista{width:100%;height:auto;aspect-ratio:2;display:block;border-radius:9px;border:1px solid #b59a60;image-rendering:pixelated;margin:0 auto 12px}
+.skyNote,.skyGoal{background:#e6efdd;color:#143f36;border:1px solid #97ac8c;border-radius:10px;padding:12px;white-space:pre-line;line-height:1.36}
+.skyNote{font-size:15px;margin-bottom:10px}
+.skyGoal{font-size:17px}
+#desk .skyGoal small{color:#2d4c42;font-size:15px;margin:5px 0 0}
+.skyPicks,.skyStops,.skyAid{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:8px 0}
+.skyPicks button,.skyStops button{flex:1 1 auto;background:#fff9e4aa;min-height:44px;border:1px solid #baa975;border-radius:8px;padding:7px 11px;color:var(--pine);font-size:14px;line-height:1.22}
+.skyPicks button[aria-pressed=true],.skyStops button[aria-pressed=true]{color:white;background:#19544d;border-color:#17453e}
+.skyPicks button:disabled,.skyActions button:disabled{opacity:.6}
+.skySlide{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.skySlide input{min-width:65px;flex:1;height:42px;margin:0;accent-color:#19544d;touch-action:pan-y}
+.skyStops{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.skyStops button{padding:4px;min-width:0}
+.skyMore{border-top:1px solid #c4b794;margin:8px 0}
+.skyAid{align-items:center;gap:10px}
+.skyAid .skyPicks{margin:0}
+.skyAid [role=status]{flex:1 1 150px;font-size:15px;line-height:1.36}
+.skyActions{display:grid;gap:7px}
+.skyActions.paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk .skyActions .sheetAction{margin:0}
+@media(min-width:800px) and (min-height:520px){
+  #desk[data-page=ascent] .deskCols>section:first-child{position:sticky;top:0;align-self:start}
+}
+@media(max-height:540px){
+  #desk[data-page=ascent] .skyVista{max-height:38dvh;object-fit:contain;background:#183937}
+  #desk[data-page=ascent] .skyActions .sheetAction{padding:7px}
+  .skyGoal,.skyNote{padding:8px;font-size:15px}
+}
+@media(max-width:540px){
+  #desk[data-page=ascent] .skyVista{max-height:24dvh;object-fit:contain;background:#183937}
+  #desk[data-page=ascent] .skyActions .sheetAction{padding:8px}
+  #desk[data-page=ascent] .deskCols:has(.skyGoal)>section:first-child{display:contents}
+  #desk[data-page=ascent] .deskCols:has(.skyGoal)>section:first-child>:is(.skyMore,small,.skyNote){order:2}
+  #desk[data-page=ascent] .deskCols:has(.skyGoal){gap:5px}
+}

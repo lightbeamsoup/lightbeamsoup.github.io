@@ -2,19 +2,19 @@
 // acknowledge an invitation, mark a page read, or simulate a service shift.
 import {chapterReady,projects,isAssignment} from './industry.js?v=54';
 import {celebration} from './celebrations.js?v=46';
-import {readKeepsakes} from './works-keepsakes.js?v=54';
+import {readKeepsakes} from './works-keepsakes.js?v=55';
 import {localJourneyIds} from './exchange.js?v=54';
 import {currentRecord,remainingDetours} from './review-replays.js?v=54';
-import {shelf} from './sketchbook.js?v=48';
+import {shelf} from './sketchbook.js?v=55';
 import {pages} from './almanac.js?v=34';
-import {waterfront,ironfallArrival} from './waterfront.js?v=54';
+import {waterfront,ironfallArrival} from './waterfront.js?v=55';
 import {familyView} from './family.js?v=25';
-import {editions,completed,unlocked} from './festivals.js?v=42';
+import {editions,completed,unlocked} from './festivals.js?v=55';
 import {locations} from './atlas.js?v=28';
 import {relics,issued,learned} from './equipment.js';
-import {studies,evidence,devices,hasParts} from './research.js?v=54';
-import {potentialStories} from './service-stories.js?v=54';
-import {discoveryProgress,openDiscovery} from './service-discoveries.js?v=54';
+import {studies,evidence,devices,hasParts} from './research.js?v=55';
+import {potentialStories} from './service-stories.js?v=55';
+import {discoveryProgress,openDiscovery} from './service-discoveries.js?v=55';
 
 const archive='Journal → Replay archive → Age II';
 const tasks='Town → By task → ';

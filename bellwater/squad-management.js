@@ -1,8 +1,8 @@
 // Appointment and staffing are separate. A Master does not use a seat.
 // The hall can offer volunteers, but never transfers someone from another crew.
-import {busy,crewIds,founders,pairs,people,practices,recorded,register,seats} from './company.js?v=54';
-import {automatic,crews} from './guild-charters.js?v=51';
-import {crewFocus} from './guild-command.js?v=54';
+import {busy,crewIds,founders,pairs,people,practices,recorded,register,seats} from './company.js?v=55';
+import {automatic,crews} from './guild-charters.js?v=55';
+import {crewFocus} from './guild-command.js?v=55';
 
 const enabled=(s,id)=>automatic(s)&&crewIds(s).includes(id)&&!!s.company?.teams;
 export function staffing(s,id){

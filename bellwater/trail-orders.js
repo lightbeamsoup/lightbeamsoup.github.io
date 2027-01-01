@@ -2,7 +2,7 @@
 // The source IDs travel with a run. Text and the actual price at each bend
 // come from the same definitions, including on a resumed trail or receipt.
 import {heroNames,outfit,relics} from './equipment.js';
-import {selectedMethod} from './fabrication.js?v=47';
+import {selectedMethod} from './fabrication.js?v=55';
 
 // Only the teacher's ID travels. A protégé can use the same lesson without
 // putting the original founder in a saved party. Each spends the gear turn.
@@ -115,7 +115,7 @@ export const trailGear=kind=>Object.hasOwn(routes,kind)?routes[kind].map(m=>m.id
 export const trailStop=(kind,key)=>routes[kind]?.find(m=>m.id===key)?.at;
 export function trailPlan(s,kind,kit={}){
   const gear=outfit(s),age=kit.combat??kit.age;
-  const crew=age>=2&&selectedMethod(s),ally=age===3&&selectedMethod(s,true);
+  const crew=age>=2&&selectedMethod(s),ally=age>=3&&selectedMethod(s,true);
   const sources={};
   for(const id of trailGear(kind)){
     if(gear[id])sources[id]='hero';
@@ -133,7 +133,7 @@ export function readTrailOrder(kind,kit){
   const sources={};
   for(const id of trailGear(kind)){
     const source=plan.sources[id];
-    if(source==='hero'||kit.combat>=2&&['pattern','crew'].includes(source)||kit.combat===3&&source==='ally'){
+    if(source==='hero'||kit.combat>=2&&['pattern','crew'].includes(source)||kit.combat>=3&&source==='ally'){
       sources[id]=source;
     }
   }
@@ -191,7 +191,7 @@ function available(s,node,m){
   const c=m.change;
   if(c.load&&s.load+c.load>3||c.pay&&s.stamina<c.pay)return false;
   if(c.rest&&s.stamina===4||c.shield&&s.shield)return false;
-  if(c.key&&(s.clue||s.find||s.kit.tool==='lamp'||node.col===4||node.col===3&&s.kit.duty===3))return false;
+  if(c.key&&(s.clue||s.find||s.kit.tool==='lamp'||node.col===4||node.col===3&&s.kit.duty>=3))return false;
   if(m.at==='relic'&&s.find)return false;
   if(c.hit&&(!s.kit.combat||s.phase==='threat'&&s.turns!==3))return false;
   return true;

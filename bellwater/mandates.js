@@ -1,14 +1,14 @@
 // One chapter watch per home day. A standing receipt stays authoritative
 // even if a squad is reassigned, the board is reopened or priority changes.
-import {automatic,crews,houseIds,houses} from './guild-charters.js';
-import {chapterSquads,reliefCrew} from './guild-command.js?v=54';
-import {jobs,jobsText,people,canWork,seats,recorded,practices,assignment} from './company.js?v=54';
-import {enabledPosts,operations,homeDay,instruction,setOperation} from './operations.js?v=54';
-import {methodRecord,methodCover,graduateCover} from './methods.js?v=54';
-import {standingOrders,standingReceipt,heldStanding} from './standing.js';
-import {standingRows,dailyBoard,mapped} from './route-selection.js?v=54';
+import {automatic,crews,houseIds,houses} from './guild-charters.js?v=55';
+import {chapterSquads,reliefCrew} from './guild-command.js?v=55';
+import {jobs,jobsText,people,canWork,seats,recorded,practices,assignment} from './company.js?v=55';
+import {enabledPosts,operations,homeDay,instruction,setOperation} from './operations.js?v=55';
+import {methodRecord,methodCover,graduateCover} from './methods.js?v=55';
+import {standingOrders,standingReceipt,heldStanding} from './standing.js?v=55';
+import {standingRows,dailyBoard,mapped} from './route-selection.js?v=55';
 import {trailNote} from './civic-trail.js?v=53';
-import {logWatch} from './watch-log.js?v=54';
+import {logWatch} from './watch-log.js?v=55';
 
 export const aids={
   timber:['Trestle crossing','trestle'],ore:['Trolley brake shoe','brake'],flour:['School kitchen','shelter'],

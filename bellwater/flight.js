@@ -1,11 +1,11 @@
 // A tabletop rehearsal. The only state that advances here belongs to the
 // open desk. Preserve all live bookings, inventory and signed choices.
-import {busy,assignment,crewIds,crewName,canWork,seats,jobsText,person} from './company.js?v=54';
-import {houseIds} from './guild-charters.js?v=51';
-import {chapterOf,chapterSquads,houseName,reliefCrew} from './guild-command.js?v=54';
-import {standingQueue,standingReceipt} from './standing.js?v=52';
-import {mandatePlan,heldSupport} from './mandates.js?v=54';
-import {methodCover,graduateCover} from './methods.js?v=54';
+import {busy,assignment,crewIds,crewName,canWork,seats,jobsText,person} from './company.js?v=55';
+import {houseIds} from './guild-charters.js?v=55';
+import {chapterOf,chapterSquads,houseName,reliefCrew} from './guild-command.js?v=55';
+import {standingQueue,standingReceipt} from './standing.js?v=55';
+import {mandatePlan,heldSupport} from './mandates.js?v=55';
+import {methodCover,graduateCover} from './methods.js?v=55';
 import {agreementKey} from './agreement.js?v=54';
 
 export const flightOpen=s=>!!s.age?.results?.cSignature||!!s.age?.results?.cStation;

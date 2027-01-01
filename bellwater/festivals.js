@@ -1,7 +1,7 @@
 // Each invitation belongs to a story occurrence, never to a date. Earlier
 // editions can be played for the first time in a later town.
 import {launchPolicy} from './launch-policy.js?v=42';
-import {ageNames,currentAge} from './campaign-age.js?v=32';
+import {ageNames,currentAge} from './campaign-age.js?v=55';
 import {answerBell} from './almanac.js?v=34';
 
 const traditions={

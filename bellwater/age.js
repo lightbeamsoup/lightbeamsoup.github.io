@@ -1,60 +1,62 @@
+import {skyStep,nextSky} from './sky-stories.js?v=55';
 import {riverLines,currentForge,forgeBenefit} from './river-notes.js?v=54';
 import {localJourneyIds,localJourney} from './exchange.js?v=54';
-import {orderStrip,openWorkshop} from './field-ui.js?v=54';
-import {worksStock} from './fabrication.js?v=47';
-import {festivalBook,hangKeepsakes} from './festival-ui.js?v=48';
-import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=42';
+import {orderStrip,openWorkshop} from './field-ui.js?v=55';
+import {worksStock} from './fabrication.js?v=55';
+import {festivalBook,hangKeepsakes} from './festival-ui.js?v=55';
+import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=55';
 import {agreements,signedAgreement} from './agreement.js?v=54';
-import {lookBack} from './review-ui.js?v=54';
-import {ageLabel} from './guild-library.js?v=54';
-import {traceRoute} from './trace.js?v=40';
-import {regional,guideText,ridgePack} from './region-guide.js?v=54';
-import {returnPage} from './sketch-paths.js?v=32';
+import {lookBack} from './review-ui.js?v=55';
+import {ageLabel} from './guild-library.js?v=55';
+import {traceRoute} from './trace.js?v=55';
+import {regional,guideText,ridgePack} from './region-guide.js?v=55';
+import {returnPage} from './sketch-paths.js?v=55';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=54';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=54';
-import {riverLayers} from './connection-art.js?v=54';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=55';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=55';
+import {riverLayers} from './connection-art.js?v=55';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=54';
+import {useTownHelp} from './screen-help.js?v=55';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
-import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=54';
-import {quayNews} from './quay-news.js?v=54';
+import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=55';
+import {quayNews} from './quay-news.js?v=55';
+import {constraint,guidance} from './field-hints.js?v=55';
 import {chapterChoice} from './decisions.js?v=42';
-import {bellStatus} from './bell-status.js?v=54';
-import {openPavilion} from './pavilion.js?v=54';
+import {bellStatus} from './bell-status.js?v=55';
+import {openPavilion} from './pavilion.js?v=55';
 import {celebration,partyNotice} from './celebrations.js?v=46';
-import {recordChronicle} from './chronicle.js?v=54';
-import {celebrate} from './chronicle-ui.js?v=54';
+import {recordChronicle} from './chronicle.js?v=55';
+import {celebrate} from './chronicle-ui.js?v=55';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
-import {resourceLedger,rateSummary} from './resource-ledger.js?v=47';
-import {ledgerHTML} from './resource-ledger-ui.js?v=47';
-import {offerForecast} from './forecast.js?v=54';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=54';
-import {paintIndustry} from './industry-art.js?v=50';
+import {resourceLedger,rateSummary} from './resource-ledger.js?v=55';
+import {ledgerHTML} from './resource-ledger-ui.js?v=55';
+import {offerForecast} from './forecast.js?v=55';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=55';
+import {paintIndustry} from './industry-art.js?v=55';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=54';
-import {campaignStep} from './guidance.js?v=54';
-import {unreadStories,featuredStory} from './service-stories.js?v=54';
-import {completedFinds} from './service-discoveries.js?v=54';
-import {guildBoard} from './board-ui.js?v=54';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=54';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=54';
+import {daybook} from './daybook.js?v=55';
+import {campaignStep} from './guidance.js?v=55';
+import {unreadStories,featuredStory} from './service-stories.js?v=55';
+import {completedFinds} from './service-discoveries.js?v=55';
+import {guildBoard} from './board-ui.js?v=55';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=55';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=55';
 import {gearGuide} from './gear-guide.js?v=54';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=54';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=54';
-import {jobs} from './assignments.js?v=54';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=55';
+import {jobs} from './assignments.js?v=55';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
-import {makeDistricts} from './district-art.js?v=54';
-import {visitMandate,schoolPennant} from './mandate-visit.js?v=54';
-import {civicRule} from './civic-week.js?v=54';
-import {latestRound} from './rounds.js?v=54';
-import {hallTradition} from './traditions.js?v=54';
-import {makeTown} from './town.js?v=54';
+import {makeDistricts} from './district-art.js?v=55';
+import {visitMandate,schoolPennant} from './mandate-visit.js?v=55';
+import {civicRule} from './civic-week.js?v=55';
+import {latestRound} from './rounds.js?v=55';
+import {hallTradition} from './traditions.js?v=55';
+import {makeTown} from './town.js?v=55';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -456,9 +458,17 @@ function project(){
           connectionSummary(s)||'Ren’s school needs a train. Brin has sent a sealed metal strip.');
         launch(next,(connectionStarted(s)?'':'Begin Age III · ')+titles[next],'Outing '+n+' of '+total+' · '+(r.exchange.office||'Regional service'),'train');
       }else{
+        if(s.ascent){
+          const next=skyStep(s);
+          describe('Age IV · Ascension',next.title,next.line,
+            s.ascent.run?'The pilot has your orders. Nothing advances while you’re away.':nextSky(s)?'“I know that bend,” says Nia. “We’re the little dot beside the wheel.”':'The blue pennant is up. The return watch takes the line.');
+          button('ascent',s.ascent.run?'Continue the journey':'Flight desk','Main line, side trips and signed reports.','flag');
+        }else{
         describe('Age III · Main line complete','The last watch comes home',r.cStation.summary,
           '“Who tells the last watch it’s safe to come home?” Nia turns the page. “I do.”');
-        button('visit','Visit Bellwater','Your station now runs without you.','eye');
+        button('ascent','Preview Age IV · Ascension','Earlier routes stay open. Choose when to begin.','flag');
+        }
+        button('visit','Visit Bellwater','Your station now runs without you.','eye','pick');
         button('stationBook','High Station','Compare both station designs and the signed service.','bell','pick');
       }
       if(r.cPostbag)button('regional','Regional routes',guideText(s),'next','pick');
@@ -668,6 +678,23 @@ function start(id,extra){
   current=next;visiting=picking=false;s.age.notice=null;
   save();show();
 }
+// Keep text alternatives to canvas markers separate from passive advice.
+function sceneControls(v){
+  const spots=v.spots?.filter(p=>!v.actions.some(a=>a.id===p.id));
+  if(!spots?.length)return;
+  const menu=document.createElement('details'),title=document.createElement('summary');
+  menu.className='fieldMenu sceneControls';
+  title.textContent='Scene actions · '+spots.length;
+  menu.append(title);
+  for(const spot of spots){
+    const b=document.createElement('button');
+    b.className='actionGear';b.disabled=!!spot.disabled;
+    b.textContent=spot.label;b.onclick=()=>sceneAction(spot.id);
+    menu.append(b);
+  }
+  $('fieldOrders').hidden=false;
+  $('fieldOrders').append(menu);
+}
 function showScene(){
   const {id,module,state,ctx}=current;
   const v=scene=chapterChoice(id,module.view(state,ctx),!!s.age.results[id]);
@@ -716,10 +743,21 @@ function showScene(){
   $('place').querySelector('h2').textContent=v.place;
   $('place').querySelector('.eyebrow').textContent=titles[id];
   $('hall').setAttribute('aria-label',v.place+' · '+v.quote);
-  $('clue').hidden=!v.hint&&!v.effects&&!v.spots?.length;
+  $('clue').hidden=false;
+  v.constraint=constraint(current,v,s.age.files[id]?.orders);
+  if(v.constraint){
+    const focus=document.createElement('strong');
+    focus.className='sceneNotice';focus.textContent=v.constraint;
+    $('narration').prepend(focus);
+  }
   for(const a of v.actions){
     const b=button('step-'+a.id,a.label,a.detail||'',a.primary?'next':'glint',a.primary?'primary':'pick');
     b.disabled=!!a.disabled;
+    if(a.closes)b.dataset.closes='true';
+    if((a.id==='hint'||id==='apprentice'&&a.id==='suggest')&&state.suggest==null&&!state.tip){
+      b.onclick=()=>$('clue').click();
+      b.setAttribute('aria-haspopup','dialog');
+    }
     if(connected(id)&&a.confirm){
       const file=current;
       b.setAttribute('aria-haspopup','dialog');
@@ -761,7 +799,7 @@ function show(){
   $('stores').hidden=!!current;
   $('clue').hidden=true;
   $('stage').dataset.chapter=current?.id||'town';
-  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?districtName(s,district):celebrating()?celebrating().place:s.age.notice==='cStation'?'High Station':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
+  $('place').querySelector('h2').textContent=inside?'The hidden railway':visiting?districtName(s,district):celebrating()?celebrating().place:s.age.notice==='cStation'?'High Station':s.ascent?'Bellwater · Sky quay':connectionStarted(s)?'Bellwater Junction':s.age.results.firstBell?'The river works':s.third?'Railway bridge':s.landing?'Reedbank crossing':s.ending?'The workshop':s.orin?'Ferry landing':'Mill Row';
   $('place').querySelector('.eyebrow').textContent=visiting?'Visit · '+ageLabel(s):ageLabel(s);
   $('hall').setAttribute('aria-label',visiting?districtName(s,district)+' · '+ageLabel(s):inside?'A flooded railway tunnel with a station sign and lever.':'Bellwater, its mill and ferry. '+bellCount(s)+' of three bells restored.');
   $('markers').replaceChildren();$('actions').replaceChildren();
@@ -790,6 +828,7 @@ function show(){
   };
   routeStrip(s,visiting?null:current,scene,rewind);
   orderStrip(visiting?null:current,sceneAction,()=>rewind(false));
+  if(current&&!visiting)sceneControls(scene);
   if(!visiting&&!current&&s.age.notice&&captainNotes?.length){
     const box=$('fieldOrders'),menu=document.createElement('details'),head=document.createElement('summary');
     box.hidden=false;menu.className='fieldMenu';
@@ -836,8 +875,9 @@ function act(id,focus=null){
     return;
   }
   if(id==='regional'){regional(s,start,save);return}
+  if(id==='ascent'){desk.open('ascent');return}
   if(id==='stationBook'){openPavilion(s,start,()=>act('book'));return}
-  if(id==='legacyBook'){info('Age III · Connection',[connectionSummary(s),...inheritance(s)].filter(Boolean).join('\n\n'),[]);return}
+  if(id==='legacyBook'){info('Age III · Connection',[connectionSummary(s),...inheritance(s)].filter(Boolean).join('\n\n'));return}
   if(id==='training'){guild(s,start,save);return}
   if(id==='book'){chapters(s,start,returnToTown);return}
   if(id==='fresh'){switchTown();return}
@@ -921,6 +961,13 @@ function journal(page='overview'){
     h.textContent=heading;p.textContent=content;block.append(h,p);$('log').append(block);
   }
   const early=[...$('log').querySelectorAll('section')];
+  if(s.car){
+    const ceremonies=document.createElement('button');
+    ceremonies.className='solid townAges';
+    ceremonies.textContent='Bellwater through the ages · Replay & compare';
+    ceremonies.onclick=()=>desk.open('turnings');
+    $('log').firstElementChild.after(ceremonies);
+  }
   const industryFrom=$('log').children.length;
   if(s.car){
     const r=s.age.results;
@@ -1101,7 +1148,10 @@ function sync(){
   if(current)visiting=false;
   picking=false;show();desk.arrive();
 }
-$('clue').onclick=()=>info(scene.title,scene.hint,scene.spots||[],sceneAction,scene.effects);
+$('clue').onclick=()=>{
+  if(!current||visiting)return;
+  info(scene.title,scene.hint,guidance(current,scene,s.age.files[current.id]?.orders),scene.effects);
+};
 // Gear changes can affect the report underneath the open menu.
 $('folio').addEventListener('close',()=>{if(s.age.notice&&!visiting&&!current)show()});
 $('townMap').onclick=()=>desk.open('directory');

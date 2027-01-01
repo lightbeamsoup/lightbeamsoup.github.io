@@ -1,9 +1,9 @@
-import {houses,houseIds,automatic} from './guild-charters.js?v=51';
-import {crewName,person,jobs,jobsText} from './company.js?v=54';
-import {chapterFocus,houseName} from './guild-command.js?v=54';
+import {houses,houseIds,automatic} from './guild-charters.js?v=55';
+import {crewName,person,jobs,jobsText} from './company.js?v=55';
+import {chapterFocus,houseName} from './guild-command.js?v=55';
 import {paintCompany} from './company-art.js?v=51';
 import {methods,methodsOpen,canSign,teachingTeams,teacherPresent,teachMethod,signMethod,demonstration,
-  methodRecord,firstMethod,methodCover,graduateCover} from './methods.js?v=54';
+  methodRecord,firstMethod,methodCover,graduateCover} from './methods.js?v=55';
 import {lessonText} from './methods-lessons.js?v=53';
 
 export const methodsHelp={

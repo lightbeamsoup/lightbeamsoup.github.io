@@ -1,4 +1,4 @@
-import {currentAge} from './campaign-age.js?v=32';
+import {currentAge} from './campaign-age.js?v=55';
 
 // Each slip has a second signature for a member at home. This is a story
 // opportunity only. The board owns all awards, including the single lunch.
@@ -212,7 +212,15 @@ connection.flour.push(slip('soup','A pot for the last stop','Load grain for the 
 connection.survey.push(slip('relaykey','A lantern in the cutting','Find a place where both trains can see the relay lamp.',
   'The second guard signals back.','ore','Cast a second brass key','The two crews can open the relay box from either side.',valley('relays')));
 
-const ages={1:river,2:industry,3:connection};
+const ascent={
+  timber:[slip('landingboards','Oak at the mooring','Cut a board for the basket ramp.','The first cart rolls aboard.','repair','Bolt down the boards','The wheel stops catching.')],
+  flour:[slip('skyloaves','Breakfast on the steps','Carry a loaf up to the lookout.','The upper crew shares it.','rescue','Cover the watch','A pilot gets a hot breakfast.')],
+  ore:[slip('eyebolt','A ring for the spare line','Recover a forged ring for a backup anchor.','The rope holds fast.','repair','Set the ring','A second line goes up.')],
+  repair:[slip('windcup','An idle wind cup','Mend the bearing at the mast.','The brass cups start spinning.','survey','Read the gauge','The chart gains a wind mark.')],
+  survey:[slip('roofmark','A mark on every roof','Sight a landing from the upper walk.','The pilot finds a safe bearing.','timber','Make a sign','A painted arrow shows the turn.')],
+  rescue:[slip('nightpilot','The relief watch','Bring the last crew home before the bell.','The return watch comes in.','flour','Deliver a supper','Warm soup waits at the quay.')]
+};
+const ages={1:river,2:industry,3:connection,4:ascent};
 const slips=new Map();
 for(const [age,group] of Object.entries(ages))for(const [kind,rows] of Object.entries(group)){
   for(const {when,...row} of rows){
@@ -231,7 +239,7 @@ export function dailyJob(s,kind,id){
     const saved=savedDailyJob(kind,id);
     return saved&&saved.age<=age?saved:null;
   }
-  const rows=list[kind].filter(row=>!row.when||row.when(s));
+  const rows=(age===4?list[kind].concat(connection[kind]):list[kind]).filter(row=>!row.when||row.when(s));
   const stamp=Date.parse(s.board?.day?.since);
   const day=Number.isFinite(stamp)?Math.floor(stamp/86400000):0;
   const offset=(s.seed>>>0)+kind.charCodeAt(1);

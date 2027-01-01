@@ -1,17 +1,17 @@
-import {person,jobsText} from './company.js?v=54';
-import {servicePlan,serviceTitle} from './service.js?v=54';
-import {stories} from './service-stories.js?v=54';
-import {discoveryPin} from './service-ui.js?v=54';
-import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=54';
+import {person,jobsText} from './company.js?v=55';
+import {servicePlan,serviceTitle} from './service.js?v=55';
+import {stories} from './service-stories.js?v=55';
+import {discoveryPin} from './service-ui.js?v=55';
+import {discoveries,openDiscovery,discoveryProgress} from './service-discoveries.js?v=55';
 import {landmarks,districtName} from './districts.js?v=42';
-import {shelf as sketchesByAge} from './sketchbook.js?v=48';
-import {editions,completed,unlocked} from './festivals.js?v=42';
+import {shelf as sketchesByAge} from './sketchbook.js?v=55';
+import {editions,completed,unlocked} from './festivals.js?v=55';
 import {familyView} from './family.js?v=25';
-import {paintFoundingHall,paintTrophy} from './hall-art.js?v=52';
-import {traditions,honors,hallTradition} from './traditions.js?v=54';
-import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=54';
-import {ageNames,currentAge} from './campaign-age.js?v=32';
-import {civicRule} from './civic-week.js?v=54';
+import {paintFoundingHall,paintTrophy} from './hall-art.js?v=55';
+import {traditions,honors,hallTradition} from './traditions.js?v=55';
+import {roundHistory,callOptions,openCall,quarters} from './rounds.js?v=55';
+import {ageNames,currentAge} from './campaign-age.js?v=55';
+import {civicRule} from './civic-week.js?v=55';
 
 // Read through the same receipts as the hall and the campaign. Do not use
 // today's town to infer how an unrecorded Age I encounter played out.
@@ -170,6 +170,7 @@ export function heritagePages(ui){
       (other.length?fold('More from the river · '+other.length,other.map(line).join('')):'')+
       small('Reconstructed from saved decisions. Missing details stay blank. Reading this changes no choices or rewards.'),
       tag('What carried forward')+
+      (s.car?btn('turn-2','The first whistle · Age I → Age II','Compare the quay, map and Guildhall.'):'')+
       btn('hall','See the hall today','Look for your keepsakes by the fire, the map and the rack.','glow')+
       btn('traditions','Banners earned · '+earned.length+'/4',earned.map(t=>t.name).join(' · ')||'Past decisions count toward your first tradition.')+
       btn('districts','Explore the town map',buildings.length?buildings:'A dedication will leave a landmark here.')+

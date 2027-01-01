@@ -1,15 +1,15 @@
-import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=54';
-import {currentAge} from './campaign-age.js?v=32';
+import {masterPost,chapterOf,houseName,chapterMaster} from './guild-command.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
 import {schools} from './master-paths.js?v=50';
-import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=54';
-import {founders,joined,person,jobsText,crewIds,crewName,seats,busy,recorded} from './company.js?v=54';
+import {masteryGoal,qualifies,practices,veteran,masterKey,school,signSchool,legacyXP,patron,appoint,graduates,hasLegacy} from './mastery.js?v=55';
+import {founders,joined,person,jobsText,crewIds,crewName,seats,busy,recorded} from './company.js?v=55';
 import {roster,thresholds} from './guild.js?v=54';
-import {veteranMoves} from './trail-orders.js?v=50';
+import {veteranMoves} from './trail-orders.js?v=55';
 import {issued,relics,signature} from './equipment.js';
-import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=54';
+import {fieldBrief,fieldPlan,fieldSource} from './field-orders.js?v=55';
 import {route} from './industry.js?v=54';
-import {connectionEpisodes} from './connection.js?v=54';
-import {titles,available} from './chapters.js?v=54';
+import {connectionEpisodes} from './connection.js?v=55';
+import {titles,available} from './chapters.js?v=55';
 import {paintCompany} from './company-art.js?v=51';
 
 const options=h=>Object.keys(schools[h]);

@@ -1,5 +1,5 @@
-import {crewIds,crewName,busy,seats} from './company.js?v=54';
-import {flightOpen,startFlight,flightPlan,advanceFlight,airName,titles,orders,launch,landing,closeOptions,flyable,coverName} from './flight.js?v=54';
+import {crewIds,crewName,busy,seats} from './company.js?v=55';
+import {flightOpen,startFlight,flightPlan,advanceFlight,airName,titles,orders,launch,landing,closeOptions,flyable,coverName} from './flight.js?v=55';
 import {paintFlight} from './flight-art.js?v=53';
 
 export const flightHelp={
@@ -10,6 +10,16 @@ export const flightHelp={
     ['Fly the medicine','Clear any missing ground orders. A storm closes the ridge. Read the flags or set the winch, then arrange the return. Retry freely. All decisions here end with the rehearsal.']
   ]
 };
+const rehearsal={
+  ground:['Before departure','Each listed task is still uncovered. Handle them in any order. A covered duty is already off the list.'],
+  approach:['Line up','Work from the current readings. A failed approach is safe to retry. You can send the medicine on foot after a miss.'],
+  return:['Bring the crew back','Choose who handles the return. Compare what each promise leaves available on the ground.'],
+  complete:['Compare the routes','Try the other dedication with the same crew and conditions. Ground cover can differ.']
+};
+for(const [phase,rule] of Object.entries(rehearsal)){
+  const key='flight-'+phase;
+  flightHelp[key]=flightHelp[key+'-set']=[rule,['Rehearsal only','Changing the rehearsal clears this trial. No stock, crew positions or signatures change.']];
+}
 const pathKeys=Object.keys(titles);
 const modes={lane:['ridge','river'],path:pathKeys,line:['saved','school','yard','runner','both']};
 const toggles=['storm','guideBusy','transferUsed'];
@@ -54,7 +64,11 @@ export function flightPages({btn,cols,heading,tag,para,small,esc}){
   const chips=html=>'<div class="airPicks">'+html+'</div>';
   function scene(p){
     art=p;
-    return '<div class="airArt"><canvas width="256" height="120" data-airship role="img" aria-label="'+
+    const task=p.stage==='approach'?landing(p):null;
+    const focus=task?task.line:p.stage==='ground'?p.pending.map(id=>orders[id][0]).join(' · '):
+      p.stage==='return'?'Landed · Arrange a way home.':p.stage==='complete'?'Round trip complete.':orderCount(p[p.path].orders.length)+' · '+titles[p.path];
+    const answer=task?'Try “'+task.choices.find(c=>c.correct).label+'”.':'';
+    return '<div class="airArt" data-flight-focus="'+esc(focus)+'" data-flight-step="'+esc(answer)+'"><canvas width="256" height="120" data-airship role="img" aria-label="'+
       esc('A copper airship over the railway. '+(p.landed?'At the refuge':place(p))+'.')+'"></canvas><div>'+
       esc(p.landed?'The refuge · Landed':place(p))+'</div></div>';
   }

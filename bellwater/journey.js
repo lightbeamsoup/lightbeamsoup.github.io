@@ -1,9 +1,9 @@
-import {loadTown} from './campaign.js?v=54';
+import {loadTown} from './campaign.js?v=55';
 import {sites,notes,destinations,crossing,routeName} from './expedition.js?v=17';
 import {makeRiverMap,ports} from './river-map.js';
 import {makeRiverPlaces} from './river-places.js';
 import {makeTollhouse} from './tollhouse.js';
-import {belfryProgress} from './chapter-log.js?v=54';
+import {belfryProgress} from './chapter-log.js?v=55';
 
 const $=id=>document.getElementById(id);
 const vectors={
@@ -123,7 +123,7 @@ export function makeJourney(canvas,act,restart){
       trip.last?notes[trip.last][0]:{steps:'A second note',ferry:'A line under strain',house:'Three knocks'}[trip.stage],
       trip.last?notes[trip.last][1]:site.scene,
       found?site.result:looked?site.scene:site.line);
-    if(found)option('sail',trip.stage==='house'?'Sail to the belfry':'Follow the current','','primary');
+    if(found)option('sail',trip.stage==='house'?'Sail to the belfry':'Follow the current',!looked&&!seen?'Leaves one note here · Return on a later crossing.':'','primary');
     if(!found||!looked){
       if(!found)pin('find',site.action,site.point);
       if(!looked)pin('look',site.look+(seen?' · Revisit':' · New note'),site.detail);
@@ -132,7 +132,7 @@ export function makeJourney(canvas,act,restart){
         help.id='instruction';help.innerHTML=icon('glint')+'Tap a glint in the scene to investigate.';
         $('actions').append(help);
       }
-      const label=found?(seen?'Revisit note':'One more clue'):'Show hints';
+      const label=found?(seen?'Revisit note':'One more clue'):'Scene actions';
       const hint=option('hint',label,'','hint','lens');
       hint.setAttribute('aria-expanded','false');
       hint.setAttribute('aria-controls','hints');
@@ -140,7 +140,7 @@ export function makeJourney(canvas,act,restart){
         const opening=$('hints').hidden;
         $('hints').hidden=!opening;
         hint.setAttribute('aria-expanded',String(opening));
-        hint.querySelector('span').textContent=opening?'Hide hints':label;
+        hint.querySelector('span').textContent=opening?'Hide actions':label;
         if(opening)$('hints').scrollIntoView({block:'nearest'});
       };
       for(const marker of $('markers').children){
@@ -163,7 +163,7 @@ export function makeJourney(canvas,act,restart){
     $('hints').replaceChildren();$('hints').hidden=true;
     $('place').querySelector('.eyebrow').textContent=trip.delegated?'Mara’s passage':
       id==='quay'?'Expedition I · Dawn':id==='tower'?'At the tower':id==='channel'?'First passage':'The ebb tide';
-    $('tip').textContent=place?'Inspect the scene · Hints are always available':'Only your decisions advance the tide';
+    $('tip').textContent=place?'Inspect a glint · Open Help for the rules':'Only your decisions advance the tide';
     notebook(trip,book);
     if(id==='quay'){
       const {done,practice}=belfryProgress(loadTown(),{book});

@@ -1,15 +1,15 @@
 // Preview a real first decision on a separate town. The board still owns the
 // selected draft, charges and final action, including any eligibility recheck.
-import {aidLine,measure,meetingFor,passMeasure,shiftCue,laterPipe} from './town-votes.js?v=54';
+import {aidLine,measure,meetingFor,passMeasure,shiftCue,laterPipe} from './town-votes.js?v=55';
 import {chooseFamily,familyView} from './family.js?v=25';
 import {councils,offers,trade,vote} from './settlement.js?v=38';
 import {nations,relations} from './neighbors.js?v=54';
-import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,plotJob,quote} from './borough.js?v=54';
-import {searchChange,localHelp} from './search-help.js?v=54';
-import {tools,work} from './field-sites.js?v=54';
-import {jobsText} from './company.js?v=54';
-import {resourceLedger} from './resource-ledger.js?v=47';
-import {signed} from './resource-ledger-ui.js?v=47';
+import {boroughBonus,build,census,contract,deal,decide,draft,groups,motion,motions,plans,plotJob,quote} from './borough.js?v=55';
+import {searchChange,localHelp} from './search-help.js?v=55';
+import {tools,work} from './field-sites.js?v=55';
+import {jobsText} from './company.js?v=55';
+import {resourceLedger} from './resource-ledger.js?v=55';
+import {signed} from './resource-ledger-ui.js?v=55';
 
 const join=(...lines)=>lines.filter(Boolean).join(' ');
 const stats=keys=>keys.map(kind=>({kind}));

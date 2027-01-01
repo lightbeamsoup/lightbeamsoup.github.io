@@ -1,26 +1,27 @@
-import {watchLogLink} from './watch-log-ui.js?v=54';
-import {operationsSummary} from './operation-status.js?v=54';
+import {turningInvitation} from './turnings.js?v=55';
+import {watchLogLink} from './watch-log-ui.js?v=55';
+import {operationsSummary} from './operation-status.js?v=55';
 import {dutyBadge} from './duty-status-ui.js?v=52';
-import {guildRank} from './guild-command.js?v=54';
-import {serviceReport} from './service-ui.js?v=54';
-import {invitations} from './festivals.js?v=42';
-import {pinnedGoals} from './goal-pins.js?v=54';
-import {upgrades} from './upgrades.js?v=54';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=54';
-import {activityViews} from './activity-ui.js?v=54';
-import {trainingPanel} from './training-ui.js?v=54';
-import {weeklyTitle,regionalGuide} from './activities.js?v=54';
-import {advice,invitation} from './guidance.js?v=54';
-import {worksKeepsakes} from './works-keepsakes.js?v=54';
-import {crewReason} from './captain-ui.js?v=54';
-import {worksStock,provisionNote} from './fabrication.js?v=47';
-import {rateSummary} from './resource-ledger.js?v=47';
+import {guildRank} from './guild-command.js?v=55';
+import {serviceReport} from './service-ui.js?v=55';
+import {invitations} from './festivals.js?v=55';
+import {pinnedGoals} from './goal-pins.js?v=55';
+import {upgrades} from './upgrades.js?v=55';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=55';
+import {activityViews} from './activity-ui.js?v=55';
+import {trainingPanel} from './training-ui.js?v=55';
+import {weeklyTitle,regionalGuide} from './activities.js?v=55';
+import {advice,invitation} from './guidance.js?v=55';
+import {worksKeepsakes} from './works-keepsakes.js?v=55';
+import {crewReason} from './captain-ui.js?v=55';
+import {worksStock,provisionNote} from './fabrication.js?v=55';
+import {rateSummary} from './resource-ledger.js?v=55';
 import {festivalAction} from './almanac.js?v=34';
-import {collectTime,readStats,sources,totals} from './playtime.js?v=51';
+import {collectTime,readStats,sources,totals} from './playtime.js?v=55';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js?v=51';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=54';
+import {nameOf,work,lastField} from './board.js?v=55';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;
@@ -90,7 +91,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
     const parcels=s.car?worksKeepsakes(s).filter(k=>k.earned&&!s.works?.claimed?.includes(k.id)).length:0;
     const rank=guildRank(s),ops=operationsSummary(s),daybook=watchLogLink(s,btn);
     const featured=ops.decisions.some(d=>d.id==='discoveries');
-    const overview=heading(age(s),current+' report')+tasks.priority(s)+executive(ops,shown)+
+    const overview=heading(age(s),current+' report')+turningInvitation(s,btn)+tasks.priority(s)+executive(ops,shown)+
       '<button class="reportScene" data-do="directory">'+landscape+'<span>Town map →</span></button>'+
       '<details class="bwWeather"><summary>'+esc(sky.name)+' · '+esc(shift)+'</summary>'+small(sky.detail)+small(stash(s))+'</details>'+
       coach+regional+
@@ -123,6 +124,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
   function stats(s){
     const a=totals(s,scope);
     const choices=[['both','All'],['river','Age I'],['rail','Age II'],['ridge','Age III']];
+    if(s.ascent)choices.push(['sky','Age IV']);
     const tabs='<div class="bwTimes">'+choices.map(([id,name])=>'<button data-do="count-'+id+'" aria-pressed="'+(id===scope)+'">'+name+'</button>').join('')+'</div>';
     const leaders=Object.entries(a.leads).sort((x,y)=>y[1]-x[1]);
     const total=a.trails+a.orders;
@@ -139,6 +141,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       tag('Expeditions · '+a.trails+' led · '+a.orders+' sent')+
       (leaders.map(([id,n])=>'<div class="bwLeader"><b>'+esc(nameOf(id))+'</b><meter min="0" max="'+Math.max(total,n)+'" value="'+n+'"></meter><b>'+n+'</b></div>').join('')||small('Your first field report starts the squad record.'))+
       small('Counts completed trails and Wisp reports, including missed searches. Time estimates use gaps of up to 90 seconds between actions in the foreground.'),
+      (scope==='sky'?small('First outings · '+duration(s.stats.firstTrips?.ascension||0)):'')+
       tag('Into stores')+table+small('Shifts count the net change each hour. '+a.shared+' surplus units from led outings went to neighbors.')+
       small('Totals stay with this save and its backups. No separate tracking service. Earlier play cannot be reconstructed.')+
       btn('count-toggle',s.stats.paused?'Resume counting':'Pause counting',s.stats.paused?'Counting is paused.':'Play continues as usual while paused.')+
@@ -159,7 +162,7 @@ export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,lo
       collectTime(s);s.stats=readStats({paused:s.stats.paused});
     }else if(next==='toggle'){
       collectTime(s);s.stats.paused=!s.stats.paused;
-    }else if(['both','river','rail','ridge'].includes(next))scope=next;
+    }else if(['both','river','rail','ridge','sky'].includes(next))scope=next;
     return 'stats';
   }
   function paint(s,body){

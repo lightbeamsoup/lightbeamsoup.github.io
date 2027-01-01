@@ -6,7 +6,7 @@ import {branchIds,branches,branchProgress,connectionIds,nextTrip,freeRun,connect
 import {ridge,ramble,trailTools,crossingHint} from './ridge-runs.js';
 import {archive,readArchive} from './backup.js';
 import {openEpisode,play,undoTrip} from './chapters.js';
-import {baseline,readStats,playClock,collectTime,takeStock} from './playtime.js?v=51';
+import {baseline,readStats,playClock,collectTime,takeStock} from './playtime.js?v=55';
 import {setCouncilOrder} from './council.js';
 
 function home(n=21){

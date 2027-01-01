@@ -1,7 +1,7 @@
 import {
   founders,jobs,pairs,readCompany,readLessons,isCrew,seats,joined,career,recorded,pairState,onField
-} from './company.js?v=54';
-import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=54';
+} from './company.js?v=55';
+import {mentoringPlan,teachRecruits,lessonNames} from './mentoring.js?v=55';
 
 // Compare the actual field records before and after one job. A crew can
 // practice together even when every member has already tried the job solo.
