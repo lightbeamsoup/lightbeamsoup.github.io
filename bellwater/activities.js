@@ -1,12 +1,12 @@
 import {openCall} from './rounds.js?v=55';
 import {civicWeek,nextRenewal} from './civic-week.js?v=55';
 import {openDiscovery} from './service-discoveries.js?v=55';
-import {branches,branchProgress,tripInfo,freeRun} from './connection.js?v=58';
-import {titles,available} from './chapters.js?v=58';
+import {branches,branchProgress,nextBranchUnlock,tripInfo,freeRun} from './connection.js?v=59';
+import {titles,available} from './chapters.js?v=59';
 import {jobs} from './assignments.js?v=55';
 import {blueprint,relics} from './equipment.js';
-import {standaloneProgress} from './chapter-log.js?v=58';
-import {campaignStep,news} from './guidance.js?v=58';
+import {standaloneProgress} from './chapter-log.js?v=59';
+import {campaignStep,news} from './guidance.js?v=59';
 import {applicants,joined} from './company.js?v=55';
 import {familyView} from './family.js?v=25';
 import {locations,pages} from './atlas.js?v=28';
@@ -43,7 +43,7 @@ export function regionalGuide(s,branch){
   const waiting=ids?.find(id=>!r[id]);
   const detail=next?(s.age.files[next]?'Resume · ':'Next · ')+titles[next]:
     waiting?'Opens after '+titles[tripInfo(waiting).after]:
-    done===total?'✓ All reports signed':'Continue the main story for more routes.';
+    done===total?'✓ All reports signed':nextBranchUnlock(s)?.line||'Continue the main story for more routes.';
   return {next,done,total,title:group?.name||'Regional routes',detail};
 }
 

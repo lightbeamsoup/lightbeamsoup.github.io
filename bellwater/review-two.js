@@ -2,7 +2,7 @@
 // acknowledge an invitation, mark a page read, or simulate a service shift.
 import {chapterReady,projects,isAssignment} from './industry.js?v=54';
 import {celebration} from './celebrations.js?v=46';
-import {readKeepsakes} from './works-keepsakes.js?v=58';
+import {readKeepsakes} from './works-keepsakes.js?v=59';
 import {localJourneyIds} from './exchange.js?v=54';
 import {currentRecord,remainingDetours} from './review-replays.js?v=54';
 import {shelf} from './sketchbook.js?v=55';

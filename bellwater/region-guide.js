@@ -1,7 +1,7 @@
 import {showMenu} from './menus.js?v=48';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {kitBrief,majorLoads} from './field-ui.js?v=58';
-import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=58';
+import {kitBrief,majorLoads} from './field-ui.js?v=59';
+import {branchProgress,nextBranchUnlock,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=59';
 import {councilOrders,setCouncilOrder} from './council.js?v=55';
 import {bands,totals} from './playtime.js?v=55';
 import {tools} from './board.js?v=57';
@@ -26,7 +26,7 @@ function row(el,label,detail,go,cls=''){
 export function guideText(s){
   const {ready,done,total}=branchProgress(s);
   return done+'/'+total+' optional reports · '+(ready.length?(s.age.files?.[ready[0]]?'Resume · ':'Next up · ')+tripInfo(ready[0]).title:
-    done===total?'All four routes covered':'Continue the main line for more routes');
+    done===total?'All four routes covered · Replays available':nextBranchUnlock(s)?.line||'Continue the main line for more routes');
 }
 // The two recommendations answer different questions. A saved detour can
 // never hide a paused story, and a signed station leaves all four routes open.
@@ -48,14 +48,20 @@ export function routeChoices(s,index=null){
     return id&&requires(s,id)===main;
   }):[];
   const route=optional&&tripInfo(optional);
+  const side=choice(optional,group?.name||'Optional routes',ids?count(ids):done,ids?.length||total,
+    route?route.name+' · Outing '+route.n+'/'+route.total:
+      gate?'Finish “'+tripInfo(gate).title+'” to continue.':
+      done===total?'All four routes are signed.':'More outings open along the main line.');
+  const unlock=!group&&!optional&&done<total?nextBranchUnlock(s):null;
+  if(!group&&!optional&&r.cPostbag){
+    side.browse=true;
+    side.action=done===total?'✓ Complete · Browse replays →':'See what opens next →';
+    side.detail=unlock?.line||'Revisit a report or take a Wisp trail.';
+  }
   return {
     main:choice(main,'Main line',count(connectionIds),connectionIds.length,
       story?'Project '+(story.project+1)+'/'+regions.length+' · '+story.name:r.cStation?'High Station is signed. Your first choice stands.':'Finish Age II to open the main line.'),
-    side:choice(optional,group?.name||'Optional routes',ids?count(ids):done,ids?.length||total,
-      route?route.name+' · Outing '+route.n+'/'+route.total:
-        gate?'Finish “'+tripInfo(gate).title+'” to continue.':
-        done===total?'All four routes are signed.':'More outings open along the main line.'),
-    gate,opened:opened.map(b=>b.name)
+    side,unlock,gate,opened:opened.map(b=>b.name)
   };
 }
 function duration(ms){
@@ -118,16 +124,18 @@ function panorama(canvas,s){
 }
 export function regional(s,start,save,index=null,confirm=null){
   const d=$('folio'),el=$('pages'),b=branches[index],r=s.age.results;
-  const title=b?.name||'Regional routes';
+  const {main,side,gate,opened,unlock}=routeChoices(s,index);
+  const browse=index==='optional';
+  const title=browse?side.title:b?.name||'Regional routes';
   $('folioTitle').textContent=title;
   $('folioKicker').textContent='Age III · Connection';
   el.replaceChildren();
   const done=()=>showMenu(d,'routes-'+index,()=>()=>regional(s,start,save,index))();
   const follow=n=>regional(s,start,save,n);
   const enter=id=>{$('folio').close();start(id)};
-  const {main,side,gate,opened}=routeChoices(s,index);
   const choice=(parent,t,kind)=>{
-    const item=row(parent,t.action,t.detail,t.id?()=>enter(t.id):null,'routeChoice '+kind);
+    const go=t.id?()=>enter(t.id):t.browse?()=>follow('optional'):null;
+    const item=row(parent,t.action,t.detail,go,'routeChoice '+kind);
     const label=add(item,'small','',t.title);
     item.prepend(label);
     if(t.id)item.dataset.route=t.id;
@@ -140,7 +148,31 @@ export function regional(s,start,save,index=null,confirm=null){
     const item=row(parent,prefix+f.title,why+detail,need?null:()=>enter(id),need?'routeLocked':'routeOpen');
     item.dataset.route=id;
   };
-  if(!b){
+  const replay=(branch,parent)=>{
+    const signed=branch.ids.filter(id=>r[id]);
+    if(!signed.length)return;
+    const paused=signed.filter(id=>s.age.files[id]).length;
+    const detail=signed.length+' first report'+(signed.length===1?'':'s')+(paused?' · '+paused+' paused':'');
+    const link=row(parent,'Replay archive · '+branch.name,detail,
+      ()=>$('chapters').dispatchEvent(new CustomEvent('archive',{detail:{branch:branch.branch}})),'archiveLink');
+    link.dataset.archive='branch';
+  };
+  if(browse){
+    if(unlock){
+      add(el,'p','intro','You’ve finished every optional outing available. Finish these main outings in order to open more.');
+      add(el,'h3','group','Next unlock · '+unlock.names.join(' · '));
+      const path=add(el,'ol','routeSteps');
+      for(const id of unlock.steps)add(path,'li','',tripInfo(id).title);
+      choice(el,main,'routeMain');
+    }else if(side.id)choice(el,side,'routeSide');
+    else add(el,'p','intro','All four routes are complete. Your original choices stay in place.');
+    add(el,'h3','group','Play now');
+    if(r.cPostbag)trip(freeRun);
+    const cards=add(el,'div','regionGrid');
+    for(const branch of branches)replay(branch,cards);
+    add(el,'p','intro','Replays and free trails leave your first report count unchanged.');
+    row(el,'‹ All regional routes',guideText(s),()=>follow(null));
+  }else if(!b){
     const canvas=add(el,'canvas','regionPicture');panorama(canvas,s);
     canvas.setAttribute('aria-label','Lights along the four routes show finished outings.');
     canvas.setAttribute('role','img');
@@ -212,14 +244,7 @@ export function regional(s,start,save,index=null,confirm=null){
       add(later,'summary','','Later on this route · '+locked.length);
       for(const id of locked)trip(id,later);
     }
-    const signed=b.ids.filter(id=>r[id]);
-    if(signed.length){
-      const paused=signed.filter(id=>s.age.files[id]).length;
-      const detail=signed.length+' first report'+(signed.length===1?'':'s')+(paused?' · '+paused+' paused':'');
-      const link=row(el,'Replay archive · '+b.name,detail,
-        ()=>$('chapters').dispatchEvent(new CustomEvent('archive',{detail:{branch:index}})),'archiveLink');
-      link.dataset.archive='branch';
-    }
+    replay(b,el);
   }
   done();
   if(confirm)el.querySelector('[data-send]')?.scrollIntoView({block:'nearest'});
