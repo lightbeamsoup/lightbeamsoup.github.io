@@ -4,6 +4,8 @@ A fantasy town rediscovers technology. Every invention should change a familiar 
 
 **Age I · Rediscovery** · **Age II · Industry** · **Age III · Connection**
 
+[Age IV · Above the river](ASCENSION.md) · Spoiler-free first half proposal, suitable from the start of Age III. Includes the proposed changes to Help and Hint.
+
 [Play Bellwater](https://www.joshcodes.ai/bellwater/) · [Technical map](ARCHITECTURE.md) · [Revision history](https://github.com/lightbeamsoup/lightbeamsoup.github.io/commits/main/bellwater/DESIGN.md)
 
 **Current build** · Restore the three bells, put the first railway into service and connect the region through [five projects, 21 main outings and 32 regional outings](CONNECTION.md#the-campaign-in-this-build). Start from the morning report or Chapters. Two signed-in town slots share the same rules. Progress, decisions and records belong to each town. See [what changed](#playable-now--three-ages-on-one-save) and [remaining gaps](CONNECTION.md#remaining-gaps-in-priority-order).
@@ -543,6 +545,8 @@ Keep one roster, board, map and home calendar through the campaign. New regions 
 **Next playtest** · Pin a locked goal and a ready one, earn one, then reopen the report on a folded phone. Try a sentry with empty and full stores, a site already marked and an Industry pattern available. Before committing, predict what will change in the atlas, what the guild will learn and how much stamina the next trail will start with. Watch for cases where players still feel obliged to fight for a reward they already have.
 
 ### Help at the point of play · Ages I–III
+
+**Next pass · proposed** · [Start with the question on screen](ASCENSION.md#start-with-the-question-on-screen). Keep the goal, tightest constraint, cost and any known last chance beside the live draft. Help should explain the current blockage first. Hint should offer an observation, then a strategy, then one legal step on request. Protect compatible optional goals and offer a real recovery path. Test the opening regional schedule first. The current “safe” suggestion can spend the last room for an extra stop. Check existing paused outings and departure gear before applying the pattern to the rehearsal and Age IV.
 
 **Implemented** · Tap **? Help** in the header or the open menu, or press **?** outside a text field. The guide follows the current page, tab, outing and puzzle stage. It opens over the current screen. Close, Escape and Back leave the underlying choices, unsaved inputs and scroll position intact. Live fights pause and need an explicit resume. The guide explains the rules. Keep a suggested move in **Hint** and later consequences in optional previews.
 
@@ -1313,6 +1317,8 @@ The following are the original design targets. The [current implementation](CONN
 On the first difficult dispatch, shared depots can lend the missing coupling, open charts can expose a detour or safe passage can move a stranded party. Each uses the original support point. Let a field copy or a manual trip solve the same problem. Recover any missed postal route with Pip. Qualify the chapter by serving both towns and showing that it handles an ordinary disruption without the player. A new tunnel still waits. Dedicate the station to **public passage** for one protected passenger berth or **common freight** for one shared cargo transfer. Either can carry emergency supplies in the next age.
 
 #### IV · Ascension
+
+**First half · proposal** · [Four projects, one working service](ASCENSION.md#four-projects-one-working-service) plans 18 main outings and 10 optional visits ending with one crew trusted to make a round trip. Budget 5 h 20 directly and 2 h 40 optionally, subject to first-play timing. Let the player decide when to begin after Connection. Rehearsal, earlier choices and ongoing journeys stay intact. A new responsibility can take a person away from an existing duty. Keep that cost visible and crew and income limits steady. Test the lift and its return to Visit before expanding the route map.
 
 **Seven projects** · Refit the cable lift, build the first airship, chart a corridor, organize relief flights, teach a second crew, restore the weather engine and test it in a rain garden. Nia’s old bearings set the first survey. If a flight lacks a bearing, launch a short observation walk. A rescued Hallow can guide the approach. Recovered brake shoes help arrest the landing. Both crews can land manually.
 

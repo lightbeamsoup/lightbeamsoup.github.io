@@ -994,6 +994,8 @@ Each graduate covers 48 of their 128 cases. One qualified graduate can shift whi
 
 ### The rest of Ascension
 
+[Above the river](ASCENSION.md) covers the first four projects without revealing the outcomes here. It adds the handoffs, direct and optional play budgets, recovery rules and a plan for better advice during Connection. The live rehearsal remains separate from campaign progress.
+
 | Project | Public passage | Common freight |
 |---|---|---|
 | 1 · Refit the lift | Get an inspector to the headhouse while a local takes the relieved watch home. | Transfer a replacement sheave to the top. Use a local inspector. Repair any outstanding cable first or carry the part up the hill. |
