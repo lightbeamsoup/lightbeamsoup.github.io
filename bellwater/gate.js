@@ -2,7 +2,7 @@
 // import the campaign until the signed-in player can open a save.
 import {helpButton} from './screen-help.js?v=57';
 import {localLight} from './clock.js';
-import {makeTown} from './town.js?v=57';
+import {makeTown} from './town.js?v=58';
 
 export function gate(){
   const game=document.querySelector('main');

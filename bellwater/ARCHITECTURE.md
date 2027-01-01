@@ -4,7 +4,7 @@ Use this page to find the code and a focused test. [Working agreements](AGENTS.m
 
 ## Starting the game
 
-GitHub Pages serves HTML, CSS, ES modules and media directly at `https://www.joshcodes.ai/bellwater/`. There is no frontend build step. Each page loads [shell.js](shell.js) for menus and fullscreen. [account.js](account.js) resolves sign-in, checkpoint conflicts and the selected slot before importing the module specified by `data-entry`. Keep campaign imports behind that boundary. The module binds its slot when it loads.
+GitHub Pages serves HTML, CSS, ES modules and media directly at `https://www.joshcodes.ai/bellwater/`. There is no frontend build step. Each page loads [shell.js](shell.js) for menus and fullscreen. [account.js](account.js) resolves sign-in, checkpoint conflicts and the selected slot before importing the module specified by `data-entry`. Keep campaign imports behind that boundary. The module binds its slot when it loads. A failure during launch, including the initial canvas paint, stops pending sync timers and retires the page’s writers. Try again reloads through normal save selection. For a startup regression, test a returning save in WebKit and Chromium, including both Quay vote choices. The gradient checks in `harbor.test.js` catch unsupported light colors before they reach a browser.
 
 | Entry | Controller | Where to look |
 | --- | --- | --- |

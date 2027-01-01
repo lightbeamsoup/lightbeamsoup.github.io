@@ -1,4 +1,4 @@
-import {bonusPreview} from './bonus-preview.js?v=57';
+import {bonusPreview} from './bonus-preview.js?v=58';
 import {showMenu} from './menus.js?v=48';
 
 const format=(pair,unit='%')=>pair.map(v=>v+unit).join(' → ');

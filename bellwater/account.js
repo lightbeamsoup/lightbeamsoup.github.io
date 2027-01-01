@@ -1,10 +1,10 @@
 import {installMusic} from './music.js?v=33';
 import {mountSound} from './sound-panel.js?v=57';
-import {gate} from './gate.js?v=57';
+import {gate} from './gate.js?v=58';
 import {checkpoints,clearProgress,decide,previousCopy,retire,snapshot} from './checkpoint.js?v=13';
-import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=57';
-import {manageSaves} from './save-ui.js?v=57';
-import {planEdit} from './recovery.js?v=57';
+import {archive,archiveLimit,download,readArchive,summary} from './backup.js?v=58';
+import {manageSaves} from './save-ui.js?v=58';
+import {planEdit} from './recovery.js?v=58';
 
 const api='https://bellwater.joshcodes-ai.workers.dev/api/';
 const tabKey='bellwater.tab';
@@ -72,7 +72,7 @@ async function commitTown(job){
     return;
   }
   try{
-    const {fresh}=await import('./campaign.js?v=57');
+    const {fresh}=await import('./campaign.js?v=58');
     const plan=await planEdit(snapshot(localStorage),job,fresh);
     if(paused||!active)return;
     if(!sync.changeTown(plan))throw Error('Save changed');
@@ -211,15 +211,15 @@ async function welcome(cloud){
       const player=installMusic();
       // Importing a campaign binds it to a slot and reads/writes its saves.
       // Do so only after authentication and recovery have finished.
-      if(entry==='age')await import('./age.js?v=57');
+      if(entry==='age')await import('./age.js?v=58');
       else if(entry==='app'){
         // A first visit straight to the Belfry can issue river orders before
         // starting a fight. Every checkpoint must contain its parent town.
-        const {townKey,loadTown}=await import('./campaign.js?v=57');
+        const {townKey,loadTown}=await import('./campaign.js?v=58');
         if(!localStorage.getItem(townKey))loadTown();
-        await import('./app.js?v=57');
+        await import('./app.js?v=58');
       }
-      else if(entry==='powerhouse')await import('./powerhouse.js?v=57');
+      else if(entry==='powerhouse')await import('./powerhouse.js?v=58');
       else throw new Error('Unknown chapter');
       active=true;
       view.reveal();
@@ -229,8 +229,16 @@ async function welcome(cloud){
         if(document.hidden)sync.flush(true);
       });
       window.addEventListener('online',()=>{if(active&&!paused)sync.flush()});
-    }catch{
-      view.problem('Town unavailable','Check your connection and allow storage for this site. Your cloud save is still available.',[action('Try again',reload)]);
+    }catch(error){
+      // Loading a campaign can schedule a checkpoint before its first paint.
+      // Keep the local copy for retry, but never sync from a failed launch.
+      active=false;
+      sync.stop();
+      retire();
+      const storage=error?.name==='QuotaExceededError'||error?.name==='SecurityError';
+      const detail=storage?'Check available space and allow storage for this site.':
+        'Bellwater reached the cloud, but the game could not finish opening.';
+      view.problem('Town unavailable',detail+' Keep this site’s data intact and try again on this device.',[action('Try again',reload)]);
     }
   };
   if(choice!=='conflict')return launch(choice);

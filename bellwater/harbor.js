@@ -83,7 +83,7 @@ export function harborArt({box,disc,line,glow}){
       box(x-2,145,6,1,gold);
       if(h.quay==='pilots'){
         box(x-1,139,4,6,iron);box(x,140,2,4,mint);box(x-2,138,6,2,ink);
-        glow(x,142,7,'#77fadc66');
+        glow(x,142,7,'#77fadc','66');
       }else if(h.quay==='yard'){
         for(const d of [0,3])box(x-4,147+d,10,2,ochre);
         box(x-2,148,7,1,sand);

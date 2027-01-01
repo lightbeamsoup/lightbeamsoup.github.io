@@ -1,6 +1,6 @@
 import {highRiver} from './skyline.js?v=57';
 import {brushes} from './craft-art.js';
-import {harborArt,harborPlan,crossing} from './harbor.js?v=57';
+import {harborArt,harborPlan,crossing} from './harbor.js?v=58';
 import {ambientArt,waterfrontLife} from './ambient.js?v=25';
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js?v=34';

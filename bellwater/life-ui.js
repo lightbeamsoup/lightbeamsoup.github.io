@@ -1,12 +1,12 @@
 import {worksStock,orders} from './fabrication.js?v=55';
-import {regionalGuide} from './activities.js?v=57';
+import {regionalGuide} from './activities.js?v=58';
 import {readShipping} from './council.js?v=55';
 import {latestStory} from './service-stories.js?v=55';
 import {familyCaptions} from './family-art.js?v=21';
 import {familyView,chooseFamily} from './family.js?v=25';
 import {fieldLimits,provision,priorities,setPriority,councils,vote,offers,trade,neighbors,festivalLine} from './settlement.js?v=38';
 import {ledgerHTML} from './resource-ledger-ui.js?v=55';
-import {policyPreview,agreementPreview} from './forecast.js?v=57';
+import {policyPreview,agreementPreview} from './forecast.js?v=58';
 
 export function townPages({btn,cols,heading,tag,para,small,stash,done,landscape,esc}){
   let focus='';
