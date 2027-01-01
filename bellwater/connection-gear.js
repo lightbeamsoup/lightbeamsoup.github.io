@@ -3,6 +3,15 @@ import {postStats} from './connection-posts.js?v=46';
 import {move as skiffOrder} from './threshold-watch.js?v=38';
 import {history,connectionEpisodes} from './connection.js?v=59';
 
+// Ask the episode itself whether earlier support already supplied its one technique.
+export function routeSupport(s,id){
+  if(id!=='cCouncilCove'&&id!=='cCouncilGrove')return;
+  const facts=history(s,id);
+  const initial=connectionEpisodes[id].initial({town:s,facts});
+  if(initial.lamp)return {title:'Beacon already lit',detail:'Sella’s crew lit it for the school. Dawn Reed is optional here.'};
+  if(initial.auto)return {title:'Jetty already covered',detail:(facts.councilFirst==='grove'?'Sella’s pilots are at the nursery.':'The public skiff carries the last basket.')+' No floating jetty needed.'};
+}
+
 export const regionalKit={
   cSurvey:'Rigger’s tools brace the arch. Field lenses mark the high path. An existing brace or guide covers the same ground.',
   cTransfer:'The satchel shows all slopes. Tess’s gauge or Pressure dials show them and save one bell at the spring. These effects do not stack.',
