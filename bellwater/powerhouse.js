@@ -3,7 +3,7 @@ import {fightMusic} from './score.js?v=33';
 import {combatControls,focusScene} from './combat-controls.js';
 import {storeProgress} from './checkpoint.js?v=13';
 import {fieldKit,effect,kitText} from './guild.js?v=54';
-import {loadTown,saveTown,move,slotKey} from './campaign.js?v=58';
+import {loadTown,saveTown,move,slotKey} from './campaign.js?v=59';
 import {makeHall} from './clash.js?v=54';
 import {portrait,paintRelic} from './relics.js';
 import {items,skills,types,enemyName,begin,cast,allowed,tick,replay,captain,FULL,REPAIR,RECOVERY} from './defense.js?v=54';

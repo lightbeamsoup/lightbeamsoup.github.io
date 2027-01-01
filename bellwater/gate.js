@@ -1,6 +1,6 @@
 // The title screen illustrates an unsaved town in local light. Never read a town or
 // import the campaign until the signed-in player can open a save.
-import {helpButton} from './screen-help.js?v=57';
+import {helpButton} from './screen-help.js?v=59';
 import {localLight} from './clock.js';
 import {makeTown} from './town.js?v=58';
 

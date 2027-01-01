@@ -47,6 +47,26 @@ export function branchProgress(s){
     connectionIds.indexOf(sideEpisodes[a].after)-connectionIds.indexOf(sideEpisodes[b].after));
   return {ready:n,done,total:branchIds.length};
 }
+// Once every open branch has caught up, find the earliest *main* report
+// that releases another outing. Only the first unsigned stop on each branch
+// counts. A later stop can depend on another outing rather than the main line.
+export function nextBranchUnlock(s){
+  const r=s.age.results;
+  const waiting=branches.map(b=>{
+    const first=b.ids.find(id=>!r[id]);
+    return first&&requires(s,first);
+  });
+  const steps=[];
+  for(const id of connectionIds){
+    if(r[id])continue;
+    steps.push(id);
+    if(waiting.includes(id)){
+      const names=branches.filter(b=>waiting[b.branch]===id).map(b=>b.name);
+      const count=steps.length;
+      return {id,steps,names,line:'More in '+count+' main outing'+(count===1?'':'s')+' · '+tripInfo(id).title};
+    }
+  }
+}
 export const nextTrip=s=>s.car&&s.age.results.lineBell&&s.age.results.exchange?
   connectionIds.find(id=>!s.age.results[id]):null;
 export const connectionReady=(s,id)=>!!(s.car&&s.age.results.lineBell&&s.age.results.exchange&&connected(id)&&

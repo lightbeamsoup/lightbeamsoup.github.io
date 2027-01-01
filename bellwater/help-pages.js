@@ -82,6 +82,9 @@ const routes=[
   ['Ridge surveys','Take a numbered survey to progress. Free play offers another short trail. Gear is packed at departure, and each leg refills its own supplies.']
 ];
 function regionalRows(key){
+  if(key==='routes-optional')return [
+    ['Open more outings','If there’s more to unlock, follow the listed main outings in order. You can pause any of them. There’s no time limit.'],
+    ['Play now','The replay archive keeps your first choices. Wisp’s high trails offer new deliveries. Only first reports count toward the 32 optional outings.']];
   return [routes[key.slice(7)]||['Choose a route','Take the main line to advance the campaign. Side routes add their own trips and first reports. You can leave and come back to them.'],
     ['Read the signs','Resume keeps your crew and supplies. An unavailable trip lists its prerequisite. Open a route’s first reports for replays.'],
     ['Local resources','A paid cart draws from Bellwater once. The tools, charges and time on a puzzle belong to that outing. Check Help again after departure for the local rules.']];

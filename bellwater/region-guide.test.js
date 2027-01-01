@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {connectionIds,branches,tripInfo,branchIds,connectionReady} from './connection.js';
+import {connectionIds,branches,tripInfo,branchIds,branchProgress,connectionReady,nextBranchUnlock} from './connection.js';
 import {guideText,routeChoices,routeTime} from './region-guide.js';
 import {readStats} from './playtime.js';
 
@@ -26,6 +26,63 @@ test('Regional routes separately resumes the main line and an optional outing',(
   assert.match(guideText(s),/Resume/);
   assert.deepEqual(s,before);
 });
+test('At 1/21 and 2/32, the guide links to the next legal step and names the later unlock',()=>{
+  const s=town(1);
+  Object.assign(s.age.results,{cHearthDrift:{},cRidge1:{}});
+  s.age.files.cCrossing={orders:['book']};
+  const before=structuredClone(s);
+  const {main,side,unlock}=routeChoices(s);
+  assert.match(side.title,/Optional routes · 2\/32/);
+  assert.equal(side.id,undefined);
+  assert.equal(side.browse,true);
+  assert.match(side.action,/See what opens next/);
+  assert.match(side.detail,/2 main outings · One place to change/);
+  assert.match(guideText(s),/One place to change/);
+  assert.equal(main.id,'cCrossing');
+  assert.match(main.action,/Resume · Four bells at Reedbank/);
+  assert.deepEqual(unlock.steps,['cCrossing','cJunction']);
+  assert.deepEqual(unlock.names,['The four councils','The day school','Wisp on the ridge']);
+  assert.deepEqual(s,before);
+  s.age.results.cCrossing={};
+  delete s.age.files.cCrossing;
+  assert.match(routeChoices(s).side.detail,/1 main outing · One place to change/);
+  s.age.results.cJunction={};
+  assert.ok(routeChoices(s).side.id);
+  assert.equal(routeChoices(s).unlock,null);
+});
+
+test('Each main-line gap points at the first report that actually opens a new outing',()=>{
+  const s=town(0),milestones=new Set();
+  for(const id of connectionIds){
+    s.age.results[id]={};
+    while(branchProgress(s).ready.length){
+      const {side}=routeChoices(s);
+      assert.ok(side.id&&!side.browse);
+      s.age.results[side.id]={};
+    }
+    const {side,unlock,main}=routeChoices(s);
+    assert.ok(side.browse&&!side.id);
+    if(!main.id){
+      assert.equal(unlock,null);
+      assert.equal(nextBranchUnlock(s),undefined);
+      assert.match(side.action,/Browse replays/);
+      continue;
+    }
+    const copy=structuredClone(s);
+    assert.equal(unlock.steps[0],main.id);
+    milestones.add(unlock.id);
+    for(const step of unlock.steps){
+      assert.ok(connectionReady(copy,step));
+      assert.equal(branchProgress(copy).ready.length,0);
+      copy.age.results[step]={};
+    }
+    const ready=branchProgress(copy).ready;
+    assert.ok(ready.length);
+    assert.deepEqual(unlock.names,ready.map(k=>tripInfo(k).name));
+  }
+  assert.deepEqual([...milestones],['cJunction','cRide','cCount','cSignature','cRelief','cStation']);
+});
+
 test('An unopened branch names the required report and offers only the next legal step',()=>{
   const s=town(2);
   const {gate,main,side,opened}=routeChoices(s,1);

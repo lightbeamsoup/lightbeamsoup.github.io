@@ -3,7 +3,7 @@ import {skyCase} from './sky-stories.js?v=55';
 import {findEdition} from './festivals.js?v=55';
 import {paintFestival} from './festival-art.js?v=40';
 import {paintLineMemory} from './connection-art.js?v=58';
-import {history} from './connection.js?v=58';
+import {history} from './connection.js?v=59';
 import {paintStation} from './design/station-art.js';
 import {festivalAction} from './almanac.js?v=34';
 import {memories,dispatchNotes} from './chronicle.js?v=55';
