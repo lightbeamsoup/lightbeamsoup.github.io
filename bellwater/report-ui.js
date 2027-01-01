@@ -1,18 +1,18 @@
-import {turningInvitation} from './turnings.js?v=55';
-import {watchLogLink} from './watch-log-ui.js?v=55';
-import {operationsSummary} from './operation-status.js?v=55';
+import {turningInvitation} from './turnings.js?v=57';
+import {watchLogLink} from './watch-log-ui.js?v=57';
+import {operationsSummary} from './operation-status.js?v=57';
 import {dutyBadge} from './duty-status-ui.js?v=52';
 import {guildRank} from './guild-command.js?v=55';
-import {serviceReport} from './service-ui.js?v=55';
+import {serviceReport} from './service-ui.js?v=57';
 import {invitations} from './festivals.js?v=55';
 import {pinnedGoals} from './goal-pins.js?v=55';
-import {upgrades} from './upgrades.js?v=55';
-import {pinControl,goalLabel} from './upgrades-ui.js?v=55';
-import {activityViews} from './activity-ui.js?v=55';
-import {trainingPanel} from './training-ui.js?v=55';
-import {weeklyTitle,regionalGuide} from './activities.js?v=55';
-import {advice,invitation} from './guidance.js?v=55';
-import {worksKeepsakes} from './works-keepsakes.js?v=55';
+import {upgrades} from './upgrades.js?v=57';
+import {pinControl,goalLabel} from './upgrades-ui.js?v=57';
+import {activityViews} from './activity-ui.js?v=57';
+import {trainingPanel} from './training-ui.js?v=57';
+import {weeklyTitle,regionalGuide} from './activities.js?v=57';
+import {advice,invitation} from './guidance.js?v=57';
+import {worksKeepsakes} from './works-keepsakes.js?v=57';
 import {crewReason} from './captain-ui.js?v=55';
 import {worksStock,provisionNote} from './fabrication.js?v=55';
 import {rateSummary} from './resource-ledger.js?v=55';
@@ -21,7 +21,7 @@ import {collectTime,readStats,sources,totals} from './playtime.js?v=55';
 import {skies} from './weather.js';
 import {paintCompany} from './company-art.js?v=51';
 import {paintNia} from './family-art.js?v=21';
-import {nameOf,work,lastField} from './board.js?v=55';
+import {nameOf,work,lastField} from './board.js?v=57';
 
 export function reportPages(ui,{age,waiting,discovery,projectLabel,dailyLabel,log,haulLabel,refresh}){
   const {cols,heading,landscape,tag,small,para,btn,stash,esc,light}=ui;

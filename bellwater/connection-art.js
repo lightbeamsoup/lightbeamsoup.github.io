@@ -1,50 +1,13 @@
 import {watchPlatform,lastWatch} from './connection-summit-art.js?v=36';
 import {paintStation} from './design/station-art.js';
 import {paintCount,paintDesk} from './connection-signal-art.js?v=32';
-import {decorateQuay} from './design/quay-art.js?v=55';
+import {decorateQuay} from './design/quay-art.js?v=57';
 import {paintBridge} from './design/bridge.js?v=30';
-import {makeTown} from './town.js?v=55';
+import {makeTown} from './town.js?v=57';
 import {brushes,ink,timber,wood,gold,ivory,mint} from './craft-art.js';
 
 const {sin,cos,round,PI}=Math;
 const slate='#283854',blue='#407e98',rose='#d45541',ice='#d9f5fe';
-export function riverLayers(canvas,f,dusk,seconds){
-  decorateQuay(canvas,{stage:f.dedication?5:f.captain?4:f.keeper?3:f.train?2:f.stop?1:0,
-    common:f.dedication==='freight',market:f.stop==='market',freight:f.train==='freight',
-    school:f.line==='school'?true:f.line==='yard'?false:null,dusk},seconds);
-  const b=brushes(canvas),{box,line,disc,glow,cog}=b;
-  // Return visits show the service actually chosen in each district.
-  if(f.hearthHeir){
-    const x=94;
-    box(x,121,26,14,ink);box(x+1,122,24,12,wood);box(x+2,123,22,10,'#194443');
-    if(f.hearthHeir==='nia'){
-      for(let i=0;i<18;i++)box(x+4+i,127+sin(i*.48)*2,1,2,mint);
-      disc(x+20,130,1,ivory);
-    }else cog(x+13,128,4,1);
-  }
-  if(f.brassService){
-    const x=f.brassService==='river'?191:300,y=f.brassService==='river'?103:44;
-    box(x-2,y,5,23,ink);box(x-1,y,3,22,wood);disc(x,y,6,ink);disc(x,y,4,gold);
-    disc(x-1,y-1,2,ivory);
-    for(let i=0;i<2;i++){
-      const r=6+(seconds*6+i*4)%8;
-      for(let h=-5;h<=5;h++)box(x+r-h*h*.06,y+h,1,1,mint);
-    }
-    if(dusk)glow(x,y,17,'#ffb83f8c');
-  }
-  if(f.councilService){
-    const x=303,y=148+Math.round(sin(seconds*2)),clinic=f.councilService==='ward';
-    for(let j=0;j<6;j++)box(x-18+j,y+j,37-2*j,1,j===0?ivory:j<4?'#cc5937':ink);
-    box(x-10,y-13,21,13,ink);box(x-9,y-12,19,11,clinic?ivory:'#275258');
-    if(clinic){box(x-1,y-11,3,9,'#bd4739');box(x-4,y-8,9,3,'#bd4739')}
-    else for(let i=-3;i<=3;i++)box(x+2*i,y-9+i%2,1,7,i%2?gold:mint);
-    line(x-16,y+8,x+14,y+8,'#93ccdc');
-  }
-  if(f.ridgeParcels5!=null){
-    const x=205+sin(seconds)*3,y=20+sin(2*seconds)*3;
-    glow(x,y,11,'#ffc45faa');disc(x,y,3,ivory);box(x+1,y,1,2,ink);
-  }
-}
 const stills=new WeakMap();
 function backing(canvas,key,draw){
   let known=stills.get(canvas);
@@ -171,8 +134,7 @@ export function paintConnection(canvas,m,t,ctx,time,index){
   }
   if(art==='quay'){
     backing(canvas,t,el=>{
-      makeTown(el)(ctx.town,0,{minutes:950,phase:'afternoon',weather:'sun',season:'spring'});
-      riverLayers(el,f,false,0);
+      makeTown(el)(ctx.town,0,{minutes:950,phase:'afternoon',weather:'sun',season:'spring'},f);
     });
   }else if(art==='station'){
     const common=t.plan==='freight';

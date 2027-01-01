@@ -1,4 +1,4 @@
-import {dutyView,dutyAct} from './wisp-duty.js?v=55';
+import {dutyView,dutyAct} from './wisp-duty.js?v=57';
 import * as duel from './wisp-duel.js?v=55';
 import {skies} from './weather.js';
 import {readTrailOrder,trailChoices,trailOpportunities,trailScene,useTrailChoice,veteranMove} from './trail-orders.js?v=55';

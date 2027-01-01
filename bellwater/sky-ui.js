@@ -1,9 +1,9 @@
 import {skyProjects,skyStep,sorties,skyCase,mainLine,nextSky,canAscend,unlockedSky} from './sky-stories.js?v=55';
-import {beginSky,skyAction,quoteSky,departSky,wing,flightName} from './sky.js?v=55';
+import {beginSky,skyAction,quoteSky,departSky,wing,flightName} from './sky.js?v=57';
 import {trailDiagram} from './sky-walk.js?v=55';
 import {skyScene} from './sky-scenes.js?v=55';
 import {paintSky} from './sky-art.js?v=55';
-import {requestMatch} from './board.js?v=55';
+import {requestMatch} from './board.js?v=57';
 import {standards,relics} from './equipment.js';
 import {jobsText} from './company.js?v=55';
 

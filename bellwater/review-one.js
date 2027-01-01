@@ -1,7 +1,7 @@
 // Read the town and, when supplied by Journal, its separate Belfry chart.
 // No visit, claim or progress write. A sparse early report is not proof
 // that a particular detour was missed.
-import {available,titles} from './chapters.js?v=55';
+import {available,titles} from './chapters.js?v=57';
 import {jobs} from './assignments.js?v=55';
 import {notes} from './expedition.js?v=17';
 import {relics,blueprint} from './equipment.js';

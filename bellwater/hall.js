@@ -8,7 +8,7 @@ import {lastClass,lessonNames} from './mentoring.js?v=55';
 import {featuredStory} from './service-stories.js?v=55';
 import {completedFinds,openDiscovery} from './service-discoveries.js?v=55';
 import {projects} from './projects.js?v=34';
-import {landmarks} from './districts.js?v=42';
+import {landmarks} from './districts.js?v=57';
 import {projects as works,beneficiary} from './industry.js?v=54';
 import {standards,supplies} from './equipment.js';
 import {hallTradition} from './traditions.js?v=55';

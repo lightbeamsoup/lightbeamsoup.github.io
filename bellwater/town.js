@@ -1,6 +1,6 @@
-import {highRiver,riverPost} from './skyline.js?v=55';
+import {highRiver} from './skyline.js?v=57';
 import {brushes} from './craft-art.js';
-import {paintWorksMark} from './fabrication-art.js?v=46';
+import {harborArt,harborPlan,crossing} from './harbor.js?v=57';
 import {ambientArt,waterfrontLife} from './ambient.js?v=25';
 import {keeper} from './sprites.js';
 import {civicArt} from './projects-art.js?v=34';
@@ -90,14 +90,13 @@ const shadows={
 
 // The same bank from the first spell to the first train. Paint the static
 // layers once per change to the skyline, then animate the river and residents.
-import {paintBorough} from './borough-art.js?v=55';
 export function makeTown(canvas){
   const skyInk=brushes(canvas);
   const base=document.createElement('canvas');
   base.width=384;base.height=180;
   const view=canvas.getContext('2d');
   let c,seed,skyline,minutes,season,colors,darkness,glimmer,winter,weather;
-  let shade=false;
+  let shade=false,harbor;
   const tints=new Map();
   // Only solid RGB paint catches the shadows. Luminous windows and
   // glows use RGBA stops or gradients, so their light stays warm.
@@ -159,7 +158,7 @@ export function makeTown(canvas){
     const moon=minutes<330||minutes>1170;
     // A low arc stays between the two peaks and clears the bridge at noon.
     const f=moon?((minutes+300)%1440)/600:(minutes-300)/900;
-    const x=132+45*f,y=43-(moon?17:25)*sin(PI*f);
+    const x=132+45*f,y=harbor.age===4?47-10*sin(PI*f):43-(moon?17:25)*sin(PI*f);
     const visible=min(1,abs(minutes-(minutes<720?330:1170))/55);
     glimmer=155+(x-155)*visible;
     if(darkness>0){
@@ -174,7 +173,7 @@ export function makeTown(canvas){
     c.globalAlpha=visible;
     glow(x,y,moon?42:91,p.glow,moon?'82':'d5');
     c.globalAlpha=1;
-    for(let j=0;j<17;j++){
+    for(let j=0;j<11;j++){
       const u=dice(380),v=dice(39)-6;
       for(let i=0;i<9;i++){
         const a=u+dice(40)-20,b=v+dice(6);
@@ -208,7 +207,7 @@ export function makeTown(canvas){
     }
     glow(154,64,64,p.glow,round(181-81*darkness).toString(16));
     shade=true;
-    forest(0,69,129,13,lime);forest(199,64,188,17,lime);
+    forest(0,69,114,13,lime);forest(218,64,170,17,lime);
   }
   function coping(x,y,w,h){
     box(x,y,w,h,plum);
@@ -233,7 +232,7 @@ export function makeTown(canvas){
       box(x+12,88,10,5,plum);box(x+12,88,10,1,copper);
     }
     for(let i=0;i<16;i++)bush(80+dice(32),68+dice(13),8+dice(10),7+dice(14),pine);
-    if(!s.tunnel){
+    if(!s.tunnel&&!s.car){
       forest(99,63,30,6,pine);forest(191,60,19,5,pine);
       bush(149,68,9,3,lime);
       return;
@@ -245,7 +244,7 @@ export function makeTown(canvas){
       line(110+13*cos(a),56-13*sin(a),110+16*cos(a),56-16*sin(a),beam);
     }
     box(108,40,5,6,s.third?mint:gold);
-    if(s.third){
+    if(s.third||s.car){
       box(104,62,109,5,ink);box(104,62,109,1,corn);box(105,65,109,1,copper);
       for(let x=104;x<213;x+=5)box(x,63,2,3,nut);
       for(let x=104;x<213;x+=16){
@@ -328,23 +327,34 @@ export function makeTown(canvas){
     }
   }
   function village(s){
-    for(let i=0;i<10;i++)house(226+i*18,78,7,16+dice(13),s.power,tiles);
+    // A separate, softer far shore. Leave all three arches on open water.
     for(let i=0;i<towers.length;i++)belfry(...towers[i],i);
-    forest(211,78,164,8,pine);
-    for(let j=0;j<9;j++)house(216+j*19,93,8,12+dice(11),s.power,j%5?tiles:slate);
-    if(s.landing){
-      for(let i=0;i<3;i++)house(196+i*16,99,7,12+dice(7),s.power,tiles);
+    forest(221,75,164,6,pine);
+    const x=harbor.age===1?205:221;
+    for(let j=0;j<(harbor.age===1?6:3);j++){
+      const u=x+9+j*25;
+      house(u,92,8,9+dice(9),s.power,j%2?tiles:slate);
     }
-    if(s.second){
-      coping(331,43,12,34);box(329,39,16,5,plum);box(330,40,14,1,gold);
-      house(342,92,17,21,s.power,slate);
-      disc(342,83,7,ink);box(335,83,15,10,ink);
-      box(337,86,11,6,'#f1602c');box(339,87,7,5,corn);
-      glow(342,88,12,'#ff702c');
+    if(s.second&&harbor.age===1){
+      coping(338,56,10,25);box(336,53,14,5,plum);box(337,54,12,1,gold);
+      house(350,92,14,17,s.power,slate);
+      disc(350,84,6,ink);box(345,84,11,9,ink);
+      box(346,86,9,6,'#f1602c');box(348,87,4,5,corn);
+      glow(350,88,10,'#ff702c');
     }
-    const x=s.landing?185:214;
-    coping(x,93,384-x,10);forest(x+5,93,116,3,pine);
-    for(let i=0;i<12;i++)box(x+8+i*14,100,2,5,ink);
+    coping(x,92,384-x,10);
+    forest(x+5,92,102,3,pine);
+    for(let i=0;i<9;i++)box(x+8+i*14,99,2,5,ink);
+    // The rail deck disappears into a tree-lined abutment on the far bank.
+    coping(202,64,20,28);
+    if(s.third||s.car){box(201,62,26,4,ink);box(202,62,26,1,corn)}
+    seed=49;
+    for(let j=0;j<6;j++)bush(213+dice(12),51+j*7,7+dice(5),9,lime);
+    const air=darkness>.4?colors.hills[1]:colors.sky[1];
+    for(let y=12;y<=103;y++){
+      const alpha=round((y-12)*(harbor.modern?.96:.55));
+      box(192,y,192,1,air+alpha.toString(16).padStart(2,'0'));
+    }
   }
   function mill(s){
     // Oak frame, a round loft window and the worn iron wheelshaft.
@@ -400,12 +410,12 @@ export function makeTown(canvas){
     }
     c.globalAlpha=1;
     c.globalAlpha=1-darkness*.6;
-    for(let i=0;i<940;i++){
+    for(let i=0;i<235;i++){
       const x=dice(384),y=105+dice(76);
       box(x,y,2+dice(12),1,pick(['#1556746b','#71bcaa61','#0f314442','#ffce6c48']));
     }
     c.globalAlpha=1;
-    for(let i=0;i<104;i++){
+    for(let i=0;i<48;i++){
       const y=91+dice(89),w=(y-70)*.23;
       box(glimmer+sin(y*4)*w+dice(20)-10,y,4+dice(12),1,colors.wake+'8d');
     }
@@ -430,30 +440,25 @@ export function makeTown(canvas){
     }
   }
   function landings(s){
-    wharf(-4,122,64);wharf(293,136,94);
-    if(s.machine==='winch'||s.landing==='quay')wharf(230,130,67);
-    if(s.machine==='saw'||s.landing==='mill')wharf(-3,151,116);
-    if(s.landing){
-      const mill=s.landing==='mill';
-      const x=mill?43:290,y=mill?166:158;
-      wharf(mill?-2:215,y,mill?125:172);
-      if(mill){
-        for(const u of [x-19,x+17])box(u,y-21,3,21,beam);
-        box(x-21,y-22,44,7,ink);
-        for(let i=0;i<7;i++)box(x-20+i*6,y-23,6,7,i%2?corn:'#bf4530');
-        box(x-18,y-7,38,6,beam);box(x-18,y-8,38,2,gold);
-        for(const u of [x-11,x+10])box(u,y-12,4,4,cream);
-        disc(x,y-11,5,plum);box(x-2,y-17,5,2,copper);
-      }else{
-        for(let j=0;j<3;j++){
-          const u=x-53+j*14,v=y-12;
-          box(u,v,13,12,beam);box(u+1,v+1,11,10,nut);
-          line(u+1,v+1,u+10,v+10,copper,2);line(u+1,v+10,u+10,v+1,gold);
-        }
+    wharf(-4,122,60);
+    if(harbor.age>1){
+      if(s.landing==='mill'||s.machine==='saw'||harbor.home==='bank'||harbor.mail)wharf(-10,150,100);
+      return;
+    }
+    wharf(s.machine==='winch'||s.landing==='quay'?238:293,136,s.machine==='winch'||s.landing==='quay'?151:94);
+    if(s.machine==='saw'||s.landing==='mill')wharf(-5,151,114);
+    if(!s.ending){
+      box(358,98,3,38,ink);box(359,99,1,35,copper);
+      line(359,99,346,107,ink);details.lantern(347,110,0);
+      box(314,129,24,4,beam);box(315,130,21,1,copper);
+      line(320,128,346,121,nut,2);
+    }
+    if(s.landing==='quay'){
+      for(let j=0;j<2;j++){
+        const u=288+j*12;
+        box(u,120,11,12,beam);box(u+1,121,9,10,nut);
+        line(u+1,121,u+9,130,copper,2);line(u+1,130,u+9,121,corn);
       }
-      const u=mill?105:220,v=mill?141:134;
-      box(u,v,2,24,beam);box(u+1,v+1,15,5,'#fc6f33');box(u+1,v+6,10,2,'#b83639');
-      box(u+4,v+2,4,3,cream);
     }
   }
   function household(home){
@@ -498,8 +503,19 @@ export function makeTown(canvas){
     seed=821;village(s);
     seed=102;mill(s);
     seed=914;waters();
+    if(harbor.age>=2){
+      // The river willow grows beside the original wheel. Keep the bridge visible.
+      line(89,83,92,52,beam,4);line(90,64,105,52,nut,2);
+      for(const [x,y,r] of [[84,54,12],[99,48,10],[108,53,7]]){
+        bush(x,y,r,8,lime);
+        for(let j=0;j<7;j++){
+          const u=x-r+3*j+1;
+          box(u,y,1,7+dice(9),trees[season][1][1+dice(3)]);
+        }
+      }
+    }
     landings(s);
-    if(s.life?.home)household(s.life.home);
+    if(s.life?.home==='row'||s.life?.home==='bank'&&harbor.age===1)household(s.life.home);
     seed=726;
     // Close shadetrees keep the eye on the strip of river.
     for(let i=0;i<3;i++){
@@ -510,6 +526,7 @@ export function makeTown(canvas){
     forest(343,2,59,9,maple);
     forest(0,6,31,18,pine);forest(-6,0,46,12,lime);
     for(let i=0;i<24;i++)bush(369+dice(22),103+dice(15),6+dice(9),4+dice(8),i%3?pine:maple);
+    harborBrush.bank(harbor,minutes,darkness,winter);
     for(const x of [0,370]){
       for(let j=0;j<9;j++)bush(x+dice(14),175+dice(10),9+dice(9),6+dice(8),pine);
       for(let j=0;j<17;j++){
@@ -522,9 +539,9 @@ export function makeTown(canvas){
     c=view;
   }
   function bell(x,y,on,t){
-    const u=on?sin(t*2)*1.5:0;
+    const u=on?sin(t*1.3)*1.1:0;
     const brass=on?gold:'#98664a',lit=on?cream:'#d8965d';
-    if(on)glow(x,y,25+sin(t*2)*2,'#ffa12d','ba');
+    if(on)glow(x,y,14+darkness*6,'#ffa12d',darkness>.3?'98':'45');
     box(x-1,y-10,3,5,brass);disc(x,y-1,5,brass);
     disc(x-u,y+7,2,brass);
     for(let j=0;j<6;j++){
@@ -537,8 +554,8 @@ export function makeTown(canvas){
     if(on){
       glow(x,y,10,corn);
       star(x-3,y-1,2,cream);
-      for(let i=0;i<6;i++){
-        const f=(t*.3+i/6)%1;
+      for(let i=0;i<2;i++){
+        const f=(t*.3+i/2)%1;
         box(x+sin(i*6.8+t)*16,y+1-23*f,1,1+(i%2),cream);
       }
     }
@@ -637,10 +654,9 @@ export function makeTown(canvas){
     }
     details.home(life,t);
   }
-  // The Ironfall tender follows Orin's boat. The landing marker sits on
-  // the larger skiff, leaving both loads visible on a crowded waterfront.
+  // The tender now gets its own turn in the channel.
   function tender(x,y,t,spring,connected){
-    x-=48;y+=5+sin(t*2.1+.7);
+    y+=sin(t*2.1+.7);
     line(x+12,y-6,x+26,y-11,ink,2);line(x+12,y-6,x+26,y-11,corn);
     disc(x,y,18,'#10233e90',2);
     for(let j=0;j<5;j++){
@@ -675,9 +691,7 @@ export function makeTown(canvas){
       disc(x-12,y-31,1,cream);
     }
   }
-  function boat(t,life,results){
-    const x=171+sin(t*.75)*3,y=148+sin(t*2.1);
-    if(results?.seam)tender(x,y,t,results.seam.vein==='spring',!!results.exchange);
+  function boat(t,life,x,y){
     disc(x,y,36,'#0f213ba0',3);
     box(x-22,y-17,12,7,nut);box(x-23,y-18,14,2,gold);
     line(x-21,y-18,x-12,y-12,copper,2);
@@ -747,125 +761,6 @@ export function makeTown(canvas){
       }
       disc(280,117,10,ink);disc(280,117,9,copper);disc(280,117,7,beam);
       for(let i=0;i<6;i++)line(280,117,280+7*cos(t+i*PI/3),117+7*sin(t+i*PI/3),gold,2);
-    }
-  }
-  function works(s,t){
-    const r=s.age?.results;
-    if(!r?.firstBell)return;
-    // A cluster of flags grows on the bridge. Each color marks a patron.
-    for(const [j,id] of ['firstBell','ironBell','crewBell','lineBell'].entries()){
-      if(!r[id])continue;
-      const x=114+j*26,a=r[id].choice;
-      const color=a==='parts'?gold:a==='guards'?mint:'#75bdff';
-      for(let i=0;i<11;i++){
-        const h=5-Math.floor(i*.5);
-        box(x-h-1,65+i,3+h*2,1,ink);
-        box(x-h,65+i,1+h*2,1,color);
-      }
-      disc(x,65,1,cream);
-    }
-    if(r.gear){
-      // Both machines now have power. A short belt runs on the mill roof.
-      line(90,45,107,55,ink,4);line(90,45,107,55,gold);
-      for(const [x,y,rad,v] of [[91,44,9,1],[106,53,7,-1]]){
-        const spin=t*v*(r.gear.drive==='torque'?1.2:2.1);
-        for(let j=0;j<10;j++){
-          const a=j*PI/5+spin,u=x+cos(a)*rad,w=y+sin(a)*rad;
-          box(u-2,w-2,5,5,ink);box(u-1,w-1,3,3,copper);
-        }
-        disc(x,y,rad,ink);disc(x,y,rad-1,gold);disc(x,y,rad-3,nut);
-        for(let j=0;j<4;j++)line(x,y,x+cos(j*PI/2+spin)*(rad-3),y+sin(j*PI/2+spin)*(rad-3),corn);
-        disc(x,y,2,ink);disc(x,y,1,mint);
-      }
-    }
-    if(r.yard){
-      const shared=s.borough?.pipe||s.life?.heat==='share';
-      const grows=second=>(r.yard.civic==='glass')!==!!(shared&&second);
-      // A waterfront terrace on pilings. Heat the growing beds or the baths.
-      for(const u of [194,204,229,250]){
-        box(u,145,5,29,ink);box(u+1,145,2,25,nut);
-        box(u,171,6,2,gold);glow(u,165,12,grows(u>224)?'#5ad397':'#ed8763','70');
-      }
-      box(187,150,75,12,ink);box(189,152,71,6,copper);
-      box(190,156,70,3,beam);box(190,153,69,1,corn);
-      for(let j=0;j<2;j++){
-        const glass=grows(j);
-        const x=207+j*32;
-        box(x-16,131,33,21,ink);
-        box(x-14,132,29,18,glass?'#33807c':'#b65437');
-        for(let h=0;h<13;h++){
-          const w=1+Math.floor(h*1.36);
-          box(x-w-1,118+h,w*2+3,2,ink);
-          box(x-w,118+h,w*2+1,1,glass?h%4?'#83cbba':'#2a767c':h%4?tiles[1]:tiles[3]);
-          box(x-w,118+h,2,1,glass?cream:gold);
-        }
-        for(let i=-1;i<=1;i++){
-          const u=x+i*9;
-          box(u-4,134,8,15,beam);box(u-3,135,6,12,glass?'#94d99e':corn);
-          if(glass){
-            line(u,148,u,138,pine[2]);
-            box(u-3,141,3,2,pine[1]);box(u+1,138,2,2,pine[2]);disc(u+2,143,1,tiles[2]);
-          }else{
-            box(u-3,139,6,1,copper);box(u-1,135,1,12,nut);
-          }
-        }
-        if(!glass){
-          box(x+9,115,5,12,beam);box(x+8,114,7,3,copper);
-          for(let n=0;n<5;n++){
-            const f=(t*.54+j*.5+n/5)%1;
-            disc(x+11+3*sin(t+n)+f*8,112-f*20,2+Math.round(f*4),'#fff4e259');
-          }
-        }else box(x,118,1,13,beam);
-      }
-      for(let j=0;j<7;j++)box(193+j*10,152,1,3,gold);
-      if(shared){
-        line(216,125,231,125,ink,4);line(216,126,231,126,copper,2);
-        box(222,124,4,6,gold);
-      }
-      if(r.apprentice){
-        // Jo hangs her shuttle strip between the roofs. A third lamp
-        // joins it once the crew can run without a founder.
-        const lead=r.shift?.operator,color=lead==='ivo'?'#ff9863':mint;
-        box(221,107,4,25,ink);box(222,108,1,20,copper);
-        box(219,104,9,10,ink);box(221,106,5,6,lead?color:corn);
-        box(218,104,11,2,gold);box(223,102,2,2,corn);
-        glow(223,109,11+sin(t*2)*2,lead?color:gold,'87');
-        if(lead)for(const x of [214,232]){
-          line(223,114,x,117,ink,2);disc(x,118,3,ink);disc(x,118,2,color);
-          glow(x,118,10,color,'80');
-        }
-      }
-      if(r.shift)glow(224,140,23,gold,'65');
-    }
-    if(r.trial){
-      const partner=r.trial.link==='ironfall',color=partner?'#f28e58':'#76e6bc';
-      for(let x=0;x<202;x++)box(x,11+6*sin(x/70),1,2,ink);
-      if(r.lineBell){
-        const gift=r.lineBell.choice;
-        const roof=gift==='parts'?copper:gift==='guards'?'#c94a45':'#54bdaf';
-        box(30,29,31,14,ink);box(32,30,27,12,beam);
-        for(let i=0;i<6;i++)box(28+i,29-i,35-i*2,1,roof);
-        for(let i=0;i<3;i++)box(34+i*9,33,5,5,corn);
-        if(gift==='parts'){
-          for(let j=0;j<3;j++){box(34+j*7,37,7,7,ink);box(35+j*7,38,5,5,copper)}
-        }else if(gift==='guards'){
-          box(42,26,7,7,cream);box(45,27,1,5,roof);box(43,29,5,1,roof);
-          glow(54,35,12,gold,'77');
-        }else{
-          box(53,15,2,11,ink);box(54,15,8,5,roof);box(56,16,4,1,cream);
-        }
-      }
-      const x=87+68*sin(t*.27);
-      const y=10+6*sin(x/70);
-      box(x-5,y,10,3,ink);box(x,y,1,7,ink);
-      box(x-10,y+6,21,14,ink);box(x-9,y+7,19,11,color);
-      for(const i of [-1,0,1]){box(x-2+6*i,y+8,5,6,beam);box(x-1+6*i,y+9,3,3,corn)}
-      box(x-11,y+5,23,2,beam);box(x-10,y+5,21,1,gold);
-      for(const u of [27,190]){
-        box(u,9,3,30,ink);box(u,9,1,30,copper);
-        box(u-4,9,12,4,ink);box(u-3,9,10,2,gold);
-        box(u+3,13,5,9,color);
-      }
     }
   }
   function pennants({weeks,colors},t){
@@ -944,23 +839,6 @@ export function makeTown(canvas){
         line(x-3,y-a,x,y,beam);line(x,y,x+3,y-a,beam);
       }
     }
-    if(darkness>.25){
-      // Lanterns come back on the night ferry, with broken reflections.
-      const x=152+20*sin(t*.29),y=107+round(1.3*sin(t*1.9));
-      c.globalAlpha=min(1,(darkness-.25)*2);
-      for(let j=0;j<13;j++){
-        box(x+8+sin(t*2+j*7)*(3+j*.36),y+3+j*2,2+j%5,1,'#ffb8599f');
-      }
-      disc(x,y+1,15,'#15163180',1);
-      disc(x-4,y-7,2,ink);box(x-6,y-5,5,4,ink);
-      line(x-4,y-6,x-11,y+2,ink);
-      box(x+8,y-12,1,12,ink);box(x+6,y-11,5,5,ink);
-      box(x+7,y-10,3,3,corn);
-      box(x-12,y-3,25,2,ink);box(x-10,y-1,21,2,ink);
-      box(x-10,y-3,21,1,copper);
-      glow(x+8,y-9,10+sin(t*2),gold,'b0');box(x+8,y-9,1,1,cream);
-      c.globalAlpha=1;
-    }
   }
   function breeze(t){
     if(weather==='rain'||weather==='snow'||(winter&&weather))return;
@@ -987,13 +865,25 @@ export function makeTown(canvas){
   }
   function railway(car,t,offset=0){
     // The rock face and a screen of trees mask both ends of the crossing.
-    c.save();c.beginPath();c.rect(105,41,106,22);c.clip();
-    const x=(t===0?155:157+(offset?76:59)*sin(t*.32))+offset;
+    c.save();c.beginPath();c.rect(107,41,103,22);c.clip();
+    const x=round(157+(offset?94:76)*sin((t-2)*.16))+offset;
     box(x-18,55,37,5,ink);
     for(const u of [-12,11]){
       disc(x+u,59,3,ink);disc(x+u,59,2,copper);disc(x+u,59,1,beam);
     }
-    if(car==='people'){
+    if(harbor.modern){
+      // A streamlined interurban car, still carrying the old service.
+      const passenger=car==='people';
+      box(x-18,47,36,10,ink);box(x-16,45,32,3,ink);box(x-15,46,30,1,cream);
+      box(x-17,48,34,8,passenger?'#187870':'#a43f36');box(x-16,54,32,1,cream);
+      for(let j=0;j<5;j++){
+        const u=x-14+j*6;
+        box(u,49,5,4,passenger?corn:beam);
+        if(passenger){box(u,49,5,1,cream);box(u+1,52,2,1,copper)}
+        else line(u,49,u+4,52,copper);
+      }
+      box(x-17,56,34,1,harbor.a);box(x-15,58,30,1,ink);
+    }else if(car==='people'){
       box(x-16,44,32,13,beam);box(x-15,45,30,10,'#15847c');
       box(x-18,43,36,3,ink);box(x-17,43,34,1,gold);
       for(let j=-2;j<=2;j++){
@@ -1014,11 +904,93 @@ export function makeTown(canvas){
     }
     c.restore();
   }
+  const harborBrush=harborArt({box,line,disc,glow});
   const paintProjects=civicArt({box,line,disc,glow,star,shadow});
-  return function draw(s,t=0,light={minutes:540,season:'spring'}){
+  // Scale named characters with the camera. Use one intermediate sprite
+  // surface so fractional canvas scaling never drops a one-pixel eye.
+  const cast=document.createElement('canvas');
+  cast.width=116;cast.height=74;
+  const castInk=cast.getContext('2d');
+  function figure(x,y,scale,draw){
+    const target=c;
+    castInk.clearRect(0,0,116,74);
+    c=castInk;
+    draw();
+    c=target;
+    c.drawImage(cast,round(x-58*scale),round(y-55*scale),round(116*scale),round(74*scale));
+  }
+  function onBank(s,t,life){
+    if(s.ending==='keeper'){
+      if(harbor.age===1)keeper(c,335,134+round(sin(t*2)), 'calm');
+      else figure(340,148,.56,()=>keeper(c,58,55+round(sin(t*2)),'calm'));
+    }
+    if(s.ending==='lamp'){
+      if(harbor.age===1)lamp(t);
+      else figure(340,147,.74,()=>{
+        c.save();c.translate(58-335,55-134);lamp(t);c.restore();
+      });
+    }
+    if(harbor.age===1){
+      equipment(s.machine,t);
+      if(s.landing==='mill'&&life.fen)figure(28,148,.6,()=>person(58,55,'student'));
+      return;
+    }
+    // The fitters work at the Foundry now. Jo and Fen use the little jetty
+    // on their way to the station. Leave the steps clear for the Keeper.
+    const mill=s.landing==='mill';
+    if(life.teacher||life.fen)figure(mill?55:298,mill?148:142,.65,()=>{
+      if(life.teacher)person(47,55,life.teacher);
+      if(life.fen)person(68,55,'student');
+      details.shop(life,47,55,t);
+    });
+    if(harbor.home==='bank'){
+      figure(17,143,.53,()=>{
+        c.save();c.translate(58-323,55-157);household('bank');c.restore();
+      });
+    }
+  }
+  function boatTraffic(t,life,light){
+    const trip=crossing(harbor,light.phase,t);
+    if(!trip||trip.alpha<=0)return;
+    const {kind,x,y,dir}=trip;
+    c.save();c.globalAlpha=trip.alpha;
+    // Slip behind the piers at the ends. Fixed mooring markers never chase a boat.
+    if(kind==='ferry'||kind==='water'||kind==='iron'){
+      figure(x,y,harbor.age===1?.88:.75,()=>{
+        if(kind==='ferry'){
+          c.save();if(dir<0){c.translate(116,0);c.scale(-1,1)}
+          boat(t,life,58,55);c.restore();
+        }else tender(58,55,t,kind==='water',harbor.modern);
+      });
+    }else harborBrush.launch(trip,t,harbor,life.late||life.mist);
+    c.restore();
+  }
+  function projects(s,t){
+    const {road,garden,watch}=s.board?.built||{};
+    // Plant the gardens on the mill side of the landing, outside the fairway.
+    if(garden){
+      c.save();c.translate(-94,0);
+      paintProjects({built:{garden}},t,darkness);
+      c.restore();
+    }
+    if(road){
+      c.save();c.translate(88,54);c.scale(.64,.46);
+      paintProjects({built:{road}},t,darkness);
+      c.restore();
+    }
+    if(watch){
+      c.save();c.translate(harbor.age===1?-83:-46,harbor.age===1?0:7);
+      paintProjects({built:{watch}},t,darkness);
+      c.restore();
+    }
+  }
+  return function draw(s,t=0,light={minutes:540,season:'spring'},departure){
     const minute=floor(light.minutes);
-    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season,light.weather,s.life?.home].join('|');
+    const plan=harborPlan(s,departure);
+    const key=[s.machine,s.landing,s.second,s.power,s.tunnel,s.third,minute,light.season,light.weather,
+      JSON.stringify(plan)].join('|');
     if(key!==skyline){
+      harbor=plan;
       minutes=minute;season=light.season;winter=season==='winter';weather=light.weather;
       colors=sample(minutes);
       darkness=min(1,max(0,(450-minutes)/130,(minutes-1020)/160));
@@ -1026,31 +998,23 @@ export function makeTown(canvas){
       backdrop(s);skyline=key;
     }
     c.drawImage(base,0,0);
-    for(let i=0;i<96;i++){
-      const x=45+(i*37.9)%236,y=108+(i*15.7)%69;
-      const f=sin(t*1.85+i);
-      box(x+4*f,y,4+f*2,1,i%3?'#9be5d976':'#ffea9b96');
-      if(f>.95)star(x+4*f,y,1,cream);
+    for(let i=0;i<38;i++){
+      const x=45+(i*37.9)%202,y=108+(i*15.7)%69;
+      const f=sin(t*1.6+i);
+      box(x+4*f,y,4+f*2,1,i%3?'#9be5d95e':'#ffea9b8a');
+      if(f>.97)star(x+4*f,y,1,cream);
     }
     riverLife(t);
     if(weather==='mist')weatherAir(box,weather,t,'town');
-    if(s.board){
-      // The railway and regional projects have their own district views.
-      // Keep the full illustration for desk previews of the weekly works.
-      if(s.district==='quay'||!s.visit&&s.car){
-        const {road,garden,watch,launch}=s.board.built||{};
-        paintProjects({away:s.board.away,built:{road,garden,watch,launch}},t,darkness);
-      }else paintProjects(s.board,t,darkness);
-    }
     for(let i=0;i<towers.length;i++)bell(...towers[i],[s.ending,s.second,s.third][i],t);
-    if(s.third&&s.car){
+    if(s.car){
       const double=!!s.age?.results?.trial;
-      railway(s.car,t,double?-18:0);
-      if(double)railway(s.car==='people'?'freight':'people',t,21);
+      const car=harbor.train||s.car;
+      railway(car,t,double?-18:0);
+      if(double)railway(car==='people'?'freight':'people',t,21);
     }
     if(s.sign)stationSign();
-    if(s.car&&s.works?.built?.length)paintWorksMark(c,s,156,56);
-    if(s.wheel){
+    if(s.wheel&&harbor.age<3){
       for(let i=0;i<6;i++){
         const f=(t*.55+i/6)%1;
         disc(60+f*10,13-17*f,1+round(f*3),'#fff2ca66');
@@ -1058,47 +1022,27 @@ export function makeTown(canvas){
     }
     const life=waterfrontLife(s,light);
     wheel(s.wheel,t);family(life,t);
-    if(s.orin)boat(t,life,s.age?.results);
-    if(s.almanac?.weeks>0)pennants(s.almanac,t);
-    if(s.ending==='keeper')keeper(c,335,134+round(sin(t*2)), 'calm');
-    if(s.ending==='lamp')lamp(t);
-    if(s.age?.results?.gear){
-      equipment('saw',t);equipment('winch',t);
-    }else equipment(s.machine,t);
-    if(s.district!=='quay'&&(!s.age?.results?.cJunction||s.visit))works(s,t);
-    if(s.landing){
-      const mill=s.landing==='mill',x=mill?75:280,y=mill?164:156;
-      if(life.teacher)person(x,y,life.teacher);
-      if(life.fen)person(x+20,y,'student');
-      if(life.teacher||life.fen)details.shop(life,x,y,t);
+    if(s.almanac?.weeks>0){
+      if(harbor.age===1)pennants(s.almanac,t);
+      else{
+        c.save();c.translate(116,109);c.scale(.64,.6);
+        c.beginPath();c.rect(293,68,90,20);c.clip();
+        pennants(s.almanac,t);c.restore();
+      }
     }
     if(s.power){
-      for(const [x,y] of [[33,57],[204,93],[308,110],[364,106]]){
+      const lamps=harbor.age===1?[[33,57],[209,93],[308,110],[364,106]]:[[33,57],[230,93]];
+      for(const [x,y] of lamps){
         box(x-1,y,3,6,corn);glow(x,y+3,11,gold);
       }
     }
-    const lines=s.age?.results?.signal?.lines;
-    if(lines){
-      // Each district maintains its own lamp over the river after commissioning.
-      for(const [name,x,y] of [['Locks',108,93],['Post',243,87],['Pump',274,105],['Crossing',198,63],['Lowfern',337,83]]){
-        if(!lines.includes(name))continue;
-        box(x-1,y,2,9,beam);box(x-3,y-4,6,7,ink);box(x-2,y-3,4,5,corn);
-        box(x-3,y-5,6,1,copper);box(x-1,y-6,2,1,gold);
-        glow(x,y-1,10+sin(t*2+x),gold);
-      }
-    }
-    if(s.age?.results?.exchange)riverPost(skyInk,s.age.results.exchange.office,t);
+    projects(s,t);
+    boatTraffic(t,life,light);
+    onBank(s,t,life);
+    harborBrush.working(harbor,t,darkness);
     if(s.ascent)highRiver(skyInk,s,'quay',t,darkness>.35);
     if(s.festival)answeringBell(t);
     breeze(t);
-    if(s.visit||s.third){
-      for(let i=0;i<29;i++){
-        const f=(i/29+t*.068)%1;
-        const x=(13+i*97)%380+8*sin(i+t);
-        box(x,156-f*107,1,2,i%2?corn:mint);
-      }
-    }
-    if(s.borough&&s.district!=='quay'&&(!s.age?.results?.cJunction||s.visit))paintBorough(canvas,s,t,light);
     if(weather!=='mist')weatherAir(box,weather,t,'town');
   };
 }

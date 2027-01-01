@@ -1,26 +1,35 @@
 // The same doors serve a walk through town, the illustrated directory and
 // the compact list. Opening one never reads a story or grants visit credit.
-import {overhead,routeNote} from './skyline.js?v=55';
-import {districts,districtName,districtList} from './districts.js?v=42';
-import {waterfront} from './waterfront.js?v=55';
-import {makeDistricts} from './district-art.js?v=55';
-import {makeTown} from './town.js?v=55';
+import {overhead,routeNote} from './skyline.js?v=57';
+import {districts,districtName,districtList,districtOf} from './districts.js?v=57';
+import {waterfront,newStories} from './waterfront.js?v=55';
+import {makeDistricts} from './district-art.js?v=57';
+import {makeTown} from './town.js?v=57';
 import {ageLabel} from './campaign-age.js?v=55';
 import {civicRule} from './civic-week.js?v=55';
 import {latestRound} from './rounds.js?v=55';
 import {hallTradition} from './traditions.js?v=55';
-import {regionalGuide} from './activities.js?v=55';
+import {regionalGuide} from './activities.js?v=57';
 import {worksStock} from './fabrication.js?v=55';
 import {rateSummary} from './resource-ledger.js?v=55';
 import {familyView} from './family.js?v=25';
-import {festivalLabel} from './festivals.js?v=55';
+import {invitations} from './festivals.js?v=55';
+import {offers} from './settlement.js?v=38';
+import {activeProject} from './board.js?v=57';
 
 const labels={mill:'Mill Row',quay:'Quay',hall:'Guildhall',foundry:'Foundry',station:'Station',exchange:'Exchange'};
 export const roomKey=id=>'directory-'+id;
 export function townOffices(s,light){
-  const open=districtList(s,waterfront(s,light)),rail=open.includes('station'),forge=open.includes('foundry');
+  const places=waterfront(s,light),open=districtList(s,places);
+  const rail=open.includes('station'),forge=open.includes('foundry');
   const regional=open.includes('exchange'),guide=regionalGuide(s);
   const moments=familyView(s).scenes.filter(m=>!m.selected).length;
+  const week=s.board.week,steps=activeProject(s.board).steps.length;
+  const fresh=invitations(s).length,trade=offers(s);
+  const unsigned=trade.filter(o=>!s.life[o.key]).length;
+  const tradeLine=!trade.length?'Reopen the landing':!unsigned?'Agreements signed':unsigned===1?'1 open offer':unsigned+' open offers';
+  const progress=week.done.length+'/'+steps;
+  const weeklyLine=week.closed?'Complete':progress+(week.done.length===steps?' · Finish':' steps');
   // Entries have one home. Before the outer districts open the first
   // inventors work at the mill and the valley delegates meet at the quay.
   const rooms={
@@ -31,10 +40,10 @@ export function townOffices(s,light){
       ['council','Council',263,48,'Petitions and votes']
     ],
     quay:[
-      ['daily','Daily requests',63,103,s.board.day.done.length?'Lunch earned':'One favor earns lunch'],
-      ['weekly','Weekly project',183,144,s.board.week.closed?'Complete':s.board.week.done.length+'/3 steps'],
-      ['neighbors','Trade',322,133,'River agreements'],
-      ['festivals','Festivals',276,45,festivalLabel(s)]
+      ['daily','Daily requests',null,null,s.board.day.done.length?'Lunch earned':'Help once for lunch'],
+      ['weekly','Weekly project',null,null,weeklyLine],
+      ['neighbors','Trade',null,null,tradeLine],
+      ['festivals','Festivals',null,null,fresh?fresh+' new':s.ending?'Browse editions':'After the first bell']
     ],
     hall:[
       ['service','Guild service'],['co-list','Registry'],['company','Squads'],['operations','Operations'],['view-training','Training'],
@@ -52,15 +61,15 @@ export function townOffices(s,light){
     ['routes','Standing orders',79,131,'Rank squad assignments on charted routes'],
     ['pavilion','Bells',309,103,'Prestige and dedications']);
   if(s.ascent)station.push(['ascent','Flight desk',186,145,routeNote(s.ascent)]);
-  const visitors=regional?rooms.exchange:rooms.quay;
-  visitors.push(['bo-valley','Four neighbors',regional?141:153,65,'Joint ventures and freight']);
-  if(regional){
+  if(!regional)rooms.quay.push(['bo-valley','Four neighbors',null,null,'Ventures & freight']);
+  else{
+    rooms.exchange.push(['bo-valley','Four neighbors',141,65,'Joint ventures and freight']);
     rooms.exchange.push(['exchanges','Visitors',304,121,'Stories from the guild’s work abroad']);
     if(guide)rooms.exchange.unshift(['region','Regional routes',62,134,guide.done+'/'+guide.total+' outings complete']);
     if(s.age.results.cPostbag)rooms.exchange.push(['bo-valleyVote','Valley vote',277,44,'The last train']);
   }
   const ids=['mill','hall','quay',...open.filter(id=>id!=='mill'&&id!=='quay')];
-  return {open,rooms,ids};
+  return {open,rooms,ids,places};
 }
 
 const tasks=[
@@ -81,7 +90,7 @@ export function townGuide({esc,light,tag,heading}){
   const spot=(id,title,[x,y],desc='')=>action(id,title,desc,'style="left:'+x/384*100+'%;top:'+y/180*100+'%"');
   const switcher=(cmd,title,active)=>'<button aria-pressed="'+active+'" data-do="'+cmd+'">'+title+'</button>';
   function directory(s){
-    const {rooms,ids}=townOffices(s,light());
+    const {rooms,ids,places}=townOffices(s,light());
     if(!ids.includes(room))room='town';
     const map=room==='town',title=air?'Bellwater from above':map?'Bellwater':districtName(s,room);
     const name=id=>id==='station'&&!s.car?'Railway':labels[id];
@@ -95,6 +104,16 @@ export function townGuide({esc,light,tag,heading}){
     if(list)return '<div class="townGuide">'+head+'<div class="townIndex">'+taskGroups(rooms).map(([group,actions])=>
       '<section>'+tag(group)+'<div>'+actions.map(([id,title])=>action(id,title)).join('')+'</div></section>'
     ).join('')+'</div></div>';
+    // Visit shares the quay strip but stays out of the task index.
+    const picture='<canvas width="384" height="180" data-office="'+room+'" role="img" aria-label="'+esc(title)+'"></canvas>';
+    if(room==='quay'){
+      const count=s.almanac.daily&&s.almanac.weekly?newStories(s,places).filter(id=>districtOf(id)==='quay').length:0;
+      const walk=count?count+' new '+(count===1?'story':'stories'):'Walk by the river';
+      return '<div class="townGuide">'+head+'<div class="quayGuide"><div class="townPicture">'+picture+'</div>'+
+        '<div class="quayServices" role="group" aria-label="Quay services">'+
+        rooms.quay.map(([cmd,name,,,line])=>action(cmd,name,line)).join('')+
+        action('district-quay','Visit Quay →',walk)+'</div></div></div>';
+    }
     const hints={
       hall:'Squads & training',mill:'Homes & stores',quay:'Trade & requests',
       foundry:s.car?'Workshop & research':'Research & tools',station:'Chapters & bells',exchange:'Regional work'
@@ -104,7 +123,7 @@ export function townGuide({esc,light,tag,heading}){
     const path=map?'Choose a district to work here, or take a walk to read the town’s stories.':'Choose a sign to open a service.';
     const summary=map?'':rooms[room].map(([,name,,,line])=>'<div><b>'+esc(name)+'</b><small>'+esc(line)+'</small></div>').join('');
     return '<div class="townGuide">'+head+
-      '<div class="townPicture"><canvas width="384" height="180" data-office="'+room+'" role="img" aria-label="'+esc(title)+'"></canvas>'+
+      '<div class="townPicture">'+picture+
       '<div class="townDoors" role="group" aria-label="'+(map?'Districts':'Services')+'">'+signs+'</div></div>'+
       '<div class="townCaption"><span>'+path+'</span>'+action('district-'+room,map?'Take a walk →':'Visit '+title+' →')+'</div>'+
       (summary?'<details class="townKey"><summary>Service details</summary><div>'+summary+'</div></details>':'')+'</div>';

@@ -1048,6 +1048,8 @@ The two standalone trials cover the crossing and diversion at Reedbank, then the
 
 Begin each project with something arriving at the edge of the familiar picture. End with a person using the change. By the fifth evening the player should be able to retrace a whole journey from the quay without reading the campaign log.
 
+**In the game** · [One landing through four ages](DESIGN.md#one-landing-through-four-ages) describes the current art. The first signature rebuilds the right bank. Its clock and roof belong to the terminal, a single boat occupies the channel, and detailed machinery stays at the Foundry or Station. A later vote changes the council launch on the living river. An expedition already on the water retains the service it left with. The five stages below document the original study.
+
 **Art study** · Use `node design/build-town-study.mjs /tmp/visit.html` from Bellwater. Home shows one late Industry save. The five steps layer changes on that same quay. Visit High Station and switch between the two dedications. Day and dusk are independent of progress. This standalone study uses sample decisions. It has no game login, save access, travel orders or live clock. Individual camera views, guest visits and interactions below are proposed for production.
 
 ### Five changes to the same waterfront

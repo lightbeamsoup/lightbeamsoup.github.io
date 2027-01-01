@@ -1,5 +1,5 @@
 import {standingSummary,standingReceipt} from './standing.js?v=55';
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=55';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=57';
 import {openCall,latestRound} from './rounds.js?v=55';
 import {traditions} from './traditions.js?v=55';
 import {civicRule} from './civic-week.js?v=55';

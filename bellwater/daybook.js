@@ -1,12 +1,10 @@
 import {festivalLabel} from './festivals.js?v=55';
-import {riverLayers} from './connection-art.js?v=55';
-import {currentFacts} from './connection.js?v=55';
 import {showMenu} from './menus.js?v=48';
 import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
-import {prepareBoard} from './board.js?v=55';
+import {prepareBoard} from './board.js?v=57';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=34';
-import {makeTown} from './town.js?v=55';
+import {makeTown} from './town.js?v=57';
 import {sketchbook} from './sketchbook.js?v=55';
 
 const $=id=>document.getElementById(id);
@@ -30,7 +28,6 @@ export function daybook({save,walk,redraw}){
     const canvas=$('panorama');
     paint??=makeTown(canvas);
     paint({...town,visit:true},2,sample);
-    if(town.age.results.cJunction)riverLayers(canvas,currentFacts(town),['night','dusk'].includes(sample.phase),2);
     const sky=skies[light.weather];
     $('forecast').textContent=sky.name+' · '+sky.detail;
     $('almanacFestivals').textContent=town.ending?festivalLabel(town)+'  ·  View keepsakes':'Festivals · See the invitations';

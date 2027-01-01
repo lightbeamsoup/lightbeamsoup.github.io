@@ -1,7 +1,7 @@
-import {dutyBoard,squadStatus} from './operation-status.js?v=55';
+import {dutyBoard,squadStatus} from './operation-status.js?v=57';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 import {standingOrders,standingSummary} from './standing.js?v=55';
-import {modeNames} from './command-ui.js?v=55';
+import {modeNames} from './command-ui.js?v=57';
 import {staffing} from './squad-management.js?v=55';
 import {houseIds} from './guild-charters.js?v=55';
 import {chapterSquads,houseName,crewFocus,focusOrders} from './guild-command.js?v=55';
@@ -11,18 +11,18 @@ import {
 } from './company.js?v=55';
 import {chapterAdvice,chapterLine,captainFor,storyCaptain,doctrines,setDoctrine,setStoryCrew} from './doctrines.js?v=55';
 import {patternName,selectedMethod} from './fabrication.js?v=55';
-import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=55';
-import {schoolLink,rankLine} from './mastery-ui.js?v=55';
+import {ageNames,currentAge,crossingStatus} from './guild-library.js?v=57';
+import {schoolLink,rankLine} from './mastery-ui.js?v=57';
 import {roster,thresholds} from './guild.js?v=54';
 import {occupation} from './service.js?v=55';
-import {work,leaders,reviewStaffing} from './board.js?v=55';
+import {work,leaders,reviewStaffing} from './board.js?v=57';
 import {paintCompany} from './company-art.js?v=51';
-import {trainingTrips,canPlan} from './training-trips.js?v=55';
-import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=55';
+import {trainingTrips,canPlan} from './training-trips.js?v=57';
+import {trainingSummary,trainingMode,trainingRule} from './training-ui.js?v=57';
 import {lastClass,lessonNames,nextLesson} from './mentoring.js?v=55';
 import {patron,graduates,hasLegacy} from './mastery.js?v=55';
 
-import {skillEffect} from './upgrades.js?v=55';
+import {skillEffect} from './upgrades.js?v=57';
 // Crew practice comes from the field record. A legacy founder may have XP
 // earned before the guild began tracking the six jobs for crew bonuses.
 const practice=(s,h)=>recorded(s.company.fields[h]);

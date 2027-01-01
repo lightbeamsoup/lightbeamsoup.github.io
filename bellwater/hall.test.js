@@ -8,6 +8,8 @@ import {projects as sites} from './projects.js';
 import {projects as railway,beneficiary} from './industry.js';
 import {bellStatus} from './bell-status.js';
 import {hallView} from './hall.js';
+import {agreements} from './agreement.js';
+import {milestones} from './skyline.js';
 import {hallPages} from './hall-ui.js';
 import {companyPages} from './company-ui.js';
 import {servicePages} from './service-ui.js';
@@ -107,6 +109,35 @@ test('The same hall shows distinct decisions, conditions and keepsakes in every 
   assert.ok(scene(later,paintFoundingHall)===original);
   later.ending='lamp';
   assert.ok(scene(later,paintFoundingHall)!==original);
+});
+
+test('Guildhall renovation follows the signed office and each flight proof without repainting earlier rooms',()=>{
+  const s=town(3);
+  const album=age=>scene(s,(c,t)=>paintRememberedHall(c,t,age));
+  const earlier=[album(1),album(2)];
+  const live=new Set(),history=new Set();
+  for(const {name} of Object.values(agreements)){
+    s.age.results.exchange.office=name;
+    const h=hallView(s,{phase:'night',minutes:1280});
+    assert.ok(scene(h)!==scene({...h,minutes:1300}));
+    live.add(scene(h));
+    history.add(album(3));
+    assert.ok(earlier.every((drawing,i)=>album(i+1)===drawing));
+  }
+  assert.equal(live.size,4);
+  assert.equal(history.size,4);
+  const chapter=album(3),flights=new Set();
+  for(let n=0;n<=milestones.length;n++){
+    s.ascent={lane:'river',done:milestones.slice(0,n)};
+    const before=structuredClone(s);
+    flights.add(album(4));
+    assert.ok(album(3)===chapter);
+    assert.deepEqual(s,before);
+  }
+  assert.equal(flights.size,5);
+  const river=album(4);
+  s.ascent.lane='ridge';
+  assert.ok(album(4)!==river);
 });
 
 test('A saved dedication, renewal, chapter handover and invited guest all appear without replay',()=>{

@@ -88,24 +88,10 @@ function signal(b,x,y,stage,t,river){
   if(stage===4){lamp(x-4,y-18);lamp(x+5,y-18)}
 }
 
-// A dispatch mast goes up as soon as the agreement is signed, even if
-// the player has yet to run the first regional post.
-export function riverPost(b,office,t){
-  const {box,disc,line}=b;
-  const colors=({'Ironfall workshop':[red,gold],'Larkspur workshop':[gold,jade],
+// The signed partners keep their livery across buildings and rolling stock.
+export function officeColors(office){
+  return ({'Ironfall workshop':[red,gold],'Larkspur workshop':[gold,jade],
     'Shared dispatch office':[jade,red]})[office]||[marine,ivory];
-  const x=210,y=35;
-  box(x-1,y,4,34,ink);box(x,y,1,34,wood);
-  disc(x,y,3,ink);disc(x,y,2,gold);
-  for(let j=0;j<2;j++){
-    const side=j?1:-1;
-    for(let i=1;i<=21;i++){
-      const v=y+5+j*8+sin(t*2+i*.35);
-      box(x+side*i,v,1,9-i*.36,colors[j]);box(x+side*i,v,1,1,ivory);
-    }
-  }
-  box(x-9,y+19,20,13,ink);box(x-8,y+20,18,11,wood);box(x-6,y+21,14,9,ivory);
-  line(x-6,y+21,x+1,y+26,timber);line(x+7,y+21,x+1,y+26,timber);disc(x+1,y+26,1,red);
 }
 
 export function highRiver(b,s,id,t,dark){
@@ -116,16 +102,16 @@ export function highRiver(b,s,id,t,dark){
   const {box,line}=b;
   // The first cable spans the south bank. Other districts see it end at
   // the station, and the winch is visible from the works below.
-  const lineSites={quay:[-2,33,110,16,23],station:[115,34,254,14,29],town:[-1,29,123,16,30],foundry:[264,28,377,10,43]};
+  const lineSites={quay:[-2,4,105,14,35],station:[269,16,374,15,57],town:[-1,22,123,14,42],foundry:[264,25,352,14,53]};
   if(Object.hasOwn(lineSites,id)){
     const [x,y,u,v,h]=lineSites[id];
     cable(b,x,y,u,v,t,n,pass);
-    if(x>0)mast(b,x,y,23,n,accent,t);
+    if(x>0)mast(b,x,y,id==='station'?55:33,n,accent,t);
     mast(b,u,v,h,n,accent,t);
   }else{
     // A striped wind sock is visible from the school and the exchange.
     const x=id==='mill'?131:81;
-    line(x,55,x,16,ink,2);
+    line(x,id==='mill'?112:111,x,16,ink,2);
     if(n){
       b.disc(x,15,5,ink);b.disc(x,15,4,wood);b.disc(x,15,3,mint);
       line(x-6,35,x+6,35,ink,2);box(x-3,36,7,6,gold);box(x-4,41,9,2,ink);
@@ -137,12 +123,12 @@ export function highRiver(b,s,id,t,dark){
     }
   }
   if(n>=3){
-    const [x,y]=({town:[263,91],quay:[365,92],station:[365,99],foundry:[224,75],exchange:[225,90],mill:[368,77]})[id];
+    const [x,y]=({town:[263,91],quay:[365,92],station:[365,108],foundry:[229,112],exchange:[234,100],mill:[368,114]})[id];
     signal(b,x,y,n,t,river);
   }
   if(n>=2){
-    const [x,y,r]=({town:[228,18,17],quay:[164,12,20],mill:[232,20,22],
-      station:[52,21,27],exchange:[280,20,17],foundry:[108,22,18]})[id];
+    const [x,y,r]=({town:[255,15,15],quay:[174,15,17],mill:[208,20,20],
+      station:[52,21,27],exchange:[209,19,16],foundry:[108,22,18]})[id];
     ship(b,x+sin(t*.16)*19,y+sin(t*.8)*2,r,accent,dark,t);
     if(n===4&&id==='quay'){
       // The blue cloth comes back on the last landing. Keep it above

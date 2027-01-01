@@ -2,7 +2,7 @@ import {currentAge} from './campaign-age.js?v=55';
 import {watchEvents,watchHistory} from './watch-log.js?v=55';
 import {busy,crewIds,crewName,jobsText,person,seats} from './company.js?v=55';
 import {chapterOf,houseName} from './guild-command.js?v=55';
-import {dutyBoard,squadStatus} from './operation-status.js?v=55';
+import {dutyBoard,squadStatus} from './operation-status.js?v=57';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 import {heldSupport,mandateScene} from './mandates.js?v=55';
 

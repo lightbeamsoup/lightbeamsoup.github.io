@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
+import {refresh,observe} from './almanac.js';
 import {prepareBoard} from './board.js';
 import {townGuide,townOffices,taskGroups} from './town-guide.js';
 
@@ -54,4 +55,45 @@ test('Exploring the directory and returning to a room preserves visit credit and
   assert.equal(map.key(),'directory-mill');
   assert.match(render(),/data-office="mill"/);
   assert.deepEqual(s,before);
+});
+test('The quay keeps service details and Visit off the picture in every age. Only opening a story reads it',()=>{
+  for(const age of [1,2,3,4]){
+    const s=town();
+    if(age>=2)Object.assign(s,{car:'people',landing:'mill',ending:'lamp',orin:true});
+    if(age>=3)s.age.results.exchange={office:'Larkspur workshop'};
+    if(age===4)s.ascent={done:[],records:{}};
+    const {places}=townOffices(s,light());
+    refresh(s.almanac,places);
+    const before=structuredClone(s);
+    const map=townGuide({light,tag:String,heading:(_,title)=>title,esc:String});
+    map.select(s,'office-quay');
+    const render=()=>map.views.directory(s);
+    const html=render();
+    assert.match(html,/data-office="quay"[^>]*><\/canvas><\/div><div class="quayServices"/);
+    assert.doesNotMatch(html,/townDoors|townKey/);
+    const actions=[...html.matchAll(/data-do="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(actions,['office-town','office-list','daily','weekly','neighbors','festivals',
+      ...(age<3?['bo-valley']:[]),'district-quay']);
+    assert.match(html,/0\/3 steps/);
+    assert.match(html,age===1?/Reopen the landing/:/1 open offer/);
+    assert.match(html,/\d+ new stories/);
+    const back=map.snapshot();
+    map.select(s,'office-list');
+    assert.doesNotMatch(render(),/district-quay/);
+    back();
+    assert.equal(render(),html);
+    assert.deepEqual(s,before);
+    if(age===1){
+      observe(s.almanac,places,'towers');
+      assert.match(render(),/1 new story/);
+      observe(s.almanac,places,'arch');
+      assert.match(render(),/Walk by the river/);
+    }
+    s.board.day.done.push(s.board.day.offers[0]);
+    assert.match(render(),/Lunch earned/);
+    s.board.week.done=['ore','survey','repair'];
+    assert.match(render(),/3\/3 · Finish/);
+    s.board.week.closed=true;
+    assert.match(render(),/>Complete</);
+  }
 });

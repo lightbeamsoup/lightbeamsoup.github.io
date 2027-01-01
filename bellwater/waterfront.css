@@ -128,6 +128,9 @@ body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
 #stage.visiting .glint[data-icon="✦"]:not(.wanted):after {
   border:2px solid #ffe299;background:#00494c;
 }
+/* Leave the full tap target around the glint, with quiet ink over the quay. */
+#stage.visiting.focusedQuay #markers .glint:not(.wanted,.leadStory,.reading,.ring):after {width:clamp(17px,1.7vw,24px)}
+#stage.visiting.focusedQuay #markers .glint:not(.wanted,.leadStory,.reading,.ring) svg {width:14px;animation:none}
 #stage.visiting .glint.leadStory {z-index:2}
 #stage.visiting .glint.leadStory:after {
   box-shadow:0 0 0 2px #182e3c,0 0 0 4px #fff0b2,0 0 16px 8px #fbb756ac;

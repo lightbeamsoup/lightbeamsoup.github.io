@@ -10,7 +10,7 @@ export const districts={
     mill:[68,94],family:[132,152],home:[319,117],commons:[216,152],drawing:[170,64],school:[269,65]
   }},
   quay:{name:'Bellwater Quay',map:[64,143],pins:{
-    arch:[151,91],towers:[273,44],landing:[184,155],crossing:[333,147],traveling:[248,110]
+    arch:[151,105],towers:[275,42],landing:[181,158],crossing:[341,158],traveling:[257,125]
   }},
   foundry:{name:'Foundry Bank',map:[202,133],pins:{
     workshop:[179,116],drive:[48,84],yard:[307,84],porter:[264,154]
