@@ -3,9 +3,9 @@ import {unreadStories} from './service-stories.js?v=55';
 import {discoverySummary,potentialFinds} from './service-discoveries.js?v=55';
 import {hallView,stations} from './hall.js?v=57';
 import {paintHall,paintPennant} from './hall-art.js?v=57';
-import {bellStatus} from './bell-status.js?v=57';
+import {bellStatus} from './bell-status.js?v=58';
 import {applicants,person,jobsText} from './company.js?v=55';
-import {schoolLink} from './mastery-ui.js?v=57';
+import {schoolLink} from './mastery-ui.js?v=58';
 import {paintCompany} from './company-art.js?v=51';
 
 const route={

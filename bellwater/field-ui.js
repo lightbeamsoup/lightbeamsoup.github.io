@@ -6,7 +6,7 @@ import {relics,issued} from './equipment.js';
 import {isAssignment} from './industry.js?v=54';
 import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=55';
 import {worksStock} from './fabrication.js?v=55';
-import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=57';
+import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=58';
 
 function add(root,tag,cls,text){
   const node=document.createElement(tag);

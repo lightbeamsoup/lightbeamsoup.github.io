@@ -1,10 +1,10 @@
-import {outingResults} from './chapters.js?v=57';
+import {outingResults} from './chapters.js?v=58';
 import {currentRecord,seenOnReplay} from './review-replays.js?v=54';
 import {heatChange} from './search-help.js?v=55';
 // These previews never simulate a saved command. The original choice
 // buttons remain the only way to advance the chapter.
 import {projects,beneficiary,industryTitle,benefits,phaseOf,chapterReady,isBell,melodies,shipmentRate,preview} from './industry.js?v=54';
-import {scouts,odds} from './campaign.js?v=57';
+import {scouts,odds} from './campaign.js?v=58';
 import {fieldKit,stats} from './guild.js?v=54';
 import {grade} from './forge.js?v=55';
 import {supplies} from './equipment.js';

@@ -63,7 +63,13 @@ test('The terminal shows local or preview time with both hands meeting at noon',
 test('Main, Visit and returning saves can repaint in place without changing the game',t=>{
   const original=globalThis.document;
   t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
-  const gradient=()=>({addColorStop(){}});
+  // A browser rejects a malformed color during the first paint, before
+  // the sign-in screen releases the town. Validate the stops here too.
+  const stops=new Set();
+  const gradient=()=>({addColorStop(offset,color){
+    assert.match(color,/^(?:transparent|#[0-9a-f]{6}(?:[0-9a-f]{2})?)$/i);
+    stops.add(color);
+  }});
   let calls=0;
   const context={createLinearGradient:gradient,createRadialGradient:gradient,drawImage(){},clearRect(){},
     scale(){},translate(){},save(){},restore(){},beginPath(){},rect(){},clip(){},fillText(){},strokeText(){},
@@ -87,4 +93,17 @@ test('Main, Visit and returning saves can repaint in place without changing the 
   s.ascent={done:['lift4','crew4','route5','return5'],lane:'river'};
   assert.ok(frame()>cached);
   for(const t of [1,3,10,17,34,52])frame(t);
+
+  // Returning saves after the landing vote can open on any of these banks.
+  Object.assign(light,{phase:'dusk',minutes:18*60+21});
+  for(const age of [4,3,2]){
+    if(age===3)delete s.ascent;
+    if(age===2)s.age.results={};
+    for(const vote of ['pilots','yard',null]){
+      s.borough.quayVote=vote;
+      stops.clear();
+      frame();
+      assert.equal(stops.has('#77fadc66'),vote==='pilots',`Age ${age} · ${vote}`);
+    }
+  }
 });

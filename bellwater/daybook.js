@@ -4,7 +4,7 @@ import {skies,forecast} from './weather.js';
 import {deviceZone,homeCalendar,localLight} from './clock.js';
 import {prepareBoard} from './board.js?v=57';
 import {changeZone,colors,hang,pageIndex,pages,ready,refresh,festivalAction} from './almanac.js?v=34';
-import {makeTown} from './town.js?v=57';
+import {makeTown} from './town.js?v=58';
 import {sketchbook} from './sketchbook.js?v=55';
 
 const $=id=>document.getElementById(id);

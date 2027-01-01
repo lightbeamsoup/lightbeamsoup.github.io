@@ -1,7 +1,7 @@
 // A single marker per ceremony is the only durable state. The views below
 // are painted from surviving decisions. No old board, visitors or timers run.
 import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=55';
-import {makeTown} from './town.js?v=57';
+import {makeTown} from './town.js?v=58';
 import {makeDistricts} from './district-art.js?v=57';
 import {paintRememberedHall} from './hall-art.js?v=57';
 import {hallBells} from './hall.js?v=57';

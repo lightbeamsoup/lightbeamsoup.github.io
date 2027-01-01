@@ -9,7 +9,7 @@ import {ridge,ramble} from './ridge-runs.js?v=55';
 import {road} from './connection-road.js?v=55';
 import {voices} from './connection-voices.js?v=55';
 import {summit} from './connection-summit.js?v=54';
-import {paintConnection} from './connection-art.js?v=57';
+import {paintConnection} from './connection-art.js?v=58';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],

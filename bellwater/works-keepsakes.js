@@ -1,5 +1,5 @@
 import {isAssignment,projectFor,industryTitle,projects} from './industry.js?v=54';
-import {tripInfo,regions,freeRun} from './connection.js?v=57';
+import {tripInfo,regions,freeRun} from './connection.js?v=58';
 
 // A single record per project. Keep replay progress apart from the signed
 // report, so a keepsake can never leak into regional decision history.
