@@ -2,7 +2,7 @@ import {skyHelp} from './sky-ui.js?v=55';
 import {reserves} from './fabrication.js?v=55';
 import {guildHelp} from './help-guild.js?v=55';
 import {townHelp} from './help-town.js?v=55';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=55';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=56';
 import {extraHelp} from './help-extras.js?v=55';
 
 const menus={

@@ -1,7 +1,8 @@
 import {skyStep,nextSky} from './sky-stories.js?v=55';
 import {riverLines,currentForge,forgeBenefit} from './river-notes.js?v=54';
 import {localJourneyIds,localJourney} from './exchange.js?v=54';
-import {orderStrip,openWorkshop} from './field-ui.js?v=55';
+import {exchangeCargo} from './exchange-cargo.js?v=56';
+import {orderStrip,openWorkshop} from './field-ui.js?v=56';
 import {worksStock} from './fabrication.js?v=55';
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=55';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=55';
@@ -9,23 +10,23 @@ import {agreements,signedAgreement} from './agreement.js?v=54';
 import {lookBack} from './review-ui.js?v=55';
 import {ageLabel} from './guild-library.js?v=55';
 import {traceRoute} from './trace.js?v=55';
-import {regional,guideText,ridgePack} from './region-guide.js?v=55';
+import {regional,guideText,ridgePack} from './region-guide.js?v=56';
 import {returnPage} from './sketch-paths.js?v=55';
 import {plates} from './ridge-sketches.js?v=31';
 import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=55';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=55';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=56';
 import {riverLayers} from './connection-art.js?v=55';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=55';
+import {useTownHelp} from './screen-help.js?v=56';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
 import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=55';
 import {quayNews} from './quay-news.js?v=55';
-import {constraint,guidance} from './field-hints.js?v=55';
+import {constraint,guidance} from './field-hints.js?v=56';
 import {chapterChoice} from './decisions.js?v=42';
 import {bellStatus} from './bell-status.js?v=55';
-import {openPavilion} from './pavilion.js?v=55';
+import {openPavilion} from './pavilion.js?v=56';
 import {celebration,partyNotice} from './celebrations.js?v=46';
 import {recordChronicle} from './chronicle.js?v=55';
 import {celebrate} from './chronicle-ui.js?v=55';
@@ -48,7 +49,7 @@ import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=55';
 import {gearGuide} from './gear-guide.js?v=54';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
 import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=54';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=55';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=56';
 import {jobs} from './assignments.js?v=55';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
 import {makeDistricts} from './district-art.js?v=55';
@@ -726,6 +727,17 @@ function showScene(){
     if(state.phase==='glass'&&!state.examined.includes('ring'))v.quote='Trace the high ring before the relay. Pip can follow its chain back to the lost station sign.';
     if(state.phase==='report'&&state.routes.some(route=>route.ring))v.body='File the chart to recover the station sign. No extra timber or XP.';
   }
+  if(id==='exchange'){
+    const {tickets,action}=exchangeCargo(current);
+    for(const a of v.actions){
+      if(a.id==='pick0'||a.id==='pick1')a.detail=tickets[Number(a.id.at(-1))];
+      if(a.id==='restart')a.detail='Reset all four trips and fares. Used loads and gear stay spent.';
+      if(a.id==='town')a.detail=state.parallel===state.day?'Local already attached · choose a bid for both':'Local only · free · no promise';
+      if(a.id==='local'&&state.parallel===state.day)a.detail='Local only · load stays spent';
+      if(a.id==='send')a.detail=a.disabled?tickets[state.selected]:state.parallel===state.day?'Local trip included · +1 promise':
+        action?'Bid only · use your load first to include Bellwater.':tickets[state.selected];
+    }
+  }
   if(id==='exchange'&&s.age.results.exchange){
     const record=s.age.results.exchange,known=localJourneyIds(record);
     if(state.phase==='plan'){
@@ -863,7 +875,7 @@ function act(id,focus=null){
         if(celebration(id,s.age.results[id]))s.age.notice=id+'Welcome';
       }
       save();show();
-      if(connected(current?.id))$('orders').scrollTop=0;
+      if(connected(current?.id)||current?.id==='exchange')$('orders').scrollTop=0;
     }
     return;
   }
@@ -1004,7 +1016,7 @@ function journal(page='overview'){
         const replay=document.createElement('button');
         replay.className='solid';
         replay.textContent=(s.age.files.exchange?'Resume':'Replay')+' the first exchange · Free';
-        replay.onclick=()=>{$('journal').close();start('exchange',null)};
+        replay.onclick=()=>{$('journal').close();start('exchange')};
         page.append(replay);
       }
     }

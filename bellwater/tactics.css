@@ -53,3 +53,11 @@
   font:650 14px/1.25 system-ui;border:1px solid #114d42;border-radius:7px
 }
 #fieldOrders .watchControl button[data-watch=off] {background:#fff6dc;color:#195447}
+
+#fieldOrders .localLoad {
+  display:grid;gap:3px;min-width:0;width:100%;text-align:left;padding:8px 11px;
+  font:500 14px/1.32 system-ui;overflow-wrap:anywhere;color:#214e45;
+  border:1px solid #b4aa85;border-radius:9px;background:#fcf7e7;
+}
+#fieldOrders button.localLoad {background:#e1f1dc;border:2px solid #2f7561}
+#fieldOrders .localLoad strong {font-size:15px;color:#145241;text-decoration:underline;text-underline-offset:3px}

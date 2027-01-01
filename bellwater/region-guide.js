@@ -1,6 +1,6 @@
 import {showMenu} from './menus.js?v=48';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {kitBrief,majorLoads} from './field-ui.js?v=55';
+import {kitBrief,majorLoads} from './field-ui.js?v=56';
 import {branchProgress,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=55';
 import {councilOrders,setCouncilOrder} from './council.js?v=55';
 import {bands,totals} from './playtime.js?v=55';

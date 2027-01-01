@@ -47,6 +47,8 @@ In the table, `s` is the active town. Test names are stems. For example, run `no
 
 **Field order path** · Fresh II and III departures set `ctx.ordersV` and snapshot `ctx.fieldPlan` in the same file. A major load occupies the shipment slot. Charge only after validating a new departure. `chapters.takeOrder` handles normal commands and `use:<id>` both live and on restore. `current.used` and immediate feedback are rebuilt from orders outside the puzzle state, so puzzle retries cannot create extra actions. Move predicates must be read-only and safe at every phase. A move must leave a legal next command. Earlier files without a version keep their rules. Signed II reports carry `dispatch` and regional reports carry `fieldReceipt`. Exclude both from subsequent regional facts. Replays may fill a project keepsake slot without changing those receipts.
 
+**First Exchange** · [exchange-cargo.js](exchange-cargo.js) derives the load card, bid labels and help from the saved departure, the bid schedule in `exchange.js` and `fieldOptions`. Show the card independently of the gear menu in `field-ui.js`. Only an accepted `use:load-*` order spends cargo. A timetable retry clears `state.parallel` while `current.used` still records the order. The Journal uses the same packing and resume path as Chapters. Cover the fare matrix, spent card, Undo and older departures in `exchange-memories.test.js`.
+
 ## Guild command and saves
 
 - `company.crewIds(s)` derives unlocked squads from the train and signed reports. Read seats through `seats(s,id)` because new charters may lack stored arrays. Preserve original crew IDs and ordering for activity pins, historical parties and `playtime.leaders`. `charterSeen` tracks acknowledgment only.

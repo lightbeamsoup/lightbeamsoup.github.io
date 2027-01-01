@@ -1,5 +1,6 @@
 // No act(), inventory change, save or RNG. Advice belongs to one render.
 // Verify against the actual controls, including switches between tool modes.
+import {exchangeCargo} from './exchange-cargo.js?v=56';
 import {stepTo} from './assignments.js?v=55';
 import {schedule,resolve,workload} from './works-shift.js?v=47';
 import {works,valid,pleased,heatCost} from './works-yard.js?v=46';
@@ -73,6 +74,11 @@ export function constraint(current,v,log=[]){
 
 export function guidance(current,v,log=[]){
   const {id,state:s,ctx}=current;
+  if(id==='exchange'){
+    const c=exchangeCargo(current);
+    return {observation:c.label+' · '+c.line,strategy:c.more+' '+c.local,
+      answer:c.action?'Tap “'+c.action.label+'” to add the local trip. Then serve the town.':''};
+  }
   const phase=s.phase||s.stage;
   const controls=[...v.actions,...v.spots||[]];
   const find=cmd=>controls.find(a=>a.id===cmd&&!a.disabled&&!a.closes);

@@ -1,3 +1,4 @@
+import {exchangeCargo} from './exchange-cargo.js?v=56';
 import {fieldOptions} from './field-orders.js?v=55';
 import {episodeTips} from './help-episodes.js?v=43';
 import {riverTips} from './help-river.js?v=43';
@@ -53,12 +54,17 @@ export function missionRows({id,state,ctx,used=[]},scene={},suppliesFirst=false)
     const {parts=0,scouts=0,guards=0}=ctx.support;
     rows.push(['Packed at departure','Parts '+parts+' · Scouts '+scouts+' · Guards '+guards+'. These bonuses are already included. Gear adds its own effects. Resuming costs nothing.']);
   }
-  if(ctx.fieldPlan&&(ctx.fieldPlan.load||Object.keys(ctx.fieldPlan.tools).length)){
-    const packed=fieldOptions({id,state,ctx,used});
-    const live=packed.filter(a=>a.move),spent=packed.filter(a=>a.used);
+  const plan=ctx.fieldPlan;
+  const equipped=plan&&(plan.load||Object.keys(plan.tools).length);
+  const packed=equipped?fieldOptions({id,state,ctx,used}):[];
+  if(equipped){
+    const gear=id==='exchange'?packed.filter(a=>a.pool!=='cargo'):packed;
+    const live=gear.filter(a=>a.move),spent=gear.filter(a=>a.used);
     if(live.length||spent.length)rows.splice(suppliesFirst?1:2,0,['Field orders · '+live.length+' ready',
       [...live.map(a=>a.source+' · '+a.move.label),...spent.map(a=>'Spent · '+a.source)].join('. ')]);
-    rows.push(['Field orders','Open Packed gear to see when you can act. Use one personal, pattern or crew technique, one ally technique and one major load if packed. Undo immediately to change your mind.']);
+    if(id==='exchange'){
+      if(gear.length)rows.push(['Gear','A technique and the major load have separate uses. Undo immediately to take back the last one.']);
+    }else rows.push(['Field orders','Open Packed gear to see when you can act. Use one personal, pattern or crew technique, one ally technique and one major load if packed. Undo immediately to change your mind.']);
     const m=ctx.fieldPlan.master;
     if(m){
       const taught=ctx.fieldPlan.trained;
@@ -66,6 +72,10 @@ export function missionRows({id,state,ctx,used=[]},scene={},suppliesFirst=false)
       rows.push(['Master’s lesson',masterTitle(m.founder,m.choice)+' · Only you can request this move. It spends your usual technique.'+
         (shared?' Your captain can spend the same charge on a taught technique.':'')]);
     }
+  }
+  if(id==='exchange'){
+    const c=exchangeCargo({id,state,ctx,used},packed);
+    rows.unshift([c.label,c.line+' '+c.more],['Local journeys',c.local]);
   }
   rows.push(['Taking a break','Pause saves this step and returns you to town. Resume from Chapters with the same supplies. Open Hint when available for more direct help.']);
   return rows;
@@ -89,7 +99,7 @@ export function shipmentRows(s,id){
   return [
     ['Before you depart','Choosing a shipment starts the assignment and pays the listed cost once. Take none to start with the support already shown.'],
     ...rows,episodeTips[id],
-    ['Major loads','Replace the small shipment with one special action. Check its price, then confirm. Use it from Packed gear at the right stage. Completed outings let you try it for free.'],
+    ['Major loads',id==='exchange'?'Choose Pack a major load instead of a small shipment. Review a matching bid, even a free one, and tap the load before Serve to add a local trip once.':'Replace the small shipment with one special action. Check its price, then confirm. Use it from Packed gear at the right stage. Completed outings let you try it for free.'],
     ['What stays','A bell sponsor and shared pattern can pack free support. Two shipments of each kind fit. Gear bonuses apply separately. Gear and patterns stay yours.']
   ];
 }
