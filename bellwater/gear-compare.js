@@ -17,7 +17,7 @@ import {timetableCount} from './exchange.js?v=54';
 
 import {connected,connectionEpisodes} from './connection.js?v=59';
 import {fieldBrief,fieldSummary} from './field-orders.js?v=55';
-import {regionalKit,regionalStats} from './connection-gear.js?v=59';
+import {regionalKit,regionalStats,routeSupport} from './connection-gear.js?v=60';
 const river=['belfry','reedbank','forge','survey','tunnel','generator'];
 const riverTitle={belfry:'The Drowned Belfry',generator:'Protect Tess',tunnel:'Station sign'};
 const tripTitle=id=>riverTitle[id]||titles[id];
@@ -63,7 +63,9 @@ export function comparisons(s,back,choice){
       (a['First answer free']?' First answer free.':'');
   }
   const status=saved?'Next run':pending?'Preview':replay?'Replay':'New trip';
-  return {id,label,status,note,industrial,options:ids.map(k=>[k,tripTitle(k)])};
+  const covered=routeSupport(s,id);
+  if(covered)note=covered.title+'. '+covered.detail;
+  return {id,label,status,note,industrial,covered,options:ids.map(k=>[k,tripTitle(k)])};
 }
 
 function convoy(state,ctx){
@@ -167,7 +169,8 @@ export function gearComparison(s,id,command,before=expeditionStats(s,id)){
   const after=expeditionStats(copy,id);
   const {gain,loss}=delta(before,after);
   const details=[],techniques=[];
-  const packed=fieldSummary(s,id),changed=fieldSummary(copy,id);
+  const covered=routeSupport(s,id);
+  const packed=covered?[]:fieldSummary(s,id),changed=covered?[]:fieldSummary(copy,id);
   for(const a of changed){
     const prior=packed.find(p=>p.id===a.id);
     if(!prior)techniques.push('Gain “'+a.label+'” · '+a.detail);

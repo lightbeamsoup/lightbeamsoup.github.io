@@ -1,7 +1,7 @@
 import {currentForge} from './river-notes.js?v=54';
 import {rankLine} from './mastery-ui.js?v=59';
 import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=59';
-import {guideText} from './region-guide.js?v=59';
+import {guideText} from './region-guide.js?v=60';
 import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=59';
 import {dispatchNotes} from './chronicle.js?v=55';
 import {celebrationNote} from './celebrations.js?v=46';
@@ -9,8 +9,8 @@ import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,sup
 import {keepsakeIndex} from './works-keepsakes.js?v=59';
 import {trailGear} from './trail-orders.js?v=55';
 import {fieldBrief,fieldReceipt} from './field-orders.js?v=55';
-import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=59';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=59';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=60';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=60';
 import {newlyFound,blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=59';
@@ -453,7 +453,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
   add(words,'small','',Object.keys(heroNames).filter(id=>signature(s,id)).length+' / 4 signatures equipped · '+
     (kit.pattern?gearGuide(s,kit.pattern).patternLine:'No shared pattern'));
   if(!s.orin)add(words,'small','',standardEffect(s,kit.standard).join(' '));
-  const techniques=fieldBrief(trip.id);
+  const techniques=trip.covered?[]:fieldBrief(trip.id);
   function otherTools(){
     overview(el);
     if(s.car)row(el,'Industry workshop','Make expedition cargo, teach patterns and collect keepsakes.',openWorkshop);
@@ -471,7 +471,7 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
     locker(s,start,save,back,null,id);
     $('gearTrip').focus({preventScroll:true});
   });
-  kitBrief(el,s,trip.id);
+  if(!trip.covered)kitBrief(el,s,trip.id);
   add(el,'p','intro','Tap to switch for free. Changing crew kit also swaps its Wisp and Search bonuses.');
   const jumps=add(el,'div','gearJumps');
   function section(name,text){

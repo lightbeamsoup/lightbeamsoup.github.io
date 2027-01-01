@@ -52,7 +52,7 @@ const menus={
     ['When it applies','Swap owned equipment freely. An outing in progress keeps its departure kit. Wisp and Atlas field tools have their own slot.']
   ],
   cart:[
-    ['Major loads','A workshop load adds one action. Its timber reserve is 4, twice the cart reserve. Both options protect 3 flour and 2 ore when spending those goods.'],
+    ['Major loads','A workshop load adds one action. Tap the selected price again to leave it behind. Spending raw goods keeps 4 timber, 3 flour or 2 ore in reserve.'],
     ['Load the cart','Where offered, pick one load and check what it does for this mission. A free choice works even with empty stores. A paid load must leave a reserve of 3 flour, 2 timber or 2 ore for each material it uses.'],
     ['What gets spent','Depart confirms your kit and any quoted cost. Practice is free. A restart keeps this load without charging for it again.'],
     ['Equipment','The crew keeps personal gear after the trip. Local supplies belong to this mission. Tap Help during play for each use and refill.']
@@ -185,6 +185,13 @@ export function guide(owner,town,supplies=false){
     if(rows)return result(rows,title,data.page==='run'?'Wisp · Rules & supplies':null);
   }
   if(key.startsWith('routes-'))return result(regionalRows(key));
+  if(key==='cart'){
+    const [load,cart,cost,gear]=menus.cart;
+    const rows=[['Your kit','Open Details for timing and alternatives. Compare gear lets you change equipment before you leave. You can use one gear technique during the outing.']];
+    if(owner.querySelector('[data-cart]'))rows.push(cart);
+    if(owner.querySelector('.majorLoads'))rows.push(load);
+    return result([...rows,cost,gear]);
+  }
   if(menus[key])return result(menus[key]);
   if(key.startsWith('folio-')&&data.departure)return result(shipmentRows(town.s,data.departure),title,'Departure · Support & supplies');
   const rows=extraHelp(key,{

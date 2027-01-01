@@ -1,8 +1,8 @@
 import {exactEffects} from './industry-choices.js?v=59';
-import {guideText} from './region-guide.js?v=59';
-import {kitBrief,majorLoads} from './field-ui.js?v=59';
+import {guideText} from './region-guide.js?v=60';
+import {kitBrief,departureActions} from './field-ui.js?v=60';
 import {fieldBrief,fieldReceipt,loadId} from './field-orders.js?v=55';
-import {regionalKit} from './connection-gear.js?v=59';
+import {regionalKit,routeSupport} from './connection-gear.js?v=60';
 import {rescueKit} from './connection-posts.js?v=46';
 import {showMenu} from './menus.js?v=48';
 import {cartOptions,connected,connectionIds,freeRun,history,regions,tripInfo,stormWon} from './connection.js?v=59';
@@ -41,50 +41,25 @@ export function pack(s,id,depart,equip){
     const practice=!!s.age.results[id];
     $('folio').dataset.departure=id;
     const storm=id==='cPosts'||id==='cBrassWarden';
-    const el=open(tripInfo(id).title,practice?(storm?'Replay · Original decisions stay':'Replay · No cost or change to history'):'Age III · Departure');
+    const info=tripInfo(id);
+    const el=open(info.title,practice?(storm?'Replay · Original decisions stay':'Replay · No cost or change to history'):'Age III · Departure');
+    if(info.branch!=null)add(el,'p','intro',info.goal);
     if(storm){
       const cell=id==='cPosts';
       const prize=cell?'A relay cell holds spare charge.':'Fen can work from a storm tracing.';
       add(el,'p','long',(stormWon(s,id)?'★ Storm won · ':'Win in a storm on any visit · ')+prize);
       add(exactEffects(el),'p','long',cell?'Relay cell · +1 starting charge against the brass heron.':'Storm tracing · Fen can turn two pins on the final plate.');
     }
+    kitBrief(el,s,id,{covered:routeSupport(s,id)});
     if(regionalKit[id]){
-      add(el,'h3','group',issue(s));
-      if(id==='cPosts')for(const text of rescueKit(s))add(el,'p','long',text);
-      add(el,'p','long',regionalKit[id]+' Your kit stays packed until you finish this outing.');
-      const change=add(el,'button','reconsider','Compare & change gear');
-      change.onclick=()=>{$('folio').close();equip()};
+      const kit=outfit(s);
+      const passive=add(el,'details','kitBrief');
+      add(passive,'summary','','Crew kit · '+standards[kit.standard].name+(kit.pattern?' · '+relics[kit.pattern][5]:''));
+      add(passive,'p','intro',issue(s));
+      if(id==='cPosts')for(const text of rescueKit(s))add(passive,'p','intro',text);
+      add(passive,'p','intro',regionalKit[id]+' Your kit stays packed until you finish this outing.');
     }
-    kitBrief(el,s,id,!regionalKit[id]&&(()=>{$('folio').close();equip()}));
-    if(opts.length)add(el,'p','long','One cart for this departure. Either free route works with empty stores. An order from the workshop is paid once. Restarts keep the load.');
-    const choices=add(el,'div','cartOptions');
-    const cards=cartOptions(s,id);
-    if(!cards.length)cards.push({id:'none',label:'Take this kit'});
-    let pick;
-    for(const o of opts){
-      const card=add(choices,'button','sheetRow');
-      card.dataset.cart=o.id;
-      card.disabled=!!o.disabled;
-      add(card,'b','',o.label);
-      add(card,'span','',o.detail);
-      card.onclick=()=>{
-        pick=o;
-        for(const other of choices.children)other.setAttribute('aria-pressed',String(other===card));
-        confirm.textContent='Depart · '+o.label;
-      };
-    }
-    const confirm=add(el,'button','solid');
-    confirm.dataset.depart=id;
-    if(opts.length)choices.firstChild.click();
-    else{pick=cards[0];confirm.textContent='Depart with this kit · Free'}
-    confirm.onclick=()=>{
-      const fresh=cartOptions(s,id).find(o=>o.id===pick.id);
-      if(fresh&&(fresh.disabled||fresh.detail!==pick.detail)){review();return}
-      $('folio').close();
-      depart(pick.id);
-    };
-    majorLoads(el,s,id,depart,'or travel with your regular kit',review);
-    back(el,'Stay in town');
+    departureActions(el,s,id,depart,equip,review,()=>cartOptions(s,id));
     showMenu($('folio'),'cart',()=>review,'reset')();
   };
   review();

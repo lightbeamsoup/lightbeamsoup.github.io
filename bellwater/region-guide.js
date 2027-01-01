@@ -1,6 +1,6 @@
 import {showMenu} from './menus.js?v=48';
 import {brushes,gold,mint,ivory,ink,wood} from './craft-art.js';
-import {kitBrief,majorLoads} from './field-ui.js?v=59';
+import {kitBrief,departureActions} from './field-ui.js?v=60';
 import {branchProgress,nextBranchUnlock,branches,tripInfo,requires,freeRun,nextTrip,connectionIds,regions} from './connection.js?v=59';
 import {councilOrders,setCouncilOrder} from './council.js?v=55';
 import {bands,totals} from './playtime.js?v=55';
@@ -261,7 +261,7 @@ export function ridgePack(s,id,start,save,equip){
   if(river)add(el,'p','intro','The river service gives an extra light. A second lamp covers the same need.');
   if(s.age.results.cStation?.dedication==='passage')add(el,'p','intro','Public passage adds 1 energy on Lantern stairs.');
   if(s.age.results.cStation?.dedication==='freight')add(el,'p','intro','Common freight adds 1 rope in Echo tunnel.');
-  kitBrief(el,s,id,()=>{d.close();equip()});
+  kitBrief(el,s,id,{});
   const choose=k=>{
     if(equipFieldTool(s,k)){save();ridgePack(s,id,start,save,equip)}
   };
@@ -271,11 +271,8 @@ export function ridgePack(s,id,start,save,equip){
     pick.dataset.ridgeTool=k||'none';
   }
   add(el,'p','intro','Changing gear equips it for future field jobs. Your other departures keep their original kit.');
-  const depart=add(el,'button','solid','Depart · Free');
-  depart.dataset.depart=id;
-  depart.onclick=()=>{d.close();start(id,'none')};
   const review=()=>ridgePack(s,id,start,save,equip);
-  majorLoads(el,s,id,code=>start(id,code),'or leave for free',review);
+  departureActions(el,s,id,code=>start(id,code),equip,review);
   d.dataset.departure=id;
   showMenu(d,'ridgePack',()=>()=>review)();
 }
