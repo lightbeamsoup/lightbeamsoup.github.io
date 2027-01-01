@@ -1,5 +1,5 @@
 import {blueprint,issued,learned,signature,outfit,heroNames,relics,supplies} from './equipment.js';
-import {benefits,route,industryTitle} from './industry.js?v=46';
+import {benefits,route,industryTitle} from './industry.js?v=54';
 
 // The same signature can do different work in each Industry assignment.
 // Keep these descriptions separate from the two-slot shipment limit.

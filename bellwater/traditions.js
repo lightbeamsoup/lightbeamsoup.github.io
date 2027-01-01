@@ -1,7 +1,8 @@
+import {currentForge} from './river-notes.js?v=54';
 // Look up permanent receipts, rather than estimating totals from playtime.
 // Changing a display never erases an honor or changes a campaign decision.
 import {projects} from './projects.js?v=34';
-import {jobs,jobsText} from './company.js?v=51';
+import {jobs,jobsText} from './company.js?v=54';
 
 export const traditions={
   lantern:{name:'Blue lanterns',color:'#62cce2',jobs:['rescue','flour'],
@@ -22,20 +23,20 @@ function proofs(s,id){
   switch(id){
     case 'lantern':
       add(s.ending,s.ending==='keeper'?'Brought Pipkin home':'Lit the crossing');
-      add(r.reedbank?.rescued>0,'Pulled a crew from the water at Reedbank');
+      add(r.reedbank?.rescued>0||s.age?.riverNotes?.tow,'Pulled a crew from the water at Reedbank');
       add(s.life?.home==='bank','Opened the night landing');
       add(r.cStation?.dedication==='passage','Dedicated High Station to public passage');
       break;
     case 'compass':
       add(s.sign,'Read the station sign');
-      add(r.survey,r.survey?.hamlet?'Put Lowfern on the map':'Charted the road beyond the mill');
+      add(r.survey,r.survey?.hamlet||s.age?.riverNotes?.hamlet?'Put Lowfern on the map':'Charted the road beyond the mill');
       add(r.departure?.stamp,'Gave Nia’s drawing a place on the timetable');
       add(s.life?.family?.atlas,'Passed on a field lesson to Nia');
       break;
     case 'anvil':
       add(s.machine,s.machine==='saw'?'Fitted the saw':'Fitted the winch');
       add(s.taught,'Taught Fen at the forge');
-      add(r.forge?.masterwork,'Cast a masterwork');
+      add(currentForge(s)?.masterwork,'Cast a masterwork');
       add(r.apprentice,'Certified Jo');
       add(s.company?.pupil?.stage==='signed','Fen signed an independent report');
       break;

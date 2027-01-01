@@ -71,6 +71,14 @@ In the table, `s` is the active town. Test names are stems. For example, run `no
 - Run `node design/check-mandates.mjs` for the [chapter watch comparison](CONNECTION.md#what-happens-when-skyward-leaves). It runs the actual planner on eight sample boards. Route needs and flight bookings are hypothetical. It writes no saves and awards no benefits.
 - Run `node design/check-campaign.mjs` for the proposed Age IV delegation comparison. It uses real eligibility with simulated landing orders.
 
+## Exchange, review and signed history
+
+- [exchange.js](exchange.js) resolves the four bids. [agreement.js](agreement.js) reads the signed office by exact name. Keep the first partner, train and dedication separate. [industry-choices.js](industry-choices.js) projects the comparison before confirming the original command. The postbag and relief are in `connection-road.js`, the deadline in `connection-transfer.js`, and later calls in `connection-desk.js`, `connection-summit.js` and `flight.js`. The rehearsal is a local draft.
+- [review-ui.js](review-ui.js) renders Journal → Revisit on demand. [review-one.js](review-one.js) and [review-two.js](review-two.js) derive leads. Supply the active slot’s separate Belfry notes through `standaloneProgress`. Keep guessed history and other save slots out of the list. Navigation opens existing menus without committing a decision.
+- [river-notes.js](river-notes.js) validates optional `age.riverNotes`. [review-replays.js](review-replays.js) reads per-outing observation bits and the best single High Pass bearing total. Append checks in stable order. Exchange supplements are up to four distinct trip indices. Never replace a signed result with a practice result. A Crosswind star or prior workshop celebration is also evidence for its corresponding assist.
+- [chapters.js](chapters.js) applies discoveries on completion. `outingResults` projects benefits for new trips and their gear and shipment previews. Keep stored contexts frozen. Leave first reports, payout code, original XP, story choices and active cargo alone. No Worker or save API changes.
+- Run `node --test --test-isolation=none agreement.test.js exchange-memories.test.js review-one.test.js review-two.test.js chapter-discovery.test.js connection-goals.test.js flight.test.js`. Check a two-each town on touch, including closing the preview, Revisit → Local journeys, an archive trip, the return path and a reload.
+
 ## Captain decisions and replay
 
 - Preferences live in `company.doctrines` and `company.storyCrew`. Derive experience from distinct field jobs including old `board.xp` records. Exclude home-only practice. Missing preferences mean Balanced for Personal and Assisted, inherited focus for Auto, and the first ready story crew. In `board.plan`, an Auto captain can pack a matching owned tool only after explicit issue and town loans. Keep `board.tool` unchanged.

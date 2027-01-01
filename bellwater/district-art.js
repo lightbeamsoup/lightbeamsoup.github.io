@@ -1,3 +1,4 @@
+import {localJourneyIds} from './exchange.js?v=54';
 import {brushes,ink,shadow as plum,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {weatherSky,weatherAir} from './weather-art.js';
 import {waterfrontLife} from './ambient.js?v=25';
@@ -529,7 +530,7 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic,watch,penna
     }
     for(let u=0;u<384;u+=10)line(u,146,u+3,166,wood,4);
     for(let y of [147,162]){box(0,y,384,5,ink);box(0,y,384,2,'#c8d5c9')}
-    if(r.exchange?.local?.length)train(195,159,s.car);
+    if(localJourneyIds(r.exchange).length)train(195,159,s.car);
     if(r.convoy?.freed){
       disc(339,125,11,plum);disc(339,125,9,wood);box(331,121,17,6,ink);
       box(334,122,3,3,mint);box(342,122,3,3,mint);b.cog(351,132,5,0);

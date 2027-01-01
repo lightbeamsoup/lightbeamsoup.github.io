@@ -7,8 +7,8 @@ import {households,heatCost} from './works-yard.js?v=46';
 import {tiles,lessons,exits,path,act as routeStep} from './works-apprentice.js?v=46';
 import {nights,act as runShift,counts,workload,schedule} from './works-shift.js?v=47';
 import {areas,cell,reveal} from './highrail-pass.js?v=46';
-import {incoming,forecast,open,cars} from './highrail-convoy.js?v=38';
-import {orders,available} from './exchange.js?v=46';
+import {incoming,forecast,open,cars} from './highrail-convoy.js?v=54';
+import {orders,available} from './exchange.js?v=54';
 import {grades,predict,commands} from './highrail-trial.js?v=46';
 
 const move=(id,phase,label,detail,ready,play)=>({brief:{id,phase,label,detail},ready,play});

@@ -3,7 +3,7 @@
 import {crews,automatic,charterCount,validHouse,houses} from './guild-charters.js?v=51';
 export {crews};
 import {schoolPath} from './master-paths.js?v=50';
-import {members,roster} from './guild.js?v=50';
+import {members,roster} from './guild.js?v=54';
 
 export const jobs=['timber','flour','ore','rescue','survey','repair'];
 export const jobsText={timber:'Woodcutting',flour:'Grain',ore:'Salvage',rescue:'Rescue',survey:'Survey',repair:'Repair'};

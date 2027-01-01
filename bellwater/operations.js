@@ -1,9 +1,9 @@
 // Chapters compete for the ordinary service seats. Only a role, the last
 // receipt for each chapter and a handful of shared, dated limits survive.
-import {readMethods} from './methods.js?v=53';
+import {readMethods} from './methods.js?v=54';
 import {houses,houseIds,crews} from './guild-charters.js';
-import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=53';
-import {crewIds,crewName,seats,canWork,recorded,people,jobs,jobsText} from './company.js?v=51';
+import {chapterOf,chapterFocus,chapterSquads} from './guild-command.js?v=54';
+import {crewIds,crewName,seats,canWork,recorded,people,jobs,jobsText} from './company.js?v=54';
 import {homeCalendar} from './clock.js';
 import {room} from './settlement.js?v=38';
 import {trailHelp} from './civic-trail.js?v=53';

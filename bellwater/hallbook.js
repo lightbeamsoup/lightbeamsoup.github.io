@@ -1,11 +1,11 @@
 // This is a view of the signed reports, independent of the daily sketchbook.
 // Reconstruct each room from its own period. Today's members, clock, weather
 // and activity at the desk don't belong in an old drawing.
-import {firstMethod} from './methods.js?v=53';
+import {firstMethod} from './methods.js?v=54';
 import {houseIds} from './guild-charters.js?v=51';
-import {crewName,person} from './company.js?v=51';
+import {crewName,person} from './company.js?v=54';
 import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=32';
-import {hallBells,hallNames} from './hall.js?v=53';
+import {hallBells,hallNames} from './hall.js?v=54';
 import {paintRememberedHall} from './hall-art.js?v=52';
 import {paintHallSketch} from './hall-sketches.js?v=41';
 import {paintHallPlate,chapterSitter} from './hall-plates.js?v=41';

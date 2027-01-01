@@ -46,6 +46,11 @@ function simulate(t,move){
 function arrival(t,d){
   return t.bell+d.cartCost+d.coachCost;
 }
+function soonestLift(t,d){
+  if(t.peak>d.max)return Infinity;
+  if(t.slope===3)return arrival(t,d);
+  return Math.min(...moves(t,d).map(m=>soonestLift(simulate(t,m),d)));
+}
 function problem(t,d){
   if(t.peak>d.max)return 'Hot shoe · max '+d.max+'.';
   if(arrival(t,d)+3-t.slope>d.room)return 'Misses the last lift.';
@@ -66,7 +71,7 @@ export const transfer={
     const elapsed=t.bell+(t.phase==='board'||t.phase==='read'?d.cartCost:0);
     const base={art:'bridge',status:['Bell '+elapsed+'/'+d.room,'Shoe '+t.heat+'/'+d.max,'Peak '+t.peak]};
     if(t.phase==='rig')return {...base,title:'The return ticket',status:[name,d.dry?'Bypass':'Arches','Lift by bell '+d.room],
-      body:'Bring the brake down three slopes, then take the pupils back up. Keep the shoe at '+d.max+' heat or less. Leave '+change+' bell'+(change===1?'':'s')+' for transfers.',
+      body:'Bring the brake down three slopes, then take the pupils back up. Keep the shoe at '+d.max+' heat or less. Leave '+change+' bell'+(change===1?'':'s')+' for transfers.'+(ctx.town.borough?.lift==='joint'?' The joint crew covers the winch.':' Bell 7 keeps the practice winch free.'),
       quote:d.advantages.join('. ')+'.',
       hint:'A cold descent is always possible by braking in stages. The loaded shoe carries a mark at its highest temperature. You will need that reading at the bench.',
       actions:[ctx.cart==='parts'?A('jig','Set up the portable jig','Brin’s fitter stays at the lift. No cart trip to the bench.'):
@@ -82,7 +87,8 @@ export const transfer={
       const options=moves(t,d).map(m=>{
         const next=simulate(t,m),error=problem(next,d);
         const effect='+'+m[2]+' bell'+(m[2]===1?'':'s')+' · heat '+next.heat+' · peak '+next.peak+'.';
-        return A(m[0],m[1],effect+(error?' '+error:''),!!error);
+        const late=!error&&ctx.town.borough?.lift!=='joint'&&soonestLift(next,d)>7;
+        return A(m[0],m[1],effect+(error?' '+error:late?' Winch needs relief.':''),!!error);
       });
       const gain=d.grade[t.slope];
       const sight=d.preview?'Slope heat · '+d.grade.join(' / '):'Coasting here adds '+gain+' heat.';
@@ -108,10 +114,10 @@ export const transfer={
     const late=lift>7,loan=ctx.town.borough?.lift==='joint';
     return {...base,title:'The return coach',body:'The shoe passed at '+t.peak+'. '+(d.coachCost===2?'An escort walks the class from the spur. ':'The class boards directly. ')+
       'The coach meets the lift at bell '+lift+'.',
-      quote:late&&!loan?'The practice crew will be busy at dusk. Two public berth options remain at council.':
+      quote:late&&!loan?'Two landing options are ready. Send relief at council to free the winch.':
         'Iven can lend the practice winch at dusk.',
       actions:[{...A('board','Bring all twelve home','Certify the loaded brake and the return.',false,true),
-        ...(late&&!loan?{confirm:'A late return ties up the practice winch. Use the movable crane or early freight instead, or undo and reach the lift by bell 7. Both train bids stay open.'}:{})}]};
+        ...(late&&!loan?{confirm:'A late return ties up the practice winch. Send relief at council to free it, use the movable crane or early freight, or undo and reach the lift by bell 7. Both train bids stay open.'}:{})}]};
   },
   act(t,id,ctx){
     if(id==='stops'){t.phase='stops';return}

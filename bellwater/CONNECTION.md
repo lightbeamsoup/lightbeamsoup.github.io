@@ -132,6 +132,36 @@ The Valley decision follows the public launch into the exchange, district and di
 - Use daylight for inspections or keep it as braces. An unsuccessful delegated check still allows a personal lead. Give either order, ask the captain to fill the other one, or review both before resolving. Enemy forecasts, the name, the state of the drum and the ally’s one call matter separately. Both weather settings give the same story credit. The [storm rewards](#guardian-fights-and-storm-rewards) are optional.
 - On the last climb, the refuge needs a warning, a reply and warmth. The trolley needs a stopped axle and a brake test. A runner, hand line or quiet buoy can answer. The public hut is safe when the stove goes cold. Hold at the turnout, warm the cabin and try again. Nothing advances on a real-time clock.
 
+### The first exchange in service
+
+**In the game** · Sign exactly one founding service during the transition from Industry. A berth, civic investment, sponsor, through train, chapter host and final dedication are separate decisions. Letters record what each town did with the first train. The signed office never blocks a route, trade partner, campaign project or station dedication. Replays may add Bellwater’s four local stories. See [signing and recovery](DESIGN.md#signing-and-returning-to-earlier-work--implemented).
+
+| First service | Brake trial | The train with Mara on it | Flood rehearsal | Age IV departure rehearsal |
+|---|---|---|---|---|
+| Shared dispatch office, 2–2 | Last lift at bell 9 instead of 8 | Send a duplicate on the spare transfer | Divert a carrier to the job the spare boat cannot do | A clerk walks the manifest when the correct line is missing |
+| Ironfall workshop, 3+ Ironfall | Start at 0 heat instead of 1 | Brace the slipping lead, conserving an authorized pin | Fitters rig and land the pump | Carry a winch up the trail while the lift stays booked |
+| Larkspur workshop, 3+ Larkspur | Board at the workshop spur in one bell instead of two where an escort is needed | A courier bypasses the occupied wire | Escort the children to the inn | Relieve the guide on watch |
+| Seasonal service, other totals | At the postbag choose a cold shoe or escort for this trial | The conductor carries the return when Mara rides | After one duty the local train can cover the second | If two ground orders remain, cover the second |
+
+The passenger coach, Kiln watch, portable jig and market stop can already remove the escort delay. The practice winch needs a return by bell 7 or a joint lift. The descent flags a move that forces relief. A late town can still take the extra step of sending two relief hands at the landing council before choosing its contract. The late result stays on the record. Both bids remain open.
+
+**Limits** · Partner help is optional on the handoff, flood and flight. It can replace one matching task where useful. Keep the chapter signature and witness, second flood duty and all-clear, landing and safe return in the player’s hands. The flood offer disappears once that job is already prepared. The heated launch starts the storm at two warmth and a shore refuge starts at one. Show this before moving the class. The boiler works in either case. Ground help follows existing cover. It never grants a new signal, free lift booking, certification, stock or second trip. If an older stamp is unreadable, the public routes still work.
+
+**Matched rehearsal checks** · Across 64 schedules per dedication without trained cover, the shared clerk can carry 24 lists on each path. Ironfall covers 24 freight duties and Larkspur covers 24 passage duties. Seasonal crews can take 12 second duties on each path. With both deputies available only uncovered manifests remain eligible. A clear direct flight requires no office. The base comparison below keeps this optional call off.
+
+#### How the same promise grows · Age IV design
+
+Keep one visible question at a pressure point. **Who covers this job, and what will they be unable to do on the return?** Use the departure and return manifest, with one slot for named help. Show the ordinary route and either end of the trade before assigning it. Let the player withdraw the request until launch. Revisit the other scene on a training flight.
+
+| Project | How the promise changes the work |
+|---|---|
+| Refit the lift, build the first airship | Brin can loan the works fitter for a winch fitting or leave them on the test bench. Iven can send an escort for the apprentice or keep them on watch. A clerk can carry the second signature. A local relief hand comes after the first job. A walk and a hands-on check always work. |
+| Chart the corridor, fly relief | Carry the same four jobs from the rehearsal into a real storm. Offer one additional voluntary choice to keep help for the return. A delayed clerk may leave the passenger list to a runner, a busy fitter leaves the spare drum on the trail. Resolve either immediately through fieldwork. |
+| Train a second crew | A captain can learn the demonstrated task from a visiting partner. Another founding service can teach it after a joint proving run. The founding seal still determines who answers first. No extra management slot or permanent monopoly on a skill. |
+| Weather engine, rain garden | Let the trained crew take one familiar duty while the partner tackles an uncovered job at the opposite end. Account for each person once. Reserve the guide’s observation, the test under load and the final release for the player. Let Nia record who came back to help. |
+
+**Test before shipping Ascension** · Cross all four seals with both through trains, both dedications, no equipment, a staffed chapter and an absent teacher. Each setup must be able to see the major stories and return safely on immediate orders. Check whether a clerk wins too many cases when the valley lacks a line. If so, ask for the duplicate to be staged on one leg. Keep the founding stamp as history, with no recurring production multiplier or real-time favor meter.
+
 ### Regional workshop and expedition orders
 
 **Captain advice** · [Crew orders](DESIGN.md#captain-orders-and-field-decisions) carry forward. Once the chapter signs, its captain and deputy can relay the lesson you chose. When methods compete, asking for help gives the partner priority and keeping the book favors the home technique. A lesson in protection favors safety on close calls and can teach a Balanced captain to mark a difficult return earlier. The lesson guides fieldwork. Signed authority and council dispatch remain separate.

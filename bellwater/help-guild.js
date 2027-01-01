@@ -1,9 +1,9 @@
 // Keys follow the desk views. The statistics tabs and enlarged album have
 // separate menu keys. The training filter changes how activity cards work.
-import {mandateHelp} from './mandate-ui.js?v=53';
-import {methodsHelp} from './methods-ui.js?v=53';
-import {flightHelp} from './flight-ui.js?v=53';
-import {watchLogHelp} from './watch-log-ui.js?v=53';
+import {mandateHelp} from './mandate-ui.js?v=54';
+import {methodsHelp} from './methods-ui.js?v=54';
+import {flightHelp} from './flight-ui.js?v=54';
+import {watchLogHelp} from './watch-log-ui.js?v=54';
 export const guildHelp={
   ...mandateHelp,...flightHelp,...methodsHelp,...watchLogHelp,
   operations:[

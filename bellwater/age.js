@@ -1,56 +1,60 @@
-import {orderStrip,openWorkshop} from './field-ui.js?v=53';
+import {riverLines,currentForge,forgeBenefit} from './river-notes.js?v=54';
+import {localJourneyIds,localJourney} from './exchange.js?v=54';
+import {orderStrip,openWorkshop} from './field-ui.js?v=54';
 import {worksStock} from './fabrication.js?v=47';
 import {festivalBook,hangKeepsakes} from './festival-ui.js?v=48';
 import {editions,festivalLabel,invitations,unlocked,completed} from './festivals.js?v=42';
-import {ageLabel} from './guild-library.js?v=53';
+import {agreements,signedAgreement} from './agreement.js?v=54';
+import {lookBack} from './review-ui.js?v=54';
+import {ageLabel} from './guild-library.js?v=54';
 import {traceRoute} from './trace.js?v=40';
-import {regional,guideText,ridgePack} from './region-guide.js?v=53';
+import {regional,guideText,ridgePack} from './region-guide.js?v=54';
 import {returnPage} from './sketch-paths.js?v=32';
 import {plates} from './ridge-sketches.js?v=31';
-import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=51';
-import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=53';
-import {riverLayers} from './connection-art.js?v=51';
+import {freeRun,branchProgress,connected,connectionIds,connectionStarted,connectionSummary,nextTrip,tripInfo,regions,currentFacts} from './connection.js?v=54';
+import {pack,confirmOrder,routeStrip,routeJournal} from './connection-ui.js?v=54';
+import {riverLayers} from './connection-art.js?v=54';
 import {paintStation} from './design/station-art.js';
-import {useTownHelp} from './screen-help.js?v=53';
+import {useTownHelp} from './screen-help.js?v=54';
 import {showMenu,leaveFor} from './menus.js?v=48';
 import {music,chime} from './music.js?v=33';
 import {townMusic,memoryMusic} from './score.js?v=33';
-import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=51';
-import {quayNews} from './quay-news.js?v=51';
+import {waterfront,bellCount,firstCar,storyStop,newStories,ironfallArrival,arrivalPending,acknowledgeArrival,rememberArrival} from './waterfront.js?v=54';
+import {quayNews} from './quay-news.js?v=54';
 import {chapterChoice} from './decisions.js?v=42';
-import {bellStatus} from './bell-status.js?v=51';
-import {openPavilion} from './pavilion.js?v=53';
+import {bellStatus} from './bell-status.js?v=54';
+import {openPavilion} from './pavilion.js?v=54';
 import {celebration,partyNotice} from './celebrations.js?v=46';
-import {recordChronicle} from './chronicle.js?v=53';
-import {celebrate} from './chronicle-ui.js?v=53';
+import {recordChronicle} from './chronicle.js?v=54';
+import {celebrate} from './chronicle-ui.js?v=54';
 import {festivalLine} from './settlement.js?v=38';
 import {forecast} from './weather.js';
 import {localLight} from './clock.js';
 import {resourceLedger,rateSummary} from './resource-ledger.js?v=47';
 import {ledgerHTML} from './resource-ledger-ui.js?v=47';
-import {offerForecast} from './forecast.js?v=53';
-import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=53';
+import {offerForecast} from './forecast.js?v=54';
+import {offerDecision,industryLedger,optionalRecord,bellLine} from './industry-choices.js?v=54';
 import {paintIndustry} from './industry-art.js?v=50';
 import {observe,answerBell,festivalAction,placeStatus,explainVisits,ready as pennantsReady} from './almanac.js?v=34';
-import {daybook} from './daybook.js?v=53';
-import {campaignStep} from './guidance.js?v=53';
-import {unreadStories,featuredStory} from './service-stories.js?v=51';
-import {completedFinds} from './service-discoveries.js?v=51';
-import {guildBoard} from './board-ui.js?v=53';
-import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=53';
-import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=53';
-import {gearGuide} from './gear-guide.js?v=46';
+import {daybook} from './daybook.js?v=54';
+import {campaignStep} from './guidance.js?v=54';
+import {unreadStories,featuredStory} from './service-stories.js?v=54';
+import {completedFinds} from './service-discoveries.js?v=54';
+import {guildBoard} from './board-ui.js?v=54';
+import {loadTown,saveTown,townKey,elapse,move,scouts,odds,slot,otherTown,switchTown} from './campaign.js?v=54';
+import {titles,openEpisode,play,available,undoTrip} from './chapters.js?v=54';
+import {gearGuide} from './gear-guide.js?v=54';
 import {blueprint,outfit,newlyFound,relics,standards} from './equipment.js';
-import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=46';
-import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=53';
-import {jobs} from './assignments.js?v=50';
+import {verbs,projects,nextOrder,industryTitle,commissions,melodies,isAssignment,isBell,stageTitle,opening,inheritance,ageComplete} from './industry.js?v=54';
+import {needsTraining,info,guild,chapters,archive,crossings,locker,dispatch} from './folio.js?v=54';
+import {jobs} from './assignments.js?v=54';
 import {districts,districtName,districtOf,districtList,nextSketch,showMarker,markerPreference,districtLine} from './districts.js?v=42';
-import {makeDistricts} from './district-art.js?v=53';
-import {visitMandate,schoolPennant} from './mandate-visit.js?v=53';
-import {civicRule} from './civic-week.js?v=51';
-import {latestRound} from './rounds.js?v=51';
-import {hallTradition} from './traditions.js?v=51';
-import {makeTown} from './town.js?v=51';
+import {makeDistricts} from './district-art.js?v=54';
+import {visitMandate,schoolPennant} from './mandate-visit.js?v=54';
+import {civicRule} from './civic-week.js?v=54';
+import {latestRound} from './rounds.js?v=54';
+import {hallTradition} from './traditions.js?v=54';
+import {makeTown} from './town.js?v=54';
 import {makeTunnel} from './tunnel-art.js';
 import {tunnelText,tunnelSteps,actions,advanceTunnel} from './tunnel.js';
 
@@ -209,6 +213,48 @@ function project(){
     const id=s.age.notice,report=r[id],gift=newlyFound(id);
     const copied=Object.keys(relics).find(k=>blueprint(k)===id);
     const party=celebrating();
+    if(typeof id==='string'&&id.startsWith('river-')&&s.age.riverNotes){
+      const entry=id.slice(6),source=['sign','hamlet'].includes(entry)?'survey':entry==='mail'?'signal':entry;
+      const n=s.age.riverNotes;
+      const words={
+        sign:'Pip follows the old chain into the tunnel. The station sign is still on the last hook.',
+        hamlet:'Pip adds Lowfern to the chart. Ina can send a letter all the way home.',
+        survey:'Pip spreads the new chart over the first one.',
+        mail:'Ina hangs her mailbag on the hook. The post will ride the next train.',
+        signal:'New signals light the line. They save room on fresh train trips.',
+        order:'Three extra deliveries are in the book. The original shipment and supplies stay as recorded.',
+        reedbank:'Nia has a new story from the crossing. The original ferry charter still stands.',
+        forge:forgeBenefit(s)+(n.commissions?' Fen can demonstrate both trades for Jo.':'')
+      };
+      describe('Added to the Journal',titles[source],words[entry],
+        source==='survey'&&n.hamlet&&!r.signal?.mail&&!n.mail?'Wire the mail spur on a new trip to the signal house.':'Your first report, supplies and XP stay unchanged.');
+      button('continue','Back to town');
+      return;
+    }
+    if(typeof id==='string'&&id.startsWith('industry-')){
+      const source=id.slice(9);
+      const notes={
+        seam:'Ivo adds the new gallery work to the ledger. '+optionalRecord('seam',r.seam),
+        gear:'Fen has practised casting spare pinions at the mill.',
+        yard:'The crew adds the latest visit to the Cinder lots record.',
+        apprentice:'Jo’s new lessons are available to the next night shift.',
+        pass:'Nia adds a page to the route book. '+optionalRecord('pass',r.pass),
+        convoy:'Crosswind star earned. The inspector at High Station will accept this brake test on a new trip.'
+      };
+      describe('Added to the Journal',titles[source],notes[source],'Your first decisions, rewards and XP stay unchanged.');
+      button('continue','Back to town');
+      button('reviewMore','Look for other leads','Journal · Revisit','eye','pick').onclick=()=>journal('review');
+      return;
+    }
+    if(id==='localJourneys'&&r.exchange){
+      const count=localJourneyIds(r.exchange).length;
+      describe('Practice · The first exchange','Local journeys · '+count+'/4',
+        'The Journal has new stories. Your original timetable and '+(r.exchange.office||'agreement')+' stay as signed.',
+        'The latest local train stops in the Station Quarter.');
+      button('continue','Back to town');
+      button('readLocal','Read local journeys','Journal · Age II','eye','pick').onclick=openJourneys;
+      return;
+    }
     if(party&&r[party.source]){
       const first=id!==party.id;
       describe(party.place+' · '+party.goal,party.title,party.story(r[party.source]),party.quote);
@@ -370,7 +416,7 @@ function project(){
     const who=actor();
     const extra=who?'Roll '+s.roll+' · Sign chance '+(s.chance??odds(who,s))+'%. ':'';
     describe(who?who.name+'’s field report':'Expedition · Signal room',s.sign?'The Reedbank sign':'A brass signal key',
-      extra+(s.sign?'The sign is back.'+(s.salvage?' +'+s.salvage+' timber. ':' Stores full. '):'The old sign stayed behind. ')+'The key fits Tess’s generator.',
+      extra+(s.age.riverNotes?.sign?'Pip brought the sign back on his return survey. ':s.sign?'The sign is back.'+(s.salvage?' +'+s.salvage+' timber. ':' Stores full. '):'Pip can find the sign on a return survey. ')+'The key fits Tess’s generator.',
       s.sign?'“Last train after the third bell.” Nia marks the railway in her atlas.':'The tag reads “Generator.” Across the river, an old machine stirs.');
     button('generator','Protect Tess','Power the railway signal at the riverworks.','power');
     button('equipment','Compare gear · Riverworks','','guild','pick');
@@ -635,6 +681,36 @@ function showScene(){
     }
     if(state.stage==='return')v.quote=g.name+' · '+g.personal;
   }
+  if(id==='forge'&&s.age.results.forge){
+    const original=currentForge(s),tool=original.tool==='lens'?'lens':'brace';
+    const count=state.commissions.length,both=original.commissions?.length===3;
+    if(state.phase==='choose'||state.phase==='mentor'){
+      v.kicker='Practice · Original choice stands';
+      v.body='Try either option here. The first trade, '+tool+' and emblem stay in town.';
+      v.quote=both?'Fen already knows both trades.':'Fill three orders and deliver the clapper to teach Fen both trades.';
+    }
+    if(state.phase==='finish'){
+      v.body='Finish to keep new training. The original '+tool+', trade, emblem and XP stay as recorded.';
+      v.quote=both?'Both trades learned.':count===3?'Fen can demonstrate both trades for Jo on new trips.':
+        count>=2||original.masterwork?'Masterwork secured. Fill all three orders for both trades.':'Two orders improve the original '+tool+'. Three teach both trades.';
+    }
+  }
+  if(id==='survey'&&s.tunnel&&!s.sign){
+    if(state.phase==='glass'&&!state.examined.includes('ring'))v.quote='Trace the high ring before the relay. Pip can follow its chain back to the lost station sign.';
+    if(state.phase==='report'&&state.routes.some(route=>route.ring))v.body='File the chart to recover the station sign. No extra timber or XP.';
+  }
+  if(id==='exchange'&&s.age.results.exchange){
+    const record=s.age.results.exchange,known=localJourneyIds(record);
+    if(state.phase==='plan'){
+      v.body+=' '+(known.includes(state.day)?'Local story recorded.':'Local story available. Finish the replay to keep it.');
+    }else if(state.phase==='agreement'){
+      const n=state.local.filter(i=>!known.includes(i)).length;
+      v.title='Practice · '+v.title;
+      v.body='Your signed agreement stays in place'+(record.office?' · '+record.office:'')+'.';
+      v.quote=n?'Add '+n+' local '+(n===1?'story':'stories')+' to the Journal.':'No new local stories this time.';
+      v.actions.find(a=>a.id==='sign').label=n?'Keep local stories':'Finish practice';
+    }
+  }
   const replay=id!==freeRun&&s.age.results[id]&&!v.kicker?.includes('Practice');
   describe((replay?'Replay · ':'')+(v.kicker||titles[id]),v.title,v.body,v.quote);
   $('place').querySelector('h2').textContent=v.place;
@@ -806,6 +882,13 @@ function journalStores(){
     if(focused===row.dataset.stock)row.querySelector('summary').focus({preventScroll:true});
   }
 }
+function openJourneys(){
+  journal();
+  const page=$('log').querySelector('[data-journeys]');
+  if(!page)return;
+  page.closest('details').open=true;
+  page.scrollIntoView({block:'start'});
+}
 function journal(page='overview'){
   const who=actor();
   const entry=(title,body)=>{
@@ -816,7 +899,7 @@ function journal(page='overview'){
   const stage2=s.second?'A guild apprentice keeps the forge running.':s.landing?s.age.results.reedbank?'Lysa is home. Train Fen at the foundry.':'Visit Reedbank and bring Lysa home.':'Reopen Reedbank and bring the founder home.';
   const stage3=s.car?firstCar(s)+' · Age I complete.':s.third?'Ride the first train.':s.power?s.age.results.signal?'Fit the signal contact.':'Power two districts at the signal house.':s.second&&!s.age.results.survey&&!s.leader?'Survey the missing road with Pip.':s.second&&!s.tunnel?'Explore the tunnel for the signal key.':'Restore the power at the riverworks.';
   const scouting=who?who.name+' · Skill '+who.skill+' · Luck '+who.luck+'\nRolled '+s.roll+' against a '+(s.chance??odds(who,s))+'% chance. ':'You led the search. ';
-  const tunnelLine=s.tunnel?scouting+(s.sign?'The sign came home with '+s.salvage+' timber.':'The crew brought the key home without the sign.'):
+  const tunnelLine=s.tunnel?scouting+(s.age.riverNotes?.sign?'The crew found the key. Pip recovered the sign later.':s.sign?'The sign came home with '+s.salvage+' timber.':'The crew brought the key home without the sign.'):
     s.found?'A new tunnel is waiting for orders. Regular hauls continue.':'Familiar routes run on their own. The crew will flag new discoveries.';
   const kit=outfit(s);
   const step=campaignStep(s);
@@ -848,10 +931,41 @@ function journal(page='overview'){
       if(history.length)note(p.name,history.join('\n'));
     }
     if(ageComplete(s))note('To Connection',inheritance(s).join('\n'));
-    if(Array.isArray(r.exchange?.notes))note('The partner letters',r.exchange.notes.flat().join('\n'));
+    if(r.exchange){
+      const terms=agreements[signedAgreement(s)];
+      if(terms){
+        note(terms.name,terms.brake);
+        const more=document.createElement('details'),toggle=document.createElement('summary');
+        toggle.textContent='Show later help · includes story details';
+        more.className='journalPast choiceEffects';
+        more.append(toggle,terms.chapter+' '+terms.flood+' Departure rehearsal · '+terms.air);
+        $('log').lastElementChild.append(more);
+      }
+      if(Array.isArray(r.exchange.notes))note('The partner letters',r.exchange.notes.flatMap(row=>Array.isArray(row)?row.slice(0,2):[]).join('\n'));
+      const ids=localJourneyIds(r.exchange);
+      const pages=Array.from({length:4},(_,i)=>{
+        const trip=localJourney(i);
+        if(!ids.includes(i))return 'Trip '+(i+1)+' · Run the local train on a free replay.';
+        const signed=r.exchange.local?.includes(i);
+        const text=signed&&r.exchange.notes?.[i]?.[2]||trip.text;
+        return trip.title+(signed?' · First timetable':' · Replay')+'\n'+text;
+      });
+      note('Local journeys · '+ids.length+'/4',pages.join('\n\n'));
+      const page=$('log').lastElementChild;
+      page.dataset.journeys='';
+      if(!current&&ids.length<4&&available(s,'exchange')){
+        const replay=document.createElement('button');
+        replay.className='solid';
+        replay.textContent=(s.age.files.exchange?'Resume':'Replay')+' the first exchange · Free';
+        replay.onclick=()=>{$('journal').close();start('exchange',null)};
+        page.append(replay);
+      }
+    }
   }
   const industry=[...$('log').children].slice(industryFrom).filter(e=>e.tagName==='SECTION');
   if(signal)note('The signal house',signal.summary);
+  const additions=riverLines(s);
+  if(additions.length)note('Later river journeys',additions.join('\n'));
   if(departure){
     note('The first timetable',departure.summary);
     departure.stories?.forEach((story,i)=>{
@@ -878,8 +992,15 @@ function journal(page='overview'){
   collapse('Field equipment',[early[1]]);
   collapse('While you’re away',[early[3]]);
   routeJournal($('log'),s);
+  if(page==='review')lookBack($('reviewPage'),s,{
+    archive:age=>archive(s,start,age),chapters:()=>chapters(s,start,returnToTown),journeys:openJourneys,records:()=>journal(),quay:()=>journal('quay'),
+    sketches:()=>$('journalSketches').click(),festival:()=>festivities.open(),atlas:()=>desk.open('atlas'),
+    guild:()=>desk.open('hall'),catchup:()=>desk.open('retrospect'),
+    family:()=>desk.open('family'),service:()=>desk.open('service'),research:()=>desk.open('research'),
+    inventions:()=>desk.open('inventions'),gear:()=>locker(s,start,save)
+  });
   const dialog=$('journal');
-  $('guide').textContent=page==='quay'?'Waterfront guide':page==='stores'?'Production & consumption':
+  $('guide').textContent=page==='review'?'What you might have missed':page==='quay'?'Waterfront guide':page==='stores'?'Production & consumption':
     ageLabel(s);
   for(const button of $('journalNav').children){
     const active=button.dataset.journal===page;

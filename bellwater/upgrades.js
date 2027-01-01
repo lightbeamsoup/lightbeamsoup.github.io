@@ -1,25 +1,25 @@
-import {masteryGoal} from './mastery.js?v=51';
-import {localSource} from './search-help.js?v=51';
+import {masteryGoal} from './mastery.js?v=54';
+import {localSource} from './search-help.js?v=54';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
-import {boroughBonus,boroughTool,census} from './borough.js?v=51';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=53';
-import {episodes,available as chapterAvailable} from './chapters.js?v=53';
-import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=46';
-import {elapse} from './campaign.js?v=53';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=51';
-import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=46';
+import {boroughBonus,boroughTool,census} from './borough.js?v=54';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=54';
+import {outingResults,episodes,available as chapterAvailable} from './chapters.js?v=54';
+import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=54';
+import {elapse} from './campaign.js?v=54';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=54';
+import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=54';
 import {standards,outfit,relics} from './equipment.js';
-import {roster,members} from './guild.js?v=50';
+import {roster,members} from './guild.js?v=54';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js?v=34';
 import {currentAge} from './campaign-age.js?v=32';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=51';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=54';
 import {lunchCost,mealPrice,room} from './settlement.js?v=38';
-import {permanent} from './permanent.js?v=53';
+import {permanent} from './permanent.js?v=54';
 
-export {standardEffect} from './gear-guide.js?v=46';
+export {standardEffect} from './gear-guide.js?v=54';
 export const skillEffect={
   arc:'Strikes deal 1 more damage.',mend:'Rest restores up to 3 stamina instead of 2.',
   hook:'Hauling is free. Save 1 stamina on paid crane lifts and freight transfers.',guard:'Take 1 less damage from each blow.',
@@ -188,7 +188,7 @@ export function fieldPreview(s,kind,hero,follow=false,now=Date.now()){
 export function industryCombat(s,id){
   if(!['kiln','convoy'].includes(id)||!chapterReady(s,id))return null;
   const {kit,support,sponsor}=preview(s,id);
-  const ctx={kit,support,town:s,results:s.age.results,crew:roster(s)};
+  const ctx={kit,support,town:s,results:outingResults(s),crew:roster(s)};
   const fight=episodes[id],state=fight.initial(ctx);
   fight.act(state,id==='kiln'?'launch':'begin',ctx);
   const pattern=kit.pattern&&gearGuide(s,kit.pattern);

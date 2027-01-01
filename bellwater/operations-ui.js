@@ -1,14 +1,14 @@
-import {watchesOn,mandatePlan} from './mandates.js?v=53';
-import {watchLink} from './mandate-ui.js?v=53';
+import {watchesOn,mandatePlan} from './mandates.js?v=54';
+import {watchLink} from './mandate-ui.js?v=54';
 import {currentAge} from './campaign-age.js?v=32';
 import {houseIds,automatic} from './guild-charters.js?v=51';
-import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=53';
-import {crewIds,crewName,jobsText,person,seats} from './company.js?v=51';
+import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=54';
+import {crewIds,crewName,jobsText,person,seats} from './company.js?v=54';
 import {standingSummary} from './standing.js?v=52';
 import {provisionNote} from './fabrication.js?v=51';
-import {duties,roles,operations,setOperation} from './operations.js?v=53';
-import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=53';
-import {patrolLine} from './operation-lines.js?v=52';
+import {duties,roles,operations,setOperation} from './operations.js?v=54';
+import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=54';
+import {patrolLine} from './operation-lines.js?v=54';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 
 const choices={...duties,off:['Pause','Pause squad operations here. Individual service, standing orders and support already earned stay in place.'],

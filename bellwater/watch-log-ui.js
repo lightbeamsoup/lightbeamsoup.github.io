@@ -1,10 +1,10 @@
 import {currentAge} from './campaign-age.js?v=32';
-import {watchEvents,watchHistory} from './watch-log.js?v=53';
-import {busy,crewIds,crewName,jobsText,person,seats} from './company.js?v=51';
-import {chapterOf,houseName} from './guild-command.js?v=53';
-import {dutyBoard,squadStatus} from './operation-status.js?v=53';
+import {watchEvents,watchHistory} from './watch-log.js?v=54';
+import {busy,crewIds,crewName,jobsText,person,seats} from './company.js?v=54';
+import {chapterOf,houseName} from './guild-command.js?v=54';
+import {dutyBoard,squadStatus} from './operation-status.js?v=54';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
-import {heldSupport,mandateScene} from './mandates.js?v=53';
+import {heldSupport,mandateScene} from './mandates.js?v=54';
 
 export const watchLogHelp={watchLog:[
   ['Read a day','Bellwater keeps the two most recent home dates with signed work. The number counts a squad’s entries that day. Its line highlights the most consequential one.'],

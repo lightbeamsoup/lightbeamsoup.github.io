@@ -2,9 +2,9 @@
 // requests without rolling a second board or granting a standing receipt.
 import {standingOrders,standingReceipt,standingQueue,heldStanding} from './standing.js?v=52';
 import {homeCalendar} from './clock.js';
-import {dailyKind} from './civic-week.js?v=51';
-import {reliefCrew} from './guild-command.js?v=53';
-import {crewName,canWork,jobsText} from './company.js?v=51';
+import {dailyKind} from './civic-week.js?v=54';
+import {reliefCrew} from './guild-command.js?v=54';
+import {crewName,canWork,jobsText} from './company.js?v=54';
 
 export function mix(n){
   n=Math.imul(n^(n>>>16),0x7feb352d);

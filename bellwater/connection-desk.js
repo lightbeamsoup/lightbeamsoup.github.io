@@ -1,7 +1,8 @@
+import {agreements,signedAgreement,reliefDuty} from './agreement.js?v=54';
 import {storyOrder} from './connection-choices.js?v=38';
 // One appointment. A signed allowance covers a single borrowed fitting from the
 // host bench. It never makes a purchase or reserves the town's night operator.
-import {busy,joined,person} from './company.js?v=51';
+import {busy,joined,person} from './company.js?v=54';
 import {paintDesk} from './connection-signal-art.js?v=32';
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const choice=(id,label,detail,confirm)=>({...A(id,label,detail),confirm});
@@ -168,11 +169,14 @@ const handoff={
     const pin=!ask&&f.chapterKit==='pin';
     const quick=pin||f.alternate==='spare'&&ask||(!ask&&(bell(s)==='parts'||f.host==='ironfall'));
     const method=pin?'pin':quick?(ask?'spare':'brace'):'walk';
+    const office=signedAgreement(s);
+    const favor=method==='walk'||method==='pin'?reliefDuty(office,ask,t.outing):null;
     const methodText={pin:'Use the one approved pin.',spare:'Take the unused practice wire.',brace:f.host==='ironfall'?'Ask the yard fitter to brace the slip.':'Repair school · Fit the practice brace.',walk:'Use a hand line and one extra transfer.'};
     return {title:(t.attempts?'Relief run':'First service')+' · '+hosts[f.host],status,
       body:ask?'The patient lift has the main wire. The chapter must keep both the lift and the reply moving.':'The lead slips under load. The chapter must protect the line before the next carriage.',
       quote:t.attempts?'The first delivery stands. This relief case must have its own signature.':lead+' has the seal. Mara is away.',
       actions:[A(method,'Let '+lead+' handle it',methodText[method],true),
+        ...(favor?[A('agreement',favor[0],agreements[office].name+' · '+favor[1])]:[]),
         ...(!t.attempts?[A('intervene','Take over this trip','Keep the delivery. Qualify on a fresh relief case.')]:[])]};
   },
   act(t,cmd){
@@ -182,9 +186,9 @@ const handoff={
     else if(cmd==='join')t.phase='sign';
     else{t.method=cmd;t.phase=cmd==='walk'?'walk':'sign'}
   },
-  result:(t,{facts:f})=>({method:t.method,pinSpent:t.method==='pin',intervened:t.attempts>0,
+  result:(t,{facts:f,town:s})=>({method:t.method,pinSpent:t.method==='pin',intervened:t.attempts>0,
     independent:true,line:f.consent&&f.alternate&&f.servedHighTowns?f.fitting:'runner',maraAway:t.outing,
-    summary:f.firstCaptain+' signed the independent return. '+f.relief+' verified the count. '+(t.method==='pin'?'One host pin used.':'No pin used.')})
+    summary:f.firstCaptain+' signed the independent return. '+f.relief+' verified the count. '+(t.method==='agreement'?agreements[signedAgreement(s)].name+' carried the return. ':'')+(t.method==='pin'?'One host pin used.':'No pin used.')})
 };
 
 const signature={

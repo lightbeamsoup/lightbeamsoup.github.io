@@ -224,3 +224,17 @@ body:has(#stage.town:not(.activity))>.chronicleToast {bottom:auto;top:25%}
   #stage.visiting #arena #markers button.districtTarget {padding:4px;font-size:11px}
   #stage.visiting #arena #markers .districtTarget span {display:none}
 }
+
+#reviewPage .journalPast>summary {font-size:16px}
+#reviewPage article {border-top:1px solid #d3c29a;padding:12px 3px}
+#reviewPage article h3 {margin:0;color:#165343;font:700 18px/1.25 Georgia,serif}
+#reviewPage article p {white-space:pre-line;margin:5px 0 9px}
+#reviewPage article small {font-size:14px;color:#61451c}
+#reviewPage article button {
+  display:block;max-width:100%;text-align:left;min-height:40px;height:auto;
+  padding:8px 11px;border-radius:8px;border:1px solid #87a183;background:#e5efdd;
+  white-space:normal;color:#164f41;font:650 14px/1.35 system-ui
+}
+@media(max-width:360px){
+  #journalNav {display:grid;grid-template-columns:1fr 1fr}
+}

@@ -4,7 +4,7 @@ import {storyOrder} from './connection-choices.js?v=38';
 import {posts} from './connection-posts.js?v=46';
 import {paintLetters,paintCord,paintCount} from './connection-signal-art.js?v=32';
 import {outfit} from './equipment.js';
-import {chapter} from './connection-desk.js?v=51';
+import {chapter} from './connection-desk.js?v=54';
 
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const meal=ctx=>ctx.cart==='parts';

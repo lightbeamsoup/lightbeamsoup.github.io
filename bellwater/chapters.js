@@ -1,11 +1,13 @@
-import {captainPlan,handoff,passWatch,automatic,followUp,replayAid,crewNight} from './story-captain.js?v=53';
-import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=51';
-import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=51';
+import {currentRecord,rememberIndustryReplay} from './review-replays.js?v=54';
+import {addRiverNotes,rememberRiver} from './river-notes.js?v=54';
+import {captainPlan,handoff,passWatch,automatic,followUp,replayAid,crewNight} from './story-captain.js?v=54';
+import {fieldPlan,orderPrice,loadId,chargeLoad,techniqueCommand,applyTechnique} from './field-orders.js?v=54';
+import {keepWork,keepsakeIndex} from './works-keepsakes.js?v=54';
 import {replayCelebration} from './celebrations.js?v=46';
 import {tally,takeStock} from './playtime.js?v=51';
-import {councilAdvance} from './council.js?v=51';
-import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=51';
-import {deed,ridgeDelivery} from './board.js?v=53';
+import {councilAdvance} from './council.js?v=54';
+import {connectionEpisodes,freeRun,tripInfo,connectionReady,connected,departurePlan} from './connection.js?v=54';
+import {deed,ridgeDelivery} from './board.js?v=54';
 import {episode as mill} from './mill.js';
 import {episode as order} from './order.js?v=28';
 import {episode as reedbank} from './reedbank.js?v=38';
@@ -13,18 +15,18 @@ import {episode as forge} from './forge.js?v=29';
 import {episode as survey} from './survey.js';
 import {episode as departure} from './departure.js';
 import {episode as signal} from './signals.js?v=28';
-import {assignment,jobs} from './assignments.js?v=50';
-import {roster} from './guild.js?v=50';
-import {move} from './campaign.js?v=53';
+import {assignment,jobs} from './assignments.js?v=54';
+import {roster} from './guild.js?v=54';
+import {move} from './campaign.js?v=54';
 
 import {blueprint,issued,receive,relics} from './equipment.js';
-import {lessonsById} from './keepsakes.js?v=46';
-import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=46';
-import {dedications} from './bells.js?v=46';
+import {lessonsById} from './keepsakes.js?v=54';
+import {chapterReady,preview,isAssignment,delivery,industryTitle,route} from './industry.js?v=54';
+import {dedications} from './bells.js?v=54';
 import {episodes as iron} from './iron.js?v=46';
 import {episodes as works} from './works.js?v=47';
-import {episodes as highrail} from './highrail.js?v=46';
-import {episode as exchange} from './exchange.js?v=46';
+import {episodes as highrail} from './highrail.js?v=54';
+import {episode as exchange,recoverLocalJourneys} from './exchange.js?v=54';
 
 export const episodes={mill,order,reedbank,forge,survey,signal,departure,
   ...lessonsById,...dedications,...iron,...works,...highrail,exchange,...connectionEpisodes};
@@ -58,22 +60,27 @@ export function available(s,id){
 // A paused trip needs its inputs, never a second copy of the whole town.
 // Keep this list with the episode registry so later ages opt in explicitly.
 const inputs={
-  reedbank:['charter'],survey:['hamlet'],forge:['tool','trade','commissions'],
+  reedbank:['charter'],survey:['hamlet','relic','ring'],forge:['tool','trade','commissions'],
   signal:['mail','lines'],seam:['vein','oil'],kiln:['salvage'],gear:['drive'],
   yard:['civic','requests'],apprentice:['marks','mail','method'],shift:['operator'],
   pass:['road','discoveries','bearings'],convoy:['treaty','freed'],trial:['link']
 };
-function context(s,plan){
-  const {wheel,flour,timber,ore,ending,machine,landing,car}=s;
-  const town={wheel,flour,timber,ore,ending,machine,landing,car,sign:!!s.sign},results={},crew={};
-  for(const [id,{level,skill}] of Object.entries(roster(s)))crew[id]={level,skill};
+export function outingResults(s){
+  const results={};
   for(const id of route.concat('reedbank','forge','survey','signal')){
-    const record=s.age.results[id];
+    const record=currentRecord(id,s.age.results[id]);
     if(!record||typeof record!=='object')continue;
     results[id]={}; // Presence alone matters for dedication previews.
     for(const key of inputs[id]||[])if(key in record)results[id][key]=structuredClone(record[key]);
   }
-  return {town,crew,results,
+  addRiverNotes(s,results);
+  return results;
+}
+function context(s,plan){
+  const {wheel,flour,timber,ore,ending,machine,landing,car}=s;
+  const town={wheel,flour,timber,ore,ending,machine,landing,car,sign:!!s.sign},crew={};
+  for(const [id,{level,skill}] of Object.entries(roster(s)))crew[id]={level,skill};
+  return {town,crew,results:outingResults(s),
     kit:plan.kit,support:plan.support,order:plan.extra,cost:plan.cost};
 }
 function legal(scene,id){
@@ -209,13 +216,17 @@ export function play(s,current,cmd){
     deed(s,id,Date.now(),module.job);
     const convoy=councilAdvance(s,id);
     if(convoy)r.summary+=' Dispatch · '+convoy;
-    s.age.notice=id;
+    s.age.notice=id==='survey'&&s.tunnel&&r.ring&&!s.sign?rememberRiver(s,id,r):id;
   }else{
     // Replays may earn challenge marks and their assists. Keep the first decision.
     if(Object.hasOwn(jobs,id)&&state.result.watchStar)s.age.results[id].watchStar=true;
+    const inspection=id==='convoy'&&state.result.crosswind&&!s.age.results[id].windStar&&!s.age.results[id].crosswind;
     if(id==='convoy'&&state.result.crosswind)s.age.results[id].windStar=true;
     if(id==='cPosts'&&state.result.rescueCell||id==='cBrassWarden'&&state.result.brassStorm)s.age.results[id].stormStar=true;
-    s.age.notice=replayCelebration(id,s.age.results[id],state.result)||'replay';
+    const journeys=id==='exchange'?recoverLocalJourneys(s.age.results.exchange,state.result):[];
+    const learned=rememberIndustryReplay(id,s.age.results[id],state.result);
+    const party=replayCelebration(id,s.age.results[id],state.result);
+    s.age.notice=journeys.length?'localJourneys':inspection?'industry-convoy':party||learned||rememberRiver(s,id,state.result)||'replay';
   }
   if(used.length){
     const name=keepWork(s,id);

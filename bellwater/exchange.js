@@ -1,4 +1,5 @@
 import {brushes,ink,wood,timber,shadow,ivory,gold,mint} from './craft-art.js';
+import {agreements,agreementKey} from './agreement.js?v=54';
 import {supplies} from './equipment.js';
 
 // A playable preview of the next age. Two towns share one line. Every local
@@ -25,6 +26,28 @@ const localTrips=[
   ['A lift home','The night shift crosses the river in time to see the sunrise from home.'],
   ['Market day','Mara and Nia hang the fare board upside down. Today the train is free.']
 ];
+// Local stories are independent memories. Keep the signed manifest intact,
+// including which service went out alongside a partner bid.
+const journeyList=list=>Array.isArray(list)?list.slice(0,4).filter(i=>Number.isInteger(i)&&i>=0&&i<localTrips.length):[];
+export const localJourneyIds=record=>[...new Set([...journeyList(record?.local),...journeyList(record?.supplement)])];
+export function localJourney(id){
+  if(!Number.isInteger(id)||!localTrips[id])return;
+  const [title,text]=localTrips[id];
+  return {title,text};
+}
+export function restoreLocalJourneys(record){
+  if(!record||!Object.hasOwn(record,'supplement'))return;
+  const prior=journeyList(record.local);
+  const extra=localJourneyIds(record).filter(id=>!prior.includes(id));
+  if(extra.length)record.supplement=extra;
+  else delete record.supplement;
+}
+export function recoverLocalJourneys(original,replay){
+  const known=localJourneyIds(original);
+  const found=[...new Set(journeyList(replay?.local))].filter(id=>!known.includes(id));
+  if(found.length)original.supplement=[...known.filter(id=>!journeyList(original.local).includes(id)),...found];
+  return found;
+}
 const keys=Object.keys(supplies);
 const fare=k=>'1 '+supplies[k].name.toLowerCase().slice(0,-1);
 function initial(ctx){
@@ -61,15 +84,13 @@ export function timetableCount({partner,stock}){
   return count(0,true);
 }
 export function agreementPlan(office){
-  return office==='Shared dispatch office'?'Gain one extra bell to reach the lift on the brake trial.':
-    office==='Seasonal service'?'Keep the local service and choose which partner to train first.':
-    office==='Ironfall workshop'?'Start the brake trial with a cold shoe.':'An escort meets the coach at the workshop spur.';
+  return agreements[agreementKey(office)]?.gift||'Both public services remain open.';
 }
 function view(s){
   const v={title:'One train, two bids',place:'The exchange',kicker:'Service '+(s.day+1)+' of 4',
     body:'Earn a promise abroad or serve Bellwater. Local trip · '+(localTrips[s.day]?.[0]||'All trips complete')+'.',
-    quote:names[s.partner]+' offers one free trip. Three promises invite a workshop. Two each opens a shared office.',
-    hint:'Each bid costs one matching supply, shown on the ticket. Your named partner covers the first trip to its town. A local trip helps Bellwater and costs no supply. It earns no promise abroad. Each town handles a missed bid itself. With three promises to one town you open its workshop. Two to each open a shared office. With fewer you keep a seasonal service. Review the totals before signing.\n\nYour last dedication, pattern and standard issue can all help. The glasshouses lend parts, the baths send guards and Ina can lend a scout.',
+    quote:(s.pass?names[s.partner]+' offers one free trip. ':'Partner pass used. ')+'Three promises open a workshop. Two each open a shared office.',
+    hint:'Each bid costs one matching supply, shown on the ticket. Your named partner covers the first trip to its town. A local trip helps Bellwater and costs no supply. It earns no promise abroad. Each town handles a missed bid itself. With three promises to one town you open its workshop. Two to each open a shared office. With fewer you keep a seasonal service. Compare all four agreements before signing. Free replay can recover any of the four local stories later.\n\nYour last dedication, pattern and standard issue can all help. The glasshouses lend parts, the baths send guards and Ina can lend a scout.',
     actions:[]};
   if(s.phase==='plan'){
     v.actions=names.map((n,i)=>btn('pick'+i,n+' · '+orders[s.day][i][1],i===s.partner));
@@ -93,9 +114,13 @@ function view(s){
     v.actions=[btn('next',s.day<3?'Take the next bids':'Read the agreement',true)];
   }else{
     v.title=outcome(s);v.kicker='The first exchange';
-    v.body='Ironfall · '+s.points[0]+'   Larkspur · '+s.points[1]+'   Bellwater · '+s.local.length+'. '+(outcome(s)==='Seasonal service'?'The local train stays. The partners will meet at harvest.':'The partners send their agreement to the high station.');
+    v.body='Ironfall · '+s.points[0]+'   Larkspur · '+s.points[1]+'   Bellwater · '+s.local.length+'. '+agreementPlan(outcome(s));
     v.quote='“That’s the river, Mum,” says Nia. “You can see where it runs, even up here.”';
-    v.actions=[btn('sign','Record the agreement',true),btn('restart','Try another timetable')];
+    v.actions=[btn('sign','Review & sign',true),btn('restart','Try another timetable')];
+  }
+  if(s.phase==='review'||s.phase==='local'){
+    const points=s.points.map((n,i)=>n+Number(s.phase==='review'&&s.selected===i));
+    v.body+=' After this trip · Ironfall '+points[0]+' · Larkspur '+points[1]+(s.day===3?' · '+outcome({points})+'.':' · '+(3-s.day)+' left.');
   }
   return v;
 }

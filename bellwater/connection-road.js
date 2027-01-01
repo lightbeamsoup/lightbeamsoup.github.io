@@ -1,8 +1,9 @@
+import {escortOverlap} from './agreement.js?v=54';
 import {storyOrder} from './connection-choices.js?v=38';
 // The postbag and viaduct. All time below is measured in orders.
 // A timetable never runs the mill or signs another town's agreement.
 import {offers,status,possible,guestPossible,describe,explain,through,lessons} from './connection-crossing.js?v=40';
-import {transfer} from './connection-transfer.js?v=30';
+import {transfer} from './connection-transfer.js?v=54';
 import {roadArt} from './connection-road-art.js?v=40';
 import {outfit} from './equipment.js';
 
@@ -32,19 +33,19 @@ const postbag={
         A('book','Check the signed exchange',p&&m?'Tour the service you earned.':'Read both requests first.',!p||!m,p&&m)]};
     if(t.phase==='book'){
       const services={
-        'Shared dispatch office':'The clerks hold one spare transfer. They can offset a late lift change on the brake trial.',
+        'Shared dispatch office':'The clerks hold the last lift until bell 9. After bell 7 the practice winch may still need relief.',
         'Seasonal service':'The partners have one joint training day. Choose who will help with the brake trial.',
-        'Ironfall workshop':'Brin orders the workshop to prepare a cold brake shoe. One loaded turn runs cooler.',
-        'Larkspur workshop':'Iven has the workshop prepare the coach. Board in one step, even with a change at the spur.'
+        'Ironfall workshop':'Brin prepares a cold brake shoe. Start at zero heat instead of one.',
+        'Larkspur workshop':'Iven sends an escort to the workshop spur. Board in one bell. Extra escorts don’t stack.'
       };
       const service=Object.hasOwn(services,e.office)?services[e.office]:'The signature survives. The office stamp is unreadable. Both carriers offer their public service.';
       const count=Array.isArray(e.points)&&e.points.length===2&&Array.isArray(e.local)?
         'Ironfall '+e.points[0]+' · Larkspur '+e.points[1]+' · Local '+e.local.length+'. ':'';
-      return {...base,title:office(ctx),body:service,
+      return {...base,title:office(ctx),body:service+(e.office==='Larkspur workshop'&&escortOverlap(ctx.town)?' '+escortOverlap(ctx.town):''),
         quote:count+berth(ctx)+' preserved.',
         actions:e.office==='Seasonal service'?
           [storyOrder('ironfall','Train the smiths first','Brin can cool a brake shoe before the descent.','Start at zero heat. Larkspur would lend an escort at the workshop spur. Both bids stay open.'),
-            storyOrder('larkspur','Train the lift crew first','Iven can spare an escort at the workshop spur.','Give the spur an escort. A passenger coach, Kiln watch or a portable jig can already cover this duty. Ironfall would cool the first shoe instead.')]:
+            storyOrder('larkspur','Train the lift crew first',escortOverlap(ctx.town)||'Iven can spare an escort at the workshop spur.','Give the spur an escort. A passenger coach, Kiln watch or a portable jig can already cover this duty. Ironfall would cool the first shoe instead.')]:
           [A('arch','Visit the Old viaduct','Keep the office and its original agreements.',false,true)]};
     }
     if(t.phase==='arch')return {...base,art:'bridge',title:'A hairline in the housing',
@@ -300,13 +301,19 @@ const contract={
   initial:()=>({remedy:'',note:''}),
   view(t,ctx){
     const f=ctx.facts,r=results(ctx);
-    const winch=f.usedWindow!=='late'||ctx.town.borough?.lift==='joint';
+    const winch=f.usedWindow!=='late'||ctx.town.borough?.lift==='joint'||t.relieved;
     const status=[berth(ctx),office(ctx),t.remedy?terms[t.remedy][0]:'Open landing'];
+    if(t.relief)return {art:'quay',title:'A second crew at the lift',status,
+      body:'The pupils are still aboard. The footbridge can carry two people, but no gear. The spare drum is already at the top.',
+      quote:tip(t,'Iven · “Who do you want me to send up?”'),
+      actions:[A('drum','Carry the heavy drum','Take the practice winch across the footbridge.'),
+        A('hands','Send two relief hands','Use the spare drum on the far side.'),A('back','Keep the crew here','Return to the other landing offers.')]};
     if(!t.remedy)return {art:'quay',status,title:'The night shift wants the pier',
       body:'Brin must get the last crew home after loading. Sella needs an open rescue berth all night. Try an agreement before awarding the train.',
       quote:tip(t,'Sella · “The rule is simple. Can the pilot still get in?”'),
-      hint:'Carry freight before dusk, or let Brin slide a crane clear of the channel. A late lift can tie up Iven’s practice crew.',
-      actions:[A('lock','Promise Brin the whole pier','Try closing the landing after dusk.'),
+      hint:'Carry freight before dusk, or let Brin slide a crane clear of the channel. After a late lift, send relief to borrow Iven’s practice winch.',
+      actions:[...(!winch?[A('relieve','Relieve the practice crew','Free the winch at dusk. No supplies needed.')]:[]),
+        A('lock','Promise Brin the whole pier','Try closing the landing after dusk.'),
         ...Object.entries(terms).map(([k,[label,detail]])=>A(k,label,k==='winch'&&!winch?'Late class · the practice crew are still at the lift.':detail,k==='winch'&&!winch))]};
     const fLine=through.freight,pLine=through.pupils;
     const bid=(id,v)=>storyOrder(id,'Train · '+v.train,v.boat+' · '+(id==='freight'?'A warm cabin for the class.':'A barge crane for Brin.'),
@@ -320,12 +327,16 @@ const contract={
   },
   act(t,id){
     t.note='';
-    if(id==='lock')t.note='Sella turns the key back. “We took a sick child off this pier last night. Leave a way in.”';
+    if(id==='relieve')t.relief=true;
+    else if(id==='drum')t.note='The planks bend. Leave the drum here and try again.';
+    else if(id==='back')t.relief=false;
+    else if(id==='hands'){t.relieved=true;t.relief=false;t.note='The pupils are home. The practice winch is free.'}
+    else if(id==='lock')t.note='Sella turns the key back. “We took a sick child off this pier last night. Leave a way in.”';
     else if(id==='change')t.remedy='';
     else if(!t.remedy)t.remedy=id;
     else{t.train=id;t.done=true}
   },
-  result:t=>({remedy:t.remedy,train:t.train,summary:terms[t.remedy][0]+'. '+(t.train==='freight'?
+  result:t=>({remedy:t.remedy,train:t.train,summary:(t.relieved?'Relief hands freed the winch. ':'')+terms[t.remedy][0]+'. '+(t.train==='freight'?
     'Ironfall runs freight. Sella and Iven fit a floating classroom. The class keeps the river contract.':
     'Larkspur takes the train. Brin and Sella rig the ore barge. The river keeps the bulk freight contract.')})
 };

@@ -1,28 +1,29 @@
-import {rankLine} from './mastery-ui.js?v=53';
-import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=53';
-import {guideText} from './region-guide.js?v=53';
-import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=53';
-import {dispatchNotes} from './chronicle.js?v=53';
+import {currentForge} from './river-notes.js?v=54';
+import {rankLine} from './mastery-ui.js?v=54';
+import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=54';
+import {guideText} from './region-guide.js?v=54';
+import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=54';
+import {dispatchNotes} from './chronicle.js?v=54';
 import {celebrationNote} from './celebrations.js?v=46';
-import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=46';
-import {keepsakeIndex} from './works-keepsakes.js?v=51';
+import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,supportName,supportUse} from './gear-guide.js?v=54';
+import {keepsakeIndex} from './works-keepsakes.js?v=54';
 import {trailGear} from './trail-orders.js?v=50';
-import {fieldBrief,fieldReceipt} from './field-orders.js?v=51';
-import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=53';
-import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=53';
+import {fieldBrief,fieldReceipt} from './field-orders.js?v=54';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=54';
+import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=54';
 import {newlyFound,blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=48';
-import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=53';
-import {itemArt} from './keepsakes.js?v=46';
-import {isBell,stageTitle,preview} from './industry.js?v=46';
-import {episodeStatus} from './chapter-log.js?v=53';
-import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=50';
-import {skillEffect} from './upgrades.js?v=53';
-import {jobsText,tricks} from './company.js?v=51';
-import {tools,work} from './board.js?v=53';
-import {jobs,paintCrossing} from './assignments.js?v=50';
-import {available,titles} from './chapters.js?v=53';
-import {scouts,odds} from './campaign.js?v=53';
+import {bellLine,optionalRecord,exactEffects} from './industry-choices.js?v=54';
+import {itemArt} from './keepsakes.js?v=54';
+import {isBell,stageTitle,preview} from './industry.js?v=54';
+import {episodeStatus} from './chapter-log.js?v=54';
+import {fieldKit,members,stats,thresholds,roster} from './guild.js?v=54';
+import {skillEffect} from './upgrades.js?v=54';
+import {jobsText,tricks} from './company.js?v=54';
+import {tools,work} from './board.js?v=54';
+import {jobs,paintCrossing} from './assignments.js?v=54';
+import {available,titles} from './chapters.js?v=54';
+import {scouts,odds} from './campaign.js?v=54';
 import {portrait} from './relics.js';
 
 const $=id=>document.getElementById(id);
@@ -485,12 +486,13 @@ export function locker(s,start,save,back=null,focus=null,choice=null){
     if(k!==kit.standard)compare(b,k);
     b.dataset.goal='kit-'+k;
   }
-  const forge=s.age.results.forge;
+  const forge=currentForge(s);
   if(forge){
     const lens=forge.tool==='lens';
     row(el,'Permanent · '+(forge.masterwork?'Masterwork ':'')+(lens?'survey lens':'brass brace'),
       (lens?'+'+(forge.masterwork?16:12)+' percentage points on the delegated station sign search.'+(s.tunnel?' Search complete.':''):
-        'Generator repairs start '+(forge.masterwork?6:4)+' seconds ahead.')+' Uses no slot.',null,'achieved');
+        'Generator repairs start '+(forge.masterwork?6:4)+' seconds ahead.')+' Uses no slot.'+
+        (forge.commissions?.length===3?' Fen knows both trades.':' Replay The apprentice and fill all three orders for both trades.'),null,'achieved');
   }
   section('Patterns','Workshop patterns · '+recipes.length+' / '+Object.keys(relics).length+' learned');
   add(el,'p','intro',(s.taught?'':'Finish The apprentice with Fen. ')+
@@ -610,7 +612,7 @@ export function dispatch(s,id,start,save){
   const jump=add(el,'button','loadJump','Pack a major load ↓');
   jump.onclick=()=>el.querySelector('.majorLoads')?.scrollIntoView({block:'start'});
   const box=add(el,'div','packList'),before=expeditionStats(s,id);
-  if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip.');
+  if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip. A matching load can pair a local journey with a bid. Missing local stories are available on free replay.');
   for(const k of Object.keys(supplies)){
     const name=supplies[k].name,use=supportUse(k,id);
     const {stock,cost,full,capped,ok,detail}=shipmentEffect(s,id,k,before);

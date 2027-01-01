@@ -1,3 +1,4 @@
+import {agreements,signedAgreement,floodDuty} from './agreement.js?v=54';
 // The last five outings share a timetable, but no free passenger, signal or
 // inspector. An opening advantage cannot stand in for a witnessed return.
 const action=(id,label,detail='',disabled=false,primary=false)=>({id,label,detail,disabled,primary});
@@ -11,7 +12,7 @@ const routeName=id=>id==='arches'?'stone arches':'high switchback';
 const gear=ctx=>ctx.town.age.gear?.standard;
 function witness(ctx){
   const r=ctx.town.age.results;
-  if(r.convoy?.crosswind)return 'The crosswind escort left a stamped brake test.';
+  if(r.convoy?.crosswind||r.convoy?.windStar===true)return 'The crosswind escort left a stamped brake test.';
   if(r.trial?.link==='ironfall')return 'Brin’s first berth supplies a brake inspector.';
   if(sponsor(ctx,'ironBell')==='parts')return 'The Foundry sends a tested replacement collar.';
   return '';
@@ -65,7 +66,7 @@ const flood={
     const f=ctx.facts,launch=f.train==='freight',actions=[];
     const proof=f.road||f.proof||f.route==='bypass',ready=f.shelter||f.stop==='market';
     if(!t.people){
-      if(launch)actions.push(action('launch','Open the floating classroom','Sella takes the class onto the heated launch.',false,true));
+      if(launch)actions.push(action('launch','Open the floating classroom','Heated cabin · Start the storm with 2 warmth instead of 1.',false,true));
       if(ready)actions.push(action('hut','Open the shelter',f.shelter?'The fitters proved the stove.':'The market opens its public shelter.'));
       if(!ready&&!t.doors)actions.push(action('key','Fetch the inn key','The keeper leaves it with the baker.'));
       if(t.doors)actions.push(action('inn','Walk the class to the inn','Everyone takes the high footpath.'));
@@ -76,20 +77,33 @@ const flood={
       if(!proof&&!t.rig)actions.push(action('lash','Lash a hauling frame','Meet the crew at the old steps.'));
       if(t.rig)actions.push(action('haul','Pull the pump ashore','Use the frame. Leave the launch free.'));
     }
+    const key=signedAgreement(ctx.town),duty=floodDuty(key,launch,t);
+    if(duty){
+      const label=duty==='pump'?'Send a hauling team':'Send the class to the inn';
+      const detail=duty==='pump'?'Rig and land the pump.':'Collect the key and walk the class up.';
+      actions.push(action('agreement',label,agreements[key].name+' · '+detail+' One trip only.'));
+    }
     if(t.people&&t.pump)actions.push(action('drill','Sound the all-clear','Test the pump and return the emergency berth.',false,true));
     return {art:'bridge',title:'An empty berth',body:'Floodwater reaches the low track. Move the school party out of the rain and land the pump without tying up the rescue boat.',
-      quote:'Sella · “One berth stays empty. It’s the only one the river can reach at high water.”',
+      quote:!t.people?'Storm warmth · '+(launch?'2 aboard the launch, 1 ashore.':'1 ashore.')+' The boiler can always be stoked.':t.people==='launch'?'Heated cabin · 2 starting warmth.':'Ashore · 1 starting warmth. The boiler can still be stoked.',
       status:[boat(f),t.people?'Class sheltered':'Class exposed',t.pump?'Pump ready':'Pump waiting'],
       hint:'The other carrier can take one duty. A walking path and a hauling frame can cover the rest for free.',actions};
   },
-  act(t,cmd){
+  act(t,cmd,ctx){
+    if(cmd==='agreement'){
+      const key=signedAgreement(ctx.town),duty=floodDuty(key,ctx.facts.train==='freight',t);
+      if(!duty)return;
+      t.help=key;
+      if(duty==='pump'){t.rig=true;t.pump='haul'}
+      else{t.doors=true;t.people='inn'}
+    }
     if(cmd==='lash')t.rig=true;
     if(cmd==='key')t.doors=true;
     if(['road','crane','haul'].includes(cmd))t.pump=cmd;
     if(['hut','inn','launch'].includes(cmd))t.people=cmd;
     if(cmd==='drill')t.done=true;
   },
-  result:(t,ctx)=>({pump:t.pump,refuge:t.people,summary:'The class waited in the '+({hut:'public shelter',inn:'inn',launch:'floating classroom'})[t.people]+'. '+(t.pump==='road'&&ctx.facts.authority?name(ctx)+' moved the pump under orders.':'The pump came by '+({road:'high road',crane:'barge crane',haul:'haul line'})[t.pump]+'.')+' The emergency berth stayed clear.'})
+  result:(t,ctx)=>({pump:t.pump,refuge:t.people,summary:'The class waited in the '+({hut:'public shelter',inn:'inn',launch:'floating classroom'})[t.people]+'. '+(t.pump==='road'&&ctx.facts.authority?name(ctx)+' moved the pump under orders.':'The pump came by '+({road:'high road',crane:'barge crane',haul:'haul line'})[t.pump]+'.')+' The emergency berth stayed clear.'+(t.help?' '+agreements[t.help].name+' provided a relief trip.':'')})
 };
 
 const warmMax=3;

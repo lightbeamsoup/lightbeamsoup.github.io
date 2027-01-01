@@ -1,11 +1,12 @@
 // A tabletop rehearsal. The only state that advances here belongs to the
 // open desk. Preserve all live bookings, inventory and signed choices.
-import {busy,assignment,crewIds,crewName,canWork,seats,jobsText,person} from './company.js?v=51';
+import {busy,assignment,crewIds,crewName,canWork,seats,jobsText,person} from './company.js?v=54';
 import {houseIds} from './guild-charters.js?v=51';
-import {chapterOf,chapterSquads,houseName,reliefCrew} from './guild-command.js?v=53';
+import {chapterOf,chapterSquads,houseName,reliefCrew} from './guild-command.js?v=54';
 import {standingQueue,standingReceipt} from './standing.js?v=52';
-import {mandatePlan,heldSupport} from './mandates.js?v=53';
-import {methodCover,graduateCover} from './methods.js?v=53';
+import {mandatePlan,heldSupport} from './mandates.js?v=54';
+import {methodCover,graduateCover} from './methods.js?v=54';
+import {agreementKey} from './agreement.js?v=54';
 
 export const flightOpen=s=>!!s.age?.results?.cSignature||!!s.age?.results?.cStation;
 export const titles={passage:'Public passage',freight:'Common freight'};
@@ -14,7 +15,7 @@ export const flyable=s=>crewIds(s).filter(c=>canWork(s,c));
 export function startFlight(s){
   const free=flyable(s),r=s.age.results;
   return {team:free.at(-1)||null,lane:'ridge',line:'saved',storm:true,guideBusy:true,
-    transferUsed:r.exchange?.office==='Shared dispatch office',
+    transferUsed:false,callOffice:false,
     path:r.cStation?.dedication==='freight'?'freight':'passage'};
 }
 
@@ -30,6 +31,13 @@ export function timetable({lane,storm,guideBusy,transferUsed},path,signal,cover=
 }
 const members=(s,c)=>c?seats(s,c):[];
 const host=(s,r)=>r.team||assignment(s,r.member);
+// Resolve deputies and held help first. The agreement may supply one
+// outstanding job, never a signal line, new booking or replacement landing.
+function officeJob(agreement,orders){
+  if(agreement==='seasonal')return orders.length===2?orders[1]:null;
+  const job={ironfall:'porter',larkspur:'watch',shared:'runner'}[agreement];
+  return orders.includes(job)?job:null;
+}
 function deputy(s,path,away,held){
   const kinds=path==='passage'?['rescue','survey']:['repair'];
   for(const r of held){
@@ -83,12 +91,18 @@ function atHome(s,team){
   return {blocked,held,impacts,work:plan.work};
 }
 export function flightPlan(s,f){
-  const {cContract,cHandoff,cStation}=s.age.results;
+  const {cContract,cHandoff,cStation,exchange}=s.age.results;
+  const agreement=agreementKey(exchange?.office);
   const {blocked,held,impacts,work}=atHome(s,f.team);
   const stored=cHandoff?.line||'runner';
   const signal=f.line&&f.line!=='saved'?f.line:stored;
   const schedule=path=>{
     const duty=timetable(f,path,signal,deputy(s,path,blocked,held));
+    duty.offer=officeJob(agreement,duty.orders);
+    if(f.callOffice&&duty.offer){
+      duty.assisted=duty.offer;
+      duty.orders=duty.orders.filter(id=>id!==duty.assisted);
+    }
     if(duty.cover){
       const c=duty.cover;
       const post=host(s,c);
@@ -97,7 +111,7 @@ export function flightPlan(s,f){
     }
     return duty;
   };
-  return {...f,signal,stored,impacts,train:cContract?.train,signed:cStation?.dedication,
+  return {...f,signal,stored,impacts,agreement,office:agreement?exchange.office:null,train:cContract?.train,signed:cStation?.dedication,
     names:members(s,f.team).map(person),passage:schedule('passage'),freight:schedule('freight')};
 }
 

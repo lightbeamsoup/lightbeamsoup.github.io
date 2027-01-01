@@ -41,7 +41,7 @@ function road(id,t,ctx){
     ]
     case 'cTransfer':{
       const transfer=['Allow for transfers','A change of teams or a cart to the bench costs one bell each. Boarding takes one, plus one if the spur needs an escort. Matching services apply automatically.']
-      const late=['Check the return','Coming back after bell seven ties up the practice winch unless a joint lift has a second crew. Both train bids stay available.']
+      const late=['Check the return','Coming back after bell seven ties up the practice winch unless a joint lift has a second crew. You can send relief at council for free. Both train bids stay available.']
       const cart=load(ctx,'six ore','The portable jig keeps the fitter at the lift.')
       if(t.phase==='run')return [
         ['Coast or brake','Each move clears one slope. Coasting takes one bell and adds the slope’s heat. Staged braking adds no heat and takes two bells. Torque shortens this to one on steep bends and Speed on gentle bends.'],
@@ -57,7 +57,7 @@ function road(id,t,ctx){
     case 'cContract':return t.remedy?[
       ['Divide the work','One carrier takes the through train and the other fits the spare hull for a different service. Your original car, berth and exchange continue working.'],
       ['Review the agreement','Revise the landing to try another remedy before awarding the train. The agreed rescue access rule will apply when you use the pier.']
-    ]:[['Check the winch','A late lift can keep the practice crew busy. A joint lift can cover that duty. Trying a different berth arrangement costs no supplies.']]
+    ]:[['Check the winch','A late lift can keep the practice crew busy. A joint lift covers it. Otherwise send relief hands to free the winch. Trying a different berth arrangement costs no supplies.']]
     case 'cRide':
       if(t.step<2)return [['Keep the load level','A matching charter or original train car may provide a ready sling or case. The pilot’s spare line works for free. Try another fastening if the load tips.']]
       if(t.step===2)return [['Measure the swing','Each pull moves one or two posts. Check the landing point for each pull. An unsafe landing leaves the load where it was. Pausing costs no supplies.']]
@@ -173,6 +173,7 @@ function chapter(id,t,ctx){
         default:return [['Set permission','Consent covers routine messages after an independent return. A local demonstration leaves both runners in service. New hazards and relief duties still need people.']]
       }
     case 'cHandoff':return [
+      ['Look for a partner','Your exchange can cover a fitting or a slow handoff when its crew can help. The chapter still signs and a second hand checks the return.'],
       t.phase==='teacher'?['Free the teacher','Whether Mara rides or rests, the chapter handles this trip. The day crew can cover home without changing permanent guild assignments.']:
         ['Check independence','Let the chapter sign its own return to qualify. Taking over preserves the first delivery and opens a fresh relief case for the chapter.'],
       ctx.facts?.lesson==='ask'?['Check the spare wire','A busy line needs a separate path. A proven spare wire saves one transfer. The hand line works without spending an authorized pin.']:
@@ -191,10 +192,11 @@ function summit(id,t,ctx){
     case 'cVessel':
       if(!t.loaded||!t.inspector)return [
         ['Reserve the cradle','One carrier has a single heavy slot for the whole vessel. The other carrier’s passenger seats are already promised for the return.'],
-        ['Send an inspector','Prior brake proof, an Ironfall berth or the Foundry can supply a witnessed test. A fitter can also walk up for free and test at the top.']
+        ['Send an inspector','A Crosswind star, an Ironfall berth or the Foundry can supply a witnessed test. A fitter can also walk up for free and test at the top.']
       ]
       return [['Check the last span','A tested collar permits hoisting. Rigging a haul line opens the switchback without spending metal or timber. The existing lift stays as it was on the walking route.']]
     case 'cRefuge':return [
+      ['One partner trip','The signed service can cover one matching job. Seasonal crews arrive after your first job. If you have already prepared a job yourself, finish it with the crew there.'],
       ['Use the spare carrier','The classroom launch can shelter people. The barge crane can land the pump. Your train contract determines which is available. Keep the emergency berth open.'],
       ['Prepare shore help','The inn key and hauling frame prepare local alternatives for free. Each still needs a follow-up order. An approved single diversion leaves standing orders intact.']
     ]

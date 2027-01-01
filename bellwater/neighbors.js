@@ -1,3 +1,4 @@
+import {currentForge} from './river-notes.js?v=54';
 // Each society has its own ambition and reserves. Only a campaign achievement
 // can move a first service into history, never the date or a repeat outing.
 export const peoples={
@@ -51,10 +52,10 @@ export function relations(s,id){
   const step=pace[id].filter(e=>events.includes(e)).length;
   const r=s.age?.results||{};
   const trust={
-    tide:[s.life?.home==='bank'||r.reedbank?.rescued,'The pilots remember the night landing or a rescued crew.','Open a night landing or help a stranded crew at Reedbank.'],
+    tide:[s.life?.home==='bank'||r.reedbank?.rescued||s.age?.riverNotes?.tow,'The pilots remember the night landing or a rescued crew.','Open a night landing or help a stranded crew at Reedbank.'],
     orchard:[s.borough?.square==='green'||r.reedbank?.charter==='orchard','Osa trusts the gardeners you backed.','Keep the square green or back Reedbank’s orchard.'],
-    ironfall:[r.forge?.masterwork||r.gear?.drive==='torque','Brin knows the strength of your castings.','Show Brin a masterwork or a high torque drive.'],
-    larkspur:[r.survey?.hamlet||r.reedbank?.charter==='school','Iven remembers the school route you protected.','Find Lowfern or support the river school.']
+    ironfall:[currentForge(s)?.masterwork||r.gear?.drive==='torque','Brin knows the strength of your castings.','Show Brin a masterwork or a high torque drive.'],
+    larkspur:[r.survey?.hamlet||s.age?.riverNotes?.hamlet||r.reedbank?.charter==='school','Iven remembers the school route you protected.','Find Lowfern or support the river school.']
   }[id];
   const known=river(id)?!!s.landing:!!s.car;
   const familiar=ally(s,id)||r.trial?.link===id||!!trust[0];

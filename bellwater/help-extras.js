@@ -2,9 +2,14 @@
 // at the save gate. Keep this catalog independent of the active save.
 const pages={
   overview:[
-    ['Find your next step','Use Chapters to continue a story. In Records, tap Replay archive to reread first reports or play past outings. Expand the age notes below to review the decisions you kept.'],
+    ['Find your next step','Use Chapters to continue a story. In Records, tap Replay archive to reread first reports or play past outings. Use Revisit for unfinished discoveries. Expand the age notes below to review your decisions.'],
     ['Check your kit','Field equipment lists the tools and training you have fitted. Choose Guild → Gear or Town → By task → Gear to compare equipment for your next trip.'],
     ['Follow a lead','Open Stores for hourly income and costs. Waterfront lists places to read, sketch or visit for weekly credit.']
+  ],
+  review:[
+    ['Open an age','Each lead groups optional work that this town has unlocked. Check the directions for where to go. Your other choices never count against you.'],
+    ['Read your first report','Replays keep the original decisions, rewards and XP. A later outing can still add a memory or a missing page.'],
+    ['Older records','Some earlier replays left no trace. A lead means the Journal has no record yet. You can leave it for later.']
   ],
   stores:[
     ['Read one shift','The first number is stock and the second is capacity. The signed hourly rate is the change you’d see after one shift with today’s orders and stock.'],

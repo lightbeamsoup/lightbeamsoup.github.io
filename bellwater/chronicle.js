@@ -1,20 +1,20 @@
-import {fieldReceipt} from './field-orders.js?v=51';
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=53';
+import {fieldReceipt} from './field-orders.js?v=54';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=54';
 import {celebrationPages} from './celebrations.js?v=46';
 import {festivalMemories} from './festivals.js?v=42';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {applicantLine,career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=51';
+import {applicantLine,career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=54';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=51';
+import {studies,devices} from './research.js?v=54';
 import {projects} from './projects.js?v=34';
-import {peoples} from './neighbors.js?v=26';
-import {industryTitle,beneficiary,isBell,route} from './industry.js?v=46';
+import {peoples} from './neighbors.js?v=54';
+import {industryTitle,beneficiary,isBell,route} from './industry.js?v=54';
 import {relics,standards,supplies} from './equipment.js';
-import {supportName,supportUse} from './gear-guide.js?v=46';
+import {supportName,supportUse} from './gear-guide.js?v=54';
 
 // This is the loadout the assignment started with. Gear changes after
 // returning home have no bearing on it, and issued items may have gone unused.
@@ -71,8 +71,9 @@ function chapters(s,add){
   if(r.survey)add(fieldEvent('survey',r.survey.hamlet?'Lowfern has an address':'The missing road',r.survey.summary||'Pip brings home a chart of the road.',['pip']));
   if(s.tunnel){
     const who=people[s.leader]?.name;
-    add(fieldEvent('rail',s.sign?'The station sign':'Tracks in the dark',
-      (who?who+' led the search. ':'You led the search. ')+(s.sign?'The old paint reads “Reedbank”. Nia traces the arrow on her map.':
+    const first=s.sign&&!s.age.riverNotes?.sign;
+    add(fieldEvent('rail',first?'The station sign':'Tracks in the dark',
+      (who?who+' led the search. ':'You led the search. ')+(first?'The old paint reads “Reedbank”. Nia traces the arrow on her map.':
         'The station key comes home in a damp pocket. There is still a road under the river.'),'atlas-span',3));
   }
   if(s.power)add(townEvent('power','A spark at the riverworks','Tess cups a hand over the old generator. One by one the lights along the bank wink back.',['tess','mara'],4));

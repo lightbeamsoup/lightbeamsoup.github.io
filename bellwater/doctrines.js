@@ -1,5 +1,5 @@
-import {crewFocus,focusOrders} from './guild-command.js?v=53';
-import {crewIds,managed,person,seats,practices,doctrines} from './company.js?v=51';
+import {crewFocus,focusOrders} from './guild-command.js?v=54';
+import {crewIds,managed,person,seats,practices,doctrines} from './company.js?v=54';
 export {doctrines};
 
 export function captainFor(s,crew){

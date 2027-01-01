@@ -1,25 +1,27 @@
-import {operationShift} from './service.js?v=53';
+import {readRiverNotes} from './river-notes.js?v=54';
+import {restoreLocalJourneys} from './exchange.js?v=54';
+import {operationShift} from './service.js?v=54';
 import {readWorks} from './fabrication.js?v=47';
-import {readKeepsakes} from './works-keepsakes.js?v=51';
-import {restoreHearing} from './town-votes.js?v=53';
+import {readKeepsakes} from './works-keepsakes.js?v=54';
+import {restoreHearing} from './town-votes.js?v=54';
 import {readFestivals} from './festivals.js?v=42';
 import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=51';
-import {readChronicle,recordChronicle} from './chronicle.js?v=53';
-import {readBorough,onMilestone} from './borough.js?v=51';
-import {readCompany} from './company.js?v=51';
+import {readChronicle,recordChronicle} from './chronicle.js?v=54';
+import {readBorough,onMilestone} from './borough.js?v=54';
+import {readCompany} from './company.js?v=54';
 import {readAtlas} from './atlas.js?v=28';
-import {readResearch} from './research.js?v=51';
+import {readResearch} from './research.js?v=54';
 import {readLife} from './settlement.js?v=38';
 import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=47';
-import {readBoard,packBoard,production,deed} from './board.js?v=53';
+import {readBoard,packBoard,production,deed} from './board.js?v=54';
 import {readAlmanac} from './almanac.js?v=34';
 import {storeProgress} from './checkpoint.js?v=13';
 import {townName} from './towns.js?v=32';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-import {readShipping} from './council.js?v=51';
+import {readShipping} from './council.js?v=54';
 import {readGear} from './equipment.js';
-import {signBonus} from './guild.js?v=50';
+import {signBonus} from './guild.js?v=54';
 export const profileKey='bellwater.profile';
 export function profile(){
   try{return localStorage.getItem(profileKey)==='2'?2:1}catch{return 1}
@@ -37,6 +39,7 @@ export function switchTown(){
 }
 function age(data,legacy=false){
   const record=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+  restoreLocalJourneys(data?.results?.exchange);
   return {shipping:readShipping(data?.shipping),rambles:Number.isSafeInteger(data?.rambles)&&data.rambles>=0?data.rambles:0,
     gear:readGear(data?.gear),results:record(data?.results),skills:record(data?.skills),files:record(data?.files),
     active:typeof data?.active==='string'?data.active:null, legacy:data?!!data.legacy:legacy,
@@ -187,6 +190,8 @@ function restore(data,now){
   if(name)s.name=name;
   if(validTime(data.at))s.at=data.at;
   s.age=age(data.age,!!data.wheel);
+  // Early towns can already have replayed the forge, before any tunnel exists.
+  readRiverNotes(s,data.age?.riverNotes);
   s.hideGuide=data.hideGuide===true;
   s.stats=readStats(data.stats);
   s.company=readCompany(data.company);
@@ -237,6 +242,7 @@ function restore(data,now){
   }
   s.found=!s.tunnel;
   if(s.sign)s.salvage=stock(data.salvage,2);
+  if(s.sign&&s.age.results.survey&&data.age?.riverNotes?.sign===true)(s.age.riverNotes??={}).sign=true;
   s.power=s.tunnel&&data.power===true;
   s.third=s.power&&data.third===true;
   // A completed first haul always covers the bell, even after a damaged stock read.

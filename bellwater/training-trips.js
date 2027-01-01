@@ -1,7 +1,7 @@
-import {leaders,outingAccess} from './board.js?v=53';
-import {jobs,isCrew} from './company.js?v=51';
-import {fieldTraining} from './field-training.js?v=53';
-import {outing} from './activity-credit.js?v=53';
+import {leaders,outingAccess} from './board.js?v=54';
+import {jobs,isCrew} from './company.js?v=54';
+import {fieldTraining} from './field-training.js?v=54';
+import {outing} from './activity-credit.js?v=54';
 
 // Prefer jobs that combine multiple objectives, then ones teaching the
 // largest number of people. Never add up mutually exclusive parties.

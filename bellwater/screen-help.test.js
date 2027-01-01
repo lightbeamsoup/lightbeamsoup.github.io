@@ -76,7 +76,7 @@ test('All desk pages, subviews, festival games and journal tabs have their own r
   for(const discovery of ['glass','tide','oven'])verify(deskRows('discoveries','discoveries',s,{discovery,puzzle:true}),discovery);
   const games=festivals.map(({id})=>extraHelp('performance',{playing:true,performance:id})[0][0]);
   assert.equal(new Set(games).size,festivals.length);
-  for(const tab of ['overview','stores','quay'])verify(extraHelp('journal',{tab}),tab);
+  for(const tab of ['overview','review','stores','quay'])verify(extraHelp('journal',{tab}),tab);
   for(const key of ['gate','standalone','guide','almanac','sketches','sketch','festivals','firstBellPreview','notebook','soundPanel'])
     verify(extraHelp(key),key);
 });

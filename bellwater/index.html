@@ -33,11 +33,11 @@
   <link rel="stylesheet" href="gear-details.css?v=20">
   <link rel="stylesheet" href="chapter-log.css?v=48">
   <link rel="stylesheet" href="resource-ledger.css?v=19">
-  <link rel="stylesheet" href="waterfront.css?v=48">
+  <link rel="stylesheet" href="waterfront.css?v=54">
   <link rel="stylesheet" href="sketchbook.css?v=41">
   <link rel="stylesheet" href="forecast.css?v=20">
   <link rel="stylesheet" href="upgrades.css?v=16">
-  <link rel="stylesheet" href="industry.css?v=27">
+  <link rel="stylesheet" href="industry.css?v=54">
   <link rel="stylesheet" href="pavilion.css">
   <link rel="stylesheet" href="bonus-preview.css?v=38">
   <link rel="stylesheet" href="connection.css?v=36">
@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="screen-help.css?v=43">
   <link rel="stylesheet" href="fabrication.css?v=48">
   <link rel="stylesheet" href="tactics.css?v=47">
-  <script type="module" src="shell.js?v=53"></script>
+  <script type="module" src="shell.js?v=54"></script>
 </head>
 <body>
   <main hidden>
@@ -133,6 +133,7 @@
     <h2 id="guide">The three bells</h2>
     <div id="journalNav" role="group" aria-label="Journal sections">
       <button data-journal="overview">Records</button>
+      <button data-journal="review">Revisit</button>
       <button data-journal="stores">Stores</button>
       <button data-journal="quay">Waterfront</button>
     </div>
@@ -148,6 +149,7 @@
       <div id="log"></div>
       <button id="openStats">Play statistics · Resource history and time played</button>
     </div>
+    <div id="reviewPage" hidden></div>
     <div id="storesPage" hidden>
       <button id="makeGoods" hidden aria-haspopup="dialog"></button>
       <div id="storeLedger"></div>
@@ -242,6 +244,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="account.js?v=53" data-entry="age"></script>
+  <script type="module" src="account.js?v=54" data-entry="age"></script>
 </body>
 </html>
