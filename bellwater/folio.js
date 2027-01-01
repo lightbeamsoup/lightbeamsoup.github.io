@@ -1,7 +1,7 @@
 import {currentForge} from './river-notes.js?v=54';
 import {rankLine} from './mastery-ui.js?v=55';
 import {ageNames,ageTitles,currentAge,crossingStatus,episodeAge} from './guild-library.js?v=55';
-import {guideText} from './region-guide.js?v=55';
+import {guideText} from './region-guide.js?v=56';
 import {chapterShelves,archiveShelves} from './chapter-shelves.js?v=55';
 import {dispatchNotes} from './chronicle.js?v=55';
 import {celebrationNote} from './celebrations.js?v=46';
@@ -9,7 +9,7 @@ import {assignmentEffects,chapterPerk,gearGuide,signatureDetails,crewDetails,sup
 import {keepsakeIndex} from './works-keepsakes.js?v=55';
 import {trailGear} from './trail-orders.js?v=55';
 import {fieldBrief,fieldReceipt} from './field-orders.js?v=55';
-import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=55';
+import {kitBrief,majorLoads,openWorkshop} from './field-ui.js?v=56';
 import {comparisons,expeditionStats,gearComparison,shipmentEffect} from './gear-compare.js?v=55';
 import {newlyFound,blueprint,issued,learned,outfit,equip,signature,heroNames,relics,standards,supplies} from './equipment.js';
 import {showMenu,leaveFor} from './menus.js?v=48';
@@ -617,10 +617,10 @@ export function dispatch(s,id,start,save){
   if(id==='trial')add(el,'p','intro','Starting steam is capped at 8, including bonuses from gear.');
   if(id==='yard'&&s.age.results.yard)add(el,'p','intro','Practice is free. Visit all five households and meet their requests to celebrate. Your first plan and rewards stay as recorded.');
   else add(el,'p','intro','Crew gear is extra. '+(s.age.results[id]?'Practice is free. Keep your first report and earn any missing workshop keepsake.':'Choose a small shipment below to depart, pack a major load, or leave with your kit. '+optionalRecord(id)));
-  const jump=add(el,'button','loadJump','Pack a major load ↓');
+  const jump=add(el,'button','loadJump',id==='exchange'?'Pack a major load · Add a local trip ↓':'Pack a major load ↓');
   jump.onclick=()=>el.querySelector('.majorLoads')?.scrollIntoView({block:'start'});
   const box=add(el,'div','packList'),before=expeditionStats(s,id);
-  if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Includes local trips and your partner’s free trip. A matching load can pair a local journey with a bid. Missing local stories are available on free replay.');
+  if(id==='exchange')add(box,'p','intro',before['Possible timetables']+'/81 possible timetables before loading. Small shipments below cover fares only. To run a local trip alongside one bid, choose a major load instead. Missed stories are available on free replay.');
   for(const k of Object.keys(supplies)){
     const name=supplies[k].name,use=supportUse(k,id);
     const {stock,cost,full,capped,ok,detail}=shipmentEffect(s,id,k,before);

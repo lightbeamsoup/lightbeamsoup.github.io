@@ -1,3 +1,4 @@
+import {exchangeCargo,matches} from './exchange-cargo.js?v=56';
 import {jobs,crossingAdvice} from './assignments.js?v=55';
 import {chapterLine} from './doctrines.js?v=55';
 import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=55';
@@ -67,6 +68,10 @@ export function majorLoads(el,s,id,depart,replace,returnHere){
     add(card,'small','',load.phase);
     add(card,'b','',load.label);
     add(card,'span','',load.detail);
+    if(id==='exchange'){
+      const days=matches(load.id.slice(5)).map(m=>m.day+1);
+      add(card,'small','','Matches services '+days.join(', ')+' · choose one. Free passes count.');
+    }
     const buttons=add(card,'div','loadPay');
     for(const choice of load.choices){
       const b=add(buttons,'button','');
@@ -136,9 +141,25 @@ export function orderStrip(current,go,rewind){
   box.replaceChildren();
   box.hidden=true;
   if(current&&Object.hasOwn(jobs,current.id))return crossingHint(box,current);
-  if(!current?.ctx.fieldPlan)return;
-  const all=fieldOptions(current);
-  if(!all.length)return;
+  if(!current||(!current.ctx.fieldPlan&&current.id!=='exchange'))return;
+  let all=fieldOptions(current);
+  const exchange=current.id==='exchange';
+  if(exchange){
+    const {label,line,action}=exchangeCargo(current,all);
+    box.hidden=false;
+    const card=add(box,action?'button':'div','localLoad');
+    add(card,'b','',label);
+    add(card,'span','',line);
+    if(action){
+      card.type='button';
+      card.dataset.tactic=action.id;
+      add(card,'strong','',action.label+' · Use once');
+      card.onclick=()=>go('use:'+action.id);
+    }
+    // One visible way to use cargo. The menu below is for separate techniques.
+    all=all.filter(a=>a.pool!=='cargo');
+  }
+  if(!all.length&&(!exchange||!current.feedback))return;
   box.hidden=false;
   const ready=all.filter(a=>a.move);
   if(current.feedback){
@@ -146,7 +167,7 @@ export function orderStrip(current,go,rewind){
     add(status,'span','',current.feedback).setAttribute('role','status');
     if(isAssignment(current.id))add(status,'button','','↶ Undo').onclick=rewind;
   }
-  if(all.every(a=>a.spent)){box.hidden=!current.feedback;return}
+  if(all.every(a=>a.spent)){box.hidden=!exchange&&!current.feedback;return}
   const menu=add(box,'details','fieldMenu');
   const summary=add(menu,'summary','',ready.length?'Use gear · '+ready.length+' ready':'Packed gear');
   if(canHandOff(current,all)){
