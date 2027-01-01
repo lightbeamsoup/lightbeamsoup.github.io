@@ -101,9 +101,11 @@ function view(t){
     v.quote='No route to both finds from here. Undo to the last fork and save rope or energy.';
     v.hint='Check the next gold flag before crossing. The rope reaches two lanes away. Undo returns the last tool you used.';
   }else{
+    v.nextMove=route[0];
     const step=v.actions.find(a=>a.id===route[0]).label;
     const tip=packed?'Parcel aboard.':extra?'For the parcel and both flags,':'Parcel out of reach. Undo to the fork or continue for both flags.';
     v.hint=help+' '+tip+' '+(extra?'try ':'Next · ')+step+'.';
+    v.notice=packed?'Parcel aboard.':extra?'The parcel and both flags still fit.':'Parcel missed · Undo to try again.';
     if(!packed&&!extra)v.quote=tip;
     if(cache===t.x&&!packed){
       for(const a of v.actions)if(a.tile&&a.tile!=='cache'&&!a.disabled)a.detail+=' · Pass the parcel';

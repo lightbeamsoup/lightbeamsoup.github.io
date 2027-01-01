@@ -4,7 +4,7 @@ import {storyOrder} from './connection-choices.js?v=38';
 import {posts} from './connection-posts.js?v=46';
 import {paintLetters,paintCord,paintCount} from './connection-signal-art.js?v=32';
 import {outfit} from './equipment.js';
-import {chapter} from './connection-desk.js?v=54';
+import {chapter} from './connection-desk.js?v=55';
 
 const A=(id,label,detail='',primary=false,disabled=false)=>({id,label,detail,primary,disabled});
 const meal=ctx=>ctx.cart==='parts';
@@ -88,6 +88,7 @@ const knots={
     const good=t.peg===goal;
     return {title,status,body:text,quote:t.tested?good?'Three taps. A second, smaller hand answers.':
       'Only the end pegs answer. Move the middle peg '+(t.peg>goal?'left.':'right.'):'Move the peg and pull the line. No material is spent.',
+      nextMove:good?t.tested?'accept':'tug':'notch'+goal,
       hint:'Place the middle peg at '+goal+'. The two gaps should be '+goal+' and '+(span-goal)+'. Then test the pull.',
       spots:Array.from({length:span-1},(_,i)=>({id:'notch'+(i+1),label:'Set the peg at '+(i+1),x:48+288*(i+1)/span,y:103,w:288/span,h:67,bare:true})),
       actions:[A('left','One notch left','Shorten the first gap.',false,t.peg===1),A('right','One notch right','Lengthen the first gap.',false,t.peg===span-1),

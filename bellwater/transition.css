@@ -1,0 +1,45 @@
+/* A matched pair of river views with a movable wipe. */
+#desk[data-page="turnings"] {width:min(1120px,96vw)}
+#desk[data-page="turnings"] #deskBody {padding:clamp(11px,2vw,23px);scrollbar-gutter:auto}
+.bwTurning {container:turning / inline-size}
+.turnHead,.turnTabs,.turnFader,.turnLinks {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.turnHead {justify-content:space-between;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #b8ac82}
+#desk .turnHead h2 {margin-bottom:4px;font-weight:500}
+.turnStory {display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(12px,2vw,23px)}
+.turnStory section {min-width:0}
+.turnMount {position:relative;overflow:hidden;border-radius:10px;border:1px solid #43373b;box-shadow:0 3px 0 #ab744d;background:#0b262c}
+.turnMount canvas {display:block;image-rendering:pixelated;width:100%;height:auto}
+.turnMount .turnThen {position:absolute;inset:0;clip-path:inset(0 0 0 calc(100% - var(--old)))}
+.turnMount i {position:absolute;left:calc(100% - var(--old));top:0;bottom:0;width:2px;box-shadow:0 0 6px #3d250d;background:#fffad3}
+.turnMount[style*=": 0%"] i {display:none}
+.turnStory blockquote {color:#204c44;margin:0 0 10px;font:italic clamp(18px,2.2vw,25px)/1.24 Georgia,serif;text-wrap:pretty}
+.turnStory cite {display:block;font:600 14px/1.35 system-ui,sans-serif;color:#934820;margin-top:9px}
+#desk .bwTurning button {padding:9px 12px;min-height:44px;border:1px solid #b4ac88;border-radius:9px;background:#fff8e4;color:#194640;font:600 14px/1.18 system-ui,sans-serif}
+#desk .bwTurning button[aria-pressed=true],#desk .turnLinks button:first-child {background:#15554b;color:#fff8dd;border-color:#14463c}
+#desk .bwTurning :focus-visible {outline:3px solid #b45222;outline-offset:1px}
+#desk .turnFader {flex-wrap:nowrap;margin:10px auto}
+#desk .turnFader input {min-width:0;flex:1;width:auto;height:44px;cursor:ew-resize;accent-color:#18584c}
+.turnStory .turnTabs {justify-content:center}
+.turnLinks button {flex:1}
+.turnLinks {margin-block:10px}
+#journal #log .townAges {width:100%;margin:4px 0 9px}
+#desk .airChart {margin:0}
+#desk .airChart figcaption {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px}
+#desk .airChart figcaption span {flex:auto;flex-basis:52%;font-size:15px;color:#174d44}
+#desk .airChart figcaption button {padding:10px 16px;min-height:44px;background:#15554b;color:#fff5cc;border-radius:8px}
+@container turning (max-width:670px){
+  .turnStory {display:flex;flex-direction:column}
+  #desk .bwTurning button {padding:8px 9px}
+  .turnHead .turnTabs {margin-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes enteringTown {from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+  .turnMount.opening .turnThen {animation:enteringTown 2.5s ease-in-out .6s both}
+}
+@media(max-height:465px) and (min-width:670px){
+  #desk .turnHead {margin:0 auto 8px;padding-bottom:4px}
+  #desk .turnStory blockquote {font-size:18px}
+  #desk .turnStory p {font-size:14px;margin:6px 0}
+  .turnStory {grid-template-columns:1fr 1fr}
+  #desk .turnFader {margin-block:5px}
+}

@@ -1,8 +1,8 @@
 // A dedication is permanent. Servicing that same institution can replace
 // one operating rule. Only the affected site, visit parity and choice persist.
 import {projects} from './projects.js?v=34';
-import {currentAge} from './campaign-age.js?v=32';
-import {jobsText} from './company.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {jobsText} from './company.js?v=55';
 import {incidents,letters} from './civic-stories.js?v=35';
 
 const project=id=>projects.find(p=>p.id===id);

@@ -2,7 +2,7 @@
 // copied into its orders. An hourly forecast can share the immutable works
 // object with its source town until the first successful production run.
 import {relics,learned} from './equipment.js';
-import {currentAge} from './campaign-age.js';
+import {currentAge} from './campaign-age.js?v=55';
 import {homeCalendar} from './clock.js';
 
 export const products={parts:'Machine part',kits:'Construction kit'};
@@ -99,7 +99,7 @@ export function useProvision(s,k,now=Date.now()){
   return 'Used 1 '+p.name+' · '+w[p.good]+' left';
 }
 export const worksMethods=s=>s.car&&owns(s.works,'bench')?keys.filter(k=>learned(s,k)&&s.works.methods?.includes(k)):[];
-export const sharedMethods=s=>s.car&&currentAge(s)===3&&s.works?.built?.some(k=>plans[k]?.partner)?
+export const sharedMethods=s=>s.car&&currentAge(s)>=3&&s.works?.built?.some(k=>plans[k]?.partner)?
   worksMethods(s).filter(k=>s.works.shared?.includes(k)):[];
 export function selectedMethod(s,regional=false){
   const k=regional?s.works?.ally:s.works?.method;
@@ -189,7 +189,7 @@ export function investment(s,type,id){
   if(type==='build'){
     if(!Object.hasOwn(plans,id)||owns(w,id))return null;
     const plan=plans[id];
-    if(plan.partner&&currentAge(s)!==3)return null;
+    if(plan.partner&&currentAge(s)<3)return null;
     title=plan.name;price={...plan.price};effect=plan.effect;story=plan.story;
     if(plan.partner&&s.age.results.trial?.link===id){
       price.flour-=2;
@@ -203,7 +203,7 @@ export function investment(s,type,id){
       price={[good]:1,flour:2};
       effect='The crew can use this technique on matching outings. While selected, save '+n+' '+key+' per '+productName(good,1)+'.';
       story='Fen signs off the first crew trained in '+patternName(id)+'.';
-    }else if(type==='share'&&currentAge(s)===3&&w.methods.includes(id)&&!w.shared.includes(id)&&w.built.some(k=>plans[k].partner)){
+    }else if(type==='share'&&currentAge(s)>=3&&w.methods.includes(id)&&!w.shared.includes(id)&&w.built.some(k=>plans[k].partner)){
       title='Share '+patternName(id);
       price={[good==='kits'?'parts':'kits']:1,flour:2};
       effect='When this technique applies, an ally brings it and a second order on a regional trip.';
@@ -231,7 +231,7 @@ export function setOrder(s,id){
   return true;
 }
 export function selectMethod(s,id,regional=false){
-  if(!s.car||regional&&currentAge(s)!==3)return false;
+  if(!s.car||regional&&currentAge(s)<3)return false;
   if(id!=='off'&&!(regional?sharedMethods:worksMethods)(s).includes(id))return false;
   const k=id==='off'?null:id;
   s.works={...readWorks(s.works),[regional?'ally':'method']:k};

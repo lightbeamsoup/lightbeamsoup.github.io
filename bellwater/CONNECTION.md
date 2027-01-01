@@ -977,7 +977,7 @@ Let the player inspect the station, then preview the same departure twice. It is
 
 #### Who covers the landing while the teacher is away
 
-**Age IV proposal** · Keep Connection’s six squad charters, chapter postings, staffing modes and teaching appointments. Train a flight crew from an existing squad. Keep one teaching post per founder across chapters and squads. The timetable below tests two direct appointments, Pip for Riverhands and Tess for High Line. At 40 XP, Legacy lets an available graduate carry the lesson while the teacher is away. A matching lesson from that founder or practice in a discipline they both know qualifies a recruit. Require a supervised first visit before trusting a deputy with this landing.
+**Age IV handoff · first crew in play** · Keep Connection’s six squad charters, chapter postings, staffing modes and teaching appointments. Train a flight crew from an existing squad. Keep one teaching post per founder across chapters and squads. The timetable below tests two direct appointments, Pip for Riverhands and Tess for High Line. At 40 XP, Legacy lets an available graduate carry the lesson while the teacher is away. A matching lesson from that founder or practice in a discipline they both know qualifies a recruit. Require a supervised first visit before trusting a deputy with this landing.
 
 Suppose Pip taught Ida survey and Jo proved her repair skills in the field with the same equipment Tess uses. On **Public passage**, Ida can cover the guide’s watch while Pip is away. The guide still takes the protected place. On **Common freight**, Jo can take charge of sending the dismantled winch by porter while Tess is away. The office keeps the occupied transfer. In either town the deputy handles one familiar duty. The same trail, berth and crew stay booked. There is no additional flight or technique use. The player still handles a missing confirmation, new hazard or landing test. When a deputy is busy or the lesson is missing, the ordinary ground order is immediately available.
 
@@ -993,6 +993,8 @@ Suppose Pip taught Ida survey and Jo proved her repair skills in the field with 
 Each graduate covers 48 of their 128 cases. One qualified graduate can shift which dedication feels easier. Show who can cover each duty in the station rehearsal and offer practice for either job before signing. Check how often real towns have just one qualified crew before setting the final difficulty.
 
 ### The rest of Ascension
+
+**Current status** · The first four projects are playable after High Station. The table below records design examples for the full age. Actual departures check the saved booking, forecast, available deputy and partner, and offer a manual route for remaining work. The rehearsal does not change the town. The final three projects are future work.
 
 [Above the river](ASCENSION.md) covers the first four projects without revealing the outcomes here. It adds the handoffs, direct and optional play budgets, recovery rules and a plan for better advice during Connection. The live rehearsal remains separate from campaign progress.
 

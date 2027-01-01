@@ -1,9 +1,9 @@
 // One catalogue drives packing and orders. Conditions are read-only: the
 // chapter log replays the same effect against the original departure.
 import {offers,possible,status} from './connection-crossing.js?v=40';
-import {furnace} from './council-banks.js?v=40';
-import {cases,services} from './council-halls.js?v=40';
-import {commissions} from './council-contracts.js?v=42';
+import {furnace} from './council-banks.js?v=55';
+import {cases,services} from './council-halls.js?v=55';
+import {commissions} from './council-contracts.js?v=55';
 import {canLand,tilt} from './hearth-rules.js?v=31';
 import {dry,residual,samples} from './threshold-gate.js?v=38';
 import {bench,cable,figures,tuning} from './threshold-service.js?v=40';

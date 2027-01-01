@@ -1,20 +1,20 @@
 // Read the town and, when supplied by Journal, its separate Belfry chart.
 // No visit, claim or progress write. A sparse early report is not proof
 // that a particular detour was missed.
-import {available,titles} from './chapters.js?v=54';
-import {jobs} from './assignments.js?v=54';
+import {available,titles} from './chapters.js?v=55';
+import {jobs} from './assignments.js?v=55';
 import {notes} from './expedition.js?v=17';
 import {relics,blueprint} from './equipment.js';
 import {districts,currentForge} from './river-notes.js?v=54';
 import {familyView} from './family.js?v=25';
-import {editions,unlocked,completed} from './festivals.js?v=42';
-import {discoveryProgress} from './service-discoveries.js?v=54';
-import {potentialStories} from './service-stories.js?v=54';
+import {editions,unlocked,completed} from './festivals.js?v=55';
+import {discoveryProgress} from './service-discoveries.js?v=55';
+import {potentialStories} from './service-stories.js?v=55';
 import {locations} from './atlas.js?v=28';
-import {studies,evidence,devices,hasParts} from './research.js?v=54';
-import {waterfront} from './waterfront.js?v=54';
+import {studies,evidence,devices,hasParts} from './research.js?v=55';
+import {waterfront} from './waterfront.js?v=55';
 import {pages} from './almanac.js?v=34';
-import {shelf} from './sketchbook.js?v=48';
+import {shelf} from './sketchbook.js?v=55';
 
 const archive='Journal → Replay archive → Age I';
 const tasks='Town → By task → ';

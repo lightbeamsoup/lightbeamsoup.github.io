@@ -1,23 +1,23 @@
-import {masteryGoal} from './mastery.js?v=54';
-import {localSource} from './search-help.js?v=54';
+import {masteryGoal} from './mastery.js?v=55';
+import {localSource} from './search-help.js?v=55';
 // Read the existing rules and receipts. None of these previews runs a
 // search, consumes a lead, changes the kit, or advances the campaign.
 import {atlasBonus,atlasFinds,locations,pages} from './atlas.js?v=28';
-import {boroughBonus,boroughTool,census} from './borough.js?v=54';
-import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=54';
-import {outingResults,episodes,available as chapterAvailable} from './chapters.js?v=54';
+import {boroughBonus,boroughTool,census} from './borough.js?v=55';
+import {work,plan,leaders,site,tools,institutions,resource,outingAccess,charted} from './board.js?v=55';
+import {outingResults,episodes,available as chapterAvailable} from './chapters.js?v=55';
 import {preview,chapterReady,industryTitle,nextOrder} from './industry.js?v=54';
-import {elapse} from './campaign.js?v=54';
-import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=54';
+import {elapse} from './campaign.js?v=55';
+import {jobs,jobsText,founders,people,pairs,pairState,pairSeats,career,register,seats,joined,available,recorded,busy,person,post,skillFor} from './company.js?v=55';
 import {crewDetails,gearGuide,supportUse} from './gear-guide.js?v=54';
 import {standards,outfit,relics} from './equipment.js';
 import {roster,members} from './guild.js?v=54';
 import {searchOdds} from './field-summary.js';
 import {projects} from './projects.js?v=34';
-import {currentAge} from './campaign-age.js?v=32';
-import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {questions,studies,devices,evidence,hasParts,canCraft,workshopCost} from './research.js?v=55';
 import {lunchCost,mealPrice,room} from './settlement.js?v=38';
-import {permanent} from './permanent.js?v=54';
+import {permanent} from './permanent.js?v=55';
 
 export {standardEffect} from './gear-guide.js?v=54';
 export const skillEffect={

@@ -3,19 +3,19 @@ import {currentForge} from './river-notes.js?v=54';
 // a mutually exclusive alternative never appears as unfinished work.
 import {currentRecord} from './review-replays.js?v=54';
 import {agreements,signedAgreement} from './agreement.js?v=54';
-import {meetings,aidLine,names} from './town-votes.js?v=54';
-import {localSource} from './search-help.js?v=54';
-import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=54';
-import {available,titles} from './chapters.js?v=54';
+import {meetings,aidLine,names} from './town-votes.js?v=55';
+import {localSource} from './search-help.js?v=55';
+import {work,tools,leaders,nextProject,activeProject,donation,donationCost,routeBenefit} from './board.js?v=55';
+import {available,titles} from './chapters.js?v=55';
 import {projects} from './projects.js?v=34';
-import {weeklyHelp} from './service-week.js?v=54';
-import {currentAge} from './campaign-age.js?v=32';
-import {census,contract,groups,motion,plans,quote} from './borough.js?v=54';
+import {weeklyHelp} from './service-week.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
+import {census,contract,groups,motion,plans,quote} from './borough.js?v=55';
 import {nations} from './neighbors.js?v=54';
 import {offers,councils} from './settlement.js?v=38';
 import {familyView} from './family.js?v=25';
 import {beneficiary,industryTitle,isBell,melodies,route} from './industry.js?v=54';
-import {plans as workshops,investment,priceText} from './fabrication.js?v=47';
+import {plans as workshops,investment,priceText} from './fabrication.js?v=55';
 import {supplies} from './equipment.js';
 
 export function permanent(s){

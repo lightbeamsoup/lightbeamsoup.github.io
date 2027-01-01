@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './campaign.js';
 import {arrange,hire,jobs,onField,people} from './company.js';
+import {setPolicy,serve,pinService,servicePlan} from './service.js';
 import {readBoard} from './board.js';
 import {
-  discoveries,completedFinds,openDiscovery,potentialFinds,readDiscoveries,markDiscovery,
+  discoveryProgress,discoveries,completedFinds,openDiscovery,potentialFinds,readDiscoveries,markDiscovery,
   discoveryAction,discoveryHTML,paintDiscoveries
 } from './service-discoveries.js';
 
@@ -15,6 +16,7 @@ function town(age=1){
   s.board.service.finds=readDiscoveries();
   if(age>1)s.car='people';
   if(age>2)s.age.results.exchange={};
+  if(age>3)s.ascent={done:[]};
   hire(s,'noll');hire(s,'rue');
   return s;
 }
@@ -29,7 +31,7 @@ function begin(s,d){
   assert.equal(openDiscovery(s).id,d.id);
   reload(s);
 }
-const solutions={oven:[0,1],glass:[0,1],tide:[0,1,0,1]};
+const solutions={loft:[0,1,0,1],oven:[0,1],glass:[0,1],tide:[0,1,0,1]};
 const run=(s,step)=>discoveryAction(s,'find-'+openDiscovery(s).id+'-'+step);
 const finish=(s,option=0)=>{
   assert.ok(run(s,'preview-'+option));reload(s);
@@ -70,14 +72,14 @@ test('One optional investigation remains open across quiet mode, policy changes 
 
 test('Both endings of every expedition survive mistakes, save round trips, preview changes and stale taps without other awards',()=>{
   for(const choice of [0,1]){
-    const s=town(3),before=structuredClone(s);
+    const s=town(4),before=structuredClone(s);
     for(const d of discoveries){
       begin(s,d);
       assert.ok(!run(s,'keep-0'));
       assert.ok(run(s,'lead'));
       for(const [i,[,options,correct,hint]] of d.steps.entries()){
         if(correct===null){
-          assert.ok(run(s,'try-'+i+'-1'));
+          assert.ok(run(s,'try-'+i+(d.id==='loft'?'-0':'-1')));
           reload(s);
           assert.ok(run(s,'try-'+i+'-2'));
           for(const move of solutions[d.id]){
@@ -118,7 +120,7 @@ test('Both endings of every expedition survive mistakes, save round trips, previ
       assert.ok(discoveryHTML(s,ui).includes(first.caption));
       assert.ok(discoveryHTML(s,ui).includes(first.echo));
     }
-    assert.equal(completedFinds(s).length,6);
+    assert.equal(completedFinds(s).length,discoveries.length);
     assert.ok(JSON.stringify(s.board.service.finds).length<550);
     assert.deepEqual(potentialFinds(s),[]);
     s.board.service.finds=[];
@@ -161,8 +163,8 @@ test('Eligibility and delegation use distinct skills, reject busy parties and pr
   assert.ok(!discoveryHTML(s,ui).includes(discoveries[0].note));
 });
 
-test('Each age covers all occupations. All six sites have a delegate in a starter roster. Every skill mask yields only its own scouting options.',()=>{
-  for(const age of [1,2,3]){
+test('Each age covers all occupations. All sites have a delegate in a starter roster. Every skill mask yields only its own scouting options.',()=>{
+  for(const age of [1,2,3,4]){
     const options=discoveries.filter(d=>d.age===age);
     assert.deepEqual(new Set(options.flatMap(d=>d.kinds)),new Set(jobs));
     for(const d of options){
@@ -189,7 +191,7 @@ test('The discovery reader drops unknown people, bad fields, invalid decisions a
   assert.deepEqual(readDiscoveries([{...good,step:0,choice:0},{...good,step:3,choice:0}]),[{...good,step:0}]);
 });
 
-test('All twelve illustrations stay hidden until read ahead or kept, distinct from the six field pages',()=>{
+test('All ending illustrations stay hidden until read ahead or kept, distinct from the field pages',()=>{
   const seen=new Set();
   for(const d of discoveries)for(const choice of [undefined,0,1]){
     const s=town(d.age);begin(s,d);
@@ -223,7 +225,7 @@ test('All twelve illustrations stay hidden until read ahead or kept, distinct fr
   }
 });
 
-test('Every reachable plate, dial and pier position is recoverable without abandoning the investigation',()=>{
+test('Every reachable plate, dial, pier and trolley position is recoverable without abandoning the investigation',()=>{
   const counts={};
   for(const d of discoveries.filter(d=>solutions[d.id])){
     const s=town(d.age);
@@ -247,5 +249,35 @@ test('Every reachable plate, dial and pier position is recoverable without aband
     }
     counts[d.id]=seen.size;
   }
-  assert.deepEqual(counts,{oven:7,glass:12,tide:9});
+  assert.deepEqual(counts,{oven:7,glass:12,tide:9,loft:7});
+});
+
+test('A settled third-age town retains all six prior pages. Ascension lets members at home scout two more, one at a time',()=>{
+  const s=town(3);
+  const v=s.board.service;
+  for(const d of discoveries.filter(t=>t.age<4)){
+    begin(s,d);
+    assert.ok(run(s,'send-mara')||run(s,'send-tess'));
+    finish(s);
+  }
+  const saved=structuredClone(v.finds);
+  assert.deepEqual(potentialFinds(s),[]);
+  assert.ok(!pinService(s,'discovery-loft'));
+  s.ascent={done:[]};
+  assert.equal(discoveryProgress(s).total,2);
+  assert.ok(setPolicy(s,'discovery'));
+  onField(s,'rue','survey');
+  for(const [id,who] of [['loft','tess'],['kite','mara']]){
+    assert.ok(pinService(s,'discovery-'+id));
+    assert.ok(servicePlan(s).active.length<=3);
+    serve(s,'field');
+    assert.equal(openDiscovery(s)?.id,id);
+    assert.ok(['rue','noll'].includes(openDiscovery(s).member));
+    assert.deepEqual(potentialFinds(s),[]);
+    assert.ok(run(s,'send-'+who));finish(s);
+  }
+  reload(s);
+  assert.deepEqual(v.finds.slice(2),saved);
+  assert.equal(discoveryProgress(s).done,2);
+  assert.match(discoveryHTML(s,ui),/Age IV 2\/2/);
 });

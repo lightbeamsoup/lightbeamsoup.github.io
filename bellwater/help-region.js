@@ -14,11 +14,11 @@ function road(id,t,ctx){
       if(t.phase==='book')return [['Recognize the agreement','Your exchange supplies its service automatically. If the partners share one training day, choose which crew prepares for the brake trial. Both train bids remain available.']]
       return [['Check the joint','Pulling on the coupling is a free test. The rubbing records the cuts for inspection. You can try another reading without using a part.']]
     case 'cCrossing':{
-      const aid=ctx.town?.age?.results?.lineBell?.choice
+      const aid=t.transfer||ctx.town?.age?.results?.lineBell?.choice
       return [
         ['Budget four bells','Each train booking uses one bell. Meet the class deadline by two, the pump by three and both iron loads by four. These loads draw nothing from town stores.'],
         ['Choose a wagon','The cracked coupling allows one iron load per bell. A repair before the first load uses one bell and lets the next wagon take both.'],
-        ...(aid==='parts'?[['Depot spare','Fit the spare while loading to move both loads in one bell. This uses the depot’s single part for this timetable.']]:
+        ...(aid==='parts'?[t.transfer?['Double tow','The field team can carry both iron loads in one bell.']:['Depot spare','Fit the spare while loading to move both loads in one bell. This uses the depot’s single part for this timetable.']]:
           aid==='scouts'||aid==='guards'?[['Pair a transfer','The '+(aid==='scouts'?'guide carries the pump by pass':'escort takes the class by ferry')+' alongside one rail order. Selecting Pair only drafts the transfer. Choosing the load spends the shared bell.']]:[]),
         ['Leave a seat','At most one optional crew can ride. A booking can keep every promise and still close that option. Revise the timetable before signing.']
       ]

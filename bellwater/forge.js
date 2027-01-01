@@ -87,8 +87,9 @@ function next(s){
     change(s,'receipt');
   }else change(s,'mark');
 }
+export const benchStep=s=>advise(s.job,active(s),s.work);
 function guidance(s){
-  const kind=active(s),cmd=advise(s.job,kind,s.work);
+  const kind=active(s),cmd=benchStep(s);
   if(cmd===null)return '';
   if(cmd==='fire')return 'Fire the bellows, then choose one of the highlighted ribs.';
   if(cmd==='cool')return 'Quench once for a lighter blow.';

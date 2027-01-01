@@ -1,4 +1,4 @@
-import {A,signed,spot} from './council-banks.js?v=40';
+import {A,signed,spot} from './council-banks.js?v=55';
 
 // Each line occupies both ends for one bell. A teacher can only travel
 // with a free car. Interchanging through Iven's school costs a full bell.
@@ -18,6 +18,17 @@ const relay=(t,i)=>{
 const road=(t,i)=>t.at===i?'Already here.':t.bell>=5?'No travel bells left.':'';
 const serviceName=([a,b])=>stops[a]+' → '+stops[b];
 const newDay=day=>({day,bell:1,at:day?3:0,sent:[],note:''});
+// A legal empty ride can make the remaining timetable impossible.
+function lessonsLeft(t){
+  if(t.sent.length===4)return 'done';
+  if(t.bell>5||4-t.sent.length>6-t.bell)return null;
+  const next={...t,bell:t.bell+1};
+  for(const [i,[,at]] of services(t).entries())
+    if(!relay(t,i)&&lessonsLeft({...next,at,sent:[...t.sent,i]}))return 'line'+i;
+  for(let at=0;at<stops.length;at++)
+    if(!road(t,at)&&lessonsLeft({...next,at}))return 'walk'+at;
+  return null;
+}
 export const wire={
   id:'councilWire',title:'The classroom in the air',teaser:'Take Iven through two days of lessons over a moving cable.',job:'repair',after:'cRide',
   initial:({facts:f})=>({...newDay(0),fixed:f.councilPilot==='tug'}),
@@ -31,9 +42,18 @@ export const wire={
         signed('cable','Hang a speaking wire','Give the high chapter a line.','A child can send a recorded lesson and the high chapter hears night calls. Council needs a local messenger.')]};
     const tasks=services(t).map((j,i)=>A('line'+i,serviceName(j)+' · by '+j[2],relay(t,i),!!relay(t,i)));
     const walk=stops.map((k,i)=>A('walk'+i,'Ride empty to '+k,road(t,i)||'Spend a bell without teaching.',!!road(t,i)));
-    return {title:'Traveling school · day '+(t.day+1),body:'Tap a lesson card to teach or a station to ride empty. Both move Iven and cost a bell. Teach all four by their deadlines.',
+    const nextMove=lessonsLeft(t);
+    if(nextMove)for(const a of [...tasks,...walk]){
+      if(a.disabled)continue;
+      const n=+a.id.at(-1),ride=a.id.startsWith('walk');
+      a.closes=!lessonsLeft({...t,bell:t.bell+1,at:ride?n:services(t)[n][1],sent:ride?t.sent:[...t.sent,n]});
+      a.detail='1 bell · '+(a.closes?'A class will close. Redraw today to recover.':(5-t.bell)+' left · all classes still fit.');
+    }
+    return {nextMove:nextMove||'reset',strategy:'Leave one bell per untaught class. An empty ride needs a spare bell.',
+      notice:nextMove?(6-t.bell)+' bells left · '+(4-t.sent.length)+' classes to teach.':'A class has closed. Redraw today’s timetable for free.',
+      title:'Traveling school · day '+(t.day+1),body:'Tap a lesson card to teach or a station to ride empty. Both move Iven and cost a bell. Teach all four by their deadlines.',
       status:[t.bell>5?'Day over':'Bell '+t.bell+' / 5',stops[t.at],t.sent.length+'/4 taught'],quote:services(t).some((j,i)=>!t.sent.includes(i)&&j[2]<t.bell)?'A class has closed. Redraw today’s timetable to try again.':t.note||'“Someone always sends the copybook back.”',
-      hint:t.day?'Take an empty ride to Wharf, then follow the four lessons in order of deadline.':'Wharf → Ledge, Ledge → Chapel, Chapel → Spires, then home.',
+      hint:'Each order costs one bell. Redrawing this day keeps any earlier day intact.',
       spots:[...tasks.flatMap((a,i)=>a.disabled?[]:[spot(a.id,a.label,48+i*96,157,86,36)]),...walk.flatMap((a,i)=>a.disabled?[]:[spot(a.id,a.label,48+i*96,[102,68,41,74][i],70,47)])],
       actions:[...tasks.filter((a,i)=>!t.sent.includes(i)),...walk.filter(a=>!a.disabled),A('reset','Redraw today’s timetable','Restore the first bell.',t.bell===1)]};
   },
@@ -68,6 +88,24 @@ function barrier(t,i){
   return '';
 }
 const resetLoad=run=>({run,deck:0,assignment:[-1,-1,-1,-1,-1],note:''});
+// Search transfers and deck changes together so a hint can recommend
+// switching holds before touching a parcel. No step changes the live draft.
+function loadStep(t){
+  const queue=[{state:t}],seen=new Set();
+  for(const {state,first} of queue){
+    if(!state.assignment.includes(-1))return first||'sail';
+    const key=state.deck+':'+state.assignment.join(',');
+    if(seen.has(key))continue;
+    seen.add(key);
+    for(const [i,at] of state.assignment.entries()){
+      if(barrier(state,i))continue;
+      const assignment=state.assignment.slice();
+      assignment[i]=at===state.deck?-1:state.deck;
+      queue.push({state:{...state,assignment},first:first||'load'+i});
+    }
+    queue.push({state:{...state,deck:1-state.deck},first:first||'change'});
+  }
+}
 export const cargo={
   id:'councilCargo',title:'The unclaimed return',teaser:'Fit two mixed loads. Open the regional dispatch desk.',job:'timber',after:'cRide',
   initial:({facts:f})=>({...resetLoad(0),freight:f.train==='freight',spare:f.councilShop==='forge'||f.councilSales>0}),
@@ -87,6 +125,8 @@ export const cargo={
     return {title:'Manifest '+(t.run+1)+' · load the '+names[t.deck].toLowerCase(),body:'Put every entry aboard. Keep passengers away from oil and pitch. Press and axle must go on the train. Tap loaded goods to unload or transfer.',
       status:[...names.map((k,i)=>k+' '+loads[i]+'/'+caps[i]), t.freight?'Rail first':'Launch first'],
       quote:t.note||(f.councilSales?'Brin sold a bar to pay for the spare.':f.councilShop==='forge'?'The chapter supplied a spare.':'The inspector can borrow a collar after you unload the axle.'),
+      get nextMove(){return loadStep(t)},
+      strategy:'Separate fuel from people. Leave space on the train for freight too heavy for the launch.',
       hint:'Train takes the heavy casting and fuel. Launch takes passengers. Fill leftover spaces with single items.',
       actions:[A('change','Select '+names[1-t.deck]),...cases,A('sail','Send both crews',t.run?'Claim a berth for service.':'Take on the second load.',t.assignment.includes(-1))],
       spots:cases.filter(a=>!a.disabled).map(a=>spot(a.id,a.label,44+74*+a.id.at(-1),151,67,49))};
@@ -154,6 +194,8 @@ export const pact={
     return {title:speakers[i]+' · '+petitions[i][0],body:petitions[i][1]+' Each office can back one claim. Redirecting a promise reopens its former claim.',
       status:[grants(t)+'/4 signed',t.flood<0?'First reading':assets[t.flood]+' closed',t.surety.filter(Boolean).length+' witnesses'],
       quote:t.note||speakers[i]+' will accept '+available.map(j=>chairs[j]).join(' or ')+(t.surety[i]?' or a local witness.':'.'),
+      nextMove:hint?(hint[0]===i?'give'+hint[1]:'seat'+hint[0]):'clear',
+      strategy:'Count how many offices can back each claim. Begin with the fewest options.',
       hint:hint?(hint[0]===i?'Try '+chairs[hint[1]]+' for '+speakers[i]+'.':'Hear '+speakers[hint[0]]+' and offer '+chairs[hint[1]]+'.')+' Start the reading again if a promised office is tied up.':'Reopen this reading.',
       actions:[
         ...available.map(j=>A('give'+j,chairs[j],who(j)<0?'Office available.':'Redirect from '+speakers[who(j)]+'. Reopen their claim.')),

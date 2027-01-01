@@ -171,6 +171,11 @@ export const townHelp={
     ['Check the cost','A precise lift can land two loads if there’s room. Read the stamina cost before committing. A different notch still saves one load for free.'],
     ['When space is tight','With one space left, aligning can restore stamina. If you’re full, look for a way to rest or fit a shield.']
   ],
+  runMast:[
+    ['One mast booking','Rig the winch to recover stamina now, or send a lookout for a shield. This choice sets what you can do on the return.'],
+    ['Check the wind','A double sling needs two empty cargo spaces. An exposed winch uses more stamina. Check the price after gear and training.'],
+    ['Take notes or cargo','The lookout can trace the shoreline for a clue if you still need one. Both crews can lower a single load for free if you have space.']
+  ],
   runRelay:[
     ['Reserve one berth','Choose a partner now and meet them again at the final transfer. Check the immediate help and what the crew can bring back later.'],
     ['Plan the transfer','Ironfall helps you rest and can send two loads if you leave room. Larkspur offers a shield and a chance to read the route book for a clue.'],

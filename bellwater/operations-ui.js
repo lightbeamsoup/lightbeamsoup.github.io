@@ -1,14 +1,14 @@
-import {watchesOn,mandatePlan} from './mandates.js?v=54';
-import {watchLink} from './mandate-ui.js?v=54';
-import {currentAge} from './campaign-age.js?v=32';
-import {houseIds,automatic} from './guild-charters.js?v=51';
-import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=54';
-import {crewIds,crewName,jobsText,person,seats} from './company.js?v=54';
-import {standingSummary} from './standing.js?v=52';
-import {provisionNote} from './fabrication.js?v=51';
-import {duties,roles,operations,setOperation} from './operations.js?v=54';
-import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=54';
-import {patrolLine} from './operation-lines.js?v=54';
+import {watchesOn,mandatePlan} from './mandates.js?v=55';
+import {watchLink} from './mandate-ui.js?v=55';
+import {currentAge} from './campaign-age.js?v=55';
+import {houseIds,automatic} from './guild-charters.js?v=55';
+import {chapterSquads,chapterOf,chapterFocus,houseName} from './guild-command.js?v=55';
+import {crewIds,crewName,jobsText,person,seats} from './company.js?v=55';
+import {standingSummary} from './standing.js?v=55';
+import {provisionNote} from './fabrication.js?v=55';
+import {duties,roles,operations,setOperation} from './operations.js?v=55';
+import {chapterStatus,squadStatus,dutyBoard,receiptLine,preparations,operationsSummary} from './operation-status.js?v=55';
+import {patrolLine} from './operation-lines.js?v=55';
 import {dutyBadge,dutyLink} from './duty-status-ui.js?v=52';
 
 const choices={...duties,off:['Pause','Pause squad operations here. Individual service, standing orders and support already earned stay in place.'],
@@ -16,7 +16,7 @@ const choices={...duties,off:['Pause','Pause squad operations here. Individual s
 const rolesFor=team=>team?['inherit',...roles,'reserve']:['balanced',...roles,'off'];
 const saved=(s,house,team)=>team?operations(s)?.squads[team]||'inherit':operations(s)?.posts[house]||'off';
 const action=(s,h)=>operations(s)?.posts[h];
-const cap=s=>'Up to '+currentAge(s)+' guild '+(currentAge(s)===1?'duty':'duties')+' per return, shared with individual service. Each chapter takes at most one.';
+const cap=s=>'Up to '+Math.min(3,currentAge(s))+' guild '+(currentAge(s)===1?'duty':'duties')+' per return, shared with individual service. Each chapter takes at most one.';
 const source={chapter:'Story',field:'Wisp',ridge:'Ridge',atlas:'Atlas',order:'Standing order',shift:'Town shift'};
 export function proposedOrders(s,subject,role){
   const service={...s.board.service,operations:structuredClone(operations(s))};

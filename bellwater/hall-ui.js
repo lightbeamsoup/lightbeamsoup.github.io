@@ -1,11 +1,11 @@
-import {guildRank} from './guild-command.js?v=54';
-import {unreadStories} from './service-stories.js?v=54';
-import {discoverySummary,potentialFinds} from './service-discoveries.js?v=54';
-import {hallView,stations} from './hall.js?v=54';
-import {paintHall,paintPennant} from './hall-art.js?v=52';
-import {bellStatus} from './bell-status.js?v=54';
-import {applicants,person,jobsText} from './company.js?v=54';
-import {schoolLink} from './mastery-ui.js?v=54';
+import {guildRank} from './guild-command.js?v=55';
+import {unreadStories} from './service-stories.js?v=55';
+import {discoverySummary,potentialFinds} from './service-discoveries.js?v=55';
+import {hallView,stations} from './hall.js?v=55';
+import {paintHall,paintPennant} from './hall-art.js?v=55';
+import {bellStatus} from './bell-status.js?v=55';
+import {applicants,person,jobsText} from './company.js?v=55';
+import {schoolLink} from './mastery-ui.js?v=55';
 import {paintCompany} from './company-art.js?v=51';
 
 const route={
@@ -52,7 +52,7 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
     const cast=h.seats.map(p=>p.name);
     const offers=applicants(s).length;
     const bells=s.car?bellStatus(s):null;
-    const picture=[h.name,['','Quill and ledger','Brass timetable','Signal console'][h.age],cast.length?cast.join(', ')+' around the old table':'An empty room',h.latest?.guest,
+    const picture=[h.name,['','Quill and ledger','Brass timetable','Signal console','Flight instruments'][h.age],cast.length?cast.join(', ')+' around the old table':'An empty room',h.latest?.guest,
       h.ending==='keeper'?'Pipkin at the fire':h.ending==='lamp'?'Brass lantern':'',
       h.captain,h.tradition?.name,...h.bells.map(b=>b.house),...h.built].filter(Boolean).join(' · ');
     const guest=h.latest?.guest;
@@ -93,6 +93,7 @@ export function hallPages({esc,btn,tag,small,training,light=()=>({})}){
       btn('rounds',rounds,h.call?.ask||h.latest?.title||'Work around town and visits from neighbors.',h.call?'glow':'')+
       schoolLink(s,btn)+news+discoveries+'</section>'+
       '<section>'+tag('Trips & requests')+
+      (s.ascent?btn('ascent','Flight desk','Crew, route and return.'):'')+
       btn('wisp','Wisp trips','Lead a trail or send a squad.')+
       '<div class="hallPair">'+btn('daily','Daily requests',h.requests?'Lunch earned':'Choose one')+
       btn('weekly','Weekly project',week)+'</div>'+

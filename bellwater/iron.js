@@ -1,8 +1,8 @@
 import {loadout,briefing} from './iron-tools.js?v=27';
 import {seamView,seamAct} from './iron-seam.js?v=46';
-import {kilnView,kilnAct} from './iron-kiln.js?v=40';
+import {kilnView,kilnAct} from './iron-kiln.js?v=55';
 import {gearView,gearAct,gearStart} from './iron-gear.js?v=27';
-import {paint} from './iron-art.js?v=46';
+import {paint} from './iron-art.js?v=55';
 
 function chapter(id,title,describe,apply){
   function initial(ctx){

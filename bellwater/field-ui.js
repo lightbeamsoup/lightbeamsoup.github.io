@@ -1,11 +1,11 @@
-import {jobs,crossingAdvice} from './assignments.js?v=54';
-import {chapterLine} from './doctrines.js?v=54';
-import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=54';
+import {jobs,crossingAdvice} from './assignments.js?v=55';
+import {chapterLine} from './doctrines.js?v=55';
+import {canHandOff,captainName,captainPlan,priorities} from './story-captain.js?v=55';
 import {relics,issued} from './equipment.js';
 import {isAssignment} from './industry.js?v=54';
-import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=54';
-import {worksStock} from './fabrication.js?v=47';
-import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=54';
+import {fieldOptions,fieldSummary,fieldBrief,fieldPlan,loadsFor,loadId} from './field-orders.js?v=55';
+import {worksStock} from './fabrication.js?v=55';
+import {keepsakeIndex,worksKeepsakes} from './works-keepsakes.js?v=55';
 
 function add(root,tag,cls,text){
   const node=document.createElement(tag);

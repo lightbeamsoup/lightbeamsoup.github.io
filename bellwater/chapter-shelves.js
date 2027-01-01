@@ -1,11 +1,12 @@
 // A view of the existing receipts and checkpoints. A saved replay can be
 // resumed from Chapters, but signing it never makes an older age unfinished.
-import {available,titles} from './chapters.js?v=54';
-import {currentAge,episodeAge,replayGroups} from './guild-library.js?v=54';
-import {riverChapters,standaloneProgress} from './chapter-log.js?v=54';
-import {campaignStep} from './guidance.js?v=54';
+import {skyMilestones} from './sky-stories.js?v=55';
+import {available,titles} from './chapters.js?v=55';
+import {currentAge,episodeAge,replayGroups} from './guild-library.js?v=55';
+import {riverChapters,standaloneProgress} from './chapter-log.js?v=55';
+import {campaignStep} from './guidance.js?v=55';
 import {projects} from './industry.js?v=54';
-import {branches,branchIds,freeRun,regions,connectionIds,tripInfo} from './connection.js?v=54';
+import {branches,branchIds,freeRun,regions,connectionIds,tripInfo} from './connection.js?v=55';
 
 const river=[
   ['The river wakes','Repair the mill, recruit Orin and restore the first bell.'],
@@ -16,6 +17,7 @@ const river=[
 ];
 
 function milestones(s,age){
+  if(age===4)return skyMilestones(s);
   if(age===1){
     const complete=riverChapters(s);
     return river.map(([name,goal],i)=>({name,goal,done:complete[i]}));
@@ -58,7 +60,7 @@ export function archiveShelves(s,period,branch){
   const ages=Array.from({length:currentAge(s)},(_,i)=>i+1).map(age=>{
     const projects=groups.filter(group=>group.age===age);
     const entries=projects.flatMap(group=>group.entries);
-    return {age,projects,count:entries.length,paused:entries.filter(e=>e.paused).length};
+    return {age,projects,count:age===4?s.ascent.done.length:entries.length,paused:entries.filter(e=>e.paused).length};
   });
   const target=branches[branch]?.name;
   const selected=ages.find(a=>a.age===period)||ages.find(a=>a.projects.some(g=>g.name===target))||

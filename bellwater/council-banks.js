@@ -47,7 +47,7 @@ export const chart={
       status:[t.spent+'/'+capacity(t)+' bells',missing.length?'Need '+missing.join(' + '):'Handoffs made',f.stop==='spur'?'Workshop spur':'Market steps'],
       quote:legs};
     if(reached)return {...view,title:'The first slate is stamped',actions:[A('return','Trace the evening run','The public rescue channel moves with the tide.')]};
-    return {...view,hint:'Each stop can be used once. A safe next move is '+list.find(a=>!a.disabled).label+'.',
+    return {...view,nextMove:list.find(a=>!a.disabled)?.id,strategy:'Leave room for both handoffs. Keep the public rescue lane clear.',hint:'Each stop can be used once.',
       actions:list,spots:list.filter(a=>!a.disabled).map(a=>spot(a.id,a.label,...places[+a.id.at(-1)].slice(1)))};
   },
   act(t,id){

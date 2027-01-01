@@ -1,9 +1,9 @@
 // A receipt is historical. Record its crew, posting and people at resolution,
 // without consulting tomorrow's seats. Reading the desk never advances time.
 import {homeCalendar} from './clock.js';
-import {currentAge} from './campaign-age.js?v=32';
-import {crews,houses,homeOf,validHouse} from './guild-charters.js?v=51';
-import {crewIds,jobs,people} from './company.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {crews,houses,homeOf,validHouse} from './guild-charters.js?v=55';
+import {crewIds,jobs,people} from './company.js?v=55';
 
 export const watchEvents={
   field:'Led trail',dispatch:'Dispatch',atlas:'Atlas visit',order:'Standing order',

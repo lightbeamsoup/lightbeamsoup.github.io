@@ -329,7 +329,7 @@ function view(s){
   }else v.actions=[btn('hint','Show the way',false)];
   return v;
 }
-function stepTo(s){
+export function stepTo(s){
   const queue=[[s.at]],seen=new Set([s.at]);
   for(const path of queue){
     const i=path.at(-1);

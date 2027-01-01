@@ -6,7 +6,7 @@ import {advice,invitation,news,pauseList,nextChapter} from './guidance.js';
 import {decision,chapterChoice} from './decisions.js';
 import {openEpisode} from './chapters.js';
 import {dispatchNotes} from './chronicle.js';
-import {baseline,takeStock,fieldStats,playClock,totals,readStats} from './playtime.js?v=51';
+import {baseline,takeStock,fieldStats,playClock,totals,readStats} from './playtime.js?v=55';
 
 const now=Date.UTC(2026,3,19,7);
 function town(){

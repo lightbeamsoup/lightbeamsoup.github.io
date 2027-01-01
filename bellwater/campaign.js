@@ -1,25 +1,26 @@
+import {readSky} from './sky.js?v=55';
 import {readRiverNotes} from './river-notes.js?v=54';
 import {restoreLocalJourneys} from './exchange.js?v=54';
-import {operationShift} from './service.js?v=54';
-import {readWorks} from './fabrication.js?v=47';
-import {readKeepsakes} from './works-keepsakes.js?v=54';
-import {restoreHearing} from './town-votes.js?v=54';
-import {readFestivals} from './festivals.js?v=42';
-import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=51';
-import {readChronicle,recordChronicle} from './chronicle.js?v=54';
-import {readBorough,onMilestone} from './borough.js?v=54';
-import {readCompany} from './company.js?v=54';
+import {operationShift} from './service.js?v=55';
+import {readWorks} from './fabrication.js?v=55';
+import {readKeepsakes} from './works-keepsakes.js?v=55';
+import {restoreHearing} from './town-votes.js?v=55';
+import {readFestivals} from './festivals.js?v=55';
+import {readStats,baseline,takeStock,shiftStats,collectTime} from './playtime.js?v=55';
+import {readChronicle,recordChronicle} from './chronicle.js?v=55';
+import {readBorough,onMilestone} from './borough.js?v=55';
+import {readCompany} from './company.js?v=55';
 import {readAtlas} from './atlas.js?v=28';
-import {readResearch} from './research.js?v=54';
+import {readResearch} from './research.js?v=55';
 import {readLife} from './settlement.js?v=38';
-import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=47';
-import {readBoard,packBoard,production,deed} from './board.js?v=54';
+import {HOUR,FLOUR,TIMBER,ORE,KIT_FLOUR,hour,haul} from './resource-ledger.js?v=55';
+import {readBoard,packBoard,production,deed} from './board.js?v=55';
 import {readAlmanac} from './almanac.js?v=34';
 import {storeProgress} from './checkpoint.js?v=13';
-import {townName} from './towns.js?v=32';
+import {townName} from './towns.js?v=55';
 // One town record owns all campaign receipts. Expedition and combat saves may
 // be replayed, but only the first valid return can alter the waterfront.
-import {readShipping} from './council.js?v=54';
+import {readShipping} from './council.js?v=55';
 import {readGear} from './equipment.js';
 import {signBonus} from './guild.js?v=54';
 export const profileKey='bellwater.profile';
@@ -192,6 +193,7 @@ function restore(data,now){
   s.age=age(data.age,!!data.wheel);
   // Early towns can already have replayed the forge, before any tunnel exists.
   readRiverNotes(s,data.age?.riverNotes);
+  if(Number.isInteger(data.turnings)&&data.turnings>0&&data.turnings<=7)s.turnings=data.turnings;
   s.hideGuide=data.hideGuide===true;
   s.stats=readStats(data.stats);
   s.company=readCompany(data.company);
@@ -250,6 +252,8 @@ function restore(data,now){
   if(s.third&&['people','freight'].includes(data.car)){
     s.car=data.car;
     s.works=readWorks(data.works);
+    const ascent=readSky(s,data.ascent);
+    if(ascent)s.ascent=ascent;
     if(data.age?.keepsakes)s.age.keepsakes=readKeepsakes(data.age);
   }
   return s;

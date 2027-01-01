@@ -1,15 +1,16 @@
-import {fieldReceipt} from './field-orders.js?v=54';
-import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=54';
+import {fieldReceipt} from './field-orders.js?v=55';
+import {names,measure,firstShift,chosen,earlier} from './town-votes.js?v=55';
+import {skyProjects} from './sky-stories.js?v=55';
 import {celebrationPages} from './celebrations.js?v=46';
-import {festivalMemories} from './festivals.js?v=42';
+import {festivalMemories} from './festivals.js?v=55';
 // The chronicle stores the order and home date of firsts. Existing permanent
 // choices provide the stories and illustrations. Repeat trips never append.
 import {homeCalendar} from './clock.js';
-import {applicantLine,career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=54';
+import {applicantLine,career,crewName,founders,joined,jobsText,pairs,pairState,people,person} from './company.js?v=55';
 import {familyView} from './family.js?v=25';
 import {hearth} from './hearth.js?v=38';
 import {pages,routes} from './atlas.js?v=28';
-import {studies,devices} from './research.js?v=54';
+import {studies,devices} from './research.js?v=55';
 import {projects} from './projects.js?v=34';
 import {peoples} from './neighbors.js?v=54';
 import {industryTitle,beneficiary,isBell,route} from './industry.js?v=54';
@@ -109,6 +110,10 @@ function chapters(s,add){
     }
   }
   for(const page of celebrationPages(r))add(page);
+  skyProjects.forEach(([k,name,,ending],i)=>{
+    const id=k+(i<2?4:5),row=s.ascent?.records?.[id];
+    if(row)add({...fieldEvent('sky-'+id,name,ending,'sky-'+id,4),projectAge:4});
+  });
 }
 
 function guild(s,add){
@@ -147,12 +152,12 @@ function guild(s,add){
 
 function outdoors(s,add){
   const b=s.board;
-  for(const age of [1,2,3]){
+  for(const age of [1,2,3,4]){
     const trip=b?.firstRun?.[age];
     if(!trip)continue;
     const group=(trip.members||[]).filter(h=>Object.hasOwn(people,h)),names=group.map(person);
     const who=names.length?runNames(names):crewName(trip.hero)||'The river patrol';
-    add(fieldEvent('w'+age,age===1?'First trail with Wisp':age===2?'Wisp beyond the railway':'Wisp and the return train',who+' followed Wisp. '+firstWork[trip.kind],group.length?group:'wisp',3));
+    add(fieldEvent('w'+age,age===1?'First trail with Wisp':age===2?'Wisp beyond the railway':age===4?'Wisp and the lookout tower':'Wisp and the return train',who+' followed Wisp. '+firstWork[trip.kind],group.length?group:'wisp',3));
   }
   for(const r of routes){
     for(const id of [r.id,r.again]){
@@ -232,12 +237,12 @@ function catalog(s){
   return pages;
 }
 
-// Keep existing dated pages intact. A leading 1 on a positive YYYYMMDD
-// records Connection. Zero means a page from before dated records.
+// Keep existing dated pages intact. A leading 1 or 2 on a positive YYYYMMDD
+// records Connection or Ascension. Zero means a page from before dated records.
 const thirdAge=100000000;
-const dateCode=(day,age)=>Number(day.replaceAll('-',''))*(age===1?-1:1)+(age===3?thirdAge:0);
+const dateCode=(day,age)=>Number(day.replaceAll('-',''))*(age===1?-1:1)+(age>=3?(age-2)*thirdAge:0);
 function dateText(stamp){
-  const n=String(stamp>=thirdAge?stamp-thirdAge:Math.abs(stamp));
+  const n=String(stamp>=thirdAge?stamp%thirdAge:Math.abs(stamp));
   if(!Number.isSafeInteger(stamp)||n.length!==8)return '';
   const day=n.slice(0,4)+'-'+n.slice(4,6)+'-'+n.slice(6);
   return Number.isFinite(Date.parse(day))&&new Date(day).toISOString().startsWith(day)?day:'';
@@ -262,7 +267,7 @@ export function readChronicle(raw,s){
   return clean;
 }
 function entry(page,stamp){
-  return {...page,day:dateText(stamp),age:stamp>=thirdAge?3:stamp===0?0:stamp>0?2:1};
+  return {...page,day:dateText(stamp),age:stamp>=2*thirdAge?4:stamp>=thirdAge?3:stamp===0?0:stamp>0?2:1};
 }
 export function recordChronicle(s,now=Date.now()){
   const list=s.chronicle??=[];
@@ -272,11 +277,11 @@ export function recordChronicle(s,now=Date.now()){
   // The exchange itself is Industry’s last signature. A Wisp party can
   // finish after that handoff, so date its record by its departure kit.
   const day=homeCalendar(s.almanac.zone,now).day;
-  const age=s.age.results.cPostbag||s.age.files?.cPostbag?3:s.car?2:1;
+  const age=s.ascent?4:s.age.results.cPostbag||s.age.files?.cPostbag?3:s.car?2:1;
   const next=[...pages.values()].sort((a,b)=>a.rank-b.rank);
   let stamp;
   for(const page of next){
-    stamp=dateCode(day,page.projectAge??page.festivalAge??(/^w[123]$/.test(page.id)?Number(page.id[1]):age));
+    stamp=dateCode(day,page.projectAge??page.festivalAge??(/^w[1234]$/.test(page.id)?Number(page.id[1]):age));
     list.push([page.id,stamp]);
   }
   return entry(next.at(-1),stamp);

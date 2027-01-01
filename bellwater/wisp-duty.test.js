@@ -69,13 +69,13 @@ test('A guaranteed site labels its optional clue and can replay the receipt befo
   assert.equal(regular.line,follow.line);
 });
 test('Every duty has a legal end at every cargo and energy level, with a single clue at most',()=>{
-  for(const age of [2,3])for(let seed=0;seed<6;seed++)for(let load=0;load<=3;load++)for(let stamina=0;stamina<=4;stamina++){
+  for(const age of [2,3,4])for(let seed=0;seed<6;seed++)for(let load=0;load<=3;load++)for(let stamina=0;stamina<=4;stamina++){
     const s=state(age,seed);
     Object.assign(s,{load,stamina,kind:kinds[seed],find:seed%2===1,shield:seed%3===1});
     for(const opening of dutyView(s).actions){
       const r=structuredClone(s);
-      assert.equal(dutyAct(r,opening.id),age===3);
-      if(age===3)r.pos=1;
+      assert.equal(dutyAct(r,opening.id),age>=3);
+      if(age>=3)r.pos=1;
       const {actions}=dutyView(r);
       assert.ok(actions.length<=3&&actions.some(a=>!a.disabled));
       for(const opt of actions){
@@ -90,7 +90,7 @@ test('Every duty has a legal end at every cargo and energy level, with a single 
   }
 });
 test('Real outings resume after every command and keep final delivery outcomes on all six jobs',()=>{
-  for(const kind of kinds)for(const age of [2,3])for(let seed=0;seed<6;seed++){
+  for(const kind of kinds)for(const age of [2,3,4])for(let seed=0;seed<6;seed++){
     const s=createRun(seed,kind,{age:2,combat:age,duty:age});
     let taps=0;
     while(!s.done){
@@ -104,6 +104,7 @@ test('Real outings resume after every command and keep final delivery outcomes o
       assert.ok(s.orders.length<=21);
     }
     assert.equal(taps,2);
+    if(age===4)assert.doesNotMatch(summary(s).body,/Ironfall|Larkspur|station|train/);
     if(age===3)assert.match(summary(s).body,seed%2?/Larkspur/:/Ironfall/);
   }
 });
@@ -124,4 +125,24 @@ test('Canvas shows each crane position and both regional outcomes for all six ca
     drawings.add(JSON.stringify(marks));
   }
   assert.equal(drawings.size,30);
+});
+
+test('The mast shows the initial choice and raises the winch or the lookout for the return without borrowing railway labels',()=>{
+  const pictures=new Set();
+  for(const kind of kinds)for(const duty of [undefined,'iron','lark']){
+    const s={...state(4),kind,duty,pos:duty?1:0},before=structuredClone(s);
+    const marks=[],labels=[];
+    const gradient=()=>({addColorStop(){}});
+    const c=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,
+      fillRect(...args){assert.ok(args.every(Number.isFinite));marks.push(args)},
+      fillText(label){labels.push(label)}
+    },{get:(o,k)=>o[k]??(()=>{})});
+    paintDuty({getContext:()=>c},s,.4);
+    assert.deepEqual(s,before);
+    assert.deepEqual(labels,[duty==='iron'?'✓ Mast winch':'Mast winch',duty==='lark'?'✓ Lookout':'Lookout']);
+    pictures.add(JSON.stringify(marks));
+    s.load=3;s.find=true;
+    assert.doesNotMatch(JSON.stringify(dutyView(s)),/Ironfall|Larkspur|station|train|hoist/);
+  }
+  assert.equal(pictures.size,18);
 });

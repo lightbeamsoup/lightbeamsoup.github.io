@@ -1,4 +1,4 @@
-import {currentAge} from './campaign-age.js?v=32';
+import {currentAge} from './campaign-age.js?v=55';
 // Work on flat checkpoint snapshots. Slot labels travel inside the town
 // record, so older towns and unnamed saves need no new storage keys.
 import {keys} from './checkpoint.js?v=13';
@@ -30,11 +30,11 @@ export function towns(data){
     try{
       const s=readTown(data[key]),reports=s.age.results;
       item.name=townName(s.name)||item.name;
-      const stage=reports.cStation?'Age III · Connection complete':currentAge(s)===3?'Age III · Connection':reports.lineBell?'Age II · Industry complete':s.car?'Age II · Industry':s.wheel?'Age I · Rediscovery':'Age I · New town';
+      const stage=currentAge(s)===4?'Age IV · Ascension':reports.cStation?'Age III · Connection complete':currentAge(s)===3?'Age III · Connection':reports.lineBell?'Age II · Industry complete':s.car?'Age II · Industry':s.wheel?'Age I · Rediscovery':'Age I · New town';
       const steps=s.age.files?.[s.age.active]?.orders?.length||0;
-      const pending=s.board?.run?'Wisp on trail':s.board?.away?'Crew out':s.age.active?'Chapter · '+steps+' moves':'';
+      const pending=s.ascent?.run?'Sky journey in progress':s.board?.run?'Wisp on trail':s.board?.away?'Crew out':s.age.active?'Chapter · '+steps+' moves':'';
       const fights=battles.filter(k=>JSON.parse(data[k]||'null')?.mode==='fight').length;
-      const count=Object.keys(reports).length;
+      const count=Object.keys(reports).length+(s.ascent?.done?.length||0);
       item.detail=[stage,count+(count===1?' report':' reports'),pending,
         fights?fights+(fights===1?' paused fight':' paused fights'):''].filter(Boolean).join(' · ');
     }catch{item.detail='Could not read this town'}

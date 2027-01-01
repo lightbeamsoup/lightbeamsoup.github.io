@@ -2,17 +2,23 @@
 
 A fantasy town rediscovers technology. Every invention should change a familiar place, free someone to do something new and give the player another decision. After Mara lets go of the spell that turns the wheel, can she leave with Orin while the village keeps making bread?
 
-**Age I · Rediscovery** · **Age II · Industry** · **Age III · Connection**
+**Age I · Rediscovery** · **Age II · Industry** · **Age III · Connection** · **Age IV · Ascension, first half**
 
-[Age IV · Above the river](ASCENSION.md) · Spoiler-free first half proposal, suitable from the start of Age III. Includes the proposed changes to Help and Hint.
+[Age IV · Above the river](ASCENSION.md) · Spoiler-free guide to the four playable projects, suitable from the start of Age III.
 
 [Play Bellwater](https://www.joshcodes.ai/bellwater/) · [Technical map](ARCHITECTURE.md) · [Revision history](https://github.com/lightbeamsoup/lightbeamsoup.github.io/commits/main/bellwater/DESIGN.md)
 
-**Current build** · Restore the three bells, put the first railway into service and connect the region through [five projects, 21 main outings and 32 regional outings](CONNECTION.md#the-campaign-in-this-build). Start from the morning report or Chapters. Two signed-in town slots share the same rules. Progress, decisions and records belong to each town. See [what changed](#playable-now--three-ages-on-one-save) and [remaining gaps](CONNECTION.md#remaining-gaps-in-priority-order).
+**Current build** · Restore the three bells, put the first railway into service and connect the region through [five projects, 21 main outings and 32 regional outings](CONNECTION.md#the-campaign-in-this-build). Start from the morning report or Chapters. Two signed-in town slots share the same rules. Progress, decisions and records belong to each town. See [what changed](#playable-now--four-ages-on-one-save) and [remaining gaps](CONNECTION.md#remaining-gaps-in-priority-order).
 
 [First visits and the chronicle](#first-visits-and-the-chronicle) · [Guildmaster progression](#guildmaster-progression) · [People and crews](#people-and-crews) · [Atlas and research](#the-atlas-and-research) · [Planning Bellwater](#planning-bellwater) · [Stores and automation](#field-deliveries-and-automation) · [Families and trade](#town-life-and-the-first-families) · [Weather](#weather-and-the-answering-bell) · [Guild board and Wisp](#the-guild-board-and-wisp) · [Time and collectibles](#time-travel-and-nias-almanac) · [Equipment](#playable-now--equipment-across-three-ages) · [Industry](#playable-now--age-ii-industry) · [Prestige](#prestige-and-the-first-exchange) · [Balance](#economy-and-feedback-loops) · [Later forks](#campaign-forks-after-industry--proposals)
 
-## Playable now · Three ages on one save
+## Playable now · Four ages on one save
+
+**After High Station** · Open **Preview Age IV · Ascension** from the quay or follow the next story in Report or Chapters. Begin when ready. A rehearsal or a signed station alone keeps you in III. The flight desk holds the next outing, open side visits, signed reports and free replays. You can stop after any order. A first signature can help a matching request and weekly project. No real-time clock advances a flight.
+
+**See the change** · A ceremony bridges I → II, II → III and III → IV. The first two also appear retroactively in **Report → Catch up**. Viewing a ceremony retires its invitation in that town. Reopen it from **Journal → Bellwater through the ages**. Tap an age or slide the divider over the quay, town map or Guildhall. The pictures reconstruct earlier Bellwater from signed choices and exclude later buildings. They are illustrations of that period. No save rolls back and no reward repeats. The Guildhall album keeps its separate photographs and memories.
+
+**What grows** · The quay, districts, Guildhall and new **Town → Air view** follow the four project signatures. The guild keeps a photograph of the people who first qualified. Changing crews preserves it. Three new sketchbook studies revisit 01, 02 and 03. Two new guild discoveries share the existing service limit. Wisp’s new mast lets a lookout and a winch compete for one place. Earlier trails keep their original supplies, rules and combat age.
 
 **Returning after Age I** · The Report offers **Catch up · Age I** once. Revisit it under **Journal → Guildhall through the ages → Age I → River records & open stories**. Compare the ferry shed to the present Guildhall, find unfinished river stories, and follow your first decisions around the district map. The trophy wall shows which traditions your town has earned. Visit opens the map, with the Quay and its original stops still within reach.
 
@@ -128,7 +134,7 @@ Nia’s sketches and the quay pennants are collectibles. They have their own cal
 | 10 · Teeth and paddles | II | Two coats on the hook | A drive wheel can lift a carriage up a mountain. |
 | 12 · On watch | II | When the children ring | A watcher can be heard through the boards. |
 
-**Planned for IV and V** · Keep 01–04 across all five ages and 10 and 12 from Industry through Wonders. In Ascension revisit lift, reflection, steering, signals, gearing and listening from above. In Wonders compare what the next teacher sees in the same places. Require a particular flight or handoff that changes the observation. Leave the other pages as single memories unless a new story warrants a return. No future drawings or empty slots count today.
+**Sketchbook roadmap** · Ascension now revisits 01–03 as the lift, chart and return are signed. The remaining IV pages and V are planned. Keep 01–04 across all five ages and 10 and 12 from Industry through Wonders. In Ascension revisit lift, reflection, steering, signals, gearing and listening from above. In Wonders compare what the next teacher sees in the same places. Require a particular flight or handoff that changes the observation. Leave the other pages as single memories unless a new story warrants a return. No future drawings or empty slots count today.
 
 **Finding a change on the quay** · The Visit count tracks unread stories. In Visit, tap **✦ Read** to go straight to the next scene. Hide markers for an unobstructed view, or use Places for the whole list. The latest chapter can introduce its new story with a banner. Dismissing a banner leaves reading history and weekly credit alone. Store just the latest acknowledged chapter and a separate acknowledgment for The Last Lantern.
 
@@ -546,7 +552,9 @@ Keep one roster, board, map and home calendar through the campaign. New regions 
 
 ### Help at the point of play · Ages I–III
 
-**Next pass · proposed** · [Start with the question on screen](ASCENSION.md#start-with-the-question-on-screen). Keep the goal, tightest constraint, cost and any known last chance beside the live draft. Help should explain the current blockage first. Hint should offer an observation, then a strategy, then one legal step on request. Protect compatible optional goals and offer a real recovery path. Test the opening regional schedule first. The current “safe” suggestion can spend the last room for an extra stop. Check existing paused outings and departure gear before applying the pattern to the rehearsal and Age IV.
+**In play** · [Start with the question on screen](ASCENSION.md#start-with-the-question-on-screen). Put the goal, limiting resource and known closing window by the choice. Help starts with the live situation and uses the departure kit. Reading a hint is separate from examining something in the scene. Reveal an observation, then a strategy, then a verified move where one exists. Story decisions and uncertain situations get tradeoffs. Return to the same draft, with combat still paused. Recompute after Undo or a change of plan.
+
+The opening regional timetable previously spent the last guest opportunity in 11 of 46 eligible histories. The revised advice preserves all 46, including seven that first require changing mode. A closed guest seat shows the actual number of Undo steps back when recovery is possible. The same approach informs river inspections, industrial schedules, council work and the departure rehearsal. This is a set of situation-specific checks. It does not promise every optional goal on every route.
 
 **Implemented** · Tap **? Help** in the header or the open menu, or press **?** outside a text field. The guide follows the current page, tab, outing and puzzle stage. It opens over the current screen. Close, Escape and Back leave the underlying choices, unsaved inputs and scroll position intact. Live fights pause and need an explicit resume. The guide explains the rules. Keep a suggested move in **Hint** and later consequences in optional previews.
 
@@ -1318,9 +1326,15 @@ On the first difficult dispatch, shared depots can lend the missing coupling, op
 
 #### IV · Ascension
 
-**First half · proposal** · [Four projects, one working service](ASCENSION.md#four-projects-one-working-service) plans 18 main outings and 10 optional visits ending with one crew trusted to make a round trip. Budget 5 h 20 directly and 2 h 40 optionally, subject to first-play timing. Let the player decide when to begin after Connection. Rehearsal, earlier choices and ongoing journeys stay intact. A new responsibility can take a person away from an existing duty. Keep that cost visible and crew and income limits steady. Test the lift and its return to Visit before expanding the route map.
+**First half · playable** · [Four projects, one working service](ASCENSION.md#four-projects-one-working-service) covers 18 main outings and 10 optional visits over 117 stages. The lift ends in a live timetable, the crew in a changed-load demonstration, the chart in a return bearing and the rescue in a shared watch. Twelve walks each have two leads and a way to return. A replay can finish a map while preserving the original record. The first chart and crew stay in the album. A short trial can move the qualification to one other squad. Forecasts and training freeze at departure. A captain can fly a proven approach and must hand unfamiliar work back to you.
 
-**Seven projects** · Refit the cable lift, build the first airship, chart a corridor, organize relief flights, teach a second crew, restore the weather engine and test it in a rain garden. Nia’s old bearings set the first survey. If a flight lacks a bearing, launch a short observation walk. A rescued Hallow can guide the approach. Recovered brake shoes help arrest the landing. Both crews can land manually.
+**Working limits** · Preview a real absence, the signed station booking, available deputy and at most one partner contribution. Station apprentices can teach a short roster. A qualified squad that is busy needs to return or transfer command. One led Wisp or flight outing can be open. A flight reserves its people. One dispatch, one standing fulfillment a day and at most three service duties per qualifying return remain in force. There is no fleet income. After the fourth project the desk offers changing Wisp return services. They can fill in missing approaches and never farm another payout.
+
+**Gear and stores** · The issue is local to this outing. A matching pattern and signature do not stack. Carry a single part or kit for supported tasks, or use the manual route. The first actual use spends one. Retry and Undo can reuse it on that outing. Recall leaves the spent fitting spent. A replay supplies a free practice copy. Every new main outing remains solvable with empty advanced stores.
+
+**Checks and next decision** · Both station choices survived reconstruction after each order with a stocked siding. Thirty-two empty-store campaign runs covered both station choices, all four offices, both lane preferences and both captain policies, with no detours. Check personal pacing under Stats → Age IV. The original eight-hour design budget is unconfirmed. Scripted routes take far fewer actions than that estimate assumes. Watch where first-time players hesitate or want more field decisions before adding projects five through seven.
+
+**Full plan · last three still proposed** · Refit the cable lift, build the first airship, chart a corridor, organize relief flights, teach a second crew, restore the weather engine and test it in a rain garden. Nia’s old bearings set the first survey. If a flight lacks a bearing, launch a short observation walk. A rescued Hallow can guide the approach. Recovered brake shoes help arrest the landing. Both crews can land manually.
 
 **Carry the station into flight** · Preview [both dedications](CONNECTION.md#two-dedications-for-the-same-station) against the same timetable. Public passage guarantees a place for a person. Common freight allows a compatible handoff on actual spare capacity. In [the first relief flight](CONNECTION.md#the-first-relief-flight) the school can confirm a ground guide and the yard can confirm a winch. Cover an occupied watch or haul the kit by trail if the office has committed the transfer. A runner can fill either communications gap. In 128 matched cases each dedication saves ground work in 30 and 68 tie. These are symmetric inputs, not measured player outcomes. [Trace the choice through all seven projects](CONNECTION.md#the-rest-of-ascension) before adding new systems.
 
@@ -1406,7 +1420,7 @@ Starting from empty stores with no spending, 100 mixed Wisp outings left 1 flour
 
 **Next playtest decisions**
 
-Before Ascension, try the expanded route from a newly signed exchange and a completed station. Compare the private first-outing totals with the points where a session naturally ends. Can the player trace the river on touch, predict what a second chapter will cover, explain what the brass plate changed and find the pupil’s next lesson? Check the last two unavailable sketches against the hint on each page. Measure physical tablet and folding-phone layouts with the busiest quay.
+While testing the handoff into Ascension, try the expanded route from a newly signed exchange and a completed station. Compare the private first-outing totals with the points where a session naturally ends. Can the player trace the river on touch, predict what a second chapter will cover, explain what the brass plate changed and find the pupil’s next lesson? Check the last two unavailable sketches against the hint on each page. Measure physical tablet and folding-phone layouts with the busiest quay.
 
 Welcome Rue and Noll and plan Woodcutting from Rue’s card. Can the player form the Riverhands, predict the shared memory and find the next different job without opening Stats? Switch to High Line in Industry and try a job one person knows. Check whether the individual progress, crew bonus and the effect of switching a pinned party are clear on a folded phone and a landscape iPad.
 

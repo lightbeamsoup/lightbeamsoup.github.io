@@ -1,8 +1,8 @@
 // Compute the earlier-age record only when the reader asks. No new read
 // receipts, town timers or completion percentage for mutually exclusive paths.
-import {standaloneProgress} from './chapter-log.js?v=54';
-import {ageOneReview} from './review-one.js?v=54';
-import {ageTwoReview} from './review-two.js?v=54';
+import {standaloneProgress} from './chapter-log.js?v=55';
+import {ageOneReview} from './review-one.js?v=55';
+import {ageTwoReview} from './review-two.js?v=55';
 
 function add(parent,tag,text){
   const el=document.createElement(tag);

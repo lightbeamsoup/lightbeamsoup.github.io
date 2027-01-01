@@ -1,17 +1,17 @@
-import {standingSummary,standingReceipt} from './standing.js?v=52';
-import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=54';
-import {openCall,latestRound} from './rounds.js?v=54';
-import {traditions} from './traditions.js?v=54';
-import {civicRule} from './civic-week.js?v=54';
-import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=54';
-import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=54';
-import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=54';
-import {weeklyHelp} from './service-week.js?v=54';
-import {currentAge,ageNames} from './campaign-age.js?v=32';
-import {busy,register,person,post,jobsText,crewName} from './company.js?v=54';
+import {standingSummary,standingReceipt} from './standing.js?v=55';
+import {pinPreview,firstHelper,otherHelpers,impactLines} from './pin-preview.js?v=55';
+import {openCall,latestRound} from './rounds.js?v=55';
+import {traditions} from './traditions.js?v=55';
+import {civicRule} from './civic-week.js?v=55';
+import {policies,duties,policy,servicePlan,serviceTitle,occupation,dailyNote,weekNote,care} from './service.js?v=55';
+import {featuredStory,latestStory,unreadStories,paintStories,storyHTML} from './service-stories.js?v=55';
+import {completedFinds,openDiscovery,potentialFinds,paintDiscoveries,discoveryHTML,discoverySummary,discoveries} from './service-discoveries.js?v=55';
+import {weeklyHelp} from './service-week.js?v=55';
+import {currentAge,ageNames} from './campaign-age.js?v=55';
+import {busy,register,person,post,jobsText,crewName} from './company.js?v=55';
 import {paintCompany} from './company-art.js?v=51';
-import {lastClass,lessonNames} from './mentoring.js?v=54';
-import {devices} from './research.js?v=54';
+import {lastClass,lessonNames} from './mentoring.js?v=55';
+import {devices} from './research.js?v=55';
 
 const links={local:'locals',neighbor:'exchanges'};
 const seen=s=>unreadStories(s,'local')+unreadStories(s,'neighbor');
@@ -148,7 +148,7 @@ export function servicePages(ui){
     const call=openCall(s),lastRound=latestRound(s),log=recent(v);
     const last=log.length?tag('Last service')+log.map(small).join(''):'';
     const occupations=all.map(h=>member(h,person(h)+' · '+post(s,h),occupation(s,h,plan),ui)).join('');
-    return cols(heading(ageNames[era]+' · '+(all.length-busyCount)+' home · '+busyCount+' away','Guild service')+
+    return cols(heading(ageNames[currentAge(s)]+' · '+(all.length-busyCount)+' home · '+busyCount+' away','Guild service')+
       btn('servicePolicy','Priority · '+title(s),v.pin?'Review or change the pin.':'Preview a pin or change the standing policy.','prime')+
       selected(s,forecast,false)+tag('Next up · Wisp or Atlas · '+plan.active.length+'/'+era)+
       (active||para(!s.company.enlisted.length?'Welcome your first recruit to start.':

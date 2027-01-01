@@ -1,6 +1,6 @@
 // Evidence is read from existing receipts, not a second currency. One working
 // model can be installed in town. The workshop keeps every proven design.
-import {person} from './company.js?v=54';
+import {person} from './company.js?v=55';
 import {atlasFinds} from './atlas.js?v=28';
 
 export const studies={
@@ -101,7 +101,7 @@ export function hasParts(s,id){
 export function workshopCost(s,id){
   const {stock,cost}=devices[id];
   const spare=Math.max(0,s[stock]-(stock==='ore'&&!s.third?2:0));
-  const help=[1,2,3].some(age=>s.board.best[age+'-'+stock]>=4);
+  const help=[1,2,3,4].some(age=>s.board.best[age+'-'+stock]>=4);
   const part=s.board.service?.workshop?.[stock];
   // Keep an unused part when a neighbor would cover the shortfall.
   const saving=part&&!part.spent&&!(help&&spare<cost)?1:0;

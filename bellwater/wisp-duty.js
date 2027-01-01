@@ -1,3 +1,4 @@
+import {ship} from './skyline.js?v=55';
 import {brushes,ink,shadow,timber,wood,gold,mint,ivory,sea} from './craft-art.js';
 
 // A shift belongs to a single outing. The setup order survives through the
@@ -10,7 +11,7 @@ const work={
   survey:['mark','marks','survey mirrors','Surveyors','the signal school','a survey skiff'],
   repair:['fix','fixes','relay spools','Fitters','the broken relay','a repair wagon']
 };
-const regional=s=>(s.kit.duty??s.kit.combat)===3;
+const regional=s=>(s.kit.duty??s.kit.combat)>=3;
 const second=s=>s.nodes[s.pos].col===4;
 const variant=s=>((s.seed^(s.seed>>>12))>>>0)%6;
 const notch=s=>2+variant(s)%3;
@@ -27,6 +28,7 @@ export function dutyRates(kit){
   const lift=gear({kit}),book=chart({kit});
   const row=(name,aid,base)=>({name,aid,stamina:[...new Set(base.map(n=>cost(n,aid)))].join('–')});
   if(kit.duty===2)return [row('Two-load hoist',lift,[0,2])];
+  if(kit.duty===4)return [row('Mast winch',lift,[1,2]),row('Air survey',book,[2])];
   if(kit.duty===3)return [row('Ironfall freight',lift,[1,2]),row('Larkspur clue',book,[2])];
   return [];
 }
@@ -100,7 +102,28 @@ function crane(s){
   return {title,body:'Hook at '+start+' · Target '+target+'. '+(!space?'Cargo full. Help the shift.':
     space===1?'Just one space left. A single load is free.':'Any other notch saves one load for free.'),actions};
 }
-const scene=s=>regional(s)?relay(s):crane(s);
+function scene(s){
+  if(s.kit.duty!==4)return regional(s)?relay(s):crane(s);
+  const v=relay(s),load=work[s.kind][2],high=s.duty==='lark';
+  if(!second(s)){
+    v.title='Wisp at the mast';
+    v.body='The wind has shifted. '+(sheltered(s)?'The lower basket runs easily.':'The exposed winch takes an extra pull.')+' Reserve a lift for '+load+' or clear a place for a lookout.';
+    v.actions[0].label='Rig the mast winch';v.actions[0].change.line='The riggers secure the load.';
+    v.actions[1].label='Send a lookout aloft';v.actions[1].change.line='The pilot unrolls the chart.';
+  }else{
+    v.title=high?'View from the basket':'The second sling';
+    v.body=high&&!s.find?'The lookout has marked a change in the river. Take notes or lower the basket.':
+      (high?'You already have a clue. ':'The crew clears the mooring. ')+
+      (room(s)?room(s)===1?'Only one space left. One load is free.':'The basket can carry one free load.':'Cargo full. The crew is ready to return.');
+    for(const a of v.actions){
+      a.label=a.id==='duty-record'?'Trace the new shoreline':a.id==='duty-bulk'?'Lift the double sling':room(s)?'Lower the basket':'Release the crew';
+      if(!room(s)&&a.id==='duty-local')a.detail='Cargo full · Clear the mooring';
+      a.change.line=a.id==='duty-record'?'The lookout files a new chart.':a.id==='duty-bulk'?
+        'Both slings arrive safely.':'Wisp returns before the next flight.';
+    }
+  }
+  return v;
+}
 export function dutyView(s){
   const v=scene(s);
   return {...v,actions:v.actions.map(({change,...a})=>a)};
@@ -298,9 +321,66 @@ function transfer(b,s,t){
   frame(135,12,114,19,ink);
   label(192,22,last?'Return berth':sheltered(s)?'Low road':'High road',ivory,11);
 }
+// Ground cargo and the lookout share the mooring. Show the selected
+// station on the second visit, even in a reduced-motion or resumed trip.
+function mast(b,s,t){
+  const {box,line,disc,cog,frame,label,glow,board}=b;
+  const last=second(s),aloft=last&&s.duty==='lark',lift=last&&!aloft;
+  for(const x of [12,75,131,266,325,371]){
+    box(x,148,9,32,ink);box(x+2,148,4,32,timber);
+    line(x+3,172,x<180?x+27:x-21,149,ink,4);
+  }
+  for(const x of [0,235]){
+    board(x,145,149,12);
+    for(let i=0;i<5;i++)box(x+30*i,146,15,3,gold);
+  }
+  // Riveted mast, wheel, lifting arm and braced foot.
+  for(const x of [40,66])board(x,39,6,105);
+  for(let i=0;i<4;i++){
+    const y=44+24*i;
+    line(46,y,65,y+21,ink,4);line(46,y,65,y+20,wood,2);
+    line(65,y,46,y+21,ink,4);line(65,y,46,y+20,gold,2);
+  }
+  line(71,84,142,44,ink,6);line(71,84,142,44,wood,3);
+  board(26,40,138,7);
+  line(39,51,39,124,ink,3);line(40,51,40,124,gold);
+  cog(56,124,18,t*.25);
+  const fly=lift?66:0,y=137-fly+round(sin(t*1.3)*2);
+  for(const x of [116,150]){
+    line(x,44,x,y-4,ink,3);line(x+1,44,x+1,y-4,ivory);
+    cog(x,44,7,t*.35);
+  }
+  pallet(b,s.kind,133,y);
+  // A moored airship and lookout basket rise clear of the landing.
+  const h=(aloft?57:78)+round(2*sin(t)),u=295+round(3*sin(t*.7));
+  for(const side of [-1,1])line(u+side*38,h+5,u+side*56,144,ink,2);
+  ship(b,u,h,43,sea,true,t);
+  const floor=h+60;
+  for(const d of [-1,1])line(u+13*d,h+34,u+d*17,floor,ink,2);
+  porter(b,u,floor,mint);
+  if(aloft){
+    line(u+5,floor-17,u+18,floor-25,ink,5);
+    line(u+5,floor-17,u+18,floor-25,gold,2);
+    disc(u+19,floor-24,3,ice);
+  }
+  board(u-19,floor-7,40,9);
+  porter(b,93,142,berry);lantern(b,194,98,t);
+  const flag=sheltered(s)?mint:orange;
+  box(191,9,3,53,ink);
+  for(let i=0;i<39;i++){
+    const v=12+sin(i*.22+t*2)*2+(sheltered(s)?i*.57:i*.07);
+    box(193+i,v,1,12-i*.16,i%12<6?ivory:flag);
+  }
+  for(const [x,name,pick] of [[84,'Mast winch',lift],[297,'Lookout',aloft]]){
+    frame(x-55,10,110,20,ink);
+    label(x,20,(pick?'✓ ':'')+name,pick?gold:ivory,12);
+    if(pick){box(x-48,32,97,2,gold);glow(x,36,23,'#ffd0558a')}
+  }
+}
 export function paintDuty(canvas,s,t=0){
   const b=brushes(canvas);
   sky(b,s,t);
-  if(regional(s))transfer(b,s,t);
+  if(s.kit.duty===4)mast(b,s,t);
+  else if(regional(s))transfer(b,s,t);
   else hoist(b,s,t);
 }

@@ -1,3 +1,4 @@
+import {highRiver} from './skyline.js?v=55';
 import {localJourneyIds} from './exchange.js?v=54';
 import {brushes,ink,shadow as plum,timber,wood,gold,ivory,mint,sea} from './craft-art.js';
 import {weatherSky,weatherAir} from './weather-art.js';
@@ -648,6 +649,7 @@ function paint(canvas,view,s,id,light,{open,round:visit,banner,civic,watch,penna
   b=view;
   return t=>{
     for(const animate of motion)animate(t);
+    if(s.ascent)highRiver(view,s,id,t,lit);
     weatherAir(box,weather,t,id==='town'?'map':'town');
   };
 }

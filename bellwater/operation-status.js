@@ -1,13 +1,13 @@
 // One read model for the roster, chapter banners, duty desk and report.
 // A forecast is never a receipt. Only confirmed work is dated in the ledger.
-import {heldSupport,schoolQuestion} from './mandates.js?v=54';
-import {busy,seats,crewName,person,jobsText} from './company.js?v=54';
-import {houseIds} from './guild-charters.js?v=51';
-import {chapterSquads,chapterOf,houseName} from './guild-command.js?v=54';
-import {duties,instruction,operations,enabledPosts,restFor} from './operations.js?v=54';
-import {servicePlan,serviceTitle} from './service.js?v=54';
-import {standingRows} from './board.js?v=54';
-import {openDiscovery} from './service-discoveries.js?v=54';
+import {heldSupport,schoolQuestion} from './mandates.js?v=55';
+import {busy,seats,crewName,person,jobsText} from './company.js?v=55';
+import {houseIds} from './guild-charters.js?v=55';
+import {chapterSquads,chapterOf,houseName} from './guild-command.js?v=55';
+import {duties,instruction,operations,enabledPosts,restFor} from './operations.js?v=55';
+import {servicePlan,serviceTitle} from './service.js?v=55';
+import {standingRows} from './board.js?v=55';
+import {openDiscovery} from './service-discoveries.js?v=55';
 
 const labels={working:'Working',available:'Available',waiting:'Waiting',decision:'Decision',done:'Completed',routine:'Routine'};
 export const badge=(state,detail)=>({state,label:labels[state],detail});

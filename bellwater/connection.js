@@ -2,14 +2,14 @@
 // A departure snapshots only prior history. It never nests a second save.
 import {addRiverNotes} from './river-notes.js?v=54';
 import {launchPolicy} from './launch-policy.js?v=42';
-import {council} from './council.js?v=54';
+import {council} from './council.js?v=55';
 import {threshold} from './threshold.js?v=40';
 import {hearth} from './hearth.js?v=38';
-import {ridge,ramble} from './ridge-runs.js?v=40';
-import {road} from './connection-road.js?v=54';
-import {voices} from './connection-voices.js?v=54';
+import {ridge,ramble} from './ridge-runs.js?v=55';
+import {road} from './connection-road.js?v=55';
+import {voices} from './connection-voices.js?v=55';
 import {summit} from './connection-summit.js?v=54';
-import {paintConnection} from './connection-art.js?v=54';
+import {paintConnection} from './connection-art.js?v=55';
 
 export const regions=[
   ['Two Letters, One Train','Turn a broken crossing into a stop a captain can run.',3],

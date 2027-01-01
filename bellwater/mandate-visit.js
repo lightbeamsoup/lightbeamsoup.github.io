@@ -1,6 +1,6 @@
-import {currentAge} from './campaign-age.js?v=32';
-import {mandateScene,watchesOn,responsibility} from './mandates.js?v=54';
-import {enabledPosts} from './operations.js?v=54';
+import {currentAge} from './campaign-age.js?v=55';
+import {mandateScene,watchesOn,responsibility} from './mandates.js?v=55';
+import {enabledPosts} from './operations.js?v=55';
 
 // District details are a view of the chapter's last actual work. They never
 // enter the almanac's pool of stories, sketch stops or weekly credit.

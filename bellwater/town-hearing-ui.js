@@ -1,4 +1,4 @@
-import {earlier,names,reviewOptions,describeChange,hearingPreview,confirmHearing,chosen} from './town-votes.js?v=54';
+import {earlier,names,reviewOptions,describeChange,hearingPreview,confirmHearing,chosen} from './town-votes.js?v=55';
 
 // No draft lives in a town save. A ballot is signed only on the second page,
 // using the same reviewed terms and eligibility as the first page.

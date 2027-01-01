@@ -1,7 +1,9 @@
-import {guildHelp} from './help-guild.js?v=54';
-import {townHelp} from './help-town.js?v=48';
-import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=54';
-import {extraHelp} from './help-extras.js?v=54';
+import {skyHelp} from './sky-ui.js?v=55';
+import {reserves} from './fabrication.js?v=55';
+import {guildHelp} from './help-guild.js?v=55';
+import {townHelp} from './help-town.js?v=55';
+import {missionRows,shipmentRows,trailRows} from './mission-help.js?v=55';
+import {extraHelp} from './help-extras.js?v=55';
 
 const menus={
   ...guildHelp,...townHelp,
@@ -50,7 +52,7 @@ const menus={
     ['When it applies','Swap owned equipment freely. An outing in progress keeps its departure kit. Wisp and Atlas field tools have their own slot.']
   ],
   cart:[
-    ['Major loads','On selected routes, bring one optional action for ore, timber, flour or a finished good. Keep at least 3 flour, 4 timber and 2 ore when spending that resource. Gear and any ally give separate orders.'],
+    ['Major loads','A workshop load adds one action. Its timber reserve is 4, twice the cart reserve. Both options protect 3 flour and 2 ore when spending those goods.'],
     ['Load the cart','Where offered, pick one load and check what it does for this mission. A free choice works even with empty stores. A paid load must leave a reserve of 3 flour, 2 timber or 2 ore for each material it uses.'],
     ['What gets spent','Depart confirms your kit and any quoted cost. Practice is free. A restart keeps this load without charging for it again.'],
     ['Equipment','The crew keeps personal gear after the trip. Local supplies belong to this mission. Tap Help during play for each use and refill.']
@@ -91,10 +93,15 @@ const discoveries={
   tide:['Float tanks','Each valve raises one walkway by two and lowers its neighbor by one. Watch both readings. Refilling resets both ends for free.']
 };
 export function deskRows(key,page,s,{training,discovery,puzzle,ending,supplies}={}){
+  if(page==='ascent')return skyHelp(s,key);
+  if(page==='turnings')return [
+    ['Compare ages','Choose a pair of ages and drag the divider across the scene. Switch places to see the same transition in another view.'],
+    ['A record of your town','Opening a ceremony marks it read. Earlier choices and rewards stay as recorded.']
+  ];
   if(page==='fabrication')return [
     ['Industry workshop','Make a machine part or construction kit from town stores. One replaces a full load of ore or timber on a fresh departure. You can always travel light.'],
     ['Use these goods','Expand the list in Make for affordable buildings, lessons and cargo on available first visits. Each quote assumes the current stock.'],
-    ['Automatic orders','Choose a shelf or both. Each hour the workshop checks reserves after other orders. Full shelves or low stores pause work for free.'],
+    ['Automatic orders','Choose a shelf or both. Each hour the workshop keeps '+reserves.flour+' flour, '+reserves.ore+' ore and '+reserves.timber+' timber after other orders. Full shelves or low stores pause work for free.'],
     ['Teach and share','Teach a copied pattern at the bench. A Wisp captain can automatically use one assigned method on a matching dispatch, even if you wear the item. On story outings you decide whether to hand over an order.'],
     ['Supply a second request','Set a weekly limit in Supply. When a crew handles the first daily, a practiced helper can use one spare part or kit to cover another. Standing orders count. The guild keeps the last of each item.'],
     ['Keepsakes','Finish a trip using a technique or major load. Each project gives one keepsake and one parcel, even if you first do it on a free replay.']
@@ -113,13 +120,13 @@ export function deskRows(key,page,s,{training,discovery,puzzle,ending,supplies}=
   return menus[key]||menus[page];
 }
 
-function visitingRows({district,festival}){
+function visitingRows({district,festival,s}){
   if(festival)return [
     ['Answering Bell','Tap the towers or use the festival button to ring the bell. Leave the festival to get the regular waterfront markers back.'],
     ['Visit again','Open Festivals for earlier celebrations, your keepsakes and their newer editions.']
   ];
   return [
-    district==='town'?['Find a place','Tap a district or its name to go there. Stars point to new stories. Gold marks lead to sketch stops.']:
+    district==='town'?['Find a place',(s?.ascent?'Switch between Map, Air view and By task. ':'')+'Tap a district or its name to go there. Stars point to new stories. Gold marks lead to sketch stops.']:
       ['Read the markers','✦ means a new story. ⚑ means weekly credit is available again. ✓ means visited this pennant round. ○ is a familiar place. A gold ring marks a sketch stop.'],
     ['Town services','Tap Services to work in this district. Opening a service spends no supplies and leaves your reading history alone.'],
     ['Take a walk','Tap places to read their stories. The marker control cycles between all places, new stories and sketch stops, or no markers. Journal → Waterfront lists the stops.'],
@@ -168,6 +175,10 @@ export function guide(owner,town,supplies=false){
       supplies,training:!!owner.querySelector('#trainingParty'),discovery:action?.split('-')[1],
       puzzle:!!owner.querySelector('.trailStats'),ending:!!owner.querySelector('[data-do^="find-"][data-do*="-keep-"]')
     });
+    if(data.page==='flight'&&rows){
+      const {flightFocus,flightStep}=owner.querySelector('[data-flight-focus]')?.dataset||{};
+      return {...result(flightFocus?[['This leg',flightFocus],...rows]:rows),answer:flightStep};
+    }
     if(rows)return result(rows,title,data.page==='run'?'Wisp · Rules & supplies':null);
   }
   if(key.startsWith('routes-'))return result(regionalRows(key));
@@ -178,5 +189,12 @@ export function guide(owner,town,supplies=false){
     performance:data.performance,playing:!!owner.querySelector('.feMeter'),
     mode:document.querySelector('#stage')?.dataset.mode,stop:document.querySelector('#journey')?.dataset.stop
   });
+  if(main&&document.querySelector('#stage')?.dataset.mode==='fight'){
+    const text=key=>document.querySelector(key)?.textContent;
+    const goal=entry==='powerhouse'?'Tess':'Skiff';
+    const gear=[text('#gearBar b'),text('#gearBar span')].filter(Boolean).join(' · ');
+    return result([['Paused',goal+' '+text('#health')+' · '+text('#percent')+' complete. Close Help, then resume when ready.'],
+      ...gear?[['Your relic',gear]]:[],...rows]);
+  }
   return result(rows.length?rows:menus.directory);
 }

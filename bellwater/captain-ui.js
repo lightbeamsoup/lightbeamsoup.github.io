@@ -1,6 +1,6 @@
-import {captainNote} from './crew-orders.js?v=54';
-import {person} from './company.js?v=54';
-import {trailBrief} from './trail-orders.js?v=50';
+import {captainNote} from './crew-orders.js?v=55';
+import {person} from './company.js?v=55';
+import {trailBrief} from './trail-orders.js?v=55';
 
 export function crewReason(c,ui,options=''){
   if(!c)return '';

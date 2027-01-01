@@ -8,6 +8,11 @@ const paths={
   9:['cStation','Two coats on the hook'],
   11:['cBrassReturn','When the children ring']
 };
+export const flightStudies=[
+  ['lift4','After the first shift by cable'],
+  ['route5','After the first charted lane'],
+  ['return5','After the first round trip']
+];
 export const pageNo=id=>String(id+1).padStart(2,'0');
 export function versions(town,id){
   const owned=town.almanac.album.includes(id),path=paths[id];
@@ -16,9 +21,12 @@ export function versions(town,id){
   const [key,report,train]=path;
   if(train&&town.car)ages.push(2);
   if(town.age?.results?.[key])ages.push(3);
-  const tip=train&&!town.car?'Nia will revisit this page after the first train.':
+  const flight=flightStudies[id],a=town.ascent;
+  if(a&&flight&&a.done.includes(flight[0]))ages.push(4);
+  const tip=a&&flight&&!ages.includes(4)?'Age IV redraw · '+flight[1]+'.':
+    train&&!town.car?'Nia will revisit this page after the first train.':
     !ages.includes(3)?'Age III redraw · Sign “'+report+'”.':'';
-  return {ages,tip,train,report};
+  return {ages,tip,train,report,flight:flight?.[1]};
 }
 export function returnPage(town,key){
   const page=Object.keys(paths).find(id=>paths[id][0]===key&&versions(town,Number(id)).ages.includes(3));

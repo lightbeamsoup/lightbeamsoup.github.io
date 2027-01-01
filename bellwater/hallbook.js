@@ -1,14 +1,15 @@
 // This is a view of the signed reports, independent of the daily sketchbook.
 // Reconstruct each room from its own period. Today's members, clock, weather
 // and activity at the desk don't belong in an old drawing.
-import {firstMethod} from './methods.js?v=54';
-import {houseIds} from './guild-charters.js?v=51';
-import {crewName,person} from './company.js?v=54';
-import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=32';
-import {hallBells,hallNames} from './hall.js?v=54';
-import {paintRememberedHall} from './hall-art.js?v=52';
+import {firstMethod} from './methods.js?v=55';
+import {houseIds} from './guild-charters.js?v=55';
+import {routeNote} from './skyline.js?v=55';
+import {crewName,person,people} from './company.js?v=55';
+import {currentAge,ageNames,ageTitles} from './campaign-age.js?v=55';
+import {hallBells,hallNames} from './hall.js?v=55';
+import {paintRememberedHall} from './hall-art.js?v=55';
 import {paintHallSketch} from './hall-sketches.js?v=41';
-import {paintHallPlate,chapterSitter} from './hall-plates.js?v=41';
+import {paintHallPlate,chapterSitter} from './hall-plates.js?v=55';
 
 function room(s,age){
   const r=s.age.results,details=[],bells=age>1?hallBells(r):[];
@@ -26,7 +27,7 @@ function room(s,age){
     note(['torque','speed'].includes(r.gear?.drive),r.gear?.drive==='torque'?'The second drive was geared for torque.':'The second drive was geared for speed.');
     note(['fen','ivo'].includes(r.shift?.operator),(r.shift?.operator==='fen'?'Fen':'Ivo')+' took the night shift keys.');
     note(bells.length,'Bells above the windows · '+bells.map(b=>b.house).join(', ')+'.');
-  }else{
+  }else if(age===3){
     line='A messenger came in asking where the old ferry table had gone. We lifted the map. There was the notch she’d cut in it as a girl.';
     for(const house of houseIds(s)){
       const card=firstMethod(s,house);
@@ -35,8 +36,13 @@ function room(s,age){
     note(r.exchange?.office,'The first agreement · '+r.exchange?.office+'.');
     note(r.cDesk?.host,'The chapter borrowed its first desk in '+({reedbank:'Reedbank',ironfall:'Ironfall',larkspur:'Larkspur'}[r.cDesk?.host]||'the valley')+'.');
     note(['freight','passage'].includes(r.cStation?.dedication),r.cStation?.dedication==='freight'?'A crate with two seals stands under the hoist.':'A blue ticket marks a seat kept free for a passenger.');
+  }else{
+    line='The new compass is bolted to the old table. When the clock strikes, the needle still shakes a little. I know which floorboard does it.';
+    note(true,routeNote(s.ascent));
+    note(s.ascent.done.includes('crew4'),(crewName(s.ascent.crew)||'The teaching crew')+' keeps the duty book.');
+    note(s.ascent.done.includes('return5'),'Two lamps answer each other above the dispatch clock.');
   }
-  return {id:'room-'+age,age,kind:'room',title:hallNames[age],author:['','Mara','Fen','Orin'][age],
+  return {id:'room-'+age,age,kind:'room',title:hallNames[age],author:['','Mara','Fen','Orin','Tess'][age],
     medium:'Hall record',line,details,bells,alt:hallNames[age]+' · A reconstruction of the guild around the old ferry table.'};
 }
 
@@ -95,6 +101,19 @@ export function hallAlbum(s){
       'On the back · '+captain+', captain. '+deputy+', deputy. '+(r.cDesk?.firstCaptain===deputy?'They traded places when the seal changed hands.':''),
       {captain,deputy});
   }
+  if(age>=4){
+    pages.push(room(s,4));
+    if(s.ascent.done.includes('crew4')){
+      const first=s.ascent.records?.crew4;
+      const team=crewName(first?.team)||'The teaching crew';
+      const sitters=(first?.members||[]).filter(k=>Object.hasOwn(people,k)).slice(0,2);
+      const names=sitters.map(person).join(' and ');
+      add(4,'flight','photo','Take your hands away','Pip','Hand-tinted panoramic print',
+        'I told them we had to stand still until the plate was dry. Then the ship went up behind us and I forgot to close the shutter.',
+        'The first qualified crew’s airship above the landing at daybreak.'+(names?' '+names+' by the rail.':''),
+        'On the first duty card · '+team+(names?' · '+names:'')+'.',{sitters});
+    }
+  }
   return pages;
 }
 
@@ -145,7 +164,7 @@ export function hallbookPages({esc,tag,small,btn}){
           '<div class="hbByline">'+esc(mediaLabel)+'</div>'+
           p.details.map(small).join('')+'</section></div>'+
       '<div class="hbIndex" role="group" aria-label="Pages from '+ageNames[p.age]+'">'+index+'</div>'+
-      '<div class="hbFoot">'+review+btn('hall','Visit the Guildhall','','plain')+'</div></div>';
+      '<div class="hbFoot">'+review+(s.car?btn('turn-'+Math.max(p.age,2),'Compare town views','','plain'):'')+btn('hall','Visit the Guildhall','','plain')+'</div></div>';
   }
   function paint(s,body){
     const paper=body.querySelector('[data-hb]');

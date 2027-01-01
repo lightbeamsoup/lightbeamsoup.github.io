@@ -1,7 +1,7 @@
 // Portable campaign archive. It includes only records in checkpoint.keys.
 // A digest catches accidental damage. Validate the contents independently.
 import {keys} from './checkpoint.js?v=13';
-import {slots,townName,towns} from './towns.js?v=32';
+import {slots,townName,towns} from './towns.js?v=55';
 
 export const archiveLimit=1536*1024;
 const format='bellwater-campaign',version=1;
@@ -55,7 +55,7 @@ async function checkTown(t){
   check(['timber','flour','ore'].every(k=>uint(t[k])));
   check(t.wheel==null||['patch','oak'].includes(t.wheel));
   check(t.car==null||['people','freight'].includes(t.car));
-  const {episodes,openEpisode}=await import('./chapters.js?v=54');
+  const {episodes,openEpisode}=await import('./chapters.js?v=55');
   for(const [id,result] of Object.entries(t.age.results)){
     check(Object.hasOwn(episodes,id)&&object(result));
   }
@@ -69,7 +69,7 @@ async function checkTown(t){
     check(openEpisode(t,id));
   }
   if(t.board?.run){
-    const {readBoard}=await import('./board.js?v=54');
+    const {readBoard}=await import('./board.js?v=55');
     check(readBoard(t.board).run);
   }
 }

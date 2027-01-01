@@ -1,5 +1,5 @@
 import {launchStory} from './launch-policy.js?v=42';
-import {A,signed,spot} from './council-banks.js?v=40';
+import {A,signed,spot} from './council-banks.js?v=55';
 
 // A hint is a path from the current position, also used for determining
 // whether a local reset is required. These games have small bounded boards.
@@ -58,7 +58,7 @@ const locks={
     });
     return {title:'Flight '+(t.level+1)+' · '+t.moves+' transfers',body:d.line+' A gate runs until its source empties or its destination fills. The marks cannot be stopped halfway.',
       status,quote:t.foreman+' · “The water comes back when you redraw this flight.”',
-      hint:best?'From here, try '+gates.find(a=>a.id===best).label+'.':'This route is dry. Redraw this flight.',
+      nextMove:best||'back',hint:best?'From here, try '+gates.find(a=>a.id===best).label+'.':'This route is dry. Redraw this flight.',
       actions:[...gates,A('back','Redraw this flight','Only this reach resets.',!t.moves)]};
   },
   act(t,id){
@@ -147,7 +147,8 @@ const cranes={
     return {title:'Manifest '+(t.level+1)+' · '+t.lifts+' lifts',body:'Stack Apples at Grove, Books at School and Copper at Foundry. Only top crates move. Float'+(t.extra?' and Dock are':' is')+' temporary space. Tap two berths to move a crate.',
       status:['Height '+limit,t.top<0?'Crane ready':goods[t.stacks[t.top].at(-1)],t.extra?'Dock staffed':'Dock closed'],
       quote:t.top<0?'Choose a source berth.':'Choose a destination or tap the same berth to cancel.',
-      hint:(t.top>=0&&t.top!==+first[4]?'Cancel the lift first. ':'')+arrow+'.',
+      nextMove:first?'bay'+(t.top<0?first[4]:t.top===+first[4]?first[5]:t.top):'reset',
+      hint:(first&&t.top>=0&&t.top!==+first[4]?'Cancel the lift first. ':'')+arrow+'.',
       actions:[...legal,A('reset','Redraw this manifest','Restore only these crates.',!t.lifts&&t.top<0)],
       spots:legal.flatMap((a,i)=>a.disabled?[]:[spot(a.id,a.label,(i+.5)*384/t.stacks.length,107,68,127)])};
   },
@@ -211,7 +212,7 @@ const ledger={
     });
     return {title:'Invoice '+(t.level+1)+' · '+t.trades+' trades',body:'Reach or exceed all three targets at once. These are borrowed lots and never affect town stores. Every offer is repeatable. An unfavorable round trip can leave you short.',
       status,quote:!id?'This invoice cannot be settled from here. Reopen it to recover all three lots.':t.level===1&&t.bond?'Your miller backs one extra flour note.':'Each column shows held / owed.',
-      hint:id?'Next trade · '+actions.find(a=>a.id===id).label+'.':'Reopen this invoice. No town goods are lost.',
+      nextMove:id||'reset',hint:id?'Next trade · '+actions.find(a=>a.id===id).label+'.':'Reopen this invoice. No town goods are lost.',
       actions:[...actions,A('reset','Reopen this invoice','Return all borrowed lots.',!t.trades)]};
   },
   act(t,id){
@@ -268,7 +269,7 @@ const exchange={
     return {title:'Trial '+(t.level+1)+' · '+site+' · '+(p%2?'east':'west'),status,
       body:'Cover the six posts from left to right, one row per watch. Each office can work once per row. Numbers show shifts left across all rows. Reserve specialists for later calls.',
       quote:answer?'Watch '+(1+(p>>1))+' of 3'+extra:'A later call will go uncovered. Step back or reopen this trial.',
-      hint:answer?'At '+site+', appoint the '+offices[answer[0]]+'.':'Step back until the uncovered warning clears. Try a different office.',
+      nextMove:answer?'post'+answer[0]:'back',hint:answer?'At '+site+', appoint the '+offices[answer[0]]+'.':'Step back until the uncovered warning clears. Try a different office.',
       actions:[...list.map(i=>{
         const why=!free(i)?'No shifts left.':p%2&&t.order[p-1]===i?'Already working west.':'Covers '+site+'.';
         return A('post'+i,offices[i],why,!free(i)||!!(p%2&&t.order[p-1]===i));

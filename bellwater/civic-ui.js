@@ -1,6 +1,6 @@
-import {standingOrders,standingReceipt,heldStanding} from './standing.js?v=52';
-import {jobsText} from './company.js?v=54';
-import {civicRule,sameRule,civicScenario,nextRenewal,dailyExchange} from './civic-week.js?v=54';
+import {standingOrders,standingReceipt,heldStanding} from './standing.js?v=55';
+import {jobsText} from './company.js?v=55';
+import {civicRule,sameRule,civicScenario,nextRenewal,dailyExchange} from './civic-week.js?v=55';
 
 export function civicStatus(s,{tag,para,small}){
   const r=civicRule(s);

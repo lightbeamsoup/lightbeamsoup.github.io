@@ -206,7 +206,7 @@ function waterView(s){
 }
 // Only the set of wet valves affects which tiles can be absorbed next.
 // A locally large pour can miss the patch, even on the first turn.
-function flushPlan(s){
+export function flushPlan(s){
   const grid=pipes[s.pipe].join('');
   const queue=[{wet:s.wet,turns:0}],seen=new Set();
   for(const {wet,first,turns} of queue){

@@ -1,6 +1,6 @@
 // A new outing snapshots its combat age. The underlying river / railway
 // maps keep their job names. The patrol follows the crew’s departure age.
-import {trailOpportunity,useTrailChoice} from './trail-orders.js?v=50';
+import {trailOpportunity,useTrailChoice} from './trail-orders.js?v=55';
 const attacks={
   bite:{name:'Bite',power:1,reply:'Parry',hint:'Parry to turn its teeth aside.'},
   slam:{name:'Slam',power:2,reply:'Dodge',hint:'Dodge the hammer or take its weight.'},
@@ -10,8 +10,8 @@ const attacks={
 };
 export function attackLabel(s){return attacks[s.intent].name}
 export function patrol(s,pos=s.pos){
-  const n=s.nodes[pos],age=s.kit.combat;
-  const elite=n.col===(s.kit.duty===3?3:4);
+  const n=s.nodes[pos],age=Math.min(3,s.kit.combat);
+  const elite=n.col===(s.kit.duty>=3?3:4);
   const worn=!elite&&n.col===1&&!n.variant&&s.seed%3===0;
   const opener=age===3&&n.col>1&&n.variant?'surge':
     age>=2&&n.col>1&&!n.variant&&(elite||n.col===2)?'brace':n.variant?'slam':'bite';
@@ -32,7 +32,7 @@ function exchange(s,guard){
   const strike=2+Number(arc)+Number(s.intent==='wind')-Number(s.intent==='brace');
   // The linked coil conducts a counter into its own armour. In Age III
   // grounding the surge followed by a feint can split both plates.
-  const linked=s.kit.combat===3&&(s.intent==='surge'||s.intent==='brace');
+  const linked=s.kit.combat>=3&&(s.intent==='surge'||s.intent==='brace');
   const damage=guard?(linked?2:1):strike;
   const finish=damage>=s.foe;
   const defenses=[];

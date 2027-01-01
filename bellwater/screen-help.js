@@ -39,18 +39,33 @@ export function installHelp(){
     book.showModal();
     book.scrollTop=0;
     try{
-      const {guide}=await import('./help-pages.js?v=54');
+      const {guide}=await import('./help-pages.js?v=55');
       if(!book.open||request!==ticket)return;
       const page=guide(owner,readTown(),supplies);
       if(page.title)title.textContent=page.title;
       if(page.label)label.textContent=page.label;
       body.replaceChildren();
-      for(const [term,definition] of page.rows){
+      function disclosure(title){
+        const more=document.createElement('details'),label=document.createElement('summary');
+        label.textContent=title;
+        more.append(label);
+        body.append(more);
+        return more;
+      }
+      let list=body;
+      const keep=supplies?page.rows.length:3;
+      for(const [i,[term,definition]] of page.rows.entries()){
+        if(i===keep)list=disclosure('More rules · '+(page.rows.length-keep));
         const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
         dt.textContent=term;
         dd.textContent=definition;
         row.append(dt,dd);
-        body.append(row);
+        list.append(row);
+      }
+      if(page.answer){
+        const text=document.createElement('p');
+        text.textContent=page.answer;
+        disclosure('Show one move').append(text);
       }
     }catch(error){
       console.error('Bellwater help',error);

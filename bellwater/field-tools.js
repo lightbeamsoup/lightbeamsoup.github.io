@@ -1,10 +1,10 @@
-import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=54';
-import {boroughTool} from './borough.js?v=54';
-import {jobs,jobsText} from './company.js?v=54';
+import {leaders,nameOf,plan,outingAccess,site,tools,work} from './board.js?v=55';
+import {boroughTool} from './borough.js?v=55';
+import {jobs,jobsText} from './company.js?v=55';
 import {standards,outfit} from './equipment.js';
-import {trailAge} from './field-sites.js?v=54';
-import {dutyRates} from './wisp-duty.js?v=32';
-import {trailCosts} from './wisp.js?v=53';
+import {trailAge} from './field-sites.js?v=55';
+import {dutyRates} from './wisp-duty.js?v=55';
+import {trailCosts} from './wisp.js?v=55';
 
 // The persistent slot is shared. Open trails and dispatched orders keep
 // their own snapshots, even when the player changes tools for another job.
@@ -22,7 +22,7 @@ function ledEffect(kit){
     case 'lamp':return 'Free caches, immediate access to sentry cores and '+range(costs.risk)+'% on risky moves.';
     case 'cell':return 'Block one hit and regain 1 stamina.';
     case 'probe':return '+1 cargo when opening a cache with room.';
-    case 'sail':return kit.duty===3?'Covers either transfer.':kit.duty===2?'Reach the far lane at the last fork.':tools.sail[1];
+    case 'sail':return kit.duty>=3?'Covers either transfer.':kit.duty===2?'Reach the far lane at the last fork.':tools.sail[1];
     case 'grip':return 'Keep both salvage units when defending. Dodge and ground for free.';
     default:return tools[kit.tool]?.[1]||'';
   }
@@ -126,8 +126,8 @@ function trail(before,after){
   if(from==='cell'&&to==='shield')return ['Keep the shield. Lose the 1 stamina refund.'];
   const lines=[];
   const freeHauls=trailCosts({...before,tool:null}).haul[1]===0;
-  if(to&&!(to==='line'&&freeHauls)&&!(to==='sail'&&after.duty===3))lines.push((after.loan?'Borrow '+tools[to][0]:'Gain')+' · '+(['sail','grip'].includes(to)?ledEffect(after):tools[to][1]));
-  if(from&&!(from==='line'&&freeHauls)&&!(from==='sail'&&before.duty===3))lines.push('Lose · '+tools[from][0]+' · '+lostEffect[from]+'.');
+  if(to&&!(to==='line'&&freeHauls)&&!(to==='sail'&&after.duty>=3))lines.push((after.loan?'Borrow '+tools[to][0]:'Gain')+' · '+(['sail','grip'].includes(to)?ledEffect(after):tools[to][1]));
+  if(from&&!(from==='line'&&freeHauls)&&!(from==='sail'&&before.duty>=3))lines.push('Lose · '+tools[from][0]+' · '+lostEffect[from]+'.');
   if(freeHauls&&(from==='line'||to==='line'))lines.push('Hauling is already free without the line.');
   lines.push(...dutyChange(before,after));
   return lines;

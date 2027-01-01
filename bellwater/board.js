@@ -1,29 +1,29 @@
-import {trailSupport,useSupport} from './mandates.js?v=54';
-import {mix,dailyBoard,charted,mapped,standingRows} from './route-selection.js?v=54';
-export {charted,mapped,standingRows} from './route-selection.js?v=54';
-import {logWatch} from './watch-log.js?v=54';
-import {standingOrders,standingQueue,standingLimit,standingReceipt,heldStanding,restoreStanding,writeStanding} from './standing.js?v=52';
-import {operations,restFor,chartFor} from './operations.js?v=54';
-import {staffing,refreshSquads} from './squad-management.js?v=54';
-import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=54';
-import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=54';
-import {provisionName,provisionOffer} from './fabrication.js?v=47';
-import {savedDailyJob} from './service-daily.js?v=42';
-import {trailPlan,veteranMoves} from './trail-orders.js?v=50';
-import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=54';
+import {trailSupport,useSupport} from './mandates.js?v=55';
+import {mix,dailyBoard,charted,mapped,standingRows} from './route-selection.js?v=55';
+export {charted,mapped,standingRows} from './route-selection.js?v=55';
+import {logWatch} from './watch-log.js?v=55';
+import {standingOrders,standingQueue,standingLimit,standingReceipt,heldStanding,restoreStanding,writeStanding} from './standing.js?v=55';
+import {operations,restFor,chartFor} from './operations.js?v=55';
+import {staffing,refreshSquads} from './squad-management.js?v=55';
+import {trailTeacher,teachingLight,legacyXP,practices} from './mastery.js?v=55';
+import {judge,standingLessons,decisionBonus,readDecision,captainNote} from './crew-orders.js?v=55';
+import {provisionName,provisionOffer} from './fabrication.js?v=55';
+import {savedDailyJob} from './service-daily.js?v=55';
+import {trailPlan,veteranMoves} from './trail-orders.js?v=55';
+import {civicRule,civicSteps,nextRenewal,renew,restoreCivic,dailyKind,bookExchange} from './civic-week.js?v=55';
 import {trailHelp} from './civic-trail.js?v=53';
-import {matchesCall} from './rounds.js?v=54';
-import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=54';
-import {localSource} from './search-help.js?v=54';
+import {matchesCall} from './rounds.js?v=55';
+import {serve,servicePlanner,retirePin,postSlips,readService,restoreContributions,slipFor} from './service.js?v=55';
+import {localSource} from './search-help.js?v=55';
 import {searchOdds,searchInsights,readFactors} from './field-summary.js';
-import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=54';
-import {trainField,packTraining,readTraining} from './field-training.js?v=54';
-import {teachRecruits,lessonNames} from './mentoring.js?v=54';
-import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=54';
-export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=54';
-import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=54';
+import {readGoalPins,readActivityLeaders} from './goal-pins.js?v=55';
+import {trainField,packTraining,readTraining} from './field-training.js?v=55';
+import {teachRecruits,lessonNames} from './mentoring.js?v=55';
+import {work,tools,kinds,sites,site,ageOf,trailAge,discover,prizeAt,clueResult,atlasResult} from './field-sites.js?v=55';
+export {work,tools,site,ageOf,reward,clueOutlook,atlasOutlook} from './field-sites.js?v=55';
+import {crewOptions,crewName,isCrew,seats,canWork,onStory,crewPlan,heroPlan,people,jobsText,skillFor,firstOuting} from './company.js?v=55';
 import {exploreCredit} from './atlas.js?v=28';
-import {boroughTool,onMilestone} from './borough.js?v=54';
+import {boroughTool,onMilestone} from './borough.js?v=55';
 import {deposit,lunchCost,mealPrice} from './settlement.js?v=38';
 import {familyLesson} from './family.js?v=25';
 import {forecast} from './weather.js';
@@ -33,8 +33,8 @@ import {homeCalendar} from './clock.js';
 import {outfit,standards} from './equipment.js';
 import {regionalWork,roster,members} from './guild.js?v=54';
 import {projects} from './projects.js?v=34';
-import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=54';
-import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=53';
+import {restoreWeeklyHelp,weeklyKind,weeklyHelp} from './service-week.js?v=55';
+import {createRun,act,validRun,summary,trailInsights} from './wisp.js?v=55';
 
 const specialties={mara:['survey','flour'],orin:['rescue','timber'],tess:['repair','ore'],pip:['survey','rescue'],patrol:[]};
 export const nameOf=h=>isCrew(h)?crewName(h):members[h]?.name||'River patrol';
@@ -133,12 +133,12 @@ export function readBoard(x={}){
     [...new Set(x.seenActivities.filter(key=>typeof key==='string'&&/^[a-z][a-z0-9-]{0,63}$/i.test(key)))].slice(-160):[];
   b.review=readReview(x.review);
   b.firstRun={};
-  for(const age of [1,2,3]){
+  for(const age of [1,2,3,4]){
     const first=readParty(x.firstRun?.[age]);
     if(first)b.firstRun[age]=first;
   }
   b.best={};
-  for(const age of [1,2,3])for(const k of kinds){
+  for(const age of [1,2,3,4])for(const k of kinds){
     const key=age+'-'+k,n=int(x.best?.[key],7);
     if(n)b.best[key]=n;
   }
@@ -660,7 +660,7 @@ export function outingAccess(s,k,follow=false){
     b.day?.done.includes(dailyKind(s,k))||b.week?.done.includes(k)||b.week?.help?.used&&weeklyHelp(s)?.from===k?'fulfilled':'free';
   const block=unavailable?'site':!follow&&b.run?.kind===k?'same':
     !follow&&!daily&&!weekly&&!call?'request':b.away?'report':null;
-  return {lead:!b.run&&!unavailable,send:!block,source,block};
+  return {lead:!b.run&&!s.ascent?.run&&!unavailable,send:!block,source,block};
 }
 function legal(s,k,h,follow,send){
   if(!kinds.includes(k)||!leaders(s).includes(h))return false;

@@ -1,6 +1,12 @@
 # Bellwater · Above the river
 
-**Age IV · First half design** · Proposed, spoiler-free. You can read this at the start of Age III. The examples use invented practice situations. No campaign solutions or later story choices appear here.
+**Age IV · First four projects playable** · Spoiler-free guide, suitable at the start of Age III. The examples below are design targets and invented practice situations. The release notes here describe what is in the game.
+
+**Where to go** · After High Station choose Preview Age IV in Bellwater, then begin at your own pace. Look under Report → Catch up for ceremonies you predate. Compare older versions under Journal → Bellwater through the ages. After starting IV, open Flight desk from the quay or Guildhall. Town has an Air view. Close an outing to pause and reopen it from the usual story action.
+
+**What shipped** · There are 18 main outings and 10 optional visits. The flight desk previews the effect on existing posts. The field kit and forecast stay with a paused outing. Each order shows its effect before a tap commits it. Use Undo for a revision. The lift stop supports touch and drag. A small roster can learn with station apprentices. One real squad at a time can hold the qualification. Replays preserve the first signatures and let you complete both trails on a map. The return service gives Wisp an extra short job with no repeat income.
+
+**Limits of this build** · The four milestones change Bellwater’s views and record news of nearby towns. Independent regional construction, a second flight crew and the final three projects remain design work. The timing below is a budget. Scripted runs finish much faster. Measure first visits before treating it as playtime.
 
 Imagine seeing the first bend of the river from above. You recognize the mill, the ferry and the little path you once had to walk yourself. Then a boat leaves the quay. Someone you trained is running the crossing while you’re up here.
 
@@ -132,15 +138,15 @@ Before departure, compare a relevant personal tool, the active workshop pattern 
 
 ## How to build and test it
 
-### First, fix the advice while Age III is in play
+### Check the advice while Age III is in play
 
-A read-only check of one early Age III schedule found **11 of 46** eligible, unfinished booking histories where the displayed “safe” suggestion still allowed completion but lost the optional stop. These are distinct histories in the default booking view across three variants. They say nothing about how frequently players encounter the issue. All 46 have a next step that preserves every still-available guest choice. Seven require changing the booking mode first.
+Before the update, a read-only check of one early Age III schedule found **11 of 46** eligible, unfinished booking histories where the displayed “safe” suggestion still allowed completion but lost the optional stop. These are distinct histories in the default booking view across three variants. They say nothing about how frequently players encounter the issue. All 46 have a next step that preserves every still-available guest choice. Seven require changing the booking mode first.
 
-Start there, then cover other scheduling puzzles, regional outings, equipment comparisons, active combat and each rehearsal phase. Pull advice from the same action preview the game uses. For small puzzles, check the available finishes after each legal move, including alternate controls. In an encounter with uncertain outcomes, describe the risk and known fallback. Keep a disabled action’s reason beside it. Test returning to a half-filled order, a paused fight and a supply explanation on both tablet and folded phone.
+The updated hint preserves both guest choices in all 46 eligible histories. Continue checking other scheduling puzzles, regional outings, equipment comparisons, active combat and each rehearsal phase. Pull advice from the same action preview the game uses. For small puzzles, check the available finishes after each legal move, including alternate controls. In an encounter with uncertain outcomes, describe the risk and known fallback. Keep a disabled action’s reason beside it. Test returning to a half-filled order, a paused fight and a supply explanation on both tablet and folded phone.
 
 **Release test.** A player returning after a break can identify the goal, the limiting factor and whether a proposed order closes something known in five seconds, with no scrolling or hint. The first hint gives no answer. The last is legal from this exact state. Compare the state before and after every help interaction.
 
-### Then, build one complete journey at a time
+### Check one complete journey at a time
 
 | Step | Playable proof | Stop and revise if… |
 |---|---|---|
@@ -154,4 +160,4 @@ Start there, then cover other scheduling puzzles, regional outings, equipment co
 
 **Check scope at the midpoint.** Budget 18 main outings and 10 optional visits. Keep roughly three parts town and regional decisions to two parts guild play. Count time spent exploring separately from time in combat. If play is short, add a decision with a visible town consequence before adding another delivery. If preparation crowds out the journey, automate a proved step. Leave a second crew, broader weather management and the remaining three projects for the next review.
 
-**First build recommendation** · Put the new help in the Age III situation where it can be judged today. Next, build the lift from the morning card through the visible trip home. Test whether you can tell what the guild did for you from the scene alone.
+**Next playtest** · Try the revised Help and Hint on a paused outing, then follow the lift from the morning card through the visible trip home. Can you tell what the guild did for you from the scene alone?

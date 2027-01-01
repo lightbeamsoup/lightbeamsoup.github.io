@@ -1,6 +1,6 @@
 // One stable primary row keeps pre-chapter saves and legacy callers intact.
 // Only extra assignments and the current board's actual receipt cost space.
-import {charterCount,crews,homeOf,houseIds} from './guild-charters.js';
+import {charterCount,crews,homeOf,houseIds} from './guild-charters.js?v=55';
 
 export const standingSlots=(s,house)=>houseIds(s).includes(house)?house==='home'&&s.car?2:1:0;
 export const standingLimit=s=>houseIds(s).length+Number(!!s.car);

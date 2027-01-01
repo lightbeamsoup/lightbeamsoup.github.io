@@ -15,10 +15,20 @@ export const returnNotes={
     note:'Last time we sat here I thought he was quiet. I had to put my ear to the boards.'}
 };
 
+export const airNotes=[
+  {alt:'Through the bars of a climbing lift, a long shadow crosses the mill wheel and a shoal of silver fish.',
+    note:'Our car climbed. The other car sank. All the little fish below us rushed after the one that looked like a bird.'},
+  {alt:'Nia draws the three bell towers from above and joins their long shadows on the water with a penciled bearing.',
+    note:'From the bridge there are three towers in a row. From above they make a triangle. I turned the page sideways to be sure.'},
+  {alt:'The curling wake of a red ferry crosses the shadow of a golden airship. A hand waves up from the oars.',
+    note:'I knew Orin was beside me. I knew it, and still I waved to his boat. Someone at the oars waved back.'}
+];
 const cache=new Map();
-export function returnSketch(id){
+export function returnSketch(id,age=3){
   if(!Number.isInteger(id)||!Object.hasOwn(returnNotes,id))return null;
-  if(cache.has(id))return cache.get(id);
+  const air=age===4,key=age+'-'+id;
+  if(air&&!airNotes[id])return null;
+  if(cache.has(key))return cache.get(key);
   const canvas=document.createElement('canvas');
   canvas.width=900;canvas.height=600;
   const c=canvas.getContext('2d');
@@ -132,7 +142,98 @@ export function returnSketch(id){
   const colors=id===3?['#253b60','#746385','#e39567']:id===11?['#da6e57','#f1ad64','#fff5c4']:['#88b9c2','#d8e2c9',cream];
   c.fillStyle=gradient(0,340,...colors);c.fillRect(0,0,900,600);
   if(dusk)oval(646,197,63,63,cream,'#ffce79',11);
-  if(id===0){
+  if(air&&id===0){
+    hills(275);
+    water(275);
+    mark('M60 180H275V339H60Z',cream);
+    mark('M20 182L120 86L259 112L313 194L154 179Z',rust);
+    mark('M33 180L120 86L154 179Z',sand);
+    mark('M78 283V195H127V283ZM172 243V196H229V243Z',pine);
+    hash(83,276,5,72,9,brown);
+    at(242,289,.41,wheel,-.2);
+    mark('M128 400L270 408L540 328L634 335L266 473L80 457Z','#20384696','');
+    for(let i=0;i<11;i++)at(210+rand()*362,373+rand()*123,.55+rand()*.51,()=>{
+      mark('M-19 1L-36 -10L-33 10L-19 2Q-4 -18 29 1Q-2 17 -19 1Z',cream,sea,2);
+      oval(14,-1,2,2,ink);
+    },-.3);
+    at(534,153,.91,()=>{
+      line(-110,-61,123,-102,ink,9);line(-110,-55,123,-96,sand,3);
+      oval(0,-80,26,26,brown);oval(0,-80,16,16,gold);
+      line(0,-74,0,-16,brown,12);
+      mark('M-71 -24H79L85 80H-66Z',red);
+      mark('M-84 -30H84L93 -18H-89Z',sand);
+      for(const x of [-57,-7,43]){
+        mark('M'+x+' -9v41h31v-41Z',jade);
+        line(x+6,15,x+22,-3,cream,3);
+      }
+      line(-68,54,79,57,sand,7);hash(-50,73,14,12,9);
+    },.09);
+    for(let x of [80,760]){
+      mark('M'+x+' 0l43 0 -19 600h-42Z',brown);
+      line(x+7,0,x-12,600,gold,7);
+    }
+    mark('M0 460Q410 529 900 324L910 376Q400 582 0 496Z',sand);
+    for(let i=0;i<5;i++)line(766-i*2,0,900-i*2,320,brown,5);
+  }else if(air&&id===1){
+    water(0);
+    mark('M0 55Q426 16 361 204Q156 351 853 345L898 5Z','#cdb073',ink,6);
+    mark('M90 61Q497 89 408 199Q299 284 814 316V53Z','#7f9965',pine);
+    for(let j=0;j<47;j++){
+      const x=470+rand()*330,y=70+rand()*175;
+      oval(x,y,14,10,j%2?pine:'#b6ba60',pine,2);
+    }
+    const posts=[[206,180],[505,368],[685,242]];
+    for(const [x,y] of posts)mark('M'+x+' '+y+'l-39 10 -203 136 67 -15Z','#24405271','');
+    for(const [x,y] of [posts[0],posts[2],posts[1]])at(x,y,1,()=>{
+      oval(0,3,78,29,sand);
+      mark('M-46 8L-42 -65H36L48 -3L11 16Z',cream);
+      mark('M6 13V-60H39L48 -3Z',sand);
+      mark('M-60 -44L-32 -106L26 -113L62 -59L12 -33Z',red);
+      mark('M-60 -44L-32 -106L26 -113L12 -33Z',rust);
+      mark('M-15 -58V-94H7V-58Z',jade);
+      oval(-4,-77,8,9,gold);line(-11,-66,4,-66,brown,3);
+      line(-4,-105,-4,-157,brown,5);oval(-4,-153,6,6,gold);
+      hash(-35,1,5,24,8,brown);
+    });
+    c.setLineDash([14,9]);mark('M206 180L505 368L685 242Z','',cream,4);
+    c.setLineDash([]);
+    for(const [x,y] of posts)oval(x,y,91,39,'',gold,3);
+    at(284,411,1,()=>{
+      oval(0,0,75,75,cream,brown,5);oval(0,0,64,64,'',brown,2);
+      for(let j=0;j<16;j++)at(0,0,1,()=>line(0,-58,0,-70,ink,3),j*Math.PI/8);
+      mark('M-14 0L0 -69L15 0L0 68Z',rust);
+      mark('M-14 0H15L0 68Z',slate);oval(0,0,6,6,gold);
+    },.68);
+  }else if(air&&id===2){
+    water(0);
+    at(358,269,1,()=>{
+      oval(0,0,301,100,'#14374b8c','');
+      mark('M-294 -14L-364 -84L-346 -9L-364 79L-294 14Z','#14374b8c','');
+    },-.34);
+    for(let j=0;j<27;j++)at(165+rand()*552,157+rand()*239,.82,()=>{
+      mark('M-17 0Q1 -19 32 -4Q8 9 -17 0Z','',cream,2);
+    },-.31);
+    at(385,366,.96,()=>{
+      for(let j=0;j<7;j++){
+        mark('M12 -51Q-92 -161 -244 -74T-481 -112','',j%2?cream:'#89d4ce',3+rand()*5);
+        c.translate(-5,-7);
+      }
+      mark('M-117 0Q-47 -83 125 0Q-47 85 -117 0Z',red,ink,7);
+      mark('M-99 0Q-38 -59 94 0Q-38 59 -99 0Z',sand);
+      hash(-62,17,8,36,9,brown);
+      line(-42,-107,-16,0,ink,10);line(-16,0,-22,110,ink,10);
+      mark('M-42 -84L-62 -120L-46 -143L-34 -92Z',brown);
+      mark('M-22 56L-36 116L-13 119L-16 56Z',brown);
+      oval(-23,0,27,18,pine);oval(-18,1,21,19,rust);
+      mark('M-22 -8Q-16 -48 16 -50','',jade,14);
+      oval(18,-51,11,12,cream);
+    },.19);
+    at(786,415,1,()=>{
+      mark('M-243 173Q-274 27 -164 -72L24 -267H128V196Z',gold);
+      for(let j=0;j<4;j++)mark('M'+(-237+j*42)+' 157q-17 -72 86 -194l203 -213','',j%2?rust:cream,8);
+      mark('M-215 49Q-102 88 66 37L67 77Q-75 129 -237 83Z',jade);
+    });
+  }else if(id===0){
     hills(272);
     mark('M355 283V208H878V284H780Q708 176 635 284H548Q466 176 400 284Z',sand);
     for(let i=0;i<4;i++)at(402+i*115,207,1,()=>{
@@ -299,8 +400,8 @@ export function returnSketch(id){
     c.fillStyle=rand()<.5?'#8d503121':'#fffbe039';
     c.fillRect(rand()*900,rand()*600,1+rand()*4,1+rand()*2);
   }
-  c.font='italic 28px Georgia, serif';c.fillStyle=ink;c.fillText('N.   /   III',723,563);
+  c.font='italic 28px Georgia, serif';c.fillStyle=ink;c.fillText(air?'N.   /   IV':'N.   /   III',723,563);
   const src=canvas.toDataURL('image/webp',.91);
-  cache.set(id,src);
+  cache.set(key,src);
   return src;
 }
