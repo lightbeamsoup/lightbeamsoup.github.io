@@ -7,6 +7,11 @@ export const materials = {
 }
 const staples = ['iron', 'ashwood', 'linen', 'herb']
 export const prices = {iron:3, ashwood:3, linen:3, herb:3, dew:12, copper:18, thread:18}
+export const pinLimit = 5
+const marketUnlock = {dew:3, copper:7, thread:7}
+export function canBuy(s,mat) {
+  return typeof mat==='string' && Object.hasOwn(prices,mat) && s.cleared>=(marketUnlock[mat]??0)
+}
 export const ranks = [2,5,9,15,24]
 export const levels = [4,10,18,22,30]
 export const levelGates = [0,0,0,9,13]
@@ -72,6 +77,7 @@ export const wands = [2,10,20,21,33,40]
 
 // Enchantment IDs are the persistent IDs of the source patterns.
 export const enchantments = {
+  6:{name:'Magpie’s Eye',effect:'With Mark, find one extra unit of the first route material on a clear. Does not stack with another bonus to that material.'},
   8:{name:'Banked Flame',effect:'Spark adds +2 power when dry or sheltered.'},
   9:{name:'Last Light',effect:'Grant Spark if the party lacks it.'},
   10:{name:'Dew Shield',effect:'Grant Ward when Guard is present.'},
@@ -100,6 +106,21 @@ export const enchantments = {
   35:{name:'Petal Dance',effect:'Mend adds +1 power.'},
   36:{name:'Wild Seed',effect:'With Mark, Mend grows Thorns.'},
   37:{name:'Bramble Knot',effect:'Guard adds +1 power.'}
+}
+
+// The remembered pattern must be an earlier form, even where two paths
+// rejoin. Gilding buys a missing memory, never another active slot.
+export const gildingPrices = [0,120,90,150,210]
+export function gildingOptions(s,it) {
+  const ancestors=new Set(recipes[it.rid].parents)
+  const options=[]
+  for(const rid of ancestors) {
+    const {parents,tier}=recipes[rid]
+    for(const parent of parents) ancestors.add(parent)
+    if(!enchantments[rid] || it.learned?.includes(rid)) continue
+    options.push({rid,gold:gildingPrices[tier],practiced:(s.mastery?.[rid]??0)>0})
+  }
+  return options
 }
 
 export const routes = [
@@ -258,6 +279,18 @@ const indexed = (arr,i) => Number.isInteger(i) && i>=0 && i<arr.length
 const find = (s,id) => s.items.find(it=>it.id===id)
 const title = it => it.name || recipes[it.rid].name
 const onShelf = (s,id) => s.shelf.some(it=>it.id===id)
+function checkSource(s,rid,from) {
+  check(indexed(recipes,rid),'Unknown recipe.')
+  if(from===undefined) return
+  const source=find(s,from)
+  check(source && recipes[rid].parents.includes(source.rid),'Choose the matching equipment.')
+  check(!onShelf(s,from),'Remove this item from the shelf first.')
+}
+// If a source leaves stock or changes form, keep the goal but remove
+// its material discount. Never bind a different item automatically.
+function releaseSource(s,id) {
+  for(const pin of s.pins??[]) if(pin.from===id) delete pin.from
+}
 const equipped = (s,id) => s.heroes.some(h=>Object.values(h.gear).includes(id))
 const locked = (s,id) => onShelf(s,id) ? 'Remove this item from the shelf first.' :
   equipped(s,id) ? 'Unequip this item first.' : ''
@@ -277,6 +310,7 @@ function record(s,it,note) {
 }
 function retire(s,it,note) {
   record(s,it,note)
+  releaseSource(s,it.id)
   s.items.splice(s.items.indexOf(it),1)
   s.archive.push(it)
 }
@@ -292,6 +326,7 @@ export function formWins(it) {
   return history.filter(won).length===it.wins ? history.slice(change+1).filter(won).length : 0
 }
 
+const refineGold=8
 export function quote(s,rid,options={}) {
   check(indexed(recipes,rid),'Unknown recipe.')
   const {careful,refine,from} = options
@@ -299,7 +334,7 @@ export function quote(s,rid,options={}) {
   const {skill,tier,parents,unlock,cost:materialsNeeded} = recipes[rid]
   const advanced=tier>=3
   const cost = {...materialsNeeded}
-  const work = careful?2:1, gold = refine?8:0
+  const work = careful?2:1, gold = refine?refineGold:0
   const staple = staples.find(k=>cost[k])
   const gift = !s.used[skill] && s.specialty[skill]==='quality'
   const refund = careful && s.specialty[skill]==='refund' && s.used[skill]!=='careful' ? staple||null : null
@@ -348,6 +383,27 @@ export function quote(s,rid,options={}) {
   const max=perfect?100:critQ
   return {q,nominal,floor,luck,crit,fail,work,gold,cost,error,refund:refund && cost[refund]?refund:null,
     learned,enchant,critQ,perfect,failureQ,normalMin,normalMax,min,max,loss:base?Math.max(0,base.q-min):0}
+}
+
+// A staple refund arrives after crafting. The full quote must be in
+// stock first, including the discount for a specific reforge source.
+export function shoppingList(s,rid,opts={}) {
+  return shortages(s,quote(s,rid,opts).cost)
+}
+
+export function shortages(s,required) {
+  const missing={},buy={}
+  let cost=0
+  for(const [mat,qty] of Object.entries(required)) {
+    const need=qty-(s.mats[mat]??0)
+    if(need<=0) continue
+    missing[mat]=need
+    if(canBuy(s,mat)) {
+      buy[mat]=need
+      cost+=need*prices[mat]
+    }
+  }
+  return {missing,buy,cost}
 }
 
 const lowRoll=-15, highRoll=20, normalStart=-4, normalCount=11
@@ -411,6 +467,7 @@ function craft(s,a) {
   if(a.careful || !s.used[skill]) s.used[skill]=a.careful?'careful':'made'
   if(from!=null) {
     const it=find(s,from)
+    releaseSource(s,from)
     const legacy=it.q===100 ? ' (Q100)' : ''
     const inheritance=plan.learned.length?' · Learned '+enchantments[it.rid].name:''
     record(s,it,'Reforged '+recipes[it.rid].name+legacy+' into '+name+' · '+result+inheritance)
@@ -426,6 +483,7 @@ function craft(s,a) {
     record(s,it,'Forged '+name+' at Emberbell · '+result)
     s.items.push(it)
   }
+  if(s.pins) s.pins=s.pins.filter(pin=>pin.rid!==rid)
   return (from!=null?'Reforged ':'Crafted ')+name+' · '+result
 }
 
@@ -727,6 +785,7 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
     boost(name,n,effect)
   }
   if(active(19) && coast) extra('Beachcomber','copper',enchantments[19].effect)
+  if(active(6) && mark) extra(enchantments[6].name,first,enchantments[6].effect,true)
   // Existing abilities take priority. Companion skills never double a
   // material already awarded as a bonus, even on the early valley routes.
   if(druid>=2) extra('Druid 2','herb','Sylva gathers an extra Herb on a clear.',true)
@@ -772,7 +831,7 @@ function highlights(route,bonuses,sources,spells,rain,counterUsing,echoUsing) {
     if(reason==='Ignition') add('Ignition',[
       'Spark','Coalheart Saber',...rain?['Shelter']:[],...b.power===5?['Wickmage 3']:[]
     ],b)
-    if(reason==='Magpie Pin' || reason==='Scout · Mark' || reason==='Scout 4') {
+    if(reason==='Magpie Pin' || reason===enchantments[6].name || reason==='Scout · Mark' || reason==='Scout 4') {
       add(reason==='Scout · Mark'?'Scout 3':reason,['Mark'],b)
     }
     if(reason==='Scout 5') add(reason,['Mark','Echo'],b)
@@ -1000,7 +1059,7 @@ export function act(s,a,now=Date.now()) {
   const it=find(s,id)
   const owner=indexed(s.heroes,hero) && s.heroes[hero]
   const order=indexed(s.orders,a.order) && s.orders[a.order]
-  if(['sell','dismantle','equip','name','shelf','enchant'].includes(type)) {
+  if(['sell','dismantle','equip','name','shelf','enchant','gild'].includes(type)) {
     check(it,'No such item in the shop.')
     if(['sell','dismantle'].includes(type)) check(!locked(s,id),locked(s,id))
   }
@@ -1024,6 +1083,21 @@ export function act(s,a,now=Date.now()) {
       return 'Workbench upgraded · +1 work point today and every dawn'
     case 'craft':
       return craft(s,a)
+    case 'gild': {
+      check(!onShelf(s,id),'Remove this item from the shelf first.')
+      const option=gildingOptions(s,it).find(o=>o.rid===a.rid)
+      check(option,'Choose an earlier enchantment this item has yet to learn.')
+      const {rid,gold,practiced}=option
+      check(practiced,'Craft '+recipes[rid].name+' first.')
+      check(s.gold>=gold,'Not enough gold.')
+      s.gold-=gold
+      it.learned??=[]
+      it.learned.push(rid)
+      it.enchant??=rid
+      const name=enchantments[rid].name
+      record(s,it,'Gilded with '+name+' from '+recipes[rid].name+' for '+gold+'g')
+      return 'Learned '+name
+    }
     case 'enchant': {
       check(it.learned?.length,'This piece has no inherited enchantments.')
       check(!onShelf(s,id),'Remove this item from the shelf first.')
@@ -1037,10 +1111,39 @@ export function act(s,a,now=Date.now()) {
     }
     case 'dismantle':
       return dismantle(s,it)
+    case 'pin': {
+      const {rid,from}=a
+      checkSource(s,rid,from)
+      const pins=s.pins??[]
+      const index=pins.findIndex(pin=>pin.rid===rid)
+      check(index>=0 || pins.length<pinLimit,'Unpin a recipe first.')
+      if(from!==undefined) check(!pins.some(p=>p.from===from && p.rid!==rid),'Unpin the other recipe using this item first.')
+      pins[index<0?pins.length:index]=from===undefined?{rid}:{rid,from}
+      s.pins=pins
+      return 'Pinned '+recipes[rid].name
+    }
+    case 'unpin': {
+      check(s.pins?.some(pin=>pin.rid===a.rid),'Choose a pinned recipe.')
+      s.pins=s.pins.filter(pin=>pin.rid!==a.rid)
+      return 'Unpinned '+recipes[a.rid].name
+    }
+    case 'supplies': {
+      const {rid,from,refine}=a
+      checkSource(s,rid,from)
+      check(s.cleared>=recipes[rid].unlock,'Unlock the recipe first.')
+      check(!refine || s.cleared>=3,'Free Glasswing Wood to refine.')
+      const {missing,buy,cost}=shoppingList(s,rid,{from})
+      check(Object.keys(missing).length,'You have all the materials.')
+      check(Object.keys(missing).length===Object.keys(buy).length,'Some materials are unavailable at the market.')
+      check(cost===a.cost,'Check the new total before buying.')
+      check(s.gold>=cost+(refine?refineGold:0),'Not enough gold.')
+      s.gold-=cost
+      add(s.mats,buy)
+      return 'Bought '+list(buy)+' for '+cost+'g'
+    }
     case 'buy': {
-      check(typeof mat==='string' && Object.hasOwn(prices,mat),'Unavailable material.')
-      check(mat!=='dew' || s.cleared>=3,'Reopen the apothecary first.')
-      check(!['copper','thread'].includes(mat) || s.cleared>=7,'Free Drowned Steps first.')
+      check(canBuy(s,mat),mat==='dew'?'Reopen the apothecary first.':
+        mat==='copper' || mat==='thread'?'Free Drowned Steps first.':'Unavailable material.')
       check(Number.isSafeInteger(qty) && qty>0,'Choose a positive quantity.')
       const amount=prices[mat]*qty
       check(s.gold>=amount,'Not enough gold.')
@@ -1063,6 +1166,7 @@ export function act(s,a,now=Date.now()) {
       check(!equipped(s,id),'Unequip this item first.')
       const rest=s.shelf.filter(x=>x.id!==id)
       check(!rate || rest.length<3,'All three shelves are full.')
+      if(rate) releaseSource(s,id)
       if(rate) rest.push({id,rate})
       s.shelf=rest
       return rate?'Placed on the shelf':'Returned to stock'

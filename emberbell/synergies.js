@@ -12,7 +12,7 @@ import {
   wands,
   enchantments,
   materials,
-} from "./game.js?v=8";
+} from "./game.js?v=11";
 
 export const examples = [
   {
@@ -31,7 +31,7 @@ export const examples = [
     name: "Mark",
     icon: "Compass",
     pair: [1, 6],
-    text: "Finch Bow grants Mark. With Mark, Magpie Pin brings back one extra unit of the first reward on a clear. Duelist 3 also turns Mark into +2 power.",
+    text: "Finch Bow grants Mark. With Mark, Magpie Pin adds one unit of the first reward on a clear. Gild a Glasswing Brooch or a later form with Magpie’s Eye for the same effect. Duelist 3 turns Mark into +2 power.",
   },
   {
     name: "Spark",
@@ -840,6 +840,7 @@ export function inspectTrip(s, trip) {
     42: "Echo",
   };
   const enchantTriggers = {
+    6: "Mark",
     8: "Spark",
     11: "Spark",
     12: "Mark",
@@ -957,29 +958,31 @@ export function inspectTrip(s, trip) {
   showCoveredReward(sylva, 5, lastMaterial);
   showCoveredReward(lune, 3, "dew");
   showCoveredReward(lune, 5, firstMaterial);
-  if (trip.route >= 5) {
-    // Only one extra unit of a given material can be awarded. When two
-    // items or a perk and an item compete, identify the one that paid out.
-    const extras = [
-      [recipes[6].name, has(6) && Mark, routeMaterials[0]],
+  // Magpie’s Eye respects other bonuses even on Valley trips, where the
+  // original Magpie Pin can still stack with a Scout perk.
+  const extras = [
+    [enchantments[6].name, inherits(6).length && Mark, firstMaterial],
+  ];
+  if (trip.route >= 5)
+    extras.push(
+      [recipes[6].name, has(6) && Mark, firstMaterial],
       [recipes[19].name, has(19) && coast, "copper"],
       [recipes[25].name, has(25) && coast, "thread"],
       [enchantments[14].name, inherits(14).length && Ward && coast, "dew"],
       [enchantments[19].name, inherits(19).length && coast, "copper"],
-    ];
-    for (const [name, eligible, material] of extras) {
-      if (!eligible) continue;
-      const paid = links.find((link) => link.material === material);
-      if (paid && paid.title !== name)
-        add(
-          name,
-          paid.title +
-            " already supplies the extra " +
-            materials[material] +
-            ". One extra per kind here.",
-          { redundant: true },
-        );
-    }
+    );
+  for (const [name, eligible, material] of extras) {
+    if (!eligible) continue;
+    const paid = links.find((link) => link.material === material);
+    if (paid && paid.title !== name)
+      add(
+        name,
+        paid.title +
+          " already supplies the extra " +
+          materials[material] +
+          ". These bonuses don’t stack.",
+        { redundant: true },
+      );
   }
   if (trip.route === 4 && !p.bonuses.some((b) => b.reason === "Darkness"))
     add(
@@ -1089,7 +1092,7 @@ export function inspectTrip(s, trip) {
     [[23], heroes.length === 1, needsSolo],
     [[24], Mark && rain, !Mark ? needsMark : needsRain],
     [[31], Thorns, needsThorns],
-    [[32], Mark, needsMark],
+    [[6, 32], Mark, needsMark],
     [[35], Mend, needsMend],
     [[36], Mark && Mend, !Mark ? needsMark : needsMend],
   ];
@@ -1099,7 +1102,7 @@ export function inspectTrip(s, trip) {
         if (inherits(id).length) missing(enchantments[id].name, hint);
   for (const { item } of equipped) {
     for (const id of item.learned || [])
-      if (id !== item.enchant)
+      if (id !== item.enchant && !inherits(id).length)
         missing(
           enchantments[id].name,
           "Activate the inherited enchantment on " +

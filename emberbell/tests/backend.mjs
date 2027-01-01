@@ -559,3 +559,46 @@ test("an existing shop can recruit in either order, retry safely and settle two 
   assert.deepEqual((await state()).state,after.state);
   assert.equal(rng.mock.callCount(),2);
 });
+
+test("Pins sync across devices and a retry cannot charge twice for gilding or supplies", async () => {
+  const {call,sql}=fixture();
+  const guest=await call("guest");
+  const shop=guest.state;
+  shop.cleared=3;
+  shop.gold=150;
+  Object.assign(shop.mats,{iron:0,silk:1,dew:1});
+  shop.mastery[6]=1;
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(shop));
+  const first=await call("register",login,guest.token);
+  const second=await call("login",login);
+  const other=await call("guest");
+  const send=async (revision,action,token=first.token) => {
+    const body={revision,requestId:crypto.randomUUID(),action};
+    const reply=await call("act",body,token);
+    assert.equal(reply.status,200,reply.error);
+    assert.equal(reply.revision,revision+1);
+    const retry=await call("act",body,token);
+    assert.deepEqual(retry.state,reply.state);
+    assert.equal(retry.revision,reply.revision);
+    return reply.state;
+  };
+  const pinned=await send(0,{type:"pin",rid:0});
+  assert.deepEqual((await call("state",{},second.token)).state,pinned);
+  assert.deepEqual((await call("state",{},other.token)).state,other.state);
+  const supplies={type:"supplies",rid:0,cost:6};
+  assert.equal((await call("act",{...buy(0),action:supplies},second.token)).status,409);
+  const bought=await send(1,supplies,second.token);
+  assert.equal(bought.mats.iron,2);
+  assert.equal(bought.gold,144);
+  assert.equal(bought.work,shop.work);
+  const made=await send(2,{type:"craft",rid:14});
+  const gilded=await send(3,{type:"gild",id:made.items[0].id,rid:6},second.token);
+  assert.equal(gilded.work,shop.work-1);
+  assert.equal(gilded.gold,24);
+  assert.deepEqual(gilded.items[0].learned,[6]);
+  assert.equal(gilded.items[0].enchant,6);
+  assert.deepEqual(gilded.pins,[{rid:0}]);
+  assert.equal(gilded.day,shop.day);
+  assert.deepEqual((await call("state",{},first.token)).state,gilded);
+  assert.deepEqual((await call("state",{},other.token)).state,other.state);
+});

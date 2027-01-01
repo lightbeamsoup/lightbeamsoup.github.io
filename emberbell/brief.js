@@ -1,4 +1,4 @@
-import { materials, quests, routes } from "./game.js?v=8";
+import { materials, quests, routes } from "./game.js?v=11";
 
 const materialKeys = new Map(
   Object.entries(materials).map(([key, name]) => [name, key]),

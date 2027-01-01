@@ -15,6 +15,29 @@ At **rank 2 (5 XP)** in a trade, choose its specialty before your first craft or
 
 Your picks carry over. When the shop reopens at dawn the bonuses refresh and you can change each pick until you craft in that trade. Opening the checklist reads your current shop without changing your save or advancing the day.
 
+## Forge and shopping
+
+Tap **Ready**, **Buy** or **Missing** at the workbench to see matching recipes across all unlocked tiers. Each count considers one recipe at a time. **Buy** shows the total gold needed to cover a shortage. **Reforge** on a badge means the price or availability depends on using an existing piece. Check the source and quality risk before committing. A shelf item must come off the shelf first.
+
+**Buy missing supplies** buys just the ingredients for the selected version of a recipe. It costs no work, keeps enough gold for Refine if selected, and leaves you on the recipe. A Careful refund happens after crafting, so you need the full cost in stock first.
+
+**Pin** tracks up to five recipes per shop, including future tiers. A pin can use a specific reforge source. Open **Pinned** in the Forge, Map, Materials or daily checklist to see combined needs and the cost of market goods. Tap an ingredient to visit the market or see a route that drops it. Stock is shared across pins. Pinning reserves nothing. Crafting a target clears its pin. Listing, selling, dismantling or transforming a source resets its other plan to a fresh craft.
+
+## Gilding
+
+Visit **Forge → Gilding** or open an item’s story. Once you have made a pattern, you can pay to teach its enchantment to a later piece in the same line. This works on existing gear and fresh crafts. For a piece where two branches reunite, either branch can contribute an enchantment you have unlocked. Regular reforging still teaches the previous form’s enchantment for free from Tier III on.
+
+| Earlier pattern | Gold per item |
+| --- | ---: |
+| Magpie Pin | 120 |
+| Tier II | 90 |
+| Tier III | 150 |
+| Tier IV | 210 |
+
+Try the enchantment on a route before paying. Gilding costs no materials or work and keeps quality, wearer and history. An empty slot activates the new effect immediately. If the slot is occupied, the current effect stays active. Each piece can use one enchantment at a time. Switching among learned effects is free.
+
+**Magpie’s Eye** lets a Glasswing Brooch, Cloudwing Pin, Anchor Brooch, Bramble Pin or Moonlit Pin inherit the Magpie Pin’s gathering effect. With Mark, a successful expedition brings home one extra unit of the first route material. It cannot add another bonus to a material already boosted by another source. For example, use Scout 4 to collect a different reward when Magpie’s Eye covers the first.
+
 ## Keeper’s journal
 
 The **Field report** opens with a summary of each party’s outcome, XP and loot. Tap a story or bond to read it, or open **Full report & synergies** for the complete log and illustrated combinations. Reopening a report uses the saved results from that morning, even if you have changed equipment or spent work since then.
@@ -54,6 +77,9 @@ Run these commands from the repository root with Node 24.
 ```sh
 node emberbell/tests/engine.mjs
 node emberbell/tests/daily.mjs
+node emberbell/tests/supplies.mjs
+node emberbell/tests/stockroom.mjs
+node emberbell/tests/gilding.mjs
 node emberbell/tests/brief.mjs
 node emberbell/tests/companions.mjs
 node emberbell/tests/stories.mjs

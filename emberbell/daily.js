@@ -6,8 +6,8 @@ import {
   level,
   materials,
   quote,
-} from "./game.js?v=8";
-import { readyRewards } from "./journal.js?v=10";
+} from "./game.js?v=11";
+import { readyRewards } from "./journal.js?v=11";
 
 const trades = [...new Set(recipes.map((r) => r.skill))];
 const choices = {
@@ -184,6 +184,7 @@ const chooseLabel = (t) =>
   (t.choice ? "Change " : "Choose ") + t.skill + " specialty";
 
 export function createDaily({
+  pins,
   state,
   btn,
   icon,
@@ -396,6 +397,7 @@ export function createDaily({
       ${note(!specialties.length ? "At rank 2 (" + ranks[1] + " XP), choose a specialty before the first craft in each trade." : s.closed ? "Choices carry over. Change them after dawn." : "Each trade locks on its first craft or reforge. Your choice carries over.")}
       ${specialties.length ? '<div class="dayRows">' + specialties.map((t) => tradeRow(t, () => open(back))).join("") + "</div>" : ""}
       <h4>Today’s shop</h4><div class="dayRows">${routine.map(taskRow).join("")}</div>
+      ${pins()}
       ${extras.length ? '<h4>Also available</h4><div class="dayRows">' + extras.map(taskRow).join("") + "</div>" : ""}
       ${note("Checks update as you play. Tasks are optional. A new list starts when your shop reopens at dawn.")}
     </div>`,

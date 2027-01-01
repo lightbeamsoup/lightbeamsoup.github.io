@@ -1,4 +1,4 @@
-import { preview, routes, heroKind } from "./game.js?v=8";
+import { preview, routes, heroKind } from "./game.js?v=11";
 
 const letter = (i) => (i ? "B" : "A");
 const nextRoute = (s) => Math.min(routes.length - 1, s.cleared);

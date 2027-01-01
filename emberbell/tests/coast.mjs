@@ -150,7 +150,7 @@ test('fresh Stormglass gear can finish the coast while keeping the original swor
 
 test('all seven families branch into two distinct recipes, saving exactly one specified component',()=>{
   assert.equal(recipes.filter(r=>r.tier<=3).length,31)
-  assert.deepEqual(Object.keys(enchantments).filter(id=>id<16).map(Number),[8,9,10,11,12,13,14])
+  assert.deepEqual(Object.keys(enchantments).filter(id=>id<16).map(Number),[6,8,9,10,11,12,13,14])
   assert.deepEqual(routes.slice(5,9).map(r=>r.weather),['Dry','Rain','Dry','Rain'])
   assert.deepEqual(routes.slice(5,9).map(r=>r.target),[21,25,28,32])
   const saved=['iron','ashwood','dew','linen','linen','dew','silk']

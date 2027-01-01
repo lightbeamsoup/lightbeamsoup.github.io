@@ -202,6 +202,51 @@ test('every recipe reconciles with expedition power on every route without rolli
 
 const path = (view,title)=>view.links.find(l=>l.active && l.title===title)?.via
 
+test('Magpie’s Eye shows its Mark source and the actual first reward on every route',()=>{
+  const s=team()
+  const id=wear(s,0,14,70,6)
+  const eye='Magpie’s Eye'
+  assert.match(text(inspect(s,2),false),/Magpie’s Eye .*for Mark/)
+  wear(s,1,9)
+  for(const route of routes.keys()){
+    const view=inspect(s,route,[0,1],'herb')
+    const material=route?Object.keys(routes[route].reward)[0]:'herb'
+    assert.deepEqual(path(view,eye),['Firefly Bow','Mark',eye])
+    assert.equal(view.links.find(l=>l.title===eye).material,material)
+    assert.equal(view.preview.reward[material],(route?routes[route].reward[material]:3)+1)
+  }
+  act(s,{type:'enchant',id,enchant:null})
+  const empty=inspect(s,2)
+  assert.equal(path(empty,eye),undefined)
+  assert.match(text(empty,false),/Magpie’s Eye .*Glasswing Brooch.*Inventory/)
+  // An active copy on the other traveler already covers this party.
+  wear(s,1,29,70,6)
+  const shared=inspect(s,2)
+  assert.equal(shared.links.filter(l=>l.title===eye).length,1)
+  assert.equal(shared.preview.reward.silk,3)
+  assert.match(text(inspect(s,2,[0]),false),/Magpie’s Eye .*Glasswing Brooch.*Inventory/)
+})
+
+test('Magpie’s Eye names the bonus that already covers it, including on Valley routes',()=>{
+  const s=team()
+  wear(s,0,44,80,6)
+  wear(s,1,6)
+  const eye=view=>view.links.find(l=>l.title==='Magpie’s Eye')
+  for(const route of [0,2,5,12,16]){
+    const link=eye(inspect(s,route))
+    assert.ok(link.redundant && !link.material && !link.via)
+    assert.match(link.detail,/Magpie Pin/)
+  }
+  act(s,{type:'unequip',hero:1,slot:'charm'})
+  act(s,{type:'train',hero:1,points:[4,0]})
+  const shared=eye(inspect(s,2))
+  assert.ok(shared.redundant)
+  assert.match(shared.detail,/Scout 3.*Glasswing silk/)
+  const split=inspect(s,2,[0,1],'iron',{scout:'dew'})
+  assert.equal(eye(split).material,'silk')
+  assert.equal(split.links.find(l=>l.title==='Scout 4').material,'dew')
+})
+
 test('show the defensive chain and identify overlapping Ward sources without adding power twice',()=>{
   const s=team([2,0])
   wear(s,0,8)

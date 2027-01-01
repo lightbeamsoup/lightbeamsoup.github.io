@@ -3788,3 +3788,376 @@ dialog:has(.daySheet) {
     font-size: 0.78rem;
   }
 }
+
+/* Forge stock, shopping and inherited memories */
+.forgeBoard {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: linear-gradient(130deg, #fffdf3, #fbedd2);
+}
+.benchTitle,
+.benchActions,
+.stockLine,
+.pinLink,
+.gildOffer,
+.gildIntro,
+.needLine,
+.stockEntry,
+.routeNeeds {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.benchTitle,
+.stockLine,
+.needLine {
+  justify-content: space-between;
+}
+.benchTitle b {
+  font: 700 1.1rem/1.3 var(--serif);
+  letter-spacing: -0.025em;
+}
+.benchTitle small {
+  text-align: right;
+}
+.stockTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.stockTabs.paused {
+  grid-template-columns: 3fr 1fr;
+}
+.stockTabs.paused > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.stockTab.ready,
+.stockBadge.ready {
+  --accent: #1a624b;
+  --pale: #e0f1dd;
+  --edge: #a2c9ae;
+}
+.stockTab.buy,
+.stockBadge.buy {
+  --accent: #84460e;
+  --pale: #ffe9b9;
+  --edge: #dfb462;
+}
+.stockTab.missing,
+.stockBadge.missing {
+  --accent: #913e32;
+  --pale: #ffe3d5;
+  --edge: #e8b7a6;
+}
+.stockTab.pinned {
+  --accent: #4c4677;
+  --pale: #ece5f6;
+  --edge: #c5b7d9;
+}
+.stockBadge.locked {
+  --accent: #745842;
+  --pale: #f0e5d3;
+  --edge: #d8c4ae;
+}
+.stockTab,
+.stockBadge {
+  background: var(--pale);
+  color: var(--accent);
+  border: 1px solid var(--edge);
+}
+.stockTab {
+  padding: 7px 2px;
+  gap: 10px;
+  box-shadow: inset 0 0 0 2px #fff7;
+  min-height: 56px;
+}
+.stockTab span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.24rem;
+  font-weight: 900;
+}
+.benchActions {
+  gap: 8px;
+}
+.benchActions button {
+  flex: 1;
+  padding: 6px;
+  min-height: 39px;
+}
+.benchActions .coin {
+  font-size: inherit;
+}
+.stockBadge {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.77rem;
+  font-weight: 900;
+  line-height: 1.32;
+  margin: 5px 0 1px;
+}
+.stockBadge svg {
+  margin: 0;
+}
+.tile span:has(> .stockBadge) {
+  min-width: 0;
+  flex: 1;
+}
+.twins .stockBadge {
+  margin-top: auto;
+}
+.stockLine {
+  border-bottom: 1px solid #dabc9199;
+  padding-bottom: 9px;
+  margin-bottom: -5px;
+}
+.stockLine .stockBadge {
+  font-size: 0.86rem;
+  margin: 0;
+}
+.stockPin {
+  min-height: 39px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+.stockPin.on {
+  color: #4c4677;
+  background: #eee5fc;
+  border-color: #b6a2d3;
+}
+.stockPin.on svg {
+  fill: currentColor;
+}
+.stockEntry .tile {
+  flex: 1;
+}
+.stockEntry .circle {
+  flex-shrink: 0;
+}
+.needList,
+.shortage,
+.memory,
+.gildIntro {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #fff9ed;
+}
+.needList {
+  padding: 0;
+  overflow: hidden;
+}
+.needLine > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.needLine .sprite {
+  width: 24px;
+}
+.needLine {
+  width: 100%;
+  font-size: 0.89rem;
+}
+.needLine.stocked {
+  color: #1a624b;
+}
+.needList > * {
+  padding: 11px 14px;
+}
+.needList > * + * {
+  border-top: 1px solid var(--line);
+}
+.needSource {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  background: #fff0d4;
+  text-align: left;
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+}
+.needSource small {
+  margin-left: 28px;
+  color: #863f24;
+}
+.needSource + .needSource {
+  border-top: 1px solid var(--line);
+}
+.shortage {
+  display: grid;
+  gap: 8px;
+  background: #fff0d4;
+}
+.shortage b {
+  color: var(--ruby);
+  font-size: 0.85rem;
+}
+.pinLink,
+.gildOffer {
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+}
+.pinLink > span,
+.gildOffer > span {
+  flex: 1;
+}
+.pinLink {
+  margin: 0 0 12px;
+}
+.daySheet .pinLink {
+  margin: 10px 0 0;
+}
+.routeNeeds {
+  justify-content: center;
+  gap: 4px;
+  color: #754226;
+  text-wrap: balance;
+}
+.routes button:has(.routeNeeds) {
+  flex-wrap: wrap;
+}
+.routes .routeNeeds {
+  width: 100%;
+  font-size: 0.74rem;
+}
+.memory {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 9px;
+}
+.memory > small,
+.memory > button {
+  grid-column: 1/-1;
+}
+.memory .sprite {
+  width: 42px;
+}
+.gildIntro {
+  background: linear-gradient(130deg, #ffedc1, #fff9e9);
+  border-color: #d9af6e;
+}
+.gildIntro .sprite {
+  width: 61px;
+}
+.gildIntro .coin {
+  font-size: 0.9rem;
+}
+@media (min-width: 860px) {
+  .forgeBoard {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 6px 22px;
+    align-items: center;
+  }
+  .stockTabs {
+    margin: 0;
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+  .stockTab {
+    flex-flow: column;
+    gap: 0;
+    min-height: 80px;
+  }
+  .benchTitle,
+  .benchActions {
+    grid-column: 2;
+  }
+}
+@media (max-width: 580px) {
+  .forgeBoard {
+    padding: 12px;
+  }
+  .stockTabs {
+    gap: 5px;
+    margin: 10px 0;
+  }
+  .stockTab {
+    flex-direction: column;
+    font-size: 0.79rem;
+    gap: 0;
+    min-height: 59px;
+  }
+  .stockTab span {
+    font-size: 1.1rem;
+  }
+  .benchTitle b {
+    font-size: 1rem;
+  }
+  .benchTitle small {
+    font-size: 0.76rem;
+  }
+  .benchActions {
+    gap: 5px;
+  }
+  .benchActions button {
+    font-size: 0.78rem;
+    padding: 6px 3px;
+    gap: 4px;
+    min-height: 42px;
+  }
+  .benchActions button .coin {
+    margin: 0;
+    gap: 3px;
+  }
+  .benchActions button .coin i {
+    width: 14px;
+    height: 14px;
+  }
+  .stockEntry .tile {
+    padding: 10px;
+    gap: 8px;
+  }
+  .stockEntry .gear {
+    width: 43px;
+  }
+}
+@media (max-width: 370px) {
+  .forgeBoard {
+    padding: 10px;
+  }
+  .stockTab {
+    font-size: 0.72rem;
+  }
+  .benchActions:has(button:nth-child(3)) svg {
+    display: none;
+  }
+  .benchTitle {
+    gap: 6px;
+  }
+  .benchTitle small {
+    max-width: 100px;
+  }
+  .stockEntry .tile > svg:last-child,
+  .twins .stockBadge svg {
+    display: none;
+  }
+  .stockEntry .tile .gear {
+    width: 36px;
+  }
+  .memory .gear {
+    width: 32px;
+  }
+  .twins .stockBadge {
+    font-size: 0.71rem;
+  }
+}
