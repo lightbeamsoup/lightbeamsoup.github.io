@@ -481,18 +481,20 @@ test("server enforces coastal inheritance, quality consent and idempotence on ol
   assert.equal(fresh.revision,player.revision+1);
   const blade=fresh.state.items.find(it=>it.id===1);
   assert.equal(blade.rid,16);
-  assert.equal(blade.enchant,8);
-  assert.deepEqual(blade.learned,[8]);
+  assert.equal(blade.enchant,null);
+  assert.deepEqual(blade.learned,[]);
+  assert.deepEqual(blade.progress,{0:4,8:2,16:0});
   assert.equal(fresh.state.heroes[0].gear.weapon,blade.id);
   assert.equal(blade.q,84); // Q100 × 80% + four wins since the prior reforge
   assert.equal(fresh.state.work,player.state.work-1);
   assert.equal(fresh.state.mats.stormglass,0);
   assert.deepEqual((await call("act",body,token)).state,fresh.state);
   assert.equal((await send({...upgrade,rid:17})).status,409);
-  const off=await send({type:"enchant",id:1,enchant:null},fresh.revision);
+  assert.equal((await send({type:"enchant",id:1,enchant:8},fresh.revision)).status,400);
+  const off=await send({type:"focusImprint",id:1,rid:8},fresh.revision);
   assert.equal(off.status,200);
   assert.equal(off.state.items[0].enchant,null);
-  assert.deepEqual(off.state.items[0].learned,[8]);
+  assert.equal(off.state.items[0].focus,8);
   assert.equal(off.state.work,fresh.state.work);
   assert.deepEqual((await call("state",{},token)).state,off.state);
 });
@@ -568,6 +570,8 @@ test("Pins sync across devices and a retry cannot charge twice for gilding or su
   shop.gold=150;
   Object.assign(shop.mats,{iron:0,silk:1,dew:1});
   shop.mastery[6]=1;
+  // A prior pin whose current form has five recorded victories.
+  shop.items.push({id:shop.nextId++,rid:6,q:40,name:"Wren",history:[],wins:5,formWins:5,runs:5});
   sql.prepare("UPDATE players SET save=?").run(JSON.stringify(shop));
   const first=await call("register",login,guest.token);
   const second=await call("login",login);
@@ -592,13 +596,47 @@ test("Pins sync across devices and a retry cannot charge twice for gilding or su
   assert.equal(bought.gold,144);
   assert.equal(bought.work,shop.work);
   const made=await send(2,{type:"craft",rid:14});
-  const gilded=await send(3,{type:"gild",id:made.items[0].id,rid:6},second.token);
+  assert.equal((await call("act",{...buy(3),action:{type:"gild",id:made.items[1].id,rid:6}},second.token)).status,400);
+  const gilded=await send(3,{type:"gildImprint",id:made.items[0].id,rid:6},second.token);
   assert.equal(gilded.work,shop.work-1);
   assert.equal(gilded.gold,24);
   assert.deepEqual(gilded.items[0].learned,[6]);
-  assert.equal(gilded.items[0].enchant,6);
+  assert.equal(gilded.items[0].enchant,null);
+  assert.deepEqual(gilded.items[0].gilded,[6]);
   assert.deepEqual(gilded.pins,[{rid:0}]);
   assert.equal(gilded.day,shop.day);
   assert.deepEqual((await call("state",{},first.token)).state,gilded);
   assert.deepEqual((await call("state",{},other.token)).state,other.state);
+});
+
+
+test("an exchange moves the right gilding and debits once across retries and stale tabs", async () => {
+  const {call,sql}=fixture();
+  const {token,state}=await call("guest");
+  Object.assign(state,{cleared:17,gold:500,nextId:3});
+  // Prior-version learned effects. Each gets one free gild which travels with it.
+  state.items=[{id:1,rid:38,learned:[0],enchant:0},{id:2,rid:39,learned:[19],enchant:19}]
+    .map(x=>({...x,history:[],q:60,formWins:0,wins:0,runs:0}));
+  sql.prepare("UPDATE players SET save=?").run(JSON.stringify(state));
+  const act=(revision,action)=>({revision,action,requestId:crypto.randomUUID()});
+  const gild=await call("act",act(0,{type:"gildImprint",id:2,rid:19}),token);
+  assert.equal(gild.status,200);
+  assert.equal(gild.state.gold,500);
+  const swap={type:"transferImprint",id:1,to:2,rid:0,swap:19,active:19,otherActive:0};
+  assert.equal((await call("act",act(1,{...swap,otherActive:undefined}),token)).status,400);
+  assert.deepEqual((await call("state",{},token)).state,gild.state);
+  const body=act(1,swap);
+  const result=await call("act",body,token);
+  assert.equal(result.status,200,result.error);
+  assert.deepEqual(result.state.items.map(x=>[x.learned,x.enchant,x.gilded,x.freeGild]),
+    [[[19],19,[19],[]],[[0],0,[],[0]]]);
+  assert.equal(result.state.gold,260);
+  assert.equal(result.state.day,state.day);
+  assert.equal(result.state.work,state.work);
+  assert.deepEqual((await call("act",body,token)).state,result.state);
+  assert.equal((await call("act",act(1,swap),token)).status,409);
+  const row=sql.prepare("SELECT save,previous_save,revision FROM players").get();
+  assert.deepEqual(JSON.parse(row.save),result.state);
+  assert.deepEqual(JSON.parse(row.previous_save),gild.state);
+  assert.equal(row.revision,2);
 });

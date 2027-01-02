@@ -16,7 +16,7 @@ After Signal Quay, six liberated routes and no filled orders today give **6 luck
 
 ## Branching recipes
 
-Each durable Tier II pattern has two paths. A new craft starts a distinct history with the listed ability. A reforge changes the existing piece, saves one unit of the final ingredient in its row and unlocks one enchantment. Both cost one work, or two with careful work. Refinement still costs 8 gold. Neither a name nor a particular quality is required.
+Each durable Tier II pattern has two paths. A new craft starts a distinct history with the listed ability. A reforge changes the existing piece, saves one unit of the final ingredient in its row and carries forward all imprint progress. Both cost one work, or two with careful work. Refinement still costs 8 gold. Neither a name nor a particular quality is required.
 
 In the table, **glass** means Stormglass from the tower or coast, **copper** means Tide Copper, and **thread** means Sailthread. The number after each pattern is its base power.
 
@@ -32,11 +32,11 @@ In the table, **glass** means Stormglass from the tower or coast, **copper** mea
 
 The fifteenth recipe is **Clearwater Tea**. One dew and one thread brew a single-use supply worth 32g. The party drinks it only if clearing rain improves the final success chance, including any tonic or Phoenix Tea retry. Each quality grade above Standard adds 1 power when used. Supplies never evolve.
 
-### One inherited enchantment
+### One active imprint
 
-A reforge into Tier III unlocks a reduced form of the departing ability. Equip **one** learned enchantment or leave the slot empty. Switch freely in Inventory while the shop is open and the item is off the shelf. A fresh Tier III piece starts with an empty slot and no inherited effects. Enchantments stay with their item. Dismantling archives its record and can recover materials.
+Each form teaches its imprint after five clears. Earn it before or after reforging by choosing that form in **Forge → Imprints**. Switch one learned bonus on or off for free while the shop is open and the piece is off the shelf. A fresh Tier III piece starts with its own training. See the [imprint guide](README.md#imprints-and-gilding) for gilding costs, transfers and the five-slot limit.
 
-| Departing parent | Inherited enchantment | Effect |
+| Departing parent | Basic imprint | Effect |
 |---|---|---|
 | Coalheart Saber | Banked Flame | Spark adds +2 when dry or sheltered |
 | Firefly Bow | Last Light | Grant Spark if the party lacks it |
@@ -46,7 +46,7 @@ A reforge into Tier III unlocks a reduced form of the departing ability. Equip *
 | Ember Lantern | Pilot Light | Shelter the party’s fire |
 | Glasswing Brooch | Shore Finder | With Ward, gain one dew on a coastal clear |
 
-Distinct enchantments combine across heroes. Each named coastal effect applies once per traveling party, with at most one extra coastal reward of each material per trip. Splitting the party splits its effects.
+Distinct imprints combine across heroes. Each named coastal effect applies once per traveling party, with at most one extra coastal reward of each material per trip. Splitting the party splits its effects.
 
 **Example choice** · In rain, Dawnbringer’s Banked Flame needs shelter. A Storm Lamp makes it work on the Tempest Fang. The Beacon Saber provides shelter itself, freeing its partner’s charm slot for an Anchor Brooch. A fresh Tempest Fang does not inherit Banked Flame.
 
@@ -56,7 +56,7 @@ Each route has a fixed forecast. Rain suppresses Coalheart ignition and Banked F
 
 | Route | Forecast | Target | Clear rewards | First clear |
 |---|---|---:|---|---|
-| Signal Quay | Dry | 21 | 1 glass, 1 copper, 1 thread | Open both recipe branches and the enchantment slot |
+| Signal Quay | Dry | 21 | 1 glass, 1 copper, 1 thread | Open both recipe branches |
 | Drowned Steps | Rain | 25 | 1 glass, 2 copper, 1 thread | Open the coastal market and its commissions |
 | The Broken Fleet | Dry | 28 | 2 glass, 1 copper, 2 thread | Learn why the king extinguished the lighthouse |
 | Crown Lighthouse | Rain | 32 | 2 glass, 2 copper, 2 thread | Relight the beacons, break the second seal and discover the Walking Forest |
@@ -80,9 +80,9 @@ Tier I → II still protects the previous score plus two points per victory, up 
 4. **Q100** requires rank 5, careful work, refinement, three prior makes of the pattern and nominal quality of at least 95. An eligible critical success has a further 10% chance of perfection. The maximum is **22% × 10% = 2.2% per eligible craft**. There are no same-tier rerolls.
 5. **Confirmation** is required for any possible quality loss. Previewing the odds spends no materials or work and makes no random draws.
 
-## Plans for Tiers IV–XII
+## Beyond the coast
 
-The Walking Forest is a preview of the next district. The plan for Tier IV is to choose between a remembered enchantment and a reduced form of the departing Tier III ability. Even a freshly crafted Tier III piece could pass on its own ability. Keep one active slot through Tier XII.
+The Walking Forest and Mirror Abbey continue the same equipment lines through Tiers IV and V. Storm and Harbor converge at Tier IV. Each piece remembers which path it took, with room for up to five imprints.
 
 The [quality study](tests/quality-study.mjs) follows one heirloom through twelve modeled tiers. The first two rows assume ordinary work, first copies, one skill rank gained per tier until rank 5, and two or three victories per form. The last row assumes full mastery and preparation.
 

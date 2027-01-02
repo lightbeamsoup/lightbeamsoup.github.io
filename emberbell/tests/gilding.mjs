@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {act,create,gildingOptions,preview,quote,recipes,routes,settle} from '../game.js'
+import {act,create,imprintView,preview,routes,settle} from '../game.js'
 import {gildingForecast} from '../gilding.js'
 
 function shop(t) {
@@ -18,7 +18,7 @@ function make(s,rid,from,opts={}) {
   return from??s.items.at(-1)
 }
 const wear=(s,it,hero=0)=>act(s,{type:'equip',id:it.id,hero})
-const gild=(s,it,rid)=>act(s,{type:'gild',id:it.id,rid})
+const gild=(s,it,rid)=>act(s,{type:'gildImprint',id:it.id,rid})
 const switchTo=(s,it,enchant)=>act(s,{type:'enchant',id:it.id,enchant})
 function rejected(s,it,...patterns) {
   const before=structuredClone(s)
@@ -28,124 +28,70 @@ function rejected(s,it,...patterns) {
   }
 }
 
-test('Magpie’s Eye is a paid option only on Glasswing Brooch and its descendants',t=>{
-  const s=shop(t)
-  const before=structuredClone(s)
-  const compatible=[]
-  for(const [rid] of recipes.entries()) {
-    const options=gildingOptions(s,{rid})
-    assert.equal(options.length,new Set(options.map(o=>o.rid)).size)
-    if(options.some(o=>o.rid===6))compatible.push(rid)
-    assert.ok(options.every(o=>!o.practiced))
+function trainedPin(s) {
+  const it=make(s,6)
+  wear(s,it)
+  for(let i=0;i<5;i++){
+    act(s,{type:'close',trips:[{route:0,heroes:[0]}]},s.day*86400000)
+    settle(s,s.dawn)
   }
-  assert.deepEqual(compatible,[14,28,29,37,44])
-  assert.deepEqual(s,before)
-  const pin=make(s,6)
-  const brooch=make(s,14,pin)
-  assert.deepEqual(brooch.learned,[])
-  assert.equal(brooch.enchant,null)
-  assert.deepEqual(gildingOptions(s,brooch),[{rid:6,gold:120,practiced:true}])
+  return it
+}
+
+test('A practiced recipe alone never grants an imprint, even for gold',t=>{
+  const s=shop(t)
+  make(s,6)
+  const pin=make(s,44)
+  rejected(s,pin,6,14,28,29,37,44)
+  assert.throws(()=>act(s,{type:'gild',rid:6,id:pin.id}),/Refresh/)
+  assert.deepEqual(pin.learned,[])
+  assert.equal(s.gold,1000)
 })
 
 test('Gilding on equipped gear costs gold once, works at zero work and preserves the item',t=>{
   const s=shop(t)
-  const pin=make(s,6)
-  const brooch=make(s,14,undefined,{name:'Featherlight'})
-  wear(s,brooch)
-  // A practiced pattern remains available even after the original has gone.
-  act(s,{type:'dismantle',id:pin.id})
-  s.gold=120
+  const it=trainedPin(s)
+  const {q,wins,firstWearer,id}=it
   s.work=0
-  const before=structuredClone(s)
-  gild(s,brooch,6)
-  assert.equal(s.gold,0)
-  assert.equal(brooch.enchant,6)
-  assert.deepEqual(brooch.learned,[6])
-  assert.match(brooch.history.at(-1),/Gilded.*Magpie’s Eye.*120g/)
-  const old=before.items[0]
-  old.history.push(brooch.history.at(-1))
-  old.learned=[6]
-  old.enchant=6
-  before.gold=0
-  assert.deepEqual(s,before)
-  switchTo(s,brooch,null)
-  switchTo(s,brooch,6)
-  assert.equal(s.gold,0)
-})
-
-test('Reforging through Tier V keeps the paid memory available beside natural inheritance',t=>{
-  const s=shop(t)
-  const pin=make(s,6)
-  make(s,14,pin)
-  gild(s,pin,6)
-  wear(s,pin)
-  for(const rid of [29,37,44]) {
-    const plan=quote(s,rid,{from:pin.id,enchant:6})
-    assert.equal(plan.error,'')
-    assert.equal(plan.enchant,6)
-    make(s,rid,pin,{enchant:6})
-    assert.equal(pin.enchant,6)
-    assert.equal(s.heroes[0].gear.charm,pin.id)
-  }
-  assert.deepEqual(pin.learned,[6,14,29,37])
-  assert.deepEqual(gildingOptions(s,pin),[{rid:28,gold:150,practiced:false}])
-  assert.equal(s.gold,880)
-  rejected(s,pin,6,14,29,37)
-})
-
-test('A fresh Tier V piece can learn practiced memories from either branch, with one active slot',t=>{
-  const s=shop(t)
-  const bow=make(s,39)
-  for(const rid of [9,18,19,32])make(s,rid)
-  const options=gildingOptions(s,bow)
-  assert.deepEqual(Object.fromEntries(options.map(o=>[o.rid,o.gold])),{9:90,18:150,19:150,32:210})
-  gild(s,bow,19)
-  gild(s,bow,18)
-  gild(s,bow,9)
-  gild(s,bow,32)
-  assert.equal(s.gold,400)
-  assert.equal(bow.enchant,19)
-  assert.deepEqual(gildingOptions(s,bow),[])
-  wear(s,bow)
-  const forecast=()=>preview(s,{route:6,heroes:[0]}).bonuses.map(b=>b.reason)
-  assert.ok(forecast().includes('Beachcomber'))
-  assert.ok(!forecast().includes('Squall'))
-  switchTo(s,bow,18)
-  assert.ok(!forecast().includes('Beachcomber'))
-  assert.ok(forecast().includes('Squall'))
-  assert.equal(s.gold,400)
-})
-
-test('Wrong items, unpracticed patterns, stale choices and invalid funds cannot change a save',t=>{
-  const s=shop(t)
-  const pin=make(s,44)
-  rejected(s,pin,6,14,28,29,37)
-  const original=make(s,6)
-  const lantern=make(s,13)
-  const tea=make(s,30)
-  rejected(s,pin,13,44,null,undefined,'6',-1,{},999)
-  rejected(s,original,6)
-  rejected(s,lantern,6)
-  rejected(s,tea,6)
-  rejected(s,{id:999},6)
   s.gold=119
-  rejected(s,pin,6)
+  rejected(s,it,6)
+  s.gold=120
+  rejected(s,it,0,13,44,null,undefined,'6',-1,{},999)
+  rejected(s,{id:999},6)
+  gild(s,it,6)
+  assert.equal(s.work,0)
+  assert.equal(s.gold,0)
+  assert.equal(it.enchant,null)
+  assert.deepEqual(it.gilded,[6])
+  assert.deepEqual([it.q,it.wins,it.firstWearer,it.id],[q,wins,firstWearer,id])
+  assert.equal(s.heroes[0].gear.charm,id)
   s.gold=300
-  act(s,{type:'shelf',id:pin.id,rate:100})
-  rejected(s,pin,6)
-  act(s,{type:'shelf',id:pin.id,rate:0})
+  rejected(s,it,6)
+})
+
+test('A gilded Eye remains usable across all five forms without auto-learning the others',t=>{
+  const s=shop(t)
+  const pin=trainedPin(s)
+  switchTo(s,pin,6)
   gild(s,pin,6)
-  rejected(s,pin,6)
-  const second=make(s,14)
-  act(s,{type:'close',trips:[]},0)
-  rejected(s,second,6)
+  for(const rid of [14,28,37,44]){
+    make(s,rid,pin)
+    assert.deepEqual(pin.gilded,[6])
+    assert.deepEqual(pin.learned,[6])
+    assert.equal(pin.enchant,6)
+    assert.equal(pin.focus,14)
+  }
+  const p=preview(s,{route:8,heroes:[0,1],magpie:'thread'})
+  assert.equal(p.reward.thread,3)
+  assert.equal(p.reward.stormglass,2)
+  assert.equal(s.gold,880)
 })
 
 test('Magpie’s Eye needs Mark and never doubles the same bonus, even in the Valley',t=>{
   const s=shop(t)
   const pin=make(s,6)
-  const brooch=make(s,14)
-  gild(s,brooch,6)
+  const brooch=make(s,14,trainedPin(s))
+  switchTo(s,brooch,6)
   wear(s,brooch)
   const run=route=>preview(s,{route,heroes:[0,1]})
   assert.deepEqual(run(1).reward,routes[1].reward)
@@ -158,8 +104,9 @@ test('Magpie’s Eye needs Mark and never doubles the same bonus, even in the Va
     assert.deepEqual(p.reward,expected)
     assert.ok(p.highlights.some(h=>h.name==='Magpie’s Eye' && h.via[0]==='Mark' && h.material===first))
   }
-  const other=make(s,28)
-  gild(s,other,6)
+  const other=make(s,28,make(s,14,trainedPin(s)))
+  switchTo(s,other,6)
+  wear(s,brooch)
   wear(s,other,1)
   for(const route of [1,6]) {
     assert.equal(run(route).bonuses.filter(b=>b.reason==='Magpie’s Eye').length,1)
@@ -179,9 +126,8 @@ test('Magpie’s Eye needs Mark and never doubles the same bonus, even in the Va
 
 for(const success of [true,false])test('Dawn settles the promised loot only on a clear · '+(success?'clear':'setback'),t=>{
   const s=shop(t)
-  make(s,6)
-  const pin=make(s,28)
-  gild(s,pin,6)
+  const pin=make(s,28,make(s,14,trainedPin(s)))
+  switchTo(s,pin,6)
   wear(s,pin)
   const trip={route:13,heroes:[0]}
   assert.equal(preview(s,trip).reward.moonlace,3)
@@ -197,7 +143,7 @@ for(const success of [true,false])test('Dawn settles the promised loot only on a
 test('Inspecting legacy equipment does not initialize fields or alter a closed dispatch',()=>{
   const s=JSON.parse(readFileSync(new URL('legacy-tower.json',import.meta.url)))
   const before=structuredClone(s)
-  for(const it of s.items)gildingOptions(s,it)
+  for(const it of s.items)imprintView(it)
   rejected(s,s.items[0],6)
   assert.equal(settle(s,s.dawn-1),false)
   assert.deepEqual(s,before)
@@ -205,7 +151,7 @@ test('Inspecting legacy equipment does not initialize fields or alter a closed d
 
 test('The before-payment preview distinguishes missing Mark, a new reward and an overlapping Scout',t=>{
   const s=shop(t)
-  const brooch=make(s,14)
+  const brooch=make(s,14,trainedPin(s))
   const trip={route:13,heroes:[0,1]}
   const view=()=>gildingForecast(s,brooch,6,0,trip)
   assert.deepEqual(view().changes,['Needs Mark for extra loot'])
@@ -217,8 +163,7 @@ test('The before-payment preview distinguishes missing Mark, a new reward and an
   act(s,{type:'train',hero:1,points:[3,0]})
   assert.deepEqual(view().changes,['First material bonus already covered'])
   const expected=view().after
-  make(s,6)
-  gild(s,brooch,6)
+  switchTo(s,brooch,6)
   wear(s,brooch)
   assert.deepEqual(preview(s,trip),expected)
 })

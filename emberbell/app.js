@@ -1,12 +1,12 @@
-import * as G from "./game.js?v=11";
-import { inspectTrip, examples, partners } from "./synergies.js?v=11";
-import { createJournal, tiers } from "./journal.js?v=11";
-import { createDaily, specialty } from "./daily.js?v=11";
-import { morningBrief } from "./brief.js?v=11";
-import { createRecruit } from "./recruit.js?v=11";
-import { createParties, suggested, practice } from "./parties.js?v=11";
-import { createStockroom, availability } from "./stockroom.js?v=11";
-import { createGilding } from "./gilding.js?v=11";
+import * as G from "./game.js?v=12";
+import { inspectTrip, examples, partners } from "./synergies.js?v=12";
+import { createJournal, tiers } from "./journal.js?v=12";
+import { createDaily, specialty } from "./daily.js?v=12";
+import { morningBrief } from "./brief.js?v=12";
+import { createRecruit } from "./recruit.js?v=12";
+import { createParties, suggested, practice } from "./parties.js?v=12";
+import { createStockroom, availability } from "./stockroom.js?v=12";
+import { createGilding } from "./gilding.js?v=12";
 import icons from "./icons.js";
 const {
   recipes: R,
@@ -273,7 +273,7 @@ function action(a, after) {
       return;
     }
     if (!token) await request("guest");
-    const before = ["equip", "unequip", "train", "enchant", "gild"].includes(
+    const before = ["equip", "unequip", "train", "enchant", "gildImprint", "transferImprint", "retireImprint"].includes(
       a.type,
     )
       ? skillTrips().map((t) => G.preview(s, t))
@@ -392,7 +392,7 @@ function forgeBoard() {
     ${stockroom.board()}
     <div class="benchActions">
       ${btn(icon("ShoppingBasket", 16) + " Materials", () => market(), "small soft")}
-      ${btn(icon("WandSparkles", 16) + " Gilding", gilding.menu, "small soft")}
+      ${btn(icon("WandSparkles", 16) + " Imprints", gilding.menu, "small soft")}
       ${upgrade ? btn("Upgrade " + coin(150), workbenchOffer, "small soft", s.closed) : ""}
     </div></section>`;
 }
@@ -624,16 +624,32 @@ function chooseSale(i) {
         .join(""),
   );
 }
+function imprintWarning(it) {
+  if (R[it.rid].slot === "supply") return "";
+  const { learned, gilded, waiting } = G.imprintView(it);
+  if (!learned.length) return "";
+  const names = learned.map((rid) =>
+    (gilded.includes(rid) ? "✦ " : "") + inherited(rid).name
+  );
+  if (waiting != null) names.push(inherited(waiting).name + " (waiting)");
+  return (
+    `<div class="risk"><strong>Imprints leave with this piece</strong>${note(names.join(" · "))}</div>` +
+    (s.cleared >= 17 && !listed(it)
+      ? btn("Review transfers first", () => gilding.open(it), "soft")
+      : "")
+  );
+}
 function sell(it, i) {
   show(
     "Confirm sale",
     () =>
       itemIntro(it) +
+      imprintWarning(it) +
       note(
         "Permanently sell to " + s.orders[i].buyer + " and archive its story?",
       ) +
       btn("Sell for " + coin(price(s, it, 140)), () =>
-        action({ type: "sell", id: it.id, order: i }),
+        action({ type: "sell", confirmImprints: true, id: it.id, order: i }),
       ),
   );
 }
@@ -653,6 +669,7 @@ function rates(it) {
     "Set a price",
     () =>
       itemIntro(it) +
+      imprintWarning(it) +
       note(
         "Unsold items return to stock at dawn. Sold items leave your shop permanently.",
       ) +
@@ -664,7 +681,7 @@ function rates(it) {
               G.chances[rate] +
               "% chance " +
               coin(price(s, it, rate)),
-            () => action({ type: "shelf", id: it.id, rate }),
+            () => action({ type: "shelf", confirmImprints: true, id: it.id, rate }),
             "soft",
           ),
         )
@@ -729,7 +746,7 @@ function pathTip(rid) {
   if (next.length) return "Reforge → " + R[next[0]].name;
   const source = precursor(rid);
   if (source == null) return "Single use · Cannot reforge";
-  return "From " + R[source].name + " · " + inherited(source).name;
+  return "5 clears · " + inherited(rid).name;
 }
 function forgeTabs() {
   return (
@@ -762,7 +779,7 @@ function reforgeList() {
   groups.sort((a, b) => Math.abs(a - latest) - Math.abs(b - latest));
   return (
     note(
-      "Choose a piece to keep its name, wearer and story. Reforging uses one less material. From Tier III on, keep one inherited enchantment active.",
+      "Choose a piece to keep its name, wearer and story. Reforging uses one less material. All earned imprints and unfinished training carry over.",
     ) +
     groups
       .map((t) => {
@@ -894,13 +911,9 @@ function pathControl(rid, plan, opts, order, hero, update) {
     return (
       buttons +
       note(
-        "Creates a separate item. Reforge from " +
+        "Starts with this form only. Reforge from " +
           r.parents.map((id) => R[id].name).join(" or ") +
-          (r.tier >= 3
-            ? " to inherit " +
-              r.parents.map((id) => inherited(id).name).join(" or ") +
-              "."
-            : " to save one material and keep its story."),
+          " to keep its story, imprints and progress.",
       )
     );
   const saved = Object.keys(r.cost).find(
@@ -914,7 +927,7 @@ function pathControl(rid, plan, opts, order, hero, update) {
     <small>${source.name ? R[previous].name + " · " : ""}Q${source.q} · ${r.tier >= 3 ? G.formWins(source) + " wins in this form" : source.wins + " wins"}${worn ? " · " + worn.name : ""}</small></div>
     ${pick.length > 1 ? btn("Change", choose, "text") : ""}</div>
     <strong>Minimum Q${plan.floor} · Save 1 ${M[saved]}</strong>
-    ${note(r.tier >= 3 ? "Keeps its name, history and wearer. Protects 80% of quality, rounded, plus 1 per win in this form (up to 5)." : rid === 14 ? "Recover the Magpie Pin bonus later with Gilding. Each win protects 2 extra quality, up to 10." : "The new ability replaces the old one. Each win protects 2 extra quality, up to 10.")}
+    ${note(r.tier >= 3 ? "Keeps its name, history and wearer. Protects 80% of quality, rounded, plus 1 per win in this form (up to 5)." : "The new ability replaces the old one. Each win protects 2 extra quality, up to 10.")}
   </div>`
   );
 }
@@ -956,11 +969,11 @@ function inventoryTile(it) {
 function forge() {
   const labels = [
     "",
-    "Village gear can be reforged after Toll Bridge. Names are optional.",
+    "Wear equipment for five clears to earn an imprint. Reforge after Toll Bridge without losing progress.",
     "Craft a new piece or reforge Village gear. Equipped items stay equipped.",
-    "Choose a path. Reforged pieces can carry one enchantment. Gilding can teach an earlier enchantment to a fresh piece.",
-    "Reforge either Storm or Harbor gear. Choose one of its memories to carry. Try Mend with Thornseed and Guard.",
-    "Each reforged piece remembers every enchantment it learned. Choose one to keep active. Mirror Bell echoes the first spell.",
+    "Choose Storm or Harbor. Each path teaches its own imprint after five clears.",
+    "Both paths keep their imprints. Try Mend with Thornseed and Guard.",
+    "Clear Mirror Abbey to transfer or exchange imprints between pieces of the same slot.",
   ];
   const recipes = R.map((r, id) => id).filter((id) => R[id].tier === tier);
   const first = R[recipes[0]];
@@ -1008,7 +1021,7 @@ function stormCatalog() {
       .map((parent) => {
         const pick = eligible(parent);
         return `<article class="paper family">
-      ${row(sprite(parent), "<div><h3>" + R[parent].name + "</h3><small>Inherits " + inherited(parent).name + "</small></div>")}
+      ${row(sprite(parent), "<div><h3>" + R[parent].name + "</h3><small>Imprint · " + inherited(parent).name + "</small></div>")}
       <div class="twins">${targets(parent)
         .map((id) =>
           btn(
@@ -1070,6 +1083,7 @@ function showPower(rid, opts, ctx, full = false) {
     fallback: undefined,
     scout: undefined,
     exchange: undefined,
+    magpie: undefined,
   };
   const { before, low, high } = G.previewCraft(s, rid, opts, trip, ctx.hero);
   if (low.error) return note(low.error);
@@ -1111,14 +1125,9 @@ function compareBranches(
           "</div>",
       ) +
       (source
-        ? inheritanceNote(enchant)
-        : note(
-            "Reforge a " +
-              R[parent].name +
-              " to inherit " +
-              enchant.name +
-              ". A fresh piece starts empty. Gild it later to add an enchantment.",
-          )) +
+        ? note("Your imprints and training carry over. " + trainingLine(source))
+        : note("Fresh crafts start with their own form. Reforge " +
+            R[parent].name + " to keep its progress toward " + enchant.name + ".")) +
       (s.cleared >= 5
         ? comparisonOptions(ctx)
         : note("Clear Signal Quay to unlock both paths.")) +
@@ -1166,43 +1175,29 @@ function compareBranches(
   );
   wirePreview((h, r) => compareBranches(parent, source, h, r, back));
 }
-function inheritanceNote(e) {
-  return `<div class="keepsake">${icon("Gem", 19)}<div><b>${e.name}</b>${note(e.effect)}</div></div>`;
+function trainingLine(it) {
+  const view = G.imprintView(it);
+  if (view.waiting != null) return inherited(view.waiting).name + " · Make room to bind";
+  if (view.focus == null) return "Training complete";
+  return inherited(view.focus).name + " · " + view.progress[view.focus] + "/5 clears";
 }
-function enchantOptions(known, selected, change, active = true) {
-  return known
-    .map((id) => {
-      const e = inherited(id),
-        on = id === selected;
-      return (
-        inheritanceNote(e) +
-        (active
-          ? btn(
-              on ? "Active · Leave slot empty" : "Activate " + e.name,
-              () => change(on ? null : id),
-              "small " + (on ? "soft" : ""),
-            )
-          : "")
-      );
-    })
-    .join("");
+function recipeImprint(rid, from) {
+  const e = inherited(rid);
+  if (!e) return "";
+  const status = from ? "Keeps all imprints · " + trainingLine(from) : "Learn while equipped";
+  return `<div class="keepsake">${icon("Gem", 19)}<div><small>${status}</small>
+    <b>${e.name} · 5 clears</b>${note(e.effect)}
+    <small>✦ Gilded · ${e.gild}</small></div></div>`;
 }
-function enchantPanel(it, active) {
-  if ((it.rid !== 14 && R[it.rid].tier < 3) || R[it.rid].slot === "supply")
-    return "";
-  const change = (enchant) =>
-    action({ type: "enchant", id: it.id, enchant }, () => detail(item(it.id)));
-  return (
-    "<h4>Inheritance · " +
-    (it.enchant != null ? "Active" : "Empty slot") +
-    "</h4>" +
-    (it.learned?.length
-      ? enchantOptions(it.learned, it.enchant, change, active)
-      : note(
-          "Gilding can teach this piece an enchantment from a pattern you’ve made.",
-        )) +
-    gilding.offer(it)
-  );
+function enchantPanel(it) {
+  if (!inherited(it.rid)) return "";
+  if (item(it.id)) return gilding.offer(it);
+  const saved = it.learned || [];
+  return saved.length
+    ? note("Archived imprints · " + saved.map((id) =>
+        (it.gilded?.includes(id) ? "✦ " : "") + inherited(id).name
+      ).join(" · "))
+    : "";
 }
 function coastForecast(rid, plan) {
   const r = R[rid];
@@ -1240,7 +1235,7 @@ function tryCraft(rid, opts, order, hero, ctx) {
     <div class="risk"><strong>Q${from.q} → Q${span(q.min, q.max)}</strong>
     ${note("This reforge could lose " + q.loss + " quality. It cannot be undone. Your story and lifetime wins stay with this piece.")}
     ${note("Normal Q" + span(q.normalMin, q.normalMax) + " · Critical Q" + q.critQ + (q.perfect ? " · Perfect Q100" : "") + (q.fail ? " · Failure Q" + q.failureQ : ""))}</div>
-    ${note((opts.name?.trim() && opts.name.trim() !== from.name ? "Renamed to " + esc(opts.name.trim()) + ". " : "") + (wearer ? "Stays equipped on " + wearer.name + ". " : "Stays in inventory. ") + (q.enchant == null ? "Enchantment inactive." : "Inherits " + inherited(q.enchant).name + "."))}
+    ${note((opts.name?.trim() && opts.name.trim() !== from.name ? "Renamed to " + esc(opts.name.trim()) + ". " : "") + (wearer ? "Stays equipped on " + wearer.name + ". " : "Stays in inventory. ") + (q.enchant == null ? "Keeps all training. No active imprint." : "Stays active · " + inherited(q.enchant).name + "."))}
     ${note(materials(q.cost) + " · Save 1 " + M[saved])}
     ${row(tag("+" + span(power({ rid, q: q.min }), power({ rid, q: q.max })) + " power"), tag(q.work + " work" + (q.gold ? " + " + q.gold + " gold" : "")))}
     <h4>${routes[ctx.route].name} · ${s.heroes[ctx.hero].name}</h4>
@@ -1373,12 +1368,8 @@ function craft(rid, opts = {}, order = null, hero = null, previousCtx = null) {
           q.loss +
           " quality</div>"
         : "") +
-      (q.learned?.length
-        ? "<h4>Inheritance · " +
-          (q.enchant == null ? "Empty slot" : "Active") +
-          "</h4>" +
-          enchantOptions(q.learned, q.enchant, (enchant) => update({ enchant }))
-        : "") +
+      recipeImprint(rid, from) +
+      (q.enchant != null ? note("Stays active · " + inherited(q.enchant).name) : "") +
       craftPractice(rid, opts, q) +
       pairing(rid) +
       row(
@@ -1439,7 +1430,7 @@ function tile(it, fn, extra = icon("ChevronRight", 17)) {
   const status = heroOf(it)?.name || (listed(it) ? "On shelf" : "");
   return btn(
     sprite(it.rid) +
-      `<span><b>${title(it)}</b><small>${it.name ? R[it.rid].name + " · " : ""}${grade(it.q)} · Q${it.q} ${status ? " · " + status : ""}</small>${it.enchant != null ? '<small class="learned">✦ ' + inherited(it.enchant).name + "</small>" : ""}</span>` +
+      `<span><b>${title(it)}</b><small>${it.name ? R[it.rid].name + " · " : ""}${grade(it.q)} · Q${it.q} ${status ? " · " + status : ""}</small>${it.enchant != null ? '<small class="learned">' + (it.gilded?.includes(it.enchant) ? "✦ " : "") + inherited(it.enchant).name + " active</small>" : ""}${inherited(it.rid) && item(it.id) ? "<small>" + trainingLine(it) + "</small>" : ""}</span>` +
       extra,
     fn,
     "tile",
@@ -1469,7 +1460,7 @@ function detail(it, hero = null) {
         : "") +
       (item(id) ? reforgeLink(it) : "") +
       forgeResult(it) +
-      enchantPanel(it, active && !listed(it)) +
+      enchantPanel(it) +
       pairing(it.rid) +
       (active
         ? `<div class="stack">
@@ -1524,6 +1515,7 @@ function salvage(it) {
     "Dismantle item",
     () =>
       itemIntro(it) +
+      imprintWarning(it) +
       `<h3>${result.chance}% per material</h3>` +
       note(materials(result.cost)) +
       note(
@@ -1537,7 +1529,7 @@ function salvage(it) {
           "Its story will remain in the archive.",
       ) +
       btn("Destroy & recover materials", () =>
-        action({ type: "dismantle", id: it.id }),
+        action({ type: "dismantle", confirmImprints: true, id: it.id }),
       ) +
       btn("Keep item", () => detail(it), "soft"),
   );
@@ -2525,6 +2517,25 @@ function tutorial(pick = "iron") {
     ${btn("Outfit Asa first", () => go(3), "soft", s.closed)}`,
   );
 }
+function briefImprints() {
+  const unlocked = s.newImprints || [];
+  if (!unlocked.length) return "";
+  const first = unlocked[0];
+  const label = unlocked.length > 1
+    ? unlocked.length + " new imprints · Review"
+    : esc(first.name) + (first.waiting ? " · Make room for " : " learned ") +
+      inherited(first.rid).name + " · " + routes[first.route].name;
+  const review = () => {
+    const one = unlocked.length === 1 && item(first.id);
+    if (one) return gilding.open(one, report);
+    show("New imprints", () => unlocked.map((x) => {
+      const it = item(x.id);
+      const text = esc(x.name) + " · " + inherited(x.rid).name + " · " + routes[x.route].name;
+      return it ? btn(text, () => gilding.open(it, review), "soft") : note(text + " · Archived");
+    }).join(""), report);
+  };
+  return btn(icon("Gem", 17) + "<span>" + label + "</span>" + icon("ChevronRight",15), review, "briefLink text");
+}
 function report() {
   localStorage.setItem("emberbell.seen", (name || "guest") + s.day);
   show(
@@ -2537,6 +2548,7 @@ function report() {
         district,
         scenes,
         reportHighlights,
+        briefImprints,
         storyLink: (line) => journal.reportLink(line, report),
         quest: recruits.quest,
       }) +
@@ -2625,6 +2637,16 @@ function districtScene(d) {
       .join("") +
     "</div>"
   );
+}
+function magpieChoices(t, p) {
+  if (!p.magpieAvailable) return "";
+  const keys = Object.keys(t.route ? routes[t.route].reward : { [p.plan.pick]: 3 });
+  const selected = p.plan.magpie ?? keys[0];
+  const earned = p.bonuses.some((b) =>
+    b.reason === inherited(6).name && b.material === selected);
+  return choice("✦ Magpie’s Eye · Bonus on clear", keys, selected,
+    (magpie) => changeTrip(t, { magpie })) +
+    (earned ? "" : note(M[selected] + " already covered. One bonus per material."));
 }
 function scoutChoices(t, p) {
   const scout = t.heroes.includes(1) ? s.heroes[1].points[0] : 0;
@@ -2766,7 +2788,7 @@ function mapPage() {
 }
 function routeChoice(t, index) {
   if (s.cleared < 9)
-    return `<h4>Choose route</h4><div class="tags">${routes.map((r, i) => (i <= s.cleared ? btn(r.name, () => changeTrip(t, { route: i, fallback: undefined, scout: undefined, exchange: undefined }), i === t.route ? "small" : "small soft") : "")).join("")}</div>`;
+    return `<h4>Choose route</h4><div class="tags">${routes.map((r, i) => (i <= s.cleared ? btn(r.name, () => changeTrip(t, { route: i, fallback: undefined, scout: undefined, exchange: undefined, magpie: undefined }), i === t.route ? "small" : "small soft") : "")).join("")}</div>`;
   const options = places
     .map((place, d) => {
       const group = routes
@@ -2792,6 +2814,7 @@ game.addEventListener("change", (e) => {
     fallback: undefined,
     scout: undefined,
     exchange: undefined,
+    magpie: undefined,
   });
 });
 
@@ -2806,6 +2829,7 @@ function planCard(t, index) {
     ${!t.route || t.heroes.some((i) => i === 1 && s.heroes[i].points[0] >= 2) ? choice("Preferred staple", ["iron", "ashwood", "linen", "herb"], t.pick || "iron", (pick) => change({ pick, fallback: undefined })) : ""}
     ${journal.forecast(t, p)}
     ${scoutChoices(t, p)}
+    ${magpieChoices(t, p)}
     ${rewards(t, true)}
     ${
       !p.error && p.chance < 100
@@ -2924,21 +2948,23 @@ function guide() {
   ${note("Gain 1 luck per freed route and 1 per order filled today, up to 8 luck. Each point raises critical success by 2 percentage points from 6%. Each luck point and craft rank reduces critical failure by 1 point from 6%, down to 1%. Tap the quality range to see your odds.")}
   <h4>Gear with a past</h4>
   ${note("Forge groups unlocked recipes by what you can make right now. Buy shows the exact cost of missing supplies. Reforge labels require an eligible piece. Open a recipe to pin it, including a specific reforge. Up to five pins follow your shop across days. The Map marks routes with missing ingredients.")}
-  ${note("Gilding teaches a missing enchantment from an earlier pattern you’ve made. Look in the Forge or an item’s story. Gold pays for one permanent memory on that piece. Only one is active, and switching is free. Magpie’s Eye brings the Mark gathering bonus to the Glasswing Brooch and its descendants.")}
+  <h4>Imprints & gilding</h4>
+  ${note("Every weapon, coat and charm in a winning party earns a clear. Repeating a route counts. Five clears teach one imprint from a form the piece has held. Look in Forge → Imprints to focus on another form or activate an earned bonus. Each item trains one and uses one alongside its innate ability. They can be different.")}
+  ${note("Switch for free between trips. Gild a learned imprint once with gold to improve it. A gilded Magpie’s Eye lets you choose the extra material on the Map with Mark. If Scout already brings Stormglass, choose Sailthread instead.")}
   ${note("Names are optional. Add one while crafting or tap an item to rename it later. After Toll Bridge, open Forge → Reforge or use the Reforge button in Inventory. Take listed pieces off the shelf first. Your item keeps its name, wearer, wins and story. Tier II replaces its old ability, saves one material and protects the original quality plus 2 per victory (up to +10). Dismantling destroys it. Each component returns with a chance of 15% plus 75% of quality rounded down, plus 8% per skill rank, capped at 100%.")}
   <div class="view coastView"></div>
   <h3>Stormglass Coast</h3>
   ${note("Clear Signal Quay to unlock fifteen recipes. Open Forge → III · Stormglass to compare the Storm and Harbor paths. The preview uses the wearer’s selected party. The Map shows the final odds for each dispatch.")}
-  <h4>Inheritance</h4>
-  ${note("Each Tier II reforge into Tier III saves the last ingredient and learns one enchantment. Keep it active or leave its slot empty. Switch freely on the item in Inventory while the shop is open and the piece is off the shelf. A fresh craft starts with an empty slot. Duplicate effects apply once per party.")}
+  <h4>Keeping an heirloom</h4>
+  ${note("Each reforge saves an ingredient and keeps your training. A new piece starts with its own form. Each name applies once per party. After Mirror Abbey, 240g moves or exchanges an imprint between two weapons, coats or charms. Each piece holds five. The recipient must be at least the imprint’s tier.")}
   <h4>Protecting quality</h4>
   ${note("A Tier III reforge protects 80% of the previous quality, rounded, plus one point per win in that form (up to five). Quality can fall. You will see the risk before committing. Normal rolls peak at Q94 and critical successes at Q99.")}
   ${note("For a shot at Q100, reach rank 5 and make that exact pattern three times. Then craft with careful work, refinement and a base of Q95 or higher. One in ten qualifying critical successes is perfect, up to a 2.2% chance per craft.")}
   <h4>Weather at sea</h4>
-  ${note("Rain strengthens Storm gear and puts out Ignition and Banked Flame. A Beacon Saber or Storm Lamp shelters fire. Raincaller brings rain even in the valley. Clearwater Tea is used only if clearing rain improves the odds. Free the Drowned Steps for coastal orders, Tide Copper and Sailthread at the market.")}
+  ${note("Rain strengthens Storm gear and puts out Ignition and basic Banked Flame. A Beacon Saber or Storm Lamp shelters fire. Raincaller brings rain even in the valley. Clearwater Tea is used only if clearing rain improves the odds. Free the Drowned Steps for coastal orders, Tide Copper and Sailthread at the market.")}
   <div class="view forestView"></div>
   <h3>IV · Walking Forest</h3>
-  ${note("Clear Crown Lighthouse to open the forest. A hero with 22 XP can now spend a fourth point. Find Heartbriar at the Rootway. Reforge either Storm or Harbor pieces and choose one active enchantment from their history.")}
+  ${note("Clear Crown Lighthouse to open the forest. A hero with 22 XP can now spend a fourth point. Find Heartbriar at the Rootway. Reforge either Storm or Harbor pieces and choose one active imprint from their history.")}
   ${note("Briar Wand casts Mend for +2 power. Thornseed grows Thorns from Mend. Guard lets Thorns counter once for +3. Sentinel 4 with Guard frees the charm slot. Wickmage 4 with Spark frees the wand slot.")}
   <div class="view abbeyView"></div>
   <h3>V · Mirror Abbey</h3>

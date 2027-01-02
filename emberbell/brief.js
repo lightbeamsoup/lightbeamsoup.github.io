@@ -1,4 +1,4 @@
-import { materials, quests, routes } from "./game.js?v=11";
+import { materials, quests, routes } from "./game.js?v=12";
 
 const materialKeys = new Map(
   Object.entries(materials).map(([key, name]) => [name, key]),
@@ -94,6 +94,7 @@ export function morningBrief(
     quest,
     storyLink,
     reportHighlights,
+    briefImprints = () => "",
   },
 ) {
   const { trips, skills, gold, sold, returned, work, delivery } = summarize(
@@ -146,6 +147,7 @@ export function morningBrief(
           "briefLink text",
         )
       : "",
+    briefImprints(),
     ...s.report.map(storyLink),
     ...quests
       .filter(

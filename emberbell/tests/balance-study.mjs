@@ -58,17 +58,19 @@ function run(inherit) {
   let work=0
   const now=()=>s.created+s.day*86400000
   const made=[]
-  function forge(rid,hero=0,base=null,enchant=undefined) {
+  function forge(rid,hero=0,base=null) {
     const from=base!==null&&inherit?s.items.find(it=>it.rid===base).id:undefined
     const id=from??s.nextId
     const before=s.work
-    act(s,{type:'craft',rid,from,enchant,confirmLoss:true},now())
+    const careful=inherit && (rid===16 || rid===22)
+    act(s,{type:'craft',rid,from,careful,refine:careful&&rid===22,confirmLoss:true},now())
     act(s,{type:'equip',hero,id},now())
     work+=before-s.work
     const it=s.items.find(it=>it.id===id)
     assert.equal(it.roll.outcome,'Normal')
     assert.equal(it.roll.delta,0)
-    assert.ok(it.q<60,'An example relying on Fine or better needs to say so')
+    if(careful) assert.ok(it.q>=60)
+    else assert.ok(it.q<60,'An example relying on Fine or better needs to say so')
     made.push((from?'Reforge ':'')+recipes[rid].name)
   }
   function train(asa,neri) {
@@ -99,7 +101,7 @@ function run(inherit) {
   advance(5)
   forge(16,0,8)
   advance(6)
-  if(inherit)forge(22,0,11)
+  if(inherit){forge(22,0,11);forge(14,1)}
   else forge(29)
   train([0,1],[1,0])
   advance(7)
@@ -122,10 +124,10 @@ function run(inherit) {
   forge(35,1)
   advance(10)
   train(inherit?[4,0]:[3,1],inherit?[0,3]:[3,0])
-  forge(34,0,22,inherit?11:undefined)
+  forge(34,0,22)
   advance(11)
   train(inherit?[4,0]:[3,1],inherit?[0,4]:[3,1])
-  forge(31,0,16,inherit?8:undefined)
+  forge(31,0,16)
   if(inherit)forge(32,1,18)
   else {
     forge(33,1)
@@ -140,7 +142,7 @@ function run(inherit) {
   }else forge(38)
   advance(14)
   train(inherit?[5,0]:[2,3],inherit?[0,4]:[3,1])
-  if(inherit)forge(38,0,31,8)
+  if(inherit)forge(38,0,31)
   else {
     forge(41)
     forge(42,1)
@@ -155,7 +157,7 @@ function run(inherit) {
   }
   advance(16)
   assert.equal(s.day,17)
-  assert.equal(s.gold,57)
+  assert.equal(s.gold,inherit?49:57)
   log('')
   log('Work spent over the eight new dispatches · '+work+' of 32 daily points before carryover.')
   log('After the abbey · '+s.gold+' gold, '+s.mats.briar+' Heartbriar and '+s.mats.moonlace+' Moonlace.')
@@ -235,7 +237,7 @@ function study() {
   log('')
   log('## Playable paths')
   log('')
-  log('Each run continues the same synthetic Bell Tower save, earns all XP and materials through the game, and uses normal +0 forge rolls. No purchases, refinement, preparation, workbench upgrade, extra days or critical successes. Every shown dispatch has 100% success without a tonic or retry. Banked is unused work carried to the following day.')
+  log('Each run continues the same synthetic Bell Tower save, earns all XP and materials through the game, and uses normal +0 forge rolls. No purchases, preparation, workbench upgrade, extra days or critical successes. The reforge path uses Careful on Tempest Fang and Conductor Plate, refines the latter for 8g, and equips Glasswing Brooch. Neither path needs an active imprint. Every shown dispatch has 100% success without a tonic or retry. Banked is unused work carried to the following day.')
   run(false)
   run(true)
   log('')

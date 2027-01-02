@@ -12,7 +12,7 @@ import {
   wands,
   enchantments,
   materials,
-} from "./game.js?v=11";
+} from "./game.js?v=12";
 
 export const examples = [
   {
@@ -31,7 +31,7 @@ export const examples = [
     name: "Mark",
     icon: "Compass",
     pair: [1, 6],
-    text: "Finch Bow grants Mark. With Mark, Magpie Pin adds one unit of the first reward on a clear. Gild a Glasswing Brooch or a later form with Magpie’s Eye for the same effect. Duelist 3 turns Mark into +2 power.",
+    text: "Finch Bow grants Mark. With Mark, Magpie Pin adds one unit of the first reward on a clear. Earn Magpie’s Eye in five clears to keep it through reforging, then gild it to choose the material. Duelist 3 turns Mark into +2 power.",
   },
   {
     name: "Spark",
@@ -262,6 +262,7 @@ export function inspectTrip(s, trip) {
     equipped.filter(
       (x) => x.item.enchant === id && x.item.learned?.includes(id),
     );
+  const gilded = (id) => p.imprintEffects.some((x) => x.id === id && x.gilded);
   const { Guard, Ward, Mark, Spark, Shelter, Mend, Thorns, Echo } = p.traits;
   const rain = p.weather === "Rain",
     coast = trip.route >= 5 && trip.route <= 8,
@@ -299,8 +300,9 @@ export function inspectTrip(s, trip) {
     if (enchant != null) label += " · " + enchantments[enchant].name;
     if (item && skill) label += " + " + skill;
     if (
-      [5, 29].includes(rid) ||
-      [10, 29, 33].includes(enchant) ||
+      (enchant == null && [5, 29].includes(rid)) ||
+      [5, 10, 29].includes(enchant) ||
+      (enchant === 33 && !gilded(33)) ||
       skill === "Sentinel 2"
     )
       return "Guard + " + label;
@@ -312,7 +314,7 @@ export function inspectTrip(s, trip) {
       return "Mend + " + label;
     if (skill === "Oracle 2") return "Ward + " + label;
     if (skill === "Spellweaver 2") return "Spark + " + label;
-    if (enchant === 36) return "Mark + Mend + " + label;
+    if (enchant === 36) return (gilded(36) ? "Mend + " : "Mark + Mend + ") + label;
     if (rid === 36 && enchant == null) return "Mend + " + label;
     return label;
   }
@@ -771,21 +773,6 @@ export function inspectTrip(s, trip) {
       "Clearwater Tea",
       "A higher grade adds power when the tea clears rain.",
     ],
-    "Banked Flame": [
-      "Banked Flame",
-      "Spark and " +
-        (rain ? "Shelter" : "dry weather") +
-        " enable this inherited enchantment.",
-    ],
-    "Warm Lining": [
-      "Warm Lining",
-      "Spark activates this inherited enchantment.",
-    ],
-    "Moth Sight": ["Moth Sight", "Mark activates this inherited enchantment."],
-    "Shore Finder": [
-      "Shore Finder",
-      "Ward grants one extra dew on a coastal clear.",
-    ],
   };
   const triggers = {
     0: "The blade adds power against the bridge guards.",
@@ -839,32 +826,15 @@ export function inspectTrip(s, trip) {
     38: "Ward",
     42: "Echo",
   };
-  const enchantTriggers = {
-    6: "Mark",
-    8: "Spark",
-    11: "Spark",
-    12: "Mark",
-    14: "Ward",
-    16: "Rain + Spark",
-    17: "Ward",
-    18: "Rain",
-    21: "Guard",
-    22: "Rain + Spark",
-    23: "Solo",
-    24: "Rain + Mark",
-    31: "Thorns",
-    32: "Mark",
-    34: "Guard",
-    35: "Mend",
-    37: "Guard",
-  };
-  function through(trait, effect) {
-    const candidates = p.sources[trait];
+  function through(trait, effect, imprint) {
+    const candidates = p.sources[trait]?.filter(
+      (x) => imprint == null || x.enchant !== imprint,
+    );
     if (!candidates?.length) return [trait, effect];
     const origin = candidates.find((x) => x.skill) || candidates[0];
     const label =
       origin.skill ||
-      (origin.enchant
+      (origin.enchant != null
         ? enchantments[origin.enchant].name
         : recipes[origin.rid].name);
     return [label, trait, effect];
@@ -916,12 +886,18 @@ export function inspectTrip(s, trip) {
             spell.name,
           ]
       : origin.enchant != null
-        ? ["Guard", enchantments[origin.enchant].name, spell.name]
+        ? gilded(origin.enchant)
+          ? [enchantments[origin.enchant].name, spell.name]
+          : ["Guard", enchantments[origin.enchant].name, spell.name]
         : [recipes[origin.rid].name, spell.name];
   }
-  for (const [id, key] of Object.entries(enchantTriggers))
-    if (inherits(Number(id)).length)
-      paths[enchantments[id].name] = through(key, enchantments[id].name);
+  // Use the exact trigger that survived the weather, party and material
+  // checks. A gilded imprint can have a different trigger from its base form.
+  for (const { id, via } of p.imprintEffects) {
+    if (!via) continue;
+    const name = enchantments[id].name;
+    paths[name] = via.length > 1 ? [...via, name] : through(via[0], name, id);
+  }
   for (const b of p.bonuses) {
     const rid = recipes.findIndex((r) => r.name === b.reason);
     const [title, detail] = reasons[b.reason] || [
@@ -958,19 +934,22 @@ export function inspectTrip(s, trip) {
   showCoveredReward(sylva, 5, lastMaterial);
   showCoveredReward(lune, 3, "dew");
   showCoveredReward(lune, 5, firstMaterial);
-  // Magpie’s Eye respects other bonuses even on Valley trips, where the
-  // original Magpie Pin can still stack with a Scout perk.
-  const extras = [
-    [enchantments[6].name, inherits(6).length && Mark, firstMaterial],
-  ];
-  if (trip.route >= 5)
+  // An active gilded Eye redirects the pin itself. The preview also tells
+  // us which qualifying finds were blocked by another source of that drop.
+  const extras = p.imprintEffects
+    .filter((x) => x.material)
+    .map((x) => [enchantments[x.id].name, true, x.material]);
+  if (trip.route >= 5) {
+    const nativePin = withGear(6).some(
+      ({ item }) =>
+        !(p.magpieAvailable && item.enchant === 6 && item.gilded?.includes(6)),
+    );
     extras.push(
-      [recipes[6].name, has(6) && Mark, firstMaterial],
+      [recipes[6].name, nativePin && Mark, firstMaterial],
       [recipes[19].name, has(19) && coast, "copper"],
       [recipes[25].name, has(25) && coast, "thread"],
-      [enchantments[14].name, inherits(14).length && Ward && coast, "dew"],
-      [enchantments[19].name, inherits(19).length && coast, "copper"],
     );
+  }
   for (const [name, eligible, material] of extras) {
     if (!eligible) continue;
     const paid = links.find((link) => link.material === material);
@@ -1039,7 +1018,9 @@ export function inspectTrip(s, trip) {
   }
   if (Guard && sentinel < 2) {
     const grants = p.sources.Ward?.find(
-      (x) => [5, 29].includes(x.rid) || [10, 29].includes(x.enchant),
+      (x) =>
+        (x.enchant == null && [5, 29].includes(x.rid)) ||
+        [5, 10, 29].includes(x.enchant),
     );
     if (grants) {
       const label =
@@ -1056,7 +1037,7 @@ export function inspectTrip(s, trip) {
   if (
     Thorns &&
     !(sentinel >= 4 && Guard) &&
-    (has(36) || (inherits(36).length && Mark))
+    (has(36) || p.sources.Thorns.some((x) => x.enchant === 36))
   ) {
     const label = has(36) ? "Thornseed" : "Wild Seed";
     add("Thorns", sources.Thorns + " grows Thorns.", {
@@ -1073,39 +1054,77 @@ export function inspectTrip(s, trip) {
   if (Echo && !firstSpell)
     missing("Repeat a spell", "Echo is ready. " + needsSpell);
   if (has(8) && !ignition) missing("Ignition", !Spark ? needsSpark : needsFire);
-  if (inherits(8).length && (!Spark || (rain && !Shelter)))
-    missing("Banked Flame", !Spark ? needsSpark : needsFire);
-  if (inherits(10).length && !Guard) missing("Dew Shield", needsGuard);
-  if (inherits(11).length && !Spark) missing("Warm Lining", needsSpark);
-  if (inherits(12).length && !Mark) missing("Moth Sight", needsMark);
-  if (inherits(14).length && (!Ward || !coast))
-    missing(
-      "Shore Finder",
-      !Ward ? needsWard : "Travel to the coast for extra dew.",
+  // Trait imprints can supply an effect even when they add no power.
+  // Inactive slots, unmet conditions and covered traits are distinct.
+  const hints = {
+    0: gilded(0) ? needsGuard : needsSolo,
+    1: needsSolo,
+    2: "Choose a dry route or gild Kindling.",
+    3: needsSolo,
+    4: "Visit Glasswing Wood or the Walking Forest.",
+    5: !Guard ? needsGuard : "Choose a dry route or gild Clear Chime.",
+    6: needsMark,
+    8: !Spark ? needsSpark : needsFire,
+    10: needsGuard,
+    11: needsSpark,
+    12: needsMark,
+    14: !Ward ? needsWard : "Travel to the coast for extra dew.",
+    16: !Spark ? needsSpark : needsRain,
+    17: needsWard,
+    18: needsRain,
+    19: gilded(19)
+      ? "Choose a route that lists Tide Copper."
+      : "Visit the coast to find Tide Copper.",
+    21: needsGuard,
+    22: !Spark ? needsSpark : gilded(22) ? needsGuard : needsRain,
+    23: needsSolo,
+    24: !Mark ? needsMark : needsRain,
+    29: needsGuard,
+    31: needsThorns,
+    32: needsMark,
+    33: needsGuard,
+    34: needsGuard,
+    35: needsMend,
+    36: !Mark && !gilded(36) ? needsMark : needsMend,
+    37: needsGuard,
+    38: needsWard,
+    39: !Mark ? needsMark : gilded(39) ? "Bring Thorns or Echo." : needsThorns,
+    40: "Cast Moonbeam with Moonlace Rod, Duelist 5 or Spellweaver 2.",
+    41: Thorns ? needsGuard : needsThorns,
+    42: !Ward ? needsWard : needsMend,
+    43: Echo ? needsSpell : needsEcho,
+    44: !Mark ? needsMark : needsSpark,
+  };
+  for (const { id, via } of p.imprintEffects) {
+    if (via) continue;
+    const { name } = enchantments[id];
+    const traits = Object.keys(p.sources).filter((key) =>
+      p.sources[key].some((source) => source.enchant === id),
     );
-  const enchantConditions = [
-    [[16, 22], Spark && rain, !Spark ? needsSpark : needsRain],
-    [[17], Ward, needsWard],
-    [[18], rain, needsRain],
-    [[19], coast, "Visit the coast to find Tide Copper."],
-    [[21, 29, 33, 34, 37], Guard, needsGuard],
-    [[23], heroes.length === 1, needsSolo],
-    [[24], Mark && rain, !Mark ? needsMark : needsRain],
-    [[31], Thorns, needsThorns],
-    [[6, 32], Mark, needsMark],
-    [[35], Mend, needsMend],
-    [[36], Mark && Mend, !Mark ? needsMark : needsMend],
-  ];
-  for (const [ids, ready, hint] of enchantConditions)
-    if (!ready)
-      for (const id of ids)
-        if (inherits(id).length) missing(enchantments[id].name, hint);
+    if (!traits.length) {
+      if (id === 9 && Spark)
+        add(name, "Spark is already present.", { redundant: true });
+      else missing(name, hints[id] || enchantments[id].effect);
+      continue;
+    }
+    const covered = traits.every((key) =>
+      p.sources[key].some((source) => source.enchant !== id),
+    );
+    const text = traits.join(" and ");
+    add(
+      name,
+      covered
+        ? "Another source already provides " + text + "."
+        : "Supplies " + text + " to this party.",
+      { redundant: covered, via: covered ? undefined : [name, text] },
+    );
+  }
   for (const { item } of equipped) {
     for (const id of item.learned || [])
       if (id !== item.enchant && !inherits(id).length)
         missing(
           enchantments[id].name,
-          "Activate the inherited enchantment on " +
+          "Activate this imprint on " +
             recipes[item.rid].name +
             " in Inventory.",
         );

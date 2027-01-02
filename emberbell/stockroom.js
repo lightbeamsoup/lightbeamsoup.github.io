@@ -7,7 +7,7 @@ import {
   quote,
   routes,
   pinLimit,
-} from "./game.js?v=11";
+} from "./game.js?v=12";
 
 const count = (record) => Object.keys(record).length;
 const statuses = {

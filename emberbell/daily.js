@@ -6,8 +6,8 @@ import {
   level,
   materials,
   quote,
-} from "./game.js?v=11";
-import { readyRewards } from "./journal.js?v=11";
+} from "./game.js?v=12";
+import { readyRewards } from "./journal.js?v=12";
 
 const trades = [...new Set(recipes.map((r) => r.skill))];
 const choices = {

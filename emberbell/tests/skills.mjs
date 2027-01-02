@@ -23,6 +23,15 @@ function wear(s,hero,rid) {
   act(s,{type:'equip',hero,id:item.id})
   return item
 }
+function master(s,it) {
+  const rid=it.rid
+  for(let i=0;i<5;i++){
+    act(s,{type:'close',trips:[together(0)]},s.day*86400000)
+    settle(s,s.dawn)
+  }
+  assert.ok(it.learned.includes(rid))
+  act(s,{type:'enchant',id:it.id,enchant:rid})
+}
 function train(s,hero,...points) {
   act(s,{type:'train',hero,points})
 }
@@ -102,12 +111,15 @@ test('all 14 coastal paths can pass through both new chapters while keeping one 
     const it=wear(s,1,base)
     const {id}=it
     act(s,{type:'name',id,name:'Heirloom'})
+    master(s,it)
     forge(s,parent,it)
     invalid(s,{type:'craft',from:id,rid:31+(family+1)%7,confirmLoss:true},
       {type:'craft',from:id,rid:v,confirmLoss:true})
     for(const [rid,prev] of [[iv,parent],[v,iv]]) {
       assert.ok(enchantments[prev])
-      Object.assign(it,{q:100,wins:11,formWins:6})
+      master(s,it)
+      const wins=it.wins
+      it.q=100
       const plan=quote(s,rid,{from:id}), fresh=quote(s,rid)
       assert.equal(plan.floor,85)
       assert.ok(plan.loss>0)
@@ -121,15 +133,16 @@ test('all 14 coastal paths can pass through both new chapters while keeping one 
       assert.equal(it.name,'Heirloom')
       assert.equal(it.firstWearer,'Neri')
       assert.equal(it.q,85)
-      assert.equal(it.wins,11)
+      assert.equal(it.wins,wins)
       assert.equal(it.formWins,0)
       assert.equal(it.enchant,prev)
       assert.deepEqual(it.learned,rid===iv?[base,parent]:[base,parent,iv])
     }
+    const work=s.work
     for(const enchant of [...it.learned,null]){
       act(s,{type:'enchant',id,enchant})
       assert.equal(it.enchant,enchant)
-      assert.equal(s.work,0)
+      assert.equal(s.work,work)
     }
   }
 })
@@ -280,6 +293,8 @@ test('the morning report confirms active combos from that dispatch even when the
 test('an inherited choice changes which spell comes first and can be turned off for free',t=>{
   const s=party(t)
   const wand=wear(s,0,33)
+  master(s,wand)
+  const start=s.work
   forge(s,40,wand)
   wear(s,0,41)
   wear(s,1,43)
@@ -291,7 +306,7 @@ test('an inherited choice changes which spell comes first and can be turned off 
   act(s,{type:'enchant',id:wand.id,enchant:33})
   act(s,{type:'unequip',hero:0,slot:'coat'})
   checkPower(preview(s,trip),{Mend:0,Moonbeam:4,Echo:2})
-  assert.equal(s.work,0)
+  assert.equal(s.work,start-3)
 })
 
 test('new premium orders unlock with their patterns, leaving two daily village orders',t=>{

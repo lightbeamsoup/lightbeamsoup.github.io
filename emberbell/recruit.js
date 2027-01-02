@@ -1,4 +1,4 @@
-import * as G from "./game.js?v=11";
+import * as G from "./game.js?v=12";
 
 const stories = {
   Sylva: {

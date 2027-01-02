@@ -23,20 +23,30 @@ Tap **Ready**, **Buy** or **Missing** at the workbench to see matching recipes a
 
 **Pin** tracks up to five recipes per shop, including future tiers. A pin can use a specific reforge source. Open **Pinned** in the Forge, Map, Materials or daily checklist to see combined needs and the cost of market goods. Tap an ingredient to visit the market or see a route that drops it. Stock is shared across pins. Pinning reserves nothing. Crafting a target clears its pin. Listing, selling, dismantling or transforming a source resets its other plan to a fresh craft.
 
-## Gilding
+## Imprints and gilding
 
-Visit **Forge → Gilding** or open an item’s story. Once you have made a pattern, you can pay to teach its enchantment to a later piece in the same line. This works on existing gear and fresh crafts. For a piece where two branches reunite, either branch can contribute an enchantment you have unlocked. Regular reforging still teaches the previous form’s enchantment for free from Tier III on.
+Each of the 42 permanent forms teaches an imprint. Equip it for five successful expeditions. Repeats count, and a successful retry counts once. Every piece on both winning teams can make progress together. A setback or rest gives no progress.
 
-| Earlier pattern | Gold per item |
+Visit **Forge → Imprints** or tap a piece in Inventory. Choose one unfinished form to train and one completed imprint to use alongside the item’s innate ability. These choices are independent and free. The fifth clear unlocks the imprint in the field report. Tap **Activate** to use it on the next trip.
+
+Reforging keeps all progress, gilding and active choices. A Magpie Pin at 2/5 can become a Glasswing Brooch and finish learning Magpie’s Eye in three more wins. New crafts start with their own form. Only the path taken at Tier III joins the item’s training list.
+
+| Imprint’s original form | One-time gilding cost |
 | --- | ---: |
-| Magpie Pin | 120 |
-| Tier II | 90 |
-| Tier III | 150 |
-| Tier IV | 210 |
+| Tier I | 60g |
+| Magpie Pin | 120g |
+| Tier II | 90g |
+| Tier III | 150g |
+| Tier IV | 210g |
+| Tier V | 270g |
 
-Try the enchantment on a route before paying. Gilding costs no materials or work and keeps quality, wearer and history. An empty slot activates the new effect immediately. If the slot is occupied, the current effect stays active. Each piece can use one enchantment at a time. Switching among learned effects is free.
+Tap **Gild** to preview and permanently improve one earned effect. No work, materials or quality rolls are involved. With Mark, **Magpie’s Eye** adds one unit of the first route material on a clear. Gild it to choose the material on the Map, including when it is active on the original pin. If Scout already covers Stormglass, choose Sailthread. Check the forecast for overlapping bonuses.
 
-**Magpie’s Eye** lets a Glasswing Brooch, Cloudwing Pin, Anchor Brooch, Bramble Pin or Moonlit Pin inherit the Magpie Pin’s gathering effect. With Mark, a successful expedition brings home one extra unit of the first route material. It cannot add another bonus to a material already boosted by another source. For example, use Scout 4 to collect a different reward when Magpie’s Eye covers the first.
+After clearing **Mirror Abbey**, move or exchange imprints for **240g total**. Each receiver must use the same equipment slot and match or exceed the tier of the incoming effect. A bow can teach a saber. An imprint takes its gilding, first bearer and free upgrade with it. Both items keep their own quality, wearer, name and history. Confirm the active choices before paying.
+
+Each item holds five different imprints. If a sixth finishes, training pauses. Move one out or permanently retire one to bind the waiting effect. Listed items must come off the shelf for changes. Selling or dismantling a piece takes its imprints with it.
+
+**Existing shops** keep every previously learned enchantment and the active choice, including empty slots. Each old enchantment gets one free gild. Verified clears carry forward once. Incomplete histories retain known forms and explicit current-form wins. The game never infers a missing branch or spends quality protection. The update does not touch a save on deployment. Old and pending saves are interpreted in memory, and progress persists with ordinary actions and settlement.
 
 ## Keeper’s journal
 
@@ -80,6 +90,8 @@ node emberbell/tests/daily.mjs
 node emberbell/tests/supplies.mjs
 node emberbell/tests/stockroom.mjs
 node emberbell/tests/gilding.mjs
+node emberbell/tests/imprints.mjs
+node emberbell/tests/imprint-effects.mjs
 node emberbell/tests/brief.mjs
 node emberbell/tests/companions.mjs
 node emberbell/tests/stories.mjs
@@ -96,7 +108,7 @@ The engine tests play through the first district. The coast suite continues a sy
 
 ## Production
 
-GitHub Pages serves this directory. Deploy worker.js as the main ES module with game.js and stories.js as ES modules to the emberbell Worker under joshcodes-ai.workers.dev. Bind the dedicated emberbell D1 database as DB. The initial tables and indexes are in schema.sql. Deploy future changes to the shared game rules to both the Worker and Pages. Do not reorder recipe, skill branch or route IDs in existing saves.
+GitHub Pages serves this directory. Deploy worker.js as the main ES module with game.js, patterns.js, imprints.js and stories.js as ES modules to the emberbell Worker under joshcodes-ai.workers.dev. Bind the dedicated emberbell D1 database as DB. The initial tables and indexes are in schema.sql. Deploy future changes to the shared game rules to both the Worker and Pages. Do not reorder recipe, skill branch or route IDs in existing saves.
 
 The Worker stores a revisioned shop snapshot with the preceding action and pre-dawn snapshots for recovery. Guest play uses a device token. Registering rotates that token. Login is independent of Starhaul. Server time controls dawn at 00:00 UTC. A closed shop settles only once upon return. No scheduled job needed.
 
@@ -122,7 +134,7 @@ Guard is a shared equipment effect. With Guard, Asa’s Sentinel 2 grants Ward a
 
 ## Briarheart and Moonlace
 
-Free Rootway to unlock seven Tier IV patterns. Each can be forged fresh or from either of the corresponding Storm and Harbor patterns. Free Silver Road to unlock seven Tier V patterns. Reforging keeps the previous memories and adds the departing pattern’s enchantment. Only one memory per item can be active.
+Free Rootway to unlock seven Tier IV patterns. Each can be forged fresh or from either of the corresponding Storm and Harbor patterns. Free Silver Road to unlock seven Tier V patterns. Reforging keeps earlier imprints and adds the new form to training. One imprint per item can be active.
 
 | District | Route targets in order | Combination to try |
 | --- | --- | --- |
@@ -156,4 +168,4 @@ A shop starts with four daily work points. Up to two unused points carry into th
 
 Use **Forge → Reforge** or open a piece in Inventory. A durable Tier II through V recipe can make a separate piece or reforge a compatible item. Take listed gear off the shelf first. Naming is optional. Leave the field blank to keep an existing name or use the default pattern name. A reforge preserves the item’s identity, wearer, chronicle and lifetime wins, replaces its primary ability and saves one ingredient.
 
-Village → Cinderweave protects the previous quality plus a victory bonus, capped at 100. After Signal Quay, each of the seven Cinderweave gear patterns branches into Storm and Harbor. A reforge unlocks an inherited enchantment. The new quality floor protects 80% of the old score, rounded, plus up to five victories in the current form. Confirm any possible loss before spending. See the [coast guide](STORMGLASS.md) for all fifteen recipes, party combinations and Q100 odds.
+Village → Cinderweave protects the previous quality plus a victory bonus, capped at 100. After Signal Quay, each of the seven Cinderweave gear patterns branches into Storm and Harbor. Reforging preserves all imprint progress. The new quality floor protects 80% of the old score, rounded, plus up to five victories in the current form. Confirm any possible loss before spending. See the [coast guide](STORMGLASS.md) for all fifteen recipes, party combinations and Q100 odds.

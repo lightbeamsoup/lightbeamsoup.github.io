@@ -1,5 +1,9 @@
 // Shared by the browser and the Worker. Recipe indices are persistent save IDs.
 import {recordStories,claimStory} from './stories.js'
+import {recipes, routes, crafts} from './patterns.js'
+import {enchantments, prepareImprints, imprintView, earnImprint, imprintAction} from './imprints.js'
+export {recipes, routes}
+export * from './imprints.js'
 export const materials = {
   iron: 'Iron', ashwood: 'Ashwood', linen: 'Linen', herb: 'Herb',
   cinder: 'Cinder ore', silk: 'Glasswing silk', dew: 'Moonlit dew', stormglass: 'Stormglass',
@@ -18,130 +22,10 @@ export const levelGates = [0,0,0,9,13]
 export const rank = xp => ranks.filter(n => n <= xp).length
 export const level = (xp,cleared=0) => levels.filter((n,i) => n<=xp && levelGates[i]<=cleared).length
 export const chances = {85:100, 100:75, 125:40}
-const crafts = {weapon:'Smithing', coat:'Tailoring', charm:'Artifice', supply:'Alchemy'}
-export const recipes = [
-  ['Applewood Blade','weapon',{iron:2,ashwood:1},3,16,'+1 power against the bridge guards.'],
-  ['Finch Bow','weapon',{ashwood:2,linen:1},2,16,'Grants Mark. Gather one extra staple at the orchard.'],
-  ['Hearth Wand','weapon',{ashwood:1,herb:1},2,12,'Grants Spark to the party.'],
-  ['Smith’s Apron','coat',{linen:2,iron:1},2,15,'Grants Guard to the party.'],
-  ['Trail Cape','coat',{linen:2},1,11,'+2 power in Glasswing Wood.'],
-  ['Copper Bell','charm',{iron:1,linen:1},1,12,'Turns Guard into Ward without losing Guard.'],
-  ['Magpie Pin','charm',{iron:1,ashwood:1},0,12,'With Mark, bring back one extra of the first reward material.'],
-  ['Honey Tonic','supply',{herb:1},0,7,'Drink to guarantee a clear if short by 1–2 power. Better grades extend the range.'],
-  ['Coalheart Saber','weapon',{cinder:2,iron:1},4,38,'Ignites with Spark for +3 power once per party. Rain requires shelter.',0],
-  ['Firefly Bow','weapon',{cinder:1,silk:1,ashwood:1},3,36,'Grants both Mark and Spark.',1],
-  ['Dewglass Rod','weapon',{dew:1,silk:1,ashwood:1},3,39,'Grants Ward. +2 power with Guard.',2],
-  ['Kiln Plate','coat',{cinder:2,linen:1},3,35,'Grants Guard. +2 power with Spark.',3],
-  ['Mothsilk Coat','coat',{silk:2,linen:1},2,34,'With Mark, +3 power in the wood or tunnels.',4],
-  ['Ember Lantern','charm',{cinder:1,dew:1},1,32,'With Spark, dispel tower darkness and gain +2 power there.',5],
-  ['Glasswing Brooch','charm',{silk:1,dew:1},1,32,'With Ward, find an extra dew in the wood or tunnels.',6],
-  ['Phoenix Tea','supply',{dew:1,herb:1},0,21,'Drink after a setback to retry once with +3 power. Better grades boost the retry.'],
-  ['Tempest Fang','weapon',{stormglass:2,copper:1,iron:1},6,64,'Spark adds +3 power, or +5 in rain.',8,'Storm'],
-  ['Beacon Saber','weapon',{stormglass:2,copper:1,iron:1},6,64,'Shelters the party’s fire. Ward adds +3 power.',8,'Harbor'],
-  ['Squall Bow','weapon',{stormglass:1,thread:1,ashwood:1},5,60,'Grants Mark and Spark. +2 power in rain.',9,'Storm'],
-  ['Salvager’s Bow','weapon',{stormglass:1,thread:1,ashwood:1},5,60,'Grants Mark. Find one extra Tide Copper on a coastal clear.',9,'Harbor'],
-  ['Raincaller','weapon',{stormglass:1,copper:1,dew:1},5,62,'Calls rain on any route and grants Spark.',10,'Storm'],
-  ['Harbor Crook','weapon',{stormglass:1,copper:1,dew:1},5,62,'Grants Ward. Guard adds +3 power.',10,'Harbor'],
-  ['Conductor Plate','coat',{stormglass:1,copper:2,linen:1},5,58,'Grants Guard. Spark adds +3 power in rain.',11,'Storm'],
-  ['Breakwater Plate','coat',{stormglass:1,copper:2,linen:1},5,58,'Grants Guard. +2 power when traveling alone.',11,'Harbor'],
-  ['Gale Mantle','coat',{stormglass:1,thread:2,linen:1},4,56,'Mark adds +4 power in rain.',12,'Storm'],
-  ['Pilot’s Coat','coat',{stormglass:1,thread:2,linen:1},4,56,'Grants Ward. Find one extra Sailthread on a coastal clear.',12,'Harbor'],
-  ['Bottled Bolt','charm',{stormglass:1,copper:1,dew:1},2,52,'Grants Spark. Mark adds +2 power.',13,'Storm'],
-  ['Storm Lamp','charm',{stormglass:1,copper:1,dew:1},2,52,'Shelters the party’s fire. Guard adds +2 power.',13,'Harbor'],
-  ['Cloudwing Pin','charm',{stormglass:1,thread:1,silk:1},2,52,'Grants Mark. Spark adds +2 power.',14,'Storm'],
-  ['Anchor Brooch','charm',{stormglass:1,thread:1,silk:1},2,52,'Guard grants Ward. Ward adds +2 power.',14,'Harbor'],
-  ['Clearwater Tea','supply',{dew:1,thread:1},0,32,'Drink to clear rain only if it improves your chance. Each grade above Standard adds +1 power when used.'],
-  ['Briar Blade','weapon',{briar:2,iron:2,copper:1},7,89,'Thorns add +2 power.',[16,17]],
-  ['Foxglove Bow','weapon',{briar:2,ashwood:2,thread:1},7,84,'Grants Mark and Spark.',[18,19]],
-  ['Briar Wand','weapon',{briar:2,ashwood:1,dew:1},6,87,'Cast Mend for +2 power once per party.',[20,21]],
-  ['Rootbound Plate','coat',{briar:1,iron:2,copper:1},7,81,'Grants Guard. With Thorns, counter once for +3 power.',[22,23]],
-  ['Petal Mantle','coat',{briar:1,linen:2,thread:1},5,78,'Grants Ward. Mend adds +2 power.',[24,25]],
-  ['Thornseed','charm',{briar:1,herb:1,dew:1},3,75,'Mend grows Thorns. With Guard, counter once for +3 power.',[26,27]],
-  ['Bramble Pin','charm',{briar:1,linen:1,thread:1},3,75,'Grants Mark. Guard adds +2 power.',[28,29]],
-  ['Vesper Saber','weapon',{moonlace:2,iron:2,briar:1},9,116,'Ward adds +3 power.',31],
-  ['Eclipse Bow','weapon',{moonlace:2,ashwood:2,briar:1},9,112,'Grants Mark and Spark.',32],
-  ['Moonlace Rod','weapon',{moonlace:2,dew:1,briar:1},8,115,'Cast Moonbeam for +4 power once per party.',33],
-  ['Mirror Plate','coat',{moonlace:1,iron:2,briar:1},8,108,'Grants Guard. With Thorns, counter once for +3 power.',34],
-  ['Starlit Veil','coat',{moonlace:1,linen:2,briar:1},6,106,'Grants Ward. Echo adds +2 power.',35],
-  ['Mirror Bell','charm',{moonlace:1,dew:1,briar:1},4,97,'Grants Echo. Repeat the first spell at half power once per party.',36],
-  ['Moonlit Pin','charm',{moonlace:1,linen:1,briar:1},4,97,'Grants Mark and Spark.',37]
-].map(([name,slot,cost,power,value,effect,from=null,path=null],i) => {
-  const tier=i<8?1:i<16?2:i<31?3:i<38?4:5
-  const parents=Array.isArray(from)?from:from===null?[]:[from]
-  const unlock=[0,0,2,6,10,14][tier]
-  return {name,slot,cost,power,value,effect,parent:parents[0]??null,parents,path,skill:crafts[slot],tier,unlock}
-})
 export const blades = [0,8,16,17,31,38]
 export const bows = [1,9,18,19,32,39]
 export const wands = [2,10,20,21,33,40]
 
-// Enchantment IDs are the persistent IDs of the source patterns.
-export const enchantments = {
-  6:{name:'Magpie’s Eye',effect:'With Mark, find one extra unit of the first route material on a clear. Does not stack with another bonus to that material.'},
-  8:{name:'Banked Flame',effect:'Spark adds +2 power when dry or sheltered.'},
-  9:{name:'Last Light',effect:'Grant Spark if the party lacks it.'},
-  10:{name:'Dew Shield',effect:'Grant Ward when Guard is present.'},
-  11:{name:'Warm Lining',effect:'Spark adds +1 power.'},
-  12:{name:'Moth Sight',effect:'Mark adds +1 power.'},
-  13:{name:'Pilot Light',effect:'Shelter the party’s fire.'},
-  14:{name:'Shore Finder',effect:'With Ward, find one dew on a coastal clear.'},
-  16:{name:'Thunderclap',effect:'Spark adds +2 power in rain.'},
-  17:{name:'Safe Harbor',effect:'Ward adds +1 power.'},
-  18:{name:'Squall',effect:'Rain adds +1 power.'},
-  19:{name:'Beachcomber',effect:'Find one Tide Copper on a coastal clear.'},
-  20:{name:'Static',effect:'Grants Spark.'},
-  21:{name:'Harbor Watch',effect:'Guard adds +1 power.'},
-  22:{name:'Conduction',effect:'Spark adds +2 power in rain.'},
-  23:{name:'Bulwark',effect:'Solo travel adds +1 power.'},
-  24:{name:'Tailwind',effect:'Mark adds +2 power in rain.'},
-  25:{name:'Wayfinder',effect:'Grants Ward.'},
-  26:{name:'Charge',effect:'Grants Spark.'},
-  27:{name:'Lamplight',effect:'Grants Shelter.'},
-  28:{name:'Cloud Sight',effect:'Grants Mark.'},
-  29:{name:'Anchorage',effect:'Guard grants Ward.'},
-  31:{name:'Barbed Edge',effect:'Thorns add +1 power.'},
-  32:{name:'Foxfire',effect:'Mark adds +1 power.'},
-  33:{name:'Healing Light',effect:'With Guard, cast Mend for +2 power once per party.'},
-  34:{name:'Deep Roots',effect:'Guard adds +1 power.'},
-  35:{name:'Petal Dance',effect:'Mend adds +1 power.'},
-  36:{name:'Wild Seed',effect:'With Mark, Mend grows Thorns.'},
-  37:{name:'Bramble Knot',effect:'Guard adds +1 power.'}
-}
-
-// The remembered pattern must be an earlier form, even where two paths
-// rejoin. Gilding buys a missing memory, never another active slot.
-export const gildingPrices = [0,120,90,150,210]
-export function gildingOptions(s,it) {
-  const ancestors=new Set(recipes[it.rid].parents)
-  const options=[]
-  for(const rid of ancestors) {
-    const {parents,tier}=recipes[rid]
-    for(const parent of parents) ancestors.add(parent)
-    if(!enchantments[rid] || it.learned?.includes(rid)) continue
-    options.push({rid,gold:gildingPrices[tier],practiced:(s.mastery?.[rid]??0)>0})
-  }
-  return options
-}
-
-export const routes = [
-  {name:'Orchard Lane', target:3, reward:{iron:3}, first:'The orchard is free. Neri joins your party and opens the road to Toll Bridge.'},
-  {name:'Toll Bridge', target:9, reward:{cinder:2,silk:1}, first:'The last toll falls. The caravan brings eight Cinderweave patterns to your forge.'},
-  {name:'Glasswing Wood', target:12, reward:{silk:2,dew:1,cinder:1}, first:'The apothecary reopens. Buy Moonlit dew and refine ingredients at the bench.'},
-  {name:'Kiln Tunnels', target:15, reward:{cinder:3,dew:1}, first:'The rescued bellfounder whispers the Warden’s weakness. Bring Ward or a Lantern charged by Spark.'},
-  {name:'Bell Tower', target:21, reward:{stormglass:1,cinder:2,silk:2,dew:2}, first:'The Warden falls. Your bell rings across the valley and the first royal seal breaks. Beyond the freed district, lightning reveals the Stormglass Coast.'},
-  {name:'Signal Quay', weather:'Dry', target:21, reward:{stormglass:1,copper:1,thread:1}, first:'The harbor smith shares fifteen Stormglass patterns. Reforge Tier II gear along the Storm or Harbor path to carry an enchantment forward.'},
-  {name:'Drowned Steps', weather:'Rain', target:25, reward:{stormglass:1,copper:2,thread:1}, first:'The first ferry docks in years. Coastal orders arrive, and merchants now sell Tide Copper and Sailthread.'},
-  {name:'The Broken Fleet', weather:'Dry', target:28, reward:{stormglass:2,copper:1,thread:2}, first:'The king put out the lighthouse to wreck the relief ships. Take two adventurers to Crown Lighthouse and relight the beacon.'},
-  {name:'Crown Lighthouse', weather:'Rain', target:32, reward:{stormglass:2,copper:2,thread:2}, first:'The second royal seal shatters. The fleet sails free. Far inland, the beacon reveals the Walking Forest taking its first step.'},
-  {name:'Rootway', weather:'Dry', target:34, reward:{briar:2,dew:1,copper:1}, first:'The forest folds a path to your door. Seven Briarheart patterns are ready at the forge.'},
-  {name:'Fern Falls', weather:'Rain', target:39, reward:{briar:2,thread:2,dew:1}, first:'The waterfall runs clear again. Keep Mend and Guard together to counter with Thorns.'},
-  {name:'Thorn Maze', weather:'Dry', target:43, reward:{briar:2,copper:2,thread:1}, first:'The maze unfolds into a circle of sleeping trees. Send two adventurers to wake their queen.'},
-  {name:'Heartwood Throne', weather:'Dry', target:46, reward:{briar:3,dew:2,thread:2}, first:'The third seal breaks. The forest kneels to let the moon shine on a silver road to Mirror Abbey.'},
-  {name:'Silver Road', weather:'Dry', target:46, reward:{moonlace:2,briar:1,dew:1}, first:'Seven Moonlace patterns gleam in the road. A Mirror Bell can echo the first spell cast on a trip.'},
-  {name:'Rain Cloister', weather:'Rain', target:50, reward:{moonlace:2,briar:2,thread:1}, first:'The sisters return to their cloister. They teach you to read which spell will echo first.'},
-  {name:'Stillwater Choir', weather:'Dry', target:53, reward:{moonlace:2,briar:1,copper:2}, first:'You find the king’s reflection waiting in the high window. Send two heroes to face him.'},
-  {name:'Mirror Abbey', weather:'Dry', target:58, reward:{moonlace:3,briar:2,dew:2}, first:'The fourth seal falls. Every mirror shows a different free village. Above them all, the Sky Foundry stirs.'}
-]
 export const branches = [
   [
     {name:'Sentinel',perks:['+1 with Guard','Guard grants Ward','+2 with Ward','Guard and Mend grow Thorns','Ward grants Echo']},
@@ -300,11 +184,12 @@ function add(mats,changes,sign=1) {
 }
 function record(s,it,note) {
   // Keep the forging, first bearer, reforge and earliest tower victory
-  // alongside recent trips, even after years on the road.
+  // alongside the latest transfer and recent trips, even after years on the road.
   if(it.history.length>=12) {
     const tower=it.history.findIndex(line=>line.includes('Bell Tower · Cleared'))
-    const oldest=it.history.findIndex((line,i)=>i!==0 && i!==tower && !/· (First carried|Reforged)/.test(line))
-    it.history.splice(oldest,1)
+    const exchange=it.history.findLastIndex(line=>/· (Sent |Received )/.test(line))
+    const oldest=it.history.findIndex((line,i)=>i!==0 && i!==tower && i!==exchange && !/· (First carried|Reforged)/.test(line))
+    if(oldest>=0) it.history.splice(oldest,1)
   }
   it.history.push('Day '+s.day+' · '+note)
 }
@@ -348,9 +233,9 @@ export function quote(s,rid,options={}) {
       // Tier III and later recipes reuse the final ingredient, even if it is rare.
       const mat = advanced ? Object.keys(cost).at(-1) : staple || Object.keys(cost)[0]
       if(!--cost[mat]) delete cost[mat]
+      learned=[...imprintView(base).learned]
       if(advanced) {
         floor=Math.round(base.q*0.8)+Math.min(5,formWins(base))
-        learned=[...new Set([...(base.learned||[]),base.rid])]
       } else {
         const victories=Math.min(10,base.wins*2)
         floor=Math.min(100,base.q+victories)
@@ -359,8 +244,8 @@ export function quote(s,rid,options={}) {
       if(onShelf(s,base.id)) error='Remove this item from the shelf first.'
     }
   }
-  const enchant=options.enchant===undefined ? learned.at(-1)??null : options.enchant
-  if(enchant!==null && !learned.includes(enchant)) error='Choose an enchantment this item has learned.'
+  const enchant=options.enchant===undefined ? base?.enchant??null : options.enchant
+  if(enchant!==null && !learned.includes(enchant)) error='Choose an imprint this item has earned.'
   if(s.closed) error='The forge reopens at dawn.'
   else if(s.cleared<unlock) error='Free '+routes[unlock-1].name+' first.'
   else if(refine && s.cleared<3) error='Free Glasswing Wood to refine.'
@@ -469,8 +354,8 @@ function craft(s,a) {
     const it=find(s,from)
     releaseSource(s,from)
     const legacy=it.q===100 ? ' (Q100)' : ''
-    const inheritance=plan.learned.length?' · Learned '+enchantments[it.rid].name:''
-    record(s,it,'Reforged '+recipes[it.rid].name+legacy+' into '+name+' · '+result+inheritance)
+    prepareImprints(it)
+    record(s,it,'Reforged '+recipes[it.rid].name+legacy+' into '+name+' · '+result)
     if(customName) it.name=customName
     it.rid=rid
     it.q=q
@@ -478,9 +363,11 @@ function craft(s,a) {
     it.formWins=0
     it.learned=plan.learned
     it.enchant=plan.enchant
+    prepareImprints(it)
   } else {
     const it={id:s.nextId++,name:customName,rid,q,roll,runs:0,wins:0,formWins:0,learned:[],enchant:null,history:[]}
     record(s,it,'Forged '+name+' at Emberbell · '+result)
+    prepareImprints(it)
     s.items.push(it)
   }
   if(s.pins) s.pins=s.pins.filter(pin=>pin.rid!==rid)
@@ -523,7 +410,7 @@ function tripPlan(s,trip) {
     route>s.cleared?'Clear '+routes[route-1].name+' first.' :
     [4,8,12,16].includes(route) && party.length<2?'Bring two adventurers to '+routes[route].name+'.' : ''
   const plan={route,heroes:[...heroes],pick,fallback}
-  return {plan,route,target,reward,first,party,error,scout:trip.scout,exchange:trip.exchange}
+  return {plan,route,target,reward,first,party,error,scout:trip.scout,exchange:trip.exchange,magpie:trip.magpie}
 }
 export function preview(s,trip) {
   const context=tripPlan(s,trip)
@@ -547,55 +434,70 @@ export function preview(s,trip) {
 
 // Resolve every source once, before powers, spells or rewards. The same
 // references light up the party preview and the next morning's report.
-function partyTraits(s,heroes,{sentinel,duelist,wick,sylva,druid,thorn,lune,oracle,weaver}) {
+function partyTraits(s,heroes,{rain,sentinel,duelist,wick,sylva,druid,thorn,lune,oracle,weaver}) {
   const sources={}
   const grants=(trait,hero,rid,skill,enchant)=>{
     const entry={hero,rid}
     if(skill) entry.skill=skill
-    if(enchant) entry.enchant=enchant
+    if(enchant!=null) entry.enchant=enchant
     sources[trait]??=[]
     sources[trait].push(entry)
   }
   const items=[]
+  // Each imprint is shared once in this party. Prefer its gilded copy, then
+  // the usual spell order, regardless of the order the party was selected in.
+  const imprints=new Map()
   const order=[...heroes].sort((a,b)=>heroKind(s.heroes[a])-heroKind(s.heroes[b]))
   for(const hero of order) {
-    for(const id of Object.values(s.heroes[hero].gear)) {
-      if(!id) continue
-      const it=find(s,id)
-      items.push({hero,rid:it.rid,enchant:it.learned?.includes(it.enchant)?it.enchant:null})
+    for(const itemId of Object.values(s.heroes[hero].gear)) {
+      if(!itemId) continue
+      const it=find(s,itemId)
+      items.push({hero,rid:it.rid})
+      const id=it.enchant
+      if(id==null || !it.learned?.includes(id) || !enchantments[id]) continue
+      const gilded=!!it.gilded?.includes(id)
+      if(!imprints.has(id) || (gilded && !imprints.get(id).gilded))
+        imprints.set(id,{id,hero,rid:it.rid,gilded})
     }
   }
   const gear=(trait,...ids)=>{
     for(const {hero,rid} of items) if(ids.includes(rid)) grants(trait,hero,rid)
   }
   const inherit=(trait,...ids)=>{
-    for(const {hero,rid,enchant} of items) if(ids.includes(enchant)) grants(trait,hero,rid,null,enchant)
+    for(const {id,hero,rid} of imprints.values()) if(ids.includes(id)) grants(trait,hero,rid,null,id)
   }
+  const gilded=id=>imprints.get(id)?.gilded
+  const solo=heroes.length===1
   gear('Guard',...guardGear)
+  if(solo || gilded(3)) inherit('Guard',3)
   gear('Spark',2,9,18,20,26,32,39,44)
   inherit('Spark',20,26)
+  if(!rain || gilded(2)) inherit('Spark',2)
   if(!sources.Spark) inherit('Spark',9)
   gear('Shelter',17,27)
   inherit('Shelter',13,27)
   gear('Mark',1,9,18,19,28,32,37,39,44)
   inherit('Mark',28)
+  if(solo || gilded(1)) inherit('Mark',1)
   if(wick>=2) for(const {hero,rid} of items) if(wands.includes(rid)) grants('Mark',hero,rid,'Wickmage 2')
   gear('Ward',...wardGear)
   inherit('Ward',25)
   if(sources.Guard) {
     gear('Ward',5,29)
     inherit('Ward',10,29)
+    if(!rain || gilded(5)) inherit('Ward',5)
+    if(gilded(29)) inherit('Shelter',29)
     if(sentinel>=2) grants('Ward',0,null,'Sentinel 2')
   }
   if(sylva!=null) grants('Mend',sylva,null,'Sylva')
   gear('Mend',33)
-  if(sources.Guard) inherit('Mend',33)
+  if(sources.Guard || gilded(33)) inherit('Mend',33)
   if(wick>=4 && sources.Spark) grants('Mend',1,null,'Wickmage 4')
   if(druid>=4 && sources.Mend) grants('Ward',sylva,null,'Druid 4')
   if(oracle>=2 && sources.Ward) grants('Mark',lune,null,'Oracle 2')
   if(sources.Mend) {
     gear('Thorns',36)
-    if(sources.Mark) inherit('Thorns',36)
+    if(sources.Mark || gilded(36)) inherit('Thorns',36)
     if(sentinel>=4 && sources.Guard) grants('Thorns',0,null,'Sentinel 4')
     if(thorn>=2) grants('Thorns',sylva,null,'Thornweaver 2')
   }
@@ -616,10 +518,10 @@ function partyTraits(s,heroes,{sentinel,duelist,wick,sylva,druid,thorn,lune,orac
     if(sources[name]?.some(x=>x.hero===hero) && !spells.some(x=>x.name===name))
       spells.push({name,hero,power:name==='Mend'?2:4})
   }
-  return {sources,traits,spells,blade}
+  return {sources,traits,spells,blade,imprints}
 }
 
-const viaSource = src => src.skill || (src.enchant?enchantments[src.enchant].name:recipes[src.rid].name)
+const viaSource = src => src.skill || (src.enchant!=null?enchantments[src.enchant].name:recipes[src.rid].name)
 const spellSource = (sources,spell) => viaSource(sources[spell.name].find(x=>x.hero===spell.hero))
 
 function routePreview(s,context,gear,forecast,rain,clearwater) {
@@ -630,7 +532,6 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   const capped=route>=5
   const {pick,heroes}=plan
   const has = rid => gear.some(it=>it.rid===rid)
-  const active = id => gear.some(it=>it.enchant===id && it.learned?.includes(id))
   const [sentinel,duelist]=heroes.includes(0)?s.heroes[0].points:[0,0]
   const [scout,wick]=heroes.includes(1)?s.heroes[1].points:[0,0]
   const sylva=heroes.find(i=>s.heroes[i].name==='Sylva')
@@ -638,7 +539,10 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   const [druid,thorn]=s.heroes[sylva]?.points??[0,0]
   const [oracle,weaver]=s.heroes[lune]?.points??[0,0]
   const weapon = i => find(s,s.heroes[i]?.gear.weapon)?.rid
-  const {sources,traits,spells,blade}=partyTraits(s,heroes,{sentinel,duelist,wick,sylva,druid,thorn,lune,oracle,weaver})
+  const {sources,traits,spells,blade,imprints}=partyTraits(s,heroes,{rain,sentinel,duelist,wick,sylva,druid,thorn,lune,oracle,weaver})
+  const active=id=>imprints.has(id)
+  const gilded=id=>imprints.get(id)?.gilded
+  const independent=(trait,id)=>sources[trait]?.some(src=>src.enchant!==id)
   const {Guard:guard,Ward:ward,Mark:mark,Spark:spark,Shelter:shelter,
     Mend:mend,Thorns:thorns,Echo:echo}=traits
   // Plan selectors can outlive a change of gear, companion or route.
@@ -647,6 +551,8 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   if(scout>=4 && mark && selected(context.scout)) plan.scout=context.scout
   if(scout>=5 && mark && echo && selected(context.exchange) && context.exchange!==(plan.scout??first))
     plan.exchange=context.exchange
+  const magpieAvailable=mark && !!gilded(6)
+  if(magpieAvailable) plan.magpie=selected(context.magpie)?context.magpie:first
   const fire=!rain||shelter
   const effects=[]
   // Keep the chronicle text intact. The UI can show each actual contribution
@@ -735,8 +641,13 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   }
 
   const woodsOrTunnels=route===2||route===3
+  const forest=route>=9 && route<=12
   const counted=new Set()
-  for(const {rid} of gear) {
+  for(const it of gear) {
+    const {rid}=it
+    // On the pin itself, a gilded Eye redirects its innate bonus. A second
+    // pin with no redirect keeps its own opportunity to find the first drop.
+    if(rid===6 && magpieAvailable && it.enchant===6 && it.learned?.includes(6) && it.gilded?.includes(6)) continue
     // Old valley dispatches retain their original stacking rules.
     if((capped || rid>=16) && counted.has(rid)) continue
     counted.add(rid)
@@ -769,29 +680,86 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
     if(rid===38 && ward) boost(name,3,'Ward lights up the saber.')
     if(rid===42 && echo) boost(name,2,'Echo lights up the veil.')
   }
+  // Resolve one power contribution per active imprint. Record its actual
+  // triggers for the synergy view, including the alternate gilded conditions.
+  function imprintPower(id,n,via,improved=false) {
+    if(!active(id)) return
+    const {name,effect,gild}=enchantments[id]
+    imprints.get(id).via=via
+    boost(name,n,improved?gild:effect)
+  }
+  // Most power imprints give one point, then a second point if gilding
+  // finds the extra condition. Keep the basic explanation when it doesn't.
+  function pair(id,trigger,extra) {
+    if(!active(id)) return
+    if(gilded(id) && extra) imprintPower(id,2,[trigger,extra],true)
+    else imprintPower(id,1,[trigger])
+  }
+  const alone=party.length===1
+  if(alone) imprintPower(0,1,['Solo'])
+  else if(gilded(0) && guard) imprintPower(0,1,['Guard'],true)
+  if(route===2 || forest) pair(4,route===2?'Glasswing Wood':'Walking Forest',mark&&'Mark')
   if(active(8) && spark) {
-    if(fire) boost('Banked Flame',2)
+    if(fire) imprintPower(8,2,rain?['Spark','Shelter']:['Spark'])
+    else if(gilded(8)) imprintPower(8,1,['Spark','Rain'],true)
     else effects.push('Rain suppresses Banked Flame')
   }
-  if(active(11) && spark) boost('Warm Lining',1)
-  if(active(12) && mark) boost('Moth Sight',1)
-  if(active(14) && ward && coast) extra('Shore Finder','dew')
-  for(const [id,ready,n] of [
-    [16,spark&&rain,2],[17,ward,1],[18,rain,1],[21,guard,1],[22,spark&&rain,2],
-    [23,party.length===1,1],[24,mark&&rain,2],[31,thorns,1],[32,mark,1],
-    [34,guard,1],[35,mend,1],[37,guard,1]
-  ]) if(ready && active(id)) {
-    const {name,effect}=enchantments[id]
-    boost(name,n,effect)
+  if(gilded(9) && mark && independent('Spark',9)) imprintPower(9,1,['Mark','Spark'],true)
+  if(gilded(10) && guard && independent('Ward',10)) imprintPower(10,1,['Guard','Ward'],true)
+  if(spark) pair(11,'Spark',shelter&&'Shelter')
+  if(mark) pair(12,'Mark',forest?'Walking Forest':woodsOrTunnels&&routes[route].name)
+  if(gilded(13) && rain && spark) imprintPower(13,1,['Rain','Spark'],true)
+  if(ward && coast && !gilded(14)) findExtra(14,'dew','Ward')
+  if(spark && rain) imprintPower(16,2,['Rain','Spark'])
+  else if(spark && gilded(16)) imprintPower(16,1,['Spark'],true)
+  if(ward) pair(17,'Ward',shelter&&'Shelter')
+  if(rain) pair(18,'Rain',mark&&'Mark')
+  if(gilded(20) && rain && independent('Spark',20)) imprintPower(20,1,['Rain','Spark'],true)
+  if(guard) pair(21,'Guard',ward&&'Ward')
+  if(spark && rain) imprintPower(22,2,['Rain','Spark'])
+  else if(spark && guard && gilded(22)) imprintPower(22,1,['Guard','Spark'],true)
+  if(alone) pair(23,'Solo',guard&&'Guard')
+  if(mark && rain) imprintPower(24,2,['Rain','Mark'])
+  else if(mark && gilded(24)) imprintPower(24,1,['Mark'],true)
+  if(gilded(25) && independent('Ward',25)) imprintPower(25,1,['Ward'],true)
+  if(gilded(26) && mark && independent('Spark',26)) imprintPower(26,1,['Mark','Spark'],true)
+  if(gilded(27) && guard && rain) imprintPower(27,1,['Guard','Rain'],true)
+  if(gilded(28) && independent('Mark',28)) imprintPower(28,1,['Mark'],true)
+  if(thorns) pair(31,'Thorns',counterUsing&&'Counter')
+  if(mark) pair(32,'Mark',mend&&'Mend')
+  if(guard) pair(34,'Guard',mend&&'Mend')
+  if(mend) pair(35,'Mend',ward&&'Ward')
+  if(guard) pair(37,'Guard',thorns&&'Thorns')
+  if(ward) pair(38,'Ward',echo&&'Echo')
+  if(mark && thorns) pair(39,'Mark + Thorns',echo&&'Echo')
+  else if(mark && gilded(39) && echo) imprintPower(39,1,['Mark','Echo'],true)
+  if(traits.Moonbeam) pair(40,'Moonbeam',echoUsing&&spells[0].name==='Moonbeam'&&'Echo')
+  if(counterUsing) pair(41,'Counter',ward&&'Ward')
+  if(ward && mend) pair(42,'Ward + Mend',echo&&'Echo')
+  if(echoUsing) pair(43,'Echo',spells.length>1&&'Mend + Moonbeam')
+  if(mark && spark) pair(44,'Mark + Spark',echo&&'Echo')
+
+  // Legacy dispatches award their original finds in the original order.
+  // A gilded find waits until all existing providers have claimed their loot.
+  function findExtra(id,mat,trigger) {
+    if(!active(id)) return
+    const {name,effect,gild}=enchantments[id]
+    const imprint=imprints.get(id)
+    imprint.material=mat
+    imprint.via=[trigger]
+    extra(name,mat,imprint.gilded?gild:effect,true)
   }
-  if(active(19) && coast) extra('Beachcomber','copper',enchantments[19].effect)
-  if(active(6) && mark) extra(enchantments[6].name,first,enchantments[6].effect,true)
+  if(coast && !gilded(19)) findExtra(19,'copper','Coast')
+  if(mark && !gilded(6)) findExtra(6,first,'Mark')
   // Existing abilities take priority. Companion skills never double a
   // material already awarded as a bonus, even on the early valley routes.
   if(druid>=2) extra('Druid 2','herb','Sylva gathers an extra Herb on a clear.',true)
   if(druid>=5 && ward) extra('Druid 5',Object.keys(context.reward).at(-1),'Ward reveals an extra unit of the last route reward.',true)
   if(oracle>=5 && ward && mark) extra('Oracle 5',first,'Ward and Mark reveal an extra unit of the first route reward.',true)
   if(oracle>=3 && mark) extra('Oracle 3','dew','Mark leads Lune to a drop of Moonlit dew on a clear.',true)
+  if(gilded(14) && ward) findExtra(14,'dew','Ward')
+  if(gilded(19) && (coast || selected('copper'))) findExtra(19,'copper',coast?'Coast':'Tide Copper')
+  if(magpieAvailable) findExtra(6,plan.magpie,'Mark')
   if(!s.cleared && !route && total<target) boost('Orchard escort',target-total)
   const gap=target-total
   const tonic=gear.filter(it=>it.rid===7 && gap>0 && gap<=2+bonus(it)).sort((a,b)=>a.q-b.q)[0]
@@ -802,6 +770,7 @@ function routePreview(s,context,gear,forecast,rain,clearwater) {
   if(retry) effects.push('Phoenix Tea · '+retry+'% retry')
   const chance=base+(100-base)*retry/100
   return {power:total,target,chance:Math.round(chance*100)/100,effects,reward,error,plan,base,retry,
+    magpieAvailable,imprintEffects:[...imprints.values()],
     bonuses,traits,sources,spells,counterUsing,echoUsing,highlights:highlights(route,bonuses,sources,spells,rain,counterUsing,echoUsing),
     tonic:tonic?.id,tea:tea?.id,clearwater:clearwater?.id,forecast,weather:rain?'Rain':'Dry'}
 }
@@ -818,7 +787,7 @@ function highlights(route,bonuses,sources,spells,rain,counterUsing,echoUsing) {
   }
   const ward=sources.Ward?.find(x=>x.skill)??sources.Ward?.[0]
   const viaWard=ward && viaSource(ward)
-  const guardWard=ward && (ward.skill==='Sentinel 2' || [5,29].includes(ward.rid) || [10,29].includes(ward.enchant))
+  const guardWard=ward && (ward.skill==='Sentinel 2' || (ward.enchant==null && [5,29].includes(ward.rid)) || [5,10,29].includes(ward.enchant))
   const wardTrigger=guardWard?['Guard']:ward?.skill==='Druid 4'?['Mend']:[]
   if(route===4 && !bonuses.some(b=>b.reason==='Darkness')) {
     add('Darkness blocked',ward?[...wardTrigger,viaWard,'Ward']:['Spark','Ember Lantern'])
@@ -885,8 +854,9 @@ export function previewCraft(s,rid,options,trip,hero=trip.heroes[0]) {
     ...gear,[slot]:i===hero ? id : gear[slot]===id ? null : gear[slot]
   }}))
   const held=s.items.filter(it=>it.id!==id)
+  const gilded=find(s,options?.from)?.gilded
   const at=q=>{
-    const it={id,rid,q,enchant:plan.enchant,learned:plan.learned}
+    const it={id,rid,q,enchant:plan.enchant,learned:plan.learned,gilded}
     return preview({...s,heroes,items:[...held,it]},trip)
   }
   return {before:preview(s,trip),low:at(plan.min),high:at(plan.max)}
@@ -949,11 +919,21 @@ function resolve(s,trip,prediction=preview(s,trip),previousProgress=s) {
     for(const [slot,id] of Object.entries(h.gear)) {
       if(!id) continue
       const it=find(s,id)
+      prepareImprints(it)
       it.runs++
       if(it.formWins!=null || it.history.some(line=>line.includes('· Reforged ')))
         it.formWins=formWins(it)+(success?1:0)
       if(success) it.wins++
       record(s,it,h.name+' · '+name+' · '+result)
+      if(success && slot!=='supply') {
+        const rid=earnImprint(s,it,h.name,route,record)
+        if(rid!=null) {
+          const unlock={id,rid,name:title(it),route,waiting:it.waiting===rid}
+          s.newImprints??=[]
+          s.newImprints.push(unlock)
+          s.report.push(title(it)+(unlock.waiting?' needs space for ':' learned ')+enchantments[rid].name+' at '+name+'.')
+        }
+      }
       if(id===tonic || id===clearwater || (retrying && id===tea)) {
         retire(s,it,'Consumed by '+h.name)
         h.gear[slot]=null
@@ -1022,6 +1002,7 @@ export function settle(s,now=Date.now()) {
   if(now<s.dawn) return false
   s.report=[]
   delete s.highlights
+  delete s.newImprints
   for(const {id,rate} of s.shelf) {
     const it=find(s,id)
     if(roll(chances[rate])) {
@@ -1062,6 +1043,9 @@ export function act(s,a,now=Date.now()) {
   if(['sell','dismantle','equip','name','shelf','enchant','gild'].includes(type)) {
     check(it,'No such item in the shop.')
     if(['sell','dismantle'].includes(type)) check(!locked(s,id),locked(s,id))
+    if((type==='sell' || type==='dismantle' || (type==='shelf' && rate)) &&
+        imprintView(it).learned.length)
+      check(a.confirmImprints===true,'Review the imprints this item will take with it first.')
   }
   switch(type) {
     case 'claimStory':
@@ -1083,28 +1067,14 @@ export function act(s,a,now=Date.now()) {
       return 'Workbench upgraded · +1 work point today and every dawn'
     case 'craft':
       return craft(s,a)
-    case 'gild': {
-      check(!onShelf(s,id),'Remove this item from the shelf first.')
-      const option=gildingOptions(s,it).find(o=>o.rid===a.rid)
-      check(option,'Choose an earlier enchantment this item has yet to learn.')
-      const {rid,gold,practiced}=option
-      check(practiced,'Craft '+recipes[rid].name+' first.')
-      check(s.gold>=gold,'Not enough gold.')
-      s.gold-=gold
-      it.learned??=[]
-      it.learned.push(rid)
-      it.enchant??=rid
-      const name=enchantments[rid].name
-      record(s,it,'Gilded with '+name+' from '+recipes[rid].name+' for '+gold+'g')
-      return 'Learned '+name
-    }
-    case 'enchant': {
-      check(it.learned?.length,'This piece has no inherited enchantments.')
-      check(!onShelf(s,id),'Remove this item from the shelf first.')
-      check(a.enchant===null || it.learned.includes(a.enchant),'Choose an enchantment this item has learned.')
-      it.enchant=a.enchant
-      return it.enchant===null ? 'Enchantment slot emptied' : enchantments[it.enchant].name+' active'
-    }
+    case 'gild':
+      throw new Error('Gilding has changed. Refresh to review your imprints.')
+    case 'focusImprint':
+    case 'gildImprint':
+    case 'transferImprint':
+    case 'retireImprint':
+    case 'enchant':
+      return imprintAction(s,a,record)
     case 'name': {
       it.name=itemName(a.name)
       return 'Named '+it.name
@@ -1193,6 +1163,7 @@ export function act(s,a,now=Date.now()) {
       for(const h of s.heroes) if(h.gear[where]===id) h.gear[where]=null
       owner.gear[where]=id
       if(!it.firstWearer) {
+        prepareImprints(it)
         it.firstWearer=owner.name
         record(s,it,'First carried by '+owner.name)
       }

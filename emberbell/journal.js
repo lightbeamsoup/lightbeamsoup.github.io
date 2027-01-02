@@ -1,4 +1,4 @@
-import { routes, heroKind } from "./game.js?v=11";
+import { routes, heroKind } from "./game.js?v=12";
 import {
   chapters,
   bonds,
